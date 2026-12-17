@@ -1,5 +1,5 @@
 // Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 02a C26): a summary of 28 px
-// in 14 px, the density of a control of the backoffice.
+// in 14 px, the density of a control of the backoffice; the folds of a rare gesture and of a change are 44 px.
 // Classes of the disclosure (C26; docs/mvp/22-refonte-ux-ui/02a C26, R04 lines 19 and 20): the native `details`, its
 // summary a line of 44 px, its chevron of 20 px. The chevron turns a quarter (right to down) or a half (down to up,
 // the panel of the rare gestures, 120 ms instead of 200) over the curve `standard`, instantly under reduced motion;
@@ -28,14 +28,17 @@ export type DisclosureVariant = keyof typeof DISCLOSURE_SUMMARY_CLASSES;
 /**
  * The summary: a line of 28 px, the whole line is the control, the ring of the system around it. The fold of a
  * rare gesture is a line of 44 px, its words first and its chevron at the end (RUK-02; jalons/ruk/modele-ux.md §1,
- * proto-bo-fiche-compte.html `.rare summary`).
+ * proto-bo-fiche-compte.html `.rare summary`); the fold « Changer » of a setting is a line of 44 px too (RUK-09,
+ * proto-bo-admin.html `details.chg > summary`).
  */
 export function disclosureSummaryClasses(variant: DisclosureVariant): string {
   return cn(
     "flex cursor-pointer items-center gap-2 rounded-md text-sm",
     variant === "rare"
       ? "min-h-(--size-touch-target) justify-between"
-      : "min-h-(--size-bo-control)",
+      : variant === "change"
+        ? "w-fit min-h-(--size-touch-target)"
+        : "min-h-(--size-bo-control)",
     DISCLOSURE_SUMMARY_CLASSES[variant],
   );
 }

@@ -23,7 +23,8 @@ const SNAPSHOT = JSON.parse(
 // RUK-06 the two sentences of the normal cases (`syncFailures`, E21.1-S10 and S12), 190; RUK-07 the note of the
 // distinct screen (`dualControl.distinctNote`, E21.3-S09) and the refusal of a conflict of interest (S2), 192;
 // RUK-08 replaces `internalAccounts.namedPerson`, `byInvitation` (the head of the mockup) and `breakGlass` (« second
-// facteur hors ligne », E21-Q26), as S §1 grants it, 192.
+// facteur hors ligne », E21-Q26), as S §1 grants it, 192; RUK-09 adds the refusal of the search settings
+// (`searchSettings.forbidden`, S6), 193.
 const SNAPSHOT_RUK = JSON.parse(
   readFileSync(
     new URL("./fixtures/frozen-keys-ruk.json", import.meta.url),
@@ -101,8 +102,8 @@ describe("RUJ-T1: the regulatory keys of the backoffice keep their opening value
 });
 
 describe("RUK-T1: the regulatory keys of the RUK screens keep their opening value (RU-30)", () => {
-  it("holds 192 keys, none of them already frozen by RUJ-T1", () => {
-    expect(Object.keys(SNAPSHOT_RUK)).toHaveLength(192);
+  it("holds 193 keys, none of them already frozen by RUJ-T1", () => {
+    expect(Object.keys(SNAPSHOT_RUK)).toHaveLength(193);
     expect(Object.keys(SNAPSHOT_RUK).filter((key) => key in SNAPSHOT)).toEqual(
       [],
     );

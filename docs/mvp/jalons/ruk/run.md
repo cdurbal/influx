@@ -19,7 +19,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | file à part, échecs et cas normaux jamais additionnés, Inscrits redirige ; une ligne ajoutée à BACKOFFICE_PAGE_MODELS (contracts, hors invariant 3) |
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | R au seul 403 de confirm, appels inchangés ; S2 phrase propre, S5 équipe admin seule ; 192 clés ; couples dv-liste, dv, dv-degrade ; EC 1-4 |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | invitations et comptes internes sur la maquette ; lien une fois, en mémoire ; adresse entière (E21-Q15) ; agent : une lecture, un refus (S5) ; 192 clés ; EC 1-5 |
-| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Apollo, recherche, registres au gabarit E21 ; demande ouverte dite, `no_peer_admin`, S6 ; 193 clés ; repli 44 px ; couple `apollo`, écarts soumis ; EC 1-5 |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

@@ -22762,6 +22762,8 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E21.4:invitations": [],
   "E21.4:invitation-creee": [],
   "E21.5:comptes": [],
+  // RUK-09: the Apollo settings (E21.6), their differences written by cause in app-deviations-ruk.ts.
+  "E21.6:apollo": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

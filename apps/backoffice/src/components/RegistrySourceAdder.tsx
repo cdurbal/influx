@@ -17,23 +17,17 @@ import {
   type FormEvent,
 } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES, inputClasses } from "./auth-classes";
 import { ActionFeedback } from "./ActionFeedback";
 import { addRegistrySource } from "./backoffice-api";
-import {
-  BLOCK_TITLE,
-  FIELD_CLASSES,
-  SECTION_CLASSES,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
+import {
+  controlClasses,
+  FIELD_CLASSES,
+  FIELD_LABEL_CLASSES,
+  NOTE_CLASSES,
+  PANEL_ACTIONS_CLASSES,
+  PANEL_TITLE_CLASSES,
+} from "./InvitationParts";
 import {
   addedWhere,
   addFailureText,
@@ -46,6 +40,10 @@ import {
   type NewSourceFieldName,
   type NewSourceProblem,
 } from "./registry-sources-view";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import { DenseTable } from "./ui/DenseTable";
+import { innerPanelClasses } from "./ui/inner-panel-classes";
 import { useAction } from "./use-action";
 import { countryOptions } from "./view-model";
 
@@ -170,20 +168,20 @@ export function RegistrySourceAdder({
       aria-labelledby={ids.title}
       onSubmit={review}
       data-add-source
-      className={SECTION_CLASSES}
+      className={innerPanelClasses("form")}
     >
       <h2
         id={ids.title}
         ref={title}
         tabIndex={-1}
-        className="font-display text-title-section font-bold tracking-heading text-text-primary"
+        className={PANEL_TITLE_CLASSES}
       >
         {t.add.title}
       </h2>
-      <p className={HELP_CLASSES}>{t.add.lead}</p>
+      <p className={NOTE_CLASSES}>{t.add.lead}</p>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.country} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.country} className={FIELD_LABEL_CLASSES}>
           {t.add.country}
         </label>
         <select
@@ -194,7 +192,10 @@ export function RegistrySourceAdder({
             countryProblem === null ? null : ids.countryError,
           )}
           onChange={(event) => set({ countryCode: event.target.value })}
-          className={`${SELECT_CLASSES} self-start`}
+          className={cn(
+            controlClasses(countryProblem !== null),
+            "max-w-(--container-field-xs)",
+          )}
         >
           <option value="">{t.add.countryPlaceholder}</option>
           {countries.map((country) => (
@@ -211,7 +212,7 @@ export function RegistrySourceAdder({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.subdivision} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.subdivision} className={FIELD_LABEL_CLASSES}>
           {t.add.subdivision}
         </label>
         <input
@@ -227,9 +228,12 @@ export function RegistrySourceAdder({
           )}
           aria-invalid={subdivisionProblem !== null || undefined}
           onChange={(event) => set({ subdivisionCode: event.target.value })}
-          className={`${inputClasses(subdivisionProblem !== null)} font-mono`}
+          className={cn(
+            controlClasses(subdivisionProblem !== null),
+            "font-mono",
+          )}
         />
-        <p id={ids.subdivisionHelp} className={HELP_CLASSES}>
+        <p id={ids.subdivisionHelp} className={NOTE_CLASSES}>
           {t.add.subdivisionHelp}
         </p>
         {subdivisionProblem === null ? null : (
@@ -240,7 +244,7 @@ export function RegistrySourceAdder({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.name} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.name} className={FIELD_LABEL_CLASSES}>
           {t.fields.name}
         </label>
         <input
@@ -254,7 +258,7 @@ export function RegistrySourceAdder({
             nameProblem === null ? null : ids.nameError,
           )}
           onChange={(event) => set({ name: event.target.value })}
-          className={inputClasses(nameProblem !== null)}
+          className={controlClasses(nameProblem !== null)}
         />
         {nameProblem === null ? null : (
           <ErrorNotice id={ids.nameError} announce={false}>
@@ -264,7 +268,7 @@ export function RegistrySourceAdder({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.url} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.url} className={FIELD_LABEL_CLASSES}>
           {t.fields.url}
         </label>
         <input
@@ -281,9 +285,9 @@ export function RegistrySourceAdder({
           )}
           aria-invalid={urlProblem !== null || undefined}
           onChange={(event) => set({ url: event.target.value })}
-          className={`${inputClasses(urlProblem !== null)} font-mono`}
+          className={cn(controlClasses(urlProblem !== null), "font-mono")}
         />
-        <p id={ids.urlHelp} className={HELP_CLASSES}>
+        <p id={ids.urlHelp} className={NOTE_CLASSES}>
           {t.fields.urlHelp}
         </p>
         {urlProblem === null ? null : (
@@ -294,7 +298,7 @@ export function RegistrySourceAdder({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.checkedOn} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.checkedOn} className={FIELD_LABEL_CLASSES}>
           {t.fields.checkedOn}
         </label>
         <input
@@ -307,9 +311,9 @@ export function RegistrySourceAdder({
           )}
           aria-invalid={dayProblem !== null || undefined}
           onChange={(event) => set({ checkedOn: event.target.value })}
-          className={inputClasses(dayProblem !== null)}
+          className={controlClasses(dayProblem !== null)}
         />
-        <p id={ids.checkedOnHelp} className={HELP_CLASSES}>
+        <p id={ids.checkedOnHelp} className={NOTE_CLASSES}>
           {t.fields.checkedOnHelp}
         </p>
         {dayProblem === null ? null : (
@@ -334,102 +338,73 @@ export function RegistrySourceAdder({
           />
           {t.fields.active}
         </label>
-        <p id={ids.activeHelp} className={HELP_CLASSES}>
+        <p id={ids.activeHelp} className={NOTE_CLASSES}>
           {t.fields.activeHelp}
         </p>
       </div>
 
       {lines === null ? (
-        <div className="flex flex-wrap gap-3">
-          <button
-            ref={reviewButton}
-            type="submit"
-            className={SMALL_PRIMARY_CLASSES}
-          >
+        <div className={PANEL_ACTIONS_CLASSES}>
+          <Button ref={reviewButton} type="submit">
             {t.add.review}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className={SMALL_SECONDARY_CLASSES}
-          >
+          </Button>
+          <Button variant="text" onClick={onCancel}>
             {t.cancel}
-          </button>
+          </Button>
         </div>
       ) : (
         <section
           aria-labelledby={ids.review}
-          className="flex flex-col gap-3 rounded-md border-(length:--border-width-thin) border-border-strong p-3"
+          className="flex flex-col gap-3 border-t-(length:--border-width-thin) border-border-default pt-3"
         >
           <h3
             id={ids.review}
             ref={reviewTitle}
             tabIndex={-1}
-            className={BLOCK_TITLE}
+            className={PANEL_TITLE_CLASSES}
           >
             {t.add.reviewTitle}
           </h3>
-          <p className={HELP_CLASSES}>{t.add.reviewLead}</p>
-          <DenseTableRegion label={t.add.reviewTable}>
-            <table className={TABLE_CLASSES}>
-              <thead>
-                <tr>
-                  {(
-                    [
-                      t.add.reviewColumns.field,
-                      t.add.reviewColumns.value,
-                    ] as const
-                  ).map((header) => (
-                    <th key={header} scope="col" className={TH_CLASSES}>
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line) => (
-                  <tr key={line.key} data-add-line={line.key}>
-                    <th scope="row" className={`${TD_CLASSES} text-left`}>
-                      {line.field}
-                    </th>
-                    <td className={`${TD_CLASSES} break-all`}>{line.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </DenseTableRegion>
-          <ActionFeedback action={action} />
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              aria-disabled={action.busy || undefined}
-              onClick={() => {
-                if (!action.busy) {
-                  confirm();
-                }
-              }}
-              className={SMALL_PRIMARY_CLASSES}
-            >
-              {action.busy ? t.busy : t.add.confirm}
-            </button>
-            <button
-              type="button"
+          <p className={NOTE_CLASSES}>{t.add.reviewLead}</p>
+          <DenseTable
+            caption={t.add.reviewTable}
+            surface="raised"
+            state="ready"
+            columns={[
+              { id: "field", label: t.add.reviewColumns.field },
+              { id: "value", label: t.add.reviewColumns.value },
+            ]}
+            rows={lines.map((line) => ({
+              id: line.key,
+              attributes: { "data-add-line": line.key },
+              cells: [
+                <b key="field" className="font-semibold">
+                  {line.field}
+                </b>,
+                <span key="value" className="break-all">
+                  {line.value}
+                </span>,
+              ],
+            }))}
+          />
+          <ActionFeedback action={action} fieldWidth="xs" />
+          <div className={PANEL_ACTIONS_CLASSES}>
+            <Button busy={action.busy} busyLabel={t.busy} onClick={confirm}>
+              {t.add.confirm}
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 action.clear();
                 returning.current = { id: null };
                 setLines(null);
               }}
-              className={SMALL_SECONDARY_CLASSES}
             >
               {t.back}
-            </button>
-            <button
-              type="button"
-              onClick={onCancel}
-              className={SMALL_SECONDARY_CLASSES}
-            >
+            </Button>
+            <Button variant="text" onClick={onCancel}>
               {t.cancel}
-            </button>
+            </Button>
           </div>
         </section>
       )}

@@ -1,13 +1,14 @@
 "use client";
 
 // The settings of the creator search, admin only (docs/mvp/10 RG2, RG57; 05 CA63; 03 PD1 to PD7; 17b §3.11;
-// jalons/l3g/modele.md §6, §7, §8; l3g-fiche invariants 9, 10, 12, 13; L3G-13). The ten keys are read as the base
-// holds them, with the counters of the last snapshot and the alerts of the critical mass; the switch of the opening,
-// the thresholds of the critical mass and k are REQUESTED here with a typed reason, then confirmed on the distinct
-// screen of the dual control by ANOTHER administrator (D84, D38 Q2): without a peer the API answers 409
-// `no_peer_admin` and nothing is requested. The opening is never decided by a counter or an alert (CA60). Who
-// changed a key and when are in the register, not in the reader (EC-L3G-08b-1): the screen says so. It only
-// draws: the rules are the database's and apps/api's.
+// jalons/l3g/modele.md §6, §7, §8; l3g-fiche invariants 9, 10, 12, 13; L3G-13), in the pattern of the Apollo settings
+// (RUK-09, E21b §10; jalons/ruk/modele-ux.md §6): sections in their order, each setting its value in force, its help
+// and its change folded. The ten keys are read as the base holds them, with the counters of the last snapshot and the
+// alerts of the critical mass; the switch of the opening, the thresholds of the critical mass and k are REQUESTED here
+// with a typed reason, then confirmed on the distinct screen of the dual control by ANOTHER administrator (D84, D38
+// Q2): without a peer the API answers 409 `no_peer_admin` and nothing is requested, and there is no degraded mode. The
+// opening is never decided by a counter or an alert (CA60). Who changed a key and when are in the register, not in the
+// reader (EC-L3G-08b-1): the screen says so. It only draws: the rules are the database's and apps/api's.
 import type { Alert } from "@influx/contracts/backoffice-actions";
 import type { SearchSettingsResponse } from "@influx/contracts/search-settings";
 import { useRouter } from "next/navigation";
@@ -15,36 +16,21 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { messages } from "@/messages/fr";
 import { alertLink, alertText } from "./alert-words";
 import { ActionFeedback } from "./ActionFeedback";
-import {
-  HELP_CLASSES,
-  LEAD_CLASSES,
-  TITLE_CLASSES,
-  WARNING_CLASSES,
-} from "./auth-classes";
+import { WARNING_CLASSES } from "./auth-classes";
 import {
   readAlerts,
   readSearchSettings,
   requestDualControl,
 } from "./backoffice-api";
-import {
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
-  FIELD_CLASSES,
-  LINK_CLASSES,
-  ROW_GROUP_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-  BLOCK_TITLE,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
+import { LINK_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import {
+  controlClasses,
+  FIELD_CLASSES,
+  FIELD_LABEL_CLASSES,
+  LIST_TITLE_CLASSES,
+  PANEL_TITLE_CLASSES,
+} from "./InvitationParts";
 import {
   anonymityRequest,
   countersViewOf,
@@ -62,12 +48,31 @@ import {
   type SettingProblem,
   type SettingRequest,
 } from "./search-settings-view";
+import {
+  PendingRequests,
+  ReasonField,
+  RequestButton,
+  SETTING_FOLD_CLASSES,
+  SETTING_HELP_CLASSES,
+  SETTING_SECTION_CLASSES,
+  SETTING_VALUE_CLASSES,
+} from "./SettingParts";
+import { useMe } from "./Shell";
 import { useAction } from "./use-action";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import { DenseTable } from "./ui/DenseTable";
+import { Disclosure } from "./ui/Disclosure";
+import { PageHeader } from "./ui/PageHeader";
+import { PropertyList } from "./ui/PropertyList";
+import { Skeleton } from "./ui/Skeleton";
 import Link from "next/link";
 
 const t = messages.searchSettings;
 
 type Settings = SearchSettingsResponse["settings"];
+
+const PENDING_CODES = ["search.change_setting", "search.change_facet"] as const;
 
 /** The reason of a request and the request itself: one gesture, its refusal, then the dual control screen. */
 function useRequest() {
@@ -89,53 +94,43 @@ function useRequest() {
   return { action, problem, send };
 }
 
-function ReasonSelect({
+/** The foot of a fold: the reason, the answer of the gesture, then the request. */
+function RequestFoot({
   id,
-  value,
-  problem,
-  onChange,
+  reason,
+  setReason,
+  request,
+  label,
 }: {
   id: string;
-  value: SearchSettingReason | null;
-  problem: SettingProblem | null;
-  onChange: (value: SearchSettingReason | null) => void;
+  reason: SearchSettingReason | null;
+  setReason: (value: SearchSettingReason | null) => void;
+  request: ReturnType<typeof useRequest>;
+  label: string;
 }) {
-  const mine = problem?.field === "reason" ? problem : null;
+  const { action, problem } = request;
   return (
-    <div className={FIELD_CLASSES}>
-      <label htmlFor={id} className={SMALL_LABEL_CLASSES}>
-        {t.reasonLabel}
-      </label>
-      <select
+    <>
+      <ReasonField
         id={id}
-        value={value ?? ""}
-        aria-invalid={mine !== null || undefined}
-        aria-describedby={mine === null ? undefined : `${id}-problem`}
-        onChange={(event) =>
-          onChange(REASONS.find((code) => code === event.target.value) ?? null)
-        }
-        className={SELECT_CLASSES}
-      >
-        <option value="">{t.reasonPlaceholder}</option>
-        {REASONS.map((code) => (
-          <option key={code} value={code}>
-            {t.reasons[code]}
-          </option>
-        ))}
-      </select>
-      {mine === null ? null : (
-        <ErrorNotice id={`${id}-problem`} announce={false}>
-          {mine.text}
-        </ErrorNotice>
-      )}
-    </div>
+        label={t.reasonLabel}
+        placeholder={t.reasonPlaceholder}
+        codes={REASONS}
+        words={t.reasons}
+        value={reason}
+        problem={problem?.field === "reason" ? problem.text : null}
+        onChange={setReason}
+      />
+      <ActionFeedback action={action} fieldWidth="xs" />
+      <RequestButton busy={action.busy} label={label} />
+    </>
   );
 }
 
 function NumberField({
   id,
   label,
-  help,
+  describedBy,
   value,
   field,
   problem,
@@ -143,22 +138,20 @@ function NumberField({
 }: {
   id: string;
   label: string;
-  help?: string;
+  /** The help of the setting, drawn outside its fold. */
+  describedBy?: string;
   value: string;
   field: SettingField;
   problem: SettingProblem | null;
   onChange: (value: string) => void;
 }) {
   const mine = problem?.field === field ? problem : null;
-  const describedBy = [
-    help === undefined ? null : `${id}-help`,
-    mine === null ? null : `${id}-problem`,
-  ]
+  const described = [describedBy, mine === null ? null : `${id}-problem`]
     .filter(Boolean)
     .join(" ");
   return (
-    <div className={FIELD_CLASSES}>
-      <label htmlFor={id} className={SMALL_LABEL_CLASSES}>
+    <div className={cn(FIELD_CLASSES, "w-full max-w-(--container-field-sm)")}>
+      <label htmlFor={id} className={FIELD_LABEL_CLASSES}>
         {label}
       </label>
       <input
@@ -167,15 +160,10 @@ function NumberField({
         inputMode="numeric"
         value={value}
         aria-invalid={mine !== null || undefined}
-        aria-describedby={describedBy === "" ? undefined : describedBy}
+        aria-describedby={described === "" ? undefined : described}
         onChange={(event) => onChange(event.target.value)}
-        className={SELECT_CLASSES}
+        className={controlClasses(mine !== null)}
       />
-      {help === undefined ? null : (
-        <p id={`${id}-help`} className={HELP_CLASSES}>
-          {help}
-        </p>
-      )}
       {mine === null ? null : (
         <ErrorNotice id={`${id}-problem`} announce={false}>
           {mine.text}
@@ -187,7 +175,7 @@ function NumberField({
 
 function OpeningSection({ settings }: { settings: Settings }) {
   const ids = { title: useId(), reason: useId() };
-  const { action, problem, send } = useRequest();
+  const request = useRequest();
   const [reason, setReason] = useState<SearchSettingReason | null>(null);
   const isOpen = settingOf(settings, "is_open_to_advertisers");
   if (isOpen === null) {
@@ -197,39 +185,35 @@ function OpeningSection({ settings }: { settings: Settings }) {
     <form
       noValidate
       aria-labelledby={ids.title}
-      className={SECTION_CLASSES}
+      className={SETTING_SECTION_CLASSES}
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        if (!action.busy) {
-          send(openingRequest(isOpen, reason));
+        if (!request.action.busy) {
+          request.send(openingRequest(isOpen, reason));
         }
       }}
     >
-      <h2 id={ids.title} className={SECTION_TITLE}>
+      <h2 id={ids.title} className={LIST_TITLE_CLASSES}>
         {t.opening.title}
       </h2>
       <p
         data-search-opening={isOpen ? "open" : "closed"}
-        className="font-semibold"
+        className={SETTING_VALUE_CLASSES}
       >
         {isOpen ? t.opening.open : t.opening.closed}
       </p>
-      <p className={HELP_CLASSES}>{t.opening.help}</p>
-      <p className={HELP_CLASSES}>{t.historyNote}</p>
-      <ReasonSelect
-        id={ids.reason}
-        value={reason}
-        problem={problem}
-        onChange={setReason}
-      />
-      <ActionFeedback action={action} />
-      <button
-        type="submit"
-        aria-disabled={action.busy || undefined}
-        className={`${SMALL_PRIMARY_CLASSES} self-start`}
-      >
-        {isOpen ? t.opening.askClose : t.opening.askOpen}
-      </button>
+      <p className={SETTING_HELP_CLASSES}>{t.opening.help}</p>
+      <Disclosure variant="change" summary={t.change}>
+        <div className={SETTING_FOLD_CLASSES}>
+          <RequestFoot
+            id={ids.reason}
+            reason={reason}
+            setReason={setReason}
+            request={request}
+            label={isOpen ? t.opening.askClose : t.opening.askOpen}
+          />
+        </div>
+      </Disclosure>
     </form>
   );
 }
@@ -245,47 +229,27 @@ function CountTable({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className={BLOCK_TITLE}>{title}</h3>
-      {rows.length === 0 ? (
-        <p className={HELP_CLASSES}>{t.mass.empty}</p>
-      ) : (
-        <DenseTableRegion label={title}>
-          <table className={TABLE_CLASSES}>
-            <caption className="sr-only">{title}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className={TH_CLASSES}>
-                  {firstColumn}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.mass.columns.published}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.mass.columns.searchable}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.key}>
-                  <th
-                    scope="row"
-                    className={`${TD_CLASSES} text-left font-semibold`}
-                  >
-                    {row.label}
-                  </th>
-                  <td className={`${TD_CLASSES} tabular-nums`}>
-                    {row.published}
-                  </td>
-                  <td className={`${TD_CLASSES} tabular-nums`}>
-                    {row.searchable}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </DenseTableRegion>
-      )}
+      <h3 className={PANEL_TITLE_CLASSES}>{title}</h3>
+      <DenseTable
+        caption={title}
+        state={rows.length === 0 ? "empty" : "ready"}
+        message={<p className={SETTING_HELP_CLASSES}>{t.mass.empty}</p>}
+        columns={[
+          { id: "name", label: firstColumn },
+          { id: "published", label: t.mass.columns.published, align: "end" },
+          { id: "searchable", label: t.mass.columns.searchable, align: "end" },
+        ]}
+        rows={rows.map((row) => ({
+          id: row.key,
+          cells: [
+            <b key="name" className="font-semibold">
+              {row.label}
+            </b>,
+            row.published,
+            row.searchable,
+          ],
+        }))}
+      />
     </div>
   );
 }
@@ -302,9 +266,13 @@ function MassSection({
     published: useId(),
     topic: useId(),
     reason: useId(),
+    help: useId(),
   };
-  const { action, problem, send } = useRequest();
+  const request = useRequest();
   const current = settingOf(settings, "critical_mass_thresholds");
+  const inForce = settings.find(
+    (setting) => setting.key === "critical_mass_thresholds",
+  );
   const [published, setPublished] = useState(
     current === null ? "" : String(current.publishedProfiles),
   );
@@ -314,16 +282,16 @@ function MassSection({
   const [reason, setReason] = useState<SearchSettingReason | null>(null);
   const view = counters === null ? null : countersViewOf(counters);
   return (
-    <section aria-labelledby={ids.title} className={SECTION_CLASSES}>
-      <h2 id={ids.title} className={SECTION_TITLE}>
+    <section aria-labelledby={ids.title} className={SETTING_SECTION_CLASSES}>
+      <h2 id={ids.title} className={LIST_TITLE_CLASSES}>
         {t.mass.title}
       </h2>
       {view === null ? (
-        <p className={HELP_CLASSES}>{t.mass.noSnapshot}</p>
+        <p className={SETTING_HELP_CLASSES}>{t.mass.noSnapshot}</p>
       ) : (
         <>
           <p className="text-sm text-text-secondary">{view.snapshot}</p>
-          <p data-supply-global className="font-semibold">
+          <p data-supply-global className={SETTING_VALUE_CLASSES}>
             {view.global}
           </p>
           <CountTable
@@ -349,8 +317,8 @@ function MassSection({
         className="flex flex-col gap-3"
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
-          if (!action.busy) {
-            send(
+          if (!request.action.busy) {
+            request.send(
               thresholdsRequest(
                 { publishedProfiles: published, perTopic },
                 current,
@@ -360,127 +328,136 @@ function MassSection({
           }
         }}
       >
-        <h3 className={BLOCK_TITLE}>{t.mass.thresholdsTitle}</h3>
-        <p className={HELP_CLASSES}>{t.mass.thresholdsHelp}</p>
-        <div className={ROW_GROUP_CLASSES}>
-          <NumberField
-            id={ids.published}
-            label={t.mass.publishedProfiles}
-            value={published}
-            field="publishedProfiles"
-            problem={problem}
-            onChange={setPublished}
-          />
-          <NumberField
-            id={ids.topic}
-            label={t.mass.perTopic}
-            value={perTopic}
-            field="perTopic"
-            problem={problem}
-            onChange={setPerTopic}
-          />
-          <ReasonSelect
-            id={ids.reason}
-            value={reason}
-            problem={problem}
-            onChange={setReason}
-          />
-        </div>
-        <ActionFeedback action={action} />
-        <button
-          type="submit"
-          aria-disabled={action.busy || undefined}
-          className={`${SMALL_PRIMARY_CLASSES} self-start`}
-        >
-          {t.submit}
-        </button>
+        <h3 className={PANEL_TITLE_CLASSES}>{t.mass.thresholdsTitle}</h3>
+        {inForce === undefined ? null : (
+          <p className={SETTING_VALUE_CLASSES}>{settingWords(inForce)}</p>
+        )}
+        <p id={ids.help} className={SETTING_HELP_CLASSES}>
+          {t.mass.thresholdsHelp}
+        </p>
+        <Disclosure variant="change" summary={t.change}>
+          <div className={SETTING_FOLD_CLASSES}>
+            <NumberField
+              id={ids.published}
+              label={t.mass.publishedProfiles}
+              describedBy={ids.help}
+              value={published}
+              field="publishedProfiles"
+              problem={request.problem}
+              onChange={setPublished}
+            />
+            <NumberField
+              id={ids.topic}
+              label={t.mass.perTopic}
+              describedBy={ids.help}
+              value={perTopic}
+              field="perTopic"
+              problem={request.problem}
+              onChange={setPerTopic}
+            />
+            <RequestFoot
+              id={ids.reason}
+              reason={reason}
+              setReason={setReason}
+              request={request}
+              label={t.submit}
+            />
+          </div>
+        </Disclosure>
       </form>
     </section>
   );
 }
 
 function AnonymitySection({ settings }: { settings: Settings }) {
-  const ids = { title: useId(), k: useId(), reason: useId() };
-  const { action, problem, send } = useRequest();
+  const ids = { title: useId(), k: useId(), reason: useId(), help: useId() };
+  const request = useRequest();
   const current = settingOf(settings, "k_anonymity_threshold");
+  const inForce = settings.find(
+    (setting) => setting.key === "k_anonymity_threshold",
+  );
   const [k, setK] = useState(current === null ? "" : String(current));
   const [reason, setReason] = useState<SearchSettingReason | null>(null);
   return (
     <form
       noValidate
       aria-labelledby={ids.title}
-      className={SECTION_CLASSES}
+      className={SETTING_SECTION_CLASSES}
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        if (!action.busy) {
-          send(anonymityRequest(k, current, reason));
+        if (!request.action.busy) {
+          request.send(anonymityRequest(k, current, reason));
         }
       }}
     >
-      <h2 id={ids.title} className={SECTION_TITLE}>
+      <h2 id={ids.title} className={LIST_TITLE_CLASSES}>
         {t.anonymity.title}
       </h2>
-      <div className={ROW_GROUP_CLASSES}>
-        <NumberField
-          id={ids.k}
-          label={t.anonymity.label}
-          help={t.anonymity.help}
-          value={k}
-          field="k"
-          problem={problem}
-          onChange={setK}
-        />
-        <ReasonSelect
-          id={ids.reason}
-          value={reason}
-          problem={problem}
-          onChange={setReason}
-        />
-      </div>
-      <ActionFeedback action={action} />
-      <button
-        type="submit"
-        aria-disabled={action.busy || undefined}
-        className={`${SMALL_PRIMARY_CLASSES} self-start`}
-      >
-        {t.submit}
-      </button>
+      {inForce === undefined ? null : (
+        <p className={SETTING_VALUE_CLASSES}>{settingWords(inForce)}</p>
+      )}
+      <p id={ids.help} className={SETTING_HELP_CLASSES}>
+        {t.anonymity.help}
+      </p>
+      <Disclosure variant="change" summary={t.change}>
+        <div className={SETTING_FOLD_CLASSES}>
+          <NumberField
+            id={ids.k}
+            label={t.anonymity.label}
+            describedBy={ids.help}
+            value={k}
+            field="k"
+            problem={request.problem}
+            onChange={setK}
+          />
+          <RequestFoot
+            id={ids.reason}
+            reason={reason}
+            setReason={setReason}
+            request={request}
+            label={t.submit}
+          />
+        </div>
+      </Disclosure>
     </form>
   );
 }
 
 function OthersSection({ settings }: { settings: Settings }) {
   return (
-    <section aria-labelledby="search-others" className={SECTION_CLASSES}>
-      <h2 id="search-others" className={SECTION_TITLE}>
+    <section
+      aria-labelledby="search-others"
+      className={SETTING_SECTION_CLASSES}
+    >
+      <h2 id="search-others" className={LIST_TITLE_CLASSES}>
         {t.others.title}
       </h2>
-      <p className={HELP_CLASSES}>{t.others.help}</p>
-      <dl className={DL_CLASSES}>
-        {READ_ONLY_KEYS.map((key) => {
+      <p className={SETTING_HELP_CLASSES}>{t.others.help}</p>
+      <PropertyList
+        items={READ_ONLY_KEYS.flatMap((key) => {
           const found = settings.find((setting) => setting.key === key);
-          return found === undefined ? null : (
-            <div key={key} className="contents">
-              <dt className={DT_CLASSES}>{t.keys[key] ?? key}</dt>
-              <dd className={DD_CLASSES}>{settingWords(found)}</dd>
-            </div>
-          );
+          return found === undefined
+            ? []
+            : [{ label: t.keys[key] ?? key, value: settingWords(found) }];
         })}
-      </dl>
+      />
     </section>
   );
 }
 
 function AlertsSection({ alerts }: { alerts: readonly Alert[] | "failed" }) {
   return (
-    <section aria-labelledby="search-alerts" className={SECTION_CLASSES}>
-      <h2 id="search-alerts" className={SECTION_TITLE}>
+    <section
+      aria-labelledby="search-alerts"
+      className={SETTING_SECTION_CLASSES}
+    >
+      <h2 id="search-alerts" className={LIST_TITLE_CLASSES}>
         {t.alerts.title}
       </h2>
       {alerts === "failed" ? (
         <ErrorNotice>{t.alerts.error}</ErrorNotice>
       ) : alerts.length === 0 ? (
-        <p className={HELP_CLASSES}>{t.alerts.none}</p>
+        <p className={SETTING_HELP_CLASSES}>{t.alerts.none}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {alerts.map((alert) => {
@@ -517,9 +494,11 @@ function searchAlertsOf(alerts: readonly Alert[]): Alert[] {
 
 export function SearchSettingsScreen() {
   const router = useRouter();
+  const admin = useMe().role === "admin";
   const [loaded, setLoaded] = useState<SearchSettingsResponse | null>(null);
   const [alerts, setAlerts] = useState<Alert[] | "failed" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"forbidden" | "failed" | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -529,14 +508,24 @@ export function SearchSettingsScreen() {
       }
       if (result.kind === "ok") {
         setLoaded(result.data);
+        setError(null);
       } else if (result.kind === "unauthenticated") {
         router.replace("/");
       } else {
-        setError(
-          result.code === "forbidden" ? messages.failure.forbidden : t.error,
-        );
+        setError(result.code === "forbidden" ? "forbidden" : "failed");
       }
     });
+    return () => {
+      active = false;
+    };
+  }, [reload, router]);
+
+  useEffect(() => {
+    // RUK-S S5: an agent leaves one trace at most, the refusal of the main read
+    if (!admin) {
+      return undefined;
+    }
+    let active = true;
     void readAlerts().then((result) => {
       if (!active) {
         return;
@@ -550,19 +539,28 @@ export function SearchSettingsScreen() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [admin, reload]);
 
   return (
     <>
-      <h1 className={TITLE_CLASSES}>{t.title}</h1>
-      <p className={LEAD_CLASSES}>{t.lead}</p>
-      <p className={HELP_CLASSES}>{t.historyNote}</p>
-      {error !== null ? (
-        <ErrorNotice>{error}</ErrorNotice>
+      <PageHeader title={t.title} lead={t.lead} className="-my-4" />
+      <p className={SETTING_HELP_CLASSES}>{t.historyNote}</p>
+      <PendingRequests codes={PENDING_CODES} />
+      {error === "forbidden" ? (
+        <ErrorNotice>{t.forbidden}</ErrorNotice>
+      ) : error === "failed" ? (
+        <>
+          <ErrorNotice>{t.error}</ErrorNotice>
+          <Button
+            variant="secondary"
+            className="self-start"
+            onClick={() => setReload((count) => count + 1)}
+          >
+            {messages.common.retry}
+          </Button>
+        </>
       ) : loaded === null ? (
-        <p role="status" className={HELP_CLASSES}>
-          {t.loading}
-        </p>
+        <Skeleton shape="field" count={4} label={t.loading} />
       ) : (
         <>
           {alerts === null ? null : <AlertsSection alerts={alerts} />}

@@ -179,6 +179,7 @@
   "searchSettings.opening.help": "L’ouverture est une décision humaine : ni les compteurs ni une alerte ne l’actionnent.",
   "searchSettings.mass.thresholdsHelp": "Quand l’ensemble et une thématique atteignent leurs seuils, une alerte propose l’ouverture : elle ne l’applique jamais.",
   "searchSettings.anonymity.help": "Entre 5 et 50 : sous ce nombre, aucune liste n’est servie à une marque.",
+  "searchSettings.forbidden": "Cet écran est réservé aux administrateurs.",
   "replay.overCap": "Au-delà de {0} envois, le surplus est refusé et listé : il se rejoue dans un second lot.",
   "replay.reversibility": "Le rejeu est idempotent : il remet en file avec la même clé, sans doublon ni e-mail renvoyé. Il ne s’annule pas, et ne produit rien de plus qu’un envoi réussi.",
   "replay.noConsent": "Un inscrit sans consentement n’est jamais rejoué : son consentement futur déclenchera l’envoi.",

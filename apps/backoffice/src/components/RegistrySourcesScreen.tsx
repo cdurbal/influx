@@ -9,26 +9,21 @@
 // holds one active source per country and State and writes the former and the new value in the register.
 // L2F-21 (0229): an administrator also adds a source, for a country or for one of its States (a column
 // « État », the form of RegistrySourceAdder); the list is read again to keep the server's order.
+// RUK-09 (E21b §10; jalons/ruk/modele-ux.md §6): two dense tables (C58) and the panel of the form (C05) under the
+// head, « Ajouter une source » at the end of the title, « Modifier » at the end of a row.
 import type { VerificationRegistrySourceAdminRow } from "@influx/contracts/verification";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES, LEAD_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import { readRegistrySources } from "./backoffice-api";
-import {
-  DD_CLASSES,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
+import { SUCCESS_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import {
+  LIST_TITLE_CLASSES,
+  NOTE_CLASSES,
+  ROW_BUTTON_CLASSES,
+  ROW_LINK_CLASSES,
+} from "./InvitationParts";
 import { RegistrySourceAdder } from "./RegistrySourceAdder";
 import { RegistrySourceEditor } from "./RegistrySourceEditor";
 import {
@@ -40,9 +35,29 @@ import {
   type SourceRow,
 } from "./registry-sources-view";
 import { useMe } from "./Shell";
+import { Button } from "./ui/Button";
+import { DenseTable, type DenseColumn } from "./ui/DenseTable";
+import { PlusIcon } from "./ui/icons";
+import { PageHeader } from "./ui/PageHeader";
 import { formatDay, formatDateTime } from "./view-model";
 
 const t = messages.registrySources;
+
+const COLUMNS: readonly DenseColumn[] = [
+  { id: "country", label: t.columns.country },
+  { id: "subdivision", label: t.columns.subdivision },
+  { id: "name", label: t.columns.name },
+  { id: "type", label: t.columns.type },
+  { id: "checked", label: t.columns.checked },
+  { id: "updated", label: t.columns.updated },
+  { id: "state", label: t.columns.state },
+];
+
+/** The column of the gesture, an administrator's alone (RG101). */
+const EDIT_COLUMNS: readonly DenseColumn[] = [
+  ...COLUMNS,
+  { id: "action", label: t.columns.action, labelHidden: true },
+];
 
 function SourcesTable({
   id,
@@ -50,102 +65,81 @@ function SourcesTable({
   note,
   empty,
   rows,
+  state,
   canEdit,
   onEdit,
 }: {
   id: string;
   title: string;
   note?: string;
-  empty?: string;
+  empty: string;
   rows: readonly SourceRow[];
+  state: "loading" | "ready";
   canEdit: boolean;
   onEdit: (row: SourceRow) => void;
 }) {
-  const columns = [
-    t.columns.country,
-    t.columns.subdivision,
-    t.columns.name,
-    t.columns.type,
-    t.columns.checked,
-    t.columns.updated,
-    t.columns.state,
-    ...(canEdit ? [t.columns.action] : []),
-  ];
   return (
-    <section aria-labelledby={id} className={SECTION_CLASSES}>
-      <h2 id={id} className={SECTION_TITLE}>
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className={LIST_TITLE_CLASSES}>
         {title}
       </h2>
-      {note === undefined ? null : <p className={HELP_CLASSES}>{note}</p>}
-      {rows.length === 0 ? (
-        <p className={DD_CLASSES}>{empty}</p>
-      ) : (
-        <DenseTableRegion label={t.tableLabel(title)}>
-          <table className={TABLE_CLASSES}>
-            <thead>
-              <tr>
-                {columns.map((header) => (
-                  <th key={header} scope="col" className={TH_CLASSES}>
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const link = sourceLinkOf(row);
-                return (
-                  <tr key={row.id} data-source={row.id}>
-                    <td className={TD_CLASSES}>{sourceCountryWords(row)}</td>
-                    <td className={`${TD_CLASSES} tabular-nums`}>
-                      {sourceSubdivisionWords(row)}
-                    </td>
-                    <td className={TD_CLASSES}>
-                      <span className="font-semibold">{row.name}</span>
-                      {link === null ? (
-                        <span className={`${HELP_CLASSES} block`}>
-                          {t.noLink}
-                        </span>
-                      ) : (
-                        <a
-                          href={link}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className={`${LINK_CLASSES} block`}
-                        >
-                          {t.open(row.name)}
-                        </a>
-                      )}
-                    </td>
-                    <td className={TD_CLASSES}>{t.types[row.sourceType]}</td>
-                    <td className={`${TD_CLASSES} tabular-nums`}>
-                      {formatDay(row.checkedOn)}
-                    </td>
-                    <td className={`${TD_CLASSES} tabular-nums`}>
-                      {formatDateTime(row.updatedAt)}
-                    </td>
-                    <td className={TD_CLASSES}>
-                      {row.isActive ? t.state.active : t.state.inactive}
-                    </td>
-                    {canEdit ? (
-                      <td className={TD_CLASSES}>
-                        <button
-                          type="button"
-                          id={`edit-source-${row.id}`}
-                          onClick={() => onEdit(row)}
-                          className={SMALL_SECONDARY_CLASSES}
-                        >
-                          {t.edit(row.name)}
-                        </button>
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </DenseTableRegion>
-      )}
+      {note === undefined ? null : <p className={NOTE_CLASSES}>{note}</p>}
+      <DenseTable
+        caption={t.tableLabel(title)}
+        state={state === "ready" && rows.length === 0 ? "empty" : state}
+        message={<p className="text-sm text-text-secondary">{empty}</p>}
+        columns={canEdit ? EDIT_COLUMNS : COLUMNS}
+        rows={rows.map((row) => {
+          const link = sourceLinkOf(row);
+          return {
+            id: row.id,
+            attributes: { "data-source": row.id },
+            cells: [
+              sourceCountryWords(row),
+              <span key="subdivision" className="tabular-nums">
+                {sourceSubdivisionWords(row)}
+              </span>,
+              <span key="name" className="flex flex-col">
+                <span className="font-semibold">{row.name}</span>
+                {link === null ? (
+                  <span className={NOTE_CLASSES}>{t.noLink}</span>
+                ) : (
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className={ROW_LINK_CLASSES}
+                  >
+                    {t.open(row.name)}
+                  </a>
+                )}
+              </span>,
+              t.types[row.sourceType],
+              <span key="checked" className="tabular-nums">
+                {formatDay(row.checkedOn)}
+              </span>,
+              <span key="updated" className="tabular-nums">
+                {formatDateTime(row.updatedAt)}
+              </span>,
+              row.isActive ? t.state.active : t.state.inactive,
+              ...(canEdit
+                ? [
+                    <button
+                      key="edit"
+                      type="button"
+                      id={`edit-source-${row.id}`}
+                      aria-label={t.edit(row.name)}
+                      onClick={() => onEdit(row)}
+                      className={ROW_BUTTON_CLASSES}
+                    >
+                      {t.editShort}
+                    </button>,
+                  ]
+                : []),
+            ],
+          };
+        })}
+      />
     </section>
   );
 }
@@ -154,6 +148,7 @@ export function RegistrySourcesScreen() {
   const me = useMe();
   const router = useRouter();
   const alive = useRef(false);
+  const addRef = useRef<HTMLButtonElement>(null);
   const canEdit = canEditSources(me.role);
   const [rows, setRows] = useState<SourceRow[] | null>(null);
   const [error, setError] = useState(false);
@@ -186,6 +181,10 @@ export function RegistrySourcesScreen() {
     };
   }, [load]);
 
+  function focusAdd() {
+    window.setTimeout(() => addRef.current?.focus(), 0);
+  }
+
   function onSaved(source: VerificationRegistrySourceAdminRow) {
     setRows((current) =>
       current === null
@@ -206,99 +205,99 @@ export function RegistrySourcesScreen() {
     setSaved(t.add.added(source.name, where));
     // the server's order (the country, its States after it) is the one shown: read again
     void load();
-    window.setTimeout(() => document.getElementById("add-source")?.focus(), 0);
+    focusAdd();
+  }
+
+  function edit(row: SourceRow) {
+    setSaved(null);
+    setAdding(false);
+    setEditing(row.id);
   }
 
   const editedRow =
     editing === null ? null : (rows?.find((row) => row.id === editing) ?? null);
   const parts = rows === null ? null : partitionSources(rows);
+  const state = parts === null ? "loading" : "ready";
 
   return (
     <>
-      <h1 className={TITLE_CLASSES}>{t.title}</h1>
-      <p className={LEAD_CLASSES}>{t.lead}</p>
-      <p className={HELP_CLASSES}>{canEdit ? t.leadAdmin : t.leadAgent}</p>
-      {canEdit ? <p className={HELP_CLASSES}>{t.leadAddAdmin}</p> : null}
-      {canEdit && !adding ? (
-        <button
-          type="button"
-          id="add-source"
-          onClick={() => {
-            setSaved(null);
-            setEditing(null);
-            setAdding(true);
-          }}
-          className={`${SMALL_PRIMARY_CLASSES} self-start`}
-        >
-          {t.add.open}
-        </button>
-      ) : null}
+      <PageHeader
+        title={t.title}
+        lead={t.lead}
+        className="-my-4"
+        actions={
+          canEdit && !adding ? (
+            <Button
+              ref={addRef}
+              icon={<PlusIcon className="size-(--size-icon-sm)" />}
+              onClick={() => {
+                setSaved(null);
+                setEditing(null);
+                setAdding(true);
+              }}
+            >
+              {t.add.open}
+            </Button>
+          ) : undefined
+        }
+      />
+      <div className="flex flex-col gap-1">
+        <p className={NOTE_CLASSES}>{canEdit ? t.leadAdmin : t.leadAgent}</p>
+        {canEdit ? <p className={NOTE_CLASSES}>{t.leadAddAdmin}</p> : null}
+      </div>
       {saved === null ? null : (
         <p role="status" className={SUCCESS_CLASSES}>
           {saved}
         </p>
       )}
+      {canEdit && adding ? (
+        <RegistrySourceAdder
+          onAdded={onAdded}
+          onCancel={() => {
+            setAdding(false);
+            focusAdd();
+          }}
+        />
+      ) : null}
+      {canEdit && editedRow !== null ? (
+        <RegistrySourceEditor
+          key={editedRow.id}
+          row={editedRow}
+          onSaved={onSaved}
+          onCancel={() => setEditing(null)}
+        />
+      ) : null}
       {error ? (
         <>
           <ErrorNotice>{t.error}</ErrorNotice>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            className="self-start"
             onClick={() => void load()}
-            className={`${SMALL_PRIMARY_CLASSES} self-start`}
           >
             {t.retry}
-          </button>
+          </Button>
         </>
-      ) : parts === null ? (
-        <p role="status" className={HELP_CLASSES}>
-          {messages.common.loading}
-        </p>
       ) : (
         <>
-          {canEdit && adding ? (
-            <RegistrySourceAdder
-              onAdded={onAdded}
-              onCancel={() => {
-                setAdding(false);
-                window.setTimeout(
-                  () => document.getElementById("add-source")?.focus(),
-                  0,
-                );
-              }}
-            />
-          ) : null}
-          {canEdit && editedRow !== null ? (
-            <RegistrySourceEditor
-              key={editedRow.id}
-              row={editedRow}
-              onSaved={onSaved}
-              onCancel={() => setEditing(null)}
-            />
-          ) : null}
           <SourcesTable
             id="registry-sources-inactive"
             title={t.inactiveTitle}
             note={t.inactiveNote}
             empty={t.inactiveNone}
-            rows={parts.inactive}
+            rows={parts?.inactive ?? []}
+            state={state}
             canEdit={canEdit}
-            onEdit={(row) => {
-              setSaved(null);
-              setAdding(false);
-              setEditing(row.id);
-            }}
+            onEdit={edit}
           />
           <SourcesTable
             id="registry-sources-active"
             title={t.activeTitle}
             empty={t.activeNone}
-            rows={parts.active}
+            rows={parts?.active ?? []}
+            state={state}
             canEdit={canEdit}
-            onEdit={(row) => {
-              setSaved(null);
-              setAdding(false);
-              setEditing(row.id);
-            }}
+            onEdit={edit}
           />
         </>
       )}

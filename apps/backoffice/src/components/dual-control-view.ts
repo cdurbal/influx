@@ -102,6 +102,28 @@ export function objectWordsOf(view: Pick<View, "action" | "target">): string[] {
   }
 }
 
+/** A request a settings screen says is waiting: its address and what it asks, in words. */
+export type PendingRequest = { id: string; object: string };
+
+/**
+ * E21-Q19, E21.6-CA02: the requests of these actions still waiting for their second validation, as apps/api serves
+ * them; a request confirmed, cancelled or expired is not one.
+ */
+export function pendingRequestsOf(
+  requests: readonly Pick<View, "id" | "state" | "action" | "target">[],
+  codes: readonly View["action"]["code"][],
+): PendingRequest[] {
+  return requests
+    .filter(
+      (request) =>
+        request.state === "pending" && codes.includes(request.action.code),
+    )
+    .map((request) => ({
+      id: request.id,
+      object: objectWordsOf(request).join(" · "),
+    }));
+}
+
 /** The action and its object, as the list and the line « Action » of E21.3 write it (E21.2-S02, E21.3-S04). */
 export function actionPhraseOf(view: Pick<View, "action" | "target">): string {
   return [

@@ -7,6 +7,7 @@ import {
   confirmRefusalOf,
   degradedNoticeOf,
   objectWordsOf,
+  pendingRequestsOf,
   recordHrefOf,
   requesterWords,
   targetUnreadable,
@@ -161,5 +162,39 @@ describe("E21.3-T02, E21.3-T04, RUK-S S2: the words of the confirmation", () => 
     expect(refusal).not.toContain("Rôle requis");
     expect(confirmRefusalOf("forbidden", [])).toBeNull();
     expect(confirmRefusalOf("conflict", ["conflict_of_interest"])).toBeNull();
+  });
+});
+
+describe("E21.6-CA02, E21-Q19: the requests a settings screen says are waiting", () => {
+  const apollo = (
+    state: DualControlViewBody["state"],
+  ): DualControlViewBody => ({
+    ...view({
+      action: {
+        code: "leads.change_apollo_setting",
+        setting: { key: "apollo_excluded_countries", value: ["CH"] },
+      },
+      target: null,
+    }),
+    state,
+  });
+
+  it("keeps the pending requests of its actions alone, their object in words", () => {
+    const codes = ["leads.change_apollo_setting"] as const;
+    expect(pendingRequestsOf([apollo("pending"), view({})], codes)).toEqual([
+      {
+        id: apollo("pending").id,
+        object: objectWordsOf(apollo("pending")).join(" · "),
+      },
+    ]);
+    for (const state of [
+      "confirmed",
+      "degraded",
+      "cancelled",
+      "expired",
+    ] as const) {
+      expect(pendingRequestsOf([apollo(state)], codes)).toEqual([]);
+    }
+    expect(pendingRequestsOf([], codes)).toEqual([]);
   });
 });

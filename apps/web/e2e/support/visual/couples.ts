@@ -50,6 +50,11 @@ import {
   showMockupInvitations,
   type InvitationsState,
 } from "./invitations-answers";
+import {
+  APOLLO_PATH,
+  showMockupApollo,
+  type ApolloState,
+} from "./apollo-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
   recordPathOf,
@@ -1124,6 +1129,74 @@ const INVITATIONS_COUPLES: readonly VisualCouple[] = [
   invitationsCouple("invitation-creee"),
   invitationsCouple("comptes"),
 ];
+
+// RUK-09: the Apollo settings (E21.6 `apollo`), signed in as an admin, the reads answered with the mockup's values and
+// its one pending change.
+function apolloCouple(state: ApolloState): VisualCouple {
+  const header = 'header.lhead[data-when="apollo"]';
+  const notice = '.notice[data-when="apollo"]';
+  const section = (title: string) => `section.sec2[aria-labelledby="${title}"]`;
+  const form = (key: string) => `main section[data-setting="${key}"]`;
+  const scope = section("h-scope");
+  const countries = section("h-ctry");
+  const basis = section("h-lb");
+  return {
+    id: `E21.6:${state}`,
+    mockup: { file: "proto-bo-admin.html", state },
+    app: {
+      front: "backoffice",
+      path: APOLLO_PATH,
+      load: { space: "backoffice", options: { role: "admin" } },
+      ready: "main h1",
+      prepare: (page) => showMockupApollo(page),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: header, app: "main > header" },
+      { name: "notice", mockup: notice, app: "main [data-pending-request]" },
+      { name: "scope", mockup: scope, app: form("apollo_scope") },
+      {
+        name: "countries",
+        mockup: countries,
+        app: form("apollo_excluded_countries"),
+      },
+      { name: "basis", mockup: basis, app: form("apollo_legal_basis") },
+    ],
+    matrix: [
+      { name: "E21.6-S01", mockup: `${header} h1`, app: "main h1" },
+      {
+        name: "E21.6-S02",
+        mockup: notice,
+        app: "main [data-pending-request]",
+      },
+      {
+        name: "E21.6-S03",
+        mockup: `${scope} summary`,
+        app: `${form("apollo_scope")} summary`,
+      },
+      {
+        name: "E21.6-S04",
+        mockup: `${countries} .tags .tag:first-child`,
+        app: `${form("apollo_excluded_countries")} ul li:first-child`,
+      },
+      {
+        name: "E21.6-S05",
+        mockup: `${basis} dl`,
+        app: `${form("apollo_legal_basis")} dl`,
+      },
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const APOLLO_COUPLES: readonly VisualCouple[] = [apolloCouple("apollo")];
 
 /**
  * E01.0, the member shell, against proto-accueils.html (E01a §2, §3): the lines S02 to S16 this mockup
@@ -5276,6 +5349,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...DUAL_CONTROL_COUPLES,
   // RUK-08: the member invitations, listed and one created, and the internal accounts (E21.4, E21.5).
   ...INVITATIONS_COUPLES,
+  // RUK-09: the Apollo settings (E21.6).
+  ...APOLLO_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

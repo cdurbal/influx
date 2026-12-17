@@ -565,6 +565,20 @@ test("CA62: a refused Apollo key raises a visible alert for the admin, with the 
   expect(waiting).toBeGreaterThanOrEqual(3);
 });
 
+/** E21.6-S04: a country added to the list being asked for, from the fold of the excluded countries. */
+async function addExcludedCountry(
+  section: Locator,
+  code: string,
+): Promise<void> {
+  await section.getByText(m.apollo.countriesFold).click();
+  await section
+    .getByRole("combobox", { name: m.apollo.country, exact: true })
+    .selectOption(code);
+  await section
+    .getByRole("button", { name: m.apollo.addCountry, exact: true })
+    .click();
+}
+
 test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, action to validate nor internal account, is refused on their address, and the attempt is journaled once", async ({
   page,
 }) => {
@@ -595,6 +609,12 @@ test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, acti
       ),
     )
     .toContain("leads.read_apollo_settings");
+
+  // RUK-09 (S6): the refusal of the search settings is not journaled (EC-L3G-10-1), so it says no attempt was.
+  await page.goto(bo("/reglages/recherche"));
+  await expect(
+    page.getByRole("alert").filter({ hasText: m.searchSettings.forbidden }),
+  ).toBeVisible();
 
   // RUK-07 (S5): on the actions awaiting validation, one read and one refusal, never the team's list besides.
   await page.goto(bo("/double-validation"));
@@ -749,7 +769,7 @@ test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for th
   await other.close();
 });
 
-test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its excluded countries", async ({
+test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, RUK-T2: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its excluded countries, a change only asked", async ({
   page,
 }) => {
   const tag = runTag("axe");
@@ -781,23 +801,34 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
     );
     expect(reads.filter((line) => line.subjectId === member)).toHaveLength(1);
 
-    // 0141: a block-list, here with two countries, named in words.
-    await restoreApolloSetting("apollo_excluded_countries", ["DE", "IT"]);
+    // 0141: a block-list; empty, it says it excludes no country (E21.6-CA03).
+    await restoreApolloSetting("apollo_excluded_countries", []);
     await page.goto(bo("/reglages/apollo"));
-    const exclusions = page.getByRole("form", { name: m.apollo.countries });
-    await expect(exclusions).toContainText(
-      m.apollo.settingLine(
-        m.apollo.countries,
-        `${country("DE")}, ${country("IT")}`,
-      ),
-    );
-    await expect(exclusions.getByLabel(m.apollo.countries)).toHaveValue(
-      "DE IT",
-    );
-    await expectNoAxeViolation(page, "réglages Apollo");
+    const exclusions = page.getByRole("region", {
+      name: m.apollo.countries,
+    });
+    await expect(exclusions).toContainText(m.apollo.countriesEmpty);
+
+    // Here with two countries, named in words, each with its cross.
+    await restoreApolloSetting("apollo_excluded_countries", ["DE", "IT"]);
+    await page.reload();
+    await expect(exclusions.getByRole("listitem")).toHaveText([
+      m.apollo.countryTag(country("DE"), "DE"),
+      m.apollo.countryTag(country("IT"), "IT"),
+    ]);
 
     // The dual control of a change of the list: its own screen (PD2), then abandoned.
-    await exclusions.getByLabel(m.apollo.countries).fill("DE IT ES");
+    await addExcludedCountry(exclusions, "ES");
+    await exclusions
+      .getByRole("button", { name: m.apollo.removeCountry(country("IT")) })
+      .click();
+    await expect(exclusions.getByRole("listitem")).toHaveCount(2);
+    await expectNoAxeViolation(page, "réglages Apollo");
+    await exclusions.getByRole("button", { name: m.apollo.change }).click();
+    // the reason is demanded, and what was chosen stays (RG116)
+    await expect(exclusions.getByRole("alert")).toContainText(
+      m.common.reasonPlaceholder,
+    );
     await exclusions
       .getByLabel(m.common.reason)
       .selectOption({ label: m.apollo.reasons.legal_restriction });
@@ -807,6 +838,11 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
       m.dualControl.requestTitle,
     );
     await expectNoAxeViolation(page, "double validation");
+    // nothing is changed from the settings screen (E21.6-CA01)
+    expect(await apolloSetting("apollo_excluded_countries")).toEqual([
+      "DE",
+      "IT",
+    ]);
     await page.getByRole("button", { name: m.dualControl.refuse }).click();
     await expect(
       page.getByRole("status").filter({ hasText: m.dualControl.cancelled }),
@@ -2481,7 +2517,7 @@ test("DS-10: the home of an admin passes axe (WCAG 2.2 AA) at 1024 and 1440 px",
   }
 });
 
-test("DS-12b: the dual control, the Apollo settings, the internal accounts and the technical health pass axe (WCAG 2.2 AA) at 1024 and 1440 px", async ({
+test("DS-12b, E21.6-T01, E21.6-CA02, RUK-T3: the dual control, the settings, the internal accounts and the technical health pass axe (WCAG 2.2 AA) at 1024 and 1440 px; an open request is said, and a single administrator asks no change of the search", async ({
   page,
 }) => {
   const admin = await seedInternal(page, "admin", "Zoé");
@@ -2501,10 +2537,14 @@ test("DS-12b: the dual control, the Apollo settings, the internal accounts and t
     // A pending request (the weakened form, the one that holds a countdown) and its list.
     await restoreApolloSetting("apollo_excluded_countries", ["DE"]);
     await page.goto(bo("/reglages/apollo"));
-    const exclusions = page.getByRole("form", { name: m.apollo.countries });
-    await expect(exclusions.getByLabel(m.apollo.countries)).toHaveValue("DE");
+    const exclusions = page.getByRole("region", {
+      name: m.apollo.countries,
+    });
+    await expect(exclusions.getByRole("listitem")).toHaveText([
+      m.apollo.countryTag(country("DE"), "DE"),
+    ]);
     await axeAt("réglages Apollo");
-    await exclusions.getByLabel(m.apollo.countries).fill("DE IT");
+    await addExcludedCountry(exclusions, "IT");
     await exclusions
       .getByLabel(m.common.reason)
       .selectOption({ label: m.apollo.reasons.legal_restriction });
@@ -2514,6 +2554,33 @@ test("DS-12b: the dual control, the Apollo settings, the internal accounts and t
       page.getByRole("status").filter({ hasText: m.dualControl.degraded }),
     ).toBeVisible();
     await axeAt("double validation en mode différé");
+    const requestPath = new URL(page.url()).pathname;
+
+    // E21.6-CA02: the open request is said on the settings screen, with the way to its own screen.
+    await page.goto(bo("/reglages/apollo"));
+    await expect(
+      page.locator(`[data-pending-request] a[href="${requestPath}"]`),
+    ).toHaveText(m.invitations.openDualControl);
+
+    // RUK-T3: the search settings have no degraded mode; alone, the change is refused and nothing is asked.
+    await page.goto(bo("/reglages/recherche"));
+    const anonymity = page.getByRole("form", {
+      name: m.searchSettings.anonymity.title,
+    });
+    const k = anonymity.getByLabel(m.searchSettings.anonymity.label);
+    await anonymity.getByText(m.searchSettings.change, { exact: true }).click();
+    await k.fill(String(Number(await k.inputValue()) === 50 ? 49 : 50));
+    await anonymity
+      .getByLabel(m.searchSettings.reasonLabel)
+      .selectOption({ label: m.searchSettings.reasons.founder_decision });
+    await axeAt("réglages de la recherche");
+    await anonymity
+      .getByRole("button", { name: m.searchSettings.submit })
+      .click();
+    await expect(anonymity.getByRole("alert")).toContainText(
+      m.dualControl.noPeerAdmin,
+    );
+    expect(new URL(page.url()).pathname).toBe("/reglages/recherche");
 
     await page.goto(bo("/double-validation"));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -3166,6 +3233,7 @@ test("L3G-E2: an administrator asks to change the thresholds of the critical mas
     form.getByLabel(searchSettings.mass.publishedProfiles),
   ).toHaveValue(String(current.publishedProfiles));
   // the same value asks nothing; a reason is demanded
+  await form.getByText(searchSettings.change, { exact: true }).click();
   await form.getByRole("button", { name: searchSettings.submit }).click();
   await expect(form).toContainText(searchSettings.problems.unchanged);
   await form.getByLabel(searchSettings.mass.publishedProfiles).fill(wanted);

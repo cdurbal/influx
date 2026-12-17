@@ -4,12 +4,25 @@
 // proto-bo-recherche.html), and of the queue of the synchronisation failures E21.1 (RUK-06, the two states of
 // proto-bo-admin.html) with what its opening changes in the list of the registered members E16.2, and of the actions
 // awaiting a second administrator E21.2 and E21.3 (RUK-07, three states of proto-bo-admin.html), and of the member
-// invitations E21.4 and the internal accounts E21.5 (RUK-08, three states of proto-bo-admin.html): the lines the tool
+// invitations E21.4 and the internal accounts E21.5 (RUK-08, three states of proto-bo-admin.html), and of the Apollo
+// settings E21.6 (RUK-09, the state `apollo`): the lines the tool
 // reported at 1 024, 1 280 and 1 440 px, written by cause, as RUJ does. Submitted to the founder at F1a of RUK and, once granted, written in 06b §7
 // (`status` then `granted`). A new difference fails, and so does one that no longer shows.
 import type { SubmittedDeviation } from "./app-deviations.ts";
 
 export const RUK_CAUSES = {
+  apolloZones:
+    "The landmarks of the Apollo settings (C59, RUK-09): the crumb is the shell's (Administration › Réglages Apollo), not in main; the three sections are regions named by their headings, as the mockup draws them",
+  apolloHead:
+    "The head of E21.6 as ui/PageHeader draws it (C02): the crumb in the shell, the h1 to the width of its words; what the crumb no longer pushes up",
+  apolloNotice:
+    "The notice of a waiting change (E21b §4, E21.6-S02): its object in the words of the dual control, read from the value requested (the whole list asked for), where the mockup writes a phrase of its own (« exclure la Suisse »); it wraps on two lines",
+  apolloScope:
+    "The fold « Changer le périmètre » of ui/Disclosure (44 px): its summary names the group, its ring is rounded, its chevron is the house's 20 px; what the lines above push down",
+  apolloCountries:
+    "The excluded countries (E21-Q20, RU-26): a named list whose tags carry the cross « Retirer {pays} »; the date of the last change after the sentence, as served; the fold holds the country to add, the reason and the request",
+  apolloBasis:
+    "The legal basis (E21-Q20, RU-26): the third fold « Changer la base légale » (default, exceptions by country) and the date of the last change, which the mockup does not draw",
   zones:
     "The landmarks of the record (C59): the crumb is the shell's (usePageCrumb), not in main; each table is a region named by its caption (C58); the column of the properties and its groups are named as RUK-01 wrote them, the identified ones with their mark read in parentheses (C62)",
   head: "The head of the record as RUK-01 and RUK-03 wrote it: the crumb in the shell; the h1 reads its mark in parentheses and, for a creator, the legal name with its mark and the non-gendered role (« Créateur », « inscription le », E06-Q12); the brand's logo is the LogoPlate named after the brand; the logged read is a status in the frozen words of the key, without the mockup's hour; « Voir la page publique » says its new tab; « Voir le profil anonyme » says its new tab and leads to the anonymous profile of the backoffice (RUK-03b); « (vous) » follows the owner only where the API serves him",
@@ -6793,6 +6806,182 @@ const ENTRIES: readonly Entry[] = [
   [
     "E21.5:comptes",
     7,
+    "content",
+    [1024, 1280, 1440],
+    ["N3 content: beyond 0.5 % of the zone"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    1,
+    "apolloZones",
+    [1024, 1280, 1440],
+    [
+      'N1 zones: main | navigation "Fil d\'Ariane" | region "Périmètre" | region "Pays exclus de la prospection" | region "Base légale" → main | region "Périmètre" | region "Pays exclus de la prospection" | region "Base légale"',
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    2,
+    "apolloHead",
+    [1024],
+    ["N2 E21.6-S01[0] <h1> width: 713 → 211.078125 (501.92 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    3,
+    "apolloHead",
+    [1024, 1280, 1440],
+    [
+      'N1 head: aria line 1: "- navigation \\"Fil d\'Ariane\\":" → null',
+      'N1 head: aria line 2: "  - link \\"Administration\\":" → null',
+      'N1 head: aria line 3: "    - /url: {variable}" → null',
+      'N1 head: aria line 4: "  - text: Réglages Apollo" → null',
+      "N1 head: icons: chevron-right → ",
+      "N2 E21.6-S01[0] <h1> y: 102.375 → 119.484375 (17.11 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    4,
+    "apolloHead",
+    [1280],
+    ["N2 E21.6-S01[0] <h1> width: 953.625 → 211.078125 (742.55 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    5,
+    "apolloHead",
+    [1440],
+    ["N2 E21.6-S01[0] <h1> width: 1104 → 211.078125 (892.92 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    6,
+    "apolloNotice",
+    [1024],
+    ["N2 E21.6-S02[0] <div> height: 47.6875 → 69.375 (21.69 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    7,
+    "apolloNotice",
+    [1024, 1280, 1440],
+    [
+      'N1 notice: aria line 2: "  - text: \\"Un changement attend sa seconde validation : exclure la Suisse.\\"" → "  - text: \\"Un changement attend sa seconde validation : Pays exclus de la prospection — Allemagne, Canada, Suisse.\\""',
+      "N2 E21.6-S02[0] <div> y: 188.25 → 209.359375 (21.11 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    8,
+    "apolloScope",
+    [1024],
+    ["N2 E21.6-S03[0] <summary> y: 355.421875 → 394.21875 (38.80 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    9,
+    "apolloScope",
+    [1024, 1280, 1440],
+    [
+      'N1 scope: aria line 4: "  - group:" → "  - group: Changer le périmètre"',
+      'N1 scope: aria line 5: "    - text: Changer le périmètre" → null',
+      "N2 E21.6-S03[0] <summary> border-bottom-left-radius: 0px → 12px",
+      "N2 E21.6-S03[0] <summary> border-bottom-right-radius: 0px → 12px",
+      "N2 E21.6-S03[0] <summary> border-top-left-radius: 0px → 12px",
+      "N2 E21.6-S03[0] <summary> border-top-right-radius: 0px → 12px",
+      "N2 E21.6-S03[0] <summary> width: 150.6875 → 154.6875 (4.00 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    10,
+    "apolloScope",
+    [1280, 1440],
+    ["N2 E21.6-S03[0] <summary> y: 355.421875 → 372.53125 (17.11 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    11,
+    "apolloCountries",
+    [1024],
+    ["N2 E21.6-S04[0] <span> y: 485.21875 → 520.015625 (34.80 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    12,
+    "apolloCountries",
+    [1024, 1280, 1440],
+    [
+      'N1 countries: aria line 3: "  - text: Allemagne (DE) Canada (CA)" → "  - list \\"Pays exclus de la prospection\\":"',
+      'N1 countries: aria line 4: "  - paragraph: Tous les pays sont prospectés sauf ceux de la liste." → "    - listitem:"',
+      'N1 countries: aria line 5: "  - group:" → "      - text: Allemagne (DE)"',
+      'N1 countries: aria line 6: "    - text: Ajouter ou retirer un pays" → "      - button \\"Retirer Allemagne\\""',
+      'N1 countries: aria line 7: null → "      - button \\"Retirer Canada\\""',
+      'N1 countries: aria line 7: null → "      - text: Canada (CA)"',
+      'N1 countries: aria line 7: null → "    - listitem:"',
+      'N1 countries: aria line 7: null → "  - group: Ajouter ou retirer un pays"',
+      'N1 countries: aria line 7: null → "  - paragraph: Tous les pays sont prospectés sauf ceux de la liste. · modifié le 12/11/2026"',
+      "N1 countries: icons: chevron-right,chevron-down → x,x,chevron-right",
+      "N2 E21.6-S04[0] <span> column-gap: normal → 4px",
+      "N2 E21.6-S04[0] <span> padding-right: 12px → 4px",
+      "N2 E21.6-S04[0] <span> row-gap: normal → 4px",
+      "N2 E21.6-S04[0] <span> tag: span → li",
+      "N2 E21.6-S04[0] <span> width: 115.28125 → 135.28125 (20.00 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    13,
+    "apolloCountries",
+    [1280, 1440],
+    ["N2 E21.6-S04[0] <span> y: 485.21875 → 498.328125 (13.11 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    14,
+    "apolloBasis",
+    [1024],
+    ["N2 E21.6-S05[0] <dl> y: 689.609375 → 720.40625 (30.80 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    15,
+    "apolloBasis",
+    [1024, 1280, 1440],
+    [
+      'N1 basis: aria line 7: null → "  - group: Changer la base légale"',
+      'N1 basis: aria line 7: null → "  - paragraph: modifié le 12/11/2026"',
+      "N1 basis: icons:  → chevron-right",
+    ],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    16,
+    "apolloBasis",
+    [1280, 1440],
+    ["N2 E21.6-S05[0] <dl> y: 689.609375 → 698.71875 (9.11 px > 1 px)"],
+    [],
+  ],
+  [
+    "E21.6:apollo",
+    17,
     "content",
     [1024, 1280, 1440],
     ["N3 content: beyond 0.5 % of the zone"],

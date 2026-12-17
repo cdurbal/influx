@@ -191,8 +191,14 @@ describe("RUC-T2: the forms and the choices of the backoffice (02a, BO)", () => 
   it("draws segments and tags of 32 px and a summary of 28 px", () => {
     expect(segmentClasses("views", false)).toContain("min-h-(--size-chip)");
     expect(TAG_CLASSES).toContain("min-h-(--size-chip)");
-    expect(disclosureSummaryClasses("change")).toContain(
+    expect(disclosureSummaryClasses("fold")).toContain(
       "min-h-(--size-bo-control)",
+    );
+  });
+
+  it("E21.6-CA01: draws the fold « Changer » of a setting as a line of 44 px (RUK-09)", () => {
+    expect(disclosureSummaryClasses("change")).toContain(
+      "min-h-(--size-touch-target)",
     );
   });
 

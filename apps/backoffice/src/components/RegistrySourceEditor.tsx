@@ -9,22 +9,17 @@
 import type { VerificationRegistrySourceAdminRow } from "@influx/contracts/verification";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES, inputClasses } from "./auth-classes";
 import { ActionFeedback } from "./ActionFeedback";
 import { saveRegistrySource } from "./backoffice-api";
-import {
-  BLOCK_TITLE,
-  FIELD_CLASSES,
-  SECTION_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
+import {
+  controlClasses,
+  FIELD_CLASSES,
+  FIELD_LABEL_CLASSES,
+  NOTE_CLASSES,
+  PANEL_ACTIONS_CLASSES,
+  PANEL_TITLE_CLASSES,
+} from "./InvitationParts";
 import {
   changeLines,
   describedByOf,
@@ -37,6 +32,10 @@ import {
   type SourceProblem,
   type SourceRow,
 } from "./registry-sources-view";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import { DenseTable } from "./ui/DenseTable";
+import { innerPanelClasses } from "./ui/inner-panel-classes";
 import { useAction } from "./use-action";
 
 const t = messages.registrySources;
@@ -152,22 +151,22 @@ export function RegistrySourceEditor({
       noValidate
       aria-labelledby={ids.title}
       onSubmit={review}
-      className={SECTION_CLASSES}
+      className={innerPanelClasses("form")}
     >
       <h2
         id={ids.title}
         ref={title}
         tabIndex={-1}
-        className="font-display text-title-section font-bold tracking-heading text-text-primary"
+        className={PANEL_TITLE_CLASSES}
       >
         {t.editorTitle(row.name)}
       </h2>
-      <p className={HELP_CLASSES}>
+      <p className={NOTE_CLASSES}>
         {t.countryLine(sourceCountryWords(row), row.subdivisionCode)}
       </p>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.name} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.name} className={FIELD_LABEL_CLASSES}>
           {t.fields.name}
         </label>
         <input
@@ -181,7 +180,7 @@ export function RegistrySourceEditor({
             nameProblem === null ? null : ids.nameError,
           )}
           onChange={(event) => set({ name: event.target.value })}
-          className={inputClasses(nameProblem !== null)}
+          className={controlClasses(nameProblem !== null)}
         />
         {nameProblem === null ? null : (
           <ErrorNotice id={ids.nameError} announce={false}>
@@ -191,7 +190,7 @@ export function RegistrySourceEditor({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.url} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.url} className={FIELD_LABEL_CLASSES}>
           {t.fields.url}
         </label>
         <input
@@ -208,9 +207,9 @@ export function RegistrySourceEditor({
           )}
           aria-invalid={urlProblem !== null || undefined}
           onChange={(event) => set({ url: event.target.value })}
-          className={`${inputClasses(urlProblem !== null)} font-mono`}
+          className={cn(controlClasses(urlProblem !== null), "font-mono")}
         />
-        <p id={ids.urlHelp} className={HELP_CLASSES}>
+        <p id={ids.urlHelp} className={NOTE_CLASSES}>
           {t.fields.urlHelp}
         </p>
         {urlProblem === null ? null : (
@@ -221,7 +220,7 @@ export function RegistrySourceEditor({
       </div>
 
       <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.checkedOn} className={SMALL_LABEL_CLASSES}>
+        <label htmlFor={ids.checkedOn} className={FIELD_LABEL_CLASSES}>
           {t.fields.checkedOn}
         </label>
         <input
@@ -234,9 +233,9 @@ export function RegistrySourceEditor({
           )}
           aria-invalid={dayProblem !== null || undefined}
           onChange={(event) => set({ checkedOn: event.target.value })}
-          className={inputClasses(dayProblem !== null)}
+          className={controlClasses(dayProblem !== null)}
         />
-        <p id={ids.checkedOnHelp} className={HELP_CLASSES}>
+        <p id={ids.checkedOnHelp} className={NOTE_CLASSES}>
           {t.fields.checkedOnHelp}
         </p>
         {dayProblem === null ? null : (
@@ -261,7 +260,7 @@ export function RegistrySourceEditor({
           />
           {t.fields.active}
         </label>
-        <p id={ids.activeHelp} className={HELP_CLASSES}>
+        <p id={ids.activeHelp} className={NOTE_CLASSES}>
           {t.fields.activeHelp}
         </p>
       </div>
@@ -273,98 +272,71 @@ export function RegistrySourceEditor({
       ) : null}
 
       {lines === null ? (
-        <div className="flex flex-wrap gap-3">
-          <button
-            ref={reviewButton}
-            type="submit"
-            className={SMALL_PRIMARY_CLASSES}
-          >
+        <div className={PANEL_ACTIONS_CLASSES}>
+          <Button ref={reviewButton} type="submit">
             {t.review}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className={SMALL_SECONDARY_CLASSES}
-          >
+          </Button>
+          <Button variant="text" onClick={onCancel}>
             {t.cancel}
-          </button>
+          </Button>
         </div>
       ) : (
         <section
           aria-labelledby={ids.review}
-          className="flex flex-col gap-3 rounded-md border-(length:--border-width-thin) border-border-strong p-3"
+          className="flex flex-col gap-3 border-t-(length:--border-width-thin) border-border-default pt-3"
         >
           <h3
             id={ids.review}
             ref={reviewTitle}
             tabIndex={-1}
-            className={BLOCK_TITLE}
+            className={PANEL_TITLE_CLASSES}
           >
             {t.reviewTitle}
           </h3>
-          <p className={HELP_CLASSES}>{t.reviewLead}</p>
-          <DenseTableRegion label={t.reviewTable}>
-            <table className={TABLE_CLASSES}>
-              <thead>
-                <tr>
-                  {(
-                    [
-                      t.reviewColumns.field,
-                      t.reviewColumns.before,
-                      t.reviewColumns.after,
-                    ] as const
-                  ).map((header) => (
-                    <th key={header} scope="col" className={TH_CLASSES}>
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line) => (
-                  <tr key={line.key} data-change={line.key}>
-                    <th scope="row" className={`${TD_CLASSES} text-left`}>
-                      {line.field}
-                    </th>
-                    <td className={`${TD_CLASSES} break-all`}>{line.before}</td>
-                    <td className={`${TD_CLASSES} break-all`}>{line.after}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </DenseTableRegion>
-          <ActionFeedback action={action} />
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              aria-disabled={action.busy || undefined}
-              onClick={() => {
-                if (!action.busy) {
-                  confirm();
-                }
-              }}
-              className={SMALL_PRIMARY_CLASSES}
-            >
-              {action.busy ? t.busy : t.confirm}
-            </button>
-            <button
-              type="button"
+          <p className={NOTE_CLASSES}>{t.reviewLead}</p>
+          <DenseTable
+            caption={t.reviewTable}
+            surface="raised"
+            state="ready"
+            columns={[
+              { id: "field", label: t.reviewColumns.field },
+              { id: "before", label: t.reviewColumns.before },
+              { id: "after", label: t.reviewColumns.after },
+            ]}
+            rows={lines.map((line) => ({
+              id: line.key,
+              attributes: { "data-change": line.key },
+              cells: [
+                <b key="field" className="font-semibold">
+                  {line.field}
+                </b>,
+                <span key="before" className="break-all">
+                  {line.before}
+                </span>,
+                <span key="after" className="break-all">
+                  {line.after}
+                </span>,
+              ],
+            }))}
+          />
+          <ActionFeedback action={action} fieldWidth="xs" />
+          <div className={PANEL_ACTIONS_CLASSES}>
+            <Button busy={action.busy} busyLabel={t.busy} onClick={confirm}>
+              {t.confirm}
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 action.clear();
                 returning.current = { id: null };
                 setLines(null);
               }}
-              className={SMALL_SECONDARY_CLASSES}
             >
               {t.back}
-            </button>
-            <button
-              type="button"
-              onClick={onCancel}
-              className={SMALL_SECONDARY_CLASSES}
-            >
+            </Button>
+            <Button variant="text" onClick={onCancel}>
               {t.cancel}
-            </button>
+            </Button>
           </div>
         </section>
       )}

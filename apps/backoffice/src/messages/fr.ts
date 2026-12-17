@@ -1546,9 +1546,15 @@ export const messages = {
       tous_les_inscrits: "Tous les inscrits",
     },
     countries: "Pays exclus de la prospection",
-    countriesHelp:
-      "Codes pays ISO séparés par des espaces ou des virgules (FR, BE…). Tous les pays sont prospectés sauf ceux de la liste ; une liste vide n’en exclut aucun.",
-    countriesInvalid: (codes: string) => `Codes inconnus : ${codes}`,
+    countriesHelp: "Tous les pays sont prospectés sauf ceux de la liste.",
+    countriesFold: "Ajouter ou retirer un pays",
+    country: "Pays",
+    countryPlaceholder: "Choisir un pays…",
+    addCountry: "Ajouter",
+    countryTag: (name: string, code: string) => `${name} (${code})`,
+    removeCountry: (name: string) => `Retirer ${name}`,
+    scopeFold: "Changer le périmètre",
+    legalBasisFold: "Changer la base légale",
     countriesEmpty: "Aucun pays exclu : tous les pays sont prospectés.",
     legalBasis: "Base légale",
     legalBasisDefault: "Par défaut",
@@ -1564,7 +1570,9 @@ export const messages = {
     byCountryNone: "Aucune exception.",
     settingLine: (label: string, value: string) => `${label} — ${value}`,
     countryBasis: (country: string, basis: string) => `${country} : ${basis}`,
-    updated: (at: string) => `Modifié le ${at}`,
+    updated: (at: string) => `modifié le ${at}`,
+    /** After a value or a list, on its line (`.setv .mute`). */
+    updatedAfter: (at: string) => `· modifié le ${at}`,
     change: "Demander ce changement",
     reasons: {
       founder_decision: "Décision du fondateur",
@@ -1577,6 +1585,9 @@ export const messages = {
   dualControl: {
     /** E21.2-S01 (RUK-07): the h1 of the list and the caption of its table. */
     title: "Actions en attente de validation",
+    /** E21.6-S02, E21b §10: above a settings screen, for each of its requests still waiting. */
+    pendingNotice: (object: string) =>
+      `Un changement attend sa seconde validation : ${object}.`,
     lead: "Actions en attente d’une seconde validation. Une demande expire au bout de 24 heures : rien n’est alors exécuté.",
     empty: "Aucune action en attente de seconde validation.",
     /** E21.3-S01: the last step of the crumb of one action. */
@@ -5218,6 +5229,7 @@ export const messages = {
     open: (name: string) => `Ouvrir ${name} (nouvel onglet)`,
     noLink: "adresse non ouvrable",
     edit: (name: string) => `Modifier ${name}`,
+    editShort: "Modifier",
     editorTitle: (name: string) => `Modifier la source — ${name}`,
     countryLine: (country: string, subdivision: string | null) =>
       subdivision === null
@@ -5850,6 +5862,9 @@ export const messages = {
       configuration_error: "Erreur de configuration",
     },
     submit: "Demander ce changement",
+    change: "Changer",
+    /** RUK-S S6: the refusal of this screen is not journaled (EC-L3G-10-1), so it says no attempt was recorded. */
+    forbidden: "Cet écran est réservé aux administrateurs.",
     problems: {
       reason: "Choisissez un motif pour ce changement.",
       whole: "Écrivez un nombre entier, sans signe ni décimale.",

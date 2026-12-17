@@ -149,27 +149,13 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "the section classes of bo-classes (K1)",
     pattern:
       /import\s*\{[^}]*\bSECTION_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
-    files: [
-      "ApolloSettingsScreen.tsx",
-      "HealthParts.tsx",
-      "RegistrySourceAdder.tsx",
-      "RegistrySourceEditor.tsx",
-      "RegistrySourcesScreen.tsx",
-      "ReviewBanners.tsx",
-      "SearchSettingsScreen.tsx",
-    ].map(SCREEN),
+    files: ["HealthParts.tsx", "ReviewBanners.tsx"].map(SCREEN),
   },
   {
     name: "the title classes of auth-classes (K2)",
     pattern:
       /import\s*\{[^}]*\bTITLE_CLASSES\b[^}]*\}\s*from\s*"\.\/auth-classes"/,
-    files: [
-      "ApolloSettingsScreen.tsx",
-      "ClaimedEntryFrame.tsx",
-      "HealthScreen.tsx",
-      "RegistrySourcesScreen.tsx",
-      "SearchSettingsScreen.tsx",
-    ].map(SCREEN),
+    files: ["ClaimedEntryFrame.tsx", "HealthScreen.tsx"].map(SCREEN),
   },
   {
     name: "the table classes of bo-classes (K3)",
@@ -181,10 +167,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "HealthStatus.tsx",
       "HealthTraffic.tsx",
       "PortfolioReviewBlocks.tsx",
-      "RegistrySourceAdder.tsx",
-      "RegistrySourceEditor.tsx",
-      "RegistrySourcesScreen.tsx",
-      "SearchSettingsScreen.tsx",
       "VerificationDossierBlocks.tsx",
       "VerificationRecordBlock.tsx",
     ].map(SCREEN),
