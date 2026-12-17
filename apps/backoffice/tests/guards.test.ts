@@ -588,7 +588,7 @@ describe("G9: the session read confined to the backoffice shell", () => {
 
 // RUJ-05b (E05b.2; jalons/ruj/modele-archi.md §5): one file opens a `BroadcastChannel`, so that what crosses from
 // the decision screen to its tab is checked in one place.
-const CHANNEL_OWNER = "src/lib/brand-preview-channel.ts";
+const CHANNEL_OWNER = "src/lib/preview-channel.ts";
 
 /** The files that name `BroadcastChannel` outside its owner: pure, self-tested below. */
 function findChannelViolations(
@@ -603,7 +603,7 @@ function findChannelViolations(
 }
 
 describe("the channel of the submitted version has one reader", () => {
-  it("opens a BroadcastChannel in brand-preview-channel.ts alone", () => {
+  it("opens a BroadcastChannel in preview-channel.ts alone", () => {
     const real = SOURCE_FILES.map(
       (file) => [relative(file), readFileSync(file, "utf8")] as const,
     );

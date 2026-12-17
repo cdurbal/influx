@@ -15,15 +15,46 @@ const SNAPSHOT = JSON.parse(
   ),
 ) as Record<string, string>;
 
+// RUK-T1 (docs/mvp/jalons/ruk/modele-secu.md §1; RU-30): the 187 regulatory keys of the record, the campaign, the
+// identified search and the administration keep the text of `fr` at f86dc1f9, at the same path. The selection is
+// fixed (M 49, J 25, V 10, D 14, P 47, I 7, C 19, Q 9, R 3, H 4), read from tests/fixtures/frozen-keys-ruk.json, never
+// recomputed nor written by a test; a replacement or a birth granted by S is written in the file by its line (fin 194).
+const SNAPSHOT_RUK = JSON.parse(
+  readFileSync(
+    new URL("./fixtures/frozen-keys-ruk.json", import.meta.url),
+    "utf8",
+  ),
+) as Record<string, string>;
+
+/**
+ * The node at the segments of a dotted path, a key that holds a dot itself (`dualControl.actions` is keyed by codes
+ * such as `identity.grant_role`) being matched whole: undefined when no reading of the path leads anywhere.
+ */
+function nodeAt(node: unknown, segments: readonly string[]): unknown {
+  if (segments.length === 0) {
+    return node;
+  }
+  if (node === null || typeof node !== "object") {
+    return undefined;
+  }
+  for (let length = 1; length <= segments.length; length += 1) {
+    const key = segments.slice(0, length).join(".");
+    if (Object.hasOwn(node, key)) {
+      const found = nodeAt(
+        (node as Record<string, unknown>)[key],
+        segments.slice(length),
+      );
+      if (found !== undefined) {
+        return found;
+      }
+    }
+  }
+  return undefined;
+}
+
 /** The text at a dotted path of the messages, or undefined when the path leads to no text. */
 function textAt(dotted: string): string | undefined {
-  let node: unknown = messages;
-  for (const segment of dotted.split(".")) {
-    if (node === null || typeof node !== "object") {
-      return undefined;
-    }
-    node = (node as Record<string, unknown>)[segment];
-  }
+  let node: unknown = nodeAt(messages, dotted.split("."));
   if (typeof node === "function") {
     const render = node as (...args: string[]) => unknown;
     node = render(
@@ -61,5 +92,18 @@ describe("RUJ-T1: the regulatory keys of the backoffice keep their opening value
       "common.sent",
     ]);
     expect(frozenKeyDifferences(snapshot, () => "Envoyé.")).toEqual([]);
+  });
+});
+
+describe("RUK-T1: the regulatory keys of the RUK screens keep their opening value (RU-30)", () => {
+  it("holds 187 keys, none of them already frozen by RUJ-T1", () => {
+    expect(Object.keys(SNAPSHOT_RUK)).toHaveLength(187);
+    expect(Object.keys(SNAPSHOT_RUK).filter((key) => key in SNAPSHOT)).toEqual(
+      [],
+    );
+  });
+
+  it("finds each of them at its path, word for word", () => {
+    expect(frozenKeyDifferences(SNAPSHOT_RUK, textAt)).toEqual([]);
   });
 });

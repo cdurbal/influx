@@ -13,10 +13,14 @@ import {
 import { messages } from "../src/messages/fr";
 import {
   brandPreviewAnswerOf,
+  publicPageAnswerOf,
   requestBrandPreview,
+  requestPublicPage,
   serveBrandPreview,
+  servePublicPage,
   type BrandPreviewAnswer,
-} from "../src/lib/brand-preview-channel";
+  type PublicPageAnswer,
+} from "../src/lib/preview-channel";
 
 const t = messages.queueReview.preview;
 const ENTRY = "00000000-0000-4000-8000-000000000001";
@@ -193,5 +197,46 @@ describe("the submitted version of a brand page (E05b.2, E05b.2-T02)", () => {
     }
     expect(straight(t.rhythms)).toEqual(web.rhythm);
     expect(straight(t.exclusivities)).toEqual(web.exclusivity);
+  });
+});
+
+describe("the public page of a brand, from its record (RUK-01; jalons/ruk/modele-secu.md S4)", () => {
+  const ANSWER: PublicPageAnswer = {
+    kind: "answer",
+    accountId: ENTRY,
+    preview: PREVIEW,
+    logo: null,
+  };
+
+  it("accepts an answer for its own account only, with these keys only, its view checked", () => {
+    expect(publicPageAnswerOf(ANSWER, ENTRY)).toEqual(ANSWER);
+    expect(publicPageAnswerOf(ANSWER, OTHER)).toBeNull();
+    for (const refused of [
+      { ...ANSWER, contact: { email: "ines@brand.example" } },
+      { ...ANSWER, websiteDomain: "live.example" },
+      { ...ANSWER, preview: { ...PREVIEW, website: "live.example" } },
+      { ...ANSWER, logo: new Blob(["x"], { type: "text/html" }) },
+      previewAnswerOf(viewOf(), null),
+      null,
+    ]) {
+      expect(publicPageAnswerOf(refused, ENTRY)).toBeNull();
+    }
+  });
+
+  it("is a sort of its own: the submitted version is never heard by its tab", async () => {
+    const stopSubmitted = serveBrandPreview(ENTRY, () =>
+      previewAnswerOf(viewOf(), null),
+    );
+    const stopPublic = servePublicPage(ENTRY, () => ANSWER);
+    const heard: string[] = [];
+    await new Promise<void>((resolve) => {
+      requestPublicPage(ENTRY, (a) => {
+        heard.push(Object.keys(a).sort().join());
+        resolve();
+      });
+    });
+    expect(heard).toEqual(["accountId,kind,logo,preview"]);
+    stopPublic();
+    stopSubmitted();
   });
 });

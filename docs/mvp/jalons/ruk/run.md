@@ -8,7 +8,7 @@
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | aucun token neuf ; retrait et lancement de badge en panneau ; couverture au geste, lien hors photo (U-T2) ; écrans sans maquette ordonnés pour F1 |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; 187 clés gelées, fin 194 ; R au seul 403 (E21-Q07) ; S2 conflit d'intérêts, S5 une trace, S6 refus de la recherche ; 06a accordé ; I-4 : aucun |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D111 : maquette fait foi, seule dérogation à l'API inchangée = `setting` (06a) ; écarts d'arbitres en `06b` §8, à soumettre en recette |
-| 01 | 01.md | commit | opus | high | dev-react-node | à faire | une lecture `history.account_read` par ouverture ; C62 (RUCS-5) |
+| 01 | 01.md | commit | opus | high | dev-react-node | fait | fiche de marque sur la maquette ; une lecture par ouverture (RUK-T4) ; page publique par canal ; 187 clés gelées ; EC-RUK-01-1 à 7 |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | demandes « mes données » et changement de rôle : appels et charges inchangés |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | vignettes au seul geste (RU-42) |
 | F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |

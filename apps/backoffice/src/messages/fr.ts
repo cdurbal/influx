@@ -868,15 +868,211 @@ export const messages = {
     },
     error: "La fiche n’a pas pu être chargée.",
   },
+  /**
+   * RUK-01 (E06.1; proto-bo-fiche-compte.html, states `marque`, `calme`; jalons/ruk/modele-po.md, modele-ux.md): the
+   * words of the record in the layout of the mockup. The texts of the mockup word for word; those it does not give,
+   * from P and B; the frozen keys of S stay where they were (`account`, `accountBrand`).
+   */
+  accountRecord: {
+    sideLabel: "Propriétés du compte",
+    loading: "Chargement de la fiche…",
+    accountState: {
+      active: "Compte actif",
+      suspended: "Compte suspendu",
+      deleted: "Compte supprimé",
+    },
+    suspendedSince: (date: string) => `Compte suspendu depuis le ${date}.`,
+    deletedOn: (date: string) =>
+      `Compte supprimé le ${date} : les affaires, mises en relation et le registre sont conservés sous forme pseudonymisée.`,
+    meta: {
+      language: (language: string) => `compte en ${language}`,
+      signedUp: (date: string) => `inscription le ${date}`,
+      lastSeen: (at: string) => `dernière activité le ${at}`,
+      owner: (name: string) => `responsable : ${name}`,
+      you: (name: string) => `${name} (vous)`,
+    },
+    publicPage: "Voir la page publique",
+    publicPageShort: "Page publique",
+    newTab: "(nouvel onglet)",
+    todo: {
+      title: "À traiter",
+      label: "Entrées de file ouvertes du compte",
+      since: (at: string) => `depuis le ${at}`,
+      due: (at: string) => `échéance le ${at}`,
+      late: "Hors délai",
+      heldBy: (name: string) => `En cours — ${name}`,
+      free: "libre",
+      unnamed: "un agent",
+      more: "D’autres entrées de ce compte attendent dans les files.",
+      allClear:
+        "Rien à traiter pour ce compte : aucune entrée de file ouverte, aucun badge à renouveler dans les 30 jours.",
+      heldByCaller:
+        "Vous êtes le responsable de ce compte : ses entrées de file sont traitées par un autre commercial.",
+      error: "Les entrées de file de ce compte n’ont pas pu être lues.",
+    },
+    profile: {
+      state: "État",
+      completeness: "Complétude",
+      changed: "Modifié depuis la validation",
+      changedNone: "aucun champ",
+      pendingChange: (state: string) => `${state} · modification en attente`,
+      decisions: "Décisions",
+      published: "a publié le profil.",
+      rejected: (reason: string) => `a refusé le profil : ${reason}.`,
+      late: "(décision après l’échéance)",
+      unset: "non renseigné",
+    },
+    campaigns: {
+      title: "Campagnes",
+      tableLabel: "Campagnes du compte",
+      columns: {
+        campaign: "Campagne",
+        state: "État",
+        language: "Langue",
+        updated: "Modifiée le",
+      },
+      untitled: "Sans titre",
+      empty: "Aucune campagne pour cette marque.",
+      more: "Seules les campagnes les plus récentes sont listées.",
+      error: "Les campagnes de la marque n’ont pas pu être lues.",
+      statuses: {
+        draft: "Brouillon",
+        pending_review: "En validation",
+        published: "Publiée",
+        paused: "En pause",
+        closed: "Close",
+        rejected: "Refusée",
+      } as Readonly<Record<string, string>>,
+    },
+    activity: {
+      title: "Activité",
+      empty: "Aucune activité.",
+      today: "Aujourd’hui",
+      brand: "La marque",
+      creator: "Le créateur",
+      unnamedAgent: "Un agent",
+      reads: "Consultations de la fiche",
+      readsLine: (name: string, count: number) => `${name} (${count})`,
+      /** One sentence per closed code of the register; `actor` follows the actor, `alone` stands without one. */
+      events: {
+        "lead.created": { actor: "a créé son compte.", alone: "Compte créé." },
+        "lead.updated": {
+          actor: "a mis à jour le contact.",
+          alone: "Contact mis à jour pour Brevo et Apollo.",
+        },
+        "elevated.identity.complete_signup": {
+          actor: "a terminé l’inscription.",
+          alone: "Inscription terminée.",
+        },
+        "elevated.leads.drain_outbox": {
+          actor: "a transmis le contact à Brevo et Apollo.",
+          alone: "Contact transmis à Brevo et Apollo.",
+        },
+        "consent.granted": {
+          actor: "a accordé le consentement marketing.",
+          alone: "Consentement marketing accordé.",
+        },
+        "consent.revoked": {
+          actor: "a retiré le consentement marketing.",
+          alone: "Consentement marketing retiré.",
+        },
+        "email.changed": {
+          actor: "a changé l’adresse e-mail.",
+          alone: "Adresse e-mail changée.",
+        },
+        "account.email_corrected": {
+          actor: "a corrigé l’adresse e-mail.",
+          alone: "Adresse e-mail corrigée.",
+        },
+        "account.declared_status_changed": {
+          actor: "a changé le statut déclaré.",
+          alone: "Statut déclaré changé.",
+        },
+        "account.corrected": {
+          actor: "a corrigé le compte.",
+          alone: "Compte corrigé.",
+        },
+        "account.role_granted": {
+          actor: "a attribué un rôle au compte.",
+          alone: "Rôle attribué au compte.",
+        },
+        "account.role_revoked": {
+          actor: "a retiré un rôle au compte.",
+          alone: "Rôle retiré au compte.",
+        },
+        "account.anonymized": {
+          actor: "a pseudonymisé le compte.",
+          alone: "Compte pseudonymisé.",
+        },
+        "account.deleted": {
+          actor: "a supprimé le compte.",
+          alone: "Compte supprimé.",
+        },
+        "elevated.identity.verify_code": {
+          actor: "a ouvert une session avec un code.",
+          alone: "Session ouverte avec un code.",
+        },
+        "elevated.identity.member_reauthenticate": {
+          actor: "a confirmé son identité.",
+          alone: "Identité confirmée.",
+        },
+        "elevated.identity.member_email_change": {
+          actor: "a demandé un changement d’adresse e-mail.",
+          alone: "Changement d’adresse e-mail demandé.",
+        },
+        "auth.new_device": {
+          actor: "a ouvert une session depuis un nouvel appareil.",
+          alone: "Session ouverte depuis un nouvel appareil.",
+        },
+        "ownership.assigned": {
+          actor: "a attribué le compte à un responsable.",
+          alone: "Responsable attribué.",
+        },
+        "ownership.reassigned": {
+          actor: "a changé le responsable du compte.",
+          alone: "Responsable changé.",
+        },
+        "leads.suppression_lifted": {
+          actor: "a levé une désinscription Brevo.",
+          alone: "Désinscription Brevo levée.",
+        },
+        "backoffice.action_refused": {
+          actor: "a tenté une action refusée.",
+          alone: "Action refusée.",
+        },
+        "profiles.visual_read": {
+          actor: "a consulté un visuel du portfolio.",
+          alone: "Visuel du portfolio consulté.",
+        },
+      } as Readonly<Record<string, { actor: string; alone: string }>>,
+      other: { actor: "a agi sur le compte.", alone: "Autre événement." },
+    },
+    account: { title: "Compte" },
+    ownerSince: (date: string) => `depuis le ${date}`,
+    owners: "Historique des responsables",
+    contactHat: "Vue identifiée",
+    rare: "Gestes rares",
+    preview: {
+      crumb: "Page publique",
+      bannerTitle: "Page publique de la marque.",
+      banner:
+        "Aperçu ouvert depuis le backoffice : c’est ce que les créateurs lisent.",
+      loading: "Chargement de l’aperçu…",
+      unavailableTitle: "L’aperçu n’est pas disponible",
+      unavailable:
+        "Il se lit depuis la fiche, qui doit rester affichée dans son onglet. Ouvrez-la, puis réessayez.",
+      retry: "Réessayer",
+    },
+  },
   /** L2C-18 (15 RG41 blocks 2 and 3, RG123; 17b §3.5): what the record of a brand adds. */
   accountBrand: {
-    contactTitle: "Interlocuteur de la marque",
+    contactTitle: "Interlocuteur",
     contactMark: "▮",
     contactMarkLabel: "visible des seuls rôles internes",
     contactLead:
       "Visible des rôles internes seuls. L’e-mail, le téléphone et le lien ne sont jamais montrés à un créateur ni à une marque (D46) : seuls le prénom et la fonction le sont, à l’ouverture d’une mise en relation. L’ouverture de cette fiche est enregistrée.",
     role: "Fonction",
-    profileTitle: "Profil de la marque",
+    profileTitle: "Profil",
     status: "État du profil",
     completeness: "Complétude",
     changed: "Champs modifiés depuis la validation",
@@ -942,7 +1138,7 @@ export const messages = {
   },
   /** L2F-18 (08 RG70, RG73 to RG77; 06 RG55; 15 RG75): the badges of an account and the ask for a withdrawal. */
   accountBadges: {
-    title: "Badges de vérification",
+    title: "Badges",
     lead: "Chaque badge du compte, quel que soit son état. Aucun chiffre ni identifiant de réseau n’est affiché ici. Un retrait se demande ici et se confirme, par un administrateur distinct, sur l’écran de double validation.",
     tableLabel: "Badges du compte",
     loading: "Chargement des badges…",

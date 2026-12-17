@@ -951,7 +951,7 @@ test("L2C-17, L2C-18, RUC-T2, E05.1-CA17, E05.1-CA18: a refusal names a closed r
   await expect(
     page.getByText(
       new RegExp(
-        `^Refusé le .+ par Lou — motif : ${r.decision.reasonLabels.other} \\(décision après l’échéance\\)$`,
+        `^Lou a refusé le profil : ${r.decision.reasonLabels.other}\\. \\(décision après l’échéance\\)$`,
       ),
     ),
   ).toBeVisible();

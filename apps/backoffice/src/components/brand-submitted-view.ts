@@ -6,7 +6,7 @@
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
 import type { CampaignBrandView } from "@influx/contracts/campaign-creator-view";
 import { messages } from "@/messages/fr";
-import type { BrandPreviewAnswer } from "@/lib/brand-preview-channel";
+import type { BrandPreviewAnswer } from "@/lib/preview-channel";
 import { wordsWithAnd } from "./decision-summary";
 import { humanCode, languageName } from "./queue-review-facts";
 import { REVIEW_LIST } from "./queue-view-model";

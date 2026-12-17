@@ -33,7 +33,14 @@ import { useAction } from "./use-action";
 
 const t = messages.campaignRecord;
 
-export function AccountCampaignsBlock({ accountId }: { accountId: string }) {
+export function AccountCampaignsBlock({
+  accountId,
+  onCreated,
+}: {
+  accountId: string;
+  /** RUK-01: the draft is created, the record reads the list of the campaigns again. */
+  onCreated: () => void;
+}) {
   const ids = { title: useId(), type: useId(), problem: useId() };
   const action = useAction();
   const [title, setTitle] = useState("");
@@ -62,6 +69,7 @@ export function AccountCampaignsBlock({ accountId }: { accountId: string }) {
         setCreated({ campaignId: data.campaignId, title: checked.body.title });
         setTitle("");
         setCampaignType("");
+        onCreated();
       },
       (code, issues) => actFailureOf(code, issues)?.text ?? null,
     );

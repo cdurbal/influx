@@ -1,85 +1,209 @@
 "use client";
 
-// Blocks 2 and 3 of the record of a brand account (docs/mvp/15 RG41, RG123; 17b §3.5; L2C-18): the
-// contact person, behind the journal line of the opening, and the profile with its decisions. A
-// separate file so that AccountScreen.tsx only calls it (it is not to grow, L2C fiche § risks).
-// Blocks 4 to 7 and 9 are not drawn: no empty shell (they come with Lots 3 to 5). No button of
-// correction: RG71 waits for Lot 5.
+// The blocks a BRAND adds to its record (E06.1-S14 to S20, S27; proto-bo-fiche-compte.html, states `marque` and
+// `calme`; 15 RG41 amended by D111, RG123; jalons/ruk/modele-archi.md §2): « Profil » (its state on one line, its
+// completeness, the fields modified since the validation, the decisions in sentences), « Campagnes » (the list read
+// with the record, each leading to its record E17), and « Interlocuteur » in the identified view of the column (C62,
+// RUCS-5): the contact person is read under the journal line of the opening, never shown to a creator (D46).
+// Words: account-record-view.ts. No correction here (RG71 waits for Lot 5); the draft of a campaign stays in
+// AccountCampaignsBlock.tsx until its fold (RUK-02).
 import {
   ACCOUNT_BRAND_DECISIONS_MAX,
   type AccountBrand,
+  type AccountCampaignsResponse,
+  type AccountDetailResponse,
 } from "@influx/contracts/backoffice-accounts";
+import Link from "next/link";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
 import {
-  BLOCK_TITLE,
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-} from "./bo-classes";
-import {
-  brandContactLines,
-  brandProfileLines,
-  decisionLines,
-} from "./account-brand-view";
+  campaignLinesOf,
+  decisionItemsOf,
+  profileFactsOf,
+} from "./account-record-view";
+import { brandContactLines } from "./account-brand-view";
+import { recordHref } from "./campaign-record-view";
+import { ActionLink } from "./ui/ActionLink";
+import { DenseTable } from "./ui/DenseTable";
+import { IdentifiedView } from "./ui/IdentifiedView";
+import { PropertyList } from "./ui/PropertyList";
+import { Section } from "./ui/Section";
+import { StatusBadge } from "./ui/StatusBadge";
+import { Timeline } from "./ui/Timeline";
+import type { Part } from "./use-account-record";
 
-const t = messages.accountBrand;
+const t = messages.accountRecord;
+const b = messages.accountBrand;
 
-export function AccountBrandBlocks({ brand }: { brand: AccountBrand | null }) {
-  if (brand === null) {
-    return null;
-  }
-  const decisions = decisionLines(brand.profile.decisions);
+/** The facts on one line (E06.1-S15): a label in tertiary text over its value in semibold. */
+const FACTS_CLASSES = "flex flex-wrap gap-x-6 gap-y-2 text-sm";
+const FACT_LABEL_CLASSES = "text-xs font-semibold text-text-tertiary";
+const FACT_VALUE_CLASSES = "font-semibold text-text-primary";
+const OVERLINE_CLASSES =
+  "mt-2 font-display text-xs font-bold uppercase tracking-overline text-text-tertiary";
+const HELP_CLASSES = "text-sm text-text-secondary";
+
+/** Its own page, when the public view of the brand is served (E06.1-CA14: no dead link). */
+export function publicPageHref(accountId: string): string {
+  return `/inscrits/${accountId}?apercu=page-publique`;
+}
+
+export function BrandProfileSection({
+  accountId,
+  brand,
+  now,
+}: {
+  accountId: string;
+  brand: AccountBrand | null;
+  now: Date;
+}) {
   return (
-    <>
-      <section aria-labelledby="brand-contact" className={SECTION_CLASSES}>
-        <h2 id="brand-contact" className={SECTION_TITLE}>
-          {t.contactTitle}
-          <span aria-hidden="true"> {t.contactMark}</span>
+    <Section
+      title={b.profileTitle}
+      variant="bo"
+      data-record-section="profile"
+      actions={
+        brand?.publicView == null ? undefined : (
+          <ActionLink
+            variant="go"
+            dense
+            href={publicPageHref(accountId)}
+            external={t.newTab}
+          >
+            {t.publicPageShort}
+          </ActionLink>
+        )
+      }
+    >
+      {brand === null ? (
+        <p className={HELP_CLASSES}>{t.profile.unset}</p>
+      ) : (
+        <>
+          <dl className={FACTS_CLASSES}>
+            {profileFactsOf(brand.profile).map((fact) => (
+              <div key={fact.key} className="flex flex-col gap-(--size-nudge)">
+                <dt className={FACT_LABEL_CLASSES}>{fact.label}</dt>
+                <dd className={FACT_VALUE_CLASSES}>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={OVERLINE_CLASSES}>{t.profile.decisions}</p>
+          <Timeline
+            groups={[{ items: decisionItemsOf(brand.profile.decisions, now) }]}
+            emptyLabel={b.decisionsEmpty}
+          />
+          {brand.profile.hasMoreDecisions ? (
+            <p className={HELP_CLASSES}>
+              {b.more(ACCOUNT_BRAND_DECISIONS_MAX)}
+            </p>
+          ) : null}
+          <p className={HELP_CLASSES}>{b.masked}</p>
+        </>
+      )}
+    </Section>
+  );
+}
+
+export function BrandCampaignsSection({
+  account,
+  campaigns,
+  now,
+}: {
+  account: AccountDetailResponse["account"];
+  campaigns: Part<AccountCampaignsResponse>;
+  now: Date;
+}) {
+  const lines =
+    campaigns.kind === "ok"
+      ? campaignLinesOf(campaigns.data.items, account, now)
+      : [];
+  return (
+    <Section
+      title={t.campaigns.title}
+      variant="bo"
+      data-record-section="campaigns"
+      count={
+        campaigns.kind === "ok" &&
+        campaigns.data.nextCursor === null &&
+        lines.length > 0
+          ? String(lines.length)
+          : undefined
+      }
+    >
+      <DenseTable
+        caption={t.campaigns.tableLabel}
+        framed
+        LinkComponent={Link}
+        columns={[
+          { id: "campaign", label: t.campaigns.columns.campaign },
+          { id: "state", label: t.campaigns.columns.state },
+          { id: "language", label: t.campaigns.columns.language },
+          { id: "updated", label: t.campaigns.columns.updated },
+        ]}
+        rows={lines.map((line) => ({
+          id: line.id,
+          href: recordHref(line.id),
+          linkLabel: line.title,
+          cells: [
+            line.title,
+            <StatusBadge key="state" tone={line.tone}>
+              {line.status}
+            </StatusBadge>,
+            line.language,
+            <span key="updated" className="tabular-nums">
+              {line.updated}
+            </span>,
+          ],
+        }))}
+        state={
+          campaigns.kind === "loading"
+            ? "loading"
+            : campaigns.kind === "error"
+              ? "error"
+              : lines.length === 0
+                ? "empty"
+                : "ready"
+        }
+        message={
+          campaigns.kind === "error" ? t.campaigns.error : t.campaigns.empty
+        }
+      />
+      {campaigns.kind === "ok" && campaigns.data.nextCursor !== null ? (
+        <p className={HELP_CLASSES}>{t.campaigns.more}</p>
+      ) : null}
+    </Section>
+  );
+}
+
+/** « Interlocuteur » (E06.1-S27): the identified view of the column, the sentence of D46 under it. */
+export function BrandContactGroup({ brand }: { brand: AccountBrand }) {
+  return (
+    <Section
+      title={
+        <>
+          {b.contactTitle}
+          <span aria-hidden="true"> {b.contactMark}</span>
           <span className="sr-only">
             {" "}
-            {messages.queueReview.parenthesized(t.contactMarkLabel)}
+            {messages.queueReview.parenthesized(b.contactMarkLabel)}
           </span>
-        </h2>
-        <p className={HELP_CLASSES}>{t.contactLead}</p>
-        <dl className={DL_CLASSES}>
-          {brandContactLines(brand.contact).map((line) => (
-            <div key={line.key} className="contents">
-              <dt className={DT_CLASSES}>{line.label}</dt>
-              <dd className={`${DD_CLASSES} break-all`}>{line.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      <section aria-labelledby="brand-profile" className={SECTION_CLASSES}>
-        <h2 id="brand-profile" className={SECTION_TITLE}>
-          {t.profileTitle}
-        </h2>
-        <dl className={DL_CLASSES}>
-          {brandProfileLines(brand.profile).map((line) => (
-            <div key={line.key} className="contents">
-              <dt className={DT_CLASSES}>{line.label}</dt>
-              <dd className={DD_CLASSES}>{line.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className={BLOCK_TITLE}>{t.decisionsTitle}</h3>
-        {decisions.length === 0 ? (
-          <p className={HELP_CLASSES}>{t.decisionsEmpty}</p>
-        ) : (
-          <ol className="flex flex-col gap-1 text-sm text-text-primary">
-            {decisions.map((decision) => (
-              <li key={decision.key}>{decision.line}</li>
-            ))}
-          </ol>
-        )}
-        {brand.profile.hasMoreDecisions ? (
-          <p className={HELP_CLASSES}>{t.more(ACCOUNT_BRAND_DECISIONS_MAX)}</p>
-        ) : null}
-        <p className={HELP_CLASSES}>{t.masked}</p>
-      </section>
-    </>
+        </>
+      }
+      variant="bo"
+      data-record-group="contact"
+    >
+      <IdentifiedView variant="block" label={b.contactTitle} hat={t.contactHat}>
+        <PropertyList
+          size="xs"
+          labelWidth="compact"
+          className="break-all"
+          emptyLabel={t.profile.unset}
+          items={brandContactLines(brand.contact).map((line) => ({
+            label: line.label,
+            value: line.value,
+          }))}
+        />
+        <p className="text-xs text-text-secondary">{b.contactLead}</p>
+      </IdentifiedView>
+    </Section>
   );
 }

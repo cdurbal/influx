@@ -894,9 +894,9 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
 
     // The member is now a brand.
     await page.goto(bo(`/inscrits/${creator}`));
-    await expect(
-      page.getByRole("region", { name: m.account.identity }),
-    ).toContainText(m.roles.advertiser);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      m.roles.advertiser,
+    );
 
     // J8S-1 (PD6): the confirmation made alone is in the weekly review of the home.
     await page.goto(bo("/accueil"));

@@ -2,9 +2,14 @@
 // through the same-origin relay and read with the schemas of packages/contracts. No rule lives here:
 // apps/api and the database decide (roles, R, 2V, caps), the screens display what they answer.
 import {
+  accountBrandLogoResponseSchema,
+  accountCampaignsResponseSchema,
   accountCountersResponseSchema,
   accountDetailResponseSchema,
   accountsResponseSchema,
+  type AccountBrandLogoResponse,
+  type AccountCampaignsResponse,
+  type AccountCampaignsSearchBody,
   type AccountCountersResponse,
   type AccountDetailResponse,
   type AccountsResponse,
@@ -69,6 +74,7 @@ import {
   type OpsTrafficWindow,
 } from "@influx/contracts/backoffice-ops";
 import {
+  accountEntriesResponseSchema,
   closeTeamSelectionResponseSchema,
   entriesResponseSchema,
   entryLogoResponseSchema,
@@ -81,6 +87,7 @@ import {
   rejectEntryResponseSchema,
   releaseEntryResponseSchema,
   teamSelectionEntriesResponseSchema,
+  type AccountEntriesResponse,
   type CloseTeamSelectionRequest,
   type CloseTeamSelectionResponse,
   type EntriesResponse,
@@ -274,6 +281,41 @@ export function readAccount(
     historyBefore === null
       ? undefined
       : { historyBefore: String(historyBefore) },
+  );
+}
+
+/** « À traiter » of a record (RUD-02, 15 RG34, RG36): codes, instants and first names; no journal line. */
+export function readAccountEntries(
+  id: string,
+): Promise<RelayResult<AccountEntriesResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/accounts/${idSegment(id)}/entries`,
+    accountEntriesResponseSchema,
+  );
+}
+
+/** The campaigns of a brand (RUD-02): titles, states and dates, never an amount; no journal line. */
+export function searchAccountCampaigns(
+  id: string,
+  body: AccountCampaignsSearchBody,
+): Promise<RelayResult<AccountCampaignsResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/accounts/${idSegment(id)}/campaigns/search`,
+    accountCampaignsResponseSchema,
+    body,
+  );
+}
+
+/** The active logo of a brand (RUD-05), the public object a creator sees: no journal line. */
+export function readAccountBrandLogo(
+  id: string,
+): Promise<RelayResult<AccountBrandLogoResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/accounts/${idSegment(id)}/brand-logo`,
+    accountBrandLogoResponseSchema,
   );
 }
 

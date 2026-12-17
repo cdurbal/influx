@@ -7,6 +7,8 @@
 // the asker confirms on its own screen (03 PD2, EC-L2F-4). The block shows no figure and no identifier of
 // a network (the dossier of the queue holds the exact ones, whose reading is journaled). A separate file
 // so that AccountScreen.tsx only calls it (it is not to grow, L2C fiche § risks).
+// RUK-01 (E06.1-S21; jalons/ruk/modele-archi.md §2): « Badges » of the mockup; the badges are read by the record
+// (use-account-record.ts), once per opening and again after the ask only.
 import {
   VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
   VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
@@ -35,7 +37,7 @@ import {
   withdrawalOutcome,
   withdrawalRefusal,
 } from "./account-badges-view";
-import { readAccountBadges, requestBadgeRevocation } from "./backoffice-api";
+import { requestBadgeRevocation } from "./backoffice-api";
 import {
   FIELD_CLASSES,
   LINK_CLASSES,
@@ -55,14 +57,12 @@ import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
 import { useMe } from "./Shell";
 import { useAction } from "./use-action";
+import type { Part } from "./use-account-record";
 import { formatDate } from "./view-model";
 
 const t = messages.accountBadges;
 
-type Load =
-  | { kind: "loading" }
-  | { kind: "ok"; data: AccountBadgesResponse }
-  | { kind: "error" };
+type Load = Part<AccountBadgesResponse>;
 
 function WithdrawalForm({
   accountId,
@@ -203,32 +203,20 @@ function WithdrawalForm({
   );
 }
 
-export function AccountBadgesBlock({ accountId }: { accountId: string }) {
+export function AccountBadgesBlock({
+  accountId,
+  load,
+  onChanged,
+}: {
+  accountId: string;
+  load: Load;
+  /** The ask was sent: the record reads the badges again. */
+  onChanged: () => void;
+}) {
   const me = useMe();
   const router = useRouter();
-  const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [reload, setReload] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void readAccountBadges(accountId).then((result) => {
-      if (!active) {
-        return;
-      }
-      if (result.kind === "ok") {
-        setLoad({ kind: "ok", data: result.data });
-      } else if (result.kind === "unauthenticated") {
-        router.replace("/");
-      } else {
-        setLoad({ kind: "error" });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [accountId, reload, router]);
 
   function sent(dualControlRequestId: string) {
     setSelected(null);
@@ -238,7 +226,7 @@ export function AccountBadgesBlock({ accountId }: { accountId: string }) {
       return;
     }
     setNotice(t.sentAgent);
-    setReload((count) => count + 1);
+    onChanged();
   }
 
   const body = (() => {

@@ -77,7 +77,7 @@ test("an agent asks for the withdrawal of a « Compte vérifié » and an admini
   );
   await expect(block).toContainText(T.date.neverExpires);
   await expect(block).toContainText(/expire le \d{2}\/\d{2}\/\d{4}/);
-  const section = page.getByRole("region", { name: T.title });
+  const section = page.getByRole("region", { name: T.title, exact: true });
   const shown = await section.innerText();
   expect(shown).not.toMatch(/noa_|handle_|47\s?300/);
 

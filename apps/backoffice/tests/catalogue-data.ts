@@ -90,7 +90,10 @@ const CALLED_MODULES: readonly string[] = [
   "PhotoCard",
   "PreviewFrame",
   "PropertyList",
+  "RecordLayout",
   "ReviewChecks",
+  "RoleBadge",
+  "RowList",
   "Section",
   "Skeleton",
   "SmallScreenGuard",
@@ -130,11 +133,89 @@ const DECISION_SCREENS = ["ClaimedEntryFrame.tsx"].map(SCREEN);
 /**
  * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, until the commit that migrates each
  * removes its entry (RUJ-05 removed the chaining of entries and the lists of keys a screen drew itself).
+ * RUK (jalons/ruk/modele-archi.md §6): the screens still on the classes of the v0 backoffice (K1 to K3) and the
+ * provisional view of the failures (K4), each file leaving its list with the line that migrates it (01 to 10); those
+ * that stay after RUK are named there.
  */
 export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a decision frame (<DecisionLayout>)",
     pattern: /<DecisionLayout\b/,
     files: [...DECISION_SCREENS, "src/app/state-board/decision.board.tsx"],
+  },
+  {
+    name: "the section classes of bo-classes (K1)",
+    pattern:
+      /import\s*\{[^}]*\bSECTION_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
+    files: [
+      "AccountBadgesBlock.tsx",
+      "AccountCampaignsBlock.tsx",
+      "AccountCreatorBlocks.tsx",
+      "AccountOpeningBlock.tsx",
+      "AccountRareGestures.tsx",
+      "ApolloSettingsScreen.tsx",
+      "CampaignPhotosBlock.tsx",
+      "CampaignRecordActions.tsx",
+      "CampaignRecordBlocks.tsx",
+      "CampaignRecordPanels.tsx",
+      "CampaignRecordScreen.tsx",
+      "CampaignReviewBlocks.tsx",
+      "DualControlScreens.tsx",
+      "HealthParts.tsx",
+      "InternalAccountsScreen.tsx",
+      "MemberInvitationsScreen.tsx",
+      "RegistrySourceAdder.tsx",
+      "RegistrySourceEditor.tsx",
+      "RegistrySourcesScreen.tsx",
+      "ReplayPanel.tsx",
+      "ReviewBanners.tsx",
+      "SearchSettingsScreen.tsx",
+    ].map(SCREEN),
+  },
+  {
+    name: "the title classes of auth-classes (K2)",
+    pattern:
+      /import\s*\{[^}]*\bTITLE_CLASSES\b[^}]*\}\s*from\s*"\.\/auth-classes"/,
+    files: [
+      "ApolloSettingsScreen.tsx",
+      "CampaignRecordScreen.tsx",
+      "ClaimedEntryFrame.tsx",
+      "DualControlScreens.tsx",
+      "HealthScreen.tsx",
+      "IdentifiedSearchScreen.tsx",
+      "InternalAccountsScreen.tsx",
+      "MemberInvitationsScreen.tsx",
+      "RegistrySourcesScreen.tsx",
+      "SearchSettingsScreen.tsx",
+    ].map(SCREEN),
+  },
+  {
+    name: "the table classes of bo-classes (K3)",
+    pattern:
+      /import\s*\{[^}]*\bTABLE_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
+    files: [
+      "AccountBadgesBlock.tsx",
+      "AccountCreatorBlocks.tsx",
+      "AccountOpeningBlock.tsx",
+      "DualControlScreens.tsx",
+      "HealthErrors.tsx",
+      "HealthProcesses.tsx",
+      "HealthStatus.tsx",
+      "HealthTraffic.tsx",
+      "InternalAccountsScreen.tsx",
+      "MemberInvitationsScreen.tsx",
+      "PortfolioReviewBlocks.tsx",
+      "RegistrySourceAdder.tsx",
+      "RegistrySourceEditor.tsx",
+      "RegistrySourcesScreen.tsx",
+      "SearchSettingsScreen.tsx",
+      "VerificationDossierBlocks.tsx",
+      "VerificationRecordBlock.tsx",
+    ].map(SCREEN),
+  },
+  {
+    name: "the provisional view of the sync failures (K4)",
+    pattern: /\buseSyncFailures\b/,
+    files: ["accounts-failures.tsx", "AccountsScreen.tsx"].map(SCREEN),
   },
 ];

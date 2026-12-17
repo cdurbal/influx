@@ -6,6 +6,9 @@
 // for (C38), how it works (C07) with the submitted website marked internal. No campaign, fact compared, box, way back
 // nor contact (E05b-Q7), and no gesture but the reading. Nothing is called: the values come from the decision screen
 // (use-brand-preview.ts), and without it the page says so. The lines are brand-submitted-view.ts.
+// RUK-01 (E06-Q05; jalons/ruk/modele-archi.md §3, modele-ux.md §2): the same body for the public page of a published
+// brand, opened from the record of its account, without its website (« sans domaine ») and without a way back: the
+// record is a journaled read, the tab never leads to it.
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { messages } from "@/messages/fr";
@@ -41,7 +44,7 @@ import { Section } from "./ui/Section";
 import { sectionClasses, sectionTitleClasses } from "./ui/section-classes";
 import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
-import { useBrandPreview } from "./use-brand-preview";
+import { useBrandPreview, usePublicPage } from "./use-brand-preview";
 
 const t = messages.queueReview.preview;
 
@@ -97,6 +100,56 @@ export function BrandSubmittedPage({ entryId }: { entryId: string }) {
                 {messages.claimedReview.done.back}
               </Link>
             </div>
+          }
+        />
+      )}
+    </PageFrame>
+  );
+}
+
+const p = messages.accountRecord.preview;
+
+/** The public page of a brand, answered by the record of its account (E06-Q05): the record is not read here. */
+export function BrandPublicPage({ accountId }: { accountId: string }) {
+  usePageCrumb(p.crumb);
+  const { state, retry } = usePublicPage(accountId);
+  if (state.kind === "ready") {
+    return (
+      <PageFrame variant="bo" data-public-page="ready">
+        <PreviewFrame
+          variant="strip"
+          label={
+            <>
+              <b className="font-bold">{p.bannerTitle}</b> {p.banner}
+            </>
+          }
+        >
+          <SubmittedBody
+            view={submittedPageOf(state.answer.preview, null)}
+            logo={state.logoUrl}
+          />
+        </PreviewFrame>
+      </PageFrame>
+    );
+  }
+  return (
+    <PageFrame variant="bo" data-public-page={state.kind}>
+      <h1 tabIndex={-1} className="sr-only">
+        {p.crumb}
+      </h1>
+      {state.kind === "waiting" ? (
+        <Skeleton shape="card" label={p.loading} />
+      ) : (
+        <EmptyState
+          kind="closed"
+          icon={EyeOffIcon}
+          title={p.unavailableTitle}
+          body={p.unavailable}
+          live
+          action={
+            <Button variant="secondary" onClick={retry}>
+              {p.retry}
+            </Button>
           }
         />
       )}
