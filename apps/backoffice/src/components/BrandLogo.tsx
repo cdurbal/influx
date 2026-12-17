@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 type BrandLogoProps = {
   label: string;
   className?: string;
@@ -15,12 +13,14 @@ export function BrandLogo({
   priority = false,
 }: BrandLogoProps) {
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element -- static local brand logo without next/image inline style (CSP style-src-attr)
+    <img
       src="/brand/influxx-logo-dark.png"
       alt={label}
       width={701}
       height={126}
-      priority={priority}
+      decoding="async"
+      fetchPriority={priority ? "high" : undefined}
       className={className}
     />
   );

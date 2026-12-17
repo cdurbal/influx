@@ -338,6 +338,7 @@ describe("RUE-T3: C50 AuthLayout", () => {
     expect(markup).toMatch(
       /<header[^>]*><a href="\/fr"[^>]*><img[^>]*alt="INFLUXX"/,
     );
+    expect(markup).not.toMatch(/\sstyle=/);
     expect(markup.match(/<main[ >]/g)).toHaveLength(1);
     expect(markup).toContain('<main id="main"');
     expect(headings(markup)).toEqual([]);

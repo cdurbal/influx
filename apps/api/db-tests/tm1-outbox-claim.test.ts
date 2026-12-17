@@ -1870,8 +1870,16 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "ops.run_ops_retention(uuid,smallint)",
       "ops.save_alert_states(text,jsonb)",
       "ops.technical_alert_snapshot(timestamp with time zone)",
-      // 0354 (SAA-02, DG-5): E-7/E-9 encrypted OAuth token vault access
+      // 0354 (SAA-02, DG-5) & 0355 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
+      "social.claim_sync_jobs(text,integer,jsonb)",
+      "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
+      "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",
+      "social.purge_expired_oauth_states(integer,integer)",
+      "social.purge_expired_retention(uuid,integer)",
       "social.read_for_sync(uuid)",
+      "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)",
+      "social.recover_stale_sync_jobs(integer)",
+      "social.schedule_due_periodic_syncs(integer)",
       "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])",
       "social.wipe_tokens(uuid)",
     ]);
