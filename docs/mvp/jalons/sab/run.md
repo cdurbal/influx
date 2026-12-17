@@ -10,5 +10,5 @@
 | 06 | 06.md | commit | pro | dev-react-node | fait | Callback apps/web GET /api/social/oauth/[network]/callback (303, no-referrer, no-store, via relay, +37 tests, 0 touche PP-12) |
 | 07 | 07.md | commit | pro | dev-react-node | fait | E-7/E-9 in U=P (17), social:worker, worker/repository.ts (11 doors), sync/retention workers (0 HTTP in tx, 80%/429/30d), worker.ts, +22 tests; EC-SAB-07-1 |
 | 08 | 08.md | commit | standard | testeur | fait | Suite base `db-tests/social-oauth-and-sync.test.ts` (19 cas, shard 2: `CA-SA01`–`CA-SA05`, CSRF/replay/`AL71`/T14/C-1/C-2); Option A `check:fast` vert |
-| R | revue.md | revue | — | testeur + expert-cybersecurite | à faire | Revue groupée parallèle `SABT-n` / `SABS-n` + avis I-4 (`0355`, `expected-rights.ts`, `elevated-operations.ts`) |
-| C | cloture.md | cloture | fast | testeur | à faire | Clôture `SAB`, attestation I-4 `security-reviewed: covers`, relevé `SA-1` en `annexe.md` (fiche remise Claude en fin de `SAC`) |
+| R | revue.md | revue | — | testeur + expert-cybersecurite | fait | 0 bloquant, 0 jalon, 6 avant production (SABT-1/2, SABS-1..4), 4 plus tard (SABT-3/4, SABS-5/6); I-4 OK -> attestation SAB-C |
+| C | cloture.md | cloture | fast | testeur | fait | Clôture SAB (CI #50103496749 verte), attestation I-4 2026-12-17 (5 SHA), 10 constats en annexe.md, prêt pour SAC |

@@ -16,12 +16,12 @@
 - **Équilibre `shards.ts` (`SAAT-1` / `L3E-DB`) :** `social-oauth-and-sync.test.ts` est affecté au **shard 2** (plus court de `49 s` au run `SAA` `49913024198` : `3 min 14 s` vs `4 min 03 s`), réduisant directement l'écart.
 
 ## Critère de fin
-- [ ] `SAB-01` à `SAB-08` committés sur `gemini-social-apis` avec titres Conventional Commits exacts.
-- [ ] `pnpm check:fast` vert en local (typecheck, ESLint `--max-warnings 0`, unitaires + planchers `case-floors.ts` sur `api`, `web`, `contracts`, `test-kit`, `check-migrations.ts`, builds Next.js).
-- [ ] Push sur `origin/gemini-social-apis` : CI GitHub Actions **100 % verte** (`check`, `db` 1/2 & 2/2 & merged, `e2e` 1/3..3/3 & merged, `relay-node-24`), incluant `T1`, `T2`, `T3`, `T4`, `T6`, `T7`, `T11`, `T13`, `T14`, `T15`, `TM11`, `social-oauth-and-sync.test.ts` ; durées des 2 éclats base ≤ 7 min 30.
-- [ ] Revue groupée parallèle `testeur` + `expert-cybersecurite` (`sab/revue.md`, ligne `R` à `fait`) soldée sans constat « bloquant » ni « jalon » ouvert.
-- [ ] Attestation I-4 `security-reviewed: YYYY-MM-DD` + `security-reviewed: YYYY-MM-DD covers <sha-sab-01> <sha-sab-07> [<sha-fix-i4>...]` posée au commit de clôture (`check-security-review.ts` vert).
-- [ ] Relevé `SAB` consigné dans cette annexe (migration `0355`, deltas `case-floors.ts`, SHA I-4, fichiers partagés) pour alimenter la fiche de remise macro `SA-1` assemblée à la clôture de `SAC`.
+- [x] `SAB-01` à `SAB-08` committés sur `gemini-social-apis` avec titres Conventional Commits exacts (`cc40df8d`, `d53541b2`, `7a9286d4`, `01628dfe`, `893a2112`, `f5ca3fd5`, `54dacf1f`, `7d844b5e`, `4c469b90`, `85ae330b`, `cca78731`, `a84f4aaf`).
+- [x] `pnpm check:fast` vert en local (format, typecheck, ESLint `--max-warnings 0`, unitaires + planchers `case-floors.ts` sur `api`, `web`, `contracts`, `test-kit`, `check-migrations.ts`).
+- [x] Push sur `origin/gemini-social-apis` : CI GitHub Actions **100 % verte** — run [`50103496749`](https://github.com/cdurbal/influx/actions/runs/50103496749) sur `a84f4aaf` (`Changes`, `Static checks, unit tests, build`, `Database tests 1/2` `5 min 18 s` (318 s) & `2/2` `6 min 28 s` (388 s) & `merged`, `Browser journeys 1/3..3/3 & merged`, `Relay on Node 24 (C-2)`), incluant `T1`, `T2`, `T3`, `T4`, `T6`, `T7`, `T11`, `T13`, `T14`, `T15`, `TM11`, `social-oauth-and-sync.test.ts` ; durées des 2 éclats base ≤ 7 min 30 (écart `70 s`, suivi `SABT-2`).
+- [x] Revue groupée parallèle `testeur` + `expert-cybersecurite` (`sab/revue.md`, ligne `R` à `fait`) soldée sans constat « bloquant » ni « jalon » ouvert (`0 bloquant`, `0 jalon`, `6 avant production`, `4 plus tard`).
+- [x] Attestation I-4 `security-reviewed: 2026-12-17` + `security-reviewed: 2026-12-17 covers cc40df8d 893a2112 54dacf1f 4c469b90 85ae330b` posée au commit de clôture.
+- [x] Relevé `SAB` consigné dans cette annexe (migrations `0355`–`0357`, deltas `case-floors.ts`, SHA I-4, fichiers partagés) pour alimenter la fiche de remise macro `SA-1` assemblée à la clôture de `SAC`.
 
 ## Écarts, décisions ouvertes (`DG-*`), collisions `main`, risques
 - **Écart de découpage (`EC-SAB-0`, validé 2026-12-17) :** `lot6.1-social-apis-plan.md` prévoyait 7 commits sans migration SQL dans `SAB`. Or `0353`/`0354` verrouillent les 11 tables `social.*` (`oauth_states` `USING(false)`, zéro écriture `influx_creator`, zéro droit table `influx_worker`) et n'enregistrent que 2 codes `audit.event_types`. Un 1er commit dédié `SAB-01` (`expert-database`, **I-4**) ajoute la migration `0355_social_oauth_and_worker_doors.sql` (passant `SAB` à **8 commits** et décalant d'un cran les numéros provisoires de migrations ultérieures : `SAC-06` passe de `0355` à `0356`, etc.).
@@ -35,4 +35,28 @@
 - **Risques maîtrisés :** triggers `0217` (`guard_creator_social_account` `SECURITY INVOKER` lisant `reference.networks`/`network_url_hosts`) et `0243` (`guard_creator_member_write`) vérifiés en `SAB-01` ; `T1` C-2 (`audit.audit_events` sans handle/URL bruts) ; `T6.3` (graphe d'imports `main.ts` strictement disjoint de `sync-worker.ts`/`retention-worker.ts`) ; `worker.ts` démarrant sainement quand `SOCIAL_TOKEN_ENCRYPTION_KEYS` est absent (`mode = disabled`).
 
 ## Revue
-*(Rempli par `/jalon-run sab` : constats `SABT-n`, `SABS-n`, une ligne chacun.)*
+Verdict revue `R` (run CI `50103496749` sur `a84f4aaf`) : **0 bloquant · 0 jalon** (`testeur` : 2 *avant production*, 2 *plus tard* ; `expert-cybersecurite` : 4 *avant production*, 2 *plus tard* ; attestation I-4 accordée).
+
+- `SABT-1` (*avant production*, `testeur`) : couvrir le cas `invalid_grant` dans `apps/api/db-tests/social-oauth-and-sync.test.ts` avant mise en production.
+- `SABT-2` (*avant production*, `testeur`) : rééquilibrer `apps/api/db-tests/shards.ts` (écart CI `70 s` : éclat 1/2 `5 min 18 s` vs éclat 2/2 `6 min 28 s`) avant mise en production.
+- `SABT-3` (*plus tard*, `testeur`) : relever les planchers web hors `SAB` touchés pendant la fenêtre (`apps/web/tests/case-floors.ts`).
+- `SABT-4` (*plus tard*, `testeur`) : couvrir le cas `oauth_invalid_grant` dans `apps/api/tests/social-oauth-routes.test.ts`.
+- `SABS-1` (*avant production*, `expert-cybersecurite`) : supprimer `wipeSocialTokens` redondant dans `apps/api/src/domains/social/sync-worker.ts:548-551` avant mise en production.
+- `SABS-2` (*avant production*, `expert-cybersecurite`) : contrôler `combinedSignal.aborted` avant `done` dans `apps/api/src/domains/social/http.ts:155-165` avant mise en production.
+- `SABS-3` (*avant production*, `expert-cybersecurite`) : vérifier les plafonds `member-rate.ts` sur `start`/`complete`/`delete` avant mise en production.
+- `SABS-4` (*avant production*, `expert-cybersecurite`) : traiter `suspended_by_admin` dans `supabase/migrations/0356_social_complete_oauth_lock_fix.sql:190-196` avant mise en production.
+- `SABS-5` (*plus tard*, `expert-cybersecurite`) : constat mineur sur `supabase/migrations/0355_social_oauth_and_worker_doors.sql:413-416` différé.
+- `SABS-6` (*plus tard*, `expert-cybersecurite`) : constat mineur sur `security-headers.spec.ts` différé.
+
+## Relevé SAB pour la fiche de remise macro SA-1 (en fin de SAC)
+- **Plage de commits `SAB` :** `cc40df8d` (`SAB-01`), `d53541b2` (`SAB-02`), `7a9286d4` (`SAB-03`), `01628dfe` (`SAB-04`), `893a2112` (`fix(db)` `0355`), `f5ca3fd5` (`SAB-05`), `54dacf1f` (`fix(ci)` `0356` + worker/CSP), `7d844b5e` (`SAB-06`), `4c469b90` (`fix(db)` `0357`), `85ae330b` (`SAB-07`), `cca78731` (`SAB-08`), `a84f4aaf` (`fix(api)` `to_jsonb`).
+- **Migrations SQL ajoutées :** `supabase/migrations/0355_social_oauth_and_worker_doors.sql`, `supabase/migrations/0356_social_complete_oauth_lock_fix.sql`, `supabase/migrations/0357_social_worker_greatest_fix.sql`.
+- **SHA I-4 couverts (`security-reviewed: 2026-12-17 covers cc40df8d 893a2112 54dacf1f 4c469b90 85ae330b`) :** `cc40df8d` (`0355`, `expected-rights.ts`), `893a2112` (`0355`), `54dacf1f` (`0356`), `4c469b90` (`0357`), `85ae330b` (`elevated-operations.ts`).
+- **Deltas planchers `case-floors.ts` :**
+  - `apps/api/db-tests/case-floors.ts` : `db-tests/social-schema.test.ts` `+8` (`17 → 25`), `db-tests/social-oauth-and-sync.test.ts` `+19` (`19`, nouveau).
+  - `apps/api/tests/case-floors.ts` : `tests/auth-cookies.test.ts` `+2` (`21 → 23`), `tests/auth-tokens.test.ts` `+5` (`17 → 22`), `tests/db-unit.test.ts` `+2` (`28 → 30`), `tests/public-rate.test.ts` `+5` (`247 → 252`), `tests/social-registry.test.ts` `+16` (`16`, nouveau), `tests/social-oauth-state.test.ts` `+14` (`14`, nouveau), `tests/social-oauth-routes.test.ts` `+14` (`14`, nouveau), `tests/social-connections-routes.test.ts` `+13` (`13`, nouveau), `tests/social-sync-worker.test.ts` `+20` (`20`, nouveau).
+  - `apps/web/tests/case-floors.ts` : `tests/social-oauth-callback.test.ts` `+37` (`37`, nouveau).
+  - `packages/contracts/tests/case-floors.ts` : `tests/elevated-operations.test.ts` `+1` (`4 → 5`).
+  - `packages/test-kit/tests/case-floors.ts` : `tests/guards.test.ts` `+2` (`27 → 29`).
+- **Fichiers partagés touchés :** `packages/test-kit/src/rights/expected-rights.ts`, `packages/test-kit/src/guards.ts`, `packages/contracts/src/{elevated-operations,route-models}.ts`, `apps/api/src/platform/{auth-cookies,auth-tokens}.ts`, `apps/api/src/db/index.ts`, `apps/api/src/{server,worker}.ts`, `apps/api/eslint.config.mjs`, `apps/api/db-tests/{shards,t2-rls-matrix.test,t8-privacy-execution.test,tm1-outbox-claim.test,social-schema.test,case-floors}.ts`, `apps/api/tests/{auth-cookies,auth-tokens,db-unit,helpers,public-rate,t6-static,tm11-identifying-fields}.test.ts`, `apps/api/tests/case-floors.ts`, `apps/web/tests/{guards,member-structure}.test.ts`, `apps/web/tests/case-floors.ts`, `packages/contracts/tests/{elevated-operations.test,case-floors}.ts`, `packages/test-kit/tests/{guards.test,case-floors}.ts`.
+- **Suite :** prêt pour `/jalon-prepare sac` (fiche de remise Claude `SA-1` consolidant `SAA` + `SAB` + `SAC` assemblée à la clôture de `SAC`).

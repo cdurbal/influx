@@ -1,5 +1,5 @@
 # Jalon SAB — Socle OAuth PKCE S256, Registre Connecteurs, Routes API/Relais & Worker E-7/E-9
-> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (2026-12-16) & `docs/social-apis/08-lots-jalons-commits.md` · 2026-12-17 · Branche : `gemini-social-apis` · Statut : **ouvert** (validé 2026-12-17) · Annexe : `sab/annexe.md`
+> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (2026-12-16) & `docs/social-apis/08-lots-jalons-commits.md` · 2026-12-17 · Branche : `gemini-social-apis` · Statut : **clos** (clôturé 2026-12-17) · Annexe : `sab/annexe.md`
 
 ## Objectif et périmètre
 Livrer le socle opérationnel OAuth 2.0 PKCE S256, le registre connecteurs, les routes créateur `/v1/me/social/*`, le callback `apps/web` et les boucles worker `E-7`/`E-9` (`Lot 6.1`, jalon macro `SA-1` — partie 2/3) :
