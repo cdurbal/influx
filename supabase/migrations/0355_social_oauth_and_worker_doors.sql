@@ -2396,8 +2396,15 @@ begin
   -- Zero leftover column-level ACL on social.connections for influx_social_definer
   if exists (
     select 1
-      from pg_catalog.pg_attribute at,
-           pg_catalog.aclexplode(coalesce(at.attacl, '{}'::aclitem[])) a
+      from pg_catalog.pg_attribute at
+     cross join lateral pg_catalog.aclexplode(
+       case
+         when pg_catalog.array_ndims(at.attacl) = 1
+              and pg_catalog.array_length(at.attacl, 1) > 0
+           then at.attacl
+         else null::aclitem[]
+       end
+     ) a
       join pg_catalog.pg_roles r on r.oid = a.grantee
      where at.attrelid = 'social.connections'::regclass
        and at.attnum > 0 and not at.attisdropped
@@ -2448,8 +2455,16 @@ begin
     end if;
     select string_agg(case when a.grantee = 0 then 'PUBLIC' else a.grantee::regrole::text end, ', ')
       into v_bad
-      from pg_catalog.pg_proc p,
-           pg_catalog.aclexplode(coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
+      from pg_catalog.pg_proc p
+     cross join lateral pg_catalog.aclexplode(
+       case
+         when p.proacl is null then pg_catalog.acldefault('f', p.proowner)
+         when pg_catalog.array_ndims(p.proacl) = 1
+              and pg_catalog.array_length(p.proacl, 1) > 0
+           then p.proacl
+         else null::aclitem[]
+       end
+     ) a
      where p.oid = v_fn::regprocedure
        and a.privilege_type = 'EXECUTE'
        and a.grantee <> p.proowner
@@ -2475,8 +2490,16 @@ begin
     end if;
     select string_agg(case when a.grantee = 0 then 'PUBLIC' else a.grantee::regrole::text end, ', ')
       into v_bad
-      from pg_catalog.pg_proc p,
-           pg_catalog.aclexplode(coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
+      from pg_catalog.pg_proc p
+     cross join lateral pg_catalog.aclexplode(
+       case
+         when p.proacl is null then pg_catalog.acldefault('f', p.proowner)
+         when pg_catalog.array_ndims(p.proacl) = 1
+              and pg_catalog.array_length(p.proacl, 1) > 0
+           then p.proacl
+         else null::aclitem[]
+       end
+     ) a
      where p.oid = v_fn::regprocedure
        and a.privilege_type = 'EXECUTE'
        and a.grantee <> p.proowner
