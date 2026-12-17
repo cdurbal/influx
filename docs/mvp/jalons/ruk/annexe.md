@@ -80,5 +80,8 @@ le commit suivant.
 - Intermittents vus en CI, hors diff (run 50053946369), reliquat : `db-tests/t1-anonymisation.test.ts:4272` (`/88/` trouvé dans un UUID tiré au hasard) ; `search-shortlists-route.test.ts:692` (« exact followers » dans un refus, cause non vérifiée) ; `brand-profile.spec.ts:1298` (course sur `?step=1`) ; démarrage Docker d'un job base.
 - Idem, ligne 03b : `backoffice-queue.spec.ts:1294` et `verification-backoffice.spec.ts:468` rouges à la passe groupée locale, verts seuls ; run 50070659412 : stack Supabase locale non démarrée, vert au rejeu.
 
+- Ligne 06 (b4d10150) : EC-RUK-06-3, une ligne ajoutée à `BACKOFFICE_PAGE_MODELS` (`packages/contracts`), hors invariant 3, imposée par la route de F0 1 (à dire à F1). À soumettre à F1 : « Cas normaux » sans pastilles Destination ni Cause ; ancienneté « 26 h » et non « 1 j 2 h ».
+- Couples `E08.1:fil` et `E08.2:fiche` rouges en local hors diff (écrans créateur, origine non recherchée) : à traiter avant la fin du jalon.
+
 ## Revue
 (rempli par `/jalon-run` : `RUKT-n`, `RUKS-n`, `RUKU-n`, une ligne chacun)
