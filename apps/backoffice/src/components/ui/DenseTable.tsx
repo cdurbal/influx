@@ -41,8 +41,8 @@ export type DenseRow = {
   cells: readonly ReactNode[];
   /** In place of every cell but the first, one cell across them, to the right (a queue with nothing to count). */
   merged?: ReactNode;
-  /** `overdue` draws nothing of its own: a cell says it in words. `new` fades in once. */
-  tone?: "overdue" | "new" | undefined;
+  /** `overdue` draws nothing of its own: a cell says it in words. `new` fades in once. `warning` tints the row. */
+  tone?: "overdue" | "new" | "warning" | undefined;
   /** Held by someone: a cell names the holder. */
   locked?: boolean;
   /** A line under the row, in clear (its alerts). */
@@ -121,7 +121,11 @@ function RowView({
     <>
       <tr
         {...row.attributes}
-        className={denseRowClasses(selected, row.tone === "new")}
+        className={denseRowClasses(
+          selected,
+          row.tone === "new",
+          row.tone === "warning",
+        )}
         data-tone={row.tone}
         data-locked={row.locked === true ? "" : undefined}
       >

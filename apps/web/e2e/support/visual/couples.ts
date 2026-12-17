@@ -45,6 +45,11 @@ import {
   showMockupDualControl,
   type DualControlState,
 } from "./dual-control-answers";
+import {
+  invitationsPathOf,
+  showMockupInvitations,
+  type InvitationsState,
+} from "./invitations-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
   recordPathOf,
@@ -1014,6 +1019,110 @@ const DUAL_CONTROL_COUPLES: readonly VisualCouple[] = [
   dualControlCouple("dv-liste"),
   dualControlCouple("dv"),
   dualControlCouple("dv-degrade"),
+];
+
+// RUK-08: the member invitations (E21.4 `invitations`, and `invitation-creee` once « Créer l'invitation » is pressed
+// with the mockup's address) and the internal accounts (E21.5 `comptes`), signed in as an admin, their reads answered
+// with the mockup's rows. E21.4-S03 to S05 (the form) are drawn after a gesture, S11 is not written (E21-Q15); E21.5-S05
+// and S06 (the deactivation) are out of the lot (E21-Q17): no line.
+function invitationsCouple(state: InvitationsState): VisualCouple {
+  const windows = [
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ];
+  const app = {
+    front: "backoffice" as const,
+    path: invitationsPathOf(state),
+    load: { space: "backoffice" as const, options: { role: "admin" as const } },
+    ready: "main h1",
+    prepare: (page: Page) => showMockupInvitations(page, state),
+  };
+  const zones = [{ name: "content", mockup: "main", app: "main" }];
+  if (state === "comptes") {
+    const header = 'header.lhead[data-when="comptes desactiver"]';
+    const notice = '.notice[data-when="comptes desactiver"]';
+    const table = 'section[data-when="comptes desactiver"] .tbl';
+    return {
+      id: "E21.5:comptes",
+      mockup: { file: "proto-bo-admin.html", state },
+      app,
+      windows,
+      structure: { mockup: "main", app: "main" },
+      parts: [
+        { name: "head", mockup: header, app: "main > header" },
+        { name: "notice", mockup: notice, app: "[data-break-glass-notice]" },
+        { name: "table", mockup: table, app: "main table" },
+      ],
+      matrix: [
+        { name: "E21.5-S01", mockup: `${header} h1`, app: "main h1" },
+        {
+          name: "E21.5-S02",
+          mockup: notice,
+          app: "[data-break-glass-notice]",
+        },
+        { name: "E21.5-S03", mockup: table, app: "main table" },
+        {
+          name: "E21.5-S04",
+          mockup: `${table} tr.secours`,
+          app: "main table tr[data-break-glass]",
+        },
+      ],
+      zones,
+      masks: [],
+      variables: [/(?<=\/url: ).+/],
+    };
+  }
+  const created = state === "invitation-creee";
+  const header = 'header.lhead[data-when="invitations invitation-creee"]';
+  const list = 'section[data-when="invitations invitation-creee"]';
+  const block = 'section.inner[data-when="invitation-creee"]';
+  return {
+    id: `E21.4:${state}`,
+    mockup: { file: "proto-bo-admin.html", state },
+    app,
+    windows,
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: header, app: "main > header" },
+      ...(created
+        ? [{ name: "link", mockup: block, app: "[data-invitation-link]" }]
+        : []),
+      { name: "table", mockup: `${list} .tbl`, app: "main table" },
+    ],
+    matrix: [
+      { name: "E21.4-S01", mockup: `${header} h1`, app: "main h1" },
+      {
+        name: "E21.4-S02",
+        mockup: "#inv-open",
+        app: "main > header button",
+      },
+      ...(created
+        ? [
+            {
+              name: "E21.4-S06",
+              mockup: `${block} .linkbox`,
+              app: "[data-invitation-link] > div:has(> code)",
+            },
+            {
+              name: "E21.4-S07",
+              mockup: `${block} p.xs`,
+              app: "[data-invitation-link] > p:last-child",
+            },
+          ]
+        : []),
+      { name: "E21.4-S08", mockup: `${list} .tbl`, app: "main table" },
+    ],
+    zones,
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const INVITATIONS_COUPLES: readonly VisualCouple[] = [
+  invitationsCouple("invitations"),
+  invitationsCouple("invitation-creee"),
+  invitationsCouple("comptes"),
 ];
 
 /**
@@ -5165,6 +5274,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...SYNC_FAILURES_COUPLES,
   // RUK-07: the actions awaiting a second administrator, the list and one action, a peer's and alone (E21.2, E21.3).
   ...DUAL_CONTROL_COUPLES,
+  // RUK-08: the member invitations, listed and one created, and the internal accounts (E21.4, E21.5).
+  ...INVITATIONS_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

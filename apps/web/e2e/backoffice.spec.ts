@@ -565,7 +565,7 @@ test("CA62: a refused Apollo key raises a visible alert for the admin, with the 
   expect(waiting).toBeGreaterThanOrEqual(3);
 });
 
-test("CA63, RUK-T7, E21.2-CA02: an agent sees no Apollo setting nor action to validate, is refused on their address, and the attempt is journaled once", async ({
+test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, action to validate nor internal account, is refused on their address, and the attempt is journaled once", async ({
   page,
 }) => {
   const agent = await seedInternal(page, "agent", "Eden");
@@ -613,6 +613,30 @@ test("CA63, RUK-T7, E21.2-CA02: an agent sees no Apollo setting nor action to va
       (line) => line.payload.action_code,
     ),
   ).not.toContain("identity.internal_invitation");
+
+  // RUK-08 (S5): on the internal accounts, the main read alone, refused and traced once; never the invitations.
+  const reads: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (/\/api\/v1\/bo\/internal-(accounts|invitations)/.test(pathname)) {
+      reads.push(`${request.method()} ${pathname.replace(/^\/api/, "")}`);
+    }
+  });
+  await page.goto(bo("/comptes-internes"));
+  await expect(
+    page.getByRole("alert").filter({ hasText: m.failure.forbidden }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: m.internalAccounts.invite }),
+  ).toHaveCount(0);
+  await expect
+    .poll(async () =>
+      (await registerLinesBy("backoffice.action_refused", agent.accountId))
+        .map((line) => line.payload.action_code)
+        .filter((code) => code === "identity.internal_invitation"),
+    )
+    .toHaveLength(1);
+  expect(reads).toEqual(["GET /v1/bo/internal-accounts"]);
 });
 
 test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
@@ -793,8 +817,14 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
       m.invitations.memberTitle,
     );
     // An invitation of its own, so that the table shows on any base (D76: the journeys no longer
-    // run after the database tests, whose invitations this check used to rely on).
-    const invite = page.getByRole("form", { name: m.invitations.create });
+    // run after the database tests, whose invitations this check used to rely on). RUK-08: the form opens in the
+    // page (E21.4-S02), and the link takes its place once created (E21.4-S06).
+    await page
+      .getByRole("button", { name: m.invitations.inviteMember })
+      .click();
+    const invite = page.getByRole("form", {
+      name: m.invitations.memberFormTitle,
+    });
     await invite
       .getByLabel(m.invitations.email)
       .fill(`${tag}-invited@example.test`);
@@ -805,7 +835,13 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
       .getByLabel(m.invitations.language)
       .selectOption({ label: m.languages.fr });
     await invite.getByRole("button", { name: m.invitations.create }).click();
-    await expect(invite.getByText(m.invitations.linkOnce)).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", {
+          name: m.invitations.createdFor(`${tag}-invited@example.test`),
+        })
+        .getByText(m.invitations.linkOnce),
+    ).toBeVisible();
     await expect(
       page.getByRole("table", { name: m.invitations.listTitle }),
     ).toBeVisible();
@@ -1276,7 +1312,12 @@ test("D54, RG119: the invitation of an agent makes them the responsible salesper
   await expect(backoffice.getByRole("heading", { level: 1 })).toHaveText(
     m.invitations.memberTitle,
   );
-  const form = backoffice.getByRole("form", { name: m.invitations.create });
+  await backoffice
+    .getByRole("button", { name: m.invitations.inviteMember })
+    .click();
+  const form = backoffice.getByRole("form", {
+    name: m.invitations.memberFormTitle,
+  });
   await form.getByLabel(m.invitations.email).fill(address);
   await form
     .getByLabel(m.invitations.proposedRole)
@@ -1285,9 +1326,13 @@ test("D54, RG119: the invitation of an agent makes them the responsible salesper
     .getByLabel(m.invitations.language)
     .selectOption({ label: m.languages.fr });
   await form.getByRole("button", { name: m.invitations.create }).click();
-  await expect(form.getByText(m.invitations.linkOnce)).toBeVisible();
+  // RUK-08 (E21.4-S06): the link in place of the form, under its own title
+  const created = backoffice.getByRole("region", {
+    name: m.invitations.createdFor(address),
+  });
+  await expect(created.getByText(m.invitations.linkOnce)).toBeVisible();
   const link =
-    (await form.getByText(/#invitation=/).textContent())?.trim() ?? "";
+    (await created.getByText(/#invitation=/).textContent())?.trim() ?? "";
   expect(link).toMatch(/\/fr\/inscription\/createur#invitation=[\w-]+$/);
 
   // The person opens the link and signs up through the screens.
@@ -1345,7 +1390,8 @@ test("RUC-T2 (U41): the identity confirmation of a gesture is a group under it, 
     });
   });
   await page.goto(bo("/invitations"));
-  const form = page.getByRole("form", { name: m.invitations.create });
+  await page.getByRole("button", { name: m.invitations.inviteMember }).click();
+  const form = page.getByRole("form", { name: m.invitations.memberFormTitle });
   const address = "personne@brand.example.test";
   await form.getByLabel(m.invitations.email).fill(address);
   await form.getByRole("button", { name: m.invitations.create }).click();
@@ -1359,6 +1405,273 @@ test("RUC-T2 (U41): the identity confirmation of a gesture is a group under it, 
   await expect(identity).toHaveCount(0);
   await expect(form.getByLabel(m.invitations.email)).toHaveValue(address);
   expect(sent).toBe(1);
+});
+
+test("E21.4-T01, E21.4-CA01 to E21.4-CA05, RUK-T1: the member invitations of an agent, the form in the page, the link shown once, revoked with a reason, reinvited by the form", async ({
+  page,
+}) => {
+  await seedInternal(page, "agent", "Yanis");
+  const at = (day: number, hour: number) =>
+    new Date(2026, 10, day, hour, 12).toISOString();
+  const row = (
+    rank: number,
+    email: string,
+    state: "pending" | "redeemed" | "expired",
+  ) => ({
+    id: `00000000-0000-4000-8000-${String(rank).padStart(12, "0")}`,
+    email,
+    proposedRole: "advertiser",
+    preferredLanguage: "en",
+    createdBy: randomUUID(),
+    createdAt: at(20 + rank, 10),
+    expiresAt: at(23 + rank, 10),
+    state,
+    accountId: state === "redeemed" ? randomUUID() : null,
+  });
+  const listed = [
+    row(3, "atelier@lumen.example", "pending"),
+    row(2, "contact@terre-et-the.example", "redeemed"),
+    row(1, "hello@velo-urbain.example", "expired"),
+  ];
+  const posted: { path: string; body: unknown }[] = [];
+  await page.route("**/api/v1/bo/member-invitations", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { invitations: listed } });
+    }
+    posted.push({ path: "create", body: route.request().postDataJSON() });
+    return route.fulfill({
+      json: {
+        invitationId: randomUUID(),
+        expiresAt: at(27, 10),
+        link: "http://localhost:3000/fr/inscription/marque#invitation=7Q2K-9XWD-L4MP",
+      },
+    });
+  });
+  await page.route("**/api/v1/bo/member-invitations/*/revoke", (route) => {
+    posted.push({ path: "revoke", body: route.request().postDataJSON() });
+    return route.fulfill({ json: { revoked: true } });
+  });
+
+  await page.goto(bo("/invitations"));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.invitations.memberTitle,
+  );
+  await expect(page.getByText(m.invitations.memberIntro)).toBeVisible();
+  // E21.4-CA01: the link to the internal accounts is an administrator's
+  await expect(
+    page.getByRole("link", { name: m.invitations.memberToTeam.link }),
+  ).toHaveCount(0);
+  // E21-Q15: the address whole, as served; the mockup's masking sentence is not written
+  const table = page.getByRole("table", { name: m.invitations.listTitle });
+  await expect(table.getByRole("row")).toHaveCount(4);
+  await expect(table).toContainText("atelier@lumen.example");
+  await expect(page.locator("main")).not.toContainText("masquées");
+  await expect(
+    table.getByRole("link", {
+      name: m.invitations.recordOf("contact@terre-et-the.example"),
+    }),
+  ).toHaveAttribute("href", `/inscrits/${listed[1]?.accountId ?? ""}`);
+  await expect(table.getByRole("row").nth(2)).toContainText(
+    m.invitations.memberStates.redeemed,
+  );
+
+  // E21.4-CA02: the form in the page, the address focused; a malformed address sends nothing
+  const opener = page.getByRole("button", { name: m.invitations.inviteMember });
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
+  const form = page.getByRole("form", { name: m.invitations.memberFormTitle });
+  const email = form.getByLabel(m.invitations.email);
+  await expect(email).toBeFocused();
+  await expect(form.getByText(m.invitations.proposedRoleHelp)).toBeVisible();
+  await email.fill("pas-une-adresse");
+  await form.getByRole("button", { name: m.invitations.create }).click();
+  await expect(form.getByText(m.invitations.emailInvalid)).toBeVisible();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  expect(posted).toEqual([]);
+  // « Annuler » folds the form, gives the focus back and keeps what was typed (RG116)
+  await form.getByRole("button", { name: m.common.cancel }).click();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(email).toHaveValue("pas-une-adresse");
+
+  // E21.4-CA03: the link in place of the form, shown once, its title focused; gone once the form opens again
+  await email.fill("nouvelle@lumen.example");
+  await form.getByRole("button", { name: m.invitations.create }).click();
+  const created = page.getByRole("region", {
+    name: m.invitations.createdFor("nouvelle@lumen.example"),
+  });
+  await expect(created.getByRole("heading", { level: 2 })).toBeFocused();
+  await expect(form).toHaveCount(0);
+  await expect(created.getByText(m.invitations.memberLead)).toBeVisible();
+  await expect(created.getByText(m.invitations.linkOnce)).toBeVisible();
+  await expect(page.getByText(/#invitation=7Q2K-9XWD-L4MP/)).toHaveCount(1);
+  expect(page.url()).not.toContain("7Q2K");
+  expect(posted).toEqual([
+    {
+      path: "create",
+      body: {
+        email: "nouvelle@lumen.example",
+        proposedRole: "creator",
+        preferredLanguage: "fr",
+      },
+    },
+  ]);
+  await opener.click();
+  await expect(page.getByText(/#invitation=7Q2K-9XWD-L4MP/)).toHaveCount(0);
+  await form.getByRole("button", { name: m.common.cancel }).click();
+
+  // E21.4-CA05 (E21-Q16): « Révoquer » asks its closed reason in the line under the row, then sends it
+  posted.length = 0;
+  await table
+    .getByRole("button", {
+      name: m.invitations.revokeOf("atelier@lumen.example"),
+    })
+    .click();
+  const reason = page.getByLabel(
+    m.invitations.revokeReason("atelier@lumen.example"),
+  );
+  await expect(reason).toBeFocused();
+  const confirm = page.getByRole("button", {
+    name: m.invitations.revokeConfirm,
+  });
+  await expect(confirm).toHaveAttribute("aria-disabled", "true");
+  await reason.selectOption({
+    label: m.invitations.revokeReasons.no_longer_needed,
+  });
+  await confirm.click();
+  await expect(table.locator("tr[data-row-note]")).toHaveCount(0);
+  expect(posted).toEqual([
+    { path: "revoke", body: { reasonCode: "no_longer_needed" } },
+  ]);
+
+  // « Réinviter » puts the expired one back into the form, sends nothing
+  posted.length = 0;
+  await table
+    .getByRole("button", {
+      name: m.invitations.reinviteOf("hello@velo-urbain.example"),
+    })
+    .click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveValue("hello@velo-urbain.example");
+  await expect(form.getByLabel(m.invitations.proposedRole)).toHaveValue(
+    "advertiser",
+  );
+  await expect(form.getByLabel(m.invitations.language)).toHaveValue("en");
+  expect(posted).toEqual([]);
+  expect(page.url()).not.toContain("velo-urbain");
+  await expectNoAxeViolation(page, "invitations, formulaire prérempli");
+});
+
+test("E21.5-T01 to E21.5-T03, RUK-T3, RUK-T1: the internal accounts, the break-glass notice and row, no gesture on a line, an admin invitation led to its dual control", async ({
+  page,
+}) => {
+  const admin = await seedInternal(page, "admin", "Inès");
+  const address = `${runTag("admininvite")}-${randomUUID().slice(0, 6)}@influxx.example.test`;
+  await page.route("**/api/v1/bo/internal-accounts", async (route) => {
+    // the reader's own line as served (its address), and the break-glass account the local base does not hold
+    const served = (await (await route.fetch()).json()) as {
+      accounts: { id: string }[];
+    };
+    return route.fulfill({
+      json: {
+        accounts: [
+          ...served.accounts.filter(
+            (account) => account.id === admin.accountId,
+          ),
+          {
+            id: randomUUID(),
+            firstName: "SECOURS",
+            email: "secours@influxx.example.test",
+            role: "admin",
+            secondFactorActive: true,
+            active: true,
+            breakGlass: true,
+            absence: null,
+            ownedAccounts: 0,
+          },
+        ],
+      },
+    });
+  });
+
+  // E21.4-CA01: an administrator is pointed to the internal accounts from the member invitations
+  await page.goto(bo("/invitations"));
+  await page
+    .getByRole("link", { name: m.invitations.memberToTeam.link })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.internalAccounts.title,
+  );
+  await expect(
+    page.getByText(
+      `${m.internalAccounts.namedPerson} ${m.internalAccounts.byInvitation}`,
+    ),
+  ).toBeVisible();
+  // E21.5-CA02: the permanent notice, the row said in words; E21.5-CA03: no gesture on any line (E21-Q17)
+  await expect(page.locator("main")).toContainText(
+    m.internalAccounts.breakGlass,
+  );
+  const accounts = page.getByRole("table", { name: m.internalAccounts.title });
+  await expect(accounts.locator("tr[data-break-glass]")).toContainText(
+    m.internalAccounts.breakGlassState,
+  );
+  await expect(
+    accounts.getByRole("row").filter({ hasText: "Inès" }),
+  ).toContainText(`Inès ${m.internalAccounts.you}`);
+  await expect(accounts.getByRole("button")).toHaveCount(0);
+  await expect(page.getByText("Désactiver")).toHaveCount(0);
+
+  // RUK-T3, E21.5-CA04: an admin invitation, its link shown once, led to its dual control, then revoked
+  await page.getByRole("button", { name: m.internalAccounts.invite }).click();
+  const form = page.getByRole("form", {
+    name: m.invitations.internalTitle,
+  });
+  await expect(form.getByLabel(m.invitations.email)).toBeFocused();
+  await form.getByLabel(m.invitations.email).fill(address);
+  await form
+    .getByLabel(m.invitations.role)
+    .selectOption({ label: m.roles.admin });
+  await form
+    .getByLabel(m.common.reason)
+    .selectOption({ label: m.invitations.reasons.new_team_member });
+  await form.getByRole("button", { name: m.invitations.create }).click();
+  const created = page.getByRole("region", {
+    name: m.invitations.createdFor(address),
+  });
+  await expect(created.getByText(m.invitations.adminPending)).toBeVisible();
+  const link = (await created.locator("code").textContent()) ?? "";
+  expect(link).not.toBe("");
+  await expect(page.getByText(link, { exact: true })).toHaveCount(1);
+  const invitations = page.getByRole("table", {
+    name: m.invitations.listTitle,
+  });
+  const line = invitations.getByRole("row").filter({ hasText: address });
+  await expect(line).toContainText(
+    m.invitations.internalStates.awaiting_dual_control,
+  );
+  await expect(line).not.toContainText(link);
+  await created
+    .getByRole("link", { name: m.invitations.openDualControl })
+    .click();
+  await expect(page).toHaveURL(/\/double-validation\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.dualControl.requestTitle,
+  );
+
+  await page.goto(bo("/comptes-internes"));
+  await expect(page.getByText(link, { exact: true })).toHaveCount(0);
+  await invitations
+    .getByRole("button", { name: m.invitations.revokeOf(address) })
+    .click();
+  await page
+    .getByLabel(m.invitations.revokeReason(address))
+    .selectOption({ label: m.invitations.revokeReasons.no_longer_needed });
+  await page.getByRole("button", { name: m.invitations.revokeConfirm }).click();
+  await expect(invitations.locator("tr[data-row-note]")).toHaveCount(0);
+  await expect(
+    invitations.getByRole("row").filter({ hasText: address }),
+  ).toContainText(m.invitations.internalStates.revoked);
 });
 
 // DS-10 (D73; 18 §12.1 TD6.1 to TD6.4; 17b §1.4, §1.7; 02 §21.5 point 8): the shell of the backoffice,
@@ -2237,7 +2550,7 @@ test("DS-12b: the dual control, the Apollo settings, the internal accounts and t
  */
 const SMALL_BUTTONS = [
   { path: "/inscrits", name: m.accounts.searchSubmit, focus: true },
-  { path: "/invitations", name: m.invitations.create },
+  { path: "/invitations", name: m.invitations.inviteMember },
   { path: "/inscrits", name: m.common.retry, failing: true },
 ] as const;
 
@@ -2422,11 +2735,15 @@ const DISABLED_LOOKS = [
     filled: true,
     attributes: ["aria-disabled", "disabled"],
     open: async (page: Page) => {
+      // RUK-08: the invitations moved to ui/Button; « Chercher » (drawn when focused, E16-Q07) keeps the class
       await seedInternal(page, "agent", "Ugo");
-      await page.goto(bo("/invitations"));
-      return page
-        .getByRole("button", { name: m.invitations.create, exact: true })
-        .first();
+      await page.goto(bo("/inscrits"));
+      const button = page.getByRole("button", {
+        name: m.accounts.searchSubmit,
+        exact: true,
+      });
+      await button.focus();
+      return button;
     },
   },
   {

@@ -22758,6 +22758,10 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E21.2:dv-liste": [],
   "E21.3:dv": [],
   "E21.3:dv-degrade": [],
+  // RUK-08: the member invitations (E21.4) and the internal accounts (E21.5), their differences written by cause in app-deviations-ruk.ts.
+  "E21.4:invitations": [],
+  "E21.4:invitation-creee": [],
+  "E21.5:comptes": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

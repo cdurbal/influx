@@ -1763,12 +1763,14 @@ export const messages = {
   },
   internalAccounts: {
     title: "Comptes internes",
+    // RUK-08 (RUK-S §1): the two sentences of the head of the mockup, and « second facteur » (E21-Q26).
     namedPerson:
-      "Un compte interne = une personne nommée. Aucun compte partagé, jamais.",
+      "Un compte interne, une personne nommée : aucun compte partagé, jamais.",
     byInvitation:
-      "Il n’existe aucune inscription : un compte se crée par invitation.",
+      "Il n’existe aucune inscription : un compte se crée par invitation, et une invitation d’administrateur passe par la double validation.",
     breakGlass:
-      "Compte de secours. Adresse distincte, TOTP hors ligne, codes de secours imprimés et scellés. Toute connexion alerte immédiatement le fondateur et exige une justification écrite sous 24 heures. Il n’est jamais utilisé pour le travail quotidien.",
+      "Compte de secours. Adresse distincte, second facteur hors ligne, codes de secours imprimés et scellés. Toute connexion alerte immédiatement le fondateur et exige une justification écrite sous 24 heures. Il n’est jamais utilisé pour le travail quotidien.",
+    invite: "Inviter une personne",
     columns: {
       person: "Personne",
       role: "Rôle",
@@ -1776,13 +1778,16 @@ export const messages = {
       owned: "Responsable de",
       state: "État",
     },
+    you: "(vous)",
     factorActive: "actif",
     factorMissing: "non activé",
-    owned: (count: number) => `${count} compte${count > 1 ? "s" : ""}`,
+    owned: (count: number) =>
+      count === 0 ? "0" : `${count} compte${count > 1 ? "s" : ""}`,
     active: "actif",
     inactive: "désactivé",
     breakGlassState: "bris de glace",
     absence: (from: string, to: string) => `absence du ${from} au ${to}`,
+    absenceUntil: (to: string) => `absence jusqu’au ${to}`,
     lastSignInLater:
       "La dernière connexion de chacun n’est pas encore affichée : une session n’est lisible que par son titulaire.",
     error: "La liste n’a pas pu être chargée.",
@@ -1791,13 +1796,39 @@ export const messages = {
     internalTitle: "Inviter une personne dans l’équipe",
     internalLead:
       "Lien d’activation valable 72 heures, à usage unique, lié à l’adresse. Une invitation d’administrateur n’est utilisable qu’après sa double validation.",
-    memberTitle: "Invitations de membres",
+    memberTitle: "Invitations",
     memberLead:
       "INFLUXX n’envoie pas encore l’e-mail d’invitation : copiez le lien et transmettez-le vous-même. Vous serez le commercial responsable du compte créé.",
+    /** E21.4-S01: the head of the mockup; its link to the internal accounts for an administrator only (E21.4-CA01). */
+    memberIntro:
+      "Une invitation nominative crée un lien d’inscription : vous serez le commercial responsable du compte créé.",
+    memberToTeam: {
+      before: "Pour inviter une personne dans l’équipe, voyez ",
+      link: "Comptes internes",
+      after: ".",
+    },
+    inviteMember: "Inviter un membre",
+    memberFormTitle: "Nouvelle invitation de membre",
     email: "Adresse e-mail",
     role: "Rôle",
-    proposedRole: "Rôle proposé (la personne choisit à l’inscription)",
-    language: "Langue de la page d’inscription",
+    proposedRole: "Rôle proposé",
+    proposedRoleHelp:
+      "La personne choisit son rôle à l’inscription ; le rôle proposé ne fait que pré-remplir la page.",
+    language: "Langue de la page",
+    /** E21.4-S06: the block of the link, in place of the form; the internal one without the member's sentence. */
+    createdFor: (email: string) => `Invitation créée pour ${email}`,
+    sendYourself:
+      "INFLUXX n’envoie pas encore l’e-mail d’invitation : copiez le lien et transmettez-le vous-même.",
+    copy: "Copier",
+    copiedButton: "Copié",
+    copyRefused:
+      "Le lien n’a pas pu être copié : sélectionnez-le et copiez-le vous-même.",
+    record: "Fiche",
+    recordOf: (email: string) => `Fiche de ${email}`,
+    reinvite: "Réinviter",
+    reinviteOf: (email: string) => `Réinviter ${email}`,
+    revokeOf: (email: string) => `Révoquer l’invitation de ${email}`,
+    revokeConfirm: "Confirmer la révocation",
     reasons: {
       new_team_member: "Arrivée dans l’équipe",
       team_replacement: "Remplacement",
@@ -1805,7 +1836,6 @@ export const messages = {
     create: "Créer l’invitation",
     linkOnce:
       "Lien affiché une seule fois. Il n’est conservé nulle part en clair : copiez-le maintenant.",
-    linkLabel: "Lien d’invitation",
     expires: (at: string) => `Expire le ${at}.`,
     adminPending:
       "Cette invitation d’administrateur attend sa double validation avant d’être utilisable.",
@@ -1815,6 +1845,7 @@ export const messages = {
     columns: {
       email: "Adresse",
       role: "Rôle",
+      proposedRole: "Rôle proposé",
       created: "Créée le",
       expires: "Expire le",
       state: "État",
@@ -1829,7 +1860,7 @@ export const messages = {
     },
     memberStates: {
       pending: "utilisable",
-      redeemed: "utilisée : compte créé",
+      redeemed: "acceptée",
       revoked: "révoquée",
       expired: "expirée",
     },
@@ -1842,7 +1873,8 @@ export const messages = {
       replaced_by_new_invitation: "Remplacée par une nouvelle invitation",
     },
     revoked: "Invitation révoquée.",
-    emailInvalid: "Saisissez une adresse e-mail valide.",
+    emailInvalid:
+      "Cette adresse n’a pas un format valide (exemple : nom@exemple.com).",
     refusedInternal:
       "Invitation impossible pour cette adresse. Vérifiez qu’elle n’appartient pas déjà à un compte.",
     takenMember: "Cette adresse a déjà un compte ou une invitation en cours.",

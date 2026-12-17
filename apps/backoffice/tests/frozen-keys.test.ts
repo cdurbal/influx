@@ -21,7 +21,9 @@ const SNAPSHOT = JSON.parse(
 // recomputed nor written by a test; a replacement or a birth granted by S is written in the file by its line (fin 194):
 // RUK-03 adds the logged read of a creator (`accountCreator.journaled`, the hat C62 of the creator, B §2), 188;
 // RUK-06 the two sentences of the normal cases (`syncFailures`, E21.1-S10 and S12), 190; RUK-07 the note of the
-// distinct screen (`dualControl.distinctNote`, E21.3-S09) and the refusal of a conflict of interest (S2), 192.
+// distinct screen (`dualControl.distinctNote`, E21.3-S09) and the refusal of a conflict of interest (S2), 192;
+// RUK-08 replaces `internalAccounts.namedPerson`, `byInvitation` (the head of the mockup) and `breakGlass` (« second
+// facteur hors ligne », E21-Q26), as S §1 grants it, 192.
 const SNAPSHOT_RUK = JSON.parse(
   readFileSync(
     new URL("./fixtures/frozen-keys-ruk.json", import.meta.url),

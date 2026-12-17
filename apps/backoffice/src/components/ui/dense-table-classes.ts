@@ -45,12 +45,21 @@ const ROW_CLASSES = cn(
   "has-focus-visible:*:last:shadow-(--effect-bo-row-ring-last)",
 );
 
-/** A selected row keeps its ground, its box says it; a new one fades in once. */
-export function denseRowClasses(selected: boolean, fresh: boolean): string {
+/**
+ * A selected row keeps its ground, its box says it; a new one fades in once. A `warning` row (the break-glass account
+ * of E21.5, `tr.secours`, ad:67) lays the warning ground on each of its cells, the pinned one included, whole: the
+ * mockup's half strength has no token (EC-RUK-08-4); a cell of the row says it in words (never the colour alone).
+ */
+export function denseRowClasses(
+  selected: boolean,
+  fresh: boolean,
+  warning = false,
+): string {
   return cn(
     ROW_CLASSES,
     selected && "bg-surface-raised",
     fresh && "animate-flash-strong",
+    warning && "*:bg-feedback-warning-bg",
   );
 }
 
