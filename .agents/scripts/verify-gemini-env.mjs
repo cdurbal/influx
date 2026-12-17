@@ -249,6 +249,17 @@ const gitCases = [
     expected: "deny",
   },
   {
+    label: "Allow git push --force-with-lease origin gemini-social-apis",
+    payload: {
+      cwd: ROOT,
+      toolCall: {
+        name: "run_command",
+        args: { CommandLine: "git push --force-with-lease origin gemini-social-apis" },
+      },
+    },
+    expected: "allow",
+  },
+  {
     label: "Deny git push origin main",
     payload: {
       cwd: ROOT,

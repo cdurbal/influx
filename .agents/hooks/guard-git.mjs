@@ -1,6 +1,7 @@
 // Gemini / Antigravity safety & Git isolation guard (PreToolUse).
 // Enforces hard boundaries for the Gemini worktree:
-// 1. Never switch to, modify, push to, or merge `main`, `production`, or `demo`; never force-push.
+// 1. Never switch to, modify, push to, or merge `main`, `production`, or `demo`; never force-push (`--force` / `-f`).
+//    (`--force-with-lease` is only allowed when pushing a rebased `gemini-*` branch to `origin`.)
 // 2. Never modify `CLAUDE.md`, `.claude/**`, or the main Claude worktree (`Workspaces/influx`).
 // 3. Never read or write `.env`, `.env.trial*`, or `.operator-secrets/**` (`.env.local` and
 //    `.env.example` remain allowed per D70 / env-secrets).
@@ -32,11 +33,15 @@ const FORBIDDEN_SHELL_RULES = [
   },
   {
     pattern: /\bgit\s+merge\b/i,
-    reason: "Gemini agents never run `git merge`. Integration into `main` is performed by Claude agents after review.",
+    reason: "Gemini agents never run `git merge`. Integration into `main` is performed by Claude agents after review; use `git rebase origin/main` on `gemini-*`.",
   },
   {
-    pattern: /\bgit\s+push\b[^;|&]*(?:--force(?:-with-lease)?\b|\s-f\b)/i,
+    pattern: /\bgit\s+push\b[^;|&]*(?:--force\b(?!-with-lease)|\s-f\b)/i,
     reason: "Force-pushing (`git push --force` / `-f`) is forbidden.",
+  },
+  {
+    pattern: /\bgit\s+push\b[^;|&]*--force-with-lease\b(?![^;|&]*\borigin\s+gemini-[a-z0-9._-]+\b)/i,
+    reason: "`--force-with-lease` is only allowed when pushing explicitly to `origin gemini-*`.",
   },
   {
     pattern: /\bgit\s+push\b[^;|&]*\b(?:main|production|demo)\b/i,
