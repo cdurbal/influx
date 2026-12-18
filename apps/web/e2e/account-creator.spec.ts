@@ -14,6 +14,7 @@
 // RUK-03b (E06-Q05, EC-RUK-03-1; modele-secu.md S3, S4): « Voir le profil anonyme » opens the layer A in a tab of its
 // own, fed by the record that stays open: the visual the agent drew is drawn; the tab reads neither the record nor a
 // visual (zero logged read), and shows no legal name, handle nor exact figure.
+import type { Locator } from "@playwright/test";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -84,12 +85,18 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
   await expect(heading).toContainText(bo.roles.creator);
   await expect(page.locator("main header")).toContainText(C.aliasLabel);
   await expect(page.getByText(C.journaled, { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: new RegExp(`^${C.networksTitle}`),
-    }),
-  ).toBeVisible();
+  const networksTitle = page.getByRole("heading", {
+    level: 2,
+    name: new RegExp(`^${C.networksTitle}`),
+  });
+  await expect(networksTitle).toBeVisible();
+  // RUKU-4: the mark of the title « Réseaux et audience » has the colour of the mark of the h1
+  const markOf = (heading: Locator) =>
+    heading
+      .locator('[aria-hidden="true"]', { hasText: "▮" })
+      .first()
+      .evaluate((node) => getComputedStyle(node).color);
+  expect(await markOf(networksTitle)).toBe(await markOf(heading));
 
   // Block 2: exact figures (never a band), the date of the measure and the source, one row per line, in C62
   const identified = page.getByRole("group", { name: C.identifiedLabel });

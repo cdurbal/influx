@@ -25,6 +25,7 @@ import { entryHref, historyLines, openEntryIdOf } from "./campaign-record-view";
 import { CampaignPhotosBlock } from "./CampaignPhotosBlock";
 import { ActionLink } from "./ui/ActionLink";
 import {
+  ChevronRightIcon,
   CircleCheckIcon,
   CircleXIcon,
   ClockIcon,
@@ -42,6 +43,9 @@ import { Timeline } from "./ui/Timeline";
 const t = messages.campaignRecord;
 
 const SENTENCE_CLASSES = "flex items-start gap-2 text-sm text-text-secondary";
+/** The end chevron of the mockup (`r-end`): at the end of the row, over the stretched link which it lets through. */
+const CHEVRON_CLASSES =
+  "pointer-events-none absolute top-2 right-2 size-(--size-icon-sm) text-text-secondary";
 const LATE_CLASSES =
   "inline-flex items-center gap-1 font-semibold text-bo-sla-overdue-text";
 const ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
@@ -81,8 +85,11 @@ function TodoBody({ todo }: { todo: CampaignTodo }) {
           id: todo.id,
           href: todo.href,
           title: todo.title,
+          end: (
+            <ChevronRightIcon aria-hidden="true" className={CHEVRON_CLASSES} />
+          ),
           sub: (
-            <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <span className="flex flex-wrap gap-x-3 gap-y-1 pr-6">
               {todo.sub.map((part) =>
                 part.late ? (
                   <span key={part.key} className={LATE_CLASSES}>

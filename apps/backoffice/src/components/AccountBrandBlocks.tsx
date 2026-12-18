@@ -25,7 +25,7 @@ import { brandContactLines } from "./account-brand-view";
 import { recordHref } from "./campaign-record-view";
 import { ActionLink } from "./ui/ActionLink";
 import { DenseTable } from "./ui/DenseTable";
-import { IdentifiedView } from "./ui/IdentifiedView";
+import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
 import { PropertyList } from "./ui/PropertyList";
 import { Section } from "./ui/Section";
 import { StatusBadge } from "./ui/StatusBadge";
@@ -190,11 +190,9 @@ export function BrandContactGroup({ brand }: { brand: AccountBrand }) {
       title={
         <>
           {b.contactTitle}
-          <span aria-hidden="true"> {b.contactMark}</span>
-          <span className="sr-only">
-            {" "}
-            {messages.queueReview.parenthesized(b.contactMarkLabel)}
-          </span>
+          <IdentifiedMark
+            label={messages.queueReview.parenthesized(b.contactMarkLabel)}
+          />
         </>
       }
       variant="bo"

@@ -1107,7 +1107,6 @@ export const messages = {
   /** L2C-18 (15 RG41 blocks 2 and 3, RG123; 17b §3.5): what the record of a brand adds. */
   accountBrand: {
     contactTitle: "Interlocuteur",
-    contactMark: "▮",
     contactMarkLabel: "visible des seuls rôles internes",
     contactLead:
       "Visible des rôles internes seuls. L’e-mail, le téléphone et le lien ne sont jamais montrés à un créateur ni à une marque (D46) : seuls le prénom et la fonction le sont, à l’ouverture d’une mise en relation. L’ouverture de cette fiche est enregistrée.",
@@ -1134,7 +1133,6 @@ export const messages = {
   /** L2G-17 (07 RG71, RG4; 17b §3.6 blocks 2 to 4; jalons/l2g/textes.md §4): what the record of a creator adds. */
   accountCreator: {
     networksTitle: "Réseaux et audience",
-    mark: "▮",
     markLabel: "chiffres exacts, visibles des seuls rôles internes",
     /** RUK-03 (E06.2-S01, C62): the mark of the legal name in the `h1`. */
     legalMarkLabel: "nom légal, visible des seuls rôles internes",

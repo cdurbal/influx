@@ -28,7 +28,7 @@ import { profileFilterHref } from "./portfolio-queue-view";
 import { ActionLink } from "./ui/ActionLink";
 import { Button } from "./ui/Button";
 import { DenseTable } from "./ui/DenseTable";
-import { IdentifiedView } from "./ui/IdentifiedView";
+import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
 import { StarIcon } from "./ui/icons";
 import { Section } from "./ui/Section";
 import { Skeleton } from "./ui/Skeleton";
@@ -147,11 +147,9 @@ export function CreatorNetworksSection({
       title={
         <>
           {t.networksTitle}
-          <span aria-hidden="true"> {t.mark}</span>
-          <span className="sr-only">
-            {" "}
-            {messages.queueReview.parenthesized(t.markLabel)}
-          </span>
+          <IdentifiedMark
+            label={messages.queueReview.parenthesized(t.markLabel)}
+          />
         </>
       }
       variant="bo"

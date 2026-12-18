@@ -196,6 +196,13 @@ test("E17.1-T02: a published campaign is paused, resumed and closed by an agent:
       .getByRole("region", { name: C.sections.todo })
       .getByRole("link", { name: C.todo.title }),
   ).toHaveAttribute("href", `/files/campagnes/${campaign.entryId}`);
+  // RUKU-5: the chevron of the mockup ends the row, drawn and kept out of the accessible tree
+  const chevron = page
+    .getByRole("region", { name: C.sections.todo })
+    .getByRole("listitem")
+    .locator("svg.lucide-chevron-right");
+  await expect(chevron).toHaveCount(1);
+  await expect(chevron).toHaveAttribute("aria-hidden", "true");
   await expect(fold(page, "correct")).toHaveCount(0);
   await expect(page.getByText(C.correct.queue)).toBeVisible();
   await expectNoAxeViolation(page, "campaign record in validation, 1 440", {

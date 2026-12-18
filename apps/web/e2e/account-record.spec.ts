@@ -4,6 +4,7 @@
 // reads folded apart, the properties of the column; ONE read of the record per opening (the reads beside it are not
 // journaled), and the public page opened in its own tab from what the record already holds. The brand and its
 // campaign are written by the API's own routes; the texts are the locale file's, never copies.
+import type { Locator } from "@playwright/test";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
 import {
@@ -67,6 +68,12 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
     `/files/campagnes/${campaign.entryId}`,
   );
   await expect(todo).toContainText(t.todo.free);
+  // RUKU-5: the chevron of the mockup ends the row, drawn and kept out of the accessible tree
+  const chevron = todo
+    .getByRole("listitem")
+    .locator("svg.lucide-chevron-right");
+  await expect(chevron).toHaveCount(1);
+  await expect(chevron).toHaveAttribute("aria-hidden", "true");
   await expect(
     page.getByRole("region", {
       name: bo.accountBrand.profileTitle,
@@ -95,6 +102,27 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
     page.getByRole("region", { name: bo.account.sync }),
   ).toBeVisible();
   await expect(page.getByText(t.rare, { exact: true })).toBeVisible();
+  // RUKU-3: « synchronisé » is said once by a service that is up to date, never again as a cause
+  const syncItems = page
+    .getByRole("region", { name: bo.account.sync })
+    .getByRole("listitem");
+  for (const item of await syncItems.all()) {
+    const words = (await item.innerText()).match(/synchronisé/gi) ?? [];
+    expect(words.length).toBeLessThanOrEqual(1);
+  }
+  // RUKU-4: the mark of « Interlocuteur » is drawn in the hue of the identified view, not in that of the title
+  const contactTitle = page
+    .getByRole("region", {
+      name: new RegExp(`^${bo.accountBrand.contactTitle}`),
+    })
+    .getByRole("heading");
+  const contactMark = contactTitle.locator('[aria-hidden="true"]', {
+    hasText: "▮",
+  });
+  await expect(contactMark).toHaveCount(1);
+  const colorOf = (node: Locator) =>
+    node.evaluate((element) => getComputedStyle(element).color);
+  expect(await colorOf(contactMark)).not.toBe(await colorOf(contactTitle));
 
   // RUK-T4: the record is read once for its opening, the side reads apart.
   await expect(

@@ -132,14 +132,16 @@ export function AccountSyncGroup({
                   )}
                   {messages.syncState[status.state]}
                 </span>
-                <span>
-                  {status.setting === null
-                    ? messages.syncCause[status.cause]
-                    : messages.syncCauseWithSetting(
-                        messages.syncCause[status.cause],
-                        messages.syncSetting[status.setting],
-                      )}
-                </span>
+                {status.cause === "synced" ? null : (
+                  <span>
+                    {status.setting === null
+                      ? messages.syncCause[status.cause]
+                      : messages.syncCauseWithSetting(
+                          messages.syncCause[status.cause],
+                          messages.syncSetting[status.setting],
+                        )}
+                  </span>
+                )}
                 {status.lastAttemptAt === null ? null : (
                   <span className="text-text-tertiary">
                     {a.lastAttempt(sentenceInstant(status.lastAttemptAt, now))}
