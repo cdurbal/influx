@@ -38,7 +38,7 @@ const A = bo.anonymousProfile;
 const VISUAL_READ =
   /\/api\/v1\/bo\/creators\/[0-9a-f-]{36}\/visuals\/[0-9a-f-]{36}\?context=account_record$/;
 
-test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads the legal name and the alias in the head, the exact figures of each network with their date and source in the identified view, the line awaiting validation said in words, the rates, the portfolio as counts leading to its queue, and reads a visual only at the gesture, once (07 RG71, RG4, RG88; 17b §3.6; RU-42)", async ({
+test("E06.2-T01 T02 T05 E06.2-CA01 E06.2-CA02 E06.2-CA03 E06.2-CA04 E06.2-CA05 E06.2-CA07 E06.2-CA08 E06.2-CA09 RUK-T4: an agent opens the record of a creator, reads the legal name and the alias in the head, the exact figures of each network with their date and source in the identified view, the line awaiting validation said in words, the rates, the portfolio as counts leading to its queue, and reads a visual only at the gesture, once (07 RG71, RG4, RG88; 17b §3.6; RU-42)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -105,6 +105,15 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
     name: C.tableLabel,
     exact: true,
   });
+  // E06.2-CA02: the hat of the identified view comes first, above every exact figure, and the head says that the
+  // consultation is logged
+  const hat = identified.getByText(C.networksHat);
+  expect((await hat.boundingBox())?.y ?? Infinity).toBeLessThan(
+    (await table.boundingBox())?.y ?? 0,
+  );
+  await expect(page.getByText(C.journaled, { exact: true })).toContainText(
+    /consultation enregistrée/,
+  );
   const rows = table.locator("tbody tr[data-creator-network]");
   await expect(rows).toHaveCount(2);
   const main = rows.nth(0);
@@ -128,6 +137,10 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
     profile.getByRole("term").filter({ hasText: C.ratesTitle }),
   ).toHaveCount(1);
   await expect(profile.getByText(C.rates, { exact: true })).toBeVisible();
+  // E06.2-CA03: no price, no commission, no currency anywhere on the record (D48, D78)
+  await expect(page.locator("main")).not.toContainText(
+    /€|\$|£|\b(?:EUR|USD|GBP)\b|commission/i,
+  );
 
   // Block 4: counts, and the queue narrowed to the profile
   const portfolio = page.locator('[data-record-section="portfolio"]');
@@ -138,11 +151,31 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
     page.getByRole("link", { name: C.openVisuals(3) }),
   ).toHaveAttribute("href", `/files/visuels?account=${accountId}`);
 
+  // E06.2-CA07: an agent sees the role change as a gesture reserved to an administrator, with no form
+  // (the administrator's path to the double validation: backoffice.spec.ts, PD1 to PD7)
+  const roleFold = page.locator('[data-rare-gesture="role"]');
+  await roleFold.locator("summary").click();
+  await expect(
+    roleFold.getByRole("button", { name: bo.account.adminReserved }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expect(
+    page.getByRole("form", { name: bo.account.roleChange }),
+  ).toHaveCount(0);
+  // E06.2-CA08: neither a rate, a price nor a message in the entries, the activity or the properties
+  for (const zone of [
+    page.getByRole("region", { name: bo.accountRecord.todo.title }),
+    page.getByRole("region", { name: bo.accountRecord.activity.title }),
+    page.getByRole("region", { name: bo.accountRecord.account.title }),
+  ]) {
+    await expect(zone).not.toContainText(/tarif|prix|€|message/i);
+  }
   // RUK-T4 (RU-42): no visual is read nor drawn at the opening
   await expect(page.locator("main img")).toHaveCount(0);
   const gestures = portfolio.getByRole("button", { name: /^Voir le visuel/ });
   await expect(gestures).toHaveCount(1);
   expect(visualReads).toEqual([]);
+  // E06.2-CA09: axe finds nothing at 1 440, the mark ▮ is said in words and the main network in words (1 024 and
+  // below: RUKT-6)
   await expectNoAxeViolation(page, "creator account record, 1 440", {
     wcag22: true,
   });

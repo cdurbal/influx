@@ -115,7 +115,7 @@ describe("L2F-18 the state and the date of a badge are written", () => {
     expect(stateWords("unknown_state")).toBe("unknown_state");
   });
 
-  it("dates a badge by what it is: no expiry for an account, an expiry, a past one, an end", () => {
+  it("E06.2-CA06 dates a badge by what it is: no expiry for an account, an expiry, a past one, an end", () => {
     expect(dateWords(badge())).toBe(t.date.neverExpires);
     expect(
       dateWords(

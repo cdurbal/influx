@@ -29,6 +29,7 @@ import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import { submittedCampaign } from "./support/campaign-review";
 import { expect, test } from "./support/journey";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { withSql } from "./support/verification-cycle";
 import { expectWithinWorkZone, offsetFromCrumb } from "./support/work-zone";
 
 test.afterAll(async () => {
@@ -38,7 +39,7 @@ test.afterAll(async () => {
 
 const t = bo.accountRecord;
 
-test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own; its rare gestures are folded, open on the account's values and keep what is typed, the draft opens in « Campagnes », and no fold reads the record; a correction the API refuses says so and loses nothing typed", async ({
+test("E06.1-T02, E06.1-T07, E06.1-CA01, E06.1-CA02, E06.1-CA05, E06.1-CA06, E06.1-CA08, E06.1-CA11, E06.1-CA13, E06.1-CA14, E06.1-CA15, E06.1-CA17, RUK-T2, RUK-T3, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own; its rare gestures are folded, open on the account's values and keep what is typed, the draft opens in « Campagnes », and no fold reads the record; a correction the API refuses says so and loses nothing typed", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -50,6 +51,17 @@ test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a 
   });
   ownBrand(campaign.accountId);
   await seedInternal(page, "agent", "Lou");
+  // the contact person of the brand, with the three ways to reach it that only the identified frame may show
+  await withSql(async (sql) => {
+    await sql`
+      insert into profiles.advertiser_contact_details
+        (account_id, contact_first_name, contact_email, contact_phone, contact_url)
+      values (${campaign.accountId}, 'Contact', 'interlocutrice@brand.example.test', '+33612345678',
+              'https://interlocutrice.example.test/contact')
+      on conflict (account_id) do update
+         set contact_first_name = excluded.contact_first_name, contact_email = excluded.contact_email,
+             contact_phone = excluded.contact_phone, contact_url = excluded.contact_url`;
+  });
 
   const recordReads: string[] = [];
   page.on("request", (request) => {
@@ -70,6 +82,20 @@ test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a 
   await expect(title).toContainText(bo.roles.advertiser);
   await expect(title).toContainText(t.accountState.active);
   await expect(page.getByText(bo.account.journaled)).toBeVisible();
+  // E06.1-CA01: the name and never « Fiche d'inscrit », a breadcrumb of three levels, the logo plate of 56 px
+  await expect(title).not.toContainText(bo.account.title);
+  await expect(
+    page.getByRole("list", { name: bo.shell.breadcrumb }).getByRole("listitem"),
+  ).toHaveCount(3);
+  const plate = await page
+    .getByRole("img", { name: campaign.brandName })
+    .boundingBox();
+  expect([plate?.width, plate?.height]).toEqual([56, 56]);
+  // E06.1-CA02: the line of facts says the language and the sign-up, and writes no empty value
+  const facts = page.locator("main header");
+  await expect(facts).toContainText(t.meta.language("").trim());
+  await expect(facts).toContainText(t.meta.signedUp("").trim());
+  await expect(facts).not.toContainText(/null|undefined|Invalid/);
 
   // The main column, in the order of 17b (RUK-00, D111).
   // « À traiter »: the campaign waiting in its queue, a link to its entry, free.
@@ -99,17 +125,53 @@ test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a 
   const row = campaigns.getByRole("row").filter({ hasText: campaign.title });
   await expect(row).toContainText(t.campaigns.statuses.pending_review ?? "");
   await expect(row).toContainText(bo.languages.fr);
+  // E06.1-CA08: the campaign leads to its own record; no amount, bracket or currency in the table
+  await expect(row.getByRole("link", { name: campaign.title })).toHaveAttribute(
+    "href",
+    /^\/inscrits\/campagnes\/[0-9a-f-]{36}$/,
+  );
+  await expect(campaigns).not.toContainText(/€|\$|£|\b(?:EUR|USD|GBP)\b/);
   // The column: the properties of the account, the contact person in the identified view, the rare gestures.
   const properties = page.getByRole("region", {
     name: t.account.title,
     exact: true,
   });
   await expect(properties).toContainText(bo.account.owner);
+  // E06.1-CA11: the e-mail with its deliverability, the consent, the source of the sign-up and the responsible
+  await expect(properties).toContainText(bo.account.email);
+  await expect(properties).toContainText(
+    new RegExp(
+      `${bo.account.emailStatus.unknown}|${bo.account.emailStatus.deliverable}`,
+    ),
+  );
+  await expect(properties).toContainText(bo.account.consent);
+  await expect(properties).toContainText(bo.account.source);
+  const contact = page.getByRole("region", {
+    name: new RegExp(`^${bo.accountBrand.contactTitle}`),
+  });
+  await expect(contact).toContainText(t.contactHat);
+  // E06.1-CA13: the contact person stands in the identified frame, with the sentence of D46 and the mark said in
+  // words; no address, telephone or link of it outside that frame
+  const frame = contact.locator("[data-identified-frame]");
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toContainText(bo.accountBrand.contactLead);
   await expect(
-    page.getByRole("region", {
-      name: new RegExp(`^${bo.accountBrand.contactTitle}`),
-    }),
-  ).toContainText(t.contactHat);
+    contact.getByRole("heading").getByText(bo.accountBrand.contactMarkLabel),
+  ).toHaveCount(1);
+  const personal =
+    /interlocutrice@brand\.example\.test|\+33612345678|interlocutrice\.example\.test\/contact/;
+  const inFrame = await frame.getByText(personal).count();
+  expect(inFrame).toBeGreaterThan(0);
+  await expect(
+    page.locator('main [data-record-section="profile"]').getByText(personal),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('main [data-record-section="campaigns"]').getByText(personal),
+  ).toHaveCount(0);
+  await expect(properties.getByText(personal)).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: t.activity.title }).getByText(personal),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("region", { name: bo.account.sync }),
   ).toBeVisible();
@@ -141,11 +203,18 @@ test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a 
     page.getByRole("status").filter({ hasText: bo.common.loading }),
   ).toHaveCount(0);
   expect(recordReads).toEqual([""]);
+  // E06.1-CA17: axe finds nothing at 1 440 and the page never scrolls sideways (1 024 and 768: RUKT-6)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await expectNoAxeViolation(page, "fiche de marque, 1 440", { wcag22: true });
   // RUKU-1: no second gutter; no table under a scroll of its own, at 1 440 and 1 280
   await expectWithinWorkZone(page, { crumb: true });
 
   // The public page: a tab of its own, fed by the record that stays open, never read again from the API.
+  // E06.1-CA14: the link stands because its target exists (the tab below opens it)
   const link = page.getByRole("link", { name: new RegExp(t.publicPage) });
   await expect(link).toHaveAttribute(
     "href",
@@ -287,7 +356,7 @@ test.afterAll(async () => {
   await removeDataRequestFixtures(dataBrands);
 });
 
-test("E06.1-T02, E06.1-CA16, RUK-T2, RUK-T4: an administrator lifts a Brevo suppression with one call and its reason, sends an open « mes données » request to a second administrator, and reads older events fifty at a time, one journaled read each, the events already read kept when a page fails", async ({
+test("E06.1-T02, E06.1-CA05, E06.1-CA06, E06.1-CA10, E06.1-CA14, E06.1-CA16, RUK-T2, RUK-T4: an administrator lifts a Brevo suppression with one call and its reason, sends an open « mes données » request to a second administrator, and reads older events fifty at a time, one journaled read each, the events already read kept when a page fails", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -314,6 +383,12 @@ test("E06.1-T02, E06.1-CA16, RUK-T2, RUK-T4: an administrator lifts a Brevo supp
   });
   await page.goto(`${BACKOFFICE_ORIGIN}/inscrits/${brand.accountId}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // E06.1-CA06: nothing open for this account, the sentence of S13 says so
+  await expect(page.getByText(t.todo.allClear)).toBeVisible();
+  // E06.1-CA14: a brand with no public view has no link to a page that does not exist, in the head or the section
+  await expect(page.getByRole("link", { name: /page publique/i })).toHaveCount(
+    0,
+  );
 
   // The opening: one read of the record in the register, 50 events on the page of « Activité ».
   const activity = page.getByRole("region", { name: t.activity.title });
@@ -322,6 +397,10 @@ test("E06.1-T02, E06.1-CA16, RUK-T2, RUK-T4: an administrator lifts a Brevo supp
     new RegExp(`^(${words?.alone ?? ""}|${words?.actor ?? ""})$`),
   );
   await expect(sentences).toHaveCount(50);
+  // E06.1-CA10: the events are sentences, never a code of the register
+  await expect(activity).not.toContainText(
+    /\b(?:account|lead|history|consent|email|elevated)\.[a-z_.]+/,
+  );
   expect(await recordReadLines(brand.accountId)).toEqual([null]);
 
   // « Données personnelles »: the open request, and the lift, offered to an administrator.

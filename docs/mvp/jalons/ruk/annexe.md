@@ -51,6 +51,20 @@ le commit suivant.
 | 09 | +1 s | | |
 | 10 | +1 s | | |
 
+**`CA` de E06.1 et E06.2 (fix-6, RUKT-1)** : les 26 sont nommés dans un test de comportement. Preuve partielle, une raison
+chacun (reprise par C) :
+- E06.1-CA05 : « avec l'heure » non prouvé, l'heure n'est pas servie (EC-RUK-A-2, texte sans heure) ; la mention et la
+  ligne unique par ouverture le sont.
+- E06.1-CA17 : axe et défilement à 1 440 (fiche) et à 1 024 (DS-12a) ; 768, 1 280 et la fiche à 375 px (C67 seul, aucune
+  lecture derrière) sans test, RUKT-6.
+- E06.2-CA07 : le chemin administrateur (double validation) et le bouton réservé de l'agent sont prouvés ; « créateur
+  actif seulement » n'a pas de test (compte suspendu), la règle est dans `AccountRareGestures`.
+- E06.2-CA08 : ni tarif ni message dans les entrées, l'activité et les propriétés, et « (vous) » : prouvés ; « donnée d'un
+  autre compte » sans test (relève du serveur : `db-tests`).
+- E06.2-CA09 : axe à 1 440 seulement ; 768, 1 024, 1 280 et 375 px sans test, RUKT-6.
+Décompte avant, puis après (comportement · visuel seul · nulle part) : E06.1 5 · 6 · 6, puis 17 · 0 · 0 ; E06.2 0 · 6 · 3,
+puis 9 · 0 · 0. Libellés des couples : E06.1-CA05, E06.1-CA15 et E06.2-CA09 retirés (aucune capture ne les prouve).
+
 ## Critère de fin
 - [ ] Aucun geste d'exploitation perdu : RUK-T2 vert, table « à préserver » → test dans le corps de C.
 - [ ] Double validation intacte : RUK-T3 vert ; diff de `DualControlScreens` relu par R (I-4 de 07 et 08).

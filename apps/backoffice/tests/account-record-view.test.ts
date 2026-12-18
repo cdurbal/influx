@@ -17,6 +17,7 @@ import {
   columnInstant,
   decisionItemsOf,
   isReadOnly,
+  ownershipLinesOf,
   profileFactsOf,
   recordMetaOf,
   recordTitleOf,
@@ -96,7 +97,7 @@ const DETAIL: AccountDetailResponse = {
 };
 
 describe("the head of the record", () => {
-  it("titles it by the public name, then the registered name, then the title of the page", () => {
+  it("E06.1-CA01 titles it by the public name, then the registered name, then the title of the page", () => {
     expect(recordTitleOf(DETAIL)).toBe("Maison Lumen");
     expect(
       recordTitleOf({
@@ -112,7 +113,7 @@ describe("the head of the record", () => {
     ).toBe(messages.account.title);
   });
 
-  it("words the state, and a dated notice only for a suspended or deleted account (E06-Q10)", () => {
+  it("E06.1-CA01 words the state, and a dated notice only for a suspended or deleted account (E06-Q10)", () => {
     expect(accountStateOf(DETAIL.account)).toEqual({
       tone: "success",
       label: t.accountState.active,
@@ -141,7 +142,7 @@ describe("the head of the record", () => {
     expect(isReadOnly(DETAIL.account)).toBe(false);
   });
 
-  it("lists country, language, sign-up, last activity and responsible, « (vous) » for the caller", () => {
+  it("E06.1-CA02 lists country, language, sign-up, last activity and responsible, « (vous) » for the caller, a field that is absent left out", () => {
     const meta = recordMetaOf(DETAIL, true, NOW);
     expect(meta).toHaveLength(5);
     expect(meta[2]).toBe(t.meta.signedUp(formatDate(DETAIL.account.createdAt)));
@@ -187,7 +188,7 @@ describe("« À traiter » (E06.1-S12, S13)", () => {
     heldByCaller: false,
   };
 
-  it("gives one row per entry with its link, since when, its deadline and who holds it", () => {
+  it("E06.1-CA06 gives one row per entry with its link, since when, its deadline and who holds it", () => {
     const [row] = todoRowsOf([ENTRY], NOW);
     expect(row?.href).toBe(entryHrefOf(ENTRY.queue, ENTRY.entryId));
     expect(row?.facts.map((fact) => fact.text)).toEqual([
@@ -197,7 +198,7 @@ describe("« À traiter » (E06.1-S12, S13)", () => {
     ]);
   });
 
-  it("says « Hors délai » for a late entry and names its holder, « (vous) » for the caller", () => {
+  it("E06.1-CA06 says « Hors délai » for a late entry and names its holder, « (vous) » for the caller", () => {
     const [row] = todoRowsOf(
       [
         {
@@ -253,7 +254,7 @@ describe("the profile and the campaigns of a brand (E06.1-S15, S16, S20)", () =>
     hasMoreDecisions: false,
   };
 
-  it("says the state, the completeness and the fields modified since the validation", () => {
+  it("E06.1-CA07 says the state, the completeness and the fields modified since the validation", () => {
     const facts = profileFactsOf(PROFILE);
     expect(facts.map((fact) => fact.value)).toEqual([
       messages.queueReview.statuses.published,
@@ -269,7 +270,7 @@ describe("the profile and the campaigns of a brand (E06.1-S15, S16, S20)", () =>
     );
   });
 
-  it("words a decision after its actor, with its reason and the late mark (15 C8)", () => {
+  it("E06.1-CA07 words a decision after its actor, with its reason and the late mark (15 C8)", () => {
     const [item] = decisionItemsOf(PROFILE.decisions, NOW);
     expect(item?.actor).toBe("Lou");
     expect(item?.text).toBe(
@@ -278,7 +279,7 @@ describe("the profile and the campaigns of a brand (E06.1-S15, S16, S20)", () =>
     expect(item?.time).toBe(columnInstant("2026-11-20T12:00:00.000Z", NOW));
   });
 
-  it("gives each campaign its title or « Sans titre », its state in words and the account's language", () => {
+  it("E06.1-CA08 gives each campaign its title or « Sans titre », its state in words and the account's language", () => {
     const lines = campaignLinesOf(
       [
         {
@@ -311,7 +312,7 @@ describe("the profile and the campaigns of a brand (E06.1-S15, S16, S20)", () =>
 });
 
 describe("the properties of the column (E06.1-S24, E06-Q11)", () => {
-  it("puts the source with its tertiary lines and the responsible since its date", () => {
+  it("E06.1-CA11 puts the source with its tertiary lines and the responsible since its date", () => {
     const lines = accountPropertiesOf(DETAIL);
     expect(lines.map((line) => line.key)).toEqual([
       "email",
@@ -341,7 +342,7 @@ describe("the properties of the column (E06.1-S24, E06-Q11)", () => {
     expect(lines.find((line) => line.key === "owner")?.subs).toEqual([]);
   });
 
-  it("RUK-03 E06.2-T03 names the inviter and the date of an invitation, and « (vous) » for the caller alone (E06.2-S13)", () => {
+  it("RUK-03 E06.2-T03 names the inviter and the date of an invitation, and « (vous) » for the caller alone (E06.2-S13, E06.2-CA08)", () => {
     const invited = {
       ...DETAIL,
       account: {
@@ -369,5 +370,20 @@ describe("the properties of the column (E06.1-S24, E06-Q11)", () => {
         (line) => line.key === "source",
       )?.subs,
     ).toHaveLength(2);
+  });
+
+  it("E06.1-CA11 lists every responsible salesperson of the history, the current one open-ended and the former ones closed, never overwritten (15 RG49)", () => {
+    expect(ownershipLinesOf(DETAIL.ownership)).toEqual([
+      messages.account.ownerSince(
+        "Julien",
+        formatDate("2026-11-19T12:00:00.000Z"),
+        null,
+      ),
+      messages.account.ownerSince(
+        "Sami",
+        formatDate("2026-11-18T12:00:00.000Z"),
+        formatDate("2026-11-19T12:00:00.000Z"),
+      ),
+    ]);
   });
 });

@@ -70,7 +70,7 @@ describe("L2F-20: what the opening offers, in words", () => {
     expect(sorted[0]?.networkCode).toBe("instagram");
   });
 
-  it("says the request already open and its origin, never offers « Audience vérifiée », and sends the agent to the right view of queue 4", () => {
+  it("E06.2-CA06 says the request already open and its origin, never offers « Audience vérifiée », and sends the agent to the right view of queue 4", () => {
     expect(requestWords(line())).toBe(t.noRequest);
     const open = {
       id: REQUEST,

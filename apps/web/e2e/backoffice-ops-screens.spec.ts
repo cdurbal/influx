@@ -95,7 +95,7 @@ test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px;
   await expectNoAxeViolation(page, "inscrits à 375 px", { wcag22: true });
 });
 
-test("DS-12a: the record of a member and the member invitations pass axe at 1024 and 1440 px", async ({
+test("DS-12a, E06.1-CA17: the record of a member and the member invitations pass axe at 1024 and 1440 px", async ({
   page,
 }) => {
   const member = await seedSignup({

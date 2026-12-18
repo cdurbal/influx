@@ -824,7 +824,7 @@ test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3, E05.1-T06, E05.1-CA09: opening takes
   );
 });
 
-test("L2C-17, L2C-18, RUC-T2, E05.1-CA17, E05.1-CA18: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
+test("L2C-17, L2C-18, RUC-T2, E05.1-CA17, E05.1-CA18, E06.1-CA07: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
   page,
 }) => {
   const tag = runTag("q1r");

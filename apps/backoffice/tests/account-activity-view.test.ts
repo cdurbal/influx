@@ -41,7 +41,7 @@ describe("the activity of a record", () => {
     expect(dayWords("2025-11-20T12:00:00.000Z", NOW)).toMatch(/2025$/);
   });
 
-  it("words an event after its actor, or alone for the system, an unknown code never shown", () => {
+  it("E06.1-CA10 words an event after its actor, or alone for the system, in sentences of a closed table, an unknown code never shown", () => {
     const agent = eventItemOf(
       event("account.corrected", "2026-11-24T10:00:00.000Z", "agent", "Lou"),
       "advertiser",

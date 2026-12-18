@@ -287,7 +287,7 @@ test("CA56, E16.2-T01, RUJ-T6, E16.2-CA01, E16.2-CA06: ten sign-ups of the day, 
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T3, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay that the API may refuse without losing the reason or the selection; a normal case apart, with no box and no replay; none in the list", async ({
+test("CA57 to CA60, E06.1-CA12, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T3, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay that the API may refuse without losing the reason or the selection; a normal case apart, with no box and no replay; none in the list", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -1025,7 +1025,7 @@ test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, E21.7-T01, E21.7-CA01, E21.7-CA0
   }
 });
 
-test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, under the weakened-control banner", async ({
+test("PD1 to PD7, E06.2-CA07: a single admin confirms alone, after 60 s and in writing, under the weakened-control banner", async ({
   page,
 }) => {
   const creator = await seedSignup({
