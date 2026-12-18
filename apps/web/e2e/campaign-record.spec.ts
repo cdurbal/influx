@@ -22,6 +22,7 @@ import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import {
   brandAccount,
   campaignActsOf,
+  campaignReadsOf,
   publishAsAgent,
   submittedCampaign,
 } from "./support/campaign-review";
@@ -91,7 +92,7 @@ function commercial(): ReturnType<typeof seedColleague> {
   return commercialOnce;
 }
 
-test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told; a refused write says so and loses nothing typed (09 RG1, RG94, CA60, CA61; 15 RG116)", async ({
+test("E17.1-T01, E17.1-T06, E06.1-CA04, E17.1-CA05, E17.1-CA11, E17.1-CA15, RUK-T3, RUK-T4: an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told; a refused write says so and loses nothing typed (09 RG1, RG94, CA60, CA61; 15 RG116)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -141,6 +142,13 @@ test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a br
   await refusedDraft.lift();
   await block.getByRole("button", { name: C.create.confirm }).click();
   await expect(page.getByText(C.create.done(title))).toBeVisible();
+  const recordRead = page.waitForResponse(
+    (response) =>
+      response.request().method() === "GET" &&
+      /\/api\/v1\/bo\/campaigns\/[0-9a-f-]{36}$/.test(
+        new URL(response.url()).pathname,
+      ),
+  );
   await page.getByRole("link", { name: C.create.open }).click();
 
   // The record of the draft: the brand, the state, the act in the history, the internal block with no figure.
@@ -148,6 +156,19 @@ test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a br
   await expect(
     page.getByText(/Consultation enregistrée à votre nom, le /),
   ).toBeVisible();
+  // E17.1-CA05, RUK-T4: the opening wrote one line of the register, and the hour said is the server's (`asOf` of the
+  // answer, written in the browser's zone as the screen writes it), not the clock of the page.
+  const { asOf } = (await (await recordRead).json()) as { asOf: string };
+  const hour = await page.evaluate(
+    (instant) =>
+      new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" })
+        .format(new Date(instant))
+        .replace(":", " h "),
+    asOf,
+  );
+  await expect(
+    page.getByRole("status").filter({ hasText: " à " + hour + "." }),
+  ).toHaveCount(1);
   const head = page.locator("[data-record-layout] > header");
   await expect(
     head.getByRole("link", { name: brand.brandName }),
@@ -173,6 +194,7 @@ test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a br
   // RUKU-1: no second gutter; no table under a scroll of its own, at 1 440 and 1 280
   await expectWithinWorkZone(page, { crumb: true });
   const campaignId = page.url().split("/").pop() ?? "";
+  expect(await campaignReadsOf(campaignId)).toBe(1);
 
   // The correction: the field, its value now, the new value; no reason, no correction.
   const panel = await openFold(page, "correct");
@@ -190,6 +212,13 @@ test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a br
 
   const motive = panel.getByLabel(C.actions.reasonLegend, { exact: true });
   await expect(motive).toBeFocused();
+  // E17.1-CA11: « Autre » asks for its comment before anything is sent.
+  await motive.selectOption("other");
+  await panel.getByRole("button", { name: C.correct.confirm }).click();
+  await expect(page.getByText(C.actions.commentRequired)).toBeVisible();
+  expect(
+    (await campaignActsOf(campaignId)).interventions.map(({ kind }) => kind),
+  ).toEqual(["created"]);
   await motive.selectOption("entry_error");
   await expect(panel).toContainText(C.actions.informed("français"));
   // E17.1-CA11, RUK-T3: the value is refused (400, the rule named); the field, the new value, the reason and the
@@ -254,7 +283,7 @@ test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a br
   ]);
 });
 
-test("E17.1-T02, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final; each act refused by the API says so and keeps what is typed, through a fold closed then opened (09 RG8, RG9, RG93; 15 RG116)", async ({
+test("E17.1-T02, E17.1-CA07, E17.1-CA11, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final; each act refused by the API says so and keeps what is typed, through a fold closed then opened (09 RG8, RG9, RG93; 15 RG116)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -285,6 +314,13 @@ test("E17.1-T02, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused,
   await expect(chevron).toHaveAttribute("aria-hidden", "true");
   await expect(fold(page, "correct")).toHaveCount(0);
   await expect(page.getByText(C.correct.queue)).toBeVisible();
+  // E17.1-CA07: before any publication no version is cited, neither by the offer nor by the cycle.
+  const offer = page.locator('[data-record-section="offer"]');
+  await expect(offer).toBeVisible();
+  await expect(offer).not.toContainText(/version \d+ lue des créateurs/);
+  await expect(
+    page.getByRole("region", { name: C.sections.cycle }),
+  ).not.toContainText(/version \d/);
   await expectNoAxeViolation(page, "campaign record in validation, 1 440", {
     wcag22: true,
   });
@@ -295,6 +331,7 @@ test("E17.1-T02, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused,
   const cycle = page.getByRole("region", { name: C.sections.cycle });
   await expect(cycle).toContainText("Publiée");
   await expect(cycle).toContainText("version 1");
+  await expect(offer).toContainText(C.offer.version(1));
   await expect(page.getByText(C.actions.frozen)).toBeVisible();
   await expect(fold(page, "correct")).toHaveCount(0);
 
@@ -329,6 +366,8 @@ test("E17.1-T02, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused,
   await expect(page.getByText(C.passage.pause.done)).toBeVisible();
   await expect(cycle).toContainText("En pause");
   await expect(cycle).toContainText("INFLUXX");
+  // E17.1-CA11: a paused campaign is frozen for the correction, as a published one is.
+  await expect(fold(page, "correct")).toHaveCount(0);
   await expectNoAxeViolation(page, "paused campaign record, 1 440", {
     wcag22: true,
   });

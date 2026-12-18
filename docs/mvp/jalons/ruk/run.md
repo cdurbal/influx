@@ -30,6 +30,6 @@
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | RUKT-2 : levée en un appel avec motif, approbation vers la double validation, 50 de plus ; RG40 : une ligne par page lue, échec de page tu |
 | fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | RUKT-3 : refus 400/409 simulé par famille, saisie gardée (campagne, actes avec repli, brouillon CA04, compte, rejeu) ; aucun défaut ; e2e +1 s |
 | fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, E06.1 et E06.2 : 26 CA nommés en comportement (0 visuel seul, 0 nulle part) ; 5 preuves partielles en annexe ; aucun défaut ; e2e +1 s |
-| fix-7 | fix-7.md | fix | sonnet | high | dev-react-node | à faire | RUKT-1, reste : E17.1, E13.1, E21.1, E21.3, E21.7 ; CA d'axe à 1 440 (1 024 : RUKT-6) ; raisons en annexe ; validé 12-18 |
+| fix-7 | fix-7.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, reste : 15 CA nommés (60 sur 60 en comportement) ; 7 preuves partielles en annexe ; aucun défaut ; e2e : 3 rechargements, non mesuré |
 | fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | à faire | RUKT-4 : E08.1:fil et E08.2:fiche rejoués ; rouges : origine nommée, ou écart soumis au fondateur (ligne avant C) ; validé 12-18 |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

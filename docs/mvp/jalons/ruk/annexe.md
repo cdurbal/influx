@@ -65,6 +65,36 @@ chacun (reprise par C) :
 Décompte avant, puis après (comportement · visuel seul · nulle part) : E06.1 5 · 6 · 6, puis 17 · 0 · 0 ; E06.2 0 · 6 · 3,
 puis 9 · 0 · 0. Libellés des couples : E06.1-CA05, E06.1-CA15 et E06.2-CA09 retirés (aucune capture ne les prouve).
 
+**`CA` de E17.1, E13.1, E21.1 à E21.7 (fix-7, RUKT-1)** : les 60 sont nommés dans le titre d'un test de comportement. Preuve
+partielle, une raison chacun (reprise par C) :
+- E17.1-CA05 : une ligne `campaign.record_read` par ouverture et l'heure dite égale à `asOf` de la réponse : prouvés.
+- E17.1-CA11 : champ, valeur actuelle, motif, commentaire de « Autre » (correction) et fiche figée en pause : prouvés ;
+  « seulement dans les états admis par la base » : brouillon (offert), validation, publiée, en pause (non offert) ; close
+  couvert par CA13.
+- E17.1-CA15 : axe à 1 440 sur le brouillon, la validation, la pause et la close, et à 1 280 sur la vue créateur ; 768,
+  1 024, 1 280 (fiche) et C67 sous 768 px sans test, RUKT-6.
+- E13.1-CA03 : filtres internes séparés, nommés et dans le bloc identifié seul : prouvés ; « absents de toute réponse à une
+  marque » sans test e2e (relève du serveur : `db-tests/creator-identified-search-door.test.ts`, la porte de la marque
+  refuse G).
+- E13.1-CA14 : chargement (réponse retenue par `page.route`) : cadre, barre, titre, `aria-busy` et axe à 1 280 ; axe à
+  1 440 et débordement à 768 sur l'état prêt ; axe à 768 et 1 024 et C67 sous 768 px sans test, RUKT-6.
+- E21.1-CA02 : « plus ancien » omis quand `oldestAt` n'est pas servi, aucun chiffre ni compte quand le résumé n'est pas lu
+  (503) : prouvés.
+- E21.3-CA02 : bandeau, décompte annoncé (`aria-live`), justification de 20 caractères exigée : prouvés ; « la base refuse
+  une confirmation anticipée » sans test e2e (`db-tests/t8-dual-control.test.ts`, PD2) ; aucun mode dégradé pour la
+  recherche : prouvé (DS-12b).
+- E21.3-CA06 : confirmée, expirée et abandonnée, jouées sur une action lue par son adresse (réponses simulées), aucun
+  geste et la raison dite : prouvés ; le cas d'une action réelle sans objet lisible relève de CA03.
+- E21.3-CA07 : axe à 1 024 et 1 440 sur la liste et l'action en mode différé ; l'écran de confirmation d'identité, 768 et
+  1 280 sans test, RUKT-6.
+- E21.7-CA04 : axe à 1 024 et 1 440 pour la santé, Apollo et les comptes internes, à la largeur du parcours pour les
+  invitations ; 768, 1 280 et C67 sous 768 px sans test, RUKT-6.
+Décompte avant, puis après (comportement · visuel seul · nulle part) : E17.1 12 · 1 · 2, puis 15 · 0 · 0 ; E13.1 8 · 3 · 3,
+puis 14 · 0 · 0 ; E21.1 5 · 1 · 0, puis 6 · 0 · 0 ; E21.2 2 · 0 · 0, inchangé ; E21.3 4 · 1 · 2, puis 7 · 0 · 0 ; E21.4 5 · 0 ·
+0, inchangé ; E21.5 3 · 0 · 1, puis 4 · 0 · 0 (CA02 et CA03 au titre du parcours des comptes internes) ; E21.6 3 · 0 · 0,
+inchangé ; E21.7 3 · 0 · 1, puis 4 · 0 · 0. Total des 60 : 45 · 6 · 9, puis 60 · 0 · 0. Libellé de couple retiré :
+E21.1-CA02 sur `E21.1:synchro` (une capture ne prouve pas une omission).
+
 ## Critère de fin
 - [ ] Aucun geste d'exploitation perdu : RUK-T2 vert, table « à préserver » → test dans le corps de C.
 - [ ] Double validation intacte : RUK-T3 vert ; diff de `DualControlScreens` relu par R (I-4 de 07 et 08).

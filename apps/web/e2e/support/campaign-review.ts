@@ -372,6 +372,16 @@ export async function campaignActsOf(campaignId: string): Promise<{
   });
 }
 
+/** The reads of the record of a campaign the register holds (`campaign.record_read`, 0309): one per opening (RUK-T4). */
+export async function campaignReadsOf(campaignId: string): Promise<number> {
+  return withSql(async (sql) => {
+    const [found] = await sql<{ total: number }[]>`
+      select count(*)::int as total from audit.audit_events
+       where event_type = 'campaign.record_read' and subject_id = ${campaignId}`;
+    return found?.total ?? 0;
+  });
+}
+
 /** A complete campaign (not sensitive), as the form would have saved it: what every state of L3C-10 starts from. */
 export function completeCampaignBody(title: string): Record<string, unknown> {
   return wholeCampaign(title, { sensitive: false, brief: BRIEF });

@@ -119,7 +119,7 @@ async function nameCreator(
   });
 }
 
-test("L3G-E1: the marker comes before the names; the identities, the handle as an outside link and the exact figures are read, with no box to tick, no export and no tariff (RG71, RG76, CA61), at 1 440 px", async ({
+test("L3G-E1, E13.1-CA01, E13.1-CA03, E13.1-CA05, E13.1-CA09, E13.1-CA12, E13.1-CA14: the marker comes before the names; the identities, the handle as an outside link and the exact figures are read, with no box to tick, no export and no tariff (RG71, RG76, CA61), at 1 440 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -230,6 +230,33 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   await opener.click();
   await expect(country).toHaveValue("");
   await country.selectOption(COUNTRY);
+  // E13.1-CA09, E13.1-CA03: the dialog holds every facet served (F1, F3, F4, F6 and its shares, F8, F11, F17), the
+  // internal ones (G1, G2, G8, G9, G10) inside the identified block alone; the shared ones stand outside it.
+  const block = facets.locator('[data-identified-frame="block"]');
+  const shared = [
+    ["combobox", S.facets.topic],
+    ["group", S.facets.networks],
+    ["combobox", S.facets.audienceCountry],
+    ["group", S.facets.shareBands],
+    ["group", S.facets.languages],
+    ["group", S.facets.audienceBands],
+    ["group", S.facets.formats],
+    ["group", S.facets.badges],
+  ] as const;
+  const internal = [
+    ["group", S.facets.profileState],
+    ["combobox", S.facets.owner],
+    ["group", S.facets.declaredStatus],
+    ["combobox", S.facets.residence],
+    ["group", S.facets.refusedSectors],
+  ] as const;
+  for (const [role, name] of shared) {
+    await expect(facets.getByRole(role, { name, exact: true })).toHaveCount(1);
+    await expect(block.getByRole(role, { name, exact: true })).toHaveCount(0);
+  }
+  for (const [role, name] of internal) {
+    await expect(block.getByRole(role, { name, exact: true })).toHaveCount(1);
+  }
   await facets.getByRole("button", { name: S.facets.submit }).click();
   await expect(facets).toBeHidden();
 
@@ -351,7 +378,7 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   );
   expect(outside).toEqual({ leaked: [], violetSeen: true, violetOutside: 0 });
 
-  // No box to tick (the selection comes with « Proposer », Lot 4), no export, no tariff, no amount (D78, D48).
+  // E13.1-CA12: no box to tick (the selection comes with « Proposer », Lot 4), no export, no tariff, no amount (D78, D48).
   await expect(results.locator('input[type="checkbox"]')).toHaveCount(0);
   const screen = await page.locator("main").innerText();
   for (const forbidden of [
@@ -379,7 +406,7 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   ).toBeLessThanOrEqual(0);
 });
 
-test("L3G-E1: a profile not published is labelled in words and a pair blocked with the brand of the campaign says one sentence, never its motive nor its author (RG71, 17b l. 868-869), at 1 280 px", async ({
+test("L3G-E1, E13.1-CA01, E13.1-CA14: the marker stands while the search is read (the answer held back), a profile not published is labelled in words and a pair blocked with the brand of the campaign says one sentence, never its motive nor its author (RG71, 17b l. 868-869), at 1 280 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -413,10 +440,32 @@ test("L3G-E1: a profile not published is labelled in words and a pair blocked wi
               'lg_search_block', ${`${motive} ${author}`})`;
   });
 
+  // E13.1-CA14, E13.1-CA01: the answer of the search is held back by the test: the results say they are read, and the
+  // frame of the identified view, its bar and its heading stand already.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/v1/bo/creator-search", async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.goto(
     `${BACKOFFICE_ORIGIN}/createurs/recherche?campagne=${campaign.campaignId}`,
   );
   const results = page.getByRole("region", { name: S.results.label });
+  await expect(results).toHaveAttribute("aria-busy", "true");
+  await expect(
+    results.getByRole("status").filter({ hasText: S.results.loading }),
+  ).toHaveCount(1);
+  const marker = page.locator('[data-identified-frame="zone"]');
+  await expect(marker).toContainText(S.frame.mark);
+  await expect(marker.locator("> [data-identified-bar]")).toBeVisible();
+  await expectNoAxeViolation(page, "identified search loading, 1 280", {
+    wcag22: true,
+  });
+  release();
+  await expect(results).toHaveAttribute("aria-busy", "false");
   await expect(results.locator("[data-result-count]")).toHaveAttribute(
     "data-result-count",
     "2",
@@ -442,7 +491,7 @@ test("L3G-E1: a profile not published is labelled in words and a pair blocked wi
   });
 });
 
-test("L3G-E1: the compatible creators of a campaign open the search with the facets of its brief; one facet taken away, both searches are in the journal with the proposal they come from (RG73, CA56)", async ({
+test("L3G-E1, E13.1-CA05: the compatible creators of a campaign open the search with the facets of its brief; one facet taken away, both searches are in the journal with the proposal they come from (RG73, CA56)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -552,6 +601,23 @@ test("L3G-E1: the compatible creators of a campaign open the search with the fac
   );
   expect(cleared[0]?.filters).toEqual({});
   expect(cleared[0]?.prefill).not.toBeNull();
+  // E13.1-CA05: a facet added afterwards is journaled with the same proposal.
+  await page.getByRole("button", { name: S.facets.pill }).click();
+  const added = page.getByRole("dialog", { name: S.facets.pill });
+  await added.getByLabel(S.facets.audienceCountry).selectOption(COUNTRY);
+  await added.getByRole("button", { name: S.facets.submit }).click();
+  await expect(added).toBeHidden();
+  await expect(chips).toContainText(S.criteria.audienceCountry(COUNTRY_NAME));
+  const addedLine = await withSql(
+    (sql) => sql<
+      { filters: Record<string, unknown>; prefill: string | null }[]
+    >`
+      select q.filters, q.prefill_id::text as prefill from search.search_queries q
+       where q.account_id = ${agent.accountId}
+       order by q.created_at desc, q.id desc limit 1`,
+  );
+  expect(Object.keys(addedLine[0]?.filters ?? {})).toEqual(["F6"]);
+  expect(addedLine[0]?.prefill).toBe(cleared[0]?.prefill);
   await expectNoAxeViolation(page, "identified search prefilled, 1 440", {
     wcag22: true,
   });

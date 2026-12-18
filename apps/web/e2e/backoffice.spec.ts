@@ -287,7 +287,7 @@ test("CA56, E16.2-T01, RUJ-T6, E16.2-CA01, E16.2-CA06: ten sign-ups of the day, 
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60, E06.1-CA12, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T3, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay that the API may refuse without losing the reason or the selection; a normal case apart, with no box and no replay; none in the list", async ({
+test("CA57 to CA60, E06.1-CA12, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA02, E21.1-CA03 to CA06, RUK-T3, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay that the API may refuse without losing the reason or the selection; a normal case apart, with no box and no replay; none in the list", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -386,6 +386,34 @@ test("CA57 to CA60, E06.1-CA12, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21
   await expectNoAxeViolation(page, "échecs de synchronisation", {
     wcag22: true,
   });
+
+  // E21.1-CA02: the summary says what is served and invents nothing; the age of the oldest not served is left out, and a
+  // summary not read leaves no figure, neither in the head nor on the views.
+  let summaryAnswer: "served" | "no-oldest" | "refused" = "no-oldest";
+  await page.route("**/api/v1/bo/sync-failures/search", async (route) => {
+    if (summaryAnswer === "refused") {
+      return route.fulfill({ status: 503, json: {} });
+    }
+    const response = await route.fetch();
+    const json = (await response.json()) as {
+      summary: { oldestAt: string | null };
+    };
+    if (summaryAnswer === "no-oldest") {
+      json.summary.oldestAt = null;
+    }
+    return route.fulfill({ response, json });
+  });
+  await page.reload();
+  await expect(page.getByText(/ à traiter/)).toBeVisible();
+  await expect(page.getByText(/plus ancien/)).toHaveCount(0);
+  summaryAnswer = "refused";
+  await page.reload();
+  await expect(page.getByText(m.syncFailures.error)).toBeVisible();
+  await expect(page.getByText(/ à traiter/)).toHaveCount(0);
+  await expect(page.getByText(/plus ancien/)).toHaveCount(0);
+  summaryAnswer = "served";
+  await page.reload();
+  await expect(page.getByText(/plus ancien/)).toBeVisible();
 
   // A change of filter empties the selection.
   await lineOf(rows, first, "apollo").getByRole("checkbox").check();
@@ -1025,7 +1053,7 @@ test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, E21.7-T01, E21.7-CA01, E21.7-CA0
   }
 });
 
-test("PD1 to PD7, E06.2-CA07: a single admin confirms alone, after 60 s and in writing, under the weakened-control banner", async ({
+test("PD1 to PD7, E06.2-CA07, E21.3-CA02: a single admin confirms alone, after 60 s and in writing, under the weakened-control banner", async ({
   page,
 }) => {
   const creator = await seedSignup({
@@ -1067,6 +1095,10 @@ test("PD1 to PD7, E06.2-CA07: a single admin confirms alone, after 60 s and in w
     await expect(
       page.getByText(/Confirmation possible dans \d+ s\./),
     ).toBeVisible();
+    // E21.3-CA02: the seconds are counted aloud
+    await expect(
+      page.getByText(/Confirmation possible dans \d+ s\./),
+    ).toHaveAttribute("aria-live", "polite");
     const confirm = page.getByRole("button", { name: m.dualControl.confirm });
     await expect(confirm).toHaveAttribute("aria-disabled", "true");
     await expectNoAxeViolation(page, "double validation en mode différé");
@@ -1137,7 +1169,7 @@ test("PD1 to PD7, E06.2-CA07: a single admin confirms alone, after 60 s and in w
 // RUK-07 (jalons/ruk/modele-secu.md S1, S2): the requests of the list and of one action, answered here so that the
 // gestures of a peer can be played by one admin; the team is read for real. The confirmation answers R first, then
 // the same call passes; a second action answers the conflict of interest of a withdrawal.
-test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01, E21.3-CA04, E21.3-CA05: the list and one action call what they called; R appears only on the 403 of the confirmation, where the mockup draws the second factor, and the same call goes again; a conflict of interest is said without « Rôle requis »", async ({
+test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01, E21.3-CA04, E21.3-CA05, E21.3-CA06: the list and one action call what they called; R appears only on the 403 of the confirmation, where the mockup draws the second factor, and the same call goes again; a conflict of interest is said without « Rôle requis »", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Lou");
@@ -1188,6 +1220,25 @@ test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01
     viewOf(own, { kind: "await_peer" }),
     viewOf(conflict, { kind: "confirm_as_peer" }),
   ];
+  // E21.3-CA06: an action already confirmed, expired or given up (read by its address, not listed)
+  const settled = (state: "confirmed" | "expired" | "cancelled") => ({
+    ...viewOf(randomUUID(), { kind: "none" }),
+    state,
+    executed: state === "confirmed",
+    confirmation:
+      state === "confirmed"
+        ? {
+            mode: "peer",
+            by: randomUUID(),
+            at: new Date(Date.now() - 3_600_000).toISOString(),
+          }
+        : null,
+  });
+  const closed = [
+    { view: settled("confirmed"), words: /^Déjà confirmée le / },
+    { view: settled("expired"), words: m.dualControl.states.expired },
+    { view: settled("cancelled"), words: m.dualControl.states.cancelled },
+  ];
   const refusal = (code: string, issue: string | null) => ({
     error: {
       code,
@@ -1216,7 +1267,11 @@ test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01
   let confirmations = 0;
   await page.route("**/api/v1/bo/dual-control/*", (route) => {
     const id = new URL(route.request().url()).pathname.split("/").at(-1);
-    return route.fulfill({ json: views.find((view) => view.id === id) });
+    return route.fulfill({
+      json: [...views, ...closed.map(({ view }) => view)].find(
+        (view) => view.id === id,
+      ),
+    });
   });
   await page.route("**/api/v1/bo/dual-control/*/confirm", (route) => {
     confirmations += 1;
@@ -1305,6 +1360,24 @@ test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01
   ).toBeVisible();
   await expect(page.locator("main")).not.toContainText("Rôle requis");
   await expect(page.getByLabel(m.reauth.passwordLabel)).toHaveCount(0);
+
+  // E21.3-CA06: confirmed, expired or given up, the action offers no gesture and says why.
+  const confirmationsBefore = confirmations;
+  for (const { view, words } of closed) {
+    await page.goto(bo(`/double-validation/${view.id}`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      m.dualControl.requestTitle,
+    );
+    await expect(page.locator("main").getByText(words)).toBeVisible();
+    for (const gesture of [
+      m.dualControl.confirm,
+      m.dualControl.refuse,
+      m.dualControl.decline,
+    ]) {
+      await expect(page.getByRole("button", { name: gesture })).toHaveCount(0);
+    }
+  }
+  expect(confirmations).toBe(confirmationsBefore);
 });
 
 test("J8T-7, E16.2-T03, RUJ-T6, E16.2-CA03: the exact search finds one address, the period filters narrow the list; no term in the address bar, in the line of the count nor beside a name", async ({
@@ -1653,7 +1726,7 @@ test("E21.4-T01, E21.4-CA01 to E21.4-CA05, RUK-T1: the member invitations of an 
   await expectNoAxeViolation(page, "invitations, formulaire prérempli");
 });
 
-test("E21.5-T01 to E21.5-T03, RUK-T3, RUK-T1: the internal accounts, the break-glass notice and row, no gesture on a line, an admin invitation led to its dual control", async ({
+test("E21.5-T01 to E21.5-T03, E21.5-CA02, E21.5-CA03, RUK-T3, RUK-T1: the internal accounts, the break-glass notice and row, no gesture on a line, an admin invitation led to its dual control", async ({
   page,
 }) => {
   const admin = await seedInternal(page, "admin", "Inès");
@@ -2571,7 +2644,7 @@ test("DS-10: the home of an admin passes axe (WCAG 2.2 AA) at 1024 and 1440 px",
   }
 });
 
-test("DS-12b, E21.6-T01, E21.6-CA02, RUK-T3: the dual control, the settings, the internal accounts and the technical health pass axe (WCAG 2.2 AA) at 1024 and 1440 px; an open request is said, and a single administrator asks no change of the search", async ({
+test("DS-12b, E21.6-T01, E21.3-CA02, E21.3-CA07, E21.6-CA02, E21.7-CA04, RUK-T3: the dual control, the settings, the internal accounts and the technical health pass axe (WCAG 2.2 AA) at 1024 and 1440 px; an open request is said, and a single administrator asks no change of the search", async ({
   page,
 }) => {
   const admin = await seedInternal(page, "admin", "Zoé");
