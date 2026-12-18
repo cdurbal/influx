@@ -8,11 +8,22 @@ import type { Locator } from "@playwright/test";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
 import {
+  dualControlFacts,
   retireInternals,
   runTag,
   seedColleague,
   seedInternal,
 } from "./support/backoffice";
+import {
+  appendHistory,
+  liftLines,
+  openDataRequest,
+  recordReadLines,
+  removeDataRequestFixtures,
+  suppressBrevoContact,
+  suppressionFacts,
+} from "./support/account-record-data";
+import { seedMember } from "./support/account";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import { submittedCampaign } from "./support/campaign-review";
 import { expect, test } from "./support/journey";
@@ -243,4 +254,151 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
     form.getByRole("status").filter({ hasText: bo.account.corrected }),
   ).toBeVisible();
   await expect.poll(() => recordReads).toEqual(["", "", ""]);
+});
+
+// An open request, a recorded suppression and 120 events for the record of the next journey.
+const dataBrands: string[] = [];
+test.afterAll(async () => {
+  await removeDataRequestFixtures(dataBrands);
+});
+
+test("E06.1-T02, E06.1-CA16, RUK-T2, RUK-T4: an administrator lifts a Brevo suppression with one call and its reason, sends an open « mes données » request to a second administrator, and reads older events fifty at a time, one journaled read each, the events already read kept when a page fails", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const brand = await seedMember(page, {
+    role: "advertiser",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.linux"],
+  });
+  dataBrands.push(brand.accountId);
+  await openDataRequest(brand.accountId);
+  await suppressBrevoContact(brand.accountId);
+  await appendHistory(brand.accountId, 120);
+  await seedInternal(page, "admin", "Ada");
+
+  const lifts: { body: string | null }[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      request.url().endsWith(`/brevo-suppression/lift`)
+    ) {
+      lifts.push({ body: request.postData() });
+    }
+  });
+  await page.goto(`${BACKOFFICE_ORIGIN}/inscrits/${brand.accountId}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  // The opening: one read of the record in the register, 50 events on the page of « Activité ».
+  const activity = page.getByRole("region", { name: t.activity.title });
+  const words = t.activity.events["account.role_granted"];
+  const sentences = activity.getByText(
+    new RegExp(`^(${words?.alone ?? ""}|${words?.actor ?? ""})$`),
+  );
+  await expect(sentences).toHaveCount(50);
+  expect(await recordReadLines(brand.accountId)).toEqual([null]);
+
+  // « Données personnelles »: the open request, and the lift, offered to an administrator.
+  const rare = page.locator("[data-record-group=rare]");
+  await rare.locator("summary", { hasText: bo.account.personalData }).click();
+  const requests = rare.locator("[data-data-requests]");
+  await expect(requests).toContainText(bo.account.dataRequests);
+  await expect(requests).toContainText(bo.account.dataRequestType.access);
+  await expect(requests).toContainText(bo.account.dataRequestStatus.received);
+
+  // The lift (05 RG93, CA55): no reason, no call; one reason, ONE call carrying it, the outcome said.
+  const lift = page.getByRole("form", { name: bo.account.suppression });
+  const submit = lift.getByRole("button", {
+    name: bo.account.suppressionSubmit,
+  });
+  await expect(submit).toHaveAttribute("aria-disabled", "true");
+  await submit.focus();
+  await page.keyboard.press("Enter");
+  expect(lifts).toEqual([]);
+  await lift
+    .getByLabel(bo.common.reason)
+    .selectOption({ label: bo.account.suppressionReasons.member_request });
+  await submit.click();
+  await expect(
+    lift.getByText(bo.account.suppressionDone(true), { exact: true }),
+  ).toBeVisible();
+  expect(lifts).toHaveLength(1);
+  expect(JSON.parse(lifts[0]?.body ?? "{}")).toEqual({
+    reasonCode: "member_request",
+  });
+  expect(await suppressionFacts(brand.accountId)).toEqual({
+    suppressedReason: null,
+    consentLines: 1,
+  });
+  expect(await liftLines(brand.accountId)).toEqual([
+    {
+      reason_code: "member_request",
+      previous_reason: "spam_complaint",
+      resync_queued: true,
+    },
+  ]);
+  // the lift writes its own line and reads nothing of the record
+  expect(await recordReadLines(brand.accountId)).toEqual([null]);
+
+  // « Événements plus anciens »: one read of the next page per gesture, the button busy while it runs. The first
+  // page asked fails (500): the 50 events already read stay, the button is available again, the register holds no
+  // read (the answer never reached the API).
+  const more = activity.getByRole("button", { name: bo.account.historyMore });
+  const pages: { release: () => void; answer: "fail" | "serve" }[] = [];
+  const asked: string[] = [];
+  const nextPage = new RegExp(
+    `/api/v1/bo/accounts/${brand.accountId}\\?historyBefore=`,
+  );
+  await page.route(nextPage, async (route) => {
+    asked.push(new URL(route.request().url()).search);
+    const turn = pages[asked.length - 1];
+    await new Promise<void>((resolve) => {
+      if (turn !== undefined) {
+        turn.release = resolve;
+      }
+    });
+    if (turn?.answer === "serve") {
+      await route.continue();
+    } else {
+      await route.fulfill({ status: 500, json: { error: "unavailable" } });
+    }
+  });
+  pages.push(
+    { release: () => undefined, answer: "fail" },
+    { release: () => undefined, answer: "serve" },
+  );
+  await more.click();
+  await expect(more).toHaveAttribute("aria-busy", "true");
+  expect(asked).toHaveLength(1);
+  pages[0]?.release();
+  await expect(more).not.toHaveAttribute("aria-busy", "true");
+  await expect(sentences).toHaveCount(50);
+  expect(await recordReadLines(brand.accountId)).toEqual([null]);
+
+  await more.click();
+  await expect(more).toHaveAttribute("aria-busy", "true");
+  expect(asked).toHaveLength(2);
+  expect(asked[1]).toBe(asked[0]);
+  pages[1]?.release();
+  await expect(sentences).toHaveCount(100);
+  await expect(more).not.toHaveAttribute("aria-busy", "true");
+  // RG40 (D111): one more line for the page read, carrying the cursor it read from
+  const reads = await recordReadLines(brand.accountId);
+  expect(reads).toHaveLength(2);
+  expect(reads[0]).toBeNull();
+  expect(`?historyBefore=${String(reads[1])}`).toBe(asked[0]);
+  await page.unroute(nextPage);
+
+  // The approval: the request goes to the double validation, awaiting a second administrator.
+  await requests
+    .getByRole("button", { name: bo.account.dataRequestApprove })
+    .click();
+  await page.waitForURL(/\/double-validation\/[0-9a-f-]{36}$/);
+  const dualControlId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+  expect(await dualControlFacts(dualControlId)).toEqual({
+    state: "pending",
+    degraded: false,
+    justified: false,
+  });
 });
