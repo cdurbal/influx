@@ -115,7 +115,10 @@ Accordé : `setting` = `syncStatusOf(…).setting` de l'appel de `causeOf`, nul 
 ## 7. I-4
 Aucun commit n'exige `security-reviewed:` : I-4 (`03` l. 2019) vise les migrations, RUK n'en a aucune (06a compris) ;
 07 et 08, attendus par la fiche, sont du front. R relit d'abord 06a (seul diff serveur), 07, 08 ; les autres sans
-marqueur. Attestation préparée : `docs(mvp): RUK security review`, `security-reviewed: <date> covers <06a> <07> <08>`.
+marqueur. Attestation (R, RUKS-1 ; `check-security-review.ts` l. 224 exige la ligne simple), commit
+`docs(mvp): RUK security review`, corps à deux lignes (06a, 07, 08, 09) :
+`security-reviewed: 2026-12-18`
+`security-reviewed: 2026-12-18 covers 5a26cf4f 864a1dd6 cd4d86a1 adcd8db7`
 
 ## 8. À surveiller
 EC-L3G-10-1 (S6) ; `BroadcastChannel` et script de même origine (CSP à nonce) ; RUDS-6 à F1 ; EC-RUD-S-2 ; avis RGPD

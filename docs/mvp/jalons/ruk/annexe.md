@@ -103,3 +103,61 @@ le commit suivant.
 - **RUKU-15 · plus tard** · Recherche : « Voir le visuel » en haut de carte mais après « Tout voir » à la tabulation ; forced-colors, barre de 4 px du bloc identifié perdue (le texte reste).
 - **RUKU-16 · plus tard** · Réglages de recherche : « Taille de page | Taille de page : 12 » (7 lignes, antérieur) ; santé : courbes sans cadre visible ; « Créateurs compatibles » : aide détachée de son bouton.
 - **RUKU-17 · F1** · Écarts à soumettre : losange au lieu de l'œil et bandeau identifié sans fond ; phrases d'aide ajoutées ; « À traiter » titré par la file ; « 26 h » sans « (dans 23 h) » ; rail sans « Recherche » ; alias avant l'identifiant ; phrase Apollo ; comptes internes sans « 3 campagnes » ni dernière connexion (D93) ; portfolio sans le visuel en attente.
+
+### Ligne R (2026-12-18)
+`testeur` et `expert-cybersecurite`, plage `2c721743..2770a548`. **Bilan : 0 bloquant ; testeur 5 jalon, 3 avant
+production, 4 plus tard ; sécurité 0 jalon, 1 avant production, 4 plus tard, aucun veto.** Production autorisée sous
+condition : commit d'attestation à deux lignes (RUKS-1) poussé avant la PR `release/… → production`. Suite : `fix-4` à
+`fix-8` (`run.md`, à valider) ; RUKT-5 et RUKS-1 à la clôture (`cloture.md`).
+
+#### Testeur, jalon
+**RUKT-1 — 39 `CA` sur 86 sans test comportemental nommé (invariant 15).** 19 sans aucun test nommé : E06.1-CA04,
+CA10 à CA14, CA16, CA17 ; E06.2-CA06 à CA08 ; E13.1-CA03, CA09, CA12 ; E17.1-CA05, CA15 ; E21.3-CA06, CA07 ;
+E21.7-CA04. 20 nommés sur un seul couple visuel (`apps/web/e2e/visual/app.spec.ts` `CASES_OF_COUPLE` l. 357-395) :
+E06.1-CA01, CA02, CA05 à CA08 ; E06.2-CA01 à CA05, CA09 ; E13.1-CA01, CA05, CA14 ; E17.1-CA07, CA11, CA13 ;
+E21.1-CA02 ; E21.3-CA02. Plusieurs sont couverts sans être nommés (E06.1-CA12 par `backoffice.spec.ts:289`). `CA`
+d'axe : E06.1-CA17, E17.1-CA15, E21.3-CA07, E21.7-CA04. Correctif : identifiant au titre des tests qui couvrent déjà ;
+tests manquants écrits (dont RUKT-2, RUKT-3) ; une raison par `CA` laissé sans test, au corps de C. → `fix-6` (fiches),
+`fix-7` (campagne, recherche, administration) ; E06.1-CA16 par `fix-4`, E06.1-CA04 par `fix-5`.
+
+**RUKT-2 — gestes administrateur de « Données personnelles » sans test.** Levée d'une désinscription Brevo, approbation
+d'une demande « mes données » menant à la double validation, historique paginé par 50 (« Événements plus anciens ») :
+aucun test ; `apps/web/e2e/account-record.spec.ts:228-236` ne vérifie que le texte et le bouton désactivé d'un agent.
+`AccountRareGestures.tsx` (l. 264-445) et `use-account-record.ts` `more()` (l. 200-214, échec de page avalé en silence)
+non testés. Scénario : administrateur, marque avec demande ouverte et suppression Brevo. Correctif : levée = un appel
+avec motif ; approbation = arrivée sur `/double-validation/:id` ; « Événements plus anciens » = 50 de plus et une seule
+ligne `history.account_read` par ouverture (RUK-T4), ou décision écrite contraire. → `fix-4`.
+
+**RUKT-3 — « saisie gardée sur erreur » (invariants 13 et 14, `15` RG116) prouvée pour la seule correction de compte**
+(`account-record.spec.ts:195-226`). Correctif : un test par famille (correction d'un champ de campagne ; pause, reprise,
+clôture dans `campaign-record.spec.ts` ; création du brouillon E06.1-CA04 ; correction de compte ; rejeu), motif et
+commentaire saisis, réponse 409 ou 422 simulée par `page.route`, valeurs conservées ; pour les actes de campagne,
+aller-retour repli fermé puis rouvert. → `fix-5`.
+
+**RUKT-4 — couples visuels `E08.1:fil` et `E08.2:fiche` rouges en local** (§ Écarts, l. 84) ; aucun commit ne les
+solde. Correctif : les rejouer ; toujours rouges, trouver l'origine (écrans du créateur) ou les inscrire en écart à faire
+accorder par le fondateur. → `fix-8`.
+
+**RUKT-5 — à la clôture, sans fix.** Table « Budget e2e » (§ Tests) vide ; indicatif : cumul des shards « Browser
+journeys » 983 s (run 49882228585) → 876 s (run 50252528340). `app-deviations-ruk.ts` reste `submitted` alors que F1 a
+accordé : ne pas changer (convention de RUJ, `apps/web/tests/visual-compare.test.ts:887`). Table `CA` → test (RUKT-1)
+au corps de C. → `cloture.md`.
+
+#### Testeur, avant production
+- **RUKT-6** Axe à 1 024 non prouvé pour E06.2, E17.1 (cinq états), E13.1, E21.1 ; `expectWithinWorkZone` ne joue jamais 1 024 (à ajouter après décision sur RUKU-11).
+- **RUKT-7** Aucun test d'inclusion dans `data-identified-frame` ni d'absence hors cadre de l'e-mail, du téléphone et du lien de l'interlocuteur (à co-construire avec `expert-cybersecurite`).
+- **RUKT-8** Instables à traiter ou classer : `backoffice.spec.ts:457`, `:1409`, `backoffice-queue.spec.ts:1294`, `verification-backoffice.spec.ts:468`, `brand-profile.spec.ts:1298`, `t1-anonymisation.test.ts:4272`, `search-shortlists-route.test.ts:692` ; `dateBackAttempts` (date à 2000) dépend d'une base partagée.
+
+#### Testeur, plus tard
+- **RUKT-9** Test unitaire de `toggledSelection` et `normalLinesOf`.
+- **RUKT-10** Scinder le test unique d'`account-record.spec.ts`.
+- **RUKT-11** `app-deviations-ruk.ts` (6 895 lignes d'écarts) à relire à chaque refonte de gabarit.
+- **RUKT-12** RUK-T5 (couples N1 à N3) ne joue qu'en local (`E2E_VISUAL=app`), pas en CI.
+
+#### Sécurité
+Aucun veto, 0 bloquant, 0 jalon ; livraison vers `production` autorisée sous condition de RUKS-1.
+- **RUKS-1** (avant production) `modele-secu.md:118` (corrigé) n'avait que la ligne `covers` ; `packages/test-kit/scripts/check-security-review.ts:224` exige aussi `security-reviewed: <date>`. Clôture : commit `docs(mvp): RUK security review`, corps `security-reviewed: 2026-12-18` et `security-reviewed: 2026-12-18 covers 5a26cf4f 864a1dd6 cd4d86a1 adcd8db7`, poussé avant la PR.
+- **RUKS-2** (plus tard) `DualControlScreens.tsx:619-627` : « Confirmer » actif pendant la confirmation d'identité (second `…/confirm` inutile, 403 sans effet) ; le masquer ou le désactiver tant que `action.reauth`.
+- **RUKS-3** (plus tard) `apps/api/db-tests/rud-joined-selection-route.test.ts:619` : ajouter `list_not_configured` marque (`brevo_list_advertisers`) et créateur (`brevo_list_creators`).
+- **RUKS-4** (plus tard, à surveiller) `preview-channel.ts` (BroadcastChannel) sûr tant que la CSP à nonce reste et qu'aucun script tiers n'est chargé ; à revérifier à chaque changement de CSP ou de `next.config.ts` du backoffice.
+- **RUKS-5** (plus tard) EC-L3G-10-1 : le 403 de `/v1/bo/settings/search` n'est pas journalisé (Lot 5).
