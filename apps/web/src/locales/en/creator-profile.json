@@ -678,8 +678,7 @@
     "on": "Brands will be able to find you in search, once your profile is published.",
     "off": "You are hidden from search: you will no longer receive requests from brands.",
     "saved": "Saved",
-    "failed": "This setting could not be saved. Please try again in a moment.",
-    "row": "Visibility in search"
+    "failed": "This setting could not be saved. Please try again in a moment."
   },
   "preview": {
     "title": "What a brand sees",

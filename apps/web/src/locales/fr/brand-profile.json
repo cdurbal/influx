@@ -20,9 +20,6 @@
   "website": {
     "normalized": "Nous avons conservé le domaine {domain}. Une page de contact se renseigne à l'étape 3, « Votre interlocuteur »."
   },
-  "budget": {
-    "notice": "Budget indicatif par collaboration, à titre d'information — il ne vaut pas engagement."
-  },
   "contact": {
     "revealNotice": "Les échanges se poursuivent dans INFLUXX, avec votre interlocuteur et le commercial INFLUXX. Ces coordonnées vous permettent d'identifier votre interlocuteur."
   },
@@ -303,7 +300,6 @@
   "submit": {
     "label": "Envoyer à INFLUXX pour validation",
     "busy": "Envoi en cours…",
-    "done": "Profil envoyé. Un commercial INFLUXX le relit.",
     "unavailable": "Nous n'avons pas pu soumettre votre profil. Vos informations sont conservées ; réessayez dans quelques instants.",
     "unsaved": "Vos dernières modifications ne sont pas encore enregistrées. Réessayez dans quelques secondes.",
     "locked": "Votre profil ne peut pas être soumis dans cet état."
@@ -388,7 +384,6 @@
       "idle": "Enregistré automatiquement",
       "saved": "Enregistré à {time}",
       "failed": "Non enregistré — nouvelle tentative dans 5 s",
-      "done": "Enregistré",
       "recovered": "Modifications enregistrées."
     },
     "steps": {
@@ -415,8 +410,7 @@
       "afterNote": "Vous pourrez modifier votre profil après sa publication, depuis « Mon profil de marque »."
     },
     "backToStep": "Revenir à l'étape {step, number}",
-    "profileAnnounce": "Mon profil de marque.",
-    "editNote": "Modification enregistrée au fil de la saisie"
+    "profileAnnounce": "Mon profil de marque."
   },
   "preview": {
     "toggle": "Aperçu",
@@ -453,8 +447,7 @@
     "topics": "Thématiques",
     "networksFormats": "Réseaux et formats",
     "contact": "Interlocuteur",
-    "roleToSpecify": "fonction à préciser",
-    "empty": "—"
+    "roleToSpecify": "fonction à préciser"
   },
   "badgeLine": {
     "title": "Badge « Marque vérifiée »",

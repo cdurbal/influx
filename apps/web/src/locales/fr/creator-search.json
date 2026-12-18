@@ -12,15 +12,13 @@
   },
   "request": {
     "link": "Demander une sélection à l'équipe INFLUXX",
-    "linkShort": "Demander une sélection",
-    "hint": "Vous décrivez votre besoin, l'équipe INFLUXX vous propose une sélection."
+    "linkShort": "Demander une sélection"
   },
   "filters": {
     "title": "Critères de recherche",
     "apply": "Voir les résultats",
     "clear": "Tout effacer",
     "open": "Filtres",
-    "openCount": "Filtres ({count})",
     "closeDialog": "Fermer",
     "topic": "Thématique",
     "referencesFailed": "Les listes de choix ne se sont pas chargées : certains critères sont momentanément vides.",
@@ -142,7 +140,6 @@
   "tooNarrow": {
     "title": "Votre recherche est trop précise pour être affichée.",
     "text": "Élargissez un critère, ou demandez une sélection à l'équipe INFLUXX.",
-    "widen": "Pour élargir :",
     "remove": "Retirer le critère « {facet} »",
     "loosen": "Retirer la part d'audience"
   },
@@ -202,7 +199,6 @@
   "shortlist": {
     "add": "Ajouter à ma sélection",
     "remove": "Retirer de ma sélection",
-    "inList": "Dans votre sélection « {name} »",
     "defaultName": "Ma sélection",
     "refusal": {
       "not_found": "Ce créateur n'est plus disponible.",
@@ -224,8 +220,6 @@
     "see": "Voir"
   },
   "panel": {
-    "private": "Privée : aucun créateur n'est prévenu.",
-    "all": "Mes sélections",
     "failed": "Votre sélection n'a pas pu être chargée.",
     "retry": "Recharger"
   },
@@ -340,7 +334,6 @@
     "campaign": "Campagne : {title}",
     "campaignOther": "une de vos campagnes",
     "noCampaign": "Sans campagne",
-    "open": "Ouvrir",
     "problem": {
       "empty": "Donnez un nom à la sélection.",
       "too_long": "Le nom doit comporter 80 caractères au plus."
@@ -391,7 +384,6 @@
       "cards": "Cartes",
       "table": "Tableau"
     },
-    "removeNamed": "Retirer Profil {alias} de la sélection",
     "table": {
       "caption": "Comparaison des créateurs de la sélection",
       "creator": "Créateur",

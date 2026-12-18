@@ -120,15 +120,6 @@ export const SELECTION_BAR_ACTIONS_CLASSES = "flex items-center gap-3";
 
 export const SELECTION_BAR_REQUEST_CLASSES = "max-sm:text-xs";
 
-/** « Proposé car »: an affirmation of INFLUXX, not a statement of the creator, so it sits on a raised ground. */
-export const SEARCH_REASONS_CLASSES = cn(
-  "flex flex-col gap-2 rounded-md bg-surface-raised p-4",
-  "border-(length:--border-width-thin) border-border-default",
-);
-
-export const SEARCH_REASON_LIST_CLASSES =
-  "m-0 flex list-none flex-col gap-1 p-0 text-sm text-text-primary";
-
 /** The actions under a card or a profile: the add button, the way to the profile or to the request. */
 export const CARD_ACTIONS_CLASSES = "flex flex-col gap-3";
 
@@ -139,9 +130,6 @@ export const CARD_ACTION_ROW_CLASSES = "flex flex-wrap items-center gap-3";
  * reduced motion (02c C06 « nouvelle »). The row is not the component's to mark, so the list does it.
  */
 export const LIST_FRESH_CLASSES = "[&>li:first-child]:animate-flash";
-
-/** The creators of a list: one column, two from xl, like the grid of the search. */
-export const LIST_ITEMS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 
 /** A form of a screen of the lists: its fields stacked, its action under them. */
 export const FORM_CLASSES = "flex flex-col gap-4";

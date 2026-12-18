@@ -6,10 +6,8 @@ import {
   buttonClasses,
   memberTextLinkClasses,
 } from "@/components/member/ui/button-classes";
-import { MEMBER_CARD_CLASSES } from "@/components/member/ui/card-classes";
 import {
   memberChoiceInputClasses,
-  memberChoiceRowClasses,
   MEMBER_FIELD_HELP_CLASSES,
   MEMBER_FIELD_LABEL_CLASSES,
   memberControlClasses,
@@ -96,22 +94,9 @@ export const SENTENCE_LINK_CLASSES =
 
 export const LEAD_CLASSES = "text-md text-text-secondary";
 
-export const CARD_CLASSES = MEMBER_CARD_CLASSES;
-
 export const LABEL_CLASSES = MEMBER_FIELD_LABEL_CLASSES;
 
 export const inputClasses = memberControlClasses;
-
-/** The code field: one logical input, tabular digits (17 §3.2). */
-export function codeInputClasses(hasError: boolean): string {
-  return cn(inputClasses(hasError), "tabular-nums tracking-overline");
-}
-
-/** A submit button that looks like the primary button of the spaces (20 §11.8). */
-export const PRIMARY_SUBMIT_CLASSES = cn(
-  buttonClasses("primary", "lg"),
-  "w-full",
-);
 
 export const SECONDARY_BUTTON_CLASSES = buttonClasses("secondary", "md");
 
@@ -138,13 +123,6 @@ export const WARNING_CLASSES = noticeClasses("warning");
 
 /** One field and its texts: label, control, help, error. */
 export const FIELD_CLASSES = "flex flex-col gap-2";
-
-export const FIELDSET_CLASSES = "flex flex-col gap-2";
-
-/** A checkbox or a radio whose whole label is the click zone (17 §3.6). */
-export const CHOICE_ROW_CLASSES = memberChoiceRowClasses();
-
-export const CHOICE_INPUT_CLASSES = memberChoiceInputClasses();
 
 /** The mark of the verified address in the meta line of screen 3 (E11.5-S01): the icon, then the sentence. */
 export const VERIFIED_META_CLASSES = "inline-flex items-start gap-2";

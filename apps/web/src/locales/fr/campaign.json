@@ -92,7 +92,6 @@
         "until": "Jusqu'au {to}"
       },
       "countries": "Audience visée : {countries}",
-      "logoAlt": "Logo de {name}",
       "daysLeft": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : # jour} other {Candidatures : # jours}}",
       "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}",
       "networks": "Réseaux demandés"
@@ -357,13 +356,6 @@
         "lead": "Les dates, dans l'ordre où elles arrivent. Environ {minutes, number} min."
       }
     },
-    "blocks": {
-      "identification": "Identification",
-      "deliverables": "Livrables",
-      "rights": "Droits d'usage et exclusivité",
-      "review": "Validation des contenus",
-      "audience": "Audience visée"
-    },
     "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUXX le voient."
   },
   "wizard": {
@@ -448,7 +440,6 @@
     "failedTitle": "Votre saisie n'est pas encore enregistrée",
     "failedText": "Elle reste dans cette page : vous pouvez continuer. Une nouvelle tentative a lieu dans quelques secondes.",
     "retryNow": "Réessayer maintenant",
-    "done": "Enregistré",
     "recovered": "Modifications enregistrées."
   },
   "layer": {

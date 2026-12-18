@@ -4,7 +4,6 @@
 export {
   ArrowRight as ArrowRightIcon,
   BadgeCheck as BadgeCheckIcon,
-  Ban as BanIcon,
   Bell as BellIcon,
   BriefcaseBusiness as BriefcaseIcon,
   Calendar as CalendarIcon,

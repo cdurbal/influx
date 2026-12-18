@@ -20,9 +20,6 @@
   "website": {
     "normalized": "We kept the domain {domain}. A contact page belongs in step 3, “Your contact person”."
   },
-  "budget": {
-    "notice": "Indicative budget per collaboration, for information only — it is not a commitment."
-  },
   "contact": {
     "revealNotice": "Conversations continue inside INFLUXX, with your contact and the INFLUXX account manager. These details let you identify who you are talking to."
   },
@@ -303,7 +300,6 @@
   "submit": {
     "label": "Send to INFLUXX for review",
     "busy": "Sending…",
-    "done": "Profile sent. An INFLUXX account manager reviews it.",
     "unavailable": "We couldn't submit your profile. Your information is kept; try again in a moment.",
     "unsaved": "Your latest changes are not saved yet. Try again in a few seconds.",
     "locked": "Your profile can't be submitted in this state."
@@ -388,7 +384,6 @@
       "idle": "Saved automatically",
       "saved": "Saved at {time}",
       "failed": "Not saved — trying again in 5 s",
-      "done": "Saved",
       "recovered": "Changes saved."
     },
     "steps": {
@@ -415,8 +410,7 @@
       "afterNote": "You will be able to edit your profile once it is published, from “My brand profile”."
     },
     "backToStep": "Back to step {step, number}",
-    "profileAnnounce": "My brand profile.",
-    "editNote": "Changes are saved as you type"
+    "profileAnnounce": "My brand profile."
   },
   "preview": {
     "toggle": "Preview",
@@ -453,8 +447,7 @@
     "topics": "Topics",
     "networksFormats": "Networks and formats",
     "contact": "Contact person",
-    "roleToSpecify": "role to specify",
-    "empty": "—"
+    "roleToSpecify": "role to specify"
   },
   "badgeLine": {
     "title": "“Brand verified” badge",

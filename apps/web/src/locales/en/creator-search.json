@@ -12,15 +12,13 @@
   },
   "request": {
     "link": "Ask the INFLUXX team for a selection",
-    "linkShort": "Request a selection",
-    "hint": "You describe your need, the INFLUXX team proposes a selection."
+    "linkShort": "Request a selection"
   },
   "filters": {
     "title": "Search criteria",
     "apply": "See the results",
     "clear": "Clear all",
     "open": "Filters",
-    "openCount": "Filters ({count})",
     "closeDialog": "Close",
     "topic": "Topic",
     "referencesFailed": "The lists of choices did not load: some criteria are empty for now.",
@@ -142,7 +140,6 @@
   "tooNarrow": {
     "title": "Your search is too narrow to be displayed.",
     "text": "Widen a criterion, or ask the INFLUXX team for a selection.",
-    "widen": "To widen it:",
     "remove": "Remove the criterion \"{facet}\"",
     "loosen": "Remove the share of the audience"
   },
@@ -202,7 +199,6 @@
   "shortlist": {
     "add": "Add to my selection",
     "remove": "Remove from my selection",
-    "inList": "In your selection “{name}”",
     "defaultName": "My selection",
     "refusal": {
       "not_found": "This creator is no longer available.",
@@ -224,8 +220,6 @@
     "see": "See"
   },
   "panel": {
-    "private": "Private: no creator is told.",
-    "all": "My selections",
     "failed": "Your selection could not be loaded.",
     "retry": "Reload"
   },
@@ -337,7 +331,6 @@
     "campaign": "Campaign: {title}",
     "campaignOther": "one of your campaigns",
     "noCampaign": "No campaign",
-    "open": "Open",
     "problem": {
       "empty": "Give the selection a name.",
       "too_long": "The name must be 80 characters at most."
@@ -388,7 +381,6 @@
       "cards": "Cards",
       "table": "Table"
     },
-    "removeNamed": "Remove Profile {alias} from the selection",
     "table": {
       "caption": "Comparison of the creators in the selection",
       "creator": "Creator",

@@ -37,10 +37,14 @@ import {
   findMemberGroupMismatches,
   findPortalUse,
   findCatalogueProblems,
+  findLocaleKeyGaps,
   findSharedCatalogueProblems,
   findStateBoardViolations,
   findStateTransforms,
   findTransitionalCopies,
+  findUnreadLocaleKeys,
+  localeLeaves,
+  readKeySources,
   findVitrineImportsUnder,
   findVitrineTokenUse,
   tokenScopes,
@@ -91,8 +95,11 @@ import { MEMBER_PAGE_SLUGS } from "@/lib/member-paths";
 import {
   CATALOGUE_DIRECTORY,
   CATALOGUE_MODULES,
+  DUPLICATE_NAMES,
+  PINNED_KEYS,
   TRANSITIONAL_COPIES,
   UNCALLED_MODULES,
+  VALUE_KEY_GROUPS,
 } from "./catalogue-data";
 import { findModuleState, findRouterImports } from "./link-guards";
 import { describe, expect, it } from "vitest";
@@ -1455,5 +1462,105 @@ describe("G-8: the identified card is drawn by no member module", () => {
       },
     ];
     expect(identifiedUse(screens)).toEqual(screens.map(({ file }) => file));
+  });
+});
+
+// RUL-T1 (RUL-01, G-RU; docs/mvp/22-refonte-ux-ui/02b §4): the names of the left column of the table of the doubles
+// stay in the one place each row says, and the folder of the catalogue holds one module per component (G8, above).
+describe("RUL-T1, G-RU: no double of 02b §4 comes back", () => {
+  it("holds each name in its listed files alone, and lists no file that lost it", () => {
+    expect(findTransitionalCopies(WEB_ROOT, DUPLICATE_NAMES)).toEqual([]);
+  });
+
+  it("sees a name that is gone and comes back, a name outside its module and a listed file that lost it", () => {
+    expect(
+      findTransitionalCopies(WEB_ROOT, [
+        {
+          name: "a second SaveStatus",
+          pattern: /\bfunction SaveStatus\b/,
+          files: [],
+        },
+      ]),
+    ).toHaveLength(1);
+    expect(
+      findTransitionalCopies(WEB_ROOT, [
+        {
+          name: "a second Section",
+          pattern: /\bfunction Section\b/,
+          files: ["src/components/member/ui/SaveStatus.tsx"],
+        },
+      ]),
+    ).toHaveLength(2);
+  });
+});
+
+// RUL-T2 (RUL-01): a text that no source reads is not kept. The reading is found in the text of the sources of the
+// repository (the two fronts, the API that sends the e-mails, the specs, the packages), by the detector of the test-kit.
+describe("RUL-T2: every key of the locales has a reader, in French as in English", () => {
+  const LOCALES_ROOT = path.join(SRC, "locales");
+  const camelCase = (name: string): string =>
+    name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+  const localeOf = (locale: "fr" | "en"): Record<string, unknown> =>
+    Object.fromEntries(
+      readdirSync(path.join(LOCALES_ROOT, locale)).map((file) => [
+        camelCase(file.replace(/\.json$/, "")),
+        JSON.parse(
+          readFileSync(path.join(LOCALES_ROOT, locale, file), "utf8"),
+        ) as unknown,
+      ]),
+    );
+  const sources = readKeySources([
+    path.join(WEB_ROOT, ".."),
+    path.join(WEB_ROOT, "..", "..", "packages"),
+  ]);
+
+  it("holds the same keys in both languages, and a key that has a reader", () => {
+    expect(localeLeaves(localeOf("fr")).length).toBeGreaterThan(0);
+    expect(findLocaleKeyGaps(localeOf("fr"), localeOf("en"))).toEqual([]);
+    expect(
+      findUnreadLocaleKeys({
+        locale: localeOf("fr"),
+        sources,
+        valueGroups: VALUE_KEY_GROUPS,
+        exempt: PINNED_KEYS,
+      }),
+    ).toEqual([]);
+  });
+
+  it("sees a key that nothing reads, a group read by value that lost its values, and a key of one language alone", () => {
+    // built here, so that this very file is not the reader of the keys it invents
+    const group = ["never", "Read"].join("");
+    const stale = ["stale", "List"].join("");
+    const leaf = ["zz", "Title"].join("");
+    const fr = localeOf("fr");
+    const withNobodysKey = {
+      ...fr,
+      account: { ...(fr.account as object), [group]: { [leaf]: "x" } },
+    };
+    expect(
+      findUnreadLocaleKeys({
+        locale: withNobodysKey,
+        sources,
+        valueGroups: VALUE_KEY_GROUPS,
+        exempt: PINNED_KEYS,
+      }),
+    ).toEqual([`account.${group}.${leaf}`]);
+    expect(
+      findUnreadLocaleKeys({
+        locale: {
+          ...fr,
+          account: { ...(fr.account as object), [stale]: { [leaf]: "x" } },
+        },
+        sources,
+        valueGroups: [...VALUE_KEY_GROUPS, `account.${stale}`],
+        exempt: PINNED_KEYS,
+      }),
+    ).toEqual([`account.${stale}.${leaf}`]);
+    expect(
+      findLocaleKeyGaps(fr, {
+        ...fr,
+        account: { ...(fr.account as object), [group]: "x" },
+      }),
+    ).toHaveLength(1);
   });
 });
