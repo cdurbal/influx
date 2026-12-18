@@ -29,6 +29,11 @@ export type ListKeysOptions = {
   /** What ‹j› and ‹k›, then ‹Entrée›, do there, as the shell's dialog writes it. */
   move?: string;
   open?: string;
+  /**
+   * The closest ancestor that holds an entry and its other controls (`li[data-creator-row]`): when the focus is on one
+   * of those controls, ‹j› and ‹k› start from that entry's link; without it, only a focused link is a starting point.
+   */
+  holder?: string;
 };
 
 /** `container` holds the table: its links `a[data-entry-link]` are the rows the keys move between. */
@@ -36,7 +41,7 @@ export function useListKeys(
   container: RefObject<HTMLElement | null>,
   options: ListKeysOptions = {},
 ): void {
-  const { selector = "a[data-entry-link]", move, open } = options;
+  const { selector = "a[data-entry-link]", move, open, holder } = options;
   useScreenKeys(
     move === undefined && open === undefined
       ? LIST_KEYS
@@ -75,12 +80,17 @@ export function useListKeys(
         ...(container.current?.querySelectorAll<HTMLAnchorElement>(selector) ??
           []),
       ];
-      const at = anchors.findIndex(
-        (anchor) => anchor === document.activeElement,
-      );
+      let at = anchors.findIndex((anchor) => anchor === document.activeElement);
+      if (at < 0 && holder !== undefined) {
+        const held = document.activeElement?.closest(holder) ?? null;
+        at =
+          held === null
+            ? -1
+            : anchors.findIndex((anchor) => held.contains(anchor));
+      }
       anchors[steppedIndex(shortcut, at, anchors.length)]?.focus();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [container, selector]);
+  }, [container, selector, holder]);
 }

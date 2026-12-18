@@ -15,7 +15,7 @@
 // infinite scroll, no tariff (RG76, D78). It only draws: the rules are the database's, and a card shows a real name:
 // this module is drawn by IdentifiedSearchScreen alone, inside the identified view (C62; D45, D46).
 import type { IdentifiedCreatorSearchResponse } from "@influx/contracts/identified-creator-search";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
@@ -94,6 +94,8 @@ const MARK_GLYPH = " ▮";
 
 /** The links of the names of the cards: the records of accounts, the one link of each card. */
 const CARD_NAME_LINKS = 'a[href^="/inscrits/"]';
+/** The entry of a card: ‹j› and ‹k› start from it when the focus is on its frame or on a control of the cover (RUKU-2). */
+const CARD_HOLDER = "[data-creator-row]";
 
 /** The icon of a state that is not « Publié »: its word is always written beside it (E13.1-CA07). */
 function StateIcon({ tone }: { tone: CardView["stateTone"] }) {
@@ -225,7 +227,9 @@ function CardBody({ view }: { view: CardView }) {
 /**
  * The frame of the photo (E13.1-S17, S18; modele-ux.md §4): the badge of the state, and the cover at the gesture alone
  * (« Voir le visuel », a logged read), its skeleton while it is read, its failure with « Réessayer »; nothing without a
- * cover or for a blocked pair (EC-RUK-B-1). It covers the frame, so that the stretched link never does (U-T2).
+ * cover or for a blocked pair (EC-RUK-B-1). It covers the frame, so that the stretched link never does (U-T2). The
+ * focus goes to the frame at the gesture, before its button leaves, and stays there while the cover loads and once it
+ * is drawn (RUKU-2, as CreatorVisual does for its image); a failure brings it to « Réessayer ». No read at the focus.
  */
 function CoverFrame({
   view,
@@ -237,6 +241,19 @@ function CoverFrame({
   onCover: () => void;
 }) {
   const c = t.row.cover;
+  const frame = useRef<HTMLDivElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  // The focus the gesture gave to the frame goes on to « Réessayer » when the read fails; one the agent took away stays.
+  useEffect(() => {
+    if (cover.kind === "failed" && document.activeElement === frame.current) {
+      retry.current?.focus();
+    }
+  }, [cover.kind]);
+  /** The frame takes the focus before the button that was pressed leaves, so that it never falls to the page. */
+  function ask(event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.closest<HTMLElement>("[data-cover-frame]")?.focus();
+    onCover();
+  }
   const badge = view.photoBadge;
   const BadgeIcon =
     badge?.tone === "error"
@@ -245,12 +262,17 @@ function CoverFrame({
         ? TriangleAlertIcon
         : BadgeCheckIcon;
   return (
-    <div data-cover-frame="" className={COVER_FRAME_CLASSES}>
+    <div
+      ref={frame}
+      data-cover-frame=""
+      tabIndex={-1}
+      className={COVER_FRAME_CLASSES}
+    >
       {view.cover === null ? null : cover.kind === "idle" ? (
         <button
           type="button"
           aria-label={c.name(view.legalName)}
-          onClick={onCover}
+          onClick={ask}
           className={SMALL_SECONDARY_CLASSES}
         >
           {c.show}
@@ -272,9 +294,10 @@ function CoverFrame({
         <div className={COVER_STATE_CLASSES}>
           <p role="status">{c.failed}</p>
           <button
+            ref={retry}
             type="button"
             aria-label={c.retryName(view.legalName)}
-            onClick={onCover}
+            onClick={ask}
             className={SMALL_SECONDARY_CLASSES}
           >
             {c.retry}
@@ -374,6 +397,7 @@ export function IdentifiedResults({
   const cardsRef = useRef<HTMLDivElement>(null);
   useListKeys(cardsRef, {
     selector: CARD_NAME_LINKS,
+    holder: CARD_HOLDER,
     move: t.keys.move,
     open: t.keys.open,
   });

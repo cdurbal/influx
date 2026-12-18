@@ -137,6 +137,8 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
 
   // RUK-T4: the cover of the first card is served (the answer is completed here) and read at the gesture alone.
   const coverId = "3c7a1f20-5b9e-4d4c-8a21-6f0e2b9d4a10";
+  // the cover of the second card fails (500): the focus of the gesture goes on to « Réessayer » (RUKU-2)
+  const failingId = "8d1e5b74-2a6c-4f30-9b17-c4a0e3d52f68";
   await page.route("**/api/v1/bo/creator-search", async (route) => {
     const response = await route.fetch();
     const json = (await response.json()) as {
@@ -146,12 +148,20 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
       if (row.accountId === first.accountId) {
         row.coverVisual = { id: coverId, width: 1, height: 1 };
       }
+      if (row.accountId === second.accountId) {
+        row.coverVisual = { id: failingId, width: 1, height: 1 };
+      }
     }
     await route.fulfill({ response, json });
   });
   const coverReads: string[] = [];
   // a picture of 1 × 1 px, as the route serves the bytes of a visual (base64 in JSON)
   const webp = "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA";
+  const failedReads: string[] = [];
+  await page.route(`**/api/v1/bo/creators/*/visuals/${failingId}*`, (route) => {
+    failedReads.push(route.request().url());
+    return route.fulfill({ status: 500, json: { error: "unavailable" } });
+  });
   await page.route(`**/api/v1/bo/creators/*/visuals/${coverId}*`, (route) => {
     coverReads.push(route.request().url());
     return route.fulfill({
@@ -268,11 +278,49 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   // RUK-T4, RU-42: no cover is read by a search; « Voir le visuel » reads it once, a second press reads nothing.
   expect(coverReads).toEqual([]);
   const cover = row.getByRole("button", { name: S.row.cover.name(name) });
-  await cover.click();
+  // RUKU-2, by the keyboard: the focus is on the frame of the card from the gesture on (loading, then drawn), and ‹j›
+  // or ‹k› go to the neighbour of that card; the read stays one per gesture.
+  const coverFrame = row.locator("[data-cover-frame]");
+  const names = await results
+    .locator('[data-creator-row] a[href^="/inscrits/"]')
+    .evaluateAll((links) =>
+      links.map((link) => (link as HTMLAnchorElement).textContent ?? ""),
+    );
+  const at = await results
+    .locator("[data-creator-row]")
+    .evaluateAll(
+      (rows, alias) =>
+        rows.findIndex((r) => r.getAttribute("data-creator-row") === alias),
+      first.alias,
+    );
+  await cover.focus();
+  await page.keyboard.press("Enter");
+  await expect(coverFrame).toBeFocused();
   await expect(row.locator("img")).toHaveCount(1);
   expect(coverReads).toHaveLength(1);
   expect(coverReads[0]).toContain("context=identified_search");
   await expect(cover).toHaveCount(0);
+  await expect(coverFrame).toBeFocused();
+  await expect(coverFrame).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press(at === 0 ? "j" : "k");
+  const neighbour = names[at === 0 ? 1 : at - 1] ?? "";
+  expect(neighbour).not.toBe("");
+  await expect(page.locator('a[href^="/inscrits/"]:focus')).toContainText(
+    neighbour.trim(),
+  );
+  expect(coverReads).toHaveLength(1);
+  // the failure of the second card: « Réessayer » holds the focus the gesture gave, and asks again at its own gesture
+  const failingRow = results.locator(`[data-creator-row="${second.alias}"]`);
+  await failingRow.locator("[data-cover-frame] button").focus();
+  await page.keyboard.press("Enter");
+  const retry = failingRow.locator("[data-cover-frame] button");
+  await expect(retry).toContainText(S.row.cover.retry);
+  await expect(retry).toBeFocused();
+  expect(failedReads).toHaveLength(1);
+  await page.keyboard.press("Enter");
+  await expect(retry).toBeFocused();
+  expect(failedReads).toHaveLength(2);
+  expect(coverReads).toHaveLength(1);
 
   // Taken out of the identified view, the document, its title and its address hold no identity and no violet.
   const outside = await page.evaluate(

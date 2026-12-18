@@ -24,7 +24,7 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 2026-12-18 : 17 constats, aucun bloquant ; 7 jalon → fix-1 à 3 ; 4 avant production (RUKU-8 dit à F1) ; 5 plus tard ; RUKU-17 à F1 |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | cadre de fiche sans seconde gouttière (h1 au fil) ; groupes d'erreurs à cinq colonnes + Détail ; Source à la ligne ; 1280 mesuré après un rendu ; EC 1-3 |
 | fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | « Synchronisé » une fois ; IdentifiedMark aux deux titres (clés gelées) ; chevron en fin de ligne de « À traiter », hors flux ; couples E06, E17.1 deux passes |
-| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | RUKU-2 : focus au cadre dès « Voir le visuel », « Réessayer » à l'échec ; j/k depuis la carte focalisée ; une lecture par geste (RUK-T4) ; validé 12-18 |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | focus au cadre dès le geste, « Réessayer » à l'échec ; j/k depuis la carte (option holder) ; une lecture par geste ; aucune clé |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

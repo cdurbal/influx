@@ -76,9 +76,11 @@ export const CARDS_GRID_CLASSES =
  * A blocked pair is not dimmed: no token holds the 45 % of the mockup (EC-RUK-05-2), and its frame shows no cover.
  */
 export const CARD_CLASSES = "*:nth-2:*:last:pointer-events-none";
+// The frame holds the focus from « Voir le visuel » on (RUKU-2): its ring is drawn inside it, the card clips what is out.
 export const COVER_FRAME_CLASSES = cn(
   "absolute inset-x-0 top-0 z-(--z-raised) flex aspect-photo items-center justify-center overflow-hidden",
-  "rounded-card",
+  "rounded-card focus-visible:outline-solid focus-visible:outline-(length:--focus-ring-width)",
+  "focus-visible:outline-focus-ring focus-visible:outline-offset-(--focus-ring-offset-inset)",
 );
 export const COVER_STATE_CLASSES =
   "flex flex-col items-center gap-2 p-4 text-center text-sm text-text-primary";
