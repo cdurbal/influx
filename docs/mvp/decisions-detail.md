@@ -1532,7 +1532,7 @@ la région et l'audience par ligne).
 ordre, textes, mesures. Elle ne cède qu'à F0, à la donnée non servie et aux contenus ou gestes existants qu'elle ne
 dessine pas (RU-26). Un doute se pose au fondateur, jamais tranché en silence.
 
-**Énoncé** (`jalons/ruk/F0.md`, « recommandés partout ») :
+**Énoncé** (`archives/jalons/ruk/F0.md`, « recommandés partout ») :
 (1) **Échecs de synchronisation** (E21-Q01, RU-40) : écran dédié `/files/echecs-synchronisation` (E21.1) ;
 `/inscrits?syncState=failed` y redirige ; Inscrits perd son rejeu et ses filtres de synchronisation ; « Actions à
 valider » garde l'adresse `/double-validation` (liens des e-mails) et se range dans Files.
@@ -1544,7 +1544,7 @@ mesures de la maquette.
 écrans sans maquette (réglages de recherche, sources de registre, invitations internes, six autres actions de double
 validation, confirmation d'identité) sont relus sur captures à F1, au gabarit E21.
 
-**Dérogation à « API inchangée »** (`jalons/ruk/FA.md`, réponse a, fondateur 2026-12-17 : « Ajoute le champ `setting`
+**Dérogation à « API inchangée »** (`archives/jalons/ruk/FA.md`, réponse a, fondateur 2026-12-17 : « Ajoute le champ `setting`
 à l'API ») : la ligne de la file des échecs gagne le champ additif `setting`, qui nomme le réglage manquant (`05` RG160
 point 4), nul hors `configuration_missing` (commit 06a). Un nom de réglage, jamais sa valeur. Ni route, ni migration,
 ni lecture journalisée nouvelle. C'est la **seule** dérogation.
@@ -1558,7 +1558,7 @@ ni lecture journalisée nouvelle. C'est la **seule** dérogation.
   **sans carrousel**), chaque recherche identifiée, campagne ;
 - donnée identifiée dans C62 seulement ; aucun montant, aucun taux, aucune devise, aucun tarif créateur (D48, D78) ;
 - campagne publiée ou en pause figée ; brief entier et 21 champs corrigeables (RU-39) ;
-- textes réglementaires mot pour mot (RU-30), clés gelées par `jalons/ruk/modele-secu.md` §1.
+- textes réglementaires mot pour mot (RU-30), clés gelées par `archives/jalons/ruk/modele-secu.md` §1.
 
 **Confirme** : D84, D87 (RU-39, RU-41, RU-42), D93.
 
@@ -1573,6 +1573,6 @@ recette (`22-refonte-ux-ui/06b` §8) ; avis RGPD sur E21-Q15 et E21-Q23 (Lot 6).
 
 **Conséquences** : `15` (RG40, RG41, RG42, RG44, comptes internes) ; `17b` (§1.3, §1.7, §3.3, §3.5, §3.6, §3.8, §3.11,
 §3.13, §3.15) ; `05` (RG83, RG97, RG99, RG101) ; `10` (RG71, RG73) ; `22-refonte-ux-ui/06a` §5, `06b` §7 et §8, E06a,
-E06b, E17, E13, E21a, E21b §9 ; détail dans `jalons/ruk/`
+E06b, E17, E13, E21a, E21b §9 ; détail dans `archives/jalons/ruk/`
 
 **Échéance** : jalon RUK, avant la recette F1

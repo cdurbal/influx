@@ -149,7 +149,7 @@ Une question à deux arbitres compte pour chacun.
 
 Écrans du backoffice touchés par RUC. *A*, *B* : `archives/jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
 appliquée ; « en vigueur » = règle ou comportement actuel gardé ; le contenu d'écran des fiches, de la recherche et
-de l'administration, hors RUC, est répondu par D111 (2026-12-17 ; « P » : `jalons/ruk/modele-po.md`). Les questions renvoyées à RUJ sont répondues (D109,
+de l'administration, hors RUC, est répondu par D111 (2026-12-17 ; « P » : `archives/jalons/ruk/modele-po.md`). Les questions renvoyées à RUJ sont répondues (D109,
 2026-12-14 ; « P », « S » : `archives/jalons/ruj/modele-po.md`, `modele-secu.md`).
 
 | Questions | Réponse |

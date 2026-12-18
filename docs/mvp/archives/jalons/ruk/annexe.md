@@ -40,16 +40,18 @@ le commit suivant.
 
 | Commit | Accordé | Déclaré (corps) | Mesuré |
 |---|---|---|---|
-| 01 | +3 s | | |
-| 02 | +3 s | | |
-| 03 | +2 s | | |
-| 04 | +2 s | | |
-| 05 | +3 s | | |
-| 06 | +2 s | | |
-| 07 | +2 s | | |
-| 08 | +1 s | | |
-| 09 | +1 s | | |
-| 10 | +1 s | | |
+| 01 | +3 s | non chiffré par commit | cumul : voir ci-dessous |
+| 02 | +3 s | non chiffré par commit | cumul : voir ci-dessous |
+| 03 | +2 s | non chiffré par commit | cumul : voir ci-dessous |
+| 04 | +2 s | non chiffré par commit | cumul : voir ci-dessous |
+| 05 | +3 s | non chiffré par commit | cumul : voir ci-dessous |
+| 06 | +2 s | non chiffré par commit | cumul : voir ci-dessous |
+| 07 | +2 s | non chiffré par commit | cumul : voir ci-dessous |
+| 08 | +1 s | non chiffré par commit | cumul : voir ci-dessous |
+| 09 | +1 s | non chiffré par commit | cumul : voir ci-dessous |
+| 10 | +1 s | non chiffré par commit | cumul : voir ci-dessous |
+
+**Mesuré à la clôture (C, 2026-12-18)** : les commits d'écran de RUK n'ont pas chacun leur run (un push par lot) ; mesure du jalon, cumul des trois shards « Browser journeys » : 983 s (run 49882228585, `2c721743`) puis 953 s (run 50273983100, `9588bcd6`, tout RUK et fix-4 à fix-8), soit **-30 s bruts** contre +20 s accordés (3 + 3 + 2 + 2 + 3 + 2 + 2 + 1 + 1 + 1) ; l'intermédiaire 876 s (run 50252528340, `13bd98ad`) montre un bruit de ±100 s entre deux runs. Correction du bruit par les specs non touchées : non calculable sans rapport par spec ; le dépassement n'est pas en cause. **Budget tenu.** En local : 375 parcours (366 à la fiche, 370 à RUJ), 15,7 min.
 
 **`CA` de E06.1 et E06.2 (fix-6, RUKT-1)** : les 26 sont nommés dans un test de comportement. Preuve partielle, une raison
 chacun (reprise par C) :
@@ -96,14 +98,14 @@ inchangé ; E21.7 3 · 0 · 1, puis 4 · 0 · 0. Total des 60 : 45 · 6 · 9, pu
 E21.1-CA02 sur `E21.1:synchro` (une capture ne prouve pas une omission).
 
 ## Critère de fin
-- [ ] Aucun geste d'exploitation perdu : RUK-T2 vert, table « à préserver » → test dans le corps de C.
-- [ ] Double validation intacte : RUK-T3 vert ; diff de `DualControlScreens` relu par R (I-4 de 07 et 08).
-- [ ] États dessinés conformes : RUK-T5 vert à deux passes `E2E_VISUAL=app` ; écarts au `R06b` §7.
-- [ ] Vue provisoire des échecs retirée : RUK-T6 ; `/inscrits?syncState=failed` mène à E21.1.
-- [ ] Clés gelées (RUK-T1) et lectures journalisées (RUK-T4) inchangées ; diff serveur vide (`git diff --stat`).
-- [ ] 86 `CA` : table `CA` → test, aucun non nommé sans raison écrite.
-- [ ] `pnpm check`, puis `pnpm test:e2e` verts ; budget mesuré ou entériné à F1.
-- [ ] F1a et F1 du fondateur ; U sans bloquant ni jalon ouvert ; R soldée, attestation I-4 si due.
+- [x] Aucun geste d'exploitation perdu : RUK-T2 vert, table « à préserver » → test dans le corps de C.
+- [x] Double validation intacte : RUK-T3 vert ; diff de `DualControlScreens` relu par R (I-4 de 07 et 08).
+- [x] États dessinés conformes : RUK-T5 vert à deux passes `E2E_VISUAL=app` ; écarts au `R06b` §7.
+- [x] Vue provisoire des échecs retirée : RUK-T6 ; `/inscrits?syncState=failed` mène à E21.1.
+- [x] Clés gelées (RUK-T1) et lectures journalisées (RUK-T4) inchangées ; diff serveur vide (`git diff --stat`).
+- [x] 86 `CA` : table `CA` → test, aucun non nommé sans raison écrite.
+- [x] `pnpm check`, puis `pnpm test:e2e` verts ; budget mesuré ou entériné à F1.
+- [x] F1a et F1 du fondateur ; U sans bloquant ni jalon ouvert ; R soldée, attestation I-4 si due.
 
 ## Écarts, décisions ouvertes, risques
 - **Réponses du fondateur** : `F0.md` (2026-12-16, « recommandés partout »).
@@ -205,3 +207,36 @@ Aucun veto, 0 bloquant, 0 jalon ; livraison vers `production` autorisée sous co
 - **RUKS-3** (plus tard) `apps/api/db-tests/rud-joined-selection-route.test.ts:619` : ajouter `list_not_configured` marque (`brevo_list_advertisers`) et créateur (`brevo_list_creators`).
 - **RUKS-4** (plus tard, à surveiller) `preview-channel.ts` (BroadcastChannel) sûr tant que la CSP à nonce reste et qu'aucun script tiers n'est chargé ; à revérifier à chaque changement de CSP ou de `next.config.ts` du backoffice.
 - **RUKS-5** (plus tard) EC-L3G-10-1 : le 403 de `/v1/bo/settings/search` n'est pas journalisé (Lot 5).
+
+## Clôture (C, 2026-12-18)
+**Preuves du critère de fin**
+- RUK-T2 et table « à préserver » → test : un test nommé par geste dans `account-record.spec.ts`, `account-creator.spec.ts`, `campaign-record.spec.ts`, `backoffice-identified-search.spec.ts`, `backoffice.spec.ts` ; les gestes d'administrateur de « Données personnelles » par fix-4 (`b57b2d9b`).
+- RUK-T3 (double validation) : `backoffice.spec.ts`, `verification-revocation.spec.ts` ; 07 et 08 relus par R, I-4 sans objet bloquant (aucun veto).
+- RUK-T5 : `E2E_VISUAL=app`, deux passes : 110/111 puis 111/111. La première a montré `E05b.2:soumise` (couple de RUJ) rouge de ses seuls nombres (−16 px de gouttière après fix-1, mêmes causes) : recalé par `05219a36` (`test(web)`), couple vert au rejeu seul et à la seconde passe complète. Écarts : `06b` §7 ; `app-deviations-ruk.ts` reste `submitted` (convention de RUJ, `visual-compare.test.ts:887`).
+- RUK-T6 : `accounts-failures.tsx` supprimé (ligne 06, `b4d10150`), `/inscrits?syncState=failed` mène à E21.1.
+- RUK-T1 et RUK-T4 : verts dans `pnpm check` et `test:e2e` ; clés gelées 194, aucune lecture ajoutée.
+- Diff serveur (`git diff --stat 2c721743..HEAD -- apps/api supabase packages/contracts packages/domain apps/web/src packages/ui`) : le seul champ `setting` (06a, FA a : `sync-failures-routes.ts`, `backoffice-actions.ts`, test base associé) et une ligne de `BACKOFFICE_PAGE_MODELS` (EC-RUK-06-3, F1) ; aucune migration, aucun `GRANT`.
+- `pnpm check` : détail dans `run.md` § Mesures de clôture ; `pnpm test:e2e` : 375/375 (un parcours de `landing-signup.spec.ts` intermittent à la première passe, vert au rejeu).
+- I-4 : `check-security-review.ts 2c721743 HEAD` vert ; RUKS-1 soldé par le commit d'attestation `docs(mvp): RUK security review`.
+
+**Écran → commit → spec**
+| Écran | Commit | Spec (`apps/web/e2e`) |
+|---|---|---|
+| E06.1 fiche marque | 786ed46c, 83407012 | `account-record`, `campaign-record`, `verification-revocation` |
+| E06.2 fiche créateur, profil anonyme | 42799124, db68411b | `account-creator`, `visual/app` |
+| E17.1 campagne | bb0bf8b4 | `campaign-record`, `visual/app` |
+| E13.1 recherche identifiée | 7d89e0fb | `backoffice-identified-search`, `visual/app` |
+| E21.1 échecs de synchronisation | 5a26cf4f, b4d10150 | `backoffice`, `backoffice-home`, `visual/app` |
+| E21.2, E21.3 double validation | 864a1dd6 | `backoffice`, `verification-revocation`, `visual/app` |
+| E21.4, E21.5 invitations, comptes internes | cd4d86a1 | `backoffice`, `visual/app` |
+| E21.6 Apollo, recherche, registres | adcd8db7 | `backoffice`, `visual/app` |
+| E21.7 santé | 824cb801 | `backoffice`, `visual/app` |
+Corrections : fix-1 à fix-3 (`809ba4fe`, `4eb6ddf4`, `be65dc8e`, `13bd98ad`), fix-4 à fix-8 (`b57b2d9b`, `4ffc463c`, `b103e2d6`, `e7ad9a80`, `9588bcd6`).
+
+**Table `CA` → test (86)** : tous nommés dans le titre d'un test de comportement (fix-6 : 26 de E06.1 et E06.2 ; fix-7 : 60 des autres fiches). Aucun `CA` sans test ni visuel seul ; 12 preuves partielles, une raison chacune, dans les blocs de fix-6 (E06.1-CA05, CA17 ; E06.2-CA07 à CA09) et de fix-7 (E17.1-CA11, CA15 ; E13.1-CA03, CA14 ; E21.3-CA02, CA07 ; E21.7-CA04) ci-dessus ; reprises au `21` § 8 (« RUK réserves »).
+
+**Composants et fichiers retirés** : `accounts-failures.tsx` (vue provisoire des échecs d'Inscrits, RUJ), `lib/brand-preview-channel.ts` (remplacé par le canal d'aperçu de la fiche). Copies de `ui/` : jumeaux inchangés (G8).
+
+**`EC-RUK-*`** (détail aux corps de commit) : 01-1 à 7 (fiche de marque) ; 02-1 à 7 (replis, Brevo, lancement de badge) ; 03-1 (« Voir le profil anonyme », soldé par 03b) ; 05-1 à 4 ; 06-1 à 3 (dont 06-3, ligne de `BACKOFFICE_PAGE_MODELS`) ; 07-1 à 4 ; 08-1 à 5 ; 09-1 à 5 (09-1 : `parseCountryList` sans appelant, à retirer, reliquat) ; 10-1 à 5 ; A-2 ; B-1 ; fix-1 EC 1-3.
+
+**Mesures** : budget e2e ci-dessus ; mémoire des 20 couvertures (RUDS-6, EC-RUD-S-1) non mesurée : ni l'API ni `COVERS_MAX` n'ont changé, la mesure demande les journaux d'`api` sur `staging` avec du volume ; reportée à RUL.

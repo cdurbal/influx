@@ -174,7 +174,7 @@ Hors lot (Lot 4 ou 5) : mises en relation, affaires, conversations, candidatures
 
 ## 9. Contradictions, manques et décisions
 
-*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/jalons/ruk/modele-po.md`, `modele-archi.md`,
+*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/archives/jalons/ruk/modele-po.md`, `modele-archi.md`,
 `modele-ux.md`, `modele-secu.md` ; ils priment sur les propositions ci-dessous.*
 Transverses : X3 sans objet ; X8 (régions `#h-badge` et `.idv` sans focus à 375, corrigé par `DenseTableRegion`) ; X10 (`aria-label` sur `span.mark`, 3 cas) ; X11 (`bo-band`) ; X12 (étoile du réseau principal) ; X13.
 

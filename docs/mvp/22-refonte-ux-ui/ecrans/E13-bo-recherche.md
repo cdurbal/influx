@@ -169,7 +169,7 @@ Hors lot (Lot 4 ou 5) : état lot4 (case ronde, 20 au plus, barre « Proposer à
 
 ## 9. Contradictions, manques et décisions
 
-*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/jalons/ruk/modele-po.md`, `modele-archi.md`,
+*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/archives/jalons/ruk/modele-po.md`, `modele-archi.md`,
 `modele-ux.md`, `modele-secu.md` ; ils priment sur les propositions ci-dessous.*
 Transverses : X2, X3, X4, X8, X11, X13 ; E02-Q1, Q5 à Q9, Q11, Q15, Q16 valent ici. axe : `#unfill` et `select` Tri en lot4 à 375, pseudo de carte 18,6 px de haut, badge de photo atténuée 1,52:1 et 4,17:1 ; `label.row` sans texte associé correct (le `select` a son propre `aria-label`).
 

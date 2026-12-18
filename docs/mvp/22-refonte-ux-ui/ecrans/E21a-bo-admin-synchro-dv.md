@@ -144,7 +144,7 @@ Hors lot (Lot 4 ou 5) : files « Adresses injoignables », « Échecs d'envoi d'
 
 ## 9. Contradictions, manques et décisions
 
-*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/jalons/ruk/modele-po.md`, `modele-archi.md`,
+*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/archives/jalons/ruk/modele-po.md`, `modele-archi.md`,
 `modele-ux.md`, `modele-secu.md` ; ils priment sur les propositions ci-dessous.*
 Transverses : X6 (vues en pilules), X7 (surface active, 4,13:1 sur « Cas normaux 25 », axe), X8 (tableaux sans focus, corrigés), X11, X13.
 

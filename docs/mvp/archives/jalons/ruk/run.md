@@ -33,4 +33,13 @@
 | fix-7 | fix-7.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, reste : 15 CA nommés (60 sur 60 en comportement) ; 7 preuves partielles en annexe ; aucun défaut ; e2e : 3 rechargements, non mesuré |
 | fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | fait | RUKT-4 : E08.2:fiche vert ; E08.1:fil rouge (coin Réseaux demandés, 737422d2, hors RUK) : écart RUK-E08.1:fil-D1 à D4 submitted, à accorder (F2) |
 | F2 | F2.md | fondateur | — | — | fondateur | fait | 2026-12-18 : « ok pour l’écart » (RUK-E08.1:fil-D1 à D4 accordés ; à passer en R06b §7 par C) |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | RUK clos : 375/375 e2e, 2 passes visuelles, budget tenu (-30 s), 12 preuves partielles, E08.1:fil accordé (F2) ; attestation I-4 à part |
+
+## Mesures de clôture (C, 2026-12-18)
+- **`pnpm check`**, pas vert en une passe : 1) base locale polluée par les marques des parcours e2e précédents (`profiles-brand-decision.test.ts`, 2 rouges, 4204/4206) ; `supabase db reset` local et `db:role-passwords` ; 2) format, types, lint, unitaires verts (domain 217, contracts 195, test-kit 313, backoffice 703, web 1636, api 2148) ; base 4206/4206 ; `pnpm build` et `test:artifacts` verts (backoffice 43, web 56).
+- **`pnpm test:e2e`** : 375 parcours, 371 verts puis `landing-signup.spec.ts` (intermittent : « Continue with your email » au lieu du code) vert au rejeu, 375/375 (15,7 min) ; planchers tenus.
+- **`E2E_VISUAL=app`** : passe 1 110/111 (`E05b.2:soumise`, couple de RUJ, nombres décalés de 16 px par fix-1, recalé par `05219a36`) ; passe 2 111/111 ; couple recalé seul vert.
+- **Budget e2e** : annexe § Tests, cumul des shards « Browser journeys » 983 s (49882228585) → 953 s (50273983100), tenu.
+- **CI** : `9588bcd6` verte (run 50273983100) ; la clôture et l'attestation partent au prochain push.
+- **I-4** : `check-security-review.ts 2c721743 HEAD` vert ; attestation `security-reviewed: 2026-12-18 covers 5a26cf4f 864a1dd6 cd4d86a1 adcd8db7` au commit suivant la clôture.
+- **Statut des écarts** : `app-deviations-ruk.ts` garde `submitted` (convention de RUJ) ; F1 et F2 accordent au `06b` §7.
