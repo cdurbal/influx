@@ -25,6 +25,6 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | cadre de fiche sans seconde gouttière (h1 au fil) ; groupes d'erreurs à cinq colonnes + Détail ; Source à la ligne ; 1280 mesuré après un rendu ; EC 1-3 |
 | fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | « Synchronisé » une fois ; IdentifiedMark aux deux titres (clés gelées) ; chevron en fin de ligne de « À traiter », hors flux ; couples E06, E17.1 deux passes |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | focus au cadre dès le geste, « Réessayer » à l'échec ; j/k depuis la carte (option holder) ; une lecture par geste ; aucune clé |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-18 : « JE VALIDE » (points 1 à 8 : écarts accordés à inscrire en R06b §7 ; budget e2e à mesurer à la clôture) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
