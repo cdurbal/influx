@@ -17,17 +17,6 @@ export type NonRecettable = {
 
 export const NON_RECETTABLE: readonly NonRecettable[] = [
   {
-    id: "sync-failures-list",
-    states: [
-      "proto-bo-admin.html#synchro",
-      "proto-bo-admin.html#synchro-normaux",
-    ],
-    missing:
-      "E21: the list of failed synchronisations (account name, destination, cause), the filter by cause, the oldest one and the total of normal cases are not served (06b §5, E21: one row per account, without a name)",
-    decision:
-      "RU-21, option B: a dedicated read, in the additive-reads jalon (RUD)",
-  },
-  {
     id: "internal-account-deactivation",
     states: ["proto-bo-admin.html#desactiver"],
     missing:
@@ -47,6 +36,28 @@ export const NON_RECETTABLE: readonly NonRecettable[] = [
       "the introduction, the conversation of three and the applications of the creator belong to the Lot 4: no table, no route",
     decision:
       "Lot 4 (D45, D47): the states are recorded after its delivery, not before",
+  },
+  {
+    id: "backoffice-mobile-lot-4",
+    states: [
+      "proto-bo-mobile.html#files",
+      "proto-bo-mobile.html#entree",
+      "proto-bo-mobile.html#prise",
+      "proto-bo-mobile.html#refuser",
+      "proto-bo-mobile.html#decide",
+    ],
+    missing:
+      "E19.2: the first gesture of the phone view of the backoffice (the entries to handle, one entry, take it, refuse it, decide it) has no screen, no route and no component: it is delivered in the Lot 4, only E19.1 (the window too small) is in the lot (E19 §1)",
+    decision:
+      "Lot 4 (D58): the states are recorded after its delivery, not before",
+  },
+  {
+    id: "campaign-closed-single-answer",
+    states: ["proto-campagnes-createur.html#fiche-close"],
+    missing:
+      "the record of a closed campaign is not served to a creator: RG24 and T14 answer « n'est plus ouverte », the same answer as for an unknown campaign, so the mockup's closed record cannot be reached (06b §7, E08-Q5)",
+    decision:
+      "D98 (RUG, F0 of 2026-12-07): the single answer is kept, the state is not built unless RG24 is amended",
   },
   {
     id: "selection-proposed-by-the-team",

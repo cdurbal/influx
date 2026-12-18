@@ -22736,6 +22736,19 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E15.1:apres": [],
   "E15.1:non-publie": [],
   "E15.1:sans-visuel": [],
+  // RUL-03: the states of the account, the profile steps and the entry that had no couple, their differences written by cause in
+  // app-deviations-rul.ts.
+  "E20.3:email-codes": [],
+  "E20.3:email-fait": [],
+  "E20.6:donnees": [],
+  "E20.7:supprimer": [],
+  "E03.8:modif-1": [],
+  "E03.8:modif-2": [],
+  "E03.8:modif-4": [],
+  "E03.8:modif-5": [],
+  "E10.7:modif-1": [],
+  "E10.7:modif-3": [],
+  "E11.2:email-createur": [],
   // RUJ-01b: the dashboard, its differences written by cause in app-deviations-ruj.ts.
   "E04.1:matin": [],
   "E04.1:calme": [],

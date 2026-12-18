@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-18 : « 1.oui 2.oui 3.repporter avant prod 4.oui » ; 05 exécutée, 79b961b7 en R, NVDA avant production |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | 02b §4 soldé : 9 lignes migrées ou gardées (raison au corps) ; G-RU, RUL-T2 ; clés gelées sans lecteur gardées (leaveWarning, adminOnly, RG93) ; rendu constant |
 | 02 | 02.md | commit | sonnet | high | testeur | fait | 16 couples ; 364 écarts en 14 causes ; seuil 120 lu en causes (fondateur 12-18) ; 5 causes lourdes relues à F1 |
-| 03 | 03.md | commit | sonnet | high | testeur | à faire | 11 couples ; 147 états = couple ou NON_RECETTABLE (RUL-T5) |
+| 03 | 03.md | commit | sonnet | high | testeur | fait | 11 couples ; 167 entrées en 12 des 14 causes ; NON_RECETTABLE 12 états, RUL-T5 ; E20.3 codes (609 l.) et E03.8 modif-4 (642 l.) > 600 |
 | 04 | 04.md | commit | sonnet | high | testeur | à faire | axe 0 par état, AN-1, AN-2, 320 et 1 024, clavier ; +20 s au plus |
 | 05 | 05.md | commit | sonnet | medium | testeur | à faire | selon F0 q. 1 : CA prouvés nommés, titres seuls ; les autres dans rul/ca.md |
 | M | M.md | commit | sonnet | medium | integrateur | à faire | RUDS-6 sur staging seul, ou report motivé |

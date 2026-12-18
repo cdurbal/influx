@@ -54,6 +54,9 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       comptes: data("admin-bare", "signups"),
       apollo: data("admin-bare"),
       sante: data("admin-bare"),
+      // E21.1 (RUK-06): served by the additive read of RUD, answered at the couple.
+      synchro: gesture("admin-bare"),
+      "synchro-normaux": gesture("admin-bare"),
     },
     "proto-bo-campagne.html": {
       ouverte: data("agent-bare", "brand-campaigns"),
@@ -84,11 +87,6 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
     },
     "proto-bo-mobile.html": {
       provisoire: data("agent-bare"),
-      files: data("agent-bare", "queue-campaigns"),
-      entree: data("agent-bare", "queue-campaigns"),
-      prise: data("agent-bare", "queue-campaigns"),
-      refuser: gesture("agent-bare", "queue-campaigns"),
-      decide: gesture("agent-bare", "queue-campaigns"),
     },
     "proto-bo-recherche.html": {
       prerempli: data("agent-bare", "creator-published"),
@@ -118,7 +116,6 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       fil: data("creator-bare", "brand-campaigns"),
       vide: data("creator-bare"),
       fiche: data("creator-bare", "brand-campaigns"),
-      "fiche-close": data("creator-bare", "brand-campaigns"),
     },
     "proto-compte.html": {
       hub: data("creator-bare"),
@@ -219,7 +216,7 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
     },
   };
 
-/** The creatable states, by key: 137 of the 147 (the 10 others are in `non-recettable.ts`). */
+/** The creatable states, by key: 135 of the 147 (the 12 others are in `non-recettable.ts`). */
 export const STATE_RECIPES: Readonly<Record<StateKey, StateRecipe>> =
   Object.fromEntries(
     Object.entries(BY_FILE).flatMap(([file, states]) =>

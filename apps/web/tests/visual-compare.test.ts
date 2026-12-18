@@ -518,6 +518,21 @@ describe("RU-19: the backoffice from 768 to 1 023 px is out of N1 to N3", () => 
   });
 });
 
+/** The couples of RUL line 03: the states that had none (the entry, the account, the steps of the profiles modified). */
+const RUL_03_COUPLES: ReadonlySet<string> = new Set([
+  "E20.3:email-codes",
+  "E20.3:email-fait",
+  "E20.6:donnees",
+  "E20.7:supprimer",
+  "E03.8:modif-1",
+  "E03.8:modif-2",
+  "E03.8:modif-4",
+  "E03.8:modif-5",
+  "E10.7:modif-1",
+  "E10.7:modif-3",
+  "E11.2:email-createur",
+]);
+
 describe("the couples mockup ↔ application", () => {
   const couple = (overrides: Partial<VisualCouple> = {}): VisualCouple => ({
     id: "E04:matin",
@@ -664,6 +679,17 @@ describe("the couples mockup ↔ application", () => {
       "E15.1:apres",
       "E15.1:non-publie",
       "E15.1:sans-visuel",
+      "E20.3:email-codes",
+      "E20.3:email-fait",
+      "E20.6:donnees",
+      "E20.7:supprimer",
+      "E03.8:modif-1",
+      "E03.8:modif-2",
+      "E03.8:modif-4",
+      "E03.8:modif-5",
+      "E10.7:modif-1",
+      "E10.7:modif-3",
+      "E11.2:email-createur",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -720,7 +746,9 @@ describe("the couples mockup ↔ application", () => {
   });
 
   it("hold the eleven couples of the entry: the visitor, the head and the main read part by part, the lines of E11a §3 and E11b §3, no mask", () => {
-    const entry = VISUAL_COUPLES.filter((one) => one.id.startsWith("E11"));
+    const entry = VISUAL_COUPLES.filter(
+      (one) => one.id.startsWith("E11") && !RUL_03_COUPLES.has(one.id),
+    );
     const names = (index: number) =>
       (entry[index]?.matrix ?? []).map((line) => line.name).sort();
     expect(names(0)).toEqual(
@@ -772,7 +800,9 @@ describe("the couples mockup ↔ application", () => {
   });
 
   it("hold the five couples of the account: a brand seeded, the page read whole against its mockup, the lines of E20a and E20b §3, the address masked where the mockup writes it", () => {
-    const account = VISUAL_COUPLES.filter((one) => one.id.startsWith("E20"));
+    const account = VISUAL_COUPLES.filter(
+      (one) => one.id.startsWith("E20") && !RUL_03_COUPLES.has(one.id),
+    );
     const line = (screen: string, lines: readonly number[]) =>
       lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
     expect(account.map((one) => one.matrix.map((probe) => probe.name))).toEqual(
@@ -800,6 +830,30 @@ describe("the couples mockup ↔ application", () => {
     expect(account.map((one) => one.masks.length)).toEqual([1, 1, 0, 0, 0]);
     for (const mask of account.flatMap((one) => one.masks)) {
       expect(mask.kind).toBe("account-email");
+    }
+  });
+
+  it("hold the eleven couples of RUL line 03: each state answered without a request that changes anything, its lines of E20a, E20b, E03b, E10b and E11a, the address masked nowhere", () => {
+    const own = VISUAL_COUPLES.filter((one) => RUL_03_COUPLES.has(one.id));
+    expect(own.map((one) => one.id)).toEqual([...RUL_03_COUPLES]);
+    expect(own.every((one) => one.app.prepare !== undefined)).toBe(true);
+    expect(own.map((one) => one.mockup.file)).toEqual([
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil-marque.html",
+      "proto-profil-marque.html",
+      "proto-entree.html",
+    ]);
+    for (const each of own) {
+      expect(each.app.front, each.id).toBe("web");
+      expect(each.masks, each.id).toEqual([]);
+      expect(each.matrix.length, each.id).toBeGreaterThan(0);
     }
   });
 
@@ -916,10 +970,10 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUL-")) {
-          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02: written by cause, submitted to the founder at F1 of RUL.
+          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02, the account (E20.3, E20.6, E20.7), the profile steps (E03.8, E10.7) and the creator's door (E11.2) of RUL-03: written by cause, submitted to the founder at F1 of RUL.
           expect(deviation.status, deviation.id).toBe("submitted");
           expect(id, deviation.id).toMatch(
-            /^(E02\.1|E02b\.1|E09\.[123]|E15\.1):/,
+            /^(E02\.1|E02b\.1|E09\.[123]|E15\.1|E20\.[367]|E03\.8|E10\.7|E11\.2):/,
           );
           expect(deviation.id.startsWith(`RUL-${id}-D`), deviation.id).toBe(
             true,
