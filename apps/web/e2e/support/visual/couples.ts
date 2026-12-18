@@ -76,6 +76,7 @@ import {
   showMockupIdentifiedSearch,
   type IdentifiedSearchState,
 } from "./identified-search-answers";
+import { CREATOR_COUPLES } from "./couples-creators";
 import {
   DECISION_ENTRY_ID,
   showMockupDecision,
@@ -5415,6 +5416,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...APOLLO_COUPLES,
   // RUK-10: the technical health (E21.7).
   ...HEALTH_COUPLES,
+  // RUL-02: the creator search, the anonymous profile, the selections and the preview of the creator (E02.1, E02b.1, E09, E15.1).
+  ...CREATOR_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

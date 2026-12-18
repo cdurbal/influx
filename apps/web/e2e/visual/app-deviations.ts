@@ -16,6 +16,7 @@
 import { RUH_DEVIATIONS } from "./app-deviations-ruh.ts";
 import { RUJ_DEVIATIONS } from "./app-deviations-ruj.ts";
 import { RUK_DEVIATIONS } from "./app-deviations-ruk.ts";
+import { RUL_DEVIATIONS } from "./app-deviations-rul.ts";
 
 export type SubmittedDeviation = {
   /** `RUB-11-D<n>`: the line of the table of the commit and of F1. */
@@ -22717,6 +22718,24 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
       ],
     ),
   ],
+  // RUL-02: the creator search, the anonymous profile, the selections and the preview, their differences written by cause in
+  // app-deviations-rul.ts.
+  "E02.1:resultats": [],
+  "E02.1:chargement": [],
+  "E02.1:vide": [],
+  "E02b.1:profil": [],
+  "E02b.1:ajoute": [],
+  "E02b.1:galerie": [],
+  "E09.1:liste": [],
+  "E09.1:liste-vide": [],
+  "E09.2:selection": [],
+  "E09.2:tableau": [],
+  "E09.3:demande": [],
+  "E09.3:demande-envoyee": [],
+  "E15.1:avant": [],
+  "E15.1:apres": [],
+  "E15.1:non-publie": [],
+  "E15.1:sans-visuel": [],
   // RUJ-01b: the dashboard, its differences written by cause in app-deviations-ruj.ts.
   "E04.1:matin": [],
   "E04.1:calme": [],
@@ -23721,6 +23740,7 @@ export const SUBMITTED_DEVIATIONS: DeviationsByCouple = Object.fromEntries(
       ...(RUH_DEVIATIONS[couple] ?? []),
       ...(RUJ_DEVIATIONS[couple] ?? []),
       ...(RUK_DEVIATIONS[couple] ?? []),
+      ...(RUL_DEVIATIONS[couple] ?? []),
     ],
   ]),
 );

@@ -151,6 +151,9 @@ async function structureOf(
 /** How long a failing zone retries before it is listed: the capture is stable, the clock frozen. */
 const N3_RETRY_MS = 1_000;
 
+/** How long a page is given to re-render after a resize, its media-query hooks included. */
+const RESIZE_SETTLE_MS = 250;
+
 /**
  * Resizes a page and waits for the window to answer: a resize that races a re-render of the page has been seen to
  * leave the previous width in place, and every box then read belongs to the wrong layout.
@@ -160,10 +163,18 @@ async function resizeTo(page: Page, window: VisualWindow): Promise<void> {
     await page.setViewportSize(window);
     // The layout viewport, which a resize racing a re-render has been seen to leave at the previous width while
     // the window already answers with the new one.
-    const laidOut = await page.evaluate(
-      () => document.documentElement.clientWidth,
+    // The media queries must agree with the width too, the layout being read once they do.
+    const laidOut = await page.evaluate(() =>
+      globalThis.matchMedia(
+        `(width: ${document.documentElement.clientWidth}px)`,
+      ).matches
+        ? document.documentElement.clientWidth
+        : -1,
     );
     if (laidOut === window.width) {
+      // The screens whose DOM follows a media query (a hook re-rendering after the change event) answer a frame
+      // later: nothing is read before they have.
+      await page.waitForTimeout(RESIZE_SETTLE_MS);
       return;
     }
     await page.setViewportSize({ ...window, width: window.width + 1 });

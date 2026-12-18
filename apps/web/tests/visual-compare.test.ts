@@ -30,6 +30,7 @@ import {
 import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
 import { RUJ_CAUSES } from "../e2e/visual/app-deviations-ruj";
 import { RUK_CAUSES } from "../e2e/visual/app-deviations-ruk";
+import { RUL_CAUSES } from "../e2e/visual/app-deviations-rul";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -647,6 +648,22 @@ describe("the couples mockup ↔ application", () => {
       "E21.5:comptes",
       "E21.6:apollo",
       "E21.7:sante",
+      "E02.1:resultats",
+      "E02.1:chargement",
+      "E02.1:vide",
+      "E02b.1:profil",
+      "E02b.1:ajoute",
+      "E02b.1:galerie",
+      "E09.1:liste",
+      "E09.1:liste-vide",
+      "E09.2:selection",
+      "E09.2:tableau",
+      "E09.3:demande",
+      "E09.3:demande-envoyee",
+      "E15.1:avant",
+      "E15.1:apres",
+      "E15.1:non-publie",
+      "E15.1:sans-visuel",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -669,6 +686,10 @@ describe("the couples mockup ↔ application", () => {
         "proto-bo-fiche-compte.html",
         "proto-bo-recherche.html",
         "proto-bo-admin.html",
+        "proto-recherche.html",
+        "proto-profil-anonyme.html",
+        "proto-selections.html",
+        "proto-apercu.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -892,6 +913,18 @@ describe("the couples mockup ↔ application", () => {
             true,
           );
           expect(Object.values(RUK_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
+        } else if (deviation.id.startsWith("RUL-")) {
+          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02: written by cause, submitted to the founder at F1 of RUL.
+          expect(deviation.status, deviation.id).toBe("submitted");
+          expect(id, deviation.id).toMatch(
+            /^(E02\.1|E02b\.1|E09\.[123]|E15\.1):/,
+          );
+          expect(deviation.id.startsWith(`RUL-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(Object.values(RUL_CAUSES), deviation.id).toContain(
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUF-")) {
