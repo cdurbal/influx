@@ -32,5 +32,5 @@
 | fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, E06.1 et E06.2 : 26 CA nommés en comportement (0 visuel seul, 0 nulle part) ; 5 preuves partielles en annexe ; aucun défaut ; e2e +1 s |
 | fix-7 | fix-7.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, reste : 15 CA nommés (60 sur 60 en comportement) ; 7 preuves partielles en annexe ; aucun défaut ; e2e : 3 rechargements, non mesuré |
 | fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | fait | RUKT-4 : E08.2:fiche vert ; E08.1:fil rouge (coin Réseaux demandés, 737422d2, hors RUK) : écart RUK-E08.1:fil-D1 à D4 submitted, à accorder (F2) |
-| F2 | F2.md | fondateur | — | — | fondateur | à faire | |
+| F2 | F2.md | fondateur | — | — | fondateur | fait | 2026-12-18 : « ok pour l’écart » (RUK-E08.1:fil-D1 à D4 accordés ; à passer en R06b §7 par C) |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
