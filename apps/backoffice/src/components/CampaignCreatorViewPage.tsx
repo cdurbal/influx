@@ -9,6 +9,7 @@
 // logged read). The lines are campaign-creator-page-view.ts.
 import { useId, useState } from "react";
 import { messages } from "@/messages/fr";
+import { RECORD_FRAME_CLASSES } from "./bo-classes";
 import {
   creatorCampaignViewOf,
   type CreatorCampaignView,
@@ -22,7 +23,6 @@ import { CARD_TITLE } from "./ui/heading-classes";
 import { BadgeCheckIcon, EyeOffIcon, ImageOffIcon } from "./ui/icons";
 import { LogoPlate } from "./ui/LogoPlate";
 import { Notice } from "./ui/Notice";
-import { PageFrame } from "./ui/PageFrame";
 import { PreviewFrame } from "./ui/PreviewFrame";
 import { PropertyList } from "./ui/PropertyList";
 import { Section } from "./ui/Section";
@@ -60,7 +60,7 @@ export function CampaignCreatorViewPage({
   if (state.kind === "ready") {
     const { campaign, brand } = state.answer;
     return (
-      <PageFrame variant="bo" data-campaign-view="ready">
+      <div className={RECORD_FRAME_CLASSES} data-campaign-view="ready">
         <PreviewFrame
           variant="strip"
           label={
@@ -76,11 +76,11 @@ export function CampaignCreatorViewPage({
             logo={state.logoUrl}
           />
         </PreviewFrame>
-      </PageFrame>
+      </div>
     );
   }
   return (
-    <PageFrame variant="bo" data-campaign-view={state.kind}>
+    <div className={RECORD_FRAME_CLASSES} data-campaign-view={state.kind}>
       <h1 tabIndex={-1} className="sr-only">
         {t.crumb}
       </h1>
@@ -100,7 +100,7 @@ export function CampaignCreatorViewPage({
           }
         />
       )}
-    </PageFrame>
+    </div>
   );
 }
 

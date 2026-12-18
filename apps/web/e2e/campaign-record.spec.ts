@@ -27,6 +27,7 @@ import {
 import { expect, test } from "./support/journey";
 import type { Page } from "@playwright/test";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { expectWithinWorkZone } from "./support/work-zone";
 
 test.afterAll(async () => {
   await removeOwnCampaigns();
@@ -117,6 +118,8 @@ test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then c
     expect(screen, forbidden).not.toContain(forbidden);
   }
   await expectNoAxeViolation(page, "campaign record, 1 440", { wcag22: true });
+  // RUKU-1: no second gutter; no table under a scroll of its own, at 1 440 and 1 280
+  await expectWithinWorkZone(page, { crumb: true });
   const campaignId = page.url().split("/").pop() ?? "";
 
   // The correction: the field, its value now, the new value; no reason, no correction.

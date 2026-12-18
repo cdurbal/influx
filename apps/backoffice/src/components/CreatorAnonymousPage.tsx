@@ -9,6 +9,7 @@
 // no way back to the record (a logged read). The lines are account-anonymous-view.ts.
 import { useId } from "react";
 import { messages } from "@/messages/fr";
+import { RECORD_FRAME_CLASSES } from "./bo-classes";
 import {
   anonymousProfileOf,
   type AnonymousProfileView,
@@ -20,7 +21,6 @@ import { cn } from "./ui/class-names";
 import { EmptyState } from "./ui/EmptyState";
 import { CARD_TITLE } from "./ui/heading-classes";
 import { BadgeCheckIcon, EyeOffIcon, ImageOffIcon } from "./ui/icons";
-import { PageFrame } from "./ui/PageFrame";
 import { PreviewFrame } from "./ui/PreviewFrame";
 import { PropertyList } from "./ui/PropertyList";
 import { Section } from "./ui/Section";
@@ -48,7 +48,7 @@ export function CreatorAnonymousPage({ accountId }: { accountId: string }) {
   const { state, retry } = useAnonymousProfile(accountId);
   if (state.kind === "ready") {
     return (
-      <PageFrame variant="bo" data-anonymous-profile="ready">
+      <div className={RECORD_FRAME_CLASSES} data-anonymous-profile="ready">
         <PreviewFrame
           variant="strip"
           label={
@@ -62,11 +62,11 @@ export function CreatorAnonymousPage({ accountId }: { accountId: string }) {
             pictures={state.pictures}
           />
         </PreviewFrame>
-      </PageFrame>
+      </div>
     );
   }
   return (
-    <PageFrame variant="bo" data-anonymous-profile={state.kind}>
+    <div className={RECORD_FRAME_CLASSES} data-anonymous-profile={state.kind}>
       <h1 tabIndex={-1} className="sr-only">
         {t.crumb}
       </h1>
@@ -86,7 +86,7 @@ export function CreatorAnonymousPage({ accountId }: { accountId: string }) {
           }
         />
       )}
-    </PageFrame>
+    </div>
   );
 }
 

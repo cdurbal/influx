@@ -25,7 +25,7 @@ import {
   IdentifiedView,
   type IdentifiedViewProps,
 } from "../src/components/ui/IdentifiedView";
-import { formatDate } from "../src/components/view-model";
+import { formatDate, formatShortDate } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
 const t = messages.accountCreator;
@@ -81,9 +81,12 @@ const CREATOR: AccountCreator = {
   anonymousView: null,
 };
 
+/** A day of the same year as the measure of the fixture. */
+const NOW = new Date("2026-12-18T10:00:00.000Z");
+
 describe("networkRows (block 2)", () => {
   it("writes the exact figures, the date and the source of a line, the main one marked in words", () => {
-    const [first] = networkRows(CREATOR.networks);
+    const [first] = networkRows(CREATOR.networks, NOW);
     expect(first).toMatchObject({
       network: "Instagram",
       notes: [t.primary],
@@ -91,13 +94,21 @@ describe("networkRows (block 2)", () => {
       posts: "14",
       comments: "137",
       engagement: "4,2 %",
-      measuredAt: formatDate("2026-08-21T09:00:00.000Z"),
+      measuredAt: formatShortDate("2026-08-21T09:00:00.000Z"),
       source: t.sources.agent_observed,
     });
   });
 
+  it("adds the year to a measure of another year, as the other dates of the record do (E06-Q18, RUKU-1)", () => {
+    const [first] = networkRows(
+      CREATOR.networks,
+      new Date("2027-01-05T10:00:00.000Z"),
+    );
+    expect(first?.measuredAt).toBe(formatDate("2026-08-21T09:00:00.000Z"));
+  });
+
   it("says not set for a figure never given, keeps a true zero, and words the line that waits for a decision", () => {
-    const [, second] = networkRows(CREATOR.networks);
+    const [, second] = networkRows(CREATOR.networks, NOW);
     expect(second).toMatchObject({
       network: "TikTok",
       notes: [t.unlisted],
@@ -111,14 +122,14 @@ describe("networkRows (block 2)", () => {
   });
 
   it("gives each line its own key", () => {
-    const keys = networkRows(CREATOR.networks).map((row) => row.id);
+    const keys = networkRows(CREATOR.networks, NOW).map((row) => row.id);
     expect(new Set(keys).size).toBe(2);
   });
 });
 
 describe("RUK-03 E06.2-T03 the networks of the mockup (E06.2-S07, S08)", () => {
   it("writes the handle under the network, else the pseudonym, the main line and the source by flags", () => {
-    const [first, second] = networkRows(CREATOR.networks);
+    const [first, second] = networkRows(CREATOR.networks, NOW);
     expect(first).toMatchObject({
       handle: "@cuisine_de_lea",
       primary: true,
@@ -131,9 +142,10 @@ describe("RUK-03 E06.2-T03 the networks of the mockup (E06.2-S07, S08)", () => {
       awaiting: true,
       observed: false,
     });
-    const [pseudonymOnly] = networkRows([
-      { ...CREATOR.networks[0]!, handle: null },
-    ]);
+    const [pseudonymOnly] = networkRows(
+      [{ ...CREATOR.networks[0]!, handle: null }],
+      NOW,
+    );
     expect(pseudonymOnly?.handle).toBe("Léa en cuisine");
   });
 

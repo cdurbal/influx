@@ -9,6 +9,7 @@
 import type { CampaignRecordResponse } from "@influx/contracts/campaign-review";
 import Link from "next/link";
 import { messages } from "@/messages/fr";
+import { RECORD_FRAME_CLASSES } from "./bo-classes";
 import { sentenceInstant } from "./account-record-view";
 import {
   badgeOf,
@@ -46,7 +47,6 @@ import {
   SearchIcon,
 } from "./ui/icons";
 import { LogoPlate } from "./ui/LogoPlate";
-import { PageFrame } from "./ui/PageFrame";
 import { RecordLayout } from "./ui/RecordLayout";
 import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
@@ -86,17 +86,21 @@ export function CampaignRecordScreen({ id }: { id: string }) {
 
   if (load.kind === "loading") {
     return (
-      <PageFrame variant="bo" aria-busy="true" data-campaign-record="loading">
+      <div
+        className={RECORD_FRAME_CLASSES}
+        aria-busy="true"
+        data-campaign-record="loading"
+      >
         <h1 tabIndex={-1} className="sr-only">
           {t.heading}
         </h1>
         <Skeleton shape="card" count={3} label={t.loading} />
-      </PageFrame>
+      </div>
     );
   }
   if (load.kind === "error") {
     return (
-      <PageFrame variant="bo" data-campaign-record="error">
+      <div className={RECORD_FRAME_CLASSES} data-campaign-record="error">
         <h1 tabIndex={-1} className={HEADING_CLASSES}>
           {t.heading}
         </h1>
@@ -104,11 +108,14 @@ export function CampaignRecordScreen({ id }: { id: string }) {
         <Button variant="secondary" className="self-start" onClick={reload}>
           {t.retry}
         </Button>
-      </PageFrame>
+      </div>
     );
   }
   return (
-    <PageFrame variant="bo" data-campaign-record={load.record.cycle.status}>
+    <div
+      className={RECORD_FRAME_CLASSES}
+      data-campaign-record={load.record.cycle.status}
+    >
       <RecordLayout
         sideLabel={t.sideLabel}
         header={headerOf(load.record, logo?.url)}
@@ -130,7 +137,7 @@ export function CampaignRecordScreen({ id }: { id: string }) {
           </>
         }
       />
-    </PageFrame>
+    </div>
   );
 }
 

@@ -21,6 +21,7 @@
 // view is served, and the record answers its tab without a read.
 import { useRef, useState } from "react";
 import { messages } from "@/messages/fr";
+import { RECORD_FRAME_CLASSES } from "./bo-classes";
 import { hasOpeningTarget } from "./account-opening-view";
 import {
   accountNoticeOf,
@@ -59,7 +60,6 @@ import { EyeIcon, PlusIcon } from "./ui/icons";
 import { IdentifiedMark } from "./ui/IdentifiedView";
 import { LogoPlate } from "./ui/LogoPlate";
 import { Notice } from "./ui/Notice";
-import { PageFrame } from "./ui/PageFrame";
 import { RecordLayout } from "./ui/RecordLayout";
 import { RoleBadge } from "./ui/RoleBadge";
 import { Skeleton } from "./ui/Skeleton";
@@ -104,17 +104,21 @@ export function AccountScreen({ id }: { id: string }) {
 
   if (read.record.kind === "loading") {
     return (
-      <PageFrame variant="bo" aria-busy="true" data-account-record="loading">
+      <div
+        className={RECORD_FRAME_CLASSES}
+        aria-busy="true"
+        data-account-record="loading"
+      >
         <h1 tabIndex={-1} className="sr-only">
           {messages.account.title}
         </h1>
         <Skeleton shape="card" count={3} label={t.loading} />
-      </PageFrame>
+      </div>
     );
   }
   if (read.record.kind === "error" || detail === null) {
     return (
-      <PageFrame variant="bo" data-account-record="error">
+      <div className={RECORD_FRAME_CLASSES} data-account-record="error">
         <h1 className="font-display text-title-page font-extrabold tracking-heading text-text-primary">
           {messages.account.title}
         </h1>
@@ -123,7 +127,7 @@ export function AccountScreen({ id }: { id: string }) {
             ? read.record.message
             : messages.account.error}
         </ErrorNotice>
-      </PageFrame>
+      </div>
     );
   }
 
@@ -166,7 +170,7 @@ export function AccountScreen({ id }: { id: string }) {
   }
 
   return (
-    <PageFrame variant="bo" data-account-record={account.role}>
+    <div className={RECORD_FRAME_CLASSES} data-account-record={account.role}>
       <RecordLayout
         sideLabel={t.sideLabel}
         header={{
@@ -347,7 +351,10 @@ export function AccountScreen({ id }: { id: string }) {
                 <CreatorProfileSection creator={detail.creator} now={now} />
                 {detail.creator === null ? null : (
                   <>
-                    <CreatorNetworksSection creator={detail.creator} />
+                    <CreatorNetworksSection
+                      creator={detail.creator}
+                      now={now}
+                    />
                     <CreatorPortfolioSection
                       accountId={account.id}
                       creator={detail.creator}
@@ -396,6 +403,6 @@ export function AccountScreen({ id }: { id: string }) {
           </>
         }
       />
-    </PageFrame>
+    </div>
   );
 }

@@ -16,6 +16,7 @@ import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import { submittedCampaign } from "./support/campaign-review";
 import { expect, test } from "./support/journey";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { expectWithinWorkZone, offsetFromCrumb } from "./support/work-zone";
 
 test.afterAll(async () => {
   await removeOwnCampaigns();
@@ -101,6 +102,8 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
   ).toHaveCount(0);
   expect(recordReads).toEqual([""]);
   await expectNoAxeViolation(page, "fiche de marque, 1 440", { wcag22: true });
+  // RUKU-1: no second gutter; no table under a scroll of its own, at 1 440 and 1 280
+  await expectWithinWorkZone(page, { crumb: true });
 
   // The public page: a tab of its own, fed by the record that stays open, never read again from the API.
   const link = page.getByRole("link", { name: new RegExp(t.publicPage) });
@@ -116,6 +119,8 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
       hasText: campaign.brandName,
     }),
   ).toBeVisible();
+  // RUKU-1: the preview of the same main holds no gutter of its own either
+  expect(await offsetFromCrumb(tab, bo.shell.breadcrumb)).toBe(0);
   await tab.close();
   expect(recordReads).toEqual([""]);
 

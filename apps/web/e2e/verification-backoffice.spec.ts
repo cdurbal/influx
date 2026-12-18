@@ -18,6 +18,7 @@ import {
 import { expect, open, test } from "./support/journey";
 import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { expectWithinWorkZone } from "./support/work-zone";
 import {
   AUDIENCE,
   audienceRequestsOf,
@@ -629,6 +630,8 @@ test("E05.6-T01, E05.6-CA02: an agent decides a brand's request, then reads the 
     await seedInternal(page, "admin", "Léa");
     await page.goto(`${BACKOFFICE_ORIGIN}/reglages/sources-registre`);
     await expect(main.getByText(S.leadAdmin)).toBeVisible();
+    // RUKU-7: « Source » wraps; the table keeps to the work zone, « Statut » and « Modifier » in sight
+    await expectWithinWorkZone(page);
     await page.getByRole("button", { name: S.edit(gb!.name) }).click();
     await page.getByLabel(S.fields.active).check();
     await page.getByRole("button", { name: S.review }).click();

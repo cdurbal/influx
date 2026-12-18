@@ -8,7 +8,11 @@ import type {
   OpsErrorGroup,
   OpsOccurrence,
 } from "@influx/contracts/backoffice-ops";
-import { GroupTable, OccurrenceTable } from "../src/components/HealthErrors";
+import {
+  GroupFacts,
+  GroupTable,
+  OccurrenceTable,
+} from "../src/components/HealthErrors";
 import { messages } from "../src/messages/fr";
 
 const HOSTILE =
@@ -145,5 +149,46 @@ describe("browser error text (J9S-7)", () => {
       oneGroup({ ...group(source), route: "/fr/profil" });
     expect(withRoute("browser").split(note).length - 1).toBe(2);
     expect(withRoute("server")).not.toContain(note);
+  });
+});
+
+describe("the groups of errors in the width of the mockup (RUKU-6, RU-26)", () => {
+  const e = messages.health.errors;
+  const table = (opened: string | null) =>
+    renderToStaticMarkup(
+      createElement(GroupTable, {
+        groups: [group("server")],
+        opened,
+        onToggle: () => {},
+        refresh: 0,
+      }),
+    );
+  const head = (markup: string) =>
+    Array.from(
+      /<thead>.*<\/thead>/s
+        .exec(markup)?.[0]
+        .matchAll(/<th[^>]*>(.*?)<\/th>/gs) ?? [],
+      (cell) => cell[1]!.replace(/<[^>]*>/g, ""),
+    );
+
+  it("RUKU-6: five columns of the mockup, then the gesture of the detail", () => {
+    expect(head(table(null))).toEqual([
+      e.columns.error,
+      e.columns.route,
+      e.columns.status,
+      e.columns.count,
+      e.columns.last,
+      e.columns.detail,
+    ]);
+  });
+
+  it("RUKU-6: the first sighting and the versions are kept in the facts at the head of the opened detail, not in the line", () => {
+    expect(rowsOf(table(null))).not.toContain("1.0.0");
+    const facts = renderToStaticMarkup(
+      createElement(GroupFacts, { group: group("server") }),
+    );
+    expect(facts).toContain(e.columns.first);
+    expect(facts).toContain(e.columns.versions);
+    expect(facts).toContain("1.0.0");
   });
 });

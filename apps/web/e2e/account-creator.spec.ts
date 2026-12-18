@@ -25,6 +25,7 @@ import {
 } from "./support/creator-portfolio";
 import { expect, test } from "./support/journey";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { expectWithinWorkZone } from "./support/work-zone";
 import { withSql } from "./support/verification-cycle";
 
 test.afterAll(async () => {
@@ -104,7 +105,7 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
   await expect(main).toContainText(C.primary);
   await expect(main).toContainText(/48\s210/);
   await expect(main).toContainText("3,5 %");
-  await expect(main).toContainText("21/08/2026");
+  await expect(main).toContainText("21/08");
   await expect(main).toContainText(C.sources.declared ?? "");
   await expect(main).not.toContainText(C.unlisted);
   // the line added since: said in words, and the figures it never had are said, never a zero or a band
@@ -138,6 +139,8 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
   await expectNoAxeViolation(page, "creator account record, 1 440", {
     wcag22: true,
   });
+  // RUKU-1: no second gutter; no table under a scroll of its own, at 1 440 and 1 280
+  await expectWithinWorkZone(page, { crumb: true });
 
   // the gesture reads the visual it names, once, even when the agent clicks twice, and draws it
   await gestures.dblclick();

@@ -12,11 +12,11 @@ import type {
   AccountCreatorDecision,
 } from "@influx/contracts/backoffice-accounts";
 import { messages } from "@/messages/fr";
-import { columnInstant } from "./account-record-view";
+import { columnInstant, dayOf } from "./account-record-view";
 import { basisPointsWords, fieldLabel } from "./creator-review-view";
 import { topicWords } from "./identified-search-view";
 import { networkWords } from "./verification-queue-view";
-import { countryName, formatDate } from "./view-model";
+import { countryName } from "./view-model";
 
 const t = messages.accountCreator;
 const r = messages.accountRecord;
@@ -61,6 +61,7 @@ function handleOf(line: AccountCreator["networks"][number]): string | null {
 /** The rows of « Réseaux et audience », the main one first as the server sends them. */
 export function networkRows(
   networks: AccountCreator["networks"],
+  now: Date,
 ): NetworkRowView[] {
   return networks.map((line) => ({
     id: line.id,
@@ -79,7 +80,7 @@ export function networkRows(
       line.engagementRateBp === null
         ? unset
         : t.engagement(basisPointsWords(line.engagementRateBp)),
-    measuredAt: line.measuredAt === null ? unset : formatDate(line.measuredAt),
+    measuredAt: line.measuredAt === null ? unset : dayOf(line.measuredAt, now),
     source: t.sources[line.source] ?? line.source,
     observed: line.source === "agent_observed",
   }));

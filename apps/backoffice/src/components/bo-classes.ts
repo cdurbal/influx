@@ -3,6 +3,13 @@
 // text and a border, never by the colour alone. Every value is a token of src/styles/tokens.css.
 import { cn } from "./auth-classes";
 
+/**
+ * The frame of a record page (an account, a campaign, their previews): the main of the shell holds the gutter and
+ * the gap already (`MAIN_CLASSES`), so the frame adds none of its own. A second gutter put the heading 48 px off
+ * the crumb and pushed the last columns of a table out of the work zone (RUKU-1).
+ */
+export const RECORD_FRAME_CLASSES = "flex w-full flex-col gap-5";
+
 export const SECTION_CLASSES = cn(
   "flex flex-col gap-3 rounded-card border-(length:--border-width-thin) border-border-default",
   "bg-surface-card p-inset-card",

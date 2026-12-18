@@ -18,6 +18,7 @@ import { messages } from "@/messages/fr";
 import { readRegistrySources } from "./backoffice-api";
 import { SUCCESS_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import { WRAP_CELL_CLASSES } from "./queue-classes";
 import {
   LIST_TITLE_CLASSES,
   NOTE_CLASSES,
@@ -99,8 +100,8 @@ function SourcesTable({
               <span key="subdivision" className="tabular-nums">
                 {sourceSubdivisionWords(row)}
               </span>,
-              <span key="name" className="flex flex-col">
-                <span className="font-semibold">{row.name}</span>
+              <span key="name" className={WRAP_CELL_CLASSES}>
+                <span className="block font-semibold">{row.name}</span>
                 {link === null ? (
                   <span className={NOTE_CLASSES}>{t.noLink}</span>
                 ) : (

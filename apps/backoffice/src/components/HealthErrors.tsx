@@ -165,6 +165,31 @@ export function OccurrenceTable({
   );
 }
 
+/** The route of a group: narrower than its error, which carries the message (RUKU-6). */
+const ROUTE_CELL_CLASSES =
+  "block max-w-(--container-field-xs) whitespace-normal wrap-anywhere";
+
+/**
+ * The first sighting and the versions of a group, at the head of its opened detail: they left the line of the
+ * table, which the mockup draws with five columns (RUKU-6, RU-26: nothing is lost).
+ */
+export function GroupFacts({ group }: { group: OpsErrorGroup }) {
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      <div className="flex gap-2">
+        <dt className="text-text-secondary">{te.columns.first}</dt>
+        <dd className={TABULAR_CLASSES}>{formatDateTime(group.firstSeenAt)}</dd>
+      </div>
+      <div className="flex gap-2">
+        <dt className="text-text-secondary">{te.columns.versions}</dt>
+        <dd className="font-mono">
+          {te.versions(group.firstVersion, group.lastVersion)}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 function GroupDetail({
   group,
   refresh,
@@ -180,6 +205,7 @@ function GroupDetail({
       role="region"
       aria-label={te.detailTitle(group.errorType)}
     >
+      <GroupFacts group={group} />
       <p className={HELP_CLASSES}>{te.detailLead}</p>
       <LoadGate load={load} retry={retry}>
         {(detail) =>
@@ -204,8 +230,6 @@ const GROUP_COLUMNS = [
   { id: "status", label: te.columns.status },
   { id: "count", label: te.columns.count, align: "end" as const },
   { id: "last", label: te.columns.last, align: "end" as const },
-  { id: "first", label: te.columns.first, align: "end" as const },
-  { id: "versions", label: te.columns.versions },
   { id: "detail", label: te.columns.detail, labelHidden: true },
 ];
 
@@ -239,7 +263,7 @@ function groupRow(
         {group.message}
         <UnverifiedNote source={group.source} />
       </span>,
-      <span key="route" className={WRAP_CELL_CLASSES}>
+      <span key="route" className={ROUTE_CELL_CLASSES}>
         <code className="font-mono">
           {te.serviceRoute(group.service, group.route ?? te.noRoute)}
         </code>
@@ -248,12 +272,6 @@ function groupRow(
       <GroupStatus key="status" group={group} />,
       formatCount(group.occurrenceCount),
       lastSeenWords(group.lastSeenAt),
-      <span key="first" className={TABULAR_CLASSES}>
-        {formatDateTime(group.firstSeenAt)}
-      </span>,
-      <span key="versions" className="font-mono">
-        {te.versions(group.firstVersion, group.lastVersion)}
-      </span>,
       <button
         key="detail"
         type="button"
@@ -266,7 +284,7 @@ function groupRow(
       </button>,
     ],
     note: open ? (
-      <div id={detailId}>
+      <div id={detailId} className="w-0 min-w-full">
         <GroupDetail group={group} refresh={refresh} />
       </div>
     ) : undefined,

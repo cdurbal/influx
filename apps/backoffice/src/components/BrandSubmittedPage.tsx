@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { messages } from "@/messages/fr";
+import { RECORD_FRAME_CLASSES } from "./bo-classes";
 import {
   SUBMITTED_CLAMP_CLASSES,
   SUBMITTED_HERO_CLASSES,
@@ -33,7 +34,6 @@ import { CARD_TITLE } from "./ui/heading-classes";
 import { BadgeCheckIcon, EyeOffIcon } from "./ui/icons";
 import { KeyFigures } from "./ui/KeyFigures";
 import { LayerBadge } from "./ui/LayerBadge";
-import { PageFrame } from "./ui/PageFrame";
 import { PreviewFrame } from "./ui/PreviewFrame";
 import { PropertyList } from "./ui/PropertyList";
 import {
@@ -53,7 +53,7 @@ export function BrandSubmittedPage({ entryId }: { entryId: string }) {
   const { state, retry } = useBrandPreview(entryId);
   if (state.kind === "ready") {
     return (
-      <PageFrame variant="bo" data-submitted-page="ready">
+      <div className={RECORD_FRAME_CLASSES} data-submitted-page="ready">
         <PreviewFrame
           variant="strip"
           label={
@@ -70,11 +70,11 @@ export function BrandSubmittedPage({ entryId }: { entryId: string }) {
             logo={state.logoUrl}
           />
         </PreviewFrame>
-      </PageFrame>
+      </div>
     );
   }
   return (
-    <PageFrame variant="bo" data-submitted-page={state.kind}>
+    <div className={RECORD_FRAME_CLASSES} data-submitted-page={state.kind}>
       <h1 tabIndex={-1} className="sr-only">
         {t.crumb}
       </h1>
@@ -103,7 +103,7 @@ export function BrandSubmittedPage({ entryId }: { entryId: string }) {
           }
         />
       )}
-    </PageFrame>
+    </div>
   );
 }
 
@@ -115,7 +115,7 @@ export function BrandPublicPage({ accountId }: { accountId: string }) {
   const { state, retry } = usePublicPage(accountId);
   if (state.kind === "ready") {
     return (
-      <PageFrame variant="bo" data-public-page="ready">
+      <div className={RECORD_FRAME_CLASSES} data-public-page="ready">
         <PreviewFrame
           variant="strip"
           label={
@@ -129,11 +129,11 @@ export function BrandPublicPage({ accountId }: { accountId: string }) {
             logo={state.logoUrl}
           />
         </PreviewFrame>
-      </PageFrame>
+      </div>
     );
   }
   return (
-    <PageFrame variant="bo" data-public-page={state.kind}>
+    <div className={RECORD_FRAME_CLASSES} data-public-page={state.kind}>
       <h1 tabIndex={-1} className="sr-only">
         {p.crumb}
       </h1>
@@ -153,7 +153,7 @@ export function BrandPublicPage({ accountId }: { accountId: string }) {
           }
         />
       )}
-    </PageFrame>
+    </div>
   );
 }
 

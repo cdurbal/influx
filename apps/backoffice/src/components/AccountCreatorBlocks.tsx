@@ -114,12 +114,33 @@ export function CreatorProfileSection({
   );
 }
 
+/**
+ * A figure of the table of the networks. « non renseigné » of a network not yet measured is smaller and softer than
+ * a figure, and wraps on two lines: at 14 px on one line it held three columns at 107 px, which pushed the last one
+ * under the scroll at 1 280 (RUKU-1). The words stay.
+ */
+function FigureCell({ figure }: { figure: string }) {
+  return (
+    <span
+      className={
+        figure === messages.queueReview.unset
+          ? "text-xs whitespace-normal text-text-secondary"
+          : undefined
+      }
+    >
+      {figure}
+    </span>
+  );
+}
+
 export function CreatorNetworksSection({
   creator,
+  now,
 }: {
   creator: AccountCreator;
+  now: Date;
 }) {
-  const rows = networkRows(creator.networks);
+  const rows = networkRows(creator.networks, now);
   const audience = audienceWords(creator.networks);
   return (
     <Section
@@ -172,16 +193,18 @@ export function CreatorNetworksSection({
                     </>
                   ) : null}
                   {row.handle === null ? null : (
-                    <span className={SUB_CLASSES}>{row.handle}</span>
+                    <span className={`${SUB_CLASSES} wrap-anywhere`}>
+                      {row.handle}
+                    </span>
                   )}
                   {row.awaiting ? (
                     <span className={SUB_CLASSES}>{t.unlisted}</span>
                   ) : null}
                 </span>,
-                row.followers,
-                row.posts,
-                row.comments,
-                row.engagement,
+                <FigureCell key="followers" figure={row.followers} />,
+                <FigureCell key="posts" figure={row.posts} />,
+                <FigureCell key="comments" figure={row.comments} />,
+                <FigureCell key="engagement" figure={row.engagement} />,
                 <span key="measure" className="whitespace-normal tabular-nums">
                   {row.measuredAt}
                   <span

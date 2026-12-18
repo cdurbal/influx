@@ -83,7 +83,12 @@ import {
 } from "./support/rendering";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
-import { BREAKPOINTS, LG, pageScrollsSideways } from "./support/work-zone";
+import {
+  BREAKPOINTS,
+  expectWithinWorkZone,
+  LG,
+  pageScrollsSideways,
+} from "./support/work-zone";
 
 const m = messages;
 
@@ -989,6 +994,9 @@ test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, E21.7-T01, E21.7-CA01, E21.7-CA0
     await expect(
       page.locator("main a[href*='evil.example'], main a:has-text('here')"),
     ).toHaveCount(0);
+    // RUKU-6: the groups of errors keep to the work zone, their first sighting and versions in the detail
+    await expect(occurrences).toContainText(m.health.errors.columns.first);
+    await expectWithinWorkZone(page, { only: [m.health.errors.title] });
     await expectNoAxeViolation(page, "santé technique");
   } finally {
     await restoreApolloSetting("apollo_excluded_countries", excludedBefore);
