@@ -7,6 +7,7 @@
 import type { Locator } from "@playwright/test";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { refuseWrite } from "./support/refused-write";
 import {
   dualControlFacts,
   retireInternals,
@@ -37,7 +38,7 @@ test.afterAll(async () => {
 
 const t = bo.accountRecord;
 
-test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own; its rare gestures are folded, open on the account's values and keep what is typed, the draft opens in « Campagnes », and no fold reads the record", async ({
+test("E06.1-T02, E06.1-T07, E06.1-CA15, RUK-T2, RUK-T3, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own; its rare gestures are folded, open on the account's values and keep what is typed, the draft opens in « Campagnes », and no fold reads the record; a correction the API refuses says so and loses nothing typed", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -247,6 +248,30 @@ test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its m
   await expectNoAxeViolation(page, "fiche de marque, gestes rares ouverts", {
     wcag22: true,
   });
+
+  // E06.1-CA15, RUK-T3 (15 RG116): the API refuses the correction (409); the refusal is said in the fold, which is
+  // open, the language, the reason and the comment typed stay, the record is not read again, and the same gesture is
+  // sent again once the refusal is lifted.
+  const refused = await refuseWrite(
+    page,
+    `**/api/v1/bo/accounts/${campaign.accountId}/corrections`,
+    { status: 409, code: "conflict", issue: "unchanged" },
+  );
+  await form.getByRole("button", { name: bo.account.correctionSubmit }).click();
+  await expect(
+    form.getByRole("alert").filter({ hasText: bo.failure.conflict }),
+  ).toBeVisible();
+  expect(refused.sent).toHaveLength(1);
+  expect(JSON.parse(refused.sent[0] ?? "{}")).toMatchObject({
+    reasonCode: "data_quality",
+  });
+  await expect(language).toHaveValue(was === "fr" ? "en" : "fr");
+  await expect(form.getByLabel(bo.common.reason)).toHaveValue("data_quality");
+  await expect(form.getByLabel(bo.account.commentOptional)).toHaveValue(
+    `Langue corrigée ${tag}`,
+  );
+  expect(recordReads).toEqual(["", ""]);
+  await refused.lift();
 
   // The correction is sent: said in place of the button, the record read once more (a writing that changes it).
   await form.getByRole("button", { name: bo.account.correctionSubmit }).click();

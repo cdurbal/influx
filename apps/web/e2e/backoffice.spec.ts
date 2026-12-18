@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import type { Browser, Locator, Page } from "@playwright/test";
 import { messages } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { refuseWrite } from "./support/refused-write";
 import {
   apolloSetting,
   attributionOf,
@@ -286,7 +287,7 @@ test("CA56, E16.2-T01, RUJ-T6, E16.2-CA01, E16.2-CA06: ten sign-ups of the day, 
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay; a normal case apart, with no box and no replay; none in the list", async ({
+test("CA57 to CA60, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T3, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay that the API may refuse without losing the reason or the selection; a normal case apart, with no box and no replay; none in the list", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -409,6 +410,27 @@ test("CA57 to CA60, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21
   await panel
     .getByLabel(m.common.reason)
     .selectOption({ label: m.replay.reasons.provider_recovered });
+  // E21.1-CA05, RUK-T3 (15 RG116): the API refuses the batch (400); it is said in the panel, which stays open on its
+  // summary and its reason, the selection is still of three lines, and the same gesture goes through once lifted.
+  const refusedReplay = await refuseWrite(page, "**/api/v1/bo/leads/replays", {
+    status: 400,
+    code: "validation_failed",
+    issue: "items",
+  });
+  await panel.getByRole("button", { name: m.replay.confirm }).click();
+  await expect(
+    panel.getByRole("alert").filter({ hasText: m.failure.validation }),
+  ).toBeVisible();
+  expect(refusedReplay.sent).toHaveLength(1);
+  expect(JSON.parse(refusedReplay.sent[0] ?? "{}")).toMatchObject({
+    reasonCode: "provider_recovered",
+  });
+  await expect(panel).toContainText(m.replay.preview(3, 2));
+  await expect(panel.getByLabel(m.common.reason)).toHaveValue(
+    "provider_recovered",
+  );
+  await expect(page.getByText(m.replay.selection(3, 200))).toBeVisible();
+  await refusedReplay.lift();
   await panel.getByRole("button", { name: m.replay.confirm }).click();
   await expect(panel.getByRole("status")).toHaveText(m.replay.report(3, 0, 0));
   await expect(panel.getByRole("listitem")).toHaveCount(3);

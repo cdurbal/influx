@@ -11,6 +11,7 @@
 // « non communiqué » (D78, D48).
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { refuseWrite } from "./support/refused-write";
 import {
   retireInternals,
   runTag,
@@ -49,6 +50,40 @@ async function openFold(page: Page, act: Act) {
   return page.getByRole("form", { name: C.actions[act] });
 }
 
+/**
+ * RUK-T3 (15 RG116): an act the API refuses (409, the rule named) is said in its fold, the write was sent once, and the
+ * reason and the comment typed are still there, also after the fold is closed then opened again. The refusal is lifted
+ * and the comment cleared (the acts the journey keeps below carry none), so that the act is then sent for real.
+ */
+async function refuseThenKeep(
+  page: Page,
+  act: Exclude<Act, "correct">,
+  refusal: { issue: string; words: string },
+  typed: { reason: string; comment: string },
+) {
+  const form = page.getByRole("form", { name: C.actions[act] });
+  const comment = form.getByLabel(C.actions.comment);
+  await comment.fill(typed.comment);
+  const refused = await refuseWrite(
+    page,
+    new RegExp(`/api/v1/bo/campaigns/[0-9a-f-]{36}/${act}$`),
+    { status: 409, code: "conflict", issue: refusal.issue },
+  );
+  await form.getByRole("button", { name: C.passage[act].confirm }).click();
+  await expect(
+    fold(page, act).getByRole("alert").filter({ hasText: refusal.words }),
+  ).toBeVisible();
+  expect(refused.sent).toHaveLength(1);
+  await fold(page, act).locator("summary").click();
+  await expect(form).toBeHidden();
+  await fold(page, act).locator("summary").click();
+  await expect(
+    form.getByLabel(C.actions.reasonLegend, { exact: true }),
+  ).toHaveValue(typed.reason);
+  await expect(comment).toHaveValue(typed.comment);
+  await refused.lift();
+}
+
 /** The colleague who owns the brands of the journeys: an agent acts on a campaign of an account he does not hold. */
 let commercialOnce: ReturnType<typeof seedColleague> | null = null;
 function commercial(): ReturnType<typeof seedColleague> {
@@ -56,7 +91,7 @@ function commercial(): ReturnType<typeof seedColleague> {
   return commercialOnce;
 }
 
-test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told (09 RG1, RG94, CA60, CA61)", async ({
+test("E17.1-T01, E06.1-CA04, E17.1-CA11, RUK-T3: an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told; a refused write says so and loses nothing typed (09 RG1, RG94, CA60, CA61; 15 RG116)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -87,6 +122,23 @@ test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then c
   await block.getByRole("button", { name: C.create.confirm }).click();
   await expect(page.getByText(C.create.typeRequired)).toBeVisible();
   await block.getByLabel(C.create.typeLabel).selectOption("contest");
+  // E06.1-CA04, RUK-T3: the API refuses the account (409); the refusal is said in the panel, the title and the type
+  // typed stay, and the same gesture, sent again once the refusal is lifted, opens the draft.
+  const refusedDraft = await refuseWrite(page, "**/api/v1/bo/campaigns", {
+    status: 409,
+    code: "conflict",
+    issue: "brand_not_active",
+  });
+  await block.getByRole("button", { name: C.create.confirm }).click();
+  await expect(
+    block
+      .getByRole("alert")
+      .filter({ hasText: bo.claimedReview.refusals.brandNotActive }),
+  ).toBeVisible();
+  expect(refusedDraft.sent).toHaveLength(1);
+  await expect(block.getByLabel(C.create.titleLabel)).toHaveValue(title);
+  await expect(block.getByLabel(C.create.typeLabel)).toHaveValue("contest");
+  await refusedDraft.lift();
   await block.getByRole("button", { name: C.create.confirm }).click();
   await expect(page.getByText(C.create.done(title))).toBeVisible();
   await page.getByRole("link", { name: C.create.open }).click();
@@ -140,6 +192,34 @@ test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then c
   await expect(motive).toBeFocused();
   await motive.selectOption("entry_error");
   await expect(panel).toContainText(C.actions.informed("français"));
+  // E17.1-CA11, RUK-T3: the value is refused (400, the rule named); the field, the new value, the reason and the
+  // comment typed stay through the refusal and through a fold closed then opened; sent again once the refusal is
+  // lifted (the comment cleared: the acts below are kept without one).
+  const note = panel.getByLabel(C.actions.comment);
+  await note.fill(`Titre repris ${tag}`);
+  const refusedCorrection = await refuseWrite(
+    page,
+    `**/api/v1/bo/campaigns/${campaignId}/corrections`,
+    { status: 400, code: "validation_failed", issue: "invalid_value" },
+  );
+  await panel.getByRole("button", { name: C.correct.confirm }).click();
+  await expect(
+    fold(page, "correct")
+      .getByRole("alert")
+      .filter({ hasText: C.failures.valueRefused }),
+  ).toBeVisible();
+  expect(refusedCorrection.sent).toHaveLength(1);
+  await fold(page, "correct").locator("summary").click();
+  await expect(panel).toBeHidden();
+  await fold(page, "correct").locator("summary").click();
+  await expect(panel.getByLabel(C.correct.field, { exact: true })).toHaveValue(
+    "title",
+  );
+  await expect(panel.getByLabel(C.correct.newValue)).toHaveValue(corrected);
+  await expect(motive).toHaveValue("entry_error");
+  await expect(note).toHaveValue(`Titre repris ${tag}`);
+  await refusedCorrection.lift();
+  await note.fill("");
   await panel.getByRole("button", { name: C.correct.confirm }).click();
   await expect(page.getByText(C.correct.done)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -174,7 +254,7 @@ test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then c
   ]);
 });
 
-test("E17.1-T02: a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final (09 RG8, RG9, RG93)", async ({
+test("E17.1-T02, E17.1-CA12, E17.1-CA13, RUK-T3: a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final; each act refused by the API says so and keeps what is typed, through a fold closed then opened (09 RG8, RG9, RG93; 15 RG116)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -235,6 +315,16 @@ test("E17.1-T02: a published campaign is paused, resumed and closed by an agent:
   await pause
     .getByLabel(C.actions.reasonLegend, { exact: true })
     .selectOption("brand_request");
+  await refuseThenKeep(
+    page,
+    "pause",
+    {
+      issue: "campaign_not_pausable",
+      words: bo.claimedReview.refusals.campaignNotPausable,
+    },
+    { reason: "brand_request", comment: `Pause demandée ${tag}` },
+  );
+  await pause.getByLabel(C.actions.comment).fill("");
   await pause.getByRole("button", { name: C.passage.pause.confirm }).click();
   await expect(page.getByText(C.passage.pause.done)).toBeVisible();
   await expect(cycle).toContainText("En pause");
@@ -247,6 +337,16 @@ test("E17.1-T02: a published campaign is paused, resumed and closed by an agent:
   await resume
     .getByLabel(C.actions.reasonLegend, { exact: true })
     .selectOption("entry_error");
+  await refuseThenKeep(
+    page,
+    "resume",
+    {
+      issue: "campaign_not_resumable",
+      words: bo.claimedReview.refusals.campaignNotResumable,
+    },
+    { reason: "entry_error", comment: `Reprise ${tag}` },
+  );
+  await resume.getByLabel(C.actions.comment).fill("");
   await resume.getByRole("button", { name: C.passage.resume.confirm }).click();
   await expect(page.getByText(C.passage.resume.done)).toBeVisible();
   await expect(cycle).toContainText("Publiée");
@@ -263,6 +363,30 @@ test("E17.1-T02: a published campaign is paused, resumed and closed by an agent:
   await confirm.click();
   await expect(page.getByText(C.actions.commentRequired)).toBeVisible();
   await close.getByLabel(C.actions.comment).fill("Doublon constaté à l’appel.");
+  // the closing refused: the box ticked, the reason and the comment stay, the act is not lost
+  const refusedClose = await refuseWrite(
+    page,
+    new RegExp(`/api/v1/bo/campaigns/${campaign.campaignId}/close$`),
+    { status: 409, code: "conflict", issue: "campaign_not_closable" },
+  );
+  await confirm.click();
+  await expect(
+    fold(page, "close")
+      .getByRole("alert")
+      .filter({ hasText: bo.claimedReview.refusals.campaignNotClosable }),
+  ).toBeVisible();
+  expect(refusedClose.sent).toHaveLength(1);
+  await fold(page, "close").locator("summary").click();
+  await expect(close).toBeHidden();
+  await fold(page, "close").locator("summary").click();
+  await expect(
+    close.getByLabel(C.actions.reasonLegend, { exact: true }),
+  ).toHaveValue("other");
+  await expect(close.getByLabel(C.actions.comment)).toHaveValue(
+    "Doublon constaté à l’appel.",
+  );
+  await expect(close.getByLabel(C.actions.confirmClose)).toBeChecked();
+  await refusedClose.lift();
   await close.getByRole("button", { name: C.passage.close.confirm }).click();
   await expect(page.getByText(C.passage.close.done)).toBeVisible();
   await expect(cycle).toContainText("Close");
