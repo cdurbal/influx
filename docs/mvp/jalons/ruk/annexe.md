@@ -85,3 +85,21 @@ le commit suivant.
 
 ## Revue
 (rempli par `/jalon-run` : `RUKT-n`, `RUKS-n`, `RUKU-n`, une ligne chacun)
+
+- **RUKU-1 · jalon** · Fiches et campagne : double gouttière, `PageFrame variant="bo"` (`px-8 py-6`, `ui/page-frame-classes.ts:16`) dans un `main` déjà espacé. À 1440, contenu à x=336 (fil et maquette 288), 32 px en trop en haut ; à 1280, « Modifiée le », « Action » (Retirer), « Mesure », « Échéance » passent sous le défilement. `AccountScreen.tsx:107,117,169`, `CampaignRecordScreen.tsx:89,99,111`. Correction : retirer ce padding ; si la fiche créateur déborde encore (43 px), dates courtes comme la maquette.
+- **RUKU-2 · jalon** · Recherche, « Voir le visuel » : le bouton disparaît et le focus tombe sur `body` (états prêt et échec) ; `j` repart de la première carte. `IdentifiedResults.tsx:230` (`CoverFrame`). Correction : focaliser l'image ou le cadre, comme `CreatorVisual.tsx` (L2GU-10).
+- **RUKU-3 · jalon** · Fiches, synchronisations : « synchronisé / Synchronisé » sur chaque service à jour (maquette : une ligne). `AccountSide.tsx:133-139`. Correction : pas de ligne de cause quand `cause === "synced"`.
+- **RUKU-4 · jalon** · Marque d'identité ▮ des titres « Réseaux et audience » et « Interlocuteur » en blanc, violette ailleurs. `AccountCreatorBlocks.tsx:129`, `AccountBrandBlocks.tsx:193`. Correction : `IdentifiedMark`.
+- **RUKU-5 · jalon** · « À traiter » : chevron de fin de ligne de la maquette absent (lignes cliquables) ; l'écart est listé sans raison. `AccountTodo.tsx:55-80`. Correction : `ChevronRightIcon` en fin de ligne (`RowList` `todo`).
+- **RUKU-6 · jalon** · Santé, « Groupes d'erreurs » : la table déborde de 286 px à 1440 (533 à 1024) ; « Première », « Versions » et l'action « Détail » sont hors écran. « Erreur » = 280 px (17,5 rem, conforme au minimum). `HealthErrors.tsx:289`. Correction : resserrer « Route » (280 px), replier « Première » et « Versions » dans « Détail » ou une bulle.
+- **RUKU-7 · jalon** · Sources de registre : depuis le passage à `DenseTable` (cellules `nowrap`), débordement de 124 px à 1440 (515 à 1024) ; « Statut » et « Modifier » hors écran. `RegistrySourcesScreen.tsx:87`. Correction : autoriser le retour à la ligne de la colonne « Source » (lien qui répète le nom).
+- **RUKU-8 · avant production, à dire à F1** · Disponibilité : lignes de 49 px (maquette 36), ligne « n échecs sur N » et colonne « Durée » en plus ; « 30 j » rogné de 22 px à 1024 et 768. Proposé : échecs en bulle.
+- **RUKU-9 · avant production** · « Annuler » dans « Modifier la source » : focus sur `body` (antérieur au jalon) ; `RegistrySourcesScreen.tsx:267`.
+- **RUKU-10 · avant production** · « Annuler » de la confirmation d'identité : focus sur `body` (antérieur, `ActionFeedback.tsx`).
+- **RUKU-11 · avant production** · Titres de campagne et adresses longs : tables `nowrap`, dernières colonnes et actions sous défilement (invitations à 1024, adresses de test).
+- **RUKU-12 · plus tard** · Liens « nouvel onglet » des en-têtes et « Page publique » : chevron au lieu de l'icône externe (`ui/ActionLink.tsx`, `go`).
+- **RUKU-13 · plus tard** · Fiches : initiales « T& » (maquette « T&T ») ; noms de campagne non gras ; état de badge en texte, sans pastille ni icône ; « Voir le visuel » sur deux lignes.
+- **RUKU-14 · plus tard** · Double validation : « Portée » et « Réversible » hors de la liste des propriétés ; « Réversible : non » au retrait de badge alors que les conséquences annoncent la contestation.
+- **RUKU-15 · plus tard** · Recherche : « Voir le visuel » en haut de carte mais après « Tout voir » à la tabulation ; forced-colors, barre de 4 px du bloc identifié perdue (le texte reste).
+- **RUKU-16 · plus tard** · Réglages de recherche : « Taille de page | Taille de page : 12 » (7 lignes, antérieur) ; santé : courbes sans cadre visible ; « Créateurs compatibles » : aide détachée de son bouton.
+- **RUKU-17 · F1** · Écarts à soumettre : losange au lieu de l'œil et bandeau identifié sans fond ; phrases d'aide ajoutées ; « À traiter » titré par la file ; « 26 h » sans « (dans 23 h) » ; rail sans « Recherche » ; alias avant l'identifiant ; phrase Apollo ; comptes internes sans « 3 campagnes » ni dernière connexion (D93) ; portfolio sans le visuel en attente.
