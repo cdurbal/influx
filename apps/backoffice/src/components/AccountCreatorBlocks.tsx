@@ -115,6 +115,13 @@ export function CreatorProfileSection({
 }
 
 /**
+ * The six columns of the networks sit in the main column of the record, 516 px wide at 1 280: with the cells at 12 px
+ * each side the head of « Comm. moy. » and the others left no room, and a font a little wider pushed the last column
+ * under the scroll (RUKU-1, CI). Cells at 8 px give the table 48 px of reserve, the words and the figures unchanged.
+ */
+const NETWORKS_TABLE_CLASSES = "[--spacing-bo-cell-x:var(--spacing-2)]";
+
+/**
  * A figure of the table of the networks. « non renseigné » of a network not yet measured is smaller and softer than
  * a figure, and wraps on two lines: at 14 px on one line it held three columns at 107 px, which pushed the last one
  * under the scroll at 1 280 (RUKU-1). The words stay.
@@ -167,6 +174,7 @@ export function CreatorNetworksSection({
             caption={t.tableLabel}
             framed
             surface="identified"
+            className={NETWORKS_TABLE_CLASSES}
             columns={[
               { id: "network", label: t.columns.network },
               { id: "followers", label: t.columns.followers, align: "end" },
