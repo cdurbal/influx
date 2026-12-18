@@ -391,7 +391,8 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-Aucun écart en attente : ceux de RUK (D111) sont accordés au §7 le 2026-12-18 (F1). Les autres l'étaient déjà : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 et à F1, ceux de RUJ (D109) le 2026-12-16 (F1).
+Un écart en attente (E08.1, ci-dessous) ; ceux de RUK (D111) sont accordés au §7 le 2026-12-18 (F1). Les autres l'étaient déjà : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 et à F1, ceux de RUJ (D109) le 2026-12-16 (F1).
 
 | Jalon | Écran, élément | Écart | Source (`jalons/ruk/`) |
 |---|---|---|---|
+| RUK (fix-8) | E08.1 : fil des campagnes du créateur | **À accorder** : liste « Réseaux demandés » dans le coin de chaque carte, que la maquette ne dessine pas ; carte et ligne de la marque de 8 px plus hautes. Posée par `737422d2` (2026-12-16), hors RUK, avant la clôture de RUJ ; écart `RUK-E08.1:fil-D1` à `D4` (un par largeur), `submitted` | `fix-8.md` ; `F2.md` |

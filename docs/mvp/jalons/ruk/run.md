@@ -31,5 +31,6 @@
 | fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | RUKT-3 : refus 400/409 simulé par famille, saisie gardée (campagne, actes avec repli, brouillon CA04, compte, rejeu) ; aucun défaut ; e2e +1 s |
 | fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, E06.1 et E06.2 : 26 CA nommés en comportement (0 visuel seul, 0 nulle part) ; 5 preuves partielles en annexe ; aucun défaut ; e2e +1 s |
 | fix-7 | fix-7.md | fix | sonnet | high | dev-react-node | fait | RUKT-1, reste : 15 CA nommés (60 sur 60 en comportement) ; 7 preuves partielles en annexe ; aucun défaut ; e2e : 3 rechargements, non mesuré |
-| fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | à faire | RUKT-4 : E08.1:fil et E08.2:fiche rejoués ; rouges : origine nommée, ou écart soumis au fondateur (ligne avant C) ; validé 12-18 |
+| fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | fait | RUKT-4 : E08.2:fiche vert ; E08.1:fil rouge (coin Réseaux demandés, 737422d2, hors RUK) : écart RUK-E08.1:fil-D1 à D4 submitted, à accorder (F2) |
+| F2 | F2.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
