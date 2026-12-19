@@ -153,12 +153,15 @@ export function ProfileBody({
   );
 }
 
-/** What an introduction reveals, in words beside the lock (`layer.revealed`, never the green alone, RG85). */
+/**
+ * What an introduction reveals, in words beside the lock (`layer.revealed`, never the green alone, RG85). The sentence
+ * wraps on a narrow screen: it is read in full, never folded into its icon (D46).
+ */
 function RevealedMark() {
   const t = useTranslations("creatorProfile");
   return (
     <span className={PROFILE_REVEALED_MARK_CLASSES}>
-      <LayerBadge layer="revealed" label={t("layer.revealed")} />
+      <LayerBadge layer="revealed" label={t("layer.revealed")} wrap />
     </span>
   );
 }

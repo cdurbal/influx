@@ -24,6 +24,7 @@ import {
 import { addListedLine } from "./support/creator-search";
 import { expect, open, test } from "./support/journey";
 import { expectNoPrice } from "./support/no-price";
+import { overflowsOf } from "./support/overflow";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
@@ -50,6 +51,8 @@ const PUBLISHED_DAY = [
   "April 1",
   "April 2025",
 ];
+/** The narrow telephones at which the tab « after » must hold (RULU-2; WCAG 1.4.10). */
+const NARROW_WIDTHS = [320, 360, 375];
 /** What a decor must never hold: a control, a link, a field or a stop of the tab order (S §5). */
 const FOCUSABLE_IN_DECOR =
   "[inert] button, [inert] a, [inert] input, [inert] [href], [inert] [tabindex], [inert] [role=button]";
@@ -323,6 +326,35 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   ).toBeFocused();
   await expect(page.locator("[data-preview-panel=before]")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(handle);
+
+  // RUL-fix-2 (RULU-2, D46): the tab after on a narrow telephone. The sentence of what is revealed wraps: every mark is
+  // read in full inside the window, never folded into its icon, and the page never scrolls sideways.
+  for (const [locale, copy] of [
+    ["fr", fr],
+    ["en", en],
+  ] as const) {
+    await open(page, PATHS[locale].profile);
+    await page.getByRole("tab", { name: copy.preview.after }).click();
+    const marks = card.getByText(copy.layer.revealed, { exact: true });
+    await expect(marks.first()).toBeVisible();
+    for (const width of NARROW_WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      const at = `${locale}, ${width}`;
+      expect(await overflowsOf(page, {}), at).toEqual([]);
+      await expect(card.locator("[data-layer-icon-only]"), at).toHaveCount(0);
+      const cut = await marks.evaluateAll((elements) =>
+        elements.filter(
+          (element) =>
+            element.getBoundingClientRect().right >
+              document.documentElement.clientWidth ||
+            element.scrollWidth > element.clientWidth ||
+            element.scrollHeight > element.clientHeight,
+        ),
+      );
+      expect(cut, at).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // D110 (ux-audience-carousel.md §9): a second listed line with its audience; the arrows in the tab before, before
   // « Modifier », which stays the last of the head; the network chosen is kept in the tab after, its own exact shares

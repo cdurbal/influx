@@ -205,16 +205,6 @@ const OVERFLOW_WINDOWS: readonly VisualWindow[] = [
   { width: 1024, height: 768 },
 ];
 
-/**
- * RUL-fix-1 (to the founder): the states whose page still scrolls sideways at 320 px, found by RUL-T8 and not corrected in
- * this line (product code is not touched here): the line of badges of the preview after the send, which does not wrap
- * (377 px). Those of the search results are corrected (RUL-fix-1: « Liée à », not the sort, was as wide as a title).
- * Listed as the deviations are: a difference not listed fails, and so does a listed one that no longer shows.
- */
-const SUBMITTED_REFLOW: Readonly<Record<string, readonly string[]>> = {
-  "E15.1:apres": ["overflow 320: document: 377 > 320"],
-};
-
 /** The five outermost elements whose box ends past the window, outside any scrolling or clipping box, each as `tag.classes: right edge`. */
 async function widestPastWindow(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -547,8 +537,8 @@ for (const couple of VISUAL_COUPLES) {
     const found = await acceptanceFindings(sides.candidate, couple);
     expect(
       found.filter((line) => !line.includes(", past the window: ")),
-      `axe at the widths of the space, and no sideways scroll at 320 and 1 024 px, but those submitted to the founder:\n${found.join("\n")}`,
-    ).toEqual(SUBMITTED_REFLOW[couple.id] ?? []);
+      `axe at the widths of the space, and no sideways scroll at 320 and 1 024 px:\n${found.join("\n")}`,
+    ).toEqual([]);
     expectQuiet(sides.findings);
   });
 }
