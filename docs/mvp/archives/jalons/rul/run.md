@@ -17,4 +17,12 @@
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | « Filtres » en sliders-horizontal, jumeaux C30 (backoffice aussi, G8) ; RUL tout accordé, 4 lignes RUK sans écart retirées ; couples 7/7 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 11 constats : RULT-1 jalon (fix-5), RULT-2 avant production, RULT-3 à 8 et RULS-1 à 3 plus tard ; aucun bloquant ; 79b961b7 relu, attestation en C |
 | fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | fondateur 2026-12-19 : « valider fix-5 » ; RULT-1 soldé : barre sans repère, table `group` sous sa section ; best-practice à 0, 138 couples verts |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du lot : lot3bis-plan archivé, CLAUDE.md §10 |
+| C | cloture.md | cloture | sonnet | medium | — | fait | 2026-12-19 : RUL et Lot 3bis clos, 9 critères prouvés + F1 « validé » ; visuel 138/138 ×2 ; e2e 383/383 ; reliquat au §8 ; attestation à part |
+
+## Mesures de clôture (C, 2026-12-19)
+- **`pnpm check`**, vert en plusieurs temps, base locale remise à zéro avant : format, types, lint, unitaires (domain 217, contracts 195, test-kit 313, backoffice 708, web 1650, api 2148) verts ; base 4205/4206, le rouge (`t9-evidence-unreachable`, balayage des routes, délai de 60 s) vert rejoué seul (19/19) ; `pnpm build` et `test:artifacts` (43, 56) verts.
+- **`pnpm test:e2e`** : 1er passage rouge sans `db:publish-terms` après la remise à zéro ; 2e : 379 verts, 1 rouge (`brand-creator-shortlists.spec.ts:620`, focus après création d'une liste, intermittent), 3 non lancés ; rejeu complet sur base neuve : **383/383** (10,8 min), planchers tenus.
+- **`E2E_VISUAL=app`** : une première passe à 103/138, les 35 couples du backoffice rouges sur la seule bande « Contrôle par les pairs indisponible » (aucun second administrateur actif après les e2e) ; un administrateur de test réactivé dans la base **locale** ; puis **138/138 et 138/138**.
+- **Budget e2e** : annexe § Tests, 945 s contre 953 s, tenu.
+- **CI** : `2b25f253` verte (run 50492565365) ; la clôture et l'attestation partent au prochain push.
+- **I-4** : attestation `security-reviewed: 2026-12-19 covers 79b961b7`, commit à part après la clôture.

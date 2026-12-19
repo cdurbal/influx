@@ -22,18 +22,19 @@
 | Commit | Déclaré | Mesuré |
 |---|---|---|
 | 04 | +20 s | 24 s de cas (7 cas, 2 workers : ≈ +13 s de durée de shard) |
+| Jalon (clôture) | +20 s | cumul des shards « Browser journeys » 945 s (run CI 50492565365) contre 953 s à la clôture de RUK : tenu |
 
 ## Critère de fin
 Les dix critères de `05` §9, chacun avec sa preuve :
-- [ ] 1 Écrans développés : `07` §3, colonne « État » à « fait » partout, ou raison écrite (06).
-- [ ] 2 Fidélité : `E2E_VISUAL=app` deux passes vertes (couples de 02 et 03 compris) ; RUL-T5.
-- [ ] 3 Responsive : largeurs de `05` §2 dans les couples ; RUL-T8 (320, 1 024).
-- [ ] 4 Composants : RUL-T1, `02b` §4 soldé (corps de 01).
-- [ ] 5 Interactions et états : tests `E..-T..` existants verts ; RUL-T7 (AN-2).
-- [ ] 6 Fonctions métier : `05` §7 ; T1, T2, T9, T14, T15, TM5, TM11, TM12, T16 dans la suite base verte.
-- [ ] 7 Tests : `pnpm check`, `pnpm test:e2e` verts ; CI verte sur le dernier push.
-- [ ] 8 Accessibilité : RUL-T6 à T8 ; lecteur d'écran (NVDA) **reporté avant production** (F0 q. 3), réserve au §8 de `21`.
-- [ ] 9 Écarts : `06b` §7 couvre chaque écart des couples ; `06b` §8 vide.
+- [x] 1 Écrans développés : `07` §3, colonne « État » à « fait » partout, ou raison écrite (06). **Preuve :** `07` §3 : 79 lignes à « fait » (F1 « validé »), réserves écrites par ligne (commit de clôture).
+- [x] 2 Fidélité : `E2E_VISUAL=app` deux passes vertes (couples de 02 et 03 compris) ; RUL-T5. **Preuve :** 138/138 puis 138/138 (2026-12-19, local) ; RUL-T5 dans les unitaires web (1650 verts).
+- [x] 3 Responsive : largeurs de `05` §2 dans les couples ; RUL-T8 (320, 1 024). **Preuve :** mêmes deux passes (375 à 1 440) ; RUL-T8 dans `pnpm test:e2e` (383/383).
+- [x] 4 Composants : RUL-T1, `02b` §4 soldé (corps de 01). **Preuve :** RUL-T1 vert (`pnpm check`) ; `7c4039ce`.
+- [x] 5 Interactions et états : tests `E..-T..` existants verts ; RUL-T7 (AN-2). **Preuve :** 383/383 e2e, unitaires verts.
+- [x] 6 Fonctions métier : `05` §7 ; T1, T2, T9, T14, T15, TM5, TM11, TM12, T16 dans la suite base verte. **Preuve :** base 4205/4206, le seul rouge (balayage `t9-evidence-unreachable`, délai de 60 s) vert rejoué seul (19/19).
+- [x] 7 Tests : `pnpm check`, `pnpm test:e2e` verts ; CI verte sur le dernier push. **Preuve :** `run.md` § Mesures de clôture ; CI run 50492565365 verte sur `2b25f253`.
+- [x] 8 Accessibilité : RUL-T6 à T8 ; lecteur d'écran (NVDA) **reporté avant production** (F0 q. 3), réserve au §8 de `21`. **Preuve :** axe dans les 138 couples (deux passes), RUL-T7 et T8 dans les 383 e2e ; NVDA inscrit au §8 de `21`.
+- [x] 9 Écarts : `06b` §7 couvre chaque écart des couples ; `06b` §8 vide. **Preuve :** couples verts contre les écarts inscrits, ligne `06b` §7 du 2026-12-19, §8 « Aucun ».
 - [x] 10 Validation : F1 « validé » du fondateur, mot pour mot dans `run.md`.
 
 ## Écarts, décisions ouvertes, risques

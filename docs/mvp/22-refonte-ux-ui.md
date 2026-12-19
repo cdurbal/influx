@@ -26,7 +26,7 @@ conséquence de la maquette.
 | `22-refonte-ux-ui/09-guide-composants-lot4.md` | **D** — guide des onze composants réservés au Lot 4 (modules, propriétés, états, tests, emplacements) |
 | `22-refonte-ux-ui/04-animations.md` | **F** — 33 interactions, mouvement réduit |
 | `22-refonte-ux-ui/07-matrice-tracabilite.md`, `07a`, `07b`, `matrice/` | **G** — 1 099 éléments tracés ; composants vers écrans ; textes |
-| `22-refonte-ux-ui/08-plan-de-developpement.md`, `jalons/lot3bis-plan.md` | **H** — 12 jalons, 105 tâches |
+| `22-refonte-ux-ui/08-plan-de-developpement.md`, `archives/jalons/lot3bis-plan.md` | **H** — 12 jalons, 105 tâches |
 | `22-refonte-ux-ui/05-recette-visuelle.md` | Comparaison aux maquettes, accessibilité, non-régression, critères de fin |
 | `22-refonte-ux-ui/06a-decisions.md` | 45 décisions, 387 questions (171 bloquantes pour leur écran) |
 | `22-refonte-ux-ui/06b-ecarts-et-anomalies.md` | Contradictions, anomalies, données non servies, spécifications à amender, journal des écarts |
