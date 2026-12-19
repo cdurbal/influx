@@ -60,3 +60,6 @@ desktop.ini
 
 # Supabase Studio local SQL snippets (never committed, J6 review I-2)
 supabase/snippets/
+
+# Resume notes of a milestone in progress (D77, .claude/scripts/jalon.mjs note): local, never committed
+docs/mvp/**/reprise.md
