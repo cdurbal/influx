@@ -686,7 +686,7 @@
 | 956 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1073 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~32k tokens)
+## 21-plan-de-developpement.md (~25k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -698,7 +698,7 @@
 | 96 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 121 | 10 | 6. Configuration des services externes |  |
 | 131 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 150 | 197 | 8. Lot 2 — entrée et jalon actif | RG9–RG158 |
+| 150 | 146 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

@@ -776,6 +776,8 @@
 
 **Amendement du 2026-12-02 (fondateur, « ok pour les modifications 1 et 2 », audit de l'usage pendant le jalon RUE : Opus ≈ 62 % des jetons des sous-agents)** : la politique de modèle (`jalon-prepare` §3) distingue désormais l'**arbitrage d'architecture ou de sécurité** (Opus 5.5 · xhigh, inchangé) de l'**arbitrage de produit ou d'UX**, document de modèle sans code (Sonnet 5.5 · high) ; un **écran qui ne touche ni D45, ni D46, ni session, consentement ou effacement** passe de « passe-plat » (Opus · high) à Sonnet · high, la revue de fin de jalon et le marqueur I-4 couvrant la sécurité. Découpage, fiche et revue de sécurité restent en Opus 5.5 · xhigh. Ne vaut que pour les prochains `/jalon-prepare` ; les lignes déjà écrites gardent leur modèle.
 
+**Amendement du 2026-12-19 (demande du fondateur : audit et optimisation de la consommation de tokens)** : mesuré sur 529 sous-agents (30 jours), les sous-agents font 86 % de la dépense et les relectures de contexte à chaque tour l'essentiel de celle-ci. (1) **Agent dédié `jalon-dev`**, source unique des règles d'exécution d'une ligne (au lieu de `general-purpose`) : démarrage à 16k tokens au lieu de 43k, fenêtre compactée à 200 000 ; `/jalon-commit` n'en est plus que l'entrée manuelle. (2) **Outil `.claude/scripts/jalon.mjs`** : `brief` joint en un appel la fiche, le prompt, les notes et les tranches citées ; `state`, `set`, `lint`, `lot`, `read`, `run` remplacent les lectures et les attentes tour par tour. (3) **Prompt de ligne** : paragraphe `**Tranches :**` lisible par l'outil ; une ligne vise 60 tours (40 000 caractères de tranches, 6 fichiers hors tests, 10 critères), sinon elle se scinde. (4) **Reprise** : état `en cours`, notes `jalons/<id>/reprise.md` (locales, non commitées) et `jalon.mjs resume` (notes, arbre, transcript) ; agent neuf si le contexte dépasse 120k, `SendMessage` sinon. (5) **Mesure** : `conso.md` écrit à la clôture de chaque jalon. (6) **Contexte** : `CLAUDE.md` réduit, détails dans `.claude/rules/` (chargées selon les fichiers touchés), cinq skills de plus de 20 Ko scindées mot pour mot en `references/` (solde l'allègement prévu au Lot 5 ; le commit « dette skill » ne se déclenche plus qu'au-delà de 12 Ko), lignes closes et soldées de `21` §8 dans `archives/21-journal-lots2-3ter-archive.md`. Inchangés : arrêts obligatoires, revues, politique de modèle, D76. Écarté après mesure : cache d'une heure pour les sous-agents (117 M d'écritures en plus pour 26 M évités). Rapport : `docs/claude-code/optimisation-tokens.md`.
+
 **Échéance** : —
 
 ## D78 — Tarifs créateur non annoncés au pilote
@@ -1180,7 +1182,7 @@
 
 ## D100 — Lot 3bis, jalon RUR : étape 3 du profil créateur, les réseaux en liste et une page par réseau
 
-**Sujet** : demande du fondateur, validée le 2026-12-10 : l'étape 3 de l'assistant de profil créateur (« Vos réseaux et vos chiffres », E03.3, `?step=3`) cesse d'être un accordéon (C44, une ligne ouverte à la fois) ; elle devient une liste de réseaux, dont chaque ligne mène à une page dédiée au réseau qui reprend exactement les champs et comportements de la ligne ouverte d'aujourd'hui. Spécification : `jalons/rur-reseaux-en-pages.md` (RG120 à RG139 et CA75 à CA94 réservés dans `07`)
+**Sujet** : demande du fondateur, validée le 2026-12-10 : l'étape 3 de l'assistant de profil créateur (« Vos réseaux et vos chiffres », E03.3, `?step=3`) cesse d'être un accordéon (C44, une ligne ouverte à la fois) ; elle devient une liste de réseaux, dont chaque ligne mène à une page dédiée au réseau qui reprend exactement les champs et comportements de la ligne ouverte d'aujourd'hui. Spécification : `archives/jalons/rur-reseaux-en-pages.md` (RG120 à RG139 et CA75 à CA94 réservés dans `07`)
 
 **Arbitre** : fondateur ; règles : `product-owner` ; mécanique de l'adresse et du focus : `architecte` ; formes : `expert-ux` ; textes : `expert-marketing` ; relecture : `expert-cybersecurite` (veto sur `production`)
 
@@ -1224,7 +1226,7 @@
 
 **Ce qui reste ouvert** : textes (RU-14, ligne 01), D34 pour les libellés proches du badge ; Q7 (aperçu de marque, D97 (5)) hors RUH ; E09-Q3 (`cible-equipe`) au Lot 4 ; EC-RUH-A-1 (regroupement des accusés `verification.received`) à voir à F1
 
-**Conséquences** : `07` RG4, RG88, RG104, RG120 à RG139, CA75 à CA94 ; `08` RG4, RG12, RG16, RG24, RG63 et cas limites ; `10` RG41, RG42, RG47, RG50, RG61.1, RG64 ; `17` §4.4, §5.2, §5.3, §7.1 ; `22-refonte-ux-ui/02c`, `06a`, `06b` ; `18` §12.8 ; `jalons/rur-reseaux-en-pages.md` ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
+**Conséquences** : `07` RG4, RG88, RG104, RG120 à RG139, CA75 à CA94 ; `08` RG4, RG12, RG16, RG24, RG63 et cas limites ; `10` RG41, RG42, RG47, RG50, RG61.1, RG64 ; `17` §4.4, §5.2, §5.3, §7.1 ; `22-refonte-ux-ui/02c`, `06a`, `06b` ; `18` §12.8 ; `archives/jalons/rur-reseaux-en-pages.md` ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
 **Échéance** : jalon RUH (lignes 01 à 12, puis U, F1, R, C), en tout cas avant le Lot 4
 
