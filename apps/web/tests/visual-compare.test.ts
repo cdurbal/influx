@@ -30,7 +30,7 @@ import {
 import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
 import { RUJ_CAUSES } from "../e2e/visual/app-deviations-ruj";
 import { RUK_CAUSES } from "../e2e/visual/app-deviations-ruk";
-import { RUL_CAUSES, RUL_PENDING_LINE } from "../e2e/visual/app-deviations-rul";
+import { RUL_CAUSES } from "../e2e/visual/app-deviations-rul";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -970,12 +970,8 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUL-")) {
-          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02, the account (E20.3, E20.6, E20.7), the profile steps (E03.8, E10.7) and the creator's door (E11.2) of RUL-03: written by cause, granted at F1 of RUL in 06b §7, but the lines to be corrected (RUL_PENDING_LINE).
-          expect(deviation.status, deviation.id).toBe(
-            deviation.lines.some((line) => RUL_PENDING_LINE.test(line))
-              ? "submitted"
-              : "granted",
-          );
+          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02, the account (E20.3, E20.6, E20.7), the profile steps (E03.8, E10.7) and the creator's door (E11.2) of RUL-03: written by cause, granted at F1 of RUL in 06b §7.
+          expect(deviation.status, deviation.id).toBe("granted");
           expect(id, deviation.id).toMatch(
             /^(E02\.1|E02b\.1|E09\.[123]|E15\.1|E20\.[367]|E03\.8|E10\.7|E11\.2):/,
           );

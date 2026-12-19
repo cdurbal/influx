@@ -14,6 +14,6 @@
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | RULU-2 vu au rendu (badge seul, 377 px) : `wrap`, phrase D46 entière ; 320-375 FR/EN ; liste de reflux supprimée ; aucune géométrie à relister |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-19 : couples accordés sauf 2 (fix-3, fix-4), RUH « Validés », réserves « Tout accepter », Lot 3bis « validé » |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | S02 en go sans chevron (prop chevron, jumeaux C11 identiques) : Manrope, 44 px ; reste accordé twin/geometry ; 6 écarts funnel submitted (fix-4) |
-| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à faire | |
+| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | « Filtres » en sliders-horizontal, jumeaux C30 (backoffice aussi, G8) ; RUL tout accordé, 4 lignes RUK sans écart retirées ; couples 7/7 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du lot : lot3bis-plan archivé, CLAUDE.md §10 |

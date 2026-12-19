@@ -37,6 +37,7 @@ export {
   RefreshCw as RefreshCwIcon,
   Search as SearchIcon,
   Settings as SettingsIcon,
+  SlidersHorizontal as SlidersIcon,
   Star as StarIcon,
   TriangleAlert as TriangleAlertIcon,
   UsersRound as UsersRoundIcon,

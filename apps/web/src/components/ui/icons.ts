@@ -20,6 +20,7 @@ export {
   Plane as PlaneIcon,
   ShieldCheck as ShieldCheckIcon,
   Shirt as ShirtIcon,
+  SlidersHorizontal as SlidersIcon,
   Sofa as SofaIcon,
   Utensils as UtensilsIcon,
   Calendar as CalendarIcon,

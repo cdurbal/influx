@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/components/ui/class-names";
-import { ChevronDownIcon, CloseIcon, FilterIcon } from "@/components/ui/icons";
+import { ChevronDownIcon, CloseIcon, SlidersIcon } from "@/components/ui/icons";
 import { CounterBadge } from "./CounterBadge";
 import {
   FILTER_BAR_SEPARATOR_CLASSES,
@@ -184,7 +184,7 @@ export function FilterBar({
               onClick={filtersButton.onOpen}
               className={filterPillControlClasses(density)}
             >
-              <FilterIcon
+              <SlidersIcon
                 aria-hidden="true"
                 className={FILTER_PILL_ICON_CLASSES}
               />

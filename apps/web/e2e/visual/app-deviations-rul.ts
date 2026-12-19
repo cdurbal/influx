@@ -8,7 +8,7 @@
 // `email-createur`). The lines the tool reported at 375, 768, 1 280 and 1 440 px
 // written by cause (RUL_CAUSES), the lines a cause holds being those whose kind it names (the tool writes them one by one, a
 // cause names what they share). Granted by cause at F1 of RUL (2026-12-19, `status` `granted`, one line of 06b §7),
-// but those of RUL_PENDING_LINE, to be corrected (`submitted`). A new difference fails, and so does one that no longer shows. Each couple answers the
+// the two points it did not grant being corrected (fix-3, fix-4). A new difference fails, and so does one that no longer shows. Each couple answers the
 // content its mockup types (support/visual/member-search-answers.ts, account-answers.ts), the photos are masked (05 §3). The 14
 // causes of RUL-02 hold the lines of RUL-03 too (the founder read the stop of the differences in causes, 2026-12-18).
 import type { SubmittedDeviation } from "./app-deviations.ts";
@@ -85,7 +85,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [375, 768],
     [
-      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,badge-check,heart,chevron-right,badge-check,clock,heart,chevron-right,badge-check,sparkles,heart,chevron-right,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,heart,chevron-right,badge-check,chevron-right → funnel,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,chevron-right,heart,badge-check,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart",
+      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,badge-check,heart,chevron-right,badge-check,clock,heart,chevron-right,badge-check,sparkles,heart,chevron-right,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,heart,chevron-right,badge-check,chevron-right → sliders-horizontal,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,chevron-right,heart,badge-check,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart",
     ],
   ],
   [
@@ -94,7 +94,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [1280, 1440],
     [
-      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart,badge-check,heart,chevron-right,badge-check,clock,heart,chevron-right,badge-check,sparkles,heart,chevron-right,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,heart,chevron-right,badge-check,chevron-right → sparkles,funnel,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right",
+      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart,badge-check,heart,chevron-right,badge-check,clock,heart,chevron-right,badge-check,sparkles,heart,chevron-right,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,badge-check,heart,chevron-right,heart,chevron-right,badge-check,chevron-right → sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right,heart,chevron-right,heart,badge-check,chevron-right",
     ],
   ],
   [
@@ -871,7 +871,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [375, 768],
     [
-      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info → funnel,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart",
+      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info → sliders-horizontal,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart",
     ],
   ],
   [
@@ -880,7 +880,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [1280, 1440],
     [
-      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart → sparkles,funnel,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart",
+      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart → sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart",
     ],
   ],
   [
@@ -1101,7 +1101,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [375, 768],
     [
-      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,search → funnel,x,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,search,heart",
+      "N1 page: icons: sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,search → sliders-horizontal,x,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,search,heart",
     ],
   ],
   [
@@ -1110,7 +1110,7 @@ const ENTRIES: readonly Entry[] = [
     "icons",
     [1280, 1440],
     [
-      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart,search → sparkles,funnel,x,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart,search",
+      "N1 page: icons: sparkles,sliders-horizontal,x,chevron-down,chevron-down,chevron-down,badge-check,chevron-down,chevron-down,info,heart,search → sparkles,sliders-horizontal,x,x,chevron-down,chevron-down,chevron-down,chevron-down,chevron-down,chevron-right,heart,search",
     ],
   ],
   [
@@ -12848,12 +12848,6 @@ const ENTRIES: readonly Entry[] = [
   ],
 ];
 
-/**
- * The lines the founder did not grant at F1 (2026-12-19) and still to be corrected: the icon of the button « Filtres ». A
- * difference holding one stays `submitted` until its fix (fix-4).
- */
-export const RUL_PENDING_LINE = /funnel/;
-
 /** The deviations of RUL-02 and RUL-03, by couple identifier. */
 export const RUL_DEVIATIONS: Readonly<
   Record<string, readonly SubmittedDeviation[]>
@@ -12864,9 +12858,7 @@ export const RUL_DEVIATIONS: Readonly<
       widths,
       lines,
       why: RUL_CAUSES[cause],
-      status: lines.some((line) => RUL_PENDING_LINE.test(line))
-        ? "submitted"
-        : "granted",
+      status: "granted",
     });
     return byCouple;
   },
