@@ -215,8 +215,7 @@ est hors MVP).
 - **Ouvertes, porte de `production`** : D24 créateurs particuliers et fiscalité · D33 périmètre
   Apollo (veto RGPD, juriste) · D34 libellés du badge (juriste) · D63 consentement obligatoire
   (juriste).
-- **Ouvertes, par échéance** : D30 coordonnées dans la messagerie
-  (Lot 4) · D35 saisie libre d'e-mails, D36 langue du backoffice (Lot 5) · plus tard : D14, D21,
+- **Ouvertes, par échéance** : D35 saisie libre d'e-mails, D36 langue du backoffice (Lot 5) · plus tard : D14, D21,
   D29, DZ-1, 2, 4 à 7 · technique : gestion d'état côté front (aucune librairie sans besoin réel).
 - **V2 (A1)** : D7, D9, D10, D19, D20, D22, D23, D26, D27 — **D7/D23 se réactivent au premier euro
   encaissé, D20 au premier litige.**

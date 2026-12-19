@@ -34,44 +34,23 @@ Règles complémentaires :
 
 ---
 
-## Étape 7 — Pièces jointes et canal de documents
+## Étape 7 — Documents joints
 
-### Les pièces jointes au fil sont interdites au MVP
+*(Réécrite le 2026-12-19, D112. Règles qui font foi : `12` §F, modèle `04` §5.7.2.)*
 
-21. **Aucun fichier ne peut être attaché à un message.**
+21. **Un message ne contient jamais de fichier.** Un document se joint depuis la zone de saisie et part comme un objet
+    distinct, affiché en carte dans le fil. Pas d'onglet, pas de collage ni de glisser-déposer.
+22. **Fil commun : le document d'une partie n'est transmis à l'autre qu'après contrôle par un agent.** D'ici là, l'autre
+    n'en voit rien, pas même un changement de date ou d'ordre. Sans ce contrôle, la détection de coordonnées devient du
+    théâtre : une carte de visite photographiée passe toute détection textuelle. **En aparté**, pas de contrôle : le
+    lecteur est INFLUXX.
+23. Images seulement (PNG, JPEG, WebP) ; contrat, devis et facture exclus. Dépôt, contrôle, mise à disposition et
+    téléchargement journalisés.
+24. Libellé choisi dans une liste fermée ; le nom de fichier d'origine n'est jamais affiché à un membre : c'est un
+    champ de texte libre, donc un vecteur de coordonnées.
+25. Tout plafond se compte **par déposant** : un plafond commun trahirait les dépôts privés de l'autre partie.
 
-La raison est à dire franchement : **sans cette interdiction, la détection de coordonnées devient
-du théâtre.** Une capture d'écran d'un numéro de téléphone, une carte de visite photographiée, un
-QR code passent toute détection textuelle. S'y ajoutent deux risques : un canal d'exfiltration de
-fichiers non modérés, et l'hébergement de contenus illicites dont la plateforme répondrait.
-
-### Mais un canal de documents existe, rattaché à la mise en relation
-
-*(proposition à valider par le fondateur — question ouverte n° 4)*
-
-Interdire les fichiers sans offrir d'alternative ne supprime pas le besoin : le commercial
-enverra le brief par e-mail et videra le fil de sa substance. Le besoin est donc traité, mais
-ailleurs et autrement.
-
-| | **Message** | **Document** |
-|---|---|---|
-| Rattaché à | La conversation | **La mise en relation**, pas au message |
-| Publication | Instantanée | **Après contrôle d'un agent** |
-| Modération | Aucune | Obligatoire avant mise à disposition de l'autre partie |
-| Types acceptés | — | **Liste fermée : PDF, image** |
-| Nom affiché | — | Libellé choisi dans une liste ou normalisé, **jamais le nom de fichier brut** |
-
-22. Le dépôt est possible par le commercial ou par une partie ; la **mise à disposition de l'autre
-    partie n'a lieu qu'après contrôle par un agent**.
-23. Chaque dépôt, chaque contrôle et chaque téléchargement sont journalisés.
-24. Le nom de fichier d'origine n'est jamais affiché tel quel : c'est un champ de texte libre, donc
-    un vecteur de coordonnées (`devis-jean-0612345678.pdf`).
-25. La distinction à énoncer dans l'interface, en une phrase : **un message part tout de suite et
-    n'est pas relu ; un document est contrôlé avant d'être transmis.**
-
-Les fichiers qui ont déjà leur place ailleurs n'entrent pas dans ce canal : portfolio (profil,
-modéré), pièces de vérification (stockage privé, cf. `profile-verification`), brief structuré
-(fiche campagne).
+Les fichiers qui ont déjà leur place ailleurs n'entrent pas ici : portfolio, pièces de vérification, brief structuré.
 
 ---
 
@@ -95,7 +74,7 @@ modéré), pièces de vérification (stockage privé, cf. `profile-verification`
 
 ### Détection de coordonnées
 
-30. **Règle MVP : on signale au commercial, on ne masque pas.** Le commercial est déjà dans le fil
+30. **Règle (D30) : on prévient l'auteur avant l'envoi, on signale au commercial, on ne masque ni ne bloque.** Le commercial est déjà dans le fil
     et voit tout en temps réel ; masquer automatiquement gênerait un échange légitime qu'il
     supervise, et donnerait aux parties l'envie de contourner la détection plutôt que de rester.
 31. Le catalogue de motifs détectés, les niveaux de gravité et le traitement des alertes sont

@@ -172,6 +172,10 @@ l'autre sans son accord (RG122, Q12 tranchée le 2026-09-24), et le lien « Qui 
 
 Cette section conçoit **l'interface** qui rend ces règles impossibles à mal comprendre.
 
+*(Amendée le 2026-12-19, D112.)* Les onglets deviennent un **sélecteur d'espaces** et l'onglet Documents disparaît. La
+maquette de l'écran 22 (`docs/audit-ux-ui/prototypes/proto-messagerie.html`) fait foi pour la mise en page ; la direction
+artistique est dans `ecran-22-messagerie.html`. Là où le texte dit encore « onglet », lire « espace ».
+
 ### 7.2 Le principe : on écrit là où on lit
 
 L'erreur à rendre impossible : **écrire à la marque ce qu'on croyait réservé au créateur**. Trois
@@ -179,7 +183,7 @@ décisions la préviennent.
 
 1. **Le canal affiché est le canal d'envoi.** Il n'y a pas de sélecteur d'audience séparé, qui
    pourrait diverger de ce que l'on lit : changer d'audience, c'est changer d'onglet.
-2. **Le brouillon appartient à son canal.** Un texte commencé dans un aparté y reste quand on change
+2. **Le brouillon appartient à son canal.** Un texte ou un document commencé dans un aparté y reste quand on change
    d'onglet ; il ne suit jamais l'utilisateur vers un autre canal. L'onglet qui contient un
    brouillon le signale par une icône et le mot « brouillon ». C'est l'application, à la saisie, du
    principe « aucun message ne passe d'un canal à l'autre ».
@@ -195,8 +199,8 @@ Mobile 375 — onglet privé ouvert
 │ [◁]  MER-2026-000123 · Rentrée beauté     │  en-tête permanent (17 §4.7),
 │      Marque Alpha · Thomas — INFLUXX       │  inchangé
 ├───────────────────────────────────────────┤
-│ À trois │ [i:lock] Vous et INFLUXX · 2 │ Documents │  onglets : libellé écrit,
-│         └━━━━━━━━━━━━━━━━━━━━━━━━━━━━┘            │  non-lus en chiffres
+│ À trois │ [i:lock] INFLUXX · en privé · 2 │  deux espaces : libellé écrit,
+│         └━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┘ │  non-lus en chiffres
 ├───────────────────────────────────────────┤
 │ [i:lock] Échange privé avec INFLUXX.       │  bandeau fixe, ne défile pas
 │ Marque Alpha ne voit pas ces messages.    │  jamais « seuls vous et… »
@@ -226,9 +230,9 @@ Mobile 375 — onglet privé ouvert
 
 | Élément | Décision |
 |---|---|
-| Libellé de l'onglet | **« Vous et INFLUXX »**, pas le prénom de l'agent : longueur stable, et juste quand plusieurs agents participent (`12` RG116). Les prénoms figurent dans le bandeau et la phrase d'audience |
-| Bandeau | Fixe en tête du canal : icône cadenas, phrase qui nomme l'autre partie, **agents participants actifs nommés** (`12` RG129). Lien « Qui peut lire cet échange ? » vers le sixième point de l'information sur la supervision (`12` RG141). **Jamais « seuls vous et … »** : un autre agent peut lire avec motif (`12` RG142) |
-| Onglet « À trois » | Aucune trace d'un aparté donné : ni message système, ni compteur, ni mention (principe 1 de l'additif) |
+| Libellé de l'espace | **« INFLUXX · en privé »** *(D112, maquette ; remplace « Vous et INFLUXX »)*, pas le prénom de l'agent : longueur stable, et juste quand plusieurs agents participent (`12` RG116). Les prénoms figurent dans le bandeau et la phrase d'audience |
+| Bandeau | Fixe en tête du canal : icône cadenas, phrase qui nomme l'autre partie, **agents participants actifs nommés** (`12` RG129). Lien « Qui peut lire cet échange ? » : lecteurs de cet espace, lecture possible par un autre agent, règle de `12` RG122 vue de son côté ; **jamais** que l'autre partie peut en faire autant (`12` RG141, D112). **Jamais « seuls vous et … »** : un autre agent peut lire avec motif (`12` RG142) |
+| Espace « À trois » | Aucune trace d'un aparté, ni de son existence possible chez l'autre partie : ni message système, ni compteur, ni mention (D112) |
 | Notifications | « ⟨Prénom⟩ — INFLUXX vous a écrit en privé », sans le texte (`12` RG90) |
 
 ### 7.4 Côté commercial
@@ -237,7 +241,7 @@ Mobile 375 — onglet privé ouvert
 ┌ MER-2026-000118 · Conversation ──────────────────────────────────────────── ▮ ┐
 │ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUXX ⟨Prénom Nom⟩ (vous)       │  17b §3.4.b
 ├────────────────────────────────────────────────────────────────────────────────┤
-│ À trois · 0 │ [i:lock] ⟨raison sociale⟩ · 1 │ [i:lock] ⟨alias⟩ ✎ brouillon │ Documents │
+│ [i:lock] ⟨raison sociale⟩ · 1 │   À trois   │ [i:lock] ⟨alias⟩ ✎ brouillon   │
 ├────────────────────────────────────────────────────────────────────────────────┤
 │ [i:lock] APARTÉ AVEC ⟨raison sociale⟩ — ⟨alias⟩ ne voit ni ces messages       │
 │ ni leur existence.                                                             │
@@ -261,8 +265,8 @@ Mobile 375 — onglet privé ouvert
 
 | Élément | Décision |
 |---|---|
-| Onglets | Quatre, **toujours dans cet ordre** : À trois · aparté marque · aparté créateur · Documents. Non-lus en chiffres, brouillon signalé par écrit |
-| Alignements | Ceux du fil commun (`17b` §3.4.b) : **marque à gauche, créateur à droite, INFLUXX centré**. Dans un aparté, le côté de la bulle suffit à dire avec qui l'on parle |
+| Espaces | Trois, **toujours dans cet ordre** *(D112)* : marque à gauche · À trois au centre · créateur à droite. La liste des conversations donne ses non-lus dans le même ordre, et l'écran glisse dans le même sens. Non-lus en chiffres, brouillon signalé par écrit |
+| Alignements | *(D112)* **Ses propres messages à droite, ceux des autres à gauche**, sur les trois profils et dans tous les espaces. Nom et rôle écrits sur chaque message (`17b` §3.4.b) |
 | Note interne | Reste une affordance **séparée** du canal (`17b` §3.4.b, `15` RG46), avec sa propre phrase : « Note interne — lue par l'équipe INFLUXX seulement, jamais par les membres » |
 | Clavier | Passage d'onglet par les flèches dans la liste d'onglets (motif ARIA standard). **Aucun raccourci n'envoie dans un autre canal que celui affiché** |
 | Lecture journalisée | Inchangée : l'ouverture d'un aparté par un agent non participant passe par « Lire ce fil (lecture journalisée) » (`17b` §3.4, `12` RG55) |
@@ -272,7 +276,7 @@ Mobile 375 — onglet privé ouvert
 | Porteur | Fil commun | Aparté |
 |---|---|---|
 | **Texte** | « Lu par ⟨A⟩ et ⟨B⟩ » | Bandeau + « Lu par ⟨X⟩. ⟨Y⟩ ne le verra pas. » + bouton « Envoyer en privé » |
-| **Forme** | Champ à filet fin | Icône cadenas dans l'onglet, le bandeau et la phrase ; **cadre de 2 px** autour du champ |
+| **Forme** | Fil ouvert, champ à filet fin, les deux avatars | Icône cadenas dans le sélecteur, le bandeau et la phrase ; cadre fermé autour de l'échange ; **cadre de 2 px** autour du champ ; un seul avatar |
 | **Couleur** (renfort seulement) | Surface de page | `color-chat-private-surface` sous les messages, `color-chat-private-border` autour du champ |
 
 Le texte et la forme survivent à une capture recadrée ou à une impression ; la couleur ne fait que
@@ -296,7 +300,7 @@ avec les mêmes textes adaptés.
 | Clé | Français | English |
 |---|---|---|
 | `chat.channel.common.tab` | À trois | All three |
-| `chat.channel.private.tab` | Vous et INFLUXX | You & INFLUXX |
+| `chat.channel.private.tab` | INFLUXX · en privé | INFLUXX · private |
 | `chat.channel.private.banner` | Échange privé avec INFLUXX. {otherParty} ne voit pas ces messages. | Private conversation with INFLUXX. {otherParty} can't see these messages. |
 | `chat.channel.private.followedBy` | Suivi par : {agentNames} | Followed by: {agentNames} |
 | `chat.channel.private.whoCanRead` | Qui peut lire cet échange ? | Who can read this conversation? |
@@ -308,6 +312,14 @@ avec les mêmes textes adaptés.
 | `chat.channel.draftMarker` | brouillon | draft |
 | `chat.channel.private.empty.advertiser` | Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the creator: your top budget, a doubt, a question. |
 | `chat.channel.private.empty.creator` | Dites ici à INFLUXX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question. |
+| `chat.document.add` | Ajouter un document | Add a document |
+| `chat.document.hint.reviewed` | Images seulement. INFLUXX contrôle chaque document avant de le transmettre. | Images only. INFLUXX checks every document before passing it on. |
+| `chat.document.hint.direct` | Images seulement. Contrats et factures passent hors de la messagerie. | Images only. Contracts and invoices are handled outside messaging. |
+| `chat.document.pending` | INFLUXX le contrôle, puis le transmet à {otherParty}. | INFLUXX will check it, then pass it on to {otherParty}. |
+| `chat.recap.agree` | Je suis d'accord | I agree |
+| `chat.recap.notice` | Un accord de principe, pas un contrat. La rémunération se voit en privé avec INFLUXX. | An agreement in principle, not a contract. Pay is discussed privately with INFLUXX. |
+| `chat.direct.open` | Écrire à INFLUXX | Write to INFLUXX |
+| `bo.conversation.amountWarning` | Ce montant vient de votre échange privé avec {party}. Ne le transmettez qu'avec son accord écrit. | This amount comes from your private conversation with {party}. Only pass it on with their written consent. |
 | `chat.notification.private` | {agentName} — INFLUXX vous a écrit en privé | {agentName} — INFLUXX sent you a private message |
 
 ### 7.8 Accessibilité
@@ -349,7 +361,7 @@ avec les mêmes textes adaptés.
 | **Q3** | Faut-il une **vue mobile minimale du backoffice** ? `17b` M4 l'écarte sous 1024 px. Or le commercial participe à chaque conversation, avec un délai d'un jour ouvré, et le métier se fait aujourd'hui en déplacement | **Tranchée (fondateur, 2026-09-24) : oui — D58.** Limitée à deux gestes : lire et répondre dans une conversation dont on est participant ; prendre en charge, valider ou refuser dans la file. Le reste du backoffice reste un poste de travail. Restent : les conditions de session sur téléphone, puis les écrans en additif de `17b` | `architecte` + `expert-cybersecurite` (session, second facteur), puis `expert-ux` | Conditions avant le Lot 4 |
 | **Q4** | Direction visuelle de la landing : **carte métallisée premium** (actuelle) ou **sobriété façon Vercel** ? | **Tranchée (fondateur, 2026-09-24) : oui — D59.** La direction actuelle est conservée, avec un **budget d'effets** : un seul effet spectaculaire par écran visible. Reste la revue visuelle de la page rendue, pour appliquer ce budget | `expert-ux` | Avant la mise en ligne du Lot 1 |
 | **Q5** | Aligner `CLAUDE.md` §4, qui présente le vert comme couleur « d'accent, d'action et de succès », alors que les tokens donnent au succès sa propre teinte | **Tranchée (fondateur, 2026-09-24) : oui.** `CLAUDE.md` §4 et D6 alignés : le vert est la couleur de marque et d'action, le succès a sa propre teinte (sarcelle) | — | Fait |
-| **Q6** | Un **mode clair** pour les espaces membres, plus tard ? | Pas au MVP. Garder des tokens nommés par rôle pour ne pas le rendre coûteux ; décider après le pilote, au vu des tests en extérieur (§8) | Fondateur | Après le pilote |
+| **Q6** | Un **mode clair** pour les espaces membres, plus tard ? | *(D112 : pas au Lot 4, livré en sombre ; une palette proposée existe dans la maquette, à décider pour tous les écrans à la fois.)* Pas au MVP. Garder des tokens nommés par rôle pour ne pas le rendre coûteux ; décider après le pilote, au vu des tests en extérieur (§8) | Fondateur | Après le pilote |
 
 ---
 

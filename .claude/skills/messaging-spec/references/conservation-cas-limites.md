@@ -50,8 +50,8 @@
 | # | Question | Arbitre |
 |---|---|---|
 | 1 | **D39 — SLA de la file de validation** : une conversation qui met 48 h à s'ouvrir tue la négociation | **Fondateur** + `product-owner` |
-| 2 | **D30 — signalement des coordonnées et interdiction des pièces jointes** : confirmer « signaler, ne pas masquer » | `product-owner` + `expert-ux` + **Fondateur** |
+| 2 | ~~D30 — signalement des coordonnées~~ : tranchée le 2026-12-19 (prévenir, signaler, ni masquer ni bloquer) | — |
 | 3 | **Statut juridique des échanges** et lecture par tout agent au MVP | `expert-conformite-rgpd` (**veto**) + juriste |
-| 4 | **Canal de documents** décrit à l'étape 7 : périmètre, qui peut déposer, délai de contrôle | **Fondateur** + `product-owner` |
+| 4 | ~~Documents~~ : tranchés par D112 ; reste l'antivirus (`12` Q5) | `expert-cybersecurite` (**veto**) |
 | 5 | **Suppression de compte pendant une affaire en cours** : hypothèse conservatrice à confirmer | `expert-conformite-rgpd` (**veto**) + `expert-paiement-facturation` |
 | 6 | Seuils de relance, de mise en pause et de regroupement des notifications | `product-owner` + `expert-ux` |

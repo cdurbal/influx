@@ -5,7 +5,9 @@
 > Maquette : [`prototypes/proto-messagerie.html`](prototypes/proto-messagerie.html) ; trois écrans
 > reliés : [`prototypes/proto-messagerie-3-ecrans.html`](prototypes/proto-messagerie-3-ecrans.html).
 >
-> Rien ici n'amende `12`, `17`, `17b` ou `20` : les écarts s'y reportent à l'ouverture du Lot 4.
+> Reporté dans les spécifications le 2026-12-19 : `12` §F et §L, `17` §4.7 et §4.8, `17b` §1.2, §3.4.b et §3.4.e, `20` §7, `03` §3.4,
+> `04` §5.7.2. **Elles font foi pour les règles ; la maquette, pour la mise en page.** Restent à spécifier : les lignes de §3
+> sans renvoi.
 
 ## 1. Déjà spécifié, montré par la maquette
 
@@ -24,30 +26,30 @@
 | Budget en tranche, étape de l'affaire et notes vus d'INFLUXX seul | D78, `12` RG33 |
 | Vue téléphone du commercial : lire et répondre | D58 |
 
-## 2. À amender
+## 2. Amendé
 
 | Sujet | Règles touchées | Arbitre |
 |---|---|---|
 | Document joint depuis la saisie, carte dans le fil ; contrôle gardé dans le commun, sans objet en privé (le lecteur est INFLUXX) | `12` RG36, RG66, RG71 à RG74, RG119 ; `17` §4.8 | Tranché (D112) ; veto `expert-cybersecurite` à recueillir |
 | Entrée « Conversations » et liste au backoffice, limitée aux conversations de l'agent | `17b` §1 | Tranché (D112) |
 | Recherche sur noms, campagne et référence ; le texte des messages reste hors recherche | `12` RG62, inchangée | Tranché (D112) |
-| Échange direct membre et INFLUXX, hors campagne : modèle, droits, conservation, attribution | `12` RG1, Q14 ; `04` §5.7 | Principe tranché (D112) ; modèle : `expert-database` |
+| Échange direct membre et INFLUXX, hors campagne : modèle, droits, conservation, attribution | `12` RG1, Q14 ; `04` §5.7 | Tranché (D112) ; modèle proposé : `04` §5.7.2 ; attribution : `12` Q16 |
 | Ordre marque, commun, créateur ; « moi » à droite sur les trois profils | `20` §7.4 ; `17b` §3.4.b | Tranché (D112) |
-| Libellé « INFLUXX · en privé » au lieu de « Vous et INFLUXX » | `20` §7.7 | `expert-ux` |
+| Libellé « INFLUXX · en privé » au lieu de « Vous et INFLUXX » | `20` §7.7 | Fait |
 | Annonce générale des apartés : absente de l'écran de conversation, gardée dans les CGU | `12` RG102, RG141 | Tranché (D112) ; rédaction : juriste, veto `expert-conformite-rgpd` |
 
 ## 3. Nouveau, à spécifier
 
 | Fonctionnalité | Points à écrire |
 |---|---|
-| **Récapitulatif** proposé par le commercial dans le commun, accepté par chaque partie | Champs ; aucun montant ; valeur (accord de principe, pas un contrat) ; modification = nouveau récapitulatif ; code système `recap.agreed` ; avis juriste |
-| **Garde-fou de confidentialité** : un montant confié en privé par une partie est repéré quand le commercial l'écrit ailleurs (aide à tenir `12` RG122) | Contrôle côté serveur ; agents seulement ; rien stocké ; journalisation ; limite : il ne repère que des montants identiques |
+| **Récapitulatif** proposé par le commercial dans le commun, accepté par chaque partie | Champs ; aucun montant ; valeur (accord de principe, pas un contrat) ; modification = nouveau récapitulatif ; code système `recap.agreed` ; avis juriste. **Spécifié : `12` RG156 à RG161** |
+| **Garde-fou de confidentialité** : un montant confié en privé par une partie est repéré quand le commercial l'écrit ailleurs (aide à tenir `12` RG122) | Contrôle côté serveur ; agents seulement ; rien stocké ; journalisation ; limite : il ne repère que des montants identiques. **Spécifié : `12` RG162 à RG166** |
 | **À répondre** et « attend depuis » | Définition (dernier message humain d'une partie, tous canaux) ; seuil d'un jour ; message qui n'appelle pas de réponse |
 | **Non-lus par espace**, dans l'ordre du sélecteur | Côté agent seulement |
 | **Ouverture sur l'espace qui a du nouveau** | Règle de choix quand plusieurs espaces en ont |
 | **Épingler** un message | Agents seulement ; visible des lecteurs du canal ; nombre maximal |
 | **Saisie en cours** | Par canal, jamais visible hors du canal ; transport temps réel |
-| **Groupement par campagne** | Côté agent |
+| **Groupement par campagne** | Côté agent. **Spécifié : `12` RG154** |
 | **Marquer comme non lu** | Sans effet sur le journal des lectures (`12` RG52) |
 | **Notification dans l'application** | Nom et « en privé », jamais le texte, comme l'e-mail (`12` RG90) |
 | **Émojis**, saisis comme du texte | Aucun champ nouveau ; pas de réactions |

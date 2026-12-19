@@ -19,6 +19,9 @@
 > dans un domaine sous veto de `expert-cybersecurite` (`CLAUDE.md` §7 règle 2). **Restent soumises
 > à l'avis de `expert-cybersecurite`** : les deux fonctions `SECURITY DEFINER` ajoutées par les
 > apartés (`04` §5.7.1 A2) et la relecture de cette révision.
+> **Révision du 2026-12-19 — D112 et D30.** Documents joints, échange direct membre et INFLUXX, récapitulatif, alerte
+> sur un montant confié : lignes de §3.4, **conditions C(50) à C(53)**, E1-11 rouvert, **test T20**. Source : `12` §F et
+> §L, `04` §5.7.2. **Proposition à relire par `expert-cybersecurite` (veto)** avant la migration `0403`.
 > **Auteurs :** `expert-cybersecurite` (rédacteur, **veto bloquant**) + `architecte` (co-signataire
 > pour les points d'architecture)
 > **Statut :** **avis de sécurité rendu — favorable sous conditions.** Les conditions marquées
@@ -500,11 +503,18 @@ create policy creator_identity_read_after_reveal
 | Conversation — lire **l'aparté de l'autre partie** (D47) | **⛔** | **⛔** | C(24) · J | C(24) · J | — |
 | Conversation — écrire un message | C(23) | C(23) | C(24) | C(24) | — |
 | Conversation — **ouvrir** | **⛔** | **⛔** | **⛔** C(21d) | **⛔** C(21d) | **⛔** C(21d) |
+| **Échange direct** membre et INFLUXX — ouvrir (D112) | S · J C(50) | S · J C(50) | ✔ · J C(50) | ✔ · J C(50) | — |
 | Conversation — **rejoindre** en cours de route | ⛔ | ⛔ | ✔ · J C(25) | ✔ · J C(25) | — |
 | Conversation — mettre en pause, clore avec motif | — | — | ✔ · J | ✔ · J | — |
 | Message — modifier ou supprimer | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | Message — écrire « au nom de » quelqu'un | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
-| Pièce jointe à un message | **⛔** | **⛔** | **⛔** | **⛔** | **⛔** |
+| Fichier dans un message | **⛔** | **⛔** | **⛔** | **⛔** | **⛔** |
+| **Document joint** — déposer (D112) | S · J C(51) | S · J C(51) | ✔ · J C(51) | ✔ · J C(51) | — |
+| Document — lire, télécharger | S · J C(51) | S · J C(51) | ✔ · J C(51) | ✔ · J C(51) | — |
+| Document du fil commun — contrôler (transmettre, refuser avec motif) | **⛔** | **⛔** | ✔ · J | ✔ · J | — |
+| **Récapitulatif** — proposer | **⛔** | **⛔** | ✔ · J C(52) | ✔ · J C(52) | — |
+| Récapitulatif — donner _son propre_ accord | S · J C(52) | S · J C(52) | **⛔** | **⛔** | **⛔** |
+| **Alerte sur un montant confié** — recevoir | **⛔** | **⛔** | ✔ C(53) | ✔ C(53) | — |
 | **Détections de coordonnées** — lire | **—** | **—** | ✔ · J | ✔ · J | L |
 | Détections — créer | — | — | — | — | ✔ C(26) |
 | Détections — traiter / classer sans suite | — | — | ✔ · J | ✔ · J | — |
@@ -689,6 +699,21 @@ create policy creator_identity_read_after_reveal
   (seule modification, une fois), seul l'effacement (`influx_privacy_definer`, `0318`) le supprime.
   Le geste (membre, agent, administrateur), ses droits et `block.created` / `block.lifted` viennent
   au Lot 4.
+- **C(50)** — *(D112, `12` RG147 à RG152)* Un échange direct s'ouvre par une fonction privilégiée dédiée, qui crée la
+  conversation **sans mise en relation** et un seul membre participant. Elle ne pose jamais `identity_revealed_at` et ne
+  touche ni `matching` ni `billing`. Un membre n'ouvre que le sien. Seul canal : l'aparté de son rôle ; le fil commun y
+  est refusé **en base**. Lecture par un agent : C(24), sans changement.
+- **C(51)** — *(D112, `12` RG66 à RG75)* Un membre dépose dans le fil commun et dans son aparté, jamais ailleurs
+  (C(23)). Il lit **ses propres dépôts**, et ceux des autres **dans ses canaux seulement, une fois `available_at`
+  renseigné**. Un agent participant dépose et lit dans tous les canaux ; un non-participant lit un document comme un
+  message, avec motif et canal (C(24)). Octets relayés par `apps/api` après journalisation, jamais d'URL signée (D90).
+  Le nom de fichier d'origine n'a **aucun `GRANT`** pour un membre.
+- **C(52)** — *(D112, `12` RG156 à RG161)* Proposé par un agent participant, dans le fil commun d'une conversation
+  `open` ou `active`. Chaque partie n'insère que **son** accord, sur le récapitulatif en vigueur. Aucune modification,
+  aucun retrait, pour personne.
+- **C(53)** — *(D112, `12` RG162 à RG166)* La comparaison est une fonction privilégiée **en lecture seule**, réservée à
+  un agent participant. Elle ne renvoie que le rôle de la partie concernée, ou rien : ni message, ni extrait, ni
+  montant. Un membre ne peut ni l'appeler ni en apprendre l'existence.
 
 ### 3.5 Domaines `billing` (pipeline commercial), `leads` et `backoffice`
 
@@ -1799,7 +1824,7 @@ tout ce qui est portable finit par voyager.
 | **E1-8** | **Lecture du portfolio : URL signée ≤ 5 min**, émise après contrôle, **émission journalisée** | Volume plus élevé, sensibilité plus faible ; la durée courte limite la portabilité. *Non retenu au L2B (D80) : le logo est relu par `apps/api`, aucune URL signée ; à rouvrir avant L2E* |
 | **E1-9** | **Formats : images uniquement** (PNG, JPEG, WebP) pour le portfolio **et** pour les pièces de vérification. **PDF refusé au MVP** | Un PDF servi depuis notre origine est un document actif ; un visualiseur PDF exécute du script. Si un PDF devient nécessaire, il sera servi depuis une origine distincte, en `Content-Disposition: attachment` |
 | **E1-10** | **Quotas par compte** : nombre et volume par jour | Sans quota, un stockage privé est un hébergement gratuit |
-| **E1-11** | **Aucune analyse antivirale au MVP** — risque **accepté et documenté** | Les fichiers ne sont jamais exécutés, sont servis avec `nosniff`, et les formats sont restreints aux images validées. À rouvrir si un canal de documents est ouvert (skill `messaging-spec`, étape 7) |
+| **E1-11** | **Aucune analyse antivirale au MVP** — risque **accepté et documenté** | Les fichiers ne sont jamais exécutés, sont servis avec `nosniff`, et les formats sont restreints aux images validées. À rouvrir si un canal de documents est ouvert (skill `messaging-spec`, étape 7). **Rouvert le 2026-12-19 (D112)** : les documents joints de la messagerie sont retenus, images seulement, ré-encodées comme le portfolio (E1-5, E1-6). Avis à rendre avant de coder le dépôt (`12` Q5) |
 
 ### 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role`
 
@@ -1971,6 +1996,7 @@ qui ne s'exécute pas à chaque fois n'existe pas.
 | **T17** | **Garde-fou `staging`.** Les quatre verrous du §6.8, chacun testé séparément, plus le refus de démarrage en production avec `dry_run` | `02-architecture` §12.4 | 1 |
 | **T18** | **Le cycle de révélation, moment par moment** (C(21a) à C(21d)). **a)** `has_function_privilege` sur `matching.reveal_identity(uuid)` est **faux pour les six rôles** — `influx_app`, les quatre rôles applicatifs et `influx_worker` — et un appel direct depuis chacun d'eux **échoue**. **b)** Un agent `aal2` valide une entrée : `status = 'approved'`, `identity_revealed_at` **reste nul**, **aucune ligne** dans `conversations`. **c)** Un agent qui n'est pas titulaire du verrou ⇒ refus. **d)** Une partie accepte : son seul horodatage est posé, celui de l'autre reste nul, rien n'est révélé, la réponse ne contient **aucun élément identifiant de l'autre partie**. **e)** Un tiers, puis un agent, puis un administrateur tentent d'enregistrer l'acceptation d'une partie ⇒ refus, **même code de réponse** qu'une mise en relation inexistante. **f)** La **seconde** acceptation produit, en une transaction, `identity_revealed_at`, l'événement chaîné, la conversation, **trois** participants, l'affaire et **deux** e-mails en file ; une panne simulée sur l'un des six ⇒ **aucun des six** ne subsiste. **g)** Deux acceptations **concurrentes** (la première et la seconde jouées en parallèle) ⇒ **une seule** révélation, **un seul** événement, **une seule** conversation. **h)** Un `UPDATE` direct de `identity_revealed_at`, `advertiser_accepted_at`, `creator_accepted_at` ou `status` par chacun des quatre rôles applicatifs ⇒ échec | Que l'invariant A2 / D16 ne dépende ni de la discipline d'un développeur, ni de l'ordre des appels, ni de l'absence de concurrence. **C'est le test le plus important du Lot 4** | 4 |
 | **T19** | **Cloisonnement des apartés** (D47, `04` §5.7.1 tests TA1 à TA8). **a)** `messages.channel` et `conversation_access_log.channel` n'ont **aucune valeur par défaut**. **b)** Sous `influx_creator` participant, les lignes `advertiser_private` de `messages`, `conversation_channel_activity` et `conversation_reads` renvoient **zéro ligne** alors qu'elles existent ; miroir sous `influx_advertiser`. **c)** Une insertion du créateur dans `advertiser_private` échoue par la politique ; la même insertion, politiques désactivées dans la base de test, échoue par la contrainte `messages_party_channel`. **d)** La réponse brute de chaque route membre de la messagerie (liste, fil, compteurs) est identique, octet pour octet hors horodatage de réponse, avant et après l'écriture d'un message dans l'aparté de **l'autre** partie — **même méthode que T1 : on teste la charge utile, pas une liste de champs**. **e)** Un message d'aparté laisse l'état `open`. **f)** Sous `influx_agent`, un signalement visant un message d'agent est invisible ; sous `influx_admin`, l'auteur ne voit pas celui qui le vise (C(27)) | Qu'un aparté ne fuie ni par un message, ni par un compteur, ni par un tri, ni par un changement d'état. **Le point d) est celui qui compte** : c'est lui qui attrape la fuite qu'on n'a pas anticipée | 4 |
+| **T20** | **Documents, échange direct, récapitulatif, alerte** (D112, `04` §5.7.2 tests TB1 à TB7). Sous le rôle de l'autre partie, un document du fil commun non transmis et tout document d'aparté renvoient **zéro ligne** ; un échange direct refuse un second membre et le fil commun ; nul ne donne l'accord d'un autre ; la fonction d'alerte est refusée à un membre et ne renvoie aucun texte |
 
 > **Précision du 2026-09-19 — exemption nommée du test T16 (arbitrage `chef-de-projet`, sur signalement
 > de `expert-database`, `04` §5.9 et `14` E11).** Il existe **une seule** multiplication d'un montant qui

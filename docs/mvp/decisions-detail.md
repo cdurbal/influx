@@ -294,13 +294,22 @@
 
 ## D30 — Politique de signalement des coordonnées dans la messagerie
 
-**Sujet** : Politique de signalement des coordonnées dans la messagerie (signaler / masquer / bloquer) et interdiction des pièces jointes
+**Sujet** : Que faire quand une coordonnée (e-mail, téléphone, identifiant, lien, IBAN) est écrite dans un message : signaler,
+masquer ou bloquer
 
-**Arbitre** : `product-owner` + `expert-ux` + Fondateur
+**Arbitre** : Fondateur
 
-**Statut** : Ouverte
+**Statut** : **Tranchée (2026-12-19)**, fondateur : « oui, mets à jour les spécifications avec D112 et D30 », sur la
+recommandation « prévenir l'auteur et signaler au commercial, sans masquer ni bloquer ».
 
-**Échéance** : Avant le Lot 4
+L'auteur est prévenu avant l'envoi et choisit « Modifier » ou « Envoyer quand même ». Le message part tel quel, le commercial
+reçoit le signalement et le classe. Rien n'est masqué ni bloqué, aucune sanction n'est automatique, le destinataire n'est pas
+prévenu. La règle vaut aussi pour les messages des agents et dans les apartés. Pièces jointes : D112.
+
+**Confirme** : D46 (INFLUXX n'affiche jamais lui-même l'e-mail ni le téléphone de l'autre partie).
+
+**Conséquences** : `12` RG42 à RG50 et RG139, confirmées ; Q2 close. Reste *(proposé)* : le site et les comptes connus de la marque
+de la conversation ne sont pas des coordonnées (`12` RG47).
 
 ## D31 — Sans objet (suite donnée par les utilisateurs)
 
@@ -1604,11 +1613,12 @@ l'écran de conversation ne suggère jamais à une partie l'existence de l'apart
 
 **Confirme** : D6, D45, D47, D58.
 
-**Ce qui reste ouvert** : l'avis d'`expert-cybersecurite` sur (1), absence d'antivirus comprise (`12` Q5, `03` E1-11) ; le
-reste de D30 (signalement des coordonnées) ; rédaction de l'annonce des apartés (juriste, veto
-`expert-conformite-rgpd`) ; récapitulatif et alerte sur les montants, à spécifier.
+**Ce qui reste ouvert** : l'avis d'`expert-cybersecurite` sur (1), absence d'antivirus comprise (`12` Q5, `03` E1-11) ; la
+rédaction de l'annonce des apartés (juriste, veto
+`expert-conformite-rgpd`) ; récapitulatif et alerte sur les montants, spécifiés en `12` §L, à confirmer par le
+fondateur ; questions `12` Q16 à Q19.
 
-**Conséquences** : à reporter à l'ouverture du Lot 4 dans `12` (RG1, RG36, RG66, RG119, Q14), `17` §4.7 et §4.8, `17b` §1
-et §3.4.b, `20` §7.4, `03` et `04` §5.7 ; liste complète : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md`
+**Conséquences** : reportées le 2026-12-19 dans `12` (§F, §L), `17` §4.7 et §4.8, `17b` §1.2, §3.4.b et §3.4.e, `20` §7, `03`
+§3.4 et `04` §5.7.2 ; gestes de la maquette encore à spécifier : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md` §3
 
 **Échéance** : spécifications du Lot 4

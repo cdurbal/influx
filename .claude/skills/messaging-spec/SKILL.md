@@ -1,6 +1,6 @@
 ---
 name: messaging-spec
-description: Concevoir la messagerie à trois d'INFLUXX — conversation ouverte uniquement après validation d'une mise en relation, commercial visible et nommé dans chaque fil, visibilité avant et après la révélation d'identité, notifications sans le texte du message, pièces jointes interdites, signalement et blocage, lecture d'un agent non participant journalisée, statut juridique des échanges. À invoquer dès qu'une story touche un fil de discussion, une notification de message, la supervision ou la conservation des échanges entre une marque et un créateur.
+description: Concevoir la messagerie à trois d'INFLUXX — conversation ouverte uniquement après validation d'une mise en relation, commercial visible et nommé dans chaque fil, visibilité avant et après la révélation d'identité, notifications sans le texte du message, documents joints contrôlés, signalement et blocage, lecture d'un agent non participant journalisée, statut juridique des échanges. À invoquer dès qu'une story touche un fil de discussion, une notification de message, la supervision ou la conservation des échanges entre une marque et un créateur.
 ---
 
 # Spécifier la messagerie à trois
@@ -20,7 +20,7 @@ Ce fichier garde les règles et les contrôles ; n'ouvrir que la référence du 
 | Fichier | Quand | Sections |
 |---|---|---|
 | `references/modele-et-visibilite.md` | tables du fil, ce que chacun voit, lecture d'un agent non participant | Étape 2 — Poser le modèle · Étape 4 — Spécifier la visibilité, avant et après la révélation · Étape 6 — Encadrer la présence et la lecture des agents INFLUXX |
-| `references/notifications-documents-signalement.md` | notification sans texte, canal de documents, signalement, blocage | Étape 5 — Spécifier les notifications · Étape 7 — Pièces jointes et canal de documents · Étape 8 — Signalement, blocage et détection de coordonnées |
+| `references/notifications-documents-signalement.md` | notification sans texte, documents joints, signalement, blocage | Étape 5 — Spécifier les notifications · Étape 7 — Documents joints · Étape 8 — Signalement, blocage et détection de coordonnées |
 | `references/conservation-cas-limites.md` | durées, suppression, cas limites, points non tranchés | Étape 9 — Statut juridique, conservation et suppression · Étape 10 — Traiter les cas limites · Questions ouvertes |
 
 ## Principe directeur
@@ -83,10 +83,10 @@ ajoutée à ce parcours doit être justifiée par un risque réel.
 - [ ] Rappel permanent de ce qui a été révélé, à qui et quand
 - [ ] Masquage des coordonnées **symétrique** marque / créateur
 - [ ] Aucune notification ne contient le texte d'un message
-- [ ] Aucune pièce jointe au message ; canal de documents contrôlé spécifié
+- [ ] Documents joints : images seulement, contrôlés avant transmission dans le fil commun (D112, `12` §F)
 - [ ] Lecture par un agent non participant journalisée sans exception
 - [ ] Motifs de clôture, de signalement et de blocage **typés**, listes fermées
-- [ ] Détection de coordonnées : signalement au commercial, pas de masquage
+- [ ] Coordonnées : auteur prévenu, signalement au commercial, ni masquage ni blocage (D30)
 - [ ] Statut juridique des échanges annoncé dans le produit et dans les CGU
 - [ ] Conservation pseudonymisée écrite dans la politique de confidentialité
 - [ ] Tous les cas limites du tableau traités, aucun laissé implicite
@@ -96,7 +96,7 @@ ajoutée à ce parcours doit être justifiée par un risque réel.
 
 **Déclencheur et mise en relation d'origine** → **Modèle** (conversation, participants, messages,
 lectures) → **Cycle de vie et transitions** → **Matrice de visibilité avant / après révélation** →
-**Notifications** → **Documents et interdiction des pièces jointes** → **Présence et lecture des
+**Notifications** → **Documents joints et leur contrôle** → **Présence et lecture des
 agents, journalisation** → **Signalement, blocage, détection** → **Statut juridique et
 conservation** → **Cas limites** → **Critères d'acceptation** (Étant donné / Quand / Alors, via
 `feature-spec`) → **Questions ouvertes avec leur arbitre**.

@@ -83,13 +83,14 @@ perdre la saisie (`15` RG116).
 
 ### 1.2 Le rail de navigation
 
-Sept entrées, dans cet ordre. L'ordre est une décision produit : il va de « ce que je dois traiter »
+Huit entrées, dans cet ordre *(la 2 bis depuis D112 ; les numéros des autres n'ont pas changé, d'où « les sept entrées » ailleurs dans ce document)*. L'ordre est une décision produit : il va de « ce que je dois traiter »
 à « ce que j'administre ».
 
 | # | Entrée | Ce qu'on y trouve | Rôles | Compteur affiché sur le rail |
 |---|---|---|---|---|
 | 1 | **Tableau de bord** `bo.nav.dashboard` | Les 5 blocs `agent` (`15` RG18) ou 8 blocs `admin` (RG21) | `agent` `admin` | — |
 | 2 | **Files** `bo.nav.queues` | Les 16 files, regroupées en 5 groupes (§1.3) | `agent` `admin` | **Total à traiter** + **badge « hors délai »** écrit, pas seulement coloré |
+| 2 bis | **Conversations** `bo.nav.conversations` *(D112, Lot 4)* | Les conversations **dont l'agent est participant**, échanges directs compris (§3.4.e). Raccourci `g m` | `agent` `admin` | Conversations avec du non-lu |
 | 3 | **Comptes** `bo.nav.accounts` | Recherche de comptes, fiche marque, fiche créateur | `agent` `admin` | — |
 | 4 | **Créateurs** `bo.nav.creatorSearch` | Recherche en **vue identifiée** (`10` §H) et point de départ de la **proposition INFLUXX** | `agent` `admin` | — |
 | 5 | **Affaires** `bo.nav.deals` | Pipeline commercial (`14`), anomalies, encaissements | `agent` `admin` | Nombre d'anomalies |
@@ -100,7 +101,7 @@ Sept entrées, dans cet ordre. L'ordre est une décision produit : il va de « c
 
 | Absent | Où c'est, et pourquoi |
 |---|---|
-| Une entrée « Conversations » | **Délibérément absente.** Il n'existe pas de liste transverse des conversations : la recherche plein texte multi-fils est interdite (`12` RG62). On atteint un fil par sa mise en relation, par la fiche d'un compte ou par une affaire — **jamais en parcourant** |
+| Une liste de **toutes** les conversations | **Délibérément absente**, administrateur compris. « Conversations » se limite à celles de l'agent (D112). Les autres s'atteignent par leur mise en relation, la fiche d'un compte ou une affaire, avec motif (§3.4.a) — **jamais en parcourant**. La recherche dans le texte des messages reste interdite (`12` RG62) |
 | Une entrée « Campagnes » | La file `campaigns` couvre la validation ; le reste s'atteint par la fiche marque (bloc 4) et par la recherche de créateurs (pont campagne → recherche, `10` RG73) |
 | Une entrée « Statistiques » | Hors périmètre (`15` §Hors périmètre). Les indicateurs vivent au tableau de bord et dans l'export agrégé **E4** |
 | Un lien « export » global | Les exports sont une **liste fermée de 4** (`15` RG93), rangés sous Administration. Un bouton d'export visible partout banaliserait le geste le plus sensible du produit |
@@ -600,7 +601,7 @@ et messages restent la propriété du document cité dans `15` RG29.
 | 8 | **Demandes de contact et candidatures** | Réf. `MER-…` · origine · marque · créateur · campagne · **⚑ les deux se sont cherchées** | Origine · campagne · marque · créateur vérifié | Valider · Refuser (liste A / `11` RG92) | **Interdite** |
 | 9 | Sélection par l'équipe INFLUXX | Marque · campagne · filtres de la recherche d'origine · budget | Campagne · marque | Prendre en charge et proposer · Refuser | Non |
 | 10 | Signalements | Réf. fil · motif du signalement · signalant (rôle) · date | Motif · rôle du signalant | Décision typée (`12` RG84) | Non |
-| 11 | Documents à contrôler | Vignette · libellé typé · réf. `MER-…` · déposant | Libellé · déposant | Mettre à disposition · Refuser (motif typé) | Non |
+| 11 | Documents à contrôler *(fil commun seulement, D112)* | Vignette · libellé typé · réf. `MER-…` · déposant | Libellé · déposant | Mettre à disposition · Refuser (motif typé) | Non |
 | 12 | Échecs de synchronisation | Destination (Brevo/Apollo) · **cause en clair** · tentatives · dernière tentative | Destination · cause · **« échec » / « cas normal »** | Rejouer · Classer | **Oui** — **200 max** (M1) |
 | 13 | Adresses injoignables | Adresse (masquée partiellement) · type (rebond dur / signalement) · rôle · date | Type · rôle | Corriger l'adresse (`admin`) · Classer | Non |
 | 14 | Demandes de données personnelles | Type · canal · date de réception · **⟨J-n⟩ avant échéance légale** · étape (1/7) | Type · canal · étape · échéance | Clore avec issue typée (`15` RG77) | Non |
@@ -1062,6 +1063,10 @@ il est réservé au participant et retenu automatiquement, sans écran.
 
 #### 3.4.b Le fil
 
+*(Amendé le 2026-12-19, D112 ; la maquette de l'écran 22 fait foi.)* Sélecteur à trois espaces, **marque à gauche, « À
+trois » au centre, créateur à droite** (`20` §7.4). Les messages de l'agent sont **à droite**, ceux des autres à gauche. Le
+wireframe ci-dessous montre le fil commun ; ses trois alignements ne valent plus.
+
 ```
 ┌ MER-2026-000118 · Conversation ──────────────────────────────────────── ▮ ┐
 │ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUXX ⟨Prénom Nom⟩ (vous)   │
@@ -1099,12 +1104,15 @@ il est réservé au participant et retenu automatiquement, sans écran.
 
 | Point de conception | Règle |
 |---|---|
-| **Trois auteurs, trois alignements** | Marque à gauche, créateur à droite, **INFLUXX centré** avec la mention « ⬥ visible des deux ». Le commercial est un **participant de première classe, visible et nommé** (`13` RG74-3), pas un modérateur invisible |
+| **« Moi » à droite** *(D112)* | Même lecture sur les trois profils. Chaque message porte le **nom et le rôle écrits** de son auteur ; la forme de l'avatar distingue marque, créateur et INFLUXX. Le commercial reste un **participant de première classe, visible et nommé** (`13` RG74-3). L'audience est dite par la phrase au-dessus du champ, plus par « ⬥ visible des deux » |
 | **Aucun rendu HTML** | `15` RG13, CA80. Texte brut, `react/no-danger` en erreur. C'est le scénario d'attaque le plus rentable contre INFLUXX |
 | **Coordonnées détectées** | Affichées **sous** le message, en clair, avec **type et position** — jamais une copie du texte détecté (`13` RG33). **Aucun masquage, aucun blocage, aucune sanction automatique** (`15` CA45) |
 | **Aucun accusé de lecture agent** | `12` RG54 : la lecture d'un agent n'est pas montrée aux parties |
 | **Note interne ≠ message** | Deux affordances nettes et deux couleurs de champ. Une note ne part jamais dans le fil (`15` RG46). `‹n›` ouvre la note, jamais le message |
-| **Documents** *(si le canal est retenu, `12` Q5)* | Onglet distinct « Documents », jamais dans le flux (`12` RG66). Un document non contrôlé n'apparaît **que** pour son déposant |
+| **Documents** *(D112)* | Carte dans le fil de son espace, liste au panneau de contexte ; pas d'onglet (`12` RG66). Fil commun : l'agent lit « À contrôler », avec `[■ Transmettre à ⟨partie⟩]` et `[□ Refuser]` (motif typé) sur la carte même ; la file 11 fait la même chose. En privé : aucun contrôle |
+| **Récapitulatif** | Bouton dans la saisie, **fil commun seulement**. Formulaire prérempli depuis la campagne : livrables, calendrier, validation, droits. Un montant est refusé (`12` RG157) |
+| **Alerte sur un montant confié** | Au-dessus du champ, à l'envoi : « Ce montant vient de votre échange privé avec ⟨partie⟩. Ne le transmettez qu'avec son accord écrit. » `[□ Modifier]` `[· Envoyer quand même]` (`12` RG163) |
+| **Coordonnées écrites par l'agent** | Même avertissement que pour un membre, non bloquant (`12` RG43, RG49, D30) |
 
 #### 3.4.c Ajouter un agent au fil
 
@@ -1132,7 +1140,22 @@ de messages renvoyés (`12` RG58). Jamais le contenu, jamais un extrait.
 > (`15` RG23, CA9). L'écran le dit en tête : « Cette consultation est enregistrée. » Sinon le
 > contrôleur échappe au contrôle.
 
-**États.** Fil vide après révélation : « La conversation est ouverte. Personne n'a encore écrit. »
+#### 3.4.e La liste « Conversations » *(D112)*
+
+Colonne de gauche de l'écran, fil au centre, contexte à droite. Une ligne : marque et créateur, campagne, état s'il n'est
+pas actif, heure du dernier message, auteur et espace de ce message, **non-lus par espace dans l'ordre du sélecteur**,
+« brouillon » s'il y en a un. **Pas d'extrait de message** tant que `12` Q17 n'est pas tranchée, à la différence de la
+maquette. Échange direct : nom du membre, « Hors campagne », objet.
+
+| Élément | Règle |
+|---|---|
+| Recherche | Marque, créateur, campagne, référence, objet ; `‹/›`. Porte aussi sur les conversations terminées (`12` RG154) |
+| Regroupement | Par date, ou par campagne au choix |
+| États | *Vide* « Aucune conversation ici » · *aucun résultat* « Aucune conversation pour « ⟨mot⟩ » » et « Effacer la recherche » |
+| Lecture | Ouvrir la liste n'est pas lire un message. Ouvrir un fil l'est : journalisé, sans écran intermédiaire pour le participant (`12` RG56) |
+| Téléphone (D58) | Liste, puis fil plein écran ; lire et répondre seulement. Pause, clôture et archivage restent au poste de travail |
+
+**États du fil.** Fil vide après révélation : « La conversation est ouverte. Personne n'a encore écrit. »
 + suggestion d'un premier message d'ouverture par le commercial. Écriture fermée (blocage ou
 suspension) : bandeau « L'écriture est fermée pour ⟨partie⟩. La lecture reste possible. » **sans
 divulguer le motif** (`15` RG54). Fil clos : bandeau avec motif de clôture et date, champ de saisie
@@ -2397,8 +2420,8 @@ l'hypothèse indiquée et la rend visible.
 | **I8** | **Tri par défaut, toujours ouvert (`15` Q5).** `06`, `07`, `08` RG62 et `09` écrivent « ancienneté croissante » ; `13` RG19 et `15` RG27 C5 écrivent « échéance croissante » | **Échéance croissante partout** (`15` RG27 C5). C'est le seul tri juste quand deux délais coexistent dans une file (`campaigns` : 1 j / 2 j) | `product-owner` + `expert-ux` |
 | **I9** | **Deux gestes fréquents sans raccourci.** `15` RG114 couvre huit gestes, mais ni la **réattribution** (l'une des trois actions de `13` RG38), ni la recherche globale | Ce document ajoute `‹⌘K›`, `‹g puis n›` et `‹espace›` (§4.11). **La réattribution reste volontairement sans raccourci** : c'est un geste rare et engageant, un raccourci l'exposerait à la frappe réflexe | `expert-ux` *(tranché ici)* |
 | **I10** | **Nombre d'alertes.** Le catalogue `15` RG68 en compte 41 ; l'additif RG126 en ajoute 7 (AL42–AL48) | **48 alertes.** Le centre d'alertes et le compteur du rail les couvrent toutes | — |
-| **I11** | **Écrire à un seul membre inscrit est impossible.** `16` RG25 prévoit un plancher de volume et « suggère la fiche du compte » quand il y a moins de 2 destinataires — **mais aucun écran ne permet d'envoyer un e-mail depuis une fiche de compte**. La source 3 est de la *prospection* (adresse non inscrite, aucune base légale acquise), pas un message à un membre | **Manque fonctionnel.** En l'état, un commercial qui veut écrire à un membre sort de la plateforme — ce que `CLAUDE.md` §4 interdit. Proposition : un envoi transactionnel unitaire depuis la fiche, modèle validé, consentement non requis (exécution de la relation), journalisé | `expert-marketing` + **`expert-conformite-rgpd` (veto)** |
-| **I12** | **La file 11 `documents` est conditionnelle** (`12` Q5, canal non tranché ; PDF refusé par `03` E1-9) | L'écran est spécifié et **activable en configuration** (`is_active` de `backoffice.queues`). S'il est écarté, le catalogue passe à 15 files — **la file ne doit pas être retirée du code**, sinon la rouvrir coûte un chantier | Fondateur + `expert-cybersecurite` |
+| **I11** | *(Résolu dans l'application par D112 : échange direct, `12` RG147 ; l'envoi d'un e-mail unitaire reste ouvert.)* **Écrire à un seul membre inscrit est impossible.** `16` RG25 prévoit un plancher de volume et « suggère la fiche du compte » quand il y a moins de 2 destinataires — **mais aucun écran ne permet d'envoyer un e-mail depuis une fiche de compte**. La source 3 est de la *prospection* (adresse non inscrite, aucune base légale acquise), pas un message à un membre | **Manque fonctionnel.** En l'état, un commercial qui veut écrire à un membre sort de la plateforme — ce que `CLAUDE.md` §4 interdit. Proposition : un envoi transactionnel unitaire depuis la fiche, modèle validé, consentement non requis (exécution de la relation), journalisé | `expert-marketing` + **`expert-conformite-rgpd` (veto)** |
+| **I12** | *(Clos par D112 : canal retenu, images seulement ; veto antivirus en attente.)* **La file 11 `documents` est conditionnelle** (`12` Q5, canal non tranché ; PDF refusé par `03` E1-9) | L'écran est spécifié et **activable en configuration** (`is_active` de `backoffice.queues`). S'il est écarté, le catalogue passe à 15 files — **la file ne doit pas être retirée du code**, sinon la rouvrir coûte un chantier | Fondateur + `expert-cybersecurite` |
 | **I13** | **La file 9 `team_selection` n'a pas de motifs de refus.** `10` RG61 et RG84 créent la file et son délai, mais aucune liste fermée de motifs n'existe — or `15` RG7 l'exige pour toute décision | **Manque.** Liste à écrire avant le Lot 5. En attendant, l'écran de décision de la file 9 réutilise la **liste A** de `13` RG83, qui couvre les mêmes cas. *Tranché par L3G-A (`archives/jalons/l3g/modele.md` §5), réalisé par `0330` : six motifs de la liste A sans créateur en cause (`off_brief`, `motive_insufficient`, `contact_details_in_text`, `campaign_closed`, `duplicate`, `other` avec une note de 10 à 500 caractères) ; `budget_mismatch` (D78) et `suspected_circumvention` (Lot 5) écartés* | `product-owner` |
 | **I14** | **La file 5 `verification_disputes` exige un « agent différent du décideur »** (`15` RG29). Aucune règle ne dit ce qui se passe quand l'équipe compte **une seule personne**, cas réel du pilote | L'écran **masque l'entrée à son décideur d'origine** (comme `15` RG36) et, s'il n'existe aucun autre agent, affiche « Aucun examinateur disponible — cette contestation doit attendre un second agent », **sans bloquer le délai**. C'est un cas où le produit doit dire qu'il ne peut pas, plutôt que simuler un réexamen | `product-owner` + Fondateur *(lié à Q13 de `15`)* |
 
@@ -2454,9 +2477,9 @@ l'hypothèse indiquée et la rend visible.
 | **V2** | **La langue du backoffice** (**D36**) | Le français est la valeur d'attente. Les motifs et leurs messages aux membres existent dans les deux langues dès le premier jour — c'est déjà tranché par `15` Q12, mais l'interface elle-même attend l'arbitrage |
 | **V3** | **Deux comptes distincts ou étape d'élévation** pour la personne qui cumule `agent` et `admin` (`15` RG108, **Q13**) | Ce document affiche le rôle en permanence dans la bande de tête ; si l'élévation est retenue, un écran d'élévation s'y ajoute. **Les deux sont acceptables ; l'absence des deux ne l'est pas** |
 | **V4** | **L'affichage du net créateur** (incohérence **I3**) | Le fondateur valide la transparence financière (`CLAUDE.md` §3). Ce document a tranché pour l'absence totale au MVP ; c'est un choix de discours autant que d'écran |
-| **V5** | **Un envoi transactionnel unitaire depuis la fiche de compte** (manque **I11**) | Sans lui, un commercial qui doit écrire à un membre sort de la plateforme. Avec lui, une nouvelle surface d'envoi apparaît — **veto `expert-conformite-rgpd`** attendu |
+| **V5** | *(Besoin réduit par l'échange direct, D112.)* **Un envoi transactionnel unitaire depuis la fiche de compte** (manque **I11**) | Sans lui, un commercial qui doit écrire à un membre sort de la plateforme. Avec lui, une nouvelle surface d'envoi apparaît — **veto `expert-conformite-rgpd`** attendu |
 | **V6** | **Le seuil de fiches distinctes consultées par 24 h** (**M3**, `15` RG104) | Trop bas, il gêne un commercial actif ; trop haut, il ne détecte rien |
-| **V7** | **Le canal de documents** (`12` **Q5**, file 11) | Son maintien conditionne une file, un écran et une charge de modération quotidienne |
+| ~~V7~~ | *(Tranché, D112 : oui.)* **Le canal de documents** (`12` **Q5**, file 11) | Son maintien conditionne une file, un écran et une charge de modération quotidienne |
 
 ---
 
@@ -2478,6 +2501,7 @@ l'hypothèse indiquée et la rend visible.
 | 12 | Conversation — motif de lecture préalable | 3.4.a | `agent` `admin` | 4 |
 | 13 | Conversation — fil à trois | 3.4.b | `agent` `admin` | 4 |
 | 14 | Conversation — ajout d'un agent | 3.4.c | `agent` `admin` | 4 |
+| 14 bis | Liste « Conversations » de l'agent *(D112)* | 3.4.e | `agent` `admin` | 4 |
 | 15 | Journal des lectures de conversations | 3.4.d | `admin` | 5 |
 | 16 | **Fiche de compte marque** — 11 blocs | 3.5 | `agent` `admin` | 2 |
 | 17 | **Fiche de compte créateur** — 13 blocs | 3.6 | `agent` `admin` | 2 |

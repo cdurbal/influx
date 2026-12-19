@@ -666,7 +666,7 @@ migrations `0403` et `0405`).
 | `conversation.read` | `messaging` | `conversation` | `sensitive` | `exported` | Lecture par un rôle interne, **avec son motif typé** (`12` RG55, A10). Doublon assumé avec `messaging.conversation_access_log` : le journal détaillé sert l'exploitation, le registre sert la preuve |
 | `report.created` · `report.decided` | `messaging` | `report` | `sensitive` | **`excluded_third_party`** | Signalement émis, puis issue typée (`12` RG82, RG84) |
 | `detection.reviewed` | `messaging` | `contact_detection` | `sensitive` | **`excluded_security`** | Classement d'une détection par un commercial (`12` RG50) |
-| `document.uploaded` | `messaging` | `document` | `info` | `exported` | Dépôt d'un document *(conditionnel au canal de documents)* |
+| `document.uploaded` | `messaging` | `document` | `info` | `exported` | Dépôt d'un document (`12` §F, D112) |
 | `document.reviewed` | `messaging` | `document` | `sensitive` | `exported` | Contrôle par un agent, accepté ou refusé avec motif (`12` RG73) |
 | `document.available` | `messaging` | `document` | `info` | `exported` | **Mise à disposition de l'autre partie** — distincte du contrôle (`12` RG74) |
 | `document.downloaded` | `messaging` | `document` | `info` | `exported` | Téléchargement, avec son auteur (`12` RG75) |
@@ -3422,6 +3422,8 @@ trouée invite les questions.
 
 #### `messaging.conversations`
 
+*(Amendé le 2026-12-19, D112 : `kind` et l'échange direct, sans mise en relation, §5.7.2.)*
+
 `id`, **`introduction_id uuid not null unique references matching.introductions(id)`**, `state`
 (`open` · `active` · `paused` · `closed` · `archived`), `opened_at not null`,
 `archived_at`, `created_at`, `updated_at`, **plus les colonnes de pause, de clôture et de
@@ -3647,7 +3649,7 @@ Trois points structurants :
 2. **Les messages système ne stockent aucun texte** : un code et des paramètres
    (`{"agent_display_name":"Thomas","joined_at":"…"}`), rendus dans la langue du lecteur. Stocker
    « Thomas — INFLUXX a rejoint la conversation » condamnerait le bilinguisme (R8).
-3. **Aucune pièce jointe.** Il n'existe **aucune colonne** de fichier sur cette table : l'interdiction
+3. **Aucun fichier dans un message.** Un document joint est un autre objet (§5.7.2). Il n'existe **aucune colonne** de fichier sur cette table : l'interdiction
    est structurelle, pas une règle d'écran (`messaging-spec` règle 21).
 
 #### `messaging.conversation_reads`
@@ -3830,12 +3832,11 @@ La **personne visée n'est jamais informée** de l'existence d'un signalement (`
 colonne ne la désigne, et aucune politique ne lui donne de lecture sur cette table. Le signalant, lui,
 apprend que son signalement a été **traité**, `outcome_code` restant interne (`12` RG84).
 
-#### `messaging.documents` — le canal contrôlé (conditionnel)
+#### `messaging.documents` — les documents joints
 
-> **Périmètre conditionnel, inchangé.** Le canal de documents est une **proposition** de
-> `messaging-spec` (question ouverte n° 4, reprise en `12` Q5, arbitre : le fondateur, avec **veto de
-> `expert-cybersecurite` sur l'absence d'analyse antivirale**). S'il est écarté, les **trois** tables
-> de ce paragraphe ne sont pas créées : aucune autre table n'en dépend.
+> **Retenu par le fondateur le 2026-12-19 (D112)**, sous veto d'`expert-cybersecurite` sur l'absence
+> d'analyse antivirale (`12` Q5). **§5.7.2 (2) amende cette table** : rattachement à la conversation et à un
+> canal, contrôle dans le seul fil commun, images seulement. En cas d'écart, §5.7.2 fait foi.
 
 | Colonne | Type | Contrainte |
 |---|---|---|
@@ -3846,7 +3847,7 @@ apprend que son signalement a été **traité**, `outcome_code` restant interne 
 | `label_code` | `text` | `not null` FK `messaging.document_labels` — `brief` · `moodboard` · `exemple_de_contenu` · `charte_de_marque` · `planning` · `autre` (`12` RG69). **Ni `contrat`, ni `devis`, ni `facture`** (`12` RG70, CA41) |
 | `label_comment` | `text` | Obligatoire sur `autre` |
 | `original_filename` | `text` | **Stocké pour l'agent, jamais renvoyé à un membre** — champ de texte libre, donc vecteur de coordonnées (`devis-jean-0612345678.pdf`, `12` RG69) |
-| `content_type` | `text` | `not null check (content_type in ('image/png','image/jpeg','application/pdf'))` — **voir la réserve E1-9 ci-dessous** |
+| `content_type` | `text` | `not null check (content_type in ('image/png','image/jpeg','image/webp'))` — images seulement (D112, `03` E1-9) |
 | `byte_size` | `bigint` | `not null check (byte_size > 0 and byte_size <= 10485760)` — 10 Mo (`12` RG68) |
 | `moderation_status` | `messaging.moderation_status` | `not null default 'pending'` — `pending` · `approved` · `rejected` |
 | `moderated_by_agent_id`, `moderated_at` | — | Couple lié au statut |
@@ -3894,7 +3895,7 @@ comment on column messaging.documents.original_filename is
    Visible du seul agent qui controle. Le membre voit label_code, rendu dans sa langue.';
 ```
 
-> **Réserve à lever avant la migration `0405` — le PDF.** `03` **E1-9** pose « images uniquement
+> **Le PDF : réserve close le 2026-12-19 (D112), images seulement.** Historique du raisonnement : `03` **E1-9** pose « images uniquement
 > (PNG, JPEG, WebP), **PDF refusé au MVP** », parce qu'un PDF servi depuis notre origine est un
 > **document actif**. La règle vise explicitement le portfolio et les pièces de vérification ; son
 > motif, lui, vaut tout autant ici. Or `12` RG68 liste **PDF, PNG, JPEG** — un brief sans PDF n'est
@@ -4414,6 +4415,135 @@ catalogue `backoffice.alert_definitions` (numéro à attribuer dans `15`), dont 
 simple nombre** — ni identifiant de signalement, ni conversation, ni message. L'alerte se referme
 seule dès qu'un second administrateur actif existe : la politique `reports_admin_queue` lui rend
 alors le signalement visible sans rien changer au code.
+
+---
+
+#### 5.7.2 Documents joints, échange direct, récapitulatif, alerte sur un montant (D112, `12` §F et §L)
+
+> **Date :** 2026-12-19 · **Source :** D112, `12` RG66 à RG75 et RG147 à RG166. **Proposition à valider par
+> `expert-database`** (modèle) et par **`expert-cybersecurite` (veto)** avant la migration `0403`. Aucune table de
+> `messaging` n'existe encore : tout s'écrit dans les migrations prévues, sans reprise.
+
+##### (1) L'échange direct : une conversation d'une autre nature, pas une table de plus
+
+| Colonne de `messaging.conversations` | Type | Contrainte |
+|---|---|---|
+| **`kind`** | `messaging.conversation_kind` | `not null`, sans valeur par défaut — `introduction` · `direct` |
+| `introduction_id` | `uuid` | Reste `unique` ; **n'est plus `not null`** |
+| **`direct_account_id`** | `uuid` | FK `identity.accounts` — le membre d'un échange direct |
+| **`subject`** | `text` | 3 à 80 caractères, échange direct seulement. Texte libre : jamais dans un e-mail ni un journal |
+
+```sql
+alter table messaging.conversations
+  -- « une conversation orpheline est impossible » reste vrai : chaque nature a son rattachement
+  add constraint conversations_kind_is_anchored check (
+    (kind = 'introduction' and introduction_id is not null
+                           and direct_account_id is null and subject is null)
+    or
+    (kind = 'direct'       and introduction_id is null
+                           and direct_account_id is not null
+                           and subject is not null                        -- un CHECK laisse passer NULL
+                           and length(btrim(subject)) between 3 and 80
+                           and state <> 'paused'));                       -- 12 RG151
+
+-- un seul echange direct non clos par membre (12 RG148)
+create unique index conversations_open_direct_idx
+  on messaging.conversations (direct_account_id)
+  where kind = 'direct' and state not in ('closed', 'archived');
+```
+
+**Le canal est celui de l'aparté du membre** (`advertiser_private` ou `creator_private`) : les politiques à canal
+constant de §5.7.1 s'appliquent **sans une ligne de plus**. Le déclencheur `assert_message_writable()` refuse, dans un
+échange direct, `common` et l'aparté de l'autre rôle ; un déclencheur sur `conversation_participants` refuse tout membre
+autre que `direct_account_id`. `on_message_inserted()` rend l'échange `active` à son premier message. Les messages
+système d'un échange direct s'écrivent dans ce canal : `messages_private_system_events` admet donc aussi
+`conversation.opened`, `.closed`, `.reopened`, `.archived`, `party.account_deleted` et `document.shared`, et le
+déclencheur réserve les cinq premiers aux échanges directs. `messaging.closure_reasons` gagne `demande_traitee`.
+
+Ouverture : `messaging.open_direct()` (`03` C(50)), à ajouter à la liste du §12.1 point 7. La file des échanges sans
+commercial (`12` RG149) attend l'arbitrage de `12` Q16.
+
+##### (2) Les documents : un canal, un contrôle seulement dans le fil commun
+
+`messaging.documents` (§5.7) change ainsi :
+
+| Colonne | Changement |
+|---|---|
+| **`conversation_id`** | Remplace `introduction_id` : un échange direct n'a pas de mise en relation |
+| **`channel`** | `messaging.message_channel`, `not null`, **sans valeur par défaut**, immuable |
+| **`uploader_role`** | `messaging.participant_role`, `not null`, copie au dépôt (R7) |
+| `content_type` | `image/png`, `image/jpeg`, `image/webp` ; **plus de PDF** (D112) |
+| `moderation_status`, `review_due_at` | **Nuls hors contrôle** : renseignés pour le seul document d'une **partie** dans le **fil commun** |
+| `available_at` | Égal à `created_at` quand il n'y a pas de contrôle |
+
+```sql
+alter table messaging.documents
+  add constraint documents_review_only_in_common check (
+    num_nonnulls(moderation_status, review_due_at)
+      = case when channel = 'common' and uploader_role <> 'agent' then 2 else 0 end),
+  add constraint documents_unreviewed_is_available check (
+    moderation_status is not null or available_at is not null),
+  add constraint documents_party_channel check (                          -- meme mur que messages
+    uploader_role = 'agent'
+    or (uploader_role = 'advertiser' and channel in ('common', 'advertiser_private'))
+    or (uploader_role = 'creator'    and channel in ('common', 'creator_private')));
+-- documents_available_requires_approval devient :
+--   check (available_at is null or moderation_status is null or moderation_status = 'approved')
+
+create policy documents_select_advertiser
+  on messaging.documents for select to influx_advertiser
+  using (channel in ('common', 'advertiser_private')
+         and (uploaded_by_account_id = (select influx.current_account_id()) or available_at is not null)
+         and exists (select 1 from messaging.conversation_participants p
+                      where p.conversation_id  = documents.conversation_id
+                        and p.account_id       = (select influx.current_account_id())
+                        and p.participant_role = 'advertiser'));
+-- miroir pour influx_creator avec ('common', 'creator_private')
+```
+
+- **La carte est un message système** (`document.available` dans le fil commun, `document.shared` ailleurs) qui porte
+  `document_id` et `uploader_role` dans `system_params`. Les non-lus comptent ces deux codes comme un message du
+  déposant. Un document **en attente ou refusé n'écrit aucun message** : `conversation_channel_activity` ne bouge pas,
+  donc rien ne fuit (`12` RG72). Le déposant et les agents le lisent dans `documents`.
+- **Plafond** de 10 par **déposant et par conversation** (`12` RG68), tenu par déclencheur ; un plafond commun serait
+  une fuite.
+- **Deux points antérieurs à D90, à réécrire avec la migration :** `document_downloads.signed_url_expires_at` disparaît
+  (plus d'URL signée, octets relayés par `apps/api`) ; les 10 Mo de `12` RG68 dépassent les 8 Mio du relais (§5.11) :
+  aligner l'un sur l'autre à la préparation du jalon.
+
+##### (3) Le récapitulatif
+
+**`messaging.recaps`** (append-only) : `id`, `conversation_id` (nature `introduction` seulement, par déclencheur),
+`proposed_by_account_id`, `deliverables` et `schedule` (`not null`), `validation`, `usage_rights` (500 caractères au plus
+chacun), `created_at`. **En vigueur = le plus récent** de la conversation : aucune colonne « remplacé » à tenir.
+
+**`messaging.recap_agreements`** (append-only) : `recap_id`, `participant_role` (`advertiser` · `creator`), **PK sur les
+deux**, `account_id`, `agreed_at`. Un déclencheur refuse l'accord sur un récapitulatif remplacé ou un fil ni `open` ni
+`active`, et écrit `recap.agreed` au second accord, sous verrou de la ligne `recaps`.
+
+Aucune colonne de montant, et **aucun lien avec `billing`** (`12` RG157, RG160).
+
+##### (4) L'alerte sur un montant confié
+
+**Aucune table.** `messaging.private_amount_source(p_conversation_id, p_channel, p_amounts numeric[])`, `security
+definer`, lecture seule, renvoie `advertiser`, `creator` ou rien (`03` C(53)). `apps/api` extrait les montants du
+brouillon ; la fonction extrait ceux des apartés concernés et de ceux du fil commun, avec la même règle de lecture,
+testée sur un corpus partagé. À ajouter au §12.1 point 7.
+
+##### Registre et tests
+
+Codes ajoutés à `audit.event_types` : `conversation.direct_opened`, `recap.proposed`, `recap.agreed`,
+`amount_warning.overridden` (conversation, canal, agent ; **jamais le montant**).
+
+| # | Vérification | Critère |
+|---|---|---|
+| TB1 | Document d'une partie, fil commun, non contrôlé : zéro ligne sous l'autre rôle, activité du canal inchangée ; visible après `available_at` | CA37, CA82 |
+| TB2 | Document d'aparté : zéro ligne sous l'autre rôle, toujours ; aucune entrée de file | CA83 |
+| TB3 | Onzième document d'un déposant refusé ; l'autre partie dépose encore | CA84 |
+| TB4 | Échange direct : second membre, canal `common` et second échange non clos refusés en base | CA85 |
+| TB5 | Accord donné pour l'autre rôle, deux fois, ou sur un récapitulatif remplacé : refusé ; deux accords simultanés : un seul `recap.agreed` | CA89 |
+| TB6 | `private_amount_source()` : refusée à un membre et à un agent non participant ; ne renvoie qu'un rôle | CA90 |
+| TB7 | `original_filename` illisible sous un rôle membre | CA38 |
 
 ---
 
@@ -5569,7 +5699,7 @@ responsable, **30 j** vers l'administrateur — `14` Q13, valeurs d'attente),
 |---|---|---|---|
 | `verification-evidence` | Captures et pièces de vérification | `apps/api` seul, par le passe-plat (≤ 8 Mio sur la seule route de dépôt d'une pièce, D82), WebP ré-encodé, jamais d'URL signée (`PUT` R2 SigV4 avec `If-None-Match: "*"`, D90) | **Agents seulement**, octets relayés par l'API, chaque ouverture journalisée (`verification.evidence_viewed`). Jamais un annonceur, jamais un autre créateur |
 | `portfolio` | Visuels de portfolio | `apps/api` seul, par le passe-plat (≤ 8 Mio sur la seule route de dépôt, D82 (7)), WebP ré-encodé sans métadonnée, clé `<account_id>/<item_id>.webp`, jamais d'URL signée *(amendé à la clôture de L2G)* | Le créateur (ses visuels) et les agents (ceux de leur entrée), octets relayés par l'API et lecture d'agent journalisée ; **l'annonceur : aucun droit au Lot 2**, sa lecture des visuels `approved` arrive avec la recherche du Lot 3 |
-| `introduction-documents` | Canal de documents (Lot 4, si D30/Q4 le retient) | Participants d'une mise en relation via le même adaptateur R2 (`D90`) | Contrepartie **après** modération |
+| `introduction-documents` | Documents joints de la messagerie (Lot 4, D112, §5.7.2) | Participants d'une conversation, via le même adaptateur R2 (`D90`) | Fil commun : contrepartie **après** contrôle ; aparté et échange direct : ses seuls lecteurs |
 | `legal-documents` | *Caduc en stockage objet* — versions publiées des CGU et politiques servies depuis PostgreSQL (`identity.terms_versions`) | Administrateur (publication SQL signée) | Tout le monde |
 | `brand-logo` | Logo de marque, WebP carré 512 px ≤ 1 Mio, ré-encodé sans métadonnée (D80, EC-L2B-6) | `apps/api` seul, par le passe-plat (≤ 2 Mio), jamais d'URL signée | `apps/api` seul, octets servis par l'API |
 
@@ -6579,10 +6709,10 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | **0402a** | **`billing_deals_at_reveal`** | **`lost_reasons`, `cancellation_reasons`, `non_monetary_reasons`, `deal_state_transitions`** (avec `cancelled`, **sans** `stalled` ni `disputed`), **`deals`** (bases fiscales, payeur et parts saisies, attributs de litige et d'enlisement, champs d'estimation de contournement), **`deal_field_changes`** avec `is_financial_field` et son motif obligatoire, et le déclencheur d'historisation — **avancées du Lot 5** (arbitrage du 2026-09-19). **Dépendance stricte : doit s'appliquer avant `0402`**, qui crée l'affaire à la révélation | Oui tant qu'aucune affaire réelle n'existe ; **non** ensuite (donnée comptable, §11.3) |
 | 0402 | `matching_reveal_function` | `reveal_identity()` `SECURITY DEFINER`, `REVOKE` de colonnes, **création de l'affaire à l'état `open`**. **Dépend de `0402a`** | Oui |
 | **0402c** | **`matching_introduction_emails`** | **`introduction_emails`**, ses contraintes de chronologie, ses trois index, l'unicité du `provider_message_id` | Oui |
-| 0403 | `messaging_core` | Conversations (**pause motivée, clôture réouvrable, `reopen_count`**), **`pause_reasons`**, **`conversation_state_transitions` et son déclencheur**, participants, messages, lectures, **les 10 codes `conversation.*` de `audit.event_types`** ; **apartés (§5.7.1)** : type `message_channel`, `messages.channel` sans valeur par défaut et ses deux contraintes, politiques par canal, **`conversation_channel_activity`** (sans `conversations.last_message_at`), déclencheurs `assert_message_writable` et `on_message_inserted`, curseurs par canal | Oui |
+| 0403 | `messaging_core` | Conversations (**pause motivée, clôture réouvrable, `reopen_count`**), **`pause_reasons`**, **`conversation_state_transitions` et son déclencheur**, participants, messages, lectures, **les 10 codes `conversation.*` de `audit.event_types`** ; **apartés (§5.7.1)** : type `message_channel`, `messages.channel` sans valeur par défaut et ses deux contraintes, politiques par canal, **`conversation_channel_activity`** (sans `conversations.last_message_at`), déclencheurs `assert_message_writable` et `on_message_inserted`, curseurs par canal ; **§5.7.2 (D112)** : `conversations.kind`, échange direct, `open_direct()` | Oui |
 | 0404 | `messaging_supervision` | **`access_reasons`**, `conversation_access_log` (**`reason_code` non nul, `read_session_id`, `channel` sans valeur par défaut**), `read_conversation()` **à canal obligatoire**, **`REVOKE SELECT` sur `messages` aux agents**, index partiel des lectures d'apartés | Oui |
 | **0406** | **`backoffice_alert_instances`** | **`alert_closure_reasons`**, **`alert_instances`** et ses deux index, **les codes `alert.*` et `queue.claim_forced_release`**. Au Lot 4 : les premières alertes d'événement sont les détections de coordonnées et les signalements | Oui |
-| 0405 | `messaging_safety` | `contact_detections` (**`warned_before_send`, `sent_despite_warning`**), `reports` (**`agent_author_account_id`, son déclencheur et ses deux politiques**, §5.7.1), **`document_labels`**, **`document_rejection_reasons`**, `documents` (**`available_at`**), **`document_downloads`**, **les 7 codes `report.*`, `detection.*` et `document.*`** *(les quatre tables de documents restent conditionnelles au canal)* | Oui |
+| 0405 | `messaging_safety` | `contact_detections` (**`warned_before_send`, `sent_despite_warning`**), `reports` (**`agent_author_account_id`, son déclencheur et ses deux politiques**, §5.7.1), **`document_labels`**, **`document_rejection_reasons`**, `documents` (**`available_at`**), **`document_downloads`**, **les 7 codes `report.*`, `detection.*` et `document.*`** ; **§5.7.2 (D112)** : `documents.channel`, `conversation_id`, politiques par canal, **`recaps`**, **`recap_agreements`**, `private_amount_source()` | Oui |
 | **Lot 5** | | | |
 | ~~0501~~ | ~~`billing_deals`~~ | **Supprimée le 2026-09-19 : son contenu est passé en `0402a`** (Lot 4). Le Lot 5 n'apporte **aucune table `billing` nouvelle** — seulement les écrans de saisie du pipeline | — |
 | 0501 | **`billing_commission_receipts`** | **`commission_receipts`** append-only, ses contraintes, son index, le déclencheur qui maintient `deals.commission_received_total_minor` (`14` E1) | Oui tant qu'aucun règlement réel n'existe ; **non** ensuite |
@@ -6678,7 +6808,7 @@ l'interface Supabase. Le rôle qui applique les migrations est **le propriétair
 | **Q2** | **Une mise en relation peut-elle donner lieu à plusieurs affaires** (une seconde collaboration avec la même marque, plus tard) ? Le modèle pose `deals.introduction_id` **unique** | Si la réponse est oui, l'unicité saute et le rattachement comptable devient ambigu. Ma recommandation : garder l'unicité, une nouvelle collaboration = une nouvelle mise en relation |
 | ~~Q3~~ | ~~Après révélation, la marque voit-elle les chiffres exacts d'audience ?~~ | **Close le 2026-09-19 par `07` RG45 et RG59 : chiffres exacts visibles après révélation**, accompagnés obligatoirement de leur source et de leur date. Le `GRANT` du §5.2 est élargi en conséquence. **Reste soumis à `expert-cybersecurite`** (§12.1, point 3), qui arbitre la liste exacte des colonnes révélées |
 | **Q4** | **Plafond de candidatures actives** par créateur, **durée de validité** du code de propriété, **délai de grâce** après péremption du badge | Ce sont des paramètres ; je les veux **en table** (`backoffice.sla_policies` ou équivalent), pas en constantes — mais il faut des valeurs de départ |
-| **Q5** | **Le canal de documents** (§5.7) est-il retenu ? | Deux tables et un compartiment Storage en dépendent, rien d'autre |
+| ~~Q5~~ | ~~Le canal de documents (§5.7) est-il retenu ?~~ | **Close le 2026-12-19 par D112 : oui**, joint depuis la saisie, sans onglet (§5.7.2) |
 
 ### 12.5 Pour le fondateur
 
@@ -6727,7 +6857,7 @@ pour que le modèle ne comporte pas de manque, et chacun peut être rouvert par 
 |---|---|---|---|
 | 1 | ~~**Moment de création de l'affaire (`billing.deals`)**~~ | **TRANCHÉ le 2026-09-19 par `chef-de-projet` — et dans le sens inverse de ma proposition.** L'affaire est créée **automatiquement, à l'état `open`, dans la transaction de révélation**, une par mise en relation (`03` C(21) étape 4, `13` RG74, `01` §6). **Raison décisive :** sans affaire, une mise en relation **perdue** n'a nulle part où porter son **motif de perte typé**, et la donnée de transformation attendue par **A8** disparaît. Mon objection de dépendance entre migrations était fondée et se règle autrement : **six tables `billing` sont avancées au Lot 4** (migration `0402a`, juste avant `0402`) ; seules la **saisie** des montants et la table des règlements (`commission_receipts`) restent au Lot 5. Détail et conséquences au **§5.6** | **Clos** — `chef-de-projet`, 2026-09-19 |
 | 2 | **Un fil archivé peut-il être rouvert ?** `12` RG22 autorise la réouverture d'un fil **clos** ; l'archivage intervient 90 jours après la clôture et RG111 précise qu'un fil archivé reste lisible | **Non au MVP** : `archived` n'a **aucune transition sortante** dans `messaging.conversation_state_transitions`. Rouvrir une négociation endormie depuis trois mois produit une **nouvelle** mise en relation, donc une preuve d'intermédiation neuve — ce qui est plus sain pour la créance V2. Ouvrir cette transition est **une ligne de données**, si le produit le demande | `product-owner` (`12` Q7) |
-| 3 | **PDF dans le canal de documents, et absence d'analyse antivirale** — `12` RG68 liste PDF, PNG, JPEG ; `03` **E1-9** refuse le PDF au MVP, et **E1-11** demande explicitement la réouverture du sujet antiviral « si un canal de documents est ouvert » | **`application/pdf` n'est pas chargé dans la contrainte tant que les deux conditions d'E1-9 ne sont pas tenues** (origine distincte, `Content-Disposition: attachment`). Ajouter une valeur à un `CHECK` n'est pas une migration destructive ; en retirer une l'est | **`expert-cybersecurite` — veto** (`12` Q5) + Fondateur pour le périmètre du canal |
+| 3 | **PDF dans le canal de documents, et absence d'analyse antivirale** — `12` RG68 liste PDF, PNG, JPEG ; `03` **E1-9** refuse le PDF au MVP, et **E1-11** demande explicitement la réouverture du sujet antiviral « si un canal de documents est ouvert » | **`application/pdf` n'est pas chargé dans la contrainte tant que les deux conditions d'E1-9 ne sont pas tenues** (origine distincte, `Content-Disposition: attachment`). Ajouter une valeur à un `CHECK` n'est pas une migration destructive ; en retirer une l'est | **PDF écarté par D112 (2026-12-19).** Reste l'antivirus : **`expert-cybersecurite` — veto** (`12` Q5) |
 | 4 | **Base légale de la prise de connaissance de la supervision** — `identity.terms_acceptances.nature = 'acknowledgement'` (`12` RG104) | La ligne est enregistrée comme une **prise de connaissance**, jamais comme un consentement, et la contrainte de base l'empêche d'être présentée autrement. **La qualification juridique, elle, n'est pas tranchée ici** | **`expert-conformite-rgpd` — veto** (`12` Q1) + juriste |
 | 5 | **Conservation des refus de partie et de leurs motifs** — `13` Q11 | Conservation **au même titre que la mise en relation** (les colonnes vivent sur `introductions`), donc **sans purge propre** : purger le motif d'un refus laisserait une mise en relation refusée sans raison. Le motif reste **invisible de l'autre partie pour toujours**, ce qui est une règle d'accès, pas de durée | `expert-conformite-rgpd` — **veto** |
 | 6 | **Plafond de 10 documents par mise en relation** (`12` RG68) | Tenu par **déclencheur**, pas par `CHECK` : une contrainte ne peut pas compter des lignes sœurs. Même schéma que les plafonds de candidature (§5.6), donc **atomique sous concurrence**. La valeur part dans `backoffice.operational_settings` | `product-owner` (valeur) ; la forme est tranchée |

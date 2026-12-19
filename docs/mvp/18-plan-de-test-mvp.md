@@ -1591,7 +1591,8 @@ détection.
 - [ ] I-3 : empreinte de tête de la chaîne publiée hors de la base
 - [ ] I-11 : contrôle croisé X3 (nocturne) et revue X4 (hebdomadaire) en place
 - [ ] **Non automatisable** : le fondateur a tranché **D39** (délai de traitement de la file), et le délai est **mesuré et affiché** au tableau de bord dès le premier jour
-- [ ] **Non automatisable** : **D30** tranchée (politique de signalement des coordonnées), y compris le traitement des cas N2 et N3 de la liste blanche (§6.4)
+- [ ] **D30** : tranchée le 2026-12-19 (prévenir l'auteur, signaler au commercial, ni masquer ni bloquer) ; cas N2 et N3 de la liste blanche (§6.4) : `12` RG47, CA91
+- [ ] **D112** : `03` **T20**, `04` §5.7.2 **TB1 à TB7** et `12` **CA82 à CA92** passent (documents, échange direct, récapitulatif, alerte sur un montant)
 - [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUXX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué
 
 ---

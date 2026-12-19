@@ -283,11 +283,13 @@ transformerait chaque faux positif en incident.
 - Effet : un signalement visible par le commercial sur le fil, et une entrée dans la liste d'alertes.
 - Ce qui n'arrive pas : aucun masquage, aucun blocage d'envoi, **aucune sanction automatique**.
 - Faux positifs assumés : un nom de domaine dans un brief n'est pas une tentative de contournement.
-- **Pièces jointes interdites** dans la messagerie : vecteur de contournement, surface de sécurité et
-  charge de modération hors de portée au MVP.
+- **Pièces jointes libres interdites** dans la messagerie : vecteur de contournement et surface de
+  sécurité. *(D112, 2026-12-19)* Images seulement, contrôlées par un agent avant transmission dans le fil
+  commun (`12` §F).
 - On stocke le **type** de motif et sa position, pas une copie du message.
 
-Politique exacte et formulation : **D30**.
+Politique tranchée le 2026-12-19 (**D30**) : l'auteur est prévenu avant l'envoi, le commercial reçoit le
+signalement, rien n'est masqué ni bloqué. Formulation : `12` RG43.
 
 ### M6 — L'indicateur de contournement, fortement allégé
 
@@ -554,7 +556,7 @@ Ce dispositif **ne protège pas** contre :
 | # | Sujet | Arbitre | Échéance |
 |---|---|---|---|
 | **D29** | **Durée de la fenêtre de non-contournement** et régime asymétrique B2B / B2C. Recommandation à instruire avec le juriste ; plus la fenêtre est longue, plus elle est contestable côté consommateur. | **Fondateur** + juriste | **Lot 1** (la clause part avec les CGU de la première mise en ligne) |
-| **D30** | Politique de signalement des coordonnées (formulation, seuils, visibilité) ; pièces jointes interdites confirmées | `product-owner` + `expert-ux` + Fondateur | Lot 4 |
+| **D30** | Politique de signalement des coordonnées — **tranchée le 2026-12-19** (documents joints : D112) | Fondateur | Fait |
 | **D32** | Portée rétroactive de la commission V2 — **tranchée par A5** : clause posée dès le jour 1, usage suspendu pendant le pilote. **Reste à sécuriser la rédaction du moratoire** (§8.3) pour qu'il ne vaille pas renonciation. | Fondateur (tranché) + **juriste** (rédaction) | Lot 1 |
 | **D33** | Apollo et créateurs particuliers — **orientation fondateur (A7) : tous les inscrits**. `expert-conformite-rgpd` instruit, **veto maintenu**, validation d'un juriste **obligatoire avant la mise en ligne du Lot 1**. Sans lien direct avec ce document, mais même échéance et même juriste. | `expert-conformite-rgpd` + Fondateur + juriste | Lot 1 |
 | **D39** | **SLA de la file de validation** : délai maximal, horaires et jours couverts, ce qui se passe au-delà. **Recommandation : prise en charge sous 4 h ouvrées, décision sous 1 jour ouvré, escalade administrateur à J+1, information systématique de l'initiateur.** | **Fondateur** + `product-owner` | Lot 4, à instrumenter dès l'ouverture |

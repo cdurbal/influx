@@ -130,7 +130,7 @@ jamais dérivées d'un pourcentage écrit dans le code.
 - [ ] Montants en entiers ou `numeric` exact, devise ISO 4217, jamais de flottant
 - [ ] Toute modification de montant ou de date historisée
 - [ ] Pas d'affaire sans `introduction`
-- [ ] Pièces jointes interdites ; détection en signalement, pas en masquage
+- [ ] Documents joints contrôlés dans le fil commun (D112) ; coordonnées signalées, ni masquées ni bloquées (D30)
 - [ ] Indicateurs instrumentés, **commission encaissée** en premier
 - [ ] Points juridiques listés pour le juriste, sans rédaction juridique de notre part
 
