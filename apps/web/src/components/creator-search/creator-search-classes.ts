@@ -7,6 +7,7 @@ import {
   BUTTON_BASE_CLASSES,
   BUTTON_VARIANT_CLASSES,
 } from "@/components/member/ui/button-classes";
+import { FILTER_SELECT_CLASSES } from "@/components/member/ui/filter-bar-classes";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
 import { cn } from "@/components/ui/class-names";
@@ -39,6 +40,23 @@ export const SEARCH_CONTEXT_CLASSES =
 /** A compact list of the band (S13, S14): its visible label, then the select without a frame (C30's). */
 export const SEARCH_INLINE_FIELD_CLASSES =
   "inline-flex min-h-(--size-touch-target) items-center gap-1";
+
+/**
+ * « Liée à » alone (RULU-1): a native select is as wide as its longest option, here a campaign title of up to 140
+ * characters. The field never passes its line: its label stays on one line, the list shrinks and cuts its value with an
+ * ellipsis (the open list shows each title whole). Its wrapper is that of C30 without `shrink-0`, which the scrolling
+ * bar of the filters needs and this line must not have.
+ */
+export const SEARCH_CAMPAIGN_FIELD_CLASSES = cn(
+  SEARCH_INLINE_FIELD_CLASSES,
+  "max-w-full min-w-0 whitespace-nowrap",
+);
+export const SEARCH_CAMPAIGN_WRAPPER_CLASSES =
+  "relative inline-flex min-w-0 items-center";
+export const SEARCH_CAMPAIGN_SELECT_CLASSES = cn(
+  FILTER_SELECT_CLASSES,
+  "min-w-0 max-w-full truncate",
+);
 
 /** The explanation of the sort (C26 `fold`, B Q15): its text under its summary when open, no height animated. */
 export const SEARCH_SORT_EXPLAIN_CLASSES = "min-w-0";

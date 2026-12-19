@@ -10,7 +10,7 @@
 | M | M.md | commit | sonnet | medium | integrateur | fait | RUDS-6 report motivé : repos api 164 MB (2 % de 8 GB) lu sur staging ; charge non pilotable sans compte d agent (mot de passe+TOTP), RULT-M |
 | 06 | 06.md | commit | sonnet | medium | expert-ux | fait | 07 §3 « État » : 81 écrans, aucun « fait » avant F1, réserves = 217 CA ; 09 : 11 composants, tous avec module |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | RULU-0 à 15 : revue sans navigateur ; 2 défauts JALON (fix-1, fix-2) ; causes à accorder et S02 à décider à F1 |
-| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | fondateur 2026-12-19 : « valider fix-1,fix-2 » ; RULU-1, barre de filtres à 320 px |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | RULU-1 vu au rendu : « Liée à » (pas le tri) ; champ borné à sa ligne, valeur coupée ; 3 entrées de reflux retirées ; 1280/1440 inchangés |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | fondateur 2026-12-19 : « valider fix-1,fix-2 » ; RULU-2, badge de révélation à 320-375 px |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

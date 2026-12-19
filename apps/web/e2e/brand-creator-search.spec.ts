@@ -15,6 +15,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { removeOwnCampaigns } from "./support/campaign-cleanup";
+import { seedCampaignInState } from "./support/campaign-states";
 import {
   EXACT_FOLLOWERS,
   fillSearchBucket,
@@ -30,6 +31,7 @@ import {
 import { focusedElement } from "./support/focus";
 import { expect, open, test, title } from "./support/journey";
 import { expectNoPrice } from "./support/no-price";
+import { overflowsOf } from "./support/overflow";
 
 test.afterAll(async () => {
   await retireSearchCreators();
@@ -586,6 +588,56 @@ test("RUH-02: a pill refused by the bucket (429) leaves the address, the pill an
     await expect(
       main.getByRole("link", { name: copy.request.link }).last(),
     ).toBeVisible();
+  });
+});
+
+/** 120 characters, under the 140 of a campaign title: one long option is enough to widen a native list (RULU-1). */
+const LONG_CAMPAIGN_TITLE =
+  "Routine éclat d'hiver : sérum à la vitamine C, crème de nuit et huile sèche, pour toutes les peaux sensibles ".padEnd(
+    120,
+    "e",
+  );
+
+test("RUL-fix-1: a campaign title of 120 characters in « Liée à » never scrolls the page sideways (WCAG 1.4.10), in French and in English at 320 and 375 px", async ({
+  page,
+}) => {
+  await seedSearchableCreators(SIX);
+  await withSearchSwitch("open", async () => {
+    const brand = await signedInBrand(page, "fr");
+    const id = await seedCampaignInState(page, {
+      title: LONG_CAMPAIGN_TITLE,
+      state: "pending_review",
+      decider: brand.accountId,
+    });
+    // the address holds the campaign (the list shows its title), the search is served without it: the journal of the
+    // search is only ever added to, and a line naming the campaign would keep the cleanup from removing it
+    await page.route(
+      (url) => url.pathname.endsWith("/v1/creator-search"),
+      async (route) => {
+        const body = route.request().postDataJSON() as { campaignId?: string };
+        delete body.campaignId;
+        await route.continue({ postData: JSON.stringify(body) });
+      },
+    );
+    for (const [locale, segment] of [
+      ["fr", "createurs"],
+      ["en", "creators"],
+    ] as const) {
+      for (const width of [320, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        await open(
+          page,
+          `/${locale}/${segment}?F6=${SEARCH_COUNTRY}&campaign=${id}`,
+        );
+        const main = page.locator("main");
+        await expect(main.locator("[data-search-card]")).toHaveCount(6);
+        const list = main.locator('select[name="campaign"]');
+        await expect(list.locator("option:checked")).toHaveText(
+          LONG_CAMPAIGN_TITLE,
+        );
+        expect(await overflowsOf(page, {}), `${locale}, ${width}`).toEqual([]);
+      }
+    }
   });
 });
 

@@ -207,14 +207,11 @@ const OVERFLOW_WINDOWS: readonly VisualWindow[] = [
 
 /**
  * RUL-fix-1 (to the founder): the states whose page still scrolls sideways at 320 px, found by RUL-T8 and not corrected in
- * this line (product code is not touched here): the sort of the search results, which does not shrink to the window (the
- * label of its `select` ends at 343 px), and the line of badges of the preview after the send, which does not wrap (377 px).
+ * this line (product code is not touched here): the line of badges of the preview after the send, which does not wrap
+ * (377 px). Those of the search results are corrected (RUL-fix-1: « Liée à », not the sort, was as wide as a title).
  * Listed as the deviations are: a difference not listed fails, and so does a listed one that no longer shows.
  */
 const SUBMITTED_REFLOW: Readonly<Record<string, readonly string[]>> = {
-  "E02.1:resultats": ["overflow 320: document: 343 > 320"],
-  "E02.1:chargement": ["overflow 320: document: 343 > 320"],
-  "E02.1:vide": ["overflow 320: document: 343 > 320"],
   "E15.1:apres": ["overflow 320: document: 377 > 320"],
 };
 
