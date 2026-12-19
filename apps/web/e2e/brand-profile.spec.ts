@@ -179,7 +179,7 @@ async function storedTaglineOf(accountId: string): Promise<string | null> {
 /** The contact page typed on step 3: a full address in https, read back as text (RUFS-1). */
 const CONTACT_URL = "https://exemple.com/contact";
 
-test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01, RUF-AX: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
+test("E10.2-CA03, E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01, RUF-AX: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
   page,
 }) => {
   const copy = COPY.fr;

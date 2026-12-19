@@ -48,7 +48,7 @@ const SIX = [
   { topic: "gaming" },
 ];
 
-test("L3F-E1: the search closed keeps the criteria and the request for a selection (D38, CA59), in French at 375 px", async ({
+test("E02.1-CA29: L3F-E1: the search closed keeps the criteria and the request for a selection (D38, CA59), in French at 375 px", async ({
   page,
 }) => {
   const copy = frCreatorSearch;
@@ -107,7 +107,7 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
   });
 });
 
-test("L3F-E1: below the threshold the screen is the same for 0 and for 4 profiles, and the widenings are the contract's (RG58, RG60, CA35, CA37), in French", async ({
+test("E02.1-CA22: L3F-E1: below the threshold the screen is the same for 0 and for 4 profiles, and the widenings are the contract's (RG58, RG60, CA35, CA37), in French", async ({
   page,
 }) => {
   const copy = frCreatorSearch;
@@ -148,7 +148,7 @@ test("L3F-E1: below the threshold the screen is the same for 0 and for 4 profile
   });
 });
 
-test("L3F-E1: the results come as cards with their reasons, the sort and the criteria change the search, nothing identifying is shown (RG41, RG44, RG48), in English at 1 440 px", async ({
+test("E02.1-CA07: L3F-E1: the results come as cards with their reasons, the sort and the criteria change the search, nothing identifying is shown (RG41, RG44, RG48), in English at 1 440 px", async ({
   page,
 }) => {
   const copy = enCreatorSearch;
