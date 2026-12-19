@@ -51,3 +51,4 @@ Les dix critères de `05` §9, chacun avec sa preuve :
 
 ## Revue
 (rempli par `/jalon-run` : `RULT-n`, `RULS-n`, `RULU-n`, une ligne chacun)
+- RULT-M — RUDS-6 (EC-RUD-S-1) : **report motivé**, non mesuré. Lu : `railway metrics -s api -e staging --memory --since 6h` : 164 MB (2 %), moyenne 164 MB, max 165 MB, limite 8,00 GB, soit un repos à 2 % et une marge de 98 % ; aucune charge entre-temps. Manque : dix recherches identifiées à 20 couvertures exigent une session d agent backoffice (mot de passe + TOTP, code d invitation par e-mail réel) dont aucun identifiant n est disponible à l agent ; créer ou réinitialiser ce compte est une action d identité hors du périmètre de M. À faire par le fondateur ou une session munie du compte d agent de `staging` : lancer les dix recherches, puis relever `railway metrics -s api -e staging --memory --since 30m`. Aucune commande ne nomme `production`.
