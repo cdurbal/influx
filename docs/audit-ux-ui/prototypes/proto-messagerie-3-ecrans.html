@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette · Les trois écrans à la fois</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<style>
+  /* Démonstration : trois téléphones reliés, dans la géométrie du sélecteur (marque, commercial, créateur). */
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  .t-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2) var(--spacing-5); padding: var(--spacing-3) var(--spacing-5); border-bottom: var(--border-width-thin) solid var(--color-border-default); }
+  .t-top h1 { font-family: var(--font-display); font-weight: var(--font-weight-extrabold); }
+  .t-top p { color: var(--color-text-secondary); font-size: var(--text-sm); flex: 1 1 24rem; }
+  .t-top .btn { min-height: 2.25rem; padding: 0 var(--spacing-4); font-size: var(--text-sm); }
+  .t-row { flex: 1; display: flex; gap: var(--spacing-5); justify-content: safe center; overflow-x: auto; padding: var(--spacing-4) var(--spacing-5) var(--spacing-5); }
+  .t-ph { display: flex; flex-direction: column; gap: var(--spacing-2); width: 24.375rem; flex-shrink: 0; }
+  .t-ph h2 { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); min-height: 2rem; font-size: var(--text-sm); }
+  .t-ph h2 b { font-family: var(--font-display); }
+  .t-ph h2 span { color: var(--color-text-secondary); }
+  .t-ph iframe { flex: 1; width: 100%; min-height: 38rem; border: var(--border-width-thin) solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-page); }
+</style>
+</head>
+<body>
+<header class="t-top">
+  <h1>Les trois écrans à la fois</h1>
+  <p>Écrivez dans un écran, regardez les deux autres. Un message privé de Nike n'apparaît que chez le commercial.</p>
+  <button class="btn btn--secondary" type="button" data-go="prive">Essai : espaces privés</button>
+  <button class="btn btn--secondary" type="button" data-go="commun">À trois</button>
+  <button class="btn btn--secondary" type="button" id="theme" aria-pressed="false">Mode clair</button>
+  <a class="link" href="proto-messagerie.html">Un seul écran</a>
+</header>
+<main class="t-row">
+  <section class="t-ph"><h2><b>Nike</b><span>Sarah, marque</span></h2><iframe title="Écran de la marque" src="proto-messagerie.html?cadre&amp;pont#marque/c123/commun"></iframe></section>
+  <section class="t-ph"><h2><b>INFLUXX</b><span>Camille, commercial</span></h2><iframe title="Écran du commercial" src="proto-messagerie.html?cadre&amp;pont#commercial/c123/commun"></iframe></section>
+  <section class="t-ph"><h2><b>Lina Foulée</b><span>créateur</span></h2><iframe title="Écran du créateur" src="proto-messagerie.html?cadre&amp;pont#createur/c123/commun"></iframe></section>
+</main>
+<script>
+  /* Relais : chaque opération est rejouée dans les deux autres cadres, qui appliquent leurs propres droits. */
+  var F = Array.prototype.slice.call(document.querySelectorAll("iframe")).map(function (f) { return f.contentWindow; });
+  window.addEventListener("message", function (e) { if (F.indexOf(e.source) === -1 || !e.data || !e.data.influxxOp) return; F.forEach(function (w) { if (w !== e.source) w.postMessage(e.data, "*"); }); });
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { var p = b.getAttribute("data-go") === "prive"; F[0].postMessage({ influxxGo: "marque/c123/" + (p ? "prive" : "commun") }, "*"); F[1].postMessage({ influxxGo: "commercial/c123/" + (p ? "marque" : "commun") }, "*"); F[2].postMessage({ influxxGo: "createur/c123/" + (p ? "prive" : "commun") }, "*"); }); });
+  document.getElementById("theme").addEventListener("click", function () { var on = this.getAttribute("aria-pressed") !== "true"; this.setAttribute("aria-pressed", String(on)); F.forEach(function (w) { w.postMessage({ influxxTheme: on ? "clair" : "sombre" }, "*"); }); });
+</script>
+</body>
+</html>
