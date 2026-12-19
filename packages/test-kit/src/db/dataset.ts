@@ -242,6 +242,14 @@ export const CAMPAIGN_PHOTO_IDS = {
   b: "00000000-0000-4000-8000-00000000ff33",
 } as const;
 
+/**
+ * 0401 (L4A line 01): one WITHDRAWN brand contact request of advertiser B towards creator B, without
+ * campaign, and the counter of its year, so that T2 finds a row in matching.introductions and in
+ * matching.reference_counters. Withdrawn, it holds no active pair and reveals nothing.
+ */
+export const INTRODUCTION_ID_B = "00000000-0000-4000-8000-00000000ff34";
+export const INTRODUCTION_REFERENCE_B = "MER-2025-000001";
+
 export function isInternalRole(role: BusinessRoleName): boolean {
   return role === "agent" || role === "admin";
 }
@@ -754,6 +762,19 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          set lifted_at = '2026-01-02T00:00:00Z',
              lifted_by_account_id = ${accountIdOf("advertiser", "b")}
        where id = ${PARTY_BLOCK_ID_B} and lifted_at is null`;
+    // 0401 (L4A): one withdrawn introduction of the pair (advertiser B, creator B), and its counter
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, advertiser_account_id, creator_account_id,
+         advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
+         updated_at)
+      values (${INTRODUCTION_ID_B}, ${INTRODUCTION_REFERENCE_B}, 'brand_contact_request',
+              ${accountIdOf("advertiser", "b")}, ${accountIdOf("creator", "b")}, 'FR', 'FR',
+              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z')
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 1)
+      on conflict do nothing`;
     // 0217 (L2D): the identifying objects of each creator. The identity row comes with the
     // storefront (trigger, or the reprise of 0217 on an older stack); one primary network line with
     // its exact figures and one row per audience dimension; one refused sector; one history row

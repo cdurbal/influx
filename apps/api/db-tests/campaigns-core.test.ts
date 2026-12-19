@@ -917,7 +917,9 @@ describe("L3B-T3 the codes of Lot 3 and the closed lists (04 §4.3, modele §3)"
           }[]
         >`
         select code, domain, subject_type, severity, export_class from audit.event_types
-         where domain in ('campaigns', 'matching', 'search') order by code`,
+         where domain in ('campaigns', 'matching', 'search')
+           -- the 18 codes of 0401 (L4A) are held by db-tests/introductions-core.test.ts
+           and code not like 'introduction.%' order by code`,
     );
     expect(rows).toEqual([
       {

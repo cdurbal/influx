@@ -2438,6 +2438,66 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0401 (L4A line 01, l4a/modele.md §3, §12 avis 2): the introduction and its lists. No member
+  // right (their read is the projection read_own_introductions(), 0408; a RESTRICTIVE policy
+  // refuses every row to the members); agents and admins read in aal2 the 26 queue columns of an
+  // introduction (never the accounts, the campaign, the texts, the terms nor the search) and the
+  // two lists; nobody reads the transitions nor the counters; nobody writes (03 T18 h).
+  {
+    table: "matching.introductions",
+    source:
+      "0401 (04 §5.6, 13 RG20 to RG27; l4a/modele §2, §3): the introduction, written by the doors " +
+      "of influx_intro_owner only, its queue columns read by an agent or an admin in aal2",
+    probeColumn: "reference",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0401 (modele §3): agent and admin read the queue columns in aal2, never write them",
+      },
+    }),
+  },
+  {
+    table: "matching.rejection_reasons",
+    source:
+      "0401 (04 §5.6 list A; 13 RG83, 11 RG92): the typed reasons of a refusal by INFLUXX and the " +
+      "refusal B marker",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0401 (modele §3): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "matching.decline_reasons",
+    source:
+      "0401 (04 §5.6 list B; 13 RG82 to RG87): the reasons of a party that declines, never told " +
+      "to the other party",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0401 (modele §3): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "matching.introduction_transitions",
+    source:
+      "0401 (04 §5.6): the legal state changes, read by the trigger of the transitions only",
+    probeColumn: "from_status",
+    expected: {},
+  },
+  {
+    table: "matching.reference_counters",
+    source:
+      "0401 (04 § reference_counters): the yearly counter of the references, read by the opening " +
+      "door only (0407)",
+    probeColumn: "year",
+    expected: {},
+  },
 ];
 
 /**
@@ -2474,6 +2534,41 @@ export const FOREIGN_SCHEMAS_OWNED_BY_MIGRATION_ROLE = [
   "_realtime",
   "extensions",
 ] as const;
+
+/**
+ * 0401 (l4a/modele.md §3): the queue columns of matching.introductions that agents and admins read
+ * in aal2. Never advertiser_account_id, creator_account_id, campaign_id, origin_reason,
+ * decline_comment, declined_by_account_id, the two terms ids nor source_search_query_id (the
+ * identities and the texts come through the claim, 0409).
+ */
+export const INTRODUCTION_QUEUE_COLUMNS: readonly string[] = [
+  "id",
+  "reference",
+  "origin",
+  "status",
+  "proposal_batch_id",
+  "owner_agent_id",
+  "advertiser_country_at_intro",
+  "creator_country_at_intro",
+  "advertiser_accepted_at",
+  "creator_accepted_at",
+  "identity_revealed_at",
+  "rejection_reason_code",
+  "expiry_reason",
+  "declining_side",
+  "decline_reason_code",
+  "declined_at",
+  "sla_due_at",
+  "claimed_by_agent_id",
+  "claimed_at",
+  "claim_expires_at",
+  "decided_at",
+  "seconds_to_claim",
+  "seconds_to_decision",
+  "sla_breached",
+  "created_at",
+  "updated_at",
+];
 
 /**
  * T2.7: the EXACT snapshot of the privileges held by the roles of the closed list of 03 P7 on our
@@ -8220,6 +8315,16 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_privacy_definer|column|profiles.creator_public_networks.${column}|SELECT`,
   ),
+  // 0401 (L4A line 01, l4a/modele.md §3, §12 avis 2): agents and admins read in aal2 the queue
+  // columns of an introduction and the two lists of reasons; no write, nothing to any member
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|schema|matching|USAGE`,
+    `${role}|table|matching.rejection_reasons|SELECT`,
+    `${role}|table|matching.decline_reasons|SELECT`,
+    ...INTRODUCTION_QUEUE_COLUMNS.map(
+      (column) => `${role}|column|matching.introductions.${column}|SELECT`,
+    ),
+  ]),
 ];
 
 /**
@@ -8232,7 +8337,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
  * twenty-five from L3C with influx_campaign_review_definer, 0307, twenty-six from L3D with
  * influx_campaign_feed_definer, 0314, twenty-seven from L3E with influx_search_admin_definer, 0316,
  * twenty-eight with influx_creator_search_definer, 0319, twenty-nine from L3G with
- * influx_agent_search_definer, 0328),
+ * influx_agent_search_definer, 0328, thirty from L4A with influx_intro_owner, 0401),
  * memberships.
  */
 export const EXPECTED_ROLES: Readonly<
@@ -8286,6 +8391,8 @@ export const EXPECTED_ROLES: Readonly<
   influx_creator_search_definer: { login: false, memberOf: [] },
   // 0328 (L3G, l3g/modele §1): the owner of the agents' identified door of the creator search
   influx_agent_search_definer: { login: false, memberOf: [] },
+  // 0401 (L4A, l4a/modele.md §12 avis 8): the owner of the cycle of an introduction
+  influx_intro_owner: { login: false, memberOf: [] },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -8306,6 +8413,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_search_admin_definer",
   "influx_creator_search_definer",
   "influx_agent_search_definer",
+  "influx_intro_owner",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */

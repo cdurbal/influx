@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | 0401-0411 fixed; member reads by projection only, no other party id; queue deposit = acceptance; RG43 reveal needs confirm + fresh 2FA; no amount |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | granted with conditions: triggers check participation first, intro_owner without UPDATE on accounts, projection serves own acts only, refusals bounded |
-| 01 | 01.md | commit | opus | high | expert-database | à faire | |
+| 01 | 01.md | commit | opus | high | expert-database | fait | members read nothing of introductions; agents read 26 queue columns in aal2; no write grant; reveal write-once; transitions by table, every role bound |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | |
 | 04 | 04.md | commit | opus | high | expert-database | à faire | |

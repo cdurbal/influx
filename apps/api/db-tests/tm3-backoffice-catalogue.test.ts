@@ -111,6 +111,16 @@ describe("backoffice.queues: the closed catalogue of the J8 queues (15 RG26, RG2
         is_active: true,
         retired_at: null,
       },
+      // 0401 (L4A line 01, l4a/modele §2): queue 8, 13 RG20-RG27, a lock, no bulk action
+      {
+        code: "introductions",
+        label_key: "queue.introductions",
+        roles: ["agent", "admin"],
+        bulk: false,
+        lock: true,
+        is_active: true,
+        retired_at: null,
+      },
       // 15 RG30: no lock, the replay is idempotent; the only bulk action of J8 (replay of 200)
       {
         code: "lead_sync_failures",
@@ -280,6 +290,16 @@ describe("backoffice.sla_policies: one delay per queue, as data (D39, 15 RG29, R
         decision: 480,
         business_hours: D39_BUSINESS_HOURS,
         escalate: 960,
+        is_provisional: false,
+        is_active: true,
+      },
+      // 0401 (L4A line 01): claim within 4 business hours, 1 business day (D39), escalation J+1
+      {
+        queue_code: "introductions",
+        claim: 240,
+        decision: 480,
+        business_hours: D39_BUSINESS_HOURS,
+        escalate: 480,
         is_provisional: false,
         is_active: true,
       },

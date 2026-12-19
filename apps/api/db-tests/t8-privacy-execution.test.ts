@@ -1424,6 +1424,12 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       "block.created",
       "block.lifted",
       "campaign.first_reviewed",
+      // 0401 (l4a/modele §11): the lock and the first examination of an introduction, acts of an
+      // agent, never served to a party
+      "introduction.claim_expired",
+      "introduction.claim_released",
+      "introduction.claimed",
+      "introduction.reviewed",
     ],
   };
   const EXCLUDED = Object.values(EXCLUDED_BY_CLASS).flat();
