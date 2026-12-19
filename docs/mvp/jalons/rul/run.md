@@ -12,6 +12,8 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | RULU-0 à 15 : revue sans navigateur ; 2 défauts JALON (fix-1, fix-2) ; causes à accorder et S02 à décider à F1 |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | RULU-1 vu au rendu : « Liée à » (pas le tri) ; champ borné à sa ligne, valeur coupée ; 3 entrées de reflux retirées ; 1280/1440 inchangés |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | RULU-2 vu au rendu (badge seul, 377 px) : `wrap`, phrase D46 entière ; 320-375 FR/EN ; liste de reflux supprimée ; aucune géométrie à relister |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-19 : couples accordés sauf 2 (fix-3, fix-4), RUH « Validés », réserves « Tout accepter », Lot 3bis « validé » |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | |
+| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du lot : lot3bis-plan archivé, CLAUDE.md §10 |

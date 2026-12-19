@@ -7,8 +7,8 @@
 // (proto-profil-marque.html: `modif-1`, `modif-3`), the address of the sign-up through the creator's door E11.2 (proto-entree.html:
 // `email-createur`). The lines the tool reported at 375, 768, 1 280 and 1 440 px
 // written by cause (RUL_CAUSES), the lines a cause holds being those whose kind it names (the tool writes them one by one, a
-// cause names what they share). Submitted to the founder at F1 of RUL (`status` `submitted`); once granted they are written in
-// 06b §7 (`status` then `granted`). A new difference fails, and so does one that no longer shows. Each couple answers the
+// cause names what they share). Granted by cause at F1 of RUL (2026-12-19, `status` `granted`, one line of 06b §7),
+// but those of RUL_PENDING_LINE, to be corrected (`submitted`). A new difference fails, and so does one that no longer shows. Each couple answers the
 // content its mockup types (support/visual/member-search-answers.ts, account-answers.ts), the photos are masked (05 §3). The 14
 // causes of RUL-02 hold the lines of RUL-03 too (the founder read the stop of the differences in causes, 2026-12-18).
 import type { SubmittedDeviation } from "./app-deviations.ts";
@@ -12857,6 +12857,12 @@ const ENTRIES: readonly Entry[] = [
   ],
 ];
 
+/**
+ * The lines the founder did not grant at F1 (2026-12-19): the request link of the head of the search (E02.1-S02) and the
+ * icon of the button « Filtres ». A difference holding one stays `submitted` until its fix (fix-3, fix-4).
+ */
+export const RUL_PENDING_LINE = /E02\.1-S02\[|funnel/;
+
 /** The deviations of RUL-02 and RUL-03, by couple identifier. */
 export const RUL_DEVIATIONS: Readonly<
   Record<string, readonly SubmittedDeviation[]>
@@ -12867,7 +12873,9 @@ export const RUL_DEVIATIONS: Readonly<
       widths,
       lines,
       why: RUL_CAUSES[cause],
-      status: "submitted",
+      status: lines.some((line) => RUL_PENDING_LINE.test(line))
+        ? "submitted"
+        : "granted",
     });
     return byCouple;
   },

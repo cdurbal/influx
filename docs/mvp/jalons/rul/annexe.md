@@ -34,7 +34,7 @@ Les dix critères de `05` §9, chacun avec sa preuve :
 - [ ] 7 Tests : `pnpm check`, `pnpm test:e2e` verts ; CI verte sur le dernier push.
 - [ ] 8 Accessibilité : RUL-T6 à T8 ; lecteur d'écran (NVDA) **reporté avant production** (F0 q. 3), réserve au §8 de `21`.
 - [ ] 9 Écarts : `06b` §7 couvre chaque écart des couples ; `06b` §8 vide.
-- [ ] 10 Validation : F1 « validé » du fondateur, mot pour mot dans `run.md`.
+- [x] 10 Validation : F1 « validé » du fondateur, mot pour mot dans `run.md`.
 
 ## Écarts, décisions ouvertes, risques
 - **États sans couple (2026-12-18)** : 39. À écrire 27 (02 : 16 ; 03 : 11). Hors lot, non recettables ou accordés 12 :
@@ -48,6 +48,12 @@ Les dix critères de `05` §9, chacun avec sa preuve :
 - Risques : 02 peut révéler des écarts nombreux (RUH : 77 en 8 causes) ; un état dont la donnée n'est pas servie reste
   non recettable (`05` §4) et s'inscrit, jamais un chargement à la main ; base locale polluée (RUKT-8) : remise à zéro
   avant `pnpm check`.
+- **F1 (2026-12-19), réserves avant production**, acceptées par le fondateur (« Tout accepter ») : phrase « Pays d'audience … »
+  (RULU-5, `expert-matching` + `product-owner`) ; une forme ajoutée à « à compléter » (RULU-13 a) ; dates : erreur si la fin
+  précède le début, « À vérifier » si les candidatures ferment après le début, si pas déjà fait (b) ; clic sur la photo =
+  ouvrir le profil, à confirmer au rendu (e) ; 217 `CA` sans test nommé (`ca.md`), zoom 200 % et `forced-colors` des quatre
+  parcours. Accordés sans suite : les 12 états hors lot, « Lire la suite » (c), halo C68 clos (d). Durée e2e : 947 s (run CI
+  50477143082, trois shards) contre 953 s, rien à entériner.
 
 ## Revue
 (rempli par `/jalon-run` : `RULT-n`, `RULS-n`, `RULU-n`, une ligne chacun)
