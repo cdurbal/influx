@@ -1144,7 +1144,7 @@ de messages renvoyés (`12` RG58). Jamais le contenu, jamais un extrait.
 
 Colonne de gauche de l'écran, fil au centre, contexte à droite. Une ligne : marque et créateur, campagne, état s'il n'est
 pas actif, heure du dernier message, auteur et espace de ce message, **non-lus par espace dans l'ordre du sélecteur**,
-« brouillon » s'il y en a un. **Pas d'extrait de message** tant que `12` Q17 n'est pas tranchée, à la différence de la
+« brouillon » s'il y en a un. **Pas d'extrait de message** (`12` RG155, fondateur, 2026-12-19), à la différence de la
 maquette. Échange direct : nom du membre, « Hors campagne », objet.
 
 | Élément | Règle |

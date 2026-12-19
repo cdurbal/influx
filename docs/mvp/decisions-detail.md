@@ -1616,7 +1616,9 @@ l'écran de conversation ne suggère jamais à une partie l'existence de l'apart
 **Ce qui reste ouvert** : l'avis d'`expert-cybersecurite` sur (1), absence d'antivirus comprise (`12` Q5, `03` E1-11) ; la
 rédaction de l'annonce des apartés (juriste, veto
 `expert-conformite-rgpd`) ; récapitulatif et alerte sur les montants, spécifiés en `12` §L, à confirmer par le
-fondateur ; questions `12` Q16 à Q19.
+fondateur ; reste de `12` Q16 et Q18. **Confirmés par le fondateur le 2026-12-19** (« oui je confirme les trois choix ») : file
+commune pour un membre sans commercial (RG149), aucun extrait de message dans la liste du commercial (RG155), bandeau
+permanent de supervision gardé (RG31).
 
 **Conséquences** : reportées le 2026-12-19 dans `12` (§F, §L), `17` §4.7 et §4.8, `17b` §1.2, §3.4.b et §3.4.e, `20` §7, `03`
 §3.4 et `04` §5.7.2 ; gestes de la maquette encore à spécifier : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md` §3

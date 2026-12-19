@@ -33,7 +33,7 @@
 | Document joint depuis la saisie, carte dans le fil ; contrôle gardé dans le commun, sans objet en privé (le lecteur est INFLUXX) | `12` RG36, RG66, RG71 à RG74, RG119 ; `17` §4.8 | Tranché (D112) ; veto `expert-cybersecurite` à recueillir |
 | Entrée « Conversations » et liste au backoffice, limitée aux conversations de l'agent | `17b` §1 | Tranché (D112) |
 | Recherche sur noms, campagne et référence ; le texte des messages reste hors recherche | `12` RG62, inchangée | Tranché (D112) |
-| Échange direct membre et INFLUXX, hors campagne : modèle, droits, conservation, attribution | `12` RG1, Q14 ; `04` §5.7 | Tranché (D112) ; modèle proposé : `04` §5.7.2 ; attribution : `12` Q16 |
+| Échange direct membre et INFLUXX, hors campagne : modèle, droits, conservation, attribution | `12` RG1, Q14 ; `04` §5.7 | Tranché (D112) ; modèle proposé : `04` §5.7.2 ; attribution : `12` RG149 |
 | Ordre marque, commun, créateur ; « moi » à droite sur les trois profils | `20` §7.4 ; `17b` §3.4.b | Tranché (D112) |
 | Libellé « INFLUXX · en privé » au lieu de « Vous et INFLUXX » | `20` §7.7 | Fait |
 | Annonce générale des apartés : absente de l'écran de conversation, gardée dans les CGU | `12` RG102, RG141 | Tranché (D112) ; rédaction : juriste, veto `expert-conformite-rgpd` |
@@ -71,6 +71,8 @@ Le mode clair n'est pas au Lot 4 (D112) ; sa palette reste une proposition (`ass
 
 ## 6. Limites de la maquette
 
+- Deux écarts où les spécifications priment (fondateur, 2026-12-19) : pas d'extrait de message dans la liste du
+  commercial (`12` RG155) ; bandeau permanent de supervision dans le fil (`12` RG31).
 - Français seulement ; le produit est bilingue.
 - Non montrés : écran d'information avant le premier message, ajout d'un agent, lecture avec motif par
   un agent non participant, blocage, hors ligne, échec d'envoi. Ils sont déjà décrits dans `12`,

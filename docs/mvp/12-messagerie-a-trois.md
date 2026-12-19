@@ -1631,7 +1631,7 @@ dans une mise en relation validée (D45).
 80 caractères. *(proposé)* Un membre a **au plus un échange direct non clos** : le geste ramène à celui qui existe ;
 après clôture, un nouveau peut naître.
 
-**RG149** — *(proposé, Q16)* **Attribution.** L'agent qui ouvre devient responsable. Quand le membre ouvre, le
+**RG149** — *(confirmée par le fondateur le 2026-12-19, Q16)* **Attribution.** L'agent qui ouvre devient responsable. Quand le membre ouvre, le
 responsable est le commercial de sa mise en relation ouverte la plus récente ; à défaut, l'échange attend dans la file
 « Messages sans commercial », visible de tous les agents, délai cible 1 jour ouvré. Le membre lit « INFLUXX vous
 répond ici », jamais le nom d'un agent qui n'est pas encore participant.
@@ -1660,7 +1660,7 @@ en relation, la fiche de compte ou l'affaire, avec motif (RG57). Même règle po
 archivées. Tri par dernière activité, regroupement par campagne au choix. Les non-lus sont donnés **par espace, dans
 l'ordre du sélecteur**.
 
-**RG155** — *(proposé, Q17)* La liste de l'agent affiche l'auteur, l'espace et la date du dernier message, **pas son
+**RG155** — *(confirmée par le fondateur le 2026-12-19, Q17)* La liste de l'agent affiche l'auteur, l'espace et la date du dernier message, **pas son
 texte** : un extrait serait une lecture de message hors de la fonction journalisante (RG55). La maquette montre un
 extrait ; il n'entre dans le produit que sur avis d'`expert-cybersecurite`. Les membres voient l'extrait de leurs
 propres canaux.
@@ -1764,7 +1764,7 @@ anglais, *alors* rien n'y dit ni ne laisse entendre que l'autre partie peut écr
 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
-| **Q16** | **Échange direct** : à qui arrive le message d'un membre sans commercial, un seul échange à la fois, signalement après 12 mois | RG148, RG149, RG152 : file commune, un seul échange non clos | **Fondateur** (attribution) ; `expert-conformite-rgpd` (durée) | Découpage du Lot 4 |
-| **Q17** | **Extrait du dernier message** dans la liste de l'agent, comme dans la maquette | Pas d'extrait (RG155) | `expert-cybersecurite` (veto) + Fondateur | Découpage du Lot 4 |
+| **Q16** | **Échange direct** : à qui arrive le message d'un membre sans commercial, un seul échange à la fois, signalement après 12 mois | **Attribution tranchée (fondateur, 2026-12-19)** : file commune à tous les agents, 1 jour ouvré (RG149). **Restent** un seul échange non clos (RG148) et le signalement après 12 mois (RG152) | `product-owner` ; `expert-conformite-rgpd` (durée) | Préparation du jalon |
+| **Q17** | **Extrait du dernier message** dans la liste de l'agent, comme dans la maquette | **Tranchée (fondateur, 2026-12-19) : pas d'extrait** (RG155) | — | Fait |
 | **Q18** | **Portée du récapitulatif accepté** : la mention de RG161 suffit-elle pour qu'il ne vaille pas contrat, selon les pays ? | Mention affichée, aucun montant, aucune signature | Juriste + `expert-conformite-rgpd` (veto) | Avant `production` |
-| **Q19** | **Forme du bandeau de supervision** : la maquette le remplace par la phrase d'audience et « Qui peut lire ? » | RG31 inchangée : bandeau permanent | `expert-conformite-rgpd` (veto) + `expert-ux` | Découpage du Lot 4 |
+| **Q19** | **Forme du bandeau de supervision** : la maquette le remplace par la phrase d'audience et « Qui peut lire ? » | **Tranchée (fondateur, 2026-12-19) : le bandeau permanent est gardé** (RG31) | — | Fait |
