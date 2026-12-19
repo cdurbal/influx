@@ -5,7 +5,7 @@
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | 02b §4 soldé : 9 lignes migrées ou gardées (raison au corps) ; G-RU, RUL-T2 ; clés gelées sans lecteur gardées (leaveWarning, adminOnly, RG93) ; rendu constant |
 | 02 | 02.md | commit | sonnet | high | testeur | fait | 16 couples ; 364 écarts en 14 causes ; seuil 120 lu en causes (fondateur 12-18) ; 5 causes lourdes relues à F1 |
 | 03 | 03.md | commit | sonnet | high | testeur | fait | 11 couples ; 167 entrées en 12 des 14 causes ; NON_RECETTABLE 12 états, RUL-T5 ; E20.3 codes (609 l.) et E03.8 modif-4 (642 l.) > 600 |
-| 04 | 04.md | commit | sonnet | high | testeur | à faire | axe 0 par état, AN-1, AN-2, 320 et 1 024, clavier ; +20 s au plus |
+| 04 | 04.md | commit | sonnet | high | testeur | fait | axe 0 sur 138 couples ; 4 états débordent à 320 px, listés (fix-1) ; AN-2 table de 33 lignes ; clavier ×4 ; +24 s |
 | 05 | 05.md | commit | sonnet | medium | testeur | à faire | selon F0 q. 1 : CA prouvés nommés, titres seuls ; les autres dans rul/ca.md |
 | M | M.md | commit | sonnet | medium | integrateur | à faire | RUDS-6 sur staging seul, ou report motivé |
 | 06 | 06.md | commit | sonnet | medium | expert-ux | à faire | 07 §3 « État » par écran ; guide des composants du Lot 4 |

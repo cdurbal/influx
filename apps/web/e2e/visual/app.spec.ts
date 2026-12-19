@@ -32,6 +32,7 @@ import {
   captureName,
   mockupOf,
   VISUAL_WINDOWS,
+  type MockupSpace,
   type VisualWindow,
 } from "../support/visual/mockups";
 import {
@@ -48,6 +49,8 @@ import {
   loadCreatorSpace,
 } from "../support/recette";
 import { BACKOFFICE_ORIGIN, WEB_ORIGIN } from "../support/servers";
+import { expectNoAxeViolation } from "../support/axe";
+import { overflowsOf } from "../support/overflow";
 import { expectedDifferences, SUBMITTED_DEVIATIONS } from "./app-deviations";
 
 test.beforeAll(() => {
@@ -181,6 +184,119 @@ async function resizeTo(page: Page, window: VisualWindow): Promise<void> {
     await page.waitForTimeout(100);
   }
   throw new Error(`The page never took the width ${window.width}`);
+}
+
+/**
+ * RUL-T6 (05 §6, invariant 9): the widths at which axe reads each state of a space: 375 and 1 440 for the members,
+ * 1 280 and 1 440 for the backoffice. Screen 19 (the window too small) is read at the widths of its own couple.
+ */
+const AXE_WIDTHS: Readonly<Record<MockupSpace, readonly number[]>> = {
+  member: [375, 1440],
+  backoffice: [1280, 1440],
+  "small-window": [375, 1280],
+};
+
+/**
+ * RUL-T8 (05 §6, invariant 9): the two widths at which no state may scroll sideways, the narrowest a telephone has
+ * (WCAG 1.4.10, 320 px) and the first width of the workstation (1 024 px).
+ */
+const OVERFLOW_WINDOWS: readonly VisualWindow[] = [
+  { width: 320, height: 800 },
+  { width: 1024, height: 768 },
+];
+
+/**
+ * RUL-fix-1 (to the founder): the states whose page still scrolls sideways at 320 px, found by RUL-T8 and not corrected in
+ * this line (product code is not touched here): the sort of the search results, which does not shrink to the window (the
+ * label of its `select` ends at 343 px), and the line of badges of the preview after the send, which does not wrap (377 px).
+ * Listed as the deviations are: a difference not listed fails, and so does a listed one that no longer shows.
+ */
+const SUBMITTED_REFLOW: Readonly<Record<string, readonly string[]>> = {
+  "E02.1:resultats": ["overflow 320: document: 343 > 320"],
+  "E02.1:chargement": ["overflow 320: document: 343 > 320"],
+  "E02.1:vide": ["overflow 320: document: 343 > 320"],
+  "E15.1:apres": ["overflow 320: document: 377 > 320"],
+};
+
+/** The five outermost elements whose box ends past the window, outside any scrolling or clipping box, each as `tag.classes: right edge`. */
+async function widestPastWindow(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const edge = document.documentElement.clientWidth;
+    return (
+      Array.from(document.body.querySelectorAll("*"))
+        .map((element) => ({
+          element,
+          right: Math.round(element.getBoundingClientRect().right),
+        }))
+        .filter(({ right }) => right > edge)
+        // What a scrolling or clipping box holds does not widen the page.
+        .filter(({ element }) => {
+          for (
+            let ancestor = element.parentElement;
+            ancestor !== null && ancestor !== document.body;
+            ancestor = ancestor.parentElement
+          ) {
+            if (getComputedStyle(ancestor).overflowX !== "visible")
+              return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 5)
+        .map(
+          ({ element, right }) =>
+            `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}.${(element.getAttribute("class") ?? "").split(/\s+/).slice(0, 3).join(".")}: ${right}`,
+        )
+    );
+  });
+}
+
+/**
+ * The accessibility and reflow findings of a couple's state, once its comparison is done: axe (WCAG 2.2 AA, the tags of
+ * `expectNoAxeViolation`) at the widths of its space, then the page's own width at 320 and 1 024 px. Its clock is run
+ * again first (axe and the animations wait on real timers); the state is the one the comparison left, resized.
+ */
+async function acceptanceFindings(
+  page: Page,
+  couple: VisualCouple,
+): Promise<string[]> {
+  const space = mockupOf(couple.mockup.file).space;
+  const windows = couple.windows ?? VISUAL_WINDOWS[space];
+  const findings: string[] = [];
+  await page.clock.resume();
+  const axeWindows = AXE_WIDTHS[space].map(
+    (width) =>
+      windows.find((window) => window.width === width) ?? {
+        width,
+        height: 900,
+      },
+  );
+  for (const window of axeWindows) {
+    await resizeTo(page, window);
+    await expectNoAxeViolation(page, `${couple.id}, ${window.width} px`, {
+      wcag22: true,
+    }).catch((error: unknown) => {
+      findings.push(
+        `axe ${window.width}: ${error instanceof Error ? error.message.split("\n").slice(0, 12).join("\n") : String(error)}`,
+      );
+    });
+  }
+  for (const window of OVERFLOW_WINDOWS) {
+    await resizeTo(page, window);
+    const overflows = await overflowsOf(page, {});
+    findings.push(
+      ...overflows.map((line) => `overflow ${window.width}: ${line}`),
+    );
+    if (overflows.length > 0) {
+      // The widest boxes past the window, to name what the fix has to reach.
+      findings.push(
+        ...(await widestPastWindow(page)).map(
+          (line) => `overflow ${window.width}, past the window: ${line}`,
+        ),
+      );
+    }
+  }
+  return findings;
 }
 
 /** N1, N2 and N3 of a couple in one window: every difference, one line each. */
@@ -413,7 +529,7 @@ for (const couple of VISUAL_COUPLES) {
   test(`RUB-T11 ${couple.id}, ${CASES_OF_COUPLE[couple.id] ?? ""}: N1, N2, N3 at ${windows.map((window) => window.width).join(", ")}`, async ({
     context,
   }, testInfo) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const sides = await openCouple(() => context.newPage(), couple);
     const deviations = SUBMITTED_DEVIATIONS[couple.id] ?? [];
     for (const window of windows) {
@@ -430,6 +546,12 @@ for (const couple of VISUAL_COUPLES) {
         )
         .toEqual(expectedDifferences(deviations, window.width));
     }
+    // RUL-T6, RUL-T8: axe 0 at the widths of the space, no sideways scroll of the page at 320 and 1 024 px.
+    const found = await acceptanceFindings(sides.candidate, couple);
+    expect(
+      found.filter((line) => !line.includes(", past the window: ")),
+      `axe at the widths of the space, and no sideways scroll at 320 and 1 024 px, but those submitted to the founder:\n${found.join("\n")}`,
+    ).toEqual(SUBMITTED_REFLOW[couple.id] ?? []);
     expectQuiet(sides.findings);
   });
 }

@@ -41,6 +41,8 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/landing-navigation.spec.ts": 4,
   "e2e/landing-signup.spec.ts": 4,
   "e2e/member-primitives.spec.ts": 3,
+  "e2e/motion-acceptance.spec.ts": 3,
+  "e2e/reflow-keyboard.spec.ts": 4,
   "e2e/member-shell.spec.ts": 24,
   "e2e/recette-loaders.spec.ts": 2,
   "e2e/security-headers.spec.ts": 30,

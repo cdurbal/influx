@@ -10,9 +10,9 @@
 | RUL-T3 | visuel | 02 | Couples N1 à N3 de `proto-recherche` (3), `-profil-anonyme` (3), `-selections` (6, sans `cible-equipe`), `-apercu` (4) |
 | RUL-T4 | visuel | 03 | Couples de `proto-compte` (`email-codes`, `email-fait`, `donnees`, `supprimer`), `proto-profil` (`modif-1`, `-2`, `-4`, `-5`), `proto-profil-marque` (`modif-1`, `-3`), `proto-entree` (`email-createur`) |
 | RUL-T5 | unitaire | 03 | Les 147 états : chacun dans un couple ou dans `NON_RECETTABLE` ; aucune entrée périmée (cas négatif) |
-| RUL-T6 | e2e, axe | 04 | axe 0 par état recettable, aux largeurs de l'invariant 9 |
-| RUL-T7 | e2e | 04 | AN-1 (mouvement réduit), AN-2 (une ligne « À créer » de `04` §3 = un cas), AN-4 |
-| RUL-T8 | e2e | 04 | 320 et 1 024 : aucun défilement horizontal de page ; clavier : un parcours par espace, focus jamais couvert |
+| RUL-T6 | visuel, axe | 04 | axe 0 par état recettable, aux largeurs de l'invariant 9 : passe de chaque couple de `visual/app.spec.ts` (local), sans cas neuf en CI |
+| RUL-T7 | e2e, unitaire | 04 | AN-1 (mouvement réduit), AN-2 (table des 33 lignes de `04` §3 vers le cas qui lit durée, courbe, propriété ; cas neufs : lignes 18, 25, 26, 27), AN-4 statique (`tests/motion-acceptance.test.ts`) |
+| RUL-T8 | e2e, visuel | 04 | 320 et 1 024 : aucun défilement horizontal de page, sur chaque couple (local) et sur les quatre écrans de `reflow-keyboard.spec.ts` ; clavier : un parcours par espace, focus jamais couvert |
 | RUL-T9 | relecture | 05 | Table `CA` → test des 78 écrans : chaque `CA` prouvé nommé ; les autres avec leur raison |
 
 **Planchers** : `app-case-floors.ts` 111 → 111 + couples de 02 et 03 ; `case-floors.ts` relevé pour les specs que 04 étend.
@@ -21,7 +21,7 @@
 
 | Commit | Déclaré | Mesuré |
 |---|---|---|
-| 04 | +20 s | |
+| 04 | +20 s | 24 s de cas (7 cas, 2 workers : ≈ +13 s de durée de shard) |
 
 ## Critère de fin
 Les dix critères de `05` §9, chacun avec sa preuve :
