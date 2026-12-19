@@ -23,6 +23,7 @@ conséquence de la maquette.
 | `22-refonte-ux-ui/ecrans/E…md` (40 fichiers) | **C** — spécification de chaque écran : structure mesurée, éléments, textes, états, responsive, critères, tests, écarts, questions |
 | `22-refonte-ux-ui/02a-composants-fondations.md`, `02b-composants-metier.md` | **D** — 68 composants partagés ; propriétés et états : `02c` |
 | `22-refonte-ux-ui/03-design-system-et-tokens.md` | **E** — tokens gardés, ajoutés, à arbitrer ; règles de composition |
+| `22-refonte-ux-ui/09-guide-composants-lot4.md` | **D** — guide des onze composants réservés au Lot 4 (modules, propriétés, états, tests, emplacements) |
 | `22-refonte-ux-ui/04-animations.md` | **F** — 33 interactions, mouvement réduit |
 | `22-refonte-ux-ui/07-matrice-tracabilite.md`, `07a`, `07b`, `matrice/` | **G** — 1 099 éléments tracés ; composants vers écrans ; textes |
 | `22-refonte-ux-ui/08-plan-de-developpement.md`, `jalons/lot3bis-plan.md` | **H** — 12 jalons, 105 tâches |

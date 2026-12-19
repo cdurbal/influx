@@ -708,13 +708,13 @@
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 8 | 10 | 1. Objectif |  |
-| 18 | 19 | 2. Documents du lot |  |
-| 37 | 9 | 3. Périmètre |  |
-| 46 | 11 | 4. Fidélité aux maquettes |  |
-| 57 | 9 | 5. Invariants et non-régression |  |
-| 66 | 12 | 6. Dépendances | RG61 |
-| 78 | 6 | 7. Conditions de validation du lot |  |
-| 84 | 14 | 8. Risques |  |
+| 18 | 20 | 2. Documents du lot |  |
+| 38 | 9 | 3. Périmètre |  |
+| 47 | 11 | 4. Fidélité aux maquettes |  |
+| 58 | 9 | 5. Invariants et non-régression |  |
+| 67 | 12 | 6. Dépendances | RG61 |
+| 79 | 6 | 7. Conditions de validation du lot |  |
+| 85 | 14 | 8. Risques |  |
 
 ## 23-migration-cloudflare-r2.md (~21k tokens)
 

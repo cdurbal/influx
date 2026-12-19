@@ -8,7 +8,7 @@
 | 04 | 04.md | commit | sonnet | high | testeur | fait | axe 0 sur 138 couples ; 4 états débordent à 320 px, listés (fix-1) ; AN-2 table de 33 lignes ; clavier ×4 ; +24 s |
 | 05 | 05.md | commit | sonnet | medium | testeur | fait | 621 CA : 394 nommés (+4), 10 partiels, 217 sans preuve nommée dans rul/ca.md ; titres seuls ; RUL-T9 ; aucun CA D45/46/48/78 sans garde |
 | M | M.md | commit | sonnet | medium | integrateur | fait | RUDS-6 report motivé : repos api 164 MB (2 % de 8 GB) lu sur staging ; charge non pilotable sans compte d agent (mot de passe+TOTP), RULT-M |
-| 06 | 06.md | commit | sonnet | medium | expert-ux | à faire | 07 §3 « État » par écran ; guide des composants du Lot 4 |
+| 06 | 06.md | commit | sonnet | medium | expert-ux | fait | 07 §3 « État » : 81 écrans, aucun « fait » avant F1, réserves = 217 CA ; 09 : 11 composants, tous avec module |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
