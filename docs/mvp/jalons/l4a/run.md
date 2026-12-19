@@ -1,7 +1,7 @@
 # Exécution du jalon L4A
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | 0401-0411 fixed; member reads by projection only, no other party id; queue deposit = acceptance; RG43 reveal needs confirm + fresh 2FA; no amount |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | |

@@ -184,10 +184,10 @@
 | 6222 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
 | 6260 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
 | 6394 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6559 | 205 | 11. Plan de migrations | RG1–RG163 |
-| 6764 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 6941 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 6977 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 6559 | 209 | 11. Plan de migrations | RG1–RG163 |
+| 6768 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 6945 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 6981 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 

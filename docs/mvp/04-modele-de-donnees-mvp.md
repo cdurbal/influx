@@ -6725,6 +6725,10 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 
 > **Numérotation (EC-37, tranché le 2026-09-28).** Un numéro est un **ordre d'application** : la CLI Supabase n'applique pas une migration plus ancienne que la dernière appliquée. Les migrations du J3 prennent donc `0010` à `0015` (suite du Lot 0) ; **l'ancien `0108` du J3 n'existe plus** (son contenu est dans `0014` et `0015`) ; le numéro sert à `0108_identity_terms_public_read` (J5, EC-62) et la série du Lot 1 s'applique dans l'ordre de ses numéros ; **`0102` et `0107`, écrites après `0128`, sont devenues `0129` et `0130`** (J8). **`0101` ajoute la clé étrangère** `leads.transactional_sends.outbox_event_id → leads.outbox_events(id)`. Même règle au Lot 4 pour `0402a`, `0402b`, `0402c` (EC-32).
 
+> **Lot 4 renuméroté (P1, 2026-12-19, `jalons/l4a/modele.md` §1).** Les lignes « Lot 4 » ci-dessus sont remplacées par
+> `0401` à `0411` de L4A (réécrites par L4A-01) ; supervision, alertes, signalements, documents et récapitulatif prennent
+> `0412` et suivants à l'écriture.
+
 ### 11.3 Ce qui n'est pas réversible, et pourquoi
 
 | Migration | Pourquoi l'annulation est impossible ou interdite |
