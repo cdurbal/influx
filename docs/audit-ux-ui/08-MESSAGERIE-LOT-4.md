@@ -1,6 +1,6 @@
 # 08 — Messagerie à trois : ce que les spécifications du Lot 4 doivent reprendre
 
-> Maquette du 2026-12-19. Quatre arbitrages du fondateur le même jour : D112. Direction artistique, pistes
+> Maquette du 2026-12-19. Six arbitrages du fondateur le même jour : D112. Direction artistique, pistes
 > comparées et décisions à prendre : [`prototypes/ecran-22-messagerie.html`](prototypes/ecran-22-messagerie.html).
 > Maquette : [`prototypes/proto-messagerie.html`](prototypes/proto-messagerie.html) ; trois écrans
 > reliés : [`prototypes/proto-messagerie-3-ecrans.html`](prototypes/proto-messagerie-3-ecrans.html).
@@ -32,9 +32,9 @@
 | Entrée « Conversations » et liste au backoffice, limitée aux conversations de l'agent | `17b` §1 | Tranché (D112) |
 | Recherche sur noms, campagne et référence ; le texte des messages reste hors recherche | `12` RG62, inchangée | Tranché (D112) |
 | Échange direct membre et INFLUXX, hors campagne : modèle, droits, conservation, attribution | `12` RG1, Q14 ; `04` §5.7 | Principe tranché (D112) ; modèle : `expert-database` |
-| Ordre marque, commun, créateur ; « moi » à droite sur les trois profils | `20` §7.4 ; `17b` §3.4.b | `expert-ux` |
+| Ordre marque, commun, créateur ; « moi » à droite sur les trois profils | `20` §7.4 ; `17b` §3.4.b | Tranché (D112) |
 | Libellé « INFLUXX · en privé » au lieu de « Vous et INFLUXX » | `20` §7.7 | `expert-ux` |
-| Annonce générale des apartés : absente de l'écran, gardée dans les CGU | `12` RG102, RG141 | veto `expert-conformite-rgpd` |
+| Annonce générale des apartés : absente de l'écran de conversation, gardée dans les CGU | `12` RG102, RG141 | Tranché (D112) ; rédaction : juriste, veto `expert-conformite-rgpd` |
 
 ## 3. Nouveau, à spécifier
 

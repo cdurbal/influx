@@ -1579,13 +1579,14 @@ E06b, E17, E13, E21a, E21b §9 ; détail dans `archives/jalons/ruk/`
 
 **Échéance** : jalon RUK, avant la recette F1
 
-## D112 — Messagerie du Lot 4 : quatre arbitrages sur la maquette (écran 22)
+## D112 — Messagerie du Lot 4 : six arbitrages sur la maquette (écran 22)
 
-**Sujet** : **Quatre points où la maquette de la messagerie s'écarte de règles écrites**
+**Sujet** : **Six points où la maquette de la messagerie s'écarte de règles écrites**
 
 **Arbitre** : **Fondateur** ; veto `expert-cybersecurite` à recueillir sur (1)
 
-**Statut** : **Tranchée (2026-12-19)**, fondateur : « oui à tes quatre recommandations, commite la maquette ».
+**Statut** : **Tranchée (2026-12-19)**, fondateur : « oui à tes quatre recommandations, commite la maquette » (1 à 4),
+puis « oui je confirme les deux » (5 et 6).
 
 (1) **Documents** : joints depuis la zone de saisie, affichés en carte dans le fil, sans onglet séparé. Images seulement.
 Dans le fil commun, le document d'une partie est contrôlé par INFLUXX avant d'être transmis à l'autre, qui n'en voit rien
@@ -1595,15 +1596,19 @@ participant. La recherche porte sur les noms, la campagne et la référence, jam
 (3) **Échange direct entre un membre et INFLUXX, hors campagne** : admis, sans mise en relation ni affaire. Une marque et
 un créateur ne se parlent toujours que dans une mise en relation validée (D45).
 (4) **Mode clair** : pas au Lot 4, livré en sombre ; à décider pour tous les écrans à la fois (`20` Q6).
+(5) **Ordre et alignement** : au sélecteur du commercial, marque à gauche, espace commun au centre, créateur à droite ; sur
+les trois profils, ses propres messages à droite, ceux des autres à gauche. Remplace l'ordre de `20` §7.4 et les trois
+alignements de `17b` §3.4.b.
+(6) **Annonce des apartés** : l'information générale reste dans les CGU et aux autres endroits de `12` RG102 et RG141 ;
+l'écran de conversation ne suggère jamais à une partie l'existence de l'aparté de l'autre (`12` RG118).
 
 **Confirme** : D6, D45, D47, D58.
 
 **Ce qui reste ouvert** : l'avis d'`expert-cybersecurite` sur (1), absence d'antivirus comprise (`12` Q5, `03` E1-11) ; le
-reste de D30 (signalement des coordonnées) ; ordre des espaces et alignement des bulles (`20` §7.4, `17b` §3.4.b) ;
-annonce générale des apartés (`12` RG141, veto `expert-conformite-rgpd`) ; récapitulatif et alerte sur les montants, à
-spécifier.
+reste de D30 (signalement des coordonnées) ; rédaction de l'annonce des apartés (juriste, veto
+`expert-conformite-rgpd`) ; récapitulatif et alerte sur les montants, à spécifier.
 
-**Conséquences** : à reporter à l'ouverture du Lot 4 dans `12` (RG1, RG36, RG66, RG119, Q14), `17` §4.7 et §4.8, `17b` §1,
-`03` et `04` §5.7 ; liste complète : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md`
+**Conséquences** : à reporter à l'ouverture du Lot 4 dans `12` (RG1, RG36, RG66, RG119, Q14), `17` §4.7 et §4.8, `17b` §1
+et §3.4.b, `20` §7.4, `03` et `04` §5.7 ; liste complète : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md`
 
 **Échéance** : spécifications du Lot 4
