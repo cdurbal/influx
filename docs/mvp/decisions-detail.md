@@ -1624,3 +1624,28 @@ permanent de supervision gardé (RG31).
 §3.4 et `04` §5.7.2 ; gestes de la maquette encore à spécifier : `docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md` §3
 
 **Échéance** : spécifications du Lot 4
+
+## D113 — Lot 4 : découpage en onze jalons et sept arbitrages
+
+**Sujet** : **Plan du Lot 4 (`jalons/lot4-plan.md`) et ses sept questions**
+
+**Arbitre** : **Fondateur**
+
+**Statut** : **Tranchée (2026-12-19)**, fondateur : « oui à toutes tes recommandations ».
+
+(1) **Maquettes** : demande de contact, « Mes candidatures », suivi des demandes et acceptation sont dessinés avant L4B et L4D.
+(2) **Récapitulatif et alerte sur un montant** (`12` RG156 à RG166) : gardés, livrés en L4J.
+(3) **Gestes de la maquette** : « À répondre », non-lus par espace, ouverture sur l'espace qui a du nouveau et émojis
+gardés ; épingler, saisie en cours et « marquer non lu » reportés après le Lot 4.
+(4) **Lecture hors journal** : un administrateur du projet Supabase peut lire les messages sans trace dans INFLUXX (`12`
+RG64). Limite acceptée ; les détenteurs de cet accès sont limités au strict nécessaire.
+(5) **Valeurs de départ**, toutes en table : prise en charge 4 h ouvrées, verrou 30 min, acceptation 7 jours, relances J+3
+et J+6, 20 créateurs par envoi, 60 propositions par jour et par commercial.
+(6) **Nouvelle proposition après un refus**, sur la même campagne : autorisée par un administrateur seul, au cas par cas,
+motivée et journalisée (`13` RG64).
+(7) **Liens dans un message** : affichés en clair, non cliquables (`12` RG41).
+
+**Ce qui reste ouvert** : veto `expert-cybersecurite` sur (4) ; ce que les CGU disent de (4) et la portée du récapitulatif
+(`12` Q18) : juriste, avant `production` ; préalables techniques P1 à P13 du plan.
+
+**Échéance** : préparation des jalons du Lot 4

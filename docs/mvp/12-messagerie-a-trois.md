@@ -380,7 +380,7 @@ entre les parties.
 tous fils confondus. Au-delà, l'envoi est refusé temporairement avec une explication, et une alerte
 est levée au backoffice. Aucun message déjà accepté n'est effacé.
 
-**RG41** — *(hypothèse, question ouverte Q3)* Les adresses web contenues dans un message sont
+**RG41** — *(confirmée par le fondateur le 2026-12-19, D113)* Les adresses web contenues dans un message sont
 **affichées en clair et ne sont pas cliquables** pour les membres. Un lien cliquable est le vecteur
 de sortie de plateforme le plus commode qui soit ; le rendre inerte coûte un clic de copier-coller à
 un usage légitime.
@@ -1135,13 +1135,13 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 |---|---|---|---|---|
 | **Q1** | **Statut juridique et base légale de la supervision.** Les échanges ne sont pas des correspondances privées (**A10**) : quelle base légale pour la lecture par un agent non participant, quelle rédaction exacte dans les CGU et la politique de confidentialité, et l'information du RG103 suffit-elle sans recueil de consentement ? | Information claire et horodatée, **sans consentement** ; supervision annoncée aux cinq endroits du RG102 | **`expert-conformite-rgpd` (veto)** + juriste | **Lot 1** (les textes partent avec la première mise en ligne) |
 | **Q2** | **D30 — politique de signalement des coordonnées** | **Tranchée par le fondateur (2026-12-19) :** prévenir l'auteur avant l'envoi, signaler au commercial, ne rien masquer, ne rien bloquer ; le destinataire n'est jamais prévenu (RG42 à RG50). Pièces jointes : D112, §F | — | Fait |
-| **Q3** | **Liens cliquables dans un message** (RG41). Les rendre inertes protège la plateforme mais gêne un brief légitime qui renvoie vers une page produit | **Non cliquables**, affichés en clair | `expert-ux` + **Fondateur** | Lot 4 |
+| **Q3** | **Liens cliquables dans un message** (RG41). Les rendre inertes protège la plateforme mais gêne un brief légitime qui renvoie vers une page produit | **Tranchée (fondateur, 2026-12-19, D113) : non cliquables**, affichés en clair | — | Fait |
 | **Q4** | **Afficher ou non aux parties que le commercial a lu le fil** (RG54). Transparence renforcée d'un côté, pression et bruit de l'autre | **Ne pas l'afficher** message par message ; annoncer la supervision globalement | `product-owner` + `expert-ux` + `expert-conformite-rgpd` | Lot 4 |
 | **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | **Périmètre tranché (D112, 2026-12-19)** : §F réécrite, images seulement. **Reste** l'absence d'antivirus, risque documenté | **`expert-cybersecurite` (veto)** | Avant de coder les documents |
 | **Q6** | **Seuils** : 14 jours de silence, 90 jours avant archivage, 40 fils distincts par agent et par jour, 20 messages/minute, 5 signalements actifs, 2 e-mails par cycle. Aucun n'est mesuré, tous sont des ordres de grandeur | Valeurs ci-dessus, **paramétrables au backoffice** dès le premier jour | `product-owner` + `chef-de-projet` | Réglage à 3 mois d'exploitation |
 | **Q7** | **Réouverture d'un fil clos** (RG22) : faut-il l'autoriser, ou imposer une nouvelle mise en relation ? Autoriser est plus souple ; imposer produit une preuve d'intermédiation neuve | **Autoriser**, réservée à un agent, avec motif et message système | `product-owner` + **`expert-paiement-facturation`** (une réouverture après clôture `affaire_signee` touche la créance V2) | Lot 4 |
 | **Q8** | **Sort du fil quand une partie supprime son compte pendant une affaire en cours** : l'hypothèse conservatrice de `messaging-spec` règle 35 (conservation pseudonymisée) est-elle confirmée ? | Conservation pseudonymisée, fil lisible, « Compte supprimé » | **`expert-conformite-rgpd` (veto)** + `expert-paiement-facturation` | Lot 4 |
-| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | Limite écrite et assumée, non mentionnée dans l'information aux utilisateurs en l'état | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
+| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | **Tranchée (fondateur, 2026-12-19, D113) : limite écrite et assumée**, détenteurs de l'accès limités. **Reste** : ce que les CGU en disent (juriste) ; veto à recueillir | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
 | **Q10** | **Notifications non désabonnables** (RG97) : est-ce tenable au regard du droit de la consommation dans les pays visés, sachant qu'il s'agit d'e-mails de service et que l'adresse est le moyen d'authentification (**D37**) ? | Non désabonnables tant qu'une conversation est ouverte ou active ; choix de cadence seulement | **`expert-conformite-rgpd` (veto)** | Lot 4 |
 | **Q11** | **Blocage entre parties** (renvoi) : qui peut bloquer, avec quel motif, avec quelle information de la partie bloquée, et quel recours ? Question déjà ouverte en **Q11 du document `10`** ; ce document en dépend pour RG86 à RG89 | Blocage silencieux, motif typé, aucune information de la partie bloquée | `product-owner` + `expert-conformite-rgpd` | Lot 3, **avant** le Lot 4 |
 
@@ -1665,7 +1665,7 @@ texte** : un extrait serait une lecture de message hors de la fonction journalis
 extrait ; il n'entre dans le produit que sur avis d'`expert-cybersecurite`. Les membres voient l'extrait de leurs
 propres canaux.
 
-#### L3. Le récapitulatif d'accord *(proposé)*
+#### L3. Le récapitulatif d'accord *(confirmé, D113)*
 
 **RG156** — Un agent participant peut proposer un **récapitulatif** dans le fil commun d'une conversation `ouverte` ou
 `active`, jamais dans un aparté ni un échange direct. Champs : livrables et calendrier (obligatoires), validation,
@@ -1689,7 +1689,7 @@ aucun accord possible.
 **RG161** — La carte dit toujours : « Un accord de principe, pas un contrat. » Les mots « contrat », « signer » et
 « engagement » en sont absents par ailleurs. Portée de cette mention : juriste (Q18).
 
-#### L4. L'alerte sur un montant confié en privé *(proposé)*
+#### L4. L'alerte sur un montant confié en privé *(confirmé, D113)*
 
 **RG162** — Elle aide à tenir RG122. Quand un agent envoie un texte dans le fil commun ou dans l'aparté d'une partie, le
 serveur cherche si un montant de ce texte figure **à l'identique dans un message écrit en aparté par une autre partie
