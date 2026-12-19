@@ -123,3 +123,16 @@ motif de l'autre, ni une demande non validée qui le visait (`04` §9 amendé pa
 (`creator_unavailable` ou `advertiser_suspended`), clôture neutre à l'autre partie si elle la voyait ; révélée gardée
 sous pseudonyme avec affaire, registre, messages ; conversation close `compte_supprime` (`party.account_deleted`).
 **Motif.** L'accès ne révèle pas ce que D45 et C(18) cachent ; ce qui est révélé le reste (`13` RG75).
+
+## 12. Avis de sécurité (L4A-S)
+
+> 2026-12-19 · `expert-cybersecurite` : **accordé sous conditions**. Test `x` : `db-tests/x.test.ts`.
+
+1. Accordé si les déclencheurs testent la participation avant tout état (RLS après `before`), `created_at` non insérable (05, `messaging-channels`).
+2. Accordé si, sans second propriétaire (l'approbation partage celui de la révélation) : droits en colonnes, attendus T2 exacts, rien sur `commission_rates` ni `UPDATE` sur `identity.accounts` (`for share` délégué à `influx_identity_definer`) ; portes d'agent : rôle et `aal2` de session (01, `t2-rls-matrix`).
+3. Accordé si l'appelant pose le marqueur avant l'appel, `reveal_identity()` le vide en sortie et seules ses deux appelantes la citent. Inutile à un membre : sans `EXECUTE`, marqueur écrasé, état relu (08, `matching-intro-reveal`).
+4. Accordé si, avant `approved`, la projection ne sert ni `created_at`, ni `sla_due_at`, ni l'origine d'autrui, ni `in_review` ; dates : ses actes ; même erreur pour inconnue, étrangère ou invisible (08, `matching-intro-read`).
+5. Accordé si création et rattachement rendent mêmes forme et valeurs, tout refus jugé avant la lecture du triplet. Durée : un essai par triplet, accepté (07, `matching-intro-open`).
+6. Accordé si l'échange direct refuse, avant les sorties `system` et `agent`, `common`, l'aparté de l'autre rôle et tout autre membre ; curseur d'aparté à son titulaire (04, 05, `messaging-channels`).
+7. Accordé si un refus se journalise au plus une fois par compte et code sur la fenêtre de P2, en identifiants et codes ; exceptions à texte constant (D60) ; aucun motif de refus générique exporté (07 puis 11, `matching-intro-open`).
+8. Pour `04` §12.1 point 7 et `03` P7 (01, puis 02 à 10) : « Lot 4 (avis L4A-S) : fonctions de `0401` à `0410`, déclencheurs sans `EXECUTE`, `reveal_identity()` sans `GRANT` → `influx_intro_owner` ; verrou des comptes → `influx_identity_definer` ; `0411` → `influx_privacy_definer`. Aucune opération élevée. »
