@@ -225,6 +225,19 @@ describe("RUB-T9: the figures, the reasons and the ranges (C35 to C37)", () => {
 });
 
 describe("RUB-T9: the box, the layout, the preview and the head (C39, C40, C66, C68)", () => {
+  it("draws the bar as no landmark when it is given no name, its words and its action unchanged (RULT-1)", () => {
+    const markup = html(
+      createElement(MobileActionBar, {
+        text: "Private",
+        action: createElement("button", { type: "button" }, "Add"),
+      }),
+    );
+    expect(markup).toMatch(/^<div data-mobile-action-bar=""/);
+    expect(markup).not.toContain("aria-label");
+    expect(markup).toContain("Private");
+    expect(markup.match(/<button/g)).toHaveLength(1);
+  });
+
   it("names the box and its bar, one at a width by CSS, one action in the bar, the shadow on the box alone, and no bar when there is nothing to do", () => {
     expect(
       html(

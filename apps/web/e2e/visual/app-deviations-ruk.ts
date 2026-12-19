@@ -15,7 +15,7 @@ export const RUK_CAUSES = {
   creatorFeedNetworks:
     "The networks asked for by a campaign, in the corner of the card of the feed of the creator (E08.1, `737422d2`, 2026-12-16, outside RUK and before the close of RUJ, not granted): a list « Réseaux demandés » in the card, which the mockup does not draw; the lines of the accessibility tree after it renumbered, the brand line and the card taller by 8 px, and what they push down",
   healthZones:
-    "The landmarks of the technical health (C59, RUK-10): the crumb is the shell's (Administration › Santé technique), not in main; the six sections are regions named by their headings, each table a region named by its caption (C58); the three sections the mockup does not draw (open alerts, traffic, processes and base) are kept (E21-Q22)",
+    "The landmarks of the technical health (C59, RUK-10): the crumb is the shell's (Administration › Santé technique), not in main; the six sections are regions named by their headings, each table named by its caption (C58), a group and not a second region where its section already bears that name (RULT-1); the three sections the mockup does not draw (open alerts, traffic, processes and base) are kept (E21-Q22)",
   healthHead:
     "The head of E21.7 as ui/PageHeader draws it (C02): the crumb in the shell; the hour of reading (the page's clock) and « Actualiser » side by side; the lead S worded anew (E21-Q23: an error's detail may hold the identifier of an account), where the mockup says no person shows",
   healthAvailability:
@@ -119,7 +119,7 @@ export const RUK_CAUSES = {
   dvNote:
     "The note under the gestures (E21.3-S09, frozen), pushed down by the lines above",
   invitationsZones:
-    "The landmarks of the invitations (C59, RUK-08): the crumb is the shell's (Comptes › Invitations), not in main; « Invitations récentes » is a titled section holding the region of ui/DenseTable named by its caption (C58), and the block of the link a region named by its title",
+    "The landmarks of the invitations (C59, RUK-08): the crumb is the shell's (Comptes › Invitations), not in main; « Invitations récentes » is a titled section, the one region of that name, holding the group of ui/DenseTable named by its caption (C58, RULT-1), and the block of the link a region named by its title",
   invitationsHead:
     "The head of the invitations as ui/PageHeader draws it (C02): the crumb in the shell, the button « Inviter un membre » with its plus and without the mockup's glow (D75 RK-4), the typographic apostrophe of the house; the link « Comptes internes » for an administrator only (E21.4-CA01); what the crumb no longer pushes up",
   invitationsLink:
@@ -6099,7 +6099,7 @@ const ENTRIES: readonly Entry[] = [
     "invitationsZones",
     [1024, 1280, 1440],
     [
-      'N1 zones: main | navigation "Fil d\'Ariane" | region "Invitations récentes" → main | region "Invitations récentes" | region "Invitations récentes"',
+      'N1 zones: main | navigation "Fil d\'Ariane" | region "Invitations récentes" → main | region "Invitations récentes"',
     ],
     [],
   ],
@@ -6175,7 +6175,7 @@ const ENTRIES: readonly Entry[] = [
     "invitationsZones",
     [1024, 1280, 1440],
     [
-      'N1 zones: main | navigation "Fil d\'Ariane" | region "Invitation créée pour atelier@lumen.example" | region "Invitations récentes" → main | region "Invitation créée pour atelier@lumen.example" | region "Invitations récentes" | region "Invitations récentes"',
+      'N1 zones: main | navigation "Fil d\'Ariane" | region "Invitation créée pour atelier@lumen.example" | region "Invitations récentes" → main | region "Invitation créée pour atelier@lumen.example" | region "Invitations récentes"',
     ],
     [],
   ],
@@ -6573,7 +6573,7 @@ const ENTRIES: readonly Entry[] = [
     "healthZones",
     [1024, 1280, 1440],
     [
-      'N1 zones: main | navigation "Fil d\'Ariane" | region "Disponibilité" | region "Worker et tâches périodiques" | region "Groupes d\'erreurs" → main | region "Disponibilité" | region "Disponibilité" | region "Worker et tâches périodiques" | region "Instances du worker" | region "Tâches périodiques" | region "Groupes d’erreurs" | region "Groupes d’erreurs" | region "Alertes techniques ouvertes" | region "Alertes techniques ouvertes" | region "Appels, durées et erreurs de l’API" | region "Appels, durées et erreurs de l’API" | region "Processus et base de données" | region "Processus et base de données"',
+      'N1 zones: main | navigation "Fil d\'Ariane" | region "Disponibilité" | region "Worker et tâches périodiques" | region "Groupes d\'erreurs" → main | region "Disponibilité" | region "Worker et tâches périodiques" | region "Instances du worker" | region "Tâches périodiques" | region "Groupes d’erreurs" | region "Alertes techniques ouvertes" | region "Appels, durées et erreurs de l’API" | region "Processus et base de données"',
     ],
     [],
   ],
@@ -6627,7 +6627,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 availability: aria line 30: null → "          - cell \\"API — état et base (réseau privé)\\""',
       'N1 availability: aria line 30: null → "          - cell \\"Connexion du backoffice\\""',
       'N1 availability: aria line 30: null → "        - row \\"API — état et base (réseau privé) répond · 09 h 41 42 ms 100,00 % 99,90 % 10 échecs sur 10080 99,80 % 86 échecs sur 43200\\":"',
-      'N1 availability: aria line 3: "  - table:" → "  - region \\"Disponibilité\\":"',
+      'N1 availability: aria line 3: "  - table:" → "  - group \\"Disponibilité\\":"',
       'N1 availability: aria line 4: "    - rowgroup:" → "    - table \\"Disponibilité\\":"',
       'N1 availability: aria line 5: "      - row \\"Cible Dernier relevé 24 h 7 j 30 j\\":" → "      - caption: Disponibilité"',
       'N1 availability: aria line 6: "        - columnheader \\"Cible\\"" → "      - rowgroup:"',
@@ -6784,7 +6784,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 errors: aria line 13: "        - cell \\"Délai dépassé vers Apollo\\"" → "    - option \\"Serveur et navigateur\\" [selected]"',
       'N1 errors: aria line 14: "        - cell \\"worker · lead.sync\\":" → "    - option \\"Serveur\\""',
       'N1 errors: aria line 15: "          - code: worker · lead.sync" → "    - option \\"Navigateur\\""',
-      'N1 errors: aria line 16: "        - cell \\"nouvelle\\"" → "  - region \\"Groupes d’erreurs\\":"',
+      'N1 errors: aria line 16: "        - cell \\"nouvelle\\"" → "  - group \\"Groupes d’erreurs\\":"',
       'N1 errors: aria line 17: "        - cell \\"14\\"" → "    - table \\"Groupes d’erreurs\\":"',
       'N1 errors: aria line 18: "        - cell \\"08 h 12\\"" → "      - caption: Groupes d’erreurs"',
       'N1 errors: aria line 19: null → "            - button \\"Voir les occurrences\\""',

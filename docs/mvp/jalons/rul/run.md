@@ -16,5 +16,5 @@
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | S02 en go sans chevron (prop chevron, jumeaux C11 identiques) : Manrope, 44 px ; reste accordé twin/geometry ; 6 écarts funnel submitted (fix-4) |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | « Filtres » en sliders-horizontal, jumeaux C30 (backoffice aussi, G8) ; RUL tout accordé, 4 lignes RUK sans écart retirées ; couples 7/7 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 11 constats : RULT-1 jalon (fix-5), RULT-2 avant production, RULT-3 à 8 et RULS-1 à 3 plus tard ; aucun bloquant ; 79b961b7 relu, attestation en C |
-| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | à valider | RULT-1 : axe best-practice dans la seule passe RUL-T6 ; repères des 5 états nommés à part, maquette fait foi |
+| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | fondateur 2026-12-19 : « valider fix-5 » ; RULT-1 soldé : barre sans repère, table `group` sous sa section ; best-practice à 0, 138 couples verts |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du lot : lot3bis-plan archivé, CLAUDE.md §10 |

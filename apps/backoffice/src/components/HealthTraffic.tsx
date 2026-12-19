@@ -210,6 +210,7 @@ function TrafficTable({
       </div>
       <DenseTable
         caption={tt.title}
+        landmark={false}
         columns={ROUTE_COLUMNS}
         rows={routes.map(routeRow)}
         state="ready"

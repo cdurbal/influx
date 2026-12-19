@@ -158,6 +158,7 @@ export function OccurrenceTable({
   return (
     <DenseTable
       caption={caption}
+      landmark={false}
       columns={OCCURRENCE_COLUMNS}
       rows={occurrences.map((occurrence) => occurrenceRow(occurrence, source))}
       state="ready"
@@ -306,6 +307,7 @@ export function GroupTable({
   return (
     <DenseTable
       caption={te.title}
+      landmark={false}
       columns={GROUP_COLUMNS}
       rows={groups.map((group) =>
         groupRow(group, {

@@ -67,6 +67,11 @@ export type DenseLinkProps = {
 export type DenseTableProps = {
   /** The name of the table and of its region, already translated. */
   caption: string;
+  /**
+   * `false` under a section that already bears the name of the table: the scrolling box keeps its name and its place in
+   * the keyboard order as a group, not a second landmark of that name (RULT-1).
+   */
+  landmark?: boolean;
   columns: readonly DenseColumn[];
   rows: readonly DenseRow[];
   /** A box per row: on a list that has a mass action, and on no other (17b §4.1). */
@@ -211,6 +216,7 @@ function RowView({
  */
 export function DenseTable({
   caption,
+  landmark = true,
   columns,
   rows,
   selectable = false,
@@ -243,10 +249,10 @@ export function DenseTable({
   return (
     <div {...root}>
       <div
-        role="region"
+        role={landmark ? "region" : "group"}
         aria-label={caption}
         aria-busy={loading ? true : undefined}
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable (18 §12)
+        // a box that scrolls must be reached by the keyboard (18 §12)
         tabIndex={0}
         className={cn(
           DENSE_REGION_CLASSES,

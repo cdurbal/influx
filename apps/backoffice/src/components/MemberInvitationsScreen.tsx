@@ -378,6 +378,7 @@ export function MemberInvitationsScreen() {
         </h2>
         <DenseTable
           caption={t.listTitle}
+          landmark={false}
           state={
             loadError
               ? "error"

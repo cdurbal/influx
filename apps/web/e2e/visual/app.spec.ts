@@ -239,8 +239,8 @@ async function widestPastWindow(page: Page): Promise<string[]> {
 }
 
 /**
- * The accessibility and reflow findings of a couple's state, once its comparison is done: axe (WCAG 2.2 AA, the tags of
- * `expectNoAxeViolation`) at the widths of its space, then the page's own width at 320 and 1 024 px. Its clock is run
+ * The accessibility and reflow findings of a couple's state, once its comparison is done: axe (WCAG 2.2 AA and the best
+ * practices) at the widths of its space, then the page's own width at 320 and 1 024 px. Its clock is run
  * again first (axe and the animations wait on real timers); the state is the one the comparison left, resized.
  */
 async function acceptanceFindings(
@@ -262,6 +262,7 @@ async function acceptanceFindings(
     await resizeTo(page, window);
     await expectNoAxeViolation(page, `${couple.id}, ${window.width} px`, {
       wcag22: true,
+      bestPractice: true,
     }).catch((error: unknown) => {
       findings.push(
         `axe ${window.width}: ${error instanceof Error ? error.message.split("\n").slice(0, 12).join("\n") : String(error)}`,

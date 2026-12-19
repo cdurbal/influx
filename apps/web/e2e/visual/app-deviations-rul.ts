@@ -1299,7 +1299,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [375],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -1308,7 +1308,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [768],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -1387,7 +1387,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - paragraph: Dans « Ma sélection » · 3 créateurs"',
@@ -1395,7 +1394,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouté\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouté\\""',
     ],
   ],
   [
@@ -1437,7 +1436,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - paragraph: Dans « Ma sélection » · 3 créateurs"',
@@ -1445,7 +1443,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouté\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouté\\""',
     ],
   ],
   [
@@ -1676,7 +1674,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 21: "  - paragraph: Sur INFLUX depuis novembre 2026 · chiffres mis à jour le 22 novembre 2026" → "  - paragraph:"',
       'N1 page: aria line 22: null → "    - time: Sur INFLUXX depuis novembre 2026"',
       'N1 page: aria line 22: null → "    - text: · Chiffres mis à jour le 22 novembre 2026"',
-      'N1 page: aria line 95: null → "  - text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
+      'N1 page: aria line 95: null → "- text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
     ],
   ],
   [
@@ -1995,7 +1993,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [375],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -2004,7 +2002,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [768],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -2099,7 +2097,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - text: Sélection"',
@@ -2111,7 +2108,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouter\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouter\\""',
     ],
   ],
   [
@@ -2169,7 +2166,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - text: Sélection"',
@@ -2181,7 +2177,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouter\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouter\\""',
     ],
   ],
   [
@@ -2425,7 +2421,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 21: "  - paragraph: Sur INFLUX depuis novembre 2026 · chiffres mis à jour le 22 novembre 2026" → "  - paragraph:"',
       'N1 page: aria line 22: null → "    - time: Sur INFLUXX depuis novembre 2026"',
       'N1 page: aria line 22: null → "    - text: · Chiffres mis à jour le 22 novembre 2026"',
-      'N1 page: aria line 95: null → "  - text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
+      'N1 page: aria line 95: null → "- text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
     ],
   ],
   [
@@ -7689,7 +7685,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [375],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Portfolio · Profil 93JMS4" | region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -7698,7 +7694,7 @@ const ENTRIES: readonly Entry[] = [
     "zones",
     [768],
     [
-      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée" | region "Ma sélection privée"',
+      'N1 zones: region "Créateur · Cuisine et gastronomie · Bruxelles-Capitale, Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | complementary "Ma sélection" → region "Créateur · Cuisine et gastronomie · Belgique" | region "Proposé car" | region "Présentation" | region "Réseaux" | region "Audience" | region "Ligne éditoriale et offre" | region "Ma sélection privée"',
     ],
   ],
   [
@@ -7777,7 +7773,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - text: Sélection"',
@@ -7789,7 +7784,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouter\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouter\\""',
     ],
   ],
   [
@@ -7831,7 +7826,6 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 92: null → "  - term: Droits d\'usage en option"',
       'N1 page: aria line 92: null → "  - definition: Whitelisting publicitaire"',
       'N1 page: aria line 95: null → "  - definition: Non"',
-      'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
       'N1 page: aria line 95: null → "  - heading \\"Ma sélection privée\\" [level=2]"',
       'N1 page: aria line 95: null → "  - paragraph: Ajouter ce profil ne prévient aucun créateur."',
       'N1 page: aria line 95: null → "  - text: Sélection"',
@@ -7843,7 +7837,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 95: null → "  - link \\"Demander une sélection à l\'équipe INFLUXX\\":"',
       'N1 page: aria line 95: null → "    - /url: {variable}"',
       'N1 page: aria line 95: null → "- region \\"Ma sélection privée\\":"',
-      'N1 page: aria line 95: null → "  - button \\"Ajouter\\""',
+      'N1 page: aria line 95: null → "- button \\"Ajouter\\""',
     ],
   ],
   [
@@ -8071,7 +8065,7 @@ const ENTRIES: readonly Entry[] = [
       'N1 page: aria line 21: "  - paragraph: Sur INFLUX depuis novembre 2026 · chiffres mis à jour le 22 novembre 2026" → "  - paragraph:"',
       'N1 page: aria line 22: null → "    - time: Sur INFLUXX depuis novembre 2026"',
       'N1 page: aria line 22: null → "    - text: · Chiffres mis à jour le 22 novembre 2026"',
-      'N1 page: aria line 95: null → "  - text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
+      'N1 page: aria line 95: null → "- text: \\"Disponible sous moins de 2 semaines Privé : aucun créateur prévenu\\""',
     ],
   ],
   [
