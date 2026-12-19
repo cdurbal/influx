@@ -70,6 +70,7 @@ import {
   SEARCH_CAMPAIGN_WRAPPER_CLASSES,
   SEARCH_INLINE_FIELD_CLASSES,
   SEARCH_REQUEST_HEAD_CLASSES,
+  SEARCH_REQUEST_ICON_CLASSES,
   SEARCH_RESULT_CLASSES,
   SEARCH_RESULTS_CELL_CLASSES,
   SEARCH_RESULTS_GRID_CLASSES,
@@ -348,12 +349,14 @@ function CreatorSearchView({
         title={t("page.title")}
         actions={
           <ActionLink
+            variant="go"
+            chevron={false}
             href={`/${locale}${requestHref(locale, place)}`}
             className={SEARCH_REQUEST_HEAD_CLASSES}
           >
             <SparklesIcon
               aria-hidden="true"
-              className={SEARCH_HEART_ICON_CLASSES}
+              className={SEARCH_REQUEST_ICON_CLASSES}
             />
             {t("request.link")}
           </ActionLink>

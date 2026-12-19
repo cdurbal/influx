@@ -481,6 +481,15 @@ describe("RUB-T2: the link of action (C11)", () => {
       html(
         createElement(
           ActionLink,
+          { variant: "go", chevron: false, href: "/detail" },
+          "Detail",
+        ),
+      ),
+    ).not.toContain("<svg");
+    expect(
+      html(
+        createElement(
+          ActionLink,
           { variant: "go", dense: true, href: "/detail" },
           "Detail",
         ),

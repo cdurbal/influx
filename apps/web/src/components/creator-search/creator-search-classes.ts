@@ -72,8 +72,14 @@ export const SEARCH_SELECTION_LINK_CLASSES = cn(
 
 export const SEARCH_HEART_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
-/** The link of the head to the request (S02), from 1 024 px: its sparkles, 44 px high. */
-export const SEARCH_REQUEST_HEAD_CLASSES = "max-lg:hidden";
+/** The link of the head to the request (S02), from 1 024 px: a `go` of one line, without chevron, 44 px high. */
+export const SEARCH_REQUEST_HEAD_CLASSES = "whitespace-nowrap max-lg:hidden";
+
+/** Its sparkles, 2 px to the right on hover as the icon of a `go`, motion allowed. */
+export const SEARCH_REQUEST_ICON_CLASSES = cn(
+  SEARCH_HEART_ICON_CLASSES,
+  "transition-lift motion-safe:group-hover:translate-x-(--size-nudge)",
+);
 
 /** The count band and the results take the focus from the app, never from the keyboard: no ring (like the titles). */
 export const SEARCH_FOCUS_TARGET_CLASSES = "focus-visible:outline-none";
