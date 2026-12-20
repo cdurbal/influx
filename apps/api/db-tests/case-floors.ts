@@ -57,6 +57,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-open.test.ts": 21,
   // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
   "db-tests/matching-intro-reveal.test.ts": 22,
+  // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
+  "db-tests/matching-intro-claims.test.ts": 13,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

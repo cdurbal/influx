@@ -9091,6 +9091,32 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "reference.networks.code|SELECT",
     "reference.networks.retired_at|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0409 (L4A line 09, l4a/modele.md §2, §3): agents and admins open, release and extend a claim of
+  // queue 8, the admin alone lifts one; influx_intro_owner owns the six functions, reads and writes
+  // the lock by column, reads the session's own agent profile and the reasons of a forced release
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|function|matching.open_introduction_review(uuid)|EXECUTE`,
+    `${role}|function|matching.release_introduction_claim(uuid)|EXECUTE`,
+    `${role}|function|matching.extend_introduction_claim(uuid)|EXECUTE`,
+  ]),
+  "influx_admin|function|matching.force_release_introduction_claim(uuid,text)|EXECUTE",
+  ...[
+    "matching.require_introduction_agent(boolean)",
+    "matching.lock_held_introduction(uuid,uuid)",
+    "matching.open_introduction_review(uuid)",
+    "matching.release_introduction_claim(uuid)",
+    "matching.extend_introduction_claim(uuid)",
+    "matching.force_release_introduction_claim(uuid,text)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "matching.introductions.claimed_by_agent_id|SELECT,UPDATE",
+    "matching.introductions.claimed_at|SELECT,UPDATE",
+    "matching.introductions.claim_expires_at|SELECT,UPDATE",
+    "identity.agent_profiles.account_id|SELECT",
+    "identity.agent_profiles.is_active|SELECT",
+    "backoffice.claim_release_reasons.code|SELECT",
+    "backoffice.claim_release_reasons.is_active|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -9797,4 +9823,9 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.record_introduction_acceptance(uuid)": "influx_intro_owner",
   "matching.record_introduction_decline(uuid,text,text)": "influx_intro_owner",
   "matching.read_own_introductions(uuid)": "influx_intro_owner",
+  // 0409 (L4A line 09): the claim of queue 8 (its two invoker helpers are not definers)
+  "matching.open_introduction_review(uuid)": "influx_intro_owner",
+  "matching.release_introduction_claim(uuid)": "influx_intro_owner",
+  "matching.extend_introduction_claim(uuid)": "influx_intro_owner",
+  "matching.force_release_introduction_claim(uuid,text)": "influx_intro_owner",
 };
