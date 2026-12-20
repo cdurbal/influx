@@ -8,7 +8,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | deal born open and empty by influx_intro_owner only, one per revealed introduction; per-state checks; journal by trigger, financial change needs reason; no rate |
 | 04 | 04.md | commit | opus | high | expert-database | fait | conversation born open by intro_owner only; member reads no reason, comment nor internal author; one open direct, single member (TB4); agents aal2 |
 | 05 | 05.md | commit | opus | xhigh | expert-database | fait | members read/write by constant channel lists; private activity changes no byte the other party reads; messages immutable; agents write in aal2 unseen |
-| 06 | 06.md | commit | opus | high | expert-database | à faire | |
+| 06 | 06.md | commit | opus | high | expert-database | fait | helper writes journal and brevo_transactional line together; payload ids and codes only; key replay refused; members nothing, agents read |
 | 07 | 07.md | commit | opus | xhigh | expert-database | à faire | |
 | 08 | 08.md | commit | opus | xhigh | expert-database | à faire | |
 | 09 | 09.md | commit | opus | high | expert-database | à faire | |

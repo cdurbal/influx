@@ -2587,6 +2587,24 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0406 (L4A line 06, l4a/modele.md §10): the send journal of the e-mails of an introduction,
+  // written with its queue line by matching.queue_introduction_email() (influx_intro_owner) alone;
+  // agents and admins read it in aal2 (identifiers, codes, dates); nothing to any member (a
+  // RESTRICTIVE policy refuses every row); nobody updates nor deletes before L4D.
+  {
+    table: "matching.introduction_emails",
+    source:
+      "0406 (04 §5.6, 13 RG79; l4a/modele §10): the journal of the e-mails of an introduction, no " +
+      "address, no text, read by an agent or an admin in aal2",
+    probeColumn: "email_kind",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0406 (modele §10): agent and admin read the journal in aal2, never write it",
+      },
+    }),
+  },
   // 0403 (L4A line 03, 04 §5.9, 14 RG12, RG22, RG75): the deal, born open and empty at the reveal by
   // influx_intro_owner (0408), its journal written by its trigger alone, its three lists; agents
   // and admins read them in aal2 and write nothing (D50: from Lot 5); nothing on the transitions;
@@ -8874,6 +8892,46 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ),
   "influx_intro_owner|function|messaging.assert_message_writable()|EXECUTE",
   "influx_intro_owner|function|messaging.on_message_inserted()|EXECUTE",
+  // 0406 (L4A line 06, l4a/modele.md §10): agents and admins read the journal of the e-mails in
+  // aal2; influx_intro_owner writes a queued journal line and its queue line (RETURNING its id),
+  // reads the owner and the reveal of an introduction and the language of a recipient, and owns
+  // the helper that does both
+  ...["influx_agent", "influx_admin"].map(
+    (role) => `${role}|table|matching.introduction_emails|SELECT`,
+  ),
+  ...[
+    "id",
+    "introduction_id",
+    "recipient_account_id",
+    "recipient_side",
+    "email_kind",
+    "reminder_stage",
+    "locale",
+    "outbox_event_id",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT`,
+  ),
+  "influx_intro_owner|schema|leads|USAGE",
+  ...[
+    "event_id",
+    "event_type",
+    "destination",
+    "subject_key",
+    "priority",
+    "payload",
+    "idempotency_key",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|leads.outbox_events.${column}|INSERT`,
+  ),
+  "influx_intro_owner|column|leads.outbox_events.id|SELECT",
+  ...["owner_agent_id", "identity_revealed_at"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introductions.${column}|SELECT`,
+  ),
+  "influx_intro_owner|column|identity.accounts.preferred_language|SELECT",
+  "influx_intro_owner|function|matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)|EXECUTE",
 ];
 
 /**
@@ -9562,4 +9620,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // EXECUTE
   "messaging.assert_message_writable()": "influx_intro_owner",
   "messaging.on_message_inserted()": "influx_intro_owner",
+  // 0406 (L4A line 06, modele §10): the journal line and the queue line of an e-mail, together
+  "matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)":
+    "influx_intro_owner",
 };

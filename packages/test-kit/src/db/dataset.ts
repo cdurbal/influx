@@ -313,6 +313,13 @@ export const MESSAGE_IDS = {
   directOpened: "00000000-0000-4000-8000-00000000ff46",
 } as const;
 
+/**
+ * 0406 (L4A line 06): the reveal confirmation of advertiser A on the revealed proposal, its queue line
+ * skipped (never claimed by a worker test) and its journal line queued, so that T2 finds a journal
+ * row for an agent or an admin to read.
+ */
+export const INTRODUCTION_EMAIL_ID = "00000000-0000-4000-8000-00000000ff47";
+
 /** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
 export const DATASET_PITCH =
   "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
@@ -993,6 +1000,30 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               ${MESSAGE_IDS.revealedCreatorPrivate}),
              (${CONVERSATION_IDS.directCreatorA}, ${accountIdOf("creator", "a")}, 'creator_private',
               ${MESSAGE_IDS.directOpened})
+      on conflict do nothing`;
+    // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
+    const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
+    await tx`
+      insert into leads.outbox_events
+        (event_id, event_type, destination, subject_key, payload, idempotency_key, status,
+         skip_reason, completed_at)
+      values (${INTRODUCTION_EMAIL_ID}, 'introduction.identity_revealed', 'brevo_transactional',
+              ${`account:${accountIdOf("advertiser", "a")}`},
+              jsonb_build_object('event_id', ${INTRODUCTION_EMAIL_ID}::uuid,
+                                 'introduction_id', ${INTRODUCTION_ID_REVEALED}::uuid,
+                                 'account_id', ${accountIdOf("advertiser", "a")}::uuid,
+                                 'email_code', 'introduction.reveal_confirmation',
+                                 'locale', 'fr'),
+              ${revealEmailKey}, 'skipped', 'skipped_non_production', now())
+      on conflict do nothing`;
+    await tx`
+      insert into matching.introduction_emails
+        (id, introduction_id, recipient_account_id, recipient_side, email_kind, locale,
+         outbox_event_id)
+      select ${INTRODUCTION_EMAIL_ID}, ${INTRODUCTION_ID_REVEALED}, ${accountIdOf("advertiser", "a")},
+             'advertiser', 'reveal_confirmation', 'fr', o.id
+        from leads.outbox_events o
+       where o.destination = 'brevo_transactional' and o.idempotency_key = ${revealEmailKey}
       on conflict do nothing`;
     // 0402 (L4A): three submissions and their formats (append-only: inserted once)
     // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)

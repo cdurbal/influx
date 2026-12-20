@@ -51,6 +51,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/messaging-conversations.test.ts": 22,
   // L4A-05 (L4A-T5): messages by channel, private channels sealed, 0405
   "db-tests/t19-private-channels.test.ts": 23,
+  // L4A-06 (L4A-T6): introduction e-mails, journal and queueing, 0406
+  "db-tests/introductions-emails.test.ts": 12,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

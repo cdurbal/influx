@@ -1,9 +1,11 @@
 // Schema `matching`, migrations 0317 (the block between a brand and a creator, 04 §5.6,
 // jalons/l3e/modele.md §9) and 0401 (the introduction, its two lists of reasons, its transitions and
 // its yearly counter, jalons/l4a/modele.md §2, §3) and 0402 (the submissions, the drafts and the
-// quota of a creator, modele §3, §6, §9). The SQL is the source of truth: this file is
+// quota of a creator, modele §3, §6, §9) and 0406 (the send journal of the e-mails, modele §10). The
+// SQL is the source of truth: this file is
 // aligned by hand, never generated, and held to the catalogue by db-tests/matching-party-blocks.test.ts
-// and db-tests/introductions-core.test.ts, introductions-caps.test.ts (TM11). Declaring a column
+// and db-tests/introductions-core.test.ts, introductions-caps.test.ts, introductions-emails.test.ts
+// (TM11). Declaring a column
 // here grants nothing: a member reads its own submissions, the creator writes its own drafts, and no
 // member holds any other right on this schema (their read of an introduction is a projection, 0408);
 // agents and admins read in aal2 the queue columns of an introduction and the two lists of reasons,
@@ -287,3 +289,49 @@ export const applicationDraftFormats = matchingSchema.table(
     }),
   ],
 );
+
+/** 0406: what an e-mail of an introduction says (04 §5.6, 13 RG111). */
+export const introductionEmailKind = matchingSchema.enum(
+  "introduction_email_kind",
+  [
+    "invitation",
+    "reminder",
+    "reveal_confirmation",
+    "decline_neutral",
+    "expiry_neutral",
+    "rejection_motivated",
+    "agent_instruction",
+  ],
+);
+
+/** 0015: the status of a send journal line (leads), taken again by introduction_emails (04 §5.8). */
+export const emailSendStatus = pgSchema("leads").enum("email_send_status", [
+  "queued",
+  "sent",
+  "delivered",
+  "failed",
+]);
+
+/**
+ * 0406: the send journal of the e-mails of an introduction (04 §5.6, l4a/modele.md §10): an account
+ * id, never an address, a name, a text nor a reason; written with its queue line by
+ * matching.queue_introduction_email() alone; read by agents and admins in aal2.
+ */
+export const introductionEmails = matchingSchema.table("introduction_emails", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  introductionId: uuid("introduction_id").notNull(),
+  recipientAccountId: uuid("recipient_account_id").notNull(),
+  recipientSide: text("recipient_side").notNull(),
+  emailKind: introductionEmailKind("email_kind").notNull(),
+  reminderStage: smallint("reminder_stage"),
+  locale: char("locale", { length: 2 }).notNull(),
+  outboxEventId: bigint("outbox_event_id", { mode: "number" }).notNull(),
+  providerMessageId: text("provider_message_id"),
+  provider: text("provider").notNull().default("brevo"),
+  status: emailSendStatus("status").notNull().default("queued"),
+  sentAt: timestamptz("sent_at"),
+  deliveredAt: timestamptz("delivered_at"),
+  failedAt: timestamptz("failed_at"),
+  failureCode: text("failure_code"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
