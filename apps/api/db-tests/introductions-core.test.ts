@@ -332,9 +332,11 @@ describe("L4A-T1 the rights of the five tables (T2, T18 h; modele §3, §12 avis
     );
     // 0405 (L4A-05, EC-L4A-05-7): the wall of a message reads the pair of an introduction (id and the
     // two accounts, pinned by T2.7); 0407 (L4A-07): the owner of the door also writes the counter of
-    // the references and reads the transitions and the rejection reasons (by column, T2.7); no other
+    // the references and reads the transitions and the rejection reasons (by column, T2.7); 0408
+    // (L4A-08): it reads the reasons of list B for the refusal of a party (by column, T2.7); no other
     // role holds a right
     expect(outcome.others.map((row) => row.line).sort()).toEqual([
+      "influx_intro_owner matching.decline_reasons",
       "influx_intro_owner matching.introduction_transitions",
       "influx_intro_owner matching.introductions",
       "influx_intro_owner matching.reference_counters",
@@ -1602,8 +1604,9 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
     ]);
   });
 
-  // 0407 (L4A line 07) adds the 19th: the refusals of the door, on the caller's account, never exported
-  it("L4A-T1 loads the 19 introduction.* codes; the lock and the first examination never exported (modele §11)", async () => {
+  // 0407 (L4A line 07) adds the 19th: the refusals of the door, on the caller's account, never exported;
+  // 0408 (L4A line 08) adds the 20th: the re-acceptance of a party under new CGU (13 RG68)
+  it("L4A-T1 loads the 20 introduction.* codes; the lock and the first examination never exported (modele §11)", async () => {
     const rows = await scenario(
       (tx) => tx<{ line: string }[]>`
         select code || ' ' || domain || '/' || subject_type || '/' || severity || '/' ||
@@ -1627,6 +1630,7 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
         line("approved", "sensitive"),
         line("rejected", "sensitive"),
         line("party_accepted", "sensitive"),
+        line("party_reaccepted", "sensitive"),
         line("party_declined", "sensitive"),
         line("identity_revealed", "critical"),
         line("withdrawn", "info"),

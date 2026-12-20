@@ -10,7 +10,7 @@
 | 05 | 05.md | commit | opus | xhigh | expert-database | fait | members read/write by constant channel lists; private activity changes no byte the other party reads; messages immutable; agents write in aal2 unseen |
 | 06 | 06.md | commit | opus | high | expert-database | fait | helper writes journal and brevo_transactional line together; payload ids and codes only; key replay refused; members nothing, agents read |
 | 07 | 07.md | commit | opus | xhigh | expert-database | fait | member refusals merged in one committed answer, caps distinct, real reason in register only; proposals approved per batch; withdrawal before reveal, invisible |
-| 08 | 08.md | commit | opus | xhigh | expert-database | à faire | |
+| 08 | 08.md | commit | opus | xhigh | expert-database | fait | reveal only by the second valid acceptance, no GRANT, marker emptied, all or nothing (7 failures, zero trace); members read their side only, same 42501 |
 | 09 | 09.md | commit | opus | high | expert-database | à faire | |
 | 10 | 10.md | commit | opus | xhigh | expert-database | à faire | |
 | 11 | 11.md | commit | opus | high | expert-database | à faire | |

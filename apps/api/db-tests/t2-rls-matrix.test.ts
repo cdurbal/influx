@@ -654,10 +654,14 @@ describe("T2.6: write-forbidden columns are refused at column level", () => {
     // never updated (guard of 0116). Only that INSERT, by that owner, is let through.
     // Not a homonym, but the birth of an introduction (0407, EC-L4A-07-15): origin and reference are
     // written once by the owner of its doors, then frozen by assert_reveal_is_write_once (0402).
+    // Not a homonym, but the reveal itself (0408, 03 C(21d)): influx_intro_owner, NOLOGIN and member of
+    // no execution role, writes identity_revealed_at through reveal_identity() alone, then the
+    // write-once trigger freezes it for every role.
     const HOMONYMS = [
       "influx_leads_definer INSERT leads.brevo_inbound_events.origin",
       "influx_intro_owner INSERT matching.introductions.origin",
       "influx_intro_owner INSERT matching.introductions.reference",
+      "influx_intro_owner UPDATE matching.introductions.identity_revealed_at",
     ];
     expect(granted.filter((row) => !HOMONYMS.includes(row.grant))).toEqual([]);
   });

@@ -55,6 +55,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/introductions-emails.test.ts": 12,
   // L4A-07 (L4A-T7): the door that opens an introduction, and the withdrawal, 0407
   "db-tests/matching-intro-open.test.ts": 21,
+  // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
+  "db-tests/matching-intro-reveal.test.ts": 22,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
