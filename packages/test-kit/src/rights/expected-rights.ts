@@ -8738,9 +8738,11 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     ].map((table) => `${role}|table|billing.${table}|SELECT`),
   ),
   "influx_intro_owner|schema|billing|USAGE",
-  ...["introduction_id", "owner_agent_id", "revealed_at"].map(
-    (column) => `influx_intro_owner|column|billing.deals.${column}|INSERT`,
-  ),
+  // 0410 (L4A line 10, modele §2): the move of a deal's owner at a reassignment, nothing else read
+  "influx_intro_owner|column|billing.deals.id|SELECT",
+  "influx_intro_owner|column|billing.deals.introduction_id|INSERT,SELECT",
+  "influx_intro_owner|column|billing.deals.owner_agent_id|INSERT,UPDATE",
+  "influx_intro_owner|column|billing.deals.revealed_at|INSERT",
   ...[
     "deal_id",
     "field_name",
@@ -9055,7 +9057,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.creator_account_id|INSERT,SELECT",
     "matching.introductions.creator_country_at_intro|INSERT",
     "matching.introductions.creator_terms_version_id|INSERT,SELECT,UPDATE",
-    "matching.introductions.decided_at|SELECT",
+    "matching.introductions.created_at|SELECT",
+    "matching.introductions.decided_at|SELECT,UPDATE",
     "matching.introductions.decline_comment|UPDATE",
     "matching.introductions.decline_reason_code|UPDATE",
     "matching.introductions.declined_at|SELECT,UPDATE",
@@ -9065,9 +9068,10 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.id|INSERT,SELECT",
     "matching.introductions.origin_reason|INSERT",
     "matching.introductions.origin|INSERT,SELECT",
-    "matching.introductions.owner_agent_id|INSERT,SELECT",
+    "matching.introductions.owner_agent_id|INSERT,SELECT,UPDATE",
     "matching.introductions.proposal_batch_id|INSERT",
     "matching.introductions.reference|INSERT,SELECT",
+    "matching.introductions.rejection_comment|UPDATE",
     "matching.introductions.rejection_reason_code|SELECT,UPDATE",
     "matching.introductions.sla_due_at|INSERT",
     "matching.introductions.status|INSERT,SELECT,UPDATE",
@@ -9080,8 +9084,11 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.proposal_quotas.updated_at|UPDATE",
     "matching.reference_counters.last_value|INSERT,SELECT,UPDATE",
     "matching.reference_counters.year|INSERT,SELECT",
+    "matching.rejection_reasons.applies_to|SELECT",
     "matching.rejection_reasons.code|SELECT",
+    "matching.rejection_reasons.is_active|SELECT",
     "matching.rejection_reasons.is_correctable|SELECT",
+    "matching.rejection_reasons.requires_comment|SELECT",
     "profiles.creator_public_profiles.account_id|SELECT",
     "profiles.creator_public_profiles.alias|SELECT",
     "profiles.creator_public_profiles.status|SELECT",
@@ -9116,6 +9123,36 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "identity.agent_profiles.is_active|SELECT",
     "backoffice.claim_release_reasons.code|SELECT",
     "backoffice.claim_release_reasons.is_active|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0410 (L4A line 10, l4a/modele.md §2, §7): agents and admins approve, reject and reassign an
+  // introduction; influx_intro_owner owns the three, writes the history of the owners of an
+  // introduction or a deal by column; the fresh second factor and the lock of a new owner belong to
+  // influx_identity_definer
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|function|matching.approve_introduction(uuid,uuid,boolean)|EXECUTE`,
+    `${role}|function|matching.reject_introduction(uuid,text,text)|EXECUTE`,
+    `${role}|function|matching.reassign_introduction(uuid,uuid,text,text)|EXECUTE`,
+  ]),
+  ...[
+    "identity.fresh_second_factor_at(uuid)",
+    "identity.lock_introduction_agent(uuid)",
+  ].map((name) => `influx_identity_definer|function|${name}|EXECUTE`),
+  ...[
+    "matching.approve_introduction(uuid,uuid,boolean)",
+    "matching.reject_introduction(uuid,text,text)",
+    "matching.reassign_introduction(uuid,uuid,text,text)",
+    "identity.fresh_second_factor_at(uuid)",
+    "identity.lock_introduction_agent(uuid)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "backoffice.ownership_assignments.agent_account_id|INSERT",
+    "backoffice.ownership_assignments.assigned_at|INSERT",
+    "backoffice.ownership_assignments.assigned_by_account_id|INSERT",
+    "backoffice.ownership_assignments.deal_id|INSERT,SELECT",
+    "backoffice.ownership_assignments.introduction_id|INSERT,SELECT",
+    "backoffice.ownership_assignments.reason_code|INSERT",
+    "backoffice.ownership_assignments.reason_comment|INSERT",
+    "backoffice.ownership_assignments.unassigned_at|SELECT,UPDATE",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
@@ -9828,4 +9865,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.release_introduction_claim(uuid)": "influx_intro_owner",
   "matching.extend_introduction_claim(uuid)": "influx_intro_owner",
   "matching.force_release_introduction_claim(uuid,text)": "influx_intro_owner",
+  // 0410 (L4A line 10): the decision and the reassignment; the second factor and the new owner's lock
+  "matching.approve_introduction(uuid,uuid,boolean)": "influx_intro_owner",
+  "matching.reject_introduction(uuid,text,text)": "influx_intro_owner",
+  "matching.reassign_introduction(uuid,uuid,text,text)": "influx_intro_owner",
+  "identity.fresh_second_factor_at(uuid)": "influx_identity_definer",
+  "identity.lock_introduction_agent(uuid)": "influx_identity_definer",
 };

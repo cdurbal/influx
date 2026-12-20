@@ -992,11 +992,14 @@ describe("L4A-T3 the deal, born open and empty (0403)", () => {
     }
   });
 
-  it("L4A-T3 gives influx_intro_owner the birth of a deal and nothing else: no read, no update, no write on the journal outside its trigger's columns (42501)", async () => {
+  it("L4A-T3 gives influx_intro_owner the birth of a deal and, since 0410, the move of its owner, nothing else: no other read, no read-back update, no write on the journal outside its trigger's columns (42501)", async () => {
     const outcome = await scenario(async (tx) => {
       await tx.unsafe("set local role influx_intro_owner");
       const codes = {
-        select: codeOf(await run(tx, "select count(*) from billing.deals")),
+        // 0410 (EC-L4A-10-7): id and introduction_id are readable for the move, the owner is not
+        select: codeOf(
+          await run(tx, "select count(owner_agent_id) from billing.deals"),
+        ),
         update: codeOf(
           await run(
             tx,

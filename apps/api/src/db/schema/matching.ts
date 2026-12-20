@@ -165,6 +165,8 @@ export const introductions = matchingSchema.table("introductions", {
   identityRevealedAt: timestamptz("identity_revealed_at"),
   status: introductionStatus("status").notNull().default("pending_review"),
   rejectionReasonCode: text("rejection_reason_code"),
+  // 0410: the internal comment of a refusal A, read by no member nor agent role
+  rejectionComment: text("rejection_comment"),
   expiryReason: expiryReason("expiry_reason"),
   decliningSide: partySide("declining_side"),
   declineReasonCode: text("decline_reason_code"),

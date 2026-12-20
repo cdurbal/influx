@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | opus | xhigh | expert-database | fait | member refusals merged in one committed answer, caps distinct, real reason in register only; proposals approved per batch; withdrawal before reveal, invisible |
 | 08 | 08.md | commit | opus | xhigh | expert-database | fait | reveal only by the second valid acceptance, no GRANT, marker emptied, all or nothing (7 failures, zero trace); members read their side only, same 42501 |
 | 09 | 09.md | commit | opus | high | expert-database | fait | 0409: claim by conditional UPDATE under row lock, one holder; reviewed journaled even read only; owner of a party refused; force release admin only |
-| 10 | 10.md | commit | opus | xhigh | expert-database | à faire | |
+| 10 | 10.md | commit | opus | xhigh | expert-database | fait | approve: holder+aal2, reveal only via RG43 confirm+fresh TOTP; reject: list A of origin, initiator e-mail only; reassign: RG47, history kept, deal follows |
 | 11 | 11.md | commit | opus | high | expert-database | à faire | |
 | 12 | 12.md | commit | sonnet | high | testeur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
