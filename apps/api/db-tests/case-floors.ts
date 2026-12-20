@@ -63,6 +63,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-decisions.test.ts": 17,
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
   "db-tests/introductions-privacy.test.ts": 12,
+  // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
+  "db-tests/introduction-cycle-script.test.ts": 4,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

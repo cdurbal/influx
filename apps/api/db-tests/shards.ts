@@ -16,6 +16,10 @@
 // verification-privacy (114.0 s), t1-anonymisation (98.7 s), t9-evidence-unreachable (51.5 s),
 // t8-backoffice-sign-in (42.0 s), profiles-portfolio-privacy (40.4 s) and t2-rls-matrix (32.6 s),
 // were dealt out largest first to the lighter shard, as were all the others.
+// L4A-12: a new full local run (2026-12-20, 178 files, 742.3 s of file time) gave 319.8 s and 422.5 s;
+// four files were moved (44.7 s with the new one of the line): shard 1 about 364.5 s, shard 2 about
+// 377.8 s, both far from 7:00. Slowest now: t1-anonymisation (134.9 s), t9-evidence-unreachable
+// (57.6 s), verification-privacy (34.4 s), t2-rls-matrix and t8-backoffice-sign-in (33.8 s).
 // Rule (EC-L3F-3): re-balance, from a new full local run, when one shard nears 7 min 30 s in CI
 // (L3A invariant 3) or when the CI durations of the two shards differ by more than 30 s (L3GT-10:
 // the second condition holds at the end of L3G, the re-balance is listed in the 21 section 8 backlog).
@@ -166,6 +170,13 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/verification-privacy.test.ts",
     "db-tests/verification-revocation.test.ts",
     "db-tests/verification-route.test.ts",
+    // L4A-12: re-balanced from the full local run of 2026-12-20 (178 files, 742.3 s of file time: shard 1
+    // 319.8 s, shard 2 422.5 s before). These three files went from shard 2 to shard 1 (42.4 s), with the
+    // new file (introduction-cycle-script, 2.3 s: a real process, rolled-back transactions, 4 cases).
+    "db-tests/introduction-cycle-script.test.ts",
+    "db-tests/profiles-portfolio-privacy.test.ts",
+    "db-tests/t4-roles.test.ts",
+    "db-tests/tm1-brevo-connector.test.ts",
   ],
   "2": [
     // RUD-03: a new file (committed fixtures, 11 cases, about 2 s locally), in shard 2 (RUD-01 and 02 in 1)
@@ -201,7 +212,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/profiles-creator-identity.test.ts",
     "db-tests/profiles-creator-networks.test.ts",
     "db-tests/profiles-creator-privacy.test.ts",
-    "db-tests/profiles-portfolio-privacy.test.ts",
     "db-tests/reference-taxonomies.test.ts",
     "db-tests/search-journal-settings.test.ts",
     // L3G-02: a new file (about 3 s of cases, committed fixtures), in shard 2, the shorter one in CI
@@ -229,7 +239,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t14-creator-search-route.test.ts",
     "db-tests/t15-campaign-feed-rate.test.ts",
     "db-tests/t3-elevated-audit.test.ts",
-    "db-tests/t4-roles.test.ts",
     "db-tests/t8-auth-settings.test.ts",
     "db-tests/t8-backoffice-screen-reads.test.ts",
     "db-tests/t8-data-requests-and-reports.test.ts",
@@ -239,7 +248,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t8-reauth-email-change.test.ts",
     "db-tests/t9-evidence-unreachable.test.ts",
     "db-tests/tm1-apollo-connector.test.ts",
-    "db-tests/tm1-brevo-connector.test.ts",
     "db-tests/tm1-brevo-ids-from-environment.test.ts",
     "db-tests/tm1-brevo-webhook-route.test.ts",
     "db-tests/tm1-periodic-runs.test.ts",
