@@ -1,11 +1,13 @@
 // Schema `matching`, migrations 0317 (the block between a brand and a creator, 04 §5.6,
 // jalons/l3e/modele.md §9) and 0401 (the introduction, its two lists of reasons, its transitions and
-// its yearly counter, jalons/l4a/modele.md §2, §3). The SQL is the source of truth: this file is
+// its yearly counter, jalons/l4a/modele.md §2, §3) and 0402 (the submissions, the drafts and the
+// quota of a creator, modele §3, §6, §9). The SQL is the source of truth: this file is
 // aligned by hand, never generated, and held to the catalogue by db-tests/matching-party-blocks.test.ts
-// and db-tests/introductions-core.test.ts (TM11). Declaring a column here grants nothing: no member
-// role holds a right on a table of this schema (their read of an introduction is a projection,
-// 0408); agents and admins read in aal2 the queue columns of an introduction and the two lists of
-// reasons, never the accounts, the campaign nor the texts (modele §3); nobody writes but the doors
+// and db-tests/introductions-core.test.ts, introductions-caps.test.ts (TM11). Declaring a column
+// here grants nothing: a member reads its own submissions, the creator writes its own drafts, and no
+// member holds any other right on this schema (their read of an introduction is a projection, 0408);
+// agents and admins read in aal2 the queue columns of an introduction and the two lists of reasons,
+// never the accounts, the campaign nor the texts (modele §3); nobody writes but the doors
 // of influx_intro_owner; the owner of the creator's doors reads the pair and lifted_at of the
 // caller's active blocks only (RG30). No amount, no rate (D48, D78).
 import { sql } from "drizzle-orm";
@@ -21,6 +23,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { accountRole } from "./identity.ts";
 
 export const matchingSchema = pgSchema("matching");
 
@@ -184,3 +187,103 @@ export const introductions = matchingSchema.table("introductions", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
+
+/** 0402: what a party wrote to ask for an introduction, a contact request or an application. */
+export const submissionKind = matchingSchema.enum("submission_kind", [
+  "brand_contact_request",
+  "creator_application",
+]);
+
+/**
+ * 0402: P1 and P2 of a creator (l4a/modele.md §9), written by matching.count_application() alone;
+ * recentSubmittedAt holds the instants of the last 24 hours, pruned by the UPDATE that adds one.
+ */
+export const applicationQuotas = matchingSchema.table("application_quotas", {
+  creatorAccountId: uuid("creator_account_id").primaryKey(),
+  activeApplicationsCount: integer("active_applications_count")
+    .notNull()
+    .default(0),
+  recentSubmittedAt: timestamptz("recent_submitted_at")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * 0402: one submission per party per introduction (04 §5.6, modele §4), append-only, no rate nor
+ * currency (D78); read by its author only.
+ */
+export const interestSubmissions = matchingSchema.table(
+  "interest_submissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    introductionId: uuid("introduction_id").notNull(),
+    submittedByAccountId: uuid("submitted_by_account_id").notNull(),
+    submittedByRole: accountRole("submitted_by_role").notNull(),
+    kind: submissionKind("kind").notNull(),
+    campaignId: uuid("campaign_id"),
+    attemptNo: smallint("attempt_no"),
+    pitch: text("pitch"),
+    concept: text("concept"),
+    acceptsGift: boolean("accepts_gift"),
+    availableOnPeriod: boolean("available_on_period"),
+    termsVersionId: uuid("terms_version_id").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    erasedAt: timestamptz("erased_at"),
+  },
+);
+
+/** 0402: the formats offered by a submission, append-only. */
+export const interestSubmissionFormats = matchingSchema.table(
+  "interest_submission_formats",
+  {
+    submissionId: uuid("submission_id").notNull(),
+    networkCode: text("network_code").notNull(),
+    formatCode: text("format_code").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.submissionId, table.networkCode, table.formatCode],
+    }),
+  ],
+);
+
+/** 0402: the draft of an application (11 RG52), its creator's alone; never counted. */
+export const applicationDrafts = matchingSchema.table(
+  "application_drafts",
+  {
+    creatorAccountId: uuid("creator_account_id").notNull(),
+    campaignId: uuid("campaign_id").notNull(),
+    pitch: text("pitch"),
+    concept: text("concept"),
+    acceptsGift: boolean("accepts_gift"),
+    availableOnPeriod: boolean("available_on_period"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.creatorAccountId, table.campaignId] }),
+  ],
+);
+
+/** 0402: the formats preselected in a draft, deleted with it. */
+export const applicationDraftFormats = matchingSchema.table(
+  "application_draft_formats",
+  {
+    creatorAccountId: uuid("creator_account_id").notNull(),
+    campaignId: uuid("campaign_id").notNull(),
+    networkCode: text("network_code").notNull(),
+    formatCode: text("format_code").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.creatorAccountId,
+        table.campaignId,
+        table.networkCode,
+        table.formatCode,
+      ],
+    }),
+  ],
+);

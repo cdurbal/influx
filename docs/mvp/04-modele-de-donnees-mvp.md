@@ -3220,12 +3220,23 @@ table fille, une ligne par partie qui s'est exprimée.**
 | `kind` | `matching.submission_kind` | `not null` — `brand_contact_request` · `creator_application` |
 | `pitch` | `text` | `check (length(btrim(pitch)) between 120 and 2000)` — la motivation (`11` RG47) |
 | `concept` | `text` | `check (length(concept) <= 1000)` |
-| `proposed_amount_minor` | `bigint` | `check (proposed_amount_minor is null or proposed_amount_minor > 0)` |
-| `currency` | `char(3)` | FK, `check ((proposed_amount_minor is null) = (currency is null))` — **un tarif sans devise n'existe pas** (`11` RG54) |
 | `accepts_gift` | `boolean` | Case **non pré-cochée** de `11` RG47 |
 | `available_on_period` | `boolean` | Idem |
 | `terms_version_id` | `uuid` | FK — l'acceptation à l'écran, rattachée à sa version |
 | `created_at` | `timestamptz` | `not null` — **append-only, aucune modification, aucune suppression** |
+
+> **L4A-02 (`0402`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §4, §6 et §9 :
+> - **Ni tarif ni devise** (D78) : `proposed_amount_minor` et `currency` sont retirés ici et dans les brouillons.
+> - Une candidature porte `campaign_id` (celle de la mise en relation) et `attempt_no` (1, ou 2 après un refus
+>   par INFLUXX à motif `is_correctable`, `11` RG67 ; `unique (submitted_by_account_id, campaign_id, attempt_no)`) ;
+>   `available_on_period` doit être vrai ; une demande de contact n'a ni campagne, ni tentative, ni concept.
+>   L'auteur est la partie du `kind` (`23514 submission_party`).
+> - Append-only par déclencheur (`55000 submission_append_only`) ; seul l'effacement (`erased_at`, `0411`) vide
+>   `pitch` et `concept`. `created_at` est celui de la base pour un rôle `influx_%`.
+> - **Aucun droit de table** pour un membre (politique restrictive, comme `introductions`) : l'auteur lit la sienne
+>   par la projection `read_own_introductions()` (`0408`, EC-L4A-02-8) ; aucun droit agent : les agents lisent par
+>   la prise (`0409`), la porte d'ouverture (`0407`) écrit en `influx_intro_owner`.
+> - Format proposé : un format de son réseau, ou un `ugc_*` avec tout réseau (`23514 offered_format`).
 
 ```sql
 -- une partie s'exprime au plus une fois par mise en relation
@@ -3265,12 +3276,14 @@ interrompu ne recommence jamais ». Le modèle n'avait aucun endroit pour ça (`
 | `creator_account_id` | `uuid` | **PK avec `campaign_id`**, FK |
 | `campaign_id` | `uuid` | `not null` FK |
 | `pitch`, `concept` | `text` | **Sans borne basse** : un brouillon incomplet est normal, c'est tout son intérêt |
-| `proposed_amount_minor`, `currency` | — | Mêmes contraintes de couple que ci-dessus |
 | `accepts_gift`, `available_on_period` | `boolean` | — |
-| `updated_at` | `timestamptz` | `not null` |
-| `expires_at` | `timestamptz` | `not null` — purge automatique |
+| `created_at`, `updated_at` | `timestamptz` | `not null` |
 
-`matching.application_draft_formats` porte les formats pré-sélectionnés.
+> **L4A-02 (`0402`).** Sans tarif ni devise (D78) ; `expires_at` et la purge viennent avec L4B (l'inactivité se lit
+> sur `updated_at`). Bornes hautes seulement (`pitch` 2000, `concept` 1000). Le créateur écrit ses brouillons sur
+> tout identifiant de campagne, la route de L4B filtre (EC-L4A-02-6).
+
+`matching.application_draft_formats` porte les formats pré-sélectionnés (supprimés avec le brouillon).
 
 **Trois propriétés que la base garantit, et qui sont des règles produit** (`11` RG52) :
 
@@ -3297,7 +3310,21 @@ et l'insertion, deux candidatures simultanées passent toutes les deux.
 | Où | Colonne / table | Plafond contraint |
 |---|---|---|
 | **Par campagne** | `campaigns.campaigns.active_applications_count integer not null default 0` | **P3** : `max_applications` (30 par défaut). À l'atteinte, la campagne passe en « candidatures closes » (`11` RG65) |
-| **Par créateur** | `matching.application_quotas (creator_account_id PK, active_applications_count, applications_today_count, counted_on date, max_active_applications smallint, updated_at)` | **P1** (10 candidatures actives) et **P2** (5 nouvelles par jour glissant) |
+| **Par créateur** | `matching.application_quotas (creator_account_id PK, active_applications_count, recent_submitted_at timestamptz[], updated_at)` | **P1** (10 candidatures actives) et **P2** (5 nouvelles sur 24 heures glissantes) |
+
+> **L4A-02 (`0402`) remplace le dispositif ci-dessous** (`jalons/l4a/modele.md` §9, qui prime) : **aucune
+> contrainte `CHECK` compteur ≤ plafond** (`11` RG65 : un plafond abaissé ne ferme pas les candidatures déjà
+> actives). `matching.count_application()` (`SECURITY DEFINER`, `influx_intro_owner`, déclencheur `AFTER INSERT OR
+> UPDATE OF status, identity_revealed_at` sur `introductions`) incrémente par des `UPDATE` **conditionnels** sous le
+> verrou de la ligne (créateur puis campagne) et lève `23514 application_cap_reached`, le `detail` portant la clé du
+> plafond atteint ; jamais de `count(*)`. Seule `creator_application` compte, de `pending_review` à `approved` non
+> révélée ; révélée, refusée, retirée ou expirée, elle rend sa place (`11` RG62) ; une proposition ne compte jamais
+> (RG70). P2 tient la liste des instants des 24 dernières heures (`recent_submitted_at`, élaguée à chaque ajout ; un
+> retrait ne rend aucune place P2). Plafonds **en table** (`backoffice.operational_settings`, une clé par plafond,
+> bornes par `CHECK`) : `application_max_active_per_creator` (10), `application_max_new_per_creator_24h` (5),
+> `application_max_per_creator_campaign` (2), `application_max_active_per_campaign` (30, sauf `max_applications` de
+> la campagne) ; `proposal_max_creators_per_batch` (20) et `proposal_max_per_agent_day` (60) sont chargées ici,
+> tenues par la porte `0407`. `max_active_applications` et la dérogation nominative sont abandonnés.
 
 ```sql
 -- la contrainte EST le plafond : l'insertion echoue, elle ne « depasse » jamais
@@ -6717,7 +6744,7 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | 0343 | `profiles_creator_layer_a_first_published_month` (RUH-09c, F0 Q9 amendée, A2, S2, signalé I-4) | `profiles.creator_layer_a(uuid)` recréée à signature, mode, propriétaire et droits égaux : une clé de plus, `first_published_month` (`to_char(timezone('UTC', published_at), 'YYYY-MM')`, `null` jamais publié ; jamais le jour, l'instant ni la date d'inscription) ; aucune colonne, aucune porte recréée, aucun `GRANT` ; assertions S-6 de `0337` rejouées. `0342` reste un trou toléré, la ligne 11 de RUH prend `0344` (EC-RUH-A2-1) | Oui (rien de stocké) |
 | **Lot 4** | | | |
 | 0401 | `matching_introductions` (L4A-01, signalé I-4) | Rôle `influx_intro_owner` ; types ; `introductions` (verrou du motif `0215`, `sla_due_at` nul pour une proposition), `rejection_reasons` à `applies_to` (listes A et `declined_by_party`), `decline_reasons` (liste B), `introduction_transitions` et ses déclencheurs, `reference_counters` ; file `introductions` et son SLA ; les 18 codes `introduction.*` ; FK `introduction_id` de `ownership_assignments` et `terms_acceptances` ; aucun `SELECT` membre, 26 colonnes de file en `aal2` aux agents | **Partiellement** : le schéma s'annule, la preuve non |
-| 0402 | *nom fixé au commit* (L4A-02) | Soumissions, brouillons, plafonds | Oui |
+| 0402 | `matching_submissions_and_caps` (L4A-02, signalé I-4) | `interest_submissions` et leurs formats (aucun droit membre, l'auteur lit par `0408`, append-only, sans tarif ni devise), `application_drafts` et leurs formats (créateur auteur seul, aucun droit agent), `application_quotas`, `campaigns.active_applications_count` et `matching.count_application()` (`influx_intro_owner`) ; six clés de plafond en table | Oui tant qu'aucune candidature n'existe |
 | 0403 | *nom fixé au commit* (L4A-03) | Affaires (`billing.deals` et leurs listes, créées à la révélation) ; FK `deal_id` de `ownership_assignments` | Oui tant qu'aucune affaire réelle n'existe ; **non** ensuite (§11.3) |
 | 0404 | *nom fixé au commit* | Conversations, participants, codes `conversation.*` du cycle | Oui |
 | 0405 | *nom fixé au commit* | Messages par canal (apartés, §5.7.1 ; échange direct, §5.7.2) | Oui |

@@ -2498,6 +2498,95 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "year",
     expected: {},
   },
+  // 0402 (L4A line 02, l4a/modele.md §3, §6, §9): the submissions, no right to anybody (the member
+  // reads its own through read_own_introductions(), 0408, EC-L4A-02-8; no agent nor admin right:
+  // the texts come through the claim, 0409; not appendOnly: erasure and purge), written by the doors of
+  // influx_intro_owner (0407); the drafts, the creator's alone; the quota of a creator, written by
+  // the counter alone. The formats of a draft come before the draft: the delete probe of the draft
+  // takes its formats with it (cascade).
+  {
+    table: "matching.interest_submissions",
+    source:
+      "0402 (04 §5.6, modele §4, §6): one submission per party per introduction, append-only, no " +
+      "rate nor currency (D78)",
+    probeColumn: "kind",
+    ownerColumn: "submitted_by_account_id",
+    expected: {},
+  },
+  {
+    table: "matching.interest_submission_formats",
+    source:
+      "0402 (04 §5.6): the formats offered by a submission, append-only, served by the projection",
+    probeColumn: "format_code",
+    ownerColumn:
+      "(select s.submitted_by_account_id from matching.interest_submissions s where s.id = submission_id)",
+    expected: {},
+  },
+  {
+    table: "matching.application_draft_formats",
+    source:
+      "0402 (11 RG52): the formats preselected in a draft, deleted with it",
+    probeColumn: "format_code",
+    ownerColumn: "creator_account_id",
+    insertTemplate:
+      "insert into matching.application_draft_formats " +
+      "(creator_account_id, campaign_id, network_code, format_code) " +
+      `values ($1, '${CAMPAIGN_IDS.b}', 'youtube', 'youtube_short')`,
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+        insert: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+        delete: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+      },
+    },
+  },
+  {
+    table: "matching.application_drafts",
+    source:
+      "0402 (04 §5.6, 11 RG52): the draft of an application, never an introduction nor counted",
+    probeColumn: "campaign_id",
+    ownerColumn: "creator_account_id",
+    updateSet: "pitch = pitch",
+    insertTemplate:
+      "insert into matching.application_drafts (creator_account_id, campaign_id, pitch) " +
+      `values ($1, '${CAMPAIGN_IDS.a}', 'T2 probe draft')`,
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        insert: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        update: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        delete: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+      },
+    },
+  },
+  {
+    table: "matching.application_quotas",
+    source:
+      "0402 (modele §9): P1 and P2 of a creator, written by matching.count_application() alone",
+    probeColumn: "creator_account_id",
+    expected: {},
+  },
 ];
 
 /**
@@ -8325,6 +8414,41 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       (column) => `${role}|column|matching.introductions.${column}|SELECT`,
     ),
   ]),
+  // 0402 (L4A line 02, l4a/modele.md §3, §9): no member right on a submission (EC-L4A-02-8); the
+  // creator reads and writes its own drafts; the counter (influx_intro_owner) reads four keys and
+  // max_applications, writes the quota of a creator and the counter of a campaign
+  "influx_creator|schema|matching|USAGE",
+  ...["creator_account_id", "campaign_id", "network_code", "format_code"].map(
+    (column) =>
+      `influx_creator|column|matching.application_draft_formats.${column}|INSERT,SELECT`,
+  ),
+  "influx_creator|table|matching.application_draft_formats|DELETE",
+  ...["pitch", "concept", "accepts_gift", "available_on_period"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT,UPDATE`,
+  ),
+  ...["creator_account_id", "campaign_id"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT`,
+  ),
+  ...["created_at", "updated_at"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|SELECT`,
+  ),
+  "influx_creator|table|matching.application_drafts|DELETE",
+  "influx_intro_owner|schema|matching|USAGE",
+  "influx_intro_owner|schema|campaigns|USAGE",
+  "influx_intro_owner|schema|backoffice|USAGE",
+  "influx_intro_owner|column|backoffice.operational_settings.key|SELECT",
+  "influx_intro_owner|column|backoffice.operational_settings.value|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.id|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.max_applications|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.active_applications_count|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.creator_account_id|INSERT,SELECT",
+  "influx_intro_owner|column|matching.application_quotas.active_applications_count|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.recent_submitted_at|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.updated_at|UPDATE",
+  "influx_intro_owner|function|matching.count_application()|EXECUTE",
 ];
 
 /**
@@ -9005,4 +9129,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // SECURITY INVOKER, owned by the migration role
   "profiles.refresh_creator_public_line_audience(uuid)":
     "influx_identity_definer",
+  // 0402 (L4A line 02, modele §9): the counter of the applications, a trigger without EXECUTE
+  "matching.count_application()": "influx_intro_owner",
 };

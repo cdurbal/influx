@@ -44,6 +44,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-party-blocks.test.ts": 10,
   // L4A-01 (L4A-T1): introductions, their reasons and their transitions, 0401
   "db-tests/introductions-core.test.ts": 27,
+  // L4A-02 (L4A-T2): submissions, drafts and the caps of the applications, 0402
+  "db-tests/introductions-caps.test.ts": 16,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

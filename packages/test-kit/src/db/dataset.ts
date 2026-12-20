@@ -250,6 +250,30 @@ export const CAMPAIGN_PHOTO_IDS = {
 export const INTRODUCTION_ID_B = "00000000-0000-4000-8000-00000000ff34";
 export const INTRODUCTION_REFERENCE_B = "MER-2025-000001";
 
+/**
+ * 0402 (L4A line 02): one WITHDRAWN application of creator A to the draft campaign of advertiser A,
+ * so that the submissions have an introduction of pair A. Withdrawn, it counts in no cap, holds no
+ * active pair and reveals nothing.
+ */
+export const INTRODUCTION_ID_A = "00000000-0000-4000-8000-00000000ff35";
+export const INTRODUCTION_REFERENCE_A = "MER-2025-000002";
+
+/**
+ * 0402: the submissions of the data set, so that T2 observes `propre` for both members: creator A's
+ * application and advertiser A's contact request on INTRODUCTION_ID_A, advertiser B's contact
+ * request on INTRODUCTION_ID_B; each with one format.
+ */
+export const SUBMISSION_IDS = {
+  creatorA: "00000000-0000-4000-8000-00000000ff36",
+  advertiserA: "00000000-0000-4000-8000-00000000ff37",
+  advertiserB: "00000000-0000-4000-8000-00000000ff38",
+} as const;
+
+/** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
+export const DATASET_PITCH =
+  "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
+  "requires before it is ever written down.";
+
 export function isInternalRole(role: BusinessRoleName): boolean {
   return role === "agent" || role === "admin";
 }
@@ -774,6 +798,69 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       on conflict do nothing`;
     await tx`
       insert into matching.reference_counters (year, last_value) values (2025, 1)
+      on conflict do nothing`;
+    // 0402 (L4A): one withdrawn application of pair A, its counter raised to 2
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, advertiser_account_id, creator_account_id, campaign_id,
+         advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
+         updated_at)
+      values (${INTRODUCTION_ID_A}, ${INTRODUCTION_REFERENCE_A}, 'creator_application',
+              ${accountIdOf("advertiser", "a")}, ${accountIdOf("creator", "a")}, ${CAMPAIGN_IDS.a},
+              'FR', 'FR', 'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z',
+              '2025-12-01T00:00:00Z')
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 2)
+      on conflict (year) do update
+        set last_value = greatest(matching.reference_counters.last_value, 2)`;
+    // 0402 (L4A): three submissions and their formats (append-only: inserted once)
+    // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)
+    await tx`
+      insert into matching.interest_submissions
+        (id, introduction_id, submitted_by_account_id, submitted_by_role, kind, campaign_id,
+         attempt_no, pitch, concept, accepts_gift, available_on_period, terms_version_id)
+      select s.id::uuid, s.introduction_id::uuid, s.author::uuid, s.role::identity.account_role,
+             s.kind::matching.submission_kind, s.campaign_id::uuid, s.attempt_no::smallint,
+             ${DATASET_PITCH}, s.concept, s.accepts_gift::boolean, s.available::boolean,
+             (select v.id from identity.terms_versions v
+               where v.document_kind = 'terms_of_service'
+               order by v.effective_from desc, v.id limit 1)
+        from (values
+          (${SUBMISSION_IDS.creatorA}, ${INTRODUCTION_ID_A}, ${accountIdOf("creator", "a")},
+           'creator', 'creator_application', ${CAMPAIGN_IDS.a}, 1, 'A T2 concept', 'false', 'true'),
+          (${SUBMISSION_IDS.advertiserA}, ${INTRODUCTION_ID_A}, ${accountIdOf("advertiser", "a")},
+           'advertiser', 'brand_contact_request', null, null, null, null, null),
+          (${SUBMISSION_IDS.advertiserB}, ${INTRODUCTION_ID_B}, ${accountIdOf("advertiser", "b")},
+           'advertiser', 'brand_contact_request', null, null, null, null, null))
+          as s (id, introduction_id, author, role, kind, campaign_id, attempt_no, concept,
+                accepts_gift, available)
+      on conflict do nothing`;
+    await tx`
+      insert into matching.interest_submission_formats (submission_id, network_code, format_code)
+      values (${SUBMISSION_IDS.creatorA}, 'instagram', 'instagram_reel'),
+             (${SUBMISSION_IDS.advertiserA}, 'instagram', 'instagram_post'),
+             (${SUBMISSION_IDS.advertiserB}, 'tiktok', 'tiktok_video')
+      on conflict do nothing`;
+    // 0402 (L4A): one draft per creator on the campaign of advertiser B (the T2 probe inserts on
+    // that of A), one preselected format each, and the quota of creator A (empty)
+    for (const side of ["a", "b"] as const) {
+      await tx`
+        insert into matching.application_drafts
+          (creator_account_id, campaign_id, pitch, accepts_gift, available_on_period)
+        values (${accountIdOf("creator", side)}, ${CAMPAIGN_IDS.b}, ${`T2 draft ${side}`}, null, null)
+        on conflict do nothing`;
+      await tx`
+        insert into matching.application_draft_formats
+          (creator_account_id, campaign_id, network_code, format_code)
+        values (${accountIdOf("creator", side)}, ${CAMPAIGN_IDS.b},
+                ${side === "a" ? "instagram" : "tiktok"},
+                ${side === "a" ? "instagram_story" : "tiktok_video"})
+        on conflict do nothing`;
+    }
+    await tx`
+      insert into matching.application_quotas (creator_account_id)
+      values (${accountIdOf("creator", "a")})
       on conflict do nothing`;
     // 0217 (L2D): the identifying objects of each creator. The identity row comes with the
     // storefront (trigger, or the reprise of 0217 on an older stack); one primary network line with

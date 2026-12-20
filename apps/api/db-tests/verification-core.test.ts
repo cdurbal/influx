@@ -271,6 +271,11 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
       select key, value from backoffice.operational_settings order by key`;
     expect(Object.fromEntries(rows.map((row) => [row.key, row.value]))).toEqual(
       {
+        // 0402 (L4A line 02): the caps of the applications and the proposals (l4a/modele §9)
+        application_max_active_per_campaign: 30,
+        application_max_active_per_creator: 10,
+        application_max_new_per_creator_24h: 5,
+        application_max_per_creator_campaign: 2,
         audience_badge_validity_days: 90,
         audience_drop_alert_percent: 40,
         badge_grace_days: 30,
@@ -299,6 +304,8 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
         findings_retention_days: 1095,
         // 0242 (L2G commit 02): a refused or withdrawn visual kept that long (07 Q9, D79 (8))
         portfolio_retention_days: 30,
+        proposal_max_creators_per_batch: 20,
+        proposal_max_per_agent_day: 60,
         rejection_cap_count: 3,
         rejection_cap_window_days: 30,
         request_retry_hours: 24,
