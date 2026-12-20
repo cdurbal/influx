@@ -269,6 +269,17 @@ export const SUBMISSION_IDS = {
   advertiserB: "00000000-0000-4000-8000-00000000ff38",
 } as const;
 
+/**
+ * 0403 (L4A line 03): one REVEALED proposal of agent A between advertiser A and creator B on the
+ * campaign of advertiser A (it holds that active triplet), and its deal, moved once to negotiating
+ * by agent A with an amount and a reason, so that T2 finds a row in billing.deals and in
+ * billing.deal_field_changes (written by the journal trigger).
+ */
+export const INTRODUCTION_ID_REVEALED = "00000000-0000-4000-8000-00000000ff39";
+export const INTRODUCTION_REFERENCE_REVEALED = "MER-2025-000003";
+export const INTRODUCTION_REVEALED_AT = "2025-12-03T00:00:00Z";
+export const DEAL_ID = "00000000-0000-4000-8000-00000000ff3a";
+
 /** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
 export const DATASET_PITCH =
   "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
@@ -814,6 +825,42 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.reference_counters (year, last_value) values (2025, 2)
       on conflict (year) do update
         set last_value = greatest(matching.reference_counters.last_value, 2)`;
+    // 0403 (L4A): one revealed proposal (adv A, creator B, campaign A), its counter raised to 3, its
+    // deal born open, then moved to negotiating by agent A (the journal writes its lines)
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, origin_reason, advertiser_account_id, creator_account_id,
+         campaign_id, owner_agent_id, advertiser_country_at_intro, creator_country_at_intro,
+         advertiser_terms_version_id, creator_terms_version_id, advertiser_accepted_at,
+         creator_accepted_at, identity_revealed_at, status, created_at, updated_at)
+      select ${INTRODUCTION_ID_REVEALED}, ${INTRODUCTION_REFERENCE_REVEALED}, 'influx_proposal',
+             'A T2 proposal of the data set, revealed', ${accountIdOf("advertiser", "a")},
+             ${accountIdOf("creator", "b")}, ${CAMPAIGN_IDS.a}, ${accountIdOf("agent", "a")},
+             'FR', 'FR', v.id, v.id, '2025-12-02T12:00:00Z', ${INTRODUCTION_REVEALED_AT},
+             ${INTRODUCTION_REVEALED_AT}, 'approved', '2025-12-02T00:00:00Z',
+             '2025-12-03T00:00:00Z'
+        from (select v.id from identity.terms_versions v
+               where v.document_kind = 'terms_of_service'
+               order by v.effective_from desc, v.id limit 1) v
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 3)
+      on conflict (year) do update
+        set last_value = greatest(matching.reference_counters.last_value, 3)`;
+    await tx`
+      insert into billing.deals (id, introduction_id, owner_agent_id, revealed_at)
+      values (${DEAL_ID}, ${INTRODUCTION_ID_REVEALED}, ${accountIdOf("agent", "a")},
+              ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    await tx`
+      select pg_catalog.set_config('influx.account', ${accountIdOf("agent", "a")}, true),
+             pg_catalog.set_config('influx.deal_change_reason',
+                                   'First amount given by the brand', true)`;
+    await tx`
+      update billing.deals
+         set state = 'negotiating', negotiated_amount_minor = 200000, currency = 'EUR'
+       where id = ${DEAL_ID} and state = 'open'`;
+    await tx`select pg_catalog.set_config('influx.account', '', true)`;
     // 0402 (L4A): three submissions and their formats (append-only: inserted once)
     // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)
     await tx`

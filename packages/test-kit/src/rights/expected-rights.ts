@@ -2587,6 +2587,76 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0403 (L4A line 03, 04 §5.9, 14 RG12, RG22, RG75): the deal, born open and empty at the reveal by
+  // influx_intro_owner (0408), its journal written by its trigger alone, its three lists; agents
+  // and admins read them in aal2 and write nothing (D50: from Lot 5); nothing on the transitions;
+  // no member right. The journal is append-only but not flagged here (EC-L4A-03-8: T3.1 lists the
+  // tables of Lots 0 to 2); db-tests/billing-deals.test.ts proves its guard.
+  {
+    table: "billing.deals",
+    source:
+      "0403 (04 §5.9): one deal per revealed introduction, born open and empty, read in aal2",
+    probeColumn: "state",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0403 (04 §5.9, D50): agent and admin read in aal2, write nothing at Lot 4",
+      },
+    }),
+  },
+  {
+    table: "billing.deal_field_changes",
+    source:
+      "0403 (04 §5.9, 14 RG75): every change of a field of a deal, append-only, by trigger",
+    probeColumn: "field_name",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG75): agent and admin read the journal in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.lost_reasons",
+    source: "0403 (14 RG22): the closed list of the reasons a deal is lost",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG22): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.cancellation_reasons",
+    source: "0403 (14 RG22, E5): why a signed deal is cancelled",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG22): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.non_monetary_reasons",
+    source: "0403 (14 E4): why a collaboration has a zero amount",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 E4): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.deal_state_transitions",
+    source:
+      "0403 (14 RG12): the legal state changes of a deal, read by the trigger of the transitions only",
+    probeColumn: "from_state",
+    expected: {},
+  },
 ];
 
 /**
@@ -8449,6 +8519,36 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_intro_owner|column|matching.application_quotas.recent_submitted_at|SELECT,UPDATE",
   "influx_intro_owner|column|matching.application_quotas.updated_at|UPDATE",
   "influx_intro_owner|function|matching.count_application()|EXECUTE",
+  // 0403 (L4A line 03, 04 §5.9, D50): agents and admins read the deals, their journal and the three
+  // lists in aal2, write nothing; influx_intro_owner gives birth to a deal (three columns) and owns
+  // the journal trigger, which writes the journal columns; nothing to any member
+  "influx_agent|schema|billing|USAGE",
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    [
+      "deals",
+      "deal_field_changes",
+      "lost_reasons",
+      "cancellation_reasons",
+      "non_monetary_reasons",
+    ].map((table) => `${role}|table|billing.${table}|SELECT`),
+  ),
+  "influx_intro_owner|schema|billing|USAGE",
+  ...["introduction_id", "owner_agent_id", "revealed_at"].map(
+    (column) => `influx_intro_owner|column|billing.deals.${column}|INSERT`,
+  ),
+  ...[
+    "deal_id",
+    "field_name",
+    "old_value",
+    "new_value",
+    "changed_by_account_id",
+    "changed_at",
+    "reason",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|billing.deal_field_changes.${column}|INSERT`,
+  ),
+  "influx_intro_owner|function|billing.journal_deal_field_changes()|EXECUTE",
 ];
 
 /**
@@ -9131,4 +9231,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_identity_definer",
   // 0402 (L4A line 02, modele §9): the counter of the applications, a trigger without EXECUTE
   "matching.count_application()": "influx_intro_owner",
+  // 0403 (L4A line 03, 14 RG75): the journal of the field changes of a deal, a trigger without EXECUTE
+  "billing.journal_deal_field_changes()": "influx_intro_owner",
 };

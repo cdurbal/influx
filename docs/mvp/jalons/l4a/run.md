@@ -5,7 +5,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | granted with conditions: triggers check participation first, intro_owner without UPDATE on accounts, projection serves own acts only, refusals bounded |
 | 01 | 01.md | commit | opus | high | expert-database | fait | members read nothing of introductions; agents read 26 queue columns in aal2; no write grant; reveal write-once; transitions by table, every role bound |
 | 02 | 02.md | commit | opus | high | expert-database | fait | only creator_application counts; cap held by count_application() under row locks; place back on reveal/reject/withdraw/expiry; no member right on submissions |
-| 03 | 03.md | commit | opus | high | expert-database | à faire | |
+| 03 | 03.md | commit | opus | high | expert-database | fait | deal born open and empty by influx_intro_owner only, one per revealed introduction; per-state checks; journal by trigger, financial change needs reason; no rate |
 | 04 | 04.md | commit | opus | high | expert-database | à faire | |
 | 05 | 05.md | commit | opus | xhigh | expert-database | à faire | |
 | 06 | 06.md | commit | opus | high | expert-database | à faire | |
