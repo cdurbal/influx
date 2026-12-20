@@ -652,8 +652,12 @@ describe("T2.6: write-forbidden columns are refused at column level", () => {
     // Homonym, not a protected column: the reception channel of a raw Brevo line (webhook or
     // reconciliation, 0116, J7 decision 2), written once at insertion by its function owner and
     // never updated (guard of 0116). Only that INSERT, by that owner, is let through.
+    // Not a homonym, but the birth of an introduction (0407, EC-L4A-07-15): origin and reference are
+    // written once by the owner of its doors, then frozen by assert_reveal_is_write_once (0402).
     const HOMONYMS = [
       "influx_leads_definer INSERT leads.brevo_inbound_events.origin",
+      "influx_intro_owner INSERT matching.introductions.origin",
+      "influx_intro_owner INSERT matching.introductions.reference",
     ];
     expect(granted.filter((row) => !HOMONYMS.includes(row.grant))).toEqual([]);
   });
@@ -719,6 +723,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
     // influx_search_admin_definer (0316): search.settings_changed, from its two writers only
     // influx_creator_search_definer (0325): search.selection_requested, from the brand's request only
     // influx_agent_search_definer (0330): the claims and closures of queue 9, from its doors only
+    // influx_intro_owner (0407): the facts of an introduction, from its doors only
     expect(appenders.sort()).toEqual([
       "influx_agent_search_definer",
       "influx_audit_writer",
@@ -728,6 +733,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
       "influx_creator_search_definer",
       "influx_creator_verification_definer",
       "influx_identity_definer",
+      "influx_intro_owner",
       "influx_leads_definer",
       "influx_maintenance_definer",
       "influx_moderation_definer",

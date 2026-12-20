@@ -1,11 +1,12 @@
 // Schema `matching`, migrations 0317 (the block between a brand and a creator, 04 §5.6,
 // jalons/l3e/modele.md §9) and 0401 (the introduction, its two lists of reasons, its transitions and
 // its yearly counter, jalons/l4a/modele.md §2, §3) and 0402 (the submissions, the drafts and the
-// quota of a creator, modele §3, §6, §9) and 0406 (the send journal of the e-mails, modele §10). The
+// quota of a creator, modele §3, §6, §9) and 0406 (the send journal of the e-mails, modele §10) and
+// 0407 (the daily proposals of an agent and the register of the refusals, modele §9, §12). The
 // SQL is the source of truth: this file is
 // aligned by hand, never generated, and held to the catalogue by db-tests/matching-party-blocks.test.ts
-// and db-tests/introductions-core.test.ts, introductions-caps.test.ts, introductions-emails.test.ts
-// (TM11). Declaring a column
+// and db-tests/introductions-core.test.ts, introductions-caps.test.ts, introductions-emails.test.ts,
+// matching-intro-open.test.ts (TM11). Declaring a column
 // here grants nothing: a member reads its own submissions, the creator writes its own drafts, and no
 // member holds any other right on this schema (their read of an introduction is a projection, 0408);
 // agents and admins read in aal2 the queue columns of an introduction and the two lists of reasons,
@@ -17,6 +18,7 @@ import {
   bigint,
   boolean,
   char,
+  date,
   integer,
   pgSchema,
   primaryKey,
@@ -335,3 +337,28 @@ export const introductionEmails = matchingSchema.table("introduction_emails", {
   failureCode: text("failure_code"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
+
+/**
+ * 0407: the proposals an agent created on the UTC day countedOn (13 RG53), written by
+ * matching.open_proposal_batch() alone under its row lock; no right to any member, agent nor admin.
+ */
+export const proposalQuotas = matchingSchema.table("proposal_quotas", {
+  agentAccountId: uuid("agent_account_id").primaryKey(),
+  countedOn: date("counted_on").notNull(),
+  proposalsCount: integer("proposals_count").notNull().default(0),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * 0407: when a refusal or a cap of an account was last written to the register (modele §12 point 7),
+ * one line per account and code; written by matching.open_member_introduction() alone.
+ */
+export const openRefusals = matchingSchema.table(
+  "open_refusals",
+  {
+    accountId: uuid("account_id").notNull(),
+    refusalCode: text("refusal_code").notNull(),
+    lastJournaledAt: timestamptz("last_journaled_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.refusalCode] })],
+);

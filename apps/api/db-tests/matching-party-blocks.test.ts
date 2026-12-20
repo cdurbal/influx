@@ -834,8 +834,8 @@ describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
         catalogue.map((row) => [row.name, [...row.columns].sort()]),
       ),
     );
-    // the two tables of 0317, the five of 0401 (L4A line 01), the five of 0402 (L4A line 02) and
-    // the one of 0406 (L4A line 06)
-    expect(Object.keys(declared)).toHaveLength(13);
+    // the two tables of 0317, the five of 0401 (L4A line 01), the five of 0402 (L4A line 02), the
+    // one of 0406 (L4A line 06) and the two of 0407 (L4A line 07)
+    expect(Object.keys(declared)).toHaveLength(15);
   });
 });

@@ -331,9 +331,14 @@ describe("L4A-T1 the rights of the five tables (T2, T18 h; modele §3, §12 avis
       [...TABLES].sort().map((name) => ({ name, ok: true })),
     );
     // 0405 (L4A-05, EC-L4A-05-7): the wall of a message reads the pair of an introduction (id and the
-    // two accounts, pinned by T2.7); no other role holds a right
-    expect(outcome.others).toEqual([
-      { line: "influx_intro_owner matching.introductions" },
+    // two accounts, pinned by T2.7); 0407 (L4A-07): the owner of the door also writes the counter of
+    // the references and reads the transitions and the rejection reasons (by column, T2.7); no other
+    // role holds a right
+    expect(outcome.others.map((row) => row.line).sort()).toEqual([
+      "influx_intro_owner matching.introduction_transitions",
+      "influx_intro_owner matching.introductions",
+      "influx_intro_owner matching.reference_counters",
+      "influx_intro_owner matching.rejection_reasons",
     ]);
     for (const role of ["influx_admin", "influx_agent"]) {
       const lines = outcome.internal.filter((line) => line.role === role);
@@ -1597,7 +1602,8 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
     ]);
   });
 
-  it("L4A-T1 loads the 18 introduction.* codes; the lock and the first examination never exported (modele §11)", async () => {
+  // 0407 (L4A line 07) adds the 19th: the refusals of the door, on the caller's account, never exported
+  it("L4A-T1 loads the 19 introduction.* codes; the lock and the first examination never exported (modele §11)", async () => {
     const rows = await scenario(
       (tx) => tx<{ line: string }[]>`
         select code || ' ' || domain || '/' || subject_type || '/' || severity || '/' ||
@@ -1631,6 +1637,7 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
         line("email_failed", "sensitive"),
         line("batch_created", "info", "exported", "introduction_batch"),
         line("cap_reached", "info", "exported", "account"),
+        line("open_refused", "sensitive", third, "account"),
       ].sort(),
     );
   });

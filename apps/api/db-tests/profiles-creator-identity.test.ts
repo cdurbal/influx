@@ -147,6 +147,15 @@ const SHORTLIST_SUMMARY_DOORS = [
   "search.update_shortlist(uuid,text,uuid)",
 ] as const;
 
+/**
+ * The door that opens an introduction (0407, L4A-07, l4a/modele.md §4, §5): it resolves the alias a
+ * brand names to its creator and checks the storefront is published (creator_public_profiles), and
+ * judges a creator's own application through search.visible_campaigns (the refused sectors of the
+ * caller, a predicate, E6); it answers a state and an identifier, never a creator field.
+ */
+const OPEN_INTRODUCTION_DOOR =
+  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)";
+
 /** D110 (0350): the read of the audience in share bands of the served lines, the profile door's alone. */
 const PROFILE_LINE_AUDIENCES = "profiles.creator_line_audiences(uuid)";
 
@@ -187,6 +196,8 @@ const CARD_RELATIONS = [
  * alone (checkedExceptions). From 0338 (RUD-08, S-4): the request to the team resolves the creators of a
  * joined list through the engine, layer A alone, as the shortlist doors that check an alias. From 0351
  * (D110, B3): the door of the profile also reaches profiles.creator_line_audiences, layer A alone.
+ * From 0407 (L4A-07): the door that opens an introduction reaches the storefront (the alias and its
+ * status) and the refused sectors (a predicate of the campaign feed), layer A alone.
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -220,6 +231,10 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
       (relation) => !(ENGINE_RELATIONS as readonly string[]).includes(relation),
     ).map((relation) => ({ object, relation })),
   ),
+  ...[
+    "profiles.creator_public_profiles",
+    "profiles.creator_refused_sectors",
+  ].map((relation) => ({ object: OPEN_INTRODUCTION_DOOR, relation })),
 ]);
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */

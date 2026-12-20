@@ -2587,6 +2587,25 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0407 (L4A line 07, l4a/modele.md §9, §12): the daily proposals of an agent and the register of the
+  // refusals, written by the bodies of matching.open_introduction() (influx_intro_owner) alone; no
+  // right to any member, agent nor admin (a RESTRICTIVE policy refuses every row to the members).
+  {
+    table: "matching.proposal_quotas",
+    source:
+      "0407 (13 RG53; modele §9): the proposals of an agent on a UTC day, written by " +
+      "matching.open_proposal_batch() alone",
+    probeColumn: "agent_account_id",
+    expected: {},
+  },
+  {
+    table: "matching.open_refusals",
+    source:
+      "0407 (modele §12 point 7): the last register line of a refusal per account and code, written " +
+      "by matching.open_member_introduction() alone",
+    probeColumn: "refusal_code",
+    expected: {},
+  },
   // 0406 (L4A line 06, l4a/modele.md §10): the send journal of the e-mails of an introduction,
   // written with its queue line by matching.queue_introduction_email() (influx_intro_owner) alone;
   // agents and admins read it in aal2 (identifiers, codes, dates); nothing to any member (a
@@ -8878,10 +8897,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_intro_owner|column|messaging.conversation_channel_activity.${column}|INSERT,SELECT`,
   ),
   "influx_intro_owner|column|messaging.conversation_channel_activity.last_message_at|INSERT,SELECT,UPDATE",
-  ...["id", "advertiser_account_id", "creator_account_id"].map(
-    (column) =>
-      `influx_intro_owner|column|matching.introductions.${column}|SELECT`,
-  ),
+  // the SELECT of 0405 on introductions.id, advertiser_account_id and creator_account_id became
+  // INSERT,SELECT with 0407 (listed in its block)
   ...["advertiser_account_id", "creator_account_id", "lifted_at"].map(
     (column) =>
       `influx_intro_owner|column|matching.party_blocks.${column}|SELECT`,
@@ -8926,12 +8943,126 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_intro_owner|column|leads.outbox_events.${column}|INSERT`,
   ),
   "influx_intro_owner|column|leads.outbox_events.id|SELECT",
-  ...["owner_agent_id", "identity_revealed_at"].map(
-    (column) =>
-      `influx_intro_owner|column|matching.introductions.${column}|SELECT`,
-  ),
+  // the SELECT of 0406 on introductions.owner_agent_id became INSERT,SELECT with 0407
+  "influx_intro_owner|column|matching.introductions.identity_revealed_at|SELECT",
   "influx_intro_owner|column|identity.accounts.preferred_language|SELECT",
   "influx_intro_owner|function|matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)|EXECUTE",
+  // 0407 (L4A line 07, l4a/modele.md §4, §9, §12): the four member and internal roles call the door
+  // and the withdrawal (the advertiser gains USAGE on matching for them); influx_intro_owner owns
+  // the door, its two inner functions and the withdrawal, writes the birth of an introduction, its
+  // submission and formats, the acceptance of the initiator, the reference counter, the daily
+  // proposals of an agent and the register of the refusals, and reads what it judges; the lock of
+  // the parties belongs to influx_identity_definer, the openness of a campaign to
+  // influx_campaign_feed_definer
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+  ].flatMap((role) => [
+    `${role}|function|matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)|EXECUTE`,
+    `${role}|function|matching.withdraw_introduction(uuid)|EXECUTE`,
+  ]),
+  "influx_advertiser|schema|matching|USAGE",
+  "influx_identity_definer|function|identity.lock_introduction_parties(uuid[])|EXECUTE",
+  "influx_campaign_feed_definer|function|search.campaign_open_to_applicant(uuid)|EXECUTE",
+  ...[
+    "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)",
+    "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)",
+    "matching.open_proposal_batch(uuid,uuid,uuid[],text)",
+    "matching.withdraw_introduction(uuid)",
+    "identity.lock_introduction_parties(uuid[])",
+    "search.campaign_open_to_applicant(uuid)",
+    "identity.terms_in_force(identity.document_kind,text)",
+    "audit.append(text,text,uuid,jsonb)",
+    "backoffice.business_deadline(text,timestamp with time zone,integer)",
+    "influx.current_aal()",
+    "influx.current_account_id()",
+    "influx.current_account_role()",
+    "influx.has_aal2()",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...["audit", "influx", "profiles", "reference", "search"].map(
+    (schema) => `influx_intro_owner|schema|${schema}|USAGE`,
+  ),
+  ...[
+    "backoffice.sla_policies.business_hours|SELECT",
+    "backoffice.sla_policies.is_active|SELECT",
+    "backoffice.sla_policies.queue_code|SELECT",
+    "backoffice.sla_policies.target_decision_minutes|SELECT",
+    "campaigns.campaigns.advertiser_account_id|SELECT",
+    "campaigns.campaigns.erased_at|SELECT",
+    "campaigns.campaigns.status|SELECT",
+    "identity.account_roles.account_id|SELECT",
+    "identity.account_roles.is_internal|SELECT",
+    "identity.account_roles.role|SELECT",
+    "identity.terms_acceptances.account_id|INSERT",
+    "identity.terms_acceptances.channel|INSERT",
+    "identity.terms_acceptances.introduction_id|INSERT",
+    "identity.terms_acceptances.locale|INSERT",
+    "identity.terms_acceptances.nature|INSERT",
+    "identity.terms_acceptances.terms_version_id|INSERT",
+    "identity.terms_versions.content_hash|SELECT",
+    "identity.terms_versions.effective_from|SELECT",
+    "identity.terms_versions.effective_to|SELECT",
+    "identity.terms_versions.id|SELECT",
+    "identity.terms_versions.locale|SELECT",
+    "matching.interest_submission_formats.format_code|INSERT",
+    "matching.interest_submission_formats.network_code|INSERT",
+    "matching.interest_submission_formats.submission_id|INSERT",
+    "matching.interest_submissions.accepts_gift|INSERT",
+    "matching.interest_submissions.attempt_no|INSERT,SELECT",
+    "matching.interest_submissions.available_on_period|INSERT",
+    "matching.interest_submissions.campaign_id|INSERT,SELECT",
+    "matching.interest_submissions.concept|INSERT",
+    "matching.interest_submissions.id|INSERT,SELECT",
+    "matching.interest_submissions.introduction_id|INSERT,SELECT",
+    "matching.interest_submissions.kind|INSERT,SELECT",
+    "matching.interest_submissions.pitch|INSERT",
+    "matching.interest_submissions.submitted_by_account_id|INSERT,SELECT",
+    "matching.interest_submissions.submitted_by_role|INSERT",
+    "matching.interest_submissions.terms_version_id|INSERT",
+    "matching.introduction_transitions.allowed_actor|SELECT",
+    "matching.introduction_transitions.from_status|SELECT",
+    "matching.introduction_transitions.is_active|SELECT",
+    "matching.introduction_transitions.to_status|SELECT",
+    "matching.introductions.advertiser_accepted_at|INSERT,UPDATE",
+    "matching.introductions.advertiser_account_id|INSERT,SELECT",
+    "matching.introductions.advertiser_country_at_intro|INSERT",
+    "matching.introductions.advertiser_terms_version_id|INSERT,UPDATE",
+    "matching.introductions.campaign_id|INSERT,SELECT",
+    "matching.introductions.creator_accepted_at|INSERT,UPDATE",
+    "matching.introductions.creator_account_id|INSERT,SELECT",
+    "matching.introductions.creator_country_at_intro|INSERT",
+    "matching.introductions.creator_terms_version_id|INSERT,UPDATE",
+    "matching.introductions.id|INSERT,SELECT",
+    "matching.introductions.origin_reason|INSERT",
+    "matching.introductions.origin|INSERT,SELECT",
+    "matching.introductions.owner_agent_id|INSERT,SELECT",
+    "matching.introductions.proposal_batch_id|INSERT",
+    "matching.introductions.reference|INSERT",
+    "matching.introductions.rejection_reason_code|SELECT",
+    "matching.introductions.sla_due_at|INSERT",
+    "matching.introductions.status|INSERT,SELECT,UPDATE",
+    "matching.open_refusals.account_id|INSERT,SELECT",
+    "matching.open_refusals.last_journaled_at|INSERT,SELECT,UPDATE",
+    "matching.open_refusals.refusal_code|INSERT,SELECT",
+    "matching.proposal_quotas.agent_account_id|INSERT,SELECT",
+    "matching.proposal_quotas.counted_on|INSERT,SELECT,UPDATE",
+    "matching.proposal_quotas.proposals_count|INSERT,SELECT,UPDATE",
+    "matching.proposal_quotas.updated_at|UPDATE",
+    "matching.reference_counters.last_value|INSERT,SELECT,UPDATE",
+    "matching.reference_counters.year|INSERT,SELECT",
+    "matching.rejection_reasons.code|SELECT",
+    "matching.rejection_reasons.is_correctable|SELECT",
+    "profiles.creator_public_profiles.account_id|SELECT",
+    "profiles.creator_public_profiles.alias|SELECT",
+    "profiles.creator_public_profiles.status|SELECT",
+    "reference.formats.code|SELECT",
+    "reference.formats.network_code|SELECT",
+    "reference.formats.retired_at|SELECT",
+    "reference.networks.code|SELECT",
+    "reference.networks.retired_at|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -9623,4 +9754,14 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0406 (L4A line 06, modele §10): the journal line and the queue line of an e-mail, together
   "matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)":
     "influx_intro_owner",
+  // 0407 (L4A line 07, modele §4, §5, §9, §12): the door that opens an introduction, its two bodies
+  // without EXECUTE, the withdrawal; the lock of the parties and the feed's campaign, delegated
+  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)":
+    "influx_intro_owner",
+  "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)":
+    "influx_intro_owner",
+  "matching.open_proposal_batch(uuid,uuid,uuid[],text)": "influx_intro_owner",
+  "matching.withdraw_introduction(uuid)": "influx_intro_owner",
+  "identity.lock_introduction_parties(uuid[])": "influx_identity_definer",
+  "search.campaign_open_to_applicant(uuid)": "influx_campaign_feed_definer",
 };

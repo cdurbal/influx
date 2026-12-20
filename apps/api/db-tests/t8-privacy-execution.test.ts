@@ -1429,6 +1429,8 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       "introduction.claim_expired",
       "introduction.claim_released",
       "introduction.claimed",
+      // 0407 (l4a/modele §12 point 7): the real reason of a refused opening, the register's alone
+      "introduction.open_refused",
       "introduction.reviewed",
     ],
   };

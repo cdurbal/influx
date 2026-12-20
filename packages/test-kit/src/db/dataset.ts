@@ -1073,6 +1073,16 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.application_quotas (creator_account_id)
       values (${accountIdOf("creator", "a")})
       on conflict do nothing`;
+    // 0407 (L4A line 07): the proposals of agent A on a past day (reset at its next proposal) and one
+    // register line of a refusal of creator B, out of its 24 h window, so that T2 finds a row in both
+    await tx`
+      insert into matching.proposal_quotas (agent_account_id, counted_on, proposals_count)
+      values (${accountIdOf("agent", "a")}, '2025-01-01', 0)
+      on conflict do nothing`;
+    await tx`
+      insert into matching.open_refusals (account_id, refusal_code, last_journaled_at)
+      values (${accountIdOf("creator", "b")}, 'campaign_closed', '2025-01-01T00:00:00Z')
+      on conflict do nothing`;
     // 0217 (L2D): the identifying objects of each creator. The identity row comes with the
     // storefront (trigger, or the reprise of 0217 on an older stack); one primary network line with
     // its exact figures and one row per audience dimension; one refused sector; one history row
