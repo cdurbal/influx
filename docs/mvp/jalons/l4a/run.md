@@ -6,7 +6,7 @@
 | 01 | 01.md | commit | opus | high | expert-database | fait | members read nothing of introductions; agents read 26 queue columns in aal2; no write grant; reveal write-once; transitions by table, every role bound |
 | 02 | 02.md | commit | opus | high | expert-database | fait | only creator_application counts; cap held by count_application() under row locks; place back on reveal/reject/withdraw/expiry; no member right on submissions |
 | 03 | 03.md | commit | opus | high | expert-database | fait | deal born open and empty by influx_intro_owner only, one per revealed introduction; per-state checks; journal by trigger, financial change needs reason; no rate |
-| 04 | 04.md | commit | opus | high | expert-database | à faire | |
+| 04 | 04.md | commit | opus | high | expert-database | fait | conversation born open by intro_owner only; member reads no reason, comment nor internal author; one open direct, single member (TB4); agents aal2 |
 | 05 | 05.md | commit | opus | xhigh | expert-database | à faire | |
 | 06 | 06.md | commit | opus | high | expert-database | à faire | |
 | 07 | 07.md | commit | opus | xhigh | expert-database | à faire | |

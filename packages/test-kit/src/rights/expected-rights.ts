@@ -2657,6 +2657,84 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "from_state",
     expected: {},
   },
+  // 0404 (L4A line 04, 04 §5.7, §5.7.2, l4a/modele.md §8, 12 RG32): the conversation, born open and
+  // blank by influx_intro_owner (0408, L4J); a member reads ITS conversation without any reason,
+  // comment or internal author, and its own participant row; agents and admins read in aal2 (the
+  // subject apart) and write nothing before L4G; nothing on the transitions; the lists never to a
+  // member. db-tests/messaging-conversations.test.ts proves the guards (L4A-T4).
+  {
+    table: "messaging.conversations",
+    source:
+      "0404 (04 §5.7, D112): the conversation of a revealed introduction or of a direct exchange",
+    probeColumn: "state",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0404 (12 RG32, RG33): a participant reads its conversation, never a reason nor an internal author",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "0404 (l4a/modele.md §8): agent and admin read in aal2, no content, write nothing before L4G",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_participants",
+    source:
+      "0404 (04 §5.7, 12 RG2, RG8): who takes part in a conversation, since when and until when",
+    probeColumn: "participant_role",
+    ownerColumn: "account_id",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "propre",
+          source:
+            "0404 (EC-L4A-04-6): a member reads its own participant row, never who added it",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source: "0404 (l4a/modele.md §8): agent and admin read in aal2",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.pause_reasons",
+    source: "0404 (04 §5.7, 12 RG17): why an agent pauses a conversation",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0404 (12 RG32): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.closure_reasons",
+    source: "0404 (12 RG20, RG151): why an agent closes a conversation",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0404 (12 RG32): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.conversation_state_transitions",
+    source:
+      "0404 (04 §5.7): the legal state changes of a conversation, read by the trigger of the transitions only",
+    probeColumn: "from_state",
+    expected: {},
+  },
 ];
 
 /**
@@ -8549,6 +8627,95 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_intro_owner|column|billing.deal_field_changes.${column}|INSERT`,
   ),
   "influx_intro_owner|function|billing.journal_deal_field_changes()|EXECUTE",
+  // 0404 (L4A line 04, 04 §5.7, l4a/modele.md §8, 12 RG32): members read their conversation without
+  // any reason, comment, internal author nor counter, and their own participant row without its
+  // adder; agents and admins read in aal2 every column but the subject, the participants and the two
+  // lists; influx_intro_owner gives birth to a conversation and its participants; nothing writes else
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+    "influx_intro_owner",
+  ].map((role) => `${role}|schema|messaging|USAGE`),
+  ...["influx_advertiser", "influx_creator"].flatMap((role) => [
+    ...[
+      "id",
+      "kind",
+      "introduction_id",
+      "direct_account_id",
+      "subject",
+      "state",
+      "opened_at",
+      "paused_at",
+      "closed_at",
+      "reopened_at",
+      "archived_at",
+      "created_at",
+      "updated_at",
+    ].map(
+      (column) => `${role}|column|messaging.conversations.${column}|SELECT`,
+    ),
+    ...[
+      "id",
+      "conversation_id",
+      "account_id",
+      "participant_role",
+      "joined_at",
+      "left_at",
+      "created_at",
+    ].map(
+      (column) =>
+        `${role}|column|messaging.conversation_participants.${column}|SELECT`,
+    ),
+  ]),
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    ...[
+      "id",
+      "kind",
+      "introduction_id",
+      "direct_account_id",
+      "state",
+      "opened_at",
+      "paused_at",
+      "pause_reason_code",
+      "paused_by_account_id",
+      "pause_comment",
+      "closed_at",
+      "closure_reason_code",
+      "closed_by_account_id",
+      "closure_comment",
+      "reopened_at",
+      "reopened_by_account_id",
+      "reopen_count",
+      "archived_at",
+      "author_is_internal",
+      "created_at",
+      "updated_at",
+    ].map(
+      (column) => `${role}|column|messaging.conversations.${column}|SELECT`,
+    ),
+    ...["conversation_participants", "pause_reasons", "closure_reasons"].map(
+      (table) => `${role}|table|messaging.${table}|SELECT`,
+    ),
+  ]),
+  ...["id", "kind", "direct_account_id"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversations.${column}|INSERT,SELECT`,
+  ),
+  ...["introduction_id", "subject"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversations.${column}|INSERT`,
+  ),
+  ...[
+    "conversation_id",
+    "account_id",
+    "participant_role",
+    "added_by_account_id",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_participants.${column}|INSERT`,
+  ),
 ];
 
 /**

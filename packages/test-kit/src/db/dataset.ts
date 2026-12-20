@@ -280,6 +280,22 @@ export const INTRODUCTION_REFERENCE_REVEALED = "MER-2025-000003";
 export const INTRODUCTION_REVEALED_AT = "2025-12-03T00:00:00Z";
 export const DEAL_ID = "00000000-0000-4000-8000-00000000ff3a";
 
+/**
+ * 0404 (L4A line 04): the conversation of the revealed proposal (adv A, creator B, agent A as its
+ * three participants) and a direct exchange of creator A with INFLUXX (creator A alone), so that T2
+ * finds a conversation and an own participant row for each member context, A or B.
+ */
+export const CONVERSATION_IDS = {
+  revealed: "00000000-0000-4000-8000-00000000ff3b",
+  directCreatorA: "00000000-0000-4000-8000-00000000ff3c",
+} as const;
+export const CONVERSATION_PARTICIPANT_IDS = {
+  revealedAdvertiserA: "00000000-0000-4000-8000-00000000ff3d",
+  revealedCreatorB: "00000000-0000-4000-8000-00000000ff3e",
+  revealedAgentA: "00000000-0000-4000-8000-00000000ff3f",
+  directCreatorA: "00000000-0000-4000-8000-00000000ff40",
+} as const;
+
 /** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
 export const DATASET_PITCH =
   "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
@@ -861,6 +877,33 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          set state = 'negotiating', negotiated_amount_minor = 200000, currency = 'EUR'
        where id = ${DEAL_ID} and state = 'open'`;
     await tx`select pg_catalog.set_config('influx.account', '', true)`;
+    // 0404 (L4A): the conversation of the revealed proposal and its three participants, and the
+    // direct exchange of creator A with its single member (open, blank: the birth of 0408 and L4J)
+    await tx`
+      insert into messaging.conversations (id, kind, introduction_id, direct_account_id, subject,
+                                           opened_at, created_at, updated_at)
+      values (${CONVERSATION_IDS.revealed}, 'introduction', ${INTRODUCTION_ID_REVEALED}, null, null,
+              ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_IDS.directCreatorA}, 'direct', null, ${accountIdOf("creator", "a")},
+              'A T2 direct exchange of the data set', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    await tx`
+      insert into messaging.conversation_participants
+        (id, conversation_id, account_id, participant_role, joined_at, created_at)
+      values (${CONVERSATION_PARTICIPANT_IDS.revealedAdvertiserA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("advertiser", "a")}, 'advertiser', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedCreatorB}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("creator", "b")}, 'creator', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedAgentA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("agent", "a")}, 'agent', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.directCreatorA}, ${CONVERSATION_IDS.directCreatorA},
+              ${accountIdOf("creator", "a")}, 'creator', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
     // 0402 (L4A): three submissions and their formats (append-only: inserted once)
     // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)
     await tx`

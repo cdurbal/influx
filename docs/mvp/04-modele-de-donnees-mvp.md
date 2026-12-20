@@ -3463,6 +3463,25 @@ trouée invite les questions.
 
 *(Amendé le 2026-12-19, D112 : `kind` et l'échange direct, sans mise en relation, §5.7.2.)*
 
+> **L4A-04 (`0404`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §8, qui prime :
+> - **l'archive garde la clôture** : `closed_at`, motif, auteur et commentaire restent posés en `archived`
+>   (`check ((state in ('closed','archived')) = (closed_at is not null))`, `archived_at >= closed_at`) ;
+>   sortir de `paused`, clôture comprise, efface la pause ; dates de pause, clôture, réouverture et archive
+>   posées par la base (EC-L4A-04-1, 2) ;
+> - transition interdite : `55000 conversation_transition_forbidden` (et non `55006`) ; motif, auteur,
+>   commentaire ou compteur changés sans transition, `closed → closed` compris : `55000
+>   conversation_reason_frozen` (EC-L4A-04-3) ;
+> - les listes portent `message_key` (libellé neutre servi aux parties, `12` RG32) ;
+>   `closure_reasons.reserved_kind` réserve `demande_traitee` à l'échange direct (EC-L4A-04-4) ;
+> - auteurs de pause, de clôture, de réouverture, participant `agent` et `added_by_account_id` : comptes
+>   internes par clés composées sur `identity.account_roles` (colonnes générées `author_is_internal`,
+>   `agent_is_internal`, `adder_is_internal`) ; le rôle d'un participant membre est tenu par son écrivain
+>   (EC-L4A-04-5) ; `left_at` s'écrit une fois (EC-L4A-04-7) ;
+> - droits : le membre lit sa conversation sans motif, commentaire, auteur interne ni compteur, et sa seule
+>   ligne de participant sans `added_by_account_id` ; agent et administrateur lisent en aal2 tout sauf
+>   `subject`, rien sur les transitions, aucune écriture avant L4G ; `influx_intro_owner` insère seul
+>   (EC-L4A-04-6). Pas de `last_message_at`.
+
 `id`, **`introduction_id uuid not null unique references matching.introductions(id)`**, `state`
 (`open` · `active` · `paused` · `closed` · `archived`), `opened_at not null`,
 `archived_at`, `created_at`, `updated_at`, **plus les colonnes de pause, de clôture et de

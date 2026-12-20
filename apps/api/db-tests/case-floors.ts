@@ -48,6 +48,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/introductions-caps.test.ts": 16,
   // L4A-03 (L4A-T3): deals, born open and empty, 0403
   "db-tests/billing-deals.test.ts": 19,
+  "db-tests/messaging-conversations.test.ts": 22,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -196,7 +197,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-in-force.test.ts": 41,
   "db-tests/tm10-terms-publication.test.ts": 2,
   "db-tests/tm10-terms-route.test.ts": 7,
-  "db-tests/tm11-drizzle-parity.test.ts": 5,
+  "db-tests/tm11-drizzle-parity.test.ts": 6,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,

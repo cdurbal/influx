@@ -167,27 +167,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 238 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 806 | 4966 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 806 | 4985 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 808 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1256 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1537 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1704 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
 | 2154 | 338 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
 | 2492 | 968 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3460 | 1129 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4589 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4954 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5335 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5729 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5772 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 5979 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6261 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6299 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6433 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6598 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6810 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 6987 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7023 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 3460 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4608 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4973 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5354 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5748 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5791 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 5998 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6280 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6318 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6452 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6617 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6829 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7006 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7042 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
