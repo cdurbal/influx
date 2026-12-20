@@ -55,6 +55,8 @@ import {
 } from "../e2e/support/visual/couples";
 import {
   FAMILY_SAMPLES,
+  MESSAGING_MOCKUP_COMMIT,
+  MESSAGING_MOCKUP_MANIFEST,
   MOCKUP_COMMIT,
   MOCKUP_DIRECTORY,
   MOCKUP_MANIFEST,
@@ -399,9 +401,18 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
     ),
   ].sort();
 
-  it("has the SHA-256 of 954e009 for every proto-*.html and every asset, nothing more", () => {
-    expect(files).toEqual(Object.keys(MOCKUP_MANIFEST).sort());
-    for (const file of files) {
+  it("has the SHA-256 of its frozen commit for every proto-*.html and every asset, nothing more", () => {
+    // Two closed manifests, no file in both: the survey of the Lot 3bis, the messaging of the Lot 4.
+    const frozen = [
+      ...Object.entries(MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, MOCKUP_COMMIT] as const,
+      ),
+      ...Object.entries(MESSAGING_MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, MESSAGING_MOCKUP_COMMIT] as const,
+      ),
+    ];
+    expect(files).toEqual(frozen.map(([file]) => file).sort());
+    for (const [file, frozenSha, commit] of frozen) {
       // The manifest is computed on the committed blobs (LF): fold the CRLF of a Windows checkout.
       const bytes = readFileSync(path.join(MOCKUP_DIRECTORY, file));
       const sha = createHash("sha256")
@@ -412,16 +423,19 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
           ),
         )
         .digest("hex");
-      expect(
-        sha,
-        `${file} changed after ${MOCKUP_COMMIT}: tell the founder`,
-      ).toBe(MOCKUP_MANIFEST[file]);
+      expect(sha, `${file} changed after ${commit}: tell the founder`).toBe(
+        frozenSha,
+      );
     }
   });
 
   it("counts 23 mockups, 138 states of the selector, 9 of the anchor, 147 states, 588 captures", () => {
     expect(MOCKUPS.map((mockup) => mockup.file)).toEqual(
-      files.filter((file) => file.startsWith("proto-")),
+      files.filter(
+        (file) =>
+          file.startsWith("proto-") &&
+          !Object.hasOwn(MESSAGING_MOCKUP_MANIFEST, file),
+      ),
     );
     const sum = (count: (mockup: (typeof MOCKUPS)[number]) => number) =>
       MOCKUPS.reduce((total, mockup) => total + count(mockup), 0);
