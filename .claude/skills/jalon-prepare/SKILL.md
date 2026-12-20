@@ -23,7 +23,7 @@ Arguments reçus : `$ARGUMENTS`
 Aucun sous-agent. Peu de tours, chacun avec toutes ses lectures (`J` : `node .claude/scripts/jalon.mjs`) :
 
 1. la source, et les tables d'index des spécifications qu'elle cite, en un appel :
-   `J read "docs/mvp/jalons/lot<N>-plan.md#<ID>" toc:12 toc:17b D45` ;
+   `J read "docs/mvp/jalons/lot<N>-plan.md@<ID>" toc:12 toc:17b D45` ;
 2. les tranches utiles de tous les commits, groupées par document :
    `J read 12:157-233 12@RG40 13#Cas` (le crochet D77 et le script refusent le reste) ;
 3. dans le code, un `Grep` par symbole et un `wc -l` commun, pour nommer les fichiers exacts, leur
