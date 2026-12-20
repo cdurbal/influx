@@ -61,6 +61,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-claims.test.ts": 13,
   // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
   "db-tests/matching-intro-decisions.test.ts": 17,
+  // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
+  "db-tests/introductions-privacy.test.ts": 12,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

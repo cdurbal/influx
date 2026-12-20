@@ -326,7 +326,9 @@ describe("L4A-T6 the rights of the journal and of the helper (T2; modele §3, §
                p.proconfig as config,
                exists (select 1 from pg_catalog.aclexplode(
                          coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
-                        where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner) as executable
+                        where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner
+                          -- 0411 (L4A-11): the erasure of E-5 queues the neutral expiry, nominatively
+                          and a.grantee <> 'influx_privacy_definer'::regrole) as executable
           from pg_catalog.pg_proc p
          where p.oid = 'matching.queue_introduction_email(uuid, matching.introduction_email_kind, uuid, uuid, smallint)'::regprocedure`;
       const { introduction, advertiser } = await newIntroduction(tx, true);

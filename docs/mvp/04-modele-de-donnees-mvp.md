@@ -650,6 +650,11 @@ l'ajout d'un code n'exige aucun changement de schéma.
 > **Exclusions (F3) : aucune.** `introduction.reviewed` est une lecture privilégiée, due (CJUE
 > C-579/21) ; `introduction.party_declined` est exporté, code et date seulement : le motif de la
 > liste B est dans la charge utile, jamais servie (`0245` l. 730).
+> *Amendé par L4A-11 (`0411`) : l'export E-5 ne sert un code `introduction.*` ou `conversation.*`
+> qu'à son auteur ou quand INFLUXX l'a écrit sur une mise en relation **que le membre voit** (sa
+> projection) ; il ne sert jamais l'acte de l'autre partie (`party_accepted`, `party_declined`), ni
+> `claimed`, `claim_*`, `reviewed` ou `reassigned`, mécanique de file. La lecture privilégiée reste
+> due par l'accès (art. 15), pas par ce journal.*
 
 **Codes ajoutés au Lot 4, messagerie** (`12`, Impacts, manque 6 — **17 codes**, chargés par les
 migrations `0403` et `0405`).
@@ -6328,7 +6333,9 @@ les préparer serait inventer.
 | Preuves d'acceptation | `identity.terms_acceptances`, `identity.consent_events` | **5 ans** après la fin de la relation | `deleted_at` du compte | Preuve du consentement et de l'acceptation des CGU (durée usuelle de prescription) |
 | Pièces de vérification | `verification.evidence_files` | **45 jours** après la décision *(fondateur, 2026-11-01, `08` Q2)* | `decided_at` | La pièce n'a plus de raison d'être une fois le constat saisi. C'est le constat qui vaut, pas la pièce (`profile-verification` règle 27). Objet R2 `${R2_BUCKET_PREFIX}verification-evidence` sans versioning ni expiration côté R2, supprimé par `storage_purge` (`D90`) |
 | Badges et décisions | `verification.badges`, `verification_requests` | **3 ans** | `decided_at` ; *depuis L2F (`0230`), pour un badge fini (`expired`, `revoked`, `replaced`), `ended_at`* | Historique de responsabilité : INFLUXX répond de ce qu'il a affirmé. *L2F : à `findings_retention_days`, la ligne du badge fini est gardée, ses chiffres, valeurs déclarées, période et référence sont effacés (handle `[deleted]`, `findings_erased_at`) ; pièces `purged` et codes supprimés ; textes des contestations, retraits et entrées de la file 6 vidés sur lignes closes (`ops.purge_verification_findings()`)* |
-| Messages | `messaging.messages` | **3 ans** après la clôture de la conversation | `closed_at` | Preuve d'une négociation d'où peut naître une créance V2 (D29) |
+| **Mises en relation et soumissions** | `matching.introductions`, `introduction_transitions`, `interest_submissions`, `interest_submission_formats` | *Non fixée : Lot 6, veto RGPD* | — | *L4A-11 (`0411`) : exportées au membre **telles qu'il les lit** (`matching.introductions_of()`, la projection de `0408`) avec sa propre soumission, jamais l'acceptation, le refus B, le motif ni le commentaire de l'autre partie, ni une demande non validée qui le visait. À l'effacement : textes de ses soumissions vidés (`erased_at`), formats gardés ; commentaires libres de ses mises en relation vidés ; une mise en relation **non révélée** encore ouverte passe `expired` (§9.2)* |
+| **Brouillons de candidature** | `matching.application_drafts`, `application_draft_formats` | Vie du compte | — | *L4A-11 : exportés au créateur avec leurs formats ; **supprimés** à l'effacement* |
+| Messages | `messaging.messages` | **3 ans** après la clôture de la conversation | `closed_at` | Preuve d'une négociation d'où peut naître une créance V2 (D29). *L4A-11 : l'export sert les conversations dont le membre est partie, les messages de ses seuls canaux (`common` et son aparté, liste constante), sans compte d'expéditeur ni paramètres de système ; à l'effacement, gardés, la conversation ouverte est close (§9.2)* |
 | Journal des lectures | `messaging.conversation_access_log` | **3 ans** | `accessed_at` | Contrepartie de la supervision annoncée (A10) : elle doit être vérifiable aussi longtemps que les échanges |
 | **Documents et téléchargements** | `messaging.documents`, **`messaging.document_downloads`** | **3 ans** après la clôture de la conversation | `closed_at` du fil | **Même durée que les messages** : un brief transmis fait partie de la négociation. Les octets sortent du stockage objet (R2 si ouvert au Lot 4, `D90`) à la même échéance, le journal des téléchargements reste pendant la même durée |
 | **Journal d'envoi des e-mails** | **`matching.introduction_emails`** | **3 ans** | `created_at` | Corroboration externe d'une mise en relation (`13` RG79). Ne contient ni adresse ni texte : sa conservation coûte peu et son absence rendrait la preuve externe introuvable |
@@ -6370,7 +6377,7 @@ les préparer serait inventer.
    `accounts.email` remplacé par `deleted+<id>@invalid`, `display_name` par un libellé neutre ;
    `profiles.creator_identities` et `profiles.advertiser_contact_details` **vidées** (les lignes
    restent, les colonnes passent à `null`) ; `creator_social_accounts.handle` et `profile_url`
-   effacés (L2D, `0219` : vitrine gardée `suspended` et non cherchable, textes vidés ; listes, publics, audience, secteurs refusés et historique des métriques supprimés ; identités vidées ; lignes de réseau gardées, handle, pseudo, URL, chiffres et date vidés) ; portfolio et pièces supprimés du Storage ; `profiles.profile_field_revisions` supprimées, textes de `advertiser_review_entries` vidés, entrée ouverte `withdrawn` (L2C, `0207`).
+   effacés (L2D, `0219` : vitrine gardée `suspended` et non cherchable, textes vidés ; listes, publics, audience, secteurs refusés et historique des métriques supprimés ; identités vidées ; lignes de réseau gardées, handle, pseudo, URL, chiffres et date vidés) ; portfolio et pièces supprimés du Storage ; `profiles.profile_field_revisions` supprimées, textes de `advertiser_review_entries` vidés, entrée ouverte `withdrawn` (L2C, `0207`). *L4A-11 (`0411`) : brouillons de candidature supprimés ; textes des soumissions vidés (`erased_at`) ; `decline_comment` et `rejection_comment` vidés ; une mise en relation **non révélée** en `pending_review`, `in_review` ou `approved` passe `expired` (`creator_unavailable`, ou `advertiser_suspended` si la marque est effacée), avec l'e-mail `expiry_neutral` à l'autre partie si elle la voyait (registre `introduction.expired`) ; une conversation ouverte, active ou en pause est close `compte_supprime` au nom du commercial responsable, avec le message système `party.account_deleted` (registre `conversation.closed`). Aucune mise en relation révélée, affaire ni ligne du registre n'est supprimée.*
 3. `accounts.anonymized_at = now()`.
 4. Un événement `account.anonymized` est écrit **dans le registre**, et un événement
    `account.deleted` part dans `outbox_events` en **priorité 0** vers Brevo et Apollo — la
@@ -6393,11 +6400,11 @@ confidentialité dès le Lot 1** :
 
 | Ce qui survit | Sous quelle forme | Pourquoi |
 |---|---|---|
-| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUXX en cas de litige |
+| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** ; *L4A-11 : révélée, gardée telle quelle (statut, `identity_revealed_at`, référence) ; non révélée et ouverte, close `expired` ; soumissions gardées sans texte* | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUXX en cas de litige |
 | **L'examen du profil** (`profiles.advertiser_review_entries`) | Identifiants, type, état, dates, code du motif ; **aucun texte** (L2C, `0207`, `l2c/file.md` A1) | Trace d'une décision humaine (`06` RG6) ; à l'export : jamais le commentaire interne, un agent ni le verrou |
 | **L'affaire** (`billing.deals`) | Montants, devise, dates, commercial responsable | Obligation comptable. Un euro encaissé doit rester rattaché à un acte |
 | **Le registre** (`audit.audit_events`) | Identifiants et codes | Intégrité de la chaîne. Retirer une ligne casse toutes les suivantes |
-| **La conversation** (`messaging.*`) | Les messages restent, l'auteur devient « Compte supprimé » pour l'autre partie | `messaging-spec` règle 35 : conservation au titre de la constatation et de la défense de droits |
+| **La conversation** (`messaging.*`) | Les messages restent, l'auteur devient « Compte supprimé » pour l'autre partie ; *L4A-11 : close `compte_supprime`, message système `party.account_deleted` dans `common`* | `messaging-spec` règle 35 : conservation au titre de la constatation et de la défense de droits |
 | **Le journal des lectures** | Identifiant de l'agent, date, conversation | Sans lui, la supervision annoncée deviendrait invérifiable |
 
 > **Sans mention explicite dans la politique de confidentialité, le droit de conserver ces éléments
@@ -6772,7 +6779,7 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | 0408 | *nom fixé au commit* | Acceptation, refus de partie, révélation ; projection `read_own_introductions()` | Oui |
 | 0409 | *nom fixé au commit* | Verrou de la file (prise, reprise, libération) | Oui |
 | 0410 | *nom fixé au commit* | Validation, refus, réattribution | Oui |
-| 0411 | *nom fixé au commit* | Export et effacement (`influx_privacy_definer`) | Oui |
+| 0411 | `privacy_introductions_and_messages` (L4A-11, signalé I-4) | Export et effacement (`influx_privacy_definer`) : projection `matching.introductions_of()` (`influx_intro_owner`, `EXECUTE` au seul propriétaire de la confidentialité), `read_own_introductions()` recréée sur elle ; `export_document()` et `execute_request()` recréées (§9.1, §9.2) ; droits par colonne, aucun `DELETE` ni `UPDATE` d'un message | Oui (fonctions et droits) ; un effacement exécuté ne se rejoue pas |
 | **Lot 5** | | | |
 | ~~0501~~ | ~~`billing_deals`~~ | **Supprimée le 2026-09-19 : son contenu est passé en `0402a`** (Lot 4). Le Lot 5 n'apporte **aucune table `billing` nouvelle** — seulement les écrans de saisie du pipeline | — |
 | 0501 | **`billing_commission_receipts`** | **`commission_receipts`** append-only, ses contraintes, son index, le déclencheur qui maintient `deals.commission_received_total_minor` (`14` E1) | Oui tant qu'aucun règlement réel n'existe ; **non** ensuite |

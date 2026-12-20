@@ -333,14 +333,17 @@ describe("L4A-T1 the rights of the five tables (T2, T18 h; modele §3, §12 avis
     // 0405 (L4A-05, EC-L4A-05-7): the wall of a message reads the pair of an introduction (id and the
     // two accounts, pinned by T2.7); 0407 (L4A-07): the owner of the door also writes the counter of
     // the references and reads the transitions and the rejection reasons (by column, T2.7); 0408
-    // (L4A-08): it reads the reasons of list B for the refusal of a party (by column, T2.7); no other
-    // role holds a right
+    // (L4A-08): it reads the reasons of list B for the refusal of a party (by column, T2.7); 0411
+    // (L4A-11): the owner of the export and the erasure reads the introductions and their transitions
+    // and expires one by column, never an acceptance nor a reason B (T2.7); no other role holds a right
     expect(outcome.others.map((row) => row.line).sort()).toEqual([
       "influx_intro_owner matching.decline_reasons",
       "influx_intro_owner matching.introduction_transitions",
       "influx_intro_owner matching.introductions",
       "influx_intro_owner matching.reference_counters",
       "influx_intro_owner matching.rejection_reasons",
+      "influx_privacy_definer matching.introduction_transitions",
+      "influx_privacy_definer matching.introductions",
     ]);
     for (const role of ["influx_admin", "influx_agent"]) {
       const lines = outcome.internal.filter((line) => line.role === role);
