@@ -1152,7 +1152,10 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
     }
   });
 
-  it("L4A-T4 gives influx_intro_owner the birth alone: no state, reason, update, delete, nor read of a participant", async () => {
+  // EC-L4A-05-7: since 0405, influx_intro_owner also reads what its message triggers read (the state,
+  // the participants, the transitions) and moves open -> active; never a subject, a reason, a list, a
+  // departure nor a deletion
+  it("L4A-T4 gives influx_intro_owner the birth, and since 0405 the reads of its message triggers and open -> active: no subject, reason, departure nor delete", async () => {
     const outcome = await scenario(async (tx) => {
       const { id } = await openIntroductionConversation(tx);
       const statements: Record<string, string> = {
@@ -1181,15 +1184,15 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
       return codes;
     });
     expect(outcome).toEqual({
-      readState: INSUFFICIENT_PRIVILEGE,
+      readState: "ok",
       readSubject: INSUFFICIENT_PRIVILEGE,
-      readParticipants: INSUFFICIENT_PRIVILEGE,
-      update: INSUFFICIENT_PRIVILEGE,
+      readParticipants: "ok",
+      update: "ok",
       delete: INSUFFICIENT_PRIVILEGE,
       leave: INSUFFICIENT_PRIVILEGE,
       removeParticipant: INSUFFICIENT_PRIVILEGE,
       lists: INSUFFICIENT_PRIVILEGE,
-      transitions: INSUFFICIENT_PRIVILEGE,
+      transitions: "ok",
       readKind: "ok",
     });
   });
@@ -1231,11 +1234,18 @@ describe("L4A-T4 the catalogue of 0404 (modele §2, §8; 18 T16)", () => {
                   coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
                  where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner) as executors
           from pg_catalog.pg_proc p
-         where p.pronamespace = 'messaging'::regnamespace order by 1`;
+         where p.pronamespace = 'messaging'::regnamespace
+           -- the functions of 0404 (0405 adds its own, held by t19-private-channels)
+           and p.proname in ('assert_conversation_transition', 'guard_conversation_write',
+                             'guard_participant_write')
+         order by 1`;
       const tables = await tx<{ name: string; forced: boolean }[]>`
         select relname as name, relrowsecurity and relforcerowsecurity as forced
           from pg_catalog.pg_class
-         where relnamespace = 'messaging'::regnamespace and relkind = 'r' order by 1`;
+         where relnamespace = 'messaging'::regnamespace and relkind = 'r'
+           and relname in ('closure_reasons', 'conversation_participants',
+                           'conversation_state_transitions', 'conversations', 'pause_reasons')
+         order by 1`;
       return { columns, functions, tables };
     });
     expect(outcome.columns).toEqual([]);

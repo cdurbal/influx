@@ -788,8 +788,9 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
         "travel_scope",
       ].map((name) => `profiles.creator_public_profiles.${name}`),
     ]);
-    // four readers, four policies: the agents' identified door (0328, the pair shown, never its motive),
-    // the creator's feed (0317), this door, the erasure (0318)
+    // five readers, five policies: the agents' identified door (0328, the pair shown, never its motive),
+    // the creator's feed (0317), this door, the wall of a message (0405, L4A-05: common closed to a
+    // blocked pair), the erasure (0318)
     expect(outcome.policies).toEqual([
       expect.objectContaining({
         policyname: "party_blocks_agent_search_definer_select",
@@ -805,6 +806,10 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
         cmd: "SELECT",
         qual: "((advertiser_account_id = ( SELECT influx.current_account_id() AS current_account_id)) AND (lifted_at IS NULL))",
       },
+      expect.objectContaining({
+        policyname: "party_blocks_intro_owner_select",
+        roles: ["influx_intro_owner"],
+      }),
       expect.objectContaining({
         policyname: "party_blocks_privacy_definer_select",
         roles: ["influx_privacy_definer"],

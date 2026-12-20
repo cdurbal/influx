@@ -2735,6 +2735,96 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "from_state",
     expected: {},
   },
+  {
+    table: "messaging.messages",
+    source:
+      "0405 (04 §5.7, §5.7.1, 12 RG120): a message in ONE channel, never modified nor deleted",
+    probeColumn: "channel",
+    ownerColumn: "sender_account_id",
+    // $1 writes in the first conversation where it takes part, in its private channel (common for
+    // an agent): a member never reads sender_account_id, so the propre probes are on insert only
+    insertTemplate:
+      "insert into messaging.messages (conversation_id, channel, kind, sender_account_id, sender_role, body) values (" +
+      "(select p.conversation_id from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "(select case p.participant_role when 'advertiser' then 'advertiser_private' when 'creator' then 'creator_private' else 'common' end from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1)::messaging.message_channel, " +
+      "'member', $1, " +
+      "(select p.participant_role from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "'A T2 probe message')",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (2)): a member reads common and its own private channel, in its conversations",
+        },
+        insert: {
+          form: "propre",
+          source:
+            "0405 (04 §5.7.1 (2)): a member writes as itself, active participant, in its channels",
+        },
+      }),
+      forRoles(INTERNAL, {
+        insert: {
+          form: "propre",
+          source:
+            "0405 (EC-L4A-05-1): agent and admin write in aal2 as active agent participants, read nothing",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_channel_activity",
+    source:
+      "0405 (04 §5.7.1 (3)): the date of the last message of each channel, written by the trigger only",
+    probeColumn: "last_message_at",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (3)): the activity of the channels a member reads, the same constant lists",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (3)): agent and admin read the dates in aal2 (a date is not a content)",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_reads",
+    source:
+      "0405 (04 §5.7.1 (4)): the read cursor of a member in each of its channels",
+    probeColumn: "channel",
+    ownerColumn: "account_id",
+    updateSet: "last_read_message_id = last_read_message_id",
+    insertTemplate:
+      "insert into messaging.conversation_reads (conversation_id, account_id, channel, last_read_message_id) values (" +
+      "(select p.conversation_id from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "$1, " +
+      "(select case p.participant_role when 'advertiser' then 'advertiser_private' else 'creator_private' end from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1)::messaging.message_channel, " +
+      "null) on conflict (conversation_id, account_id, channel) do update set last_read_message_id = excluded.last_read_message_id",
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4), avis S 6): a member reads its own cursors",
+      },
+      insert: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4)): a member writes its own cursors, in its channels",
+      },
+      update: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4)): a member moves its own cursors, never their keys",
+      },
+    }),
+  },
 ];
 
 /**
@@ -8699,23 +8789,91 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       (table) => `${role}|table|messaging.${table}|SELECT`,
     ),
   ]),
-  ...["id", "kind", "direct_account_id"].map(
+  // 0405 widens the reads of influx_intro_owner for its message triggers (EC-L4A-05-7): the
+  // introduction of a conversation, the role of a participant
+  ...["id", "kind", "introduction_id", "direct_account_id"].map(
     (column) =>
       `influx_intro_owner|column|messaging.conversations.${column}|INSERT,SELECT`,
   ),
-  ...["introduction_id", "subject"].map(
+  "influx_intro_owner|column|messaging.conversations.subject|INSERT",
+  ...["conversation_id", "account_id", "participant_role"].map(
     (column) =>
-      `influx_intro_owner|column|messaging.conversations.${column}|INSERT`,
+      `influx_intro_owner|column|messaging.conversation_participants.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|messaging.conversation_participants.added_by_account_id|INSERT",
+  // 0405 (L4A line 05, 04 §5.7, §5.7.1, 12 RG120): a member reads the messages of its two channels
+  // without their author's account id, writes as itself, reads the activity of the same channels and
+  // its own cursors; agents and admins write in aal2 without reading a message, and read the dates;
+  // influx_intro_owner writes the system messages and owns the two definers, with what they read
+  ...["influx_advertiser", "influx_creator"].flatMap((role) => [
+    ...["id", "conversation_id", "channel", "kind", "sender_role", "body"].map(
+      (column) => `${role}|column|messaging.messages.${column}|INSERT,SELECT`,
+    ),
+    `${role}|column|messaging.messages.sender_account_id|INSERT`,
+    ...["system_event_code", "system_params", "created_at"].map(
+      (column) => `${role}|column|messaging.messages.${column}|SELECT`,
+    ),
+    ...["conversation_id", "channel", "last_message_at"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_channel_activity.${column}|SELECT`,
+    ),
+    ...["conversation_id", "account_id", "channel"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_reads.${column}|INSERT,SELECT`,
+    ),
+    `${role}|column|messaging.conversation_reads.last_read_message_id|INSERT,SELECT,UPDATE`,
+    ...["last_read_at", "updated_at"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_reads.${column}|SELECT`,
+    ),
+  ]),
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    ...[
+      "id",
+      "conversation_id",
+      "channel",
+      "kind",
+      "sender_account_id",
+      "sender_role",
+      "body",
+    ].map((column) => `${role}|column|messaging.messages.${column}|INSERT`),
+    `${role}|table|messaging.conversation_channel_activity|SELECT`,
+  ]),
+  "influx_intro_owner|column|messaging.conversations.state|SELECT,UPDATE",
+  "influx_intro_owner|column|messaging.conversation_participants.left_at|SELECT",
+  ...["from_state", "to_state", "is_active"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_state_transitions.${column}|SELECT`,
   ),
   ...[
+    "id",
     "conversation_id",
-    "account_id",
-    "participant_role",
-    "added_by_account_id",
+    "channel",
+    "kind",
+    "system_event_code",
+    "system_params",
   ].map(
-    (column) =>
-      `influx_intro_owner|column|messaging.conversation_participants.${column}|INSERT`,
+    (column) => `influx_intro_owner|column|messaging.messages.${column}|INSERT`,
   ),
+  ...["conversation_id", "channel"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_channel_activity.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|messaging.conversation_channel_activity.last_message_at|INSERT,SELECT,UPDATE",
+  ...["id", "advertiser_account_id", "creator_account_id"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introductions.${column}|SELECT`,
+  ),
+  ...["advertiser_account_id", "creator_account_id", "lifted_at"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.party_blocks.${column}|SELECT`,
+  ),
+  "influx_intro_owner|schema|identity|USAGE",
+  ...["id", "status"].map(
+    (column) => `influx_intro_owner|column|identity.accounts.${column}|SELECT`,
+  ),
+  "influx_intro_owner|function|messaging.assert_message_writable()|EXECUTE",
+  "influx_intro_owner|function|messaging.on_message_inserted()|EXECUTE",
 ];
 
 /**
@@ -9400,4 +9558,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.count_application()": "influx_intro_owner",
   // 0403 (L4A line 03, 14 RG75): the journal of the field changes of a deal, a trigger without EXECUTE
   "billing.journal_deal_field_changes()": "influx_intro_owner",
+  // 0405 (L4A line 05, avis S): the wall of a message and its after-insert effects, triggers without
+  // EXECUTE
+  "messaging.assert_message_writable()": "influx_intro_owner",
+  "messaging.on_message_inserted()": "influx_intro_owner",
 };

@@ -1,14 +1,18 @@
-// Schema `messaging`, migration 0404 (the conversation of a revealed introduction or of a direct
+// Schema `messaging`, migrations 0404 (the conversation of a revealed introduction or of a direct
 // exchange with INFLUXX, its states, its pause and closure lists, its transitions and its
-// participants; 04 §5.7, §5.7.2, 12 RG15 to RG24, D112). The SQL is the source of truth: this file
-// is aligned by hand, never generated, and held to the catalogue by db-tests/tm11-drizzle-parity
-// (TM11-P4). Declaring a column here grants nothing: a member reads its conversation without any
-// reason, comment or internal author (12 RG32); agents and admins read in aal2, the subject apart;
-// only influx_intro_owner writes (the birth of a conversation and of its participants).
-// No last_message_at: an activity date would betray a private channel (per channel, 0405).
+// participants; 04 §5.7, §5.7.2, 12 RG15 to RG24, D112) and 0405 (the messages by channel, the
+// activity of each channel, the read cursors; 12 RG120 to RG133). The SQL is the source of truth:
+// this file is aligned by hand, never generated, and held to the catalogue by
+// db-tests/tm11-drizzle-parity (TM11-P4). Declaring a column here grants nothing: a member reads its
+// conversation without any reason, comment or internal author (12 RG32) and the messages of its two
+// channels without their author's account id; agents and admins read in aal2, the subject and the
+// messages apart; only influx_intro_owner writes a conversation, a participant or a system message.
+// No last_message_at on a conversation: the activity is per channel (0405), a single date would
+// betray a private channel.
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  jsonb,
   pgSchema,
   primaryKey,
   smallint,
@@ -128,4 +132,57 @@ export const conversationParticipants = messaging.table(
       .generatedAlwaysAs(sql`true`),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
+);
+
+/** 0405 (12 RG120): the three channels of a conversation; a member reads two, never the third. */
+export const messageChannel = messaging.enum("message_channel", [
+  "common",
+  "advertiser_private",
+  "creator_private",
+]);
+
+/** 0405 (04 §5.7): a message of a participant, or a system message (a code, never a text). */
+export const messageKind = messaging.enum("message_kind", ["member", "system"]);
+
+/** 0405 (04 §5.7, §5.7.1): a message in ONE channel, never modified nor deleted; no file column. */
+export const messages = messaging.table("messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull(),
+  channel: messageChannel("channel").notNull(),
+  kind: messageKind("kind").notNull(),
+  senderAccountId: uuid("sender_account_id"),
+  senderRole: participantRole("sender_role"),
+  body: text("body"),
+  systemEventCode: text("system_event_code"),
+  systemParams: jsonb("system_params"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+/** 0405 (04 §5.7.1 (3)): the date of the last message of each channel, written by the trigger. */
+export const conversationChannelActivity = messaging.table(
+  "conversation_channel_activity",
+  {
+    conversationId: uuid("conversation_id").notNull(),
+    channel: messageChannel("channel").notNull(),
+    lastMessageAt: timestamptz("last_message_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.conversationId, table.channel] })],
+);
+
+/** 0405 (04 §5.7.1 (4)): the read cursor of a member in each of its channels. */
+export const conversationReads = messaging.table(
+  "conversation_reads",
+  {
+    conversationId: uuid("conversation_id").notNull(),
+    accountId: uuid("account_id").notNull(),
+    channel: messageChannel("channel").notNull(),
+    lastReadMessageId: uuid("last_read_message_id"),
+    lastReadAt: timestamptz("last_read_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.conversationId, table.accountId, table.channel],
+    }),
+  ],
 );

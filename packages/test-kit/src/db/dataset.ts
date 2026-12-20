@@ -294,6 +294,23 @@ export const CONVERSATION_PARTICIPANT_IDS = {
   revealedCreatorB: "00000000-0000-4000-8000-00000000ff3e",
   revealedAgentA: "00000000-0000-4000-8000-00000000ff3f",
   directCreatorA: "00000000-0000-4000-8000-00000000ff40",
+  // 0405 (L4A line 05): admin A, an agent participant of the revealed conversation, so that T2 finds
+  // an admin context that may write a message (EC-L4A-05-1)
+  revealedAdminA: "00000000-0000-4000-8000-00000000ff41",
+} as const;
+
+/**
+ * 0405 (L4A line 05): one message in each channel of the revealed conversation (its system opening,
+ * a common message of advertiser A that makes it active, a private message of each party) and the
+ * system opening of the direct exchange of creator A, in its private channel (it stays open); three
+ * cursors, one per member context. The activity rows are written by the trigger.
+ */
+export const MESSAGE_IDS = {
+  revealedOpened: "00000000-0000-4000-8000-00000000ff42",
+  revealedCommon: "00000000-0000-4000-8000-00000000ff43",
+  revealedAdvertiserPrivate: "00000000-0000-4000-8000-00000000ff44",
+  revealedCreatorPrivate: "00000000-0000-4000-8000-00000000ff45",
+  directOpened: "00000000-0000-4000-8000-00000000ff46",
 } as const;
 
 /** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
@@ -902,7 +919,80 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               ${INTRODUCTION_REVEALED_AT}),
              (${CONVERSATION_PARTICIPANT_IDS.directCreatorA}, ${CONVERSATION_IDS.directCreatorA},
               ${accountIdOf("creator", "a")}, 'creator', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedAdminA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("admin", "a")}, 'agent', ${INTRODUCTION_REVEALED_AT},
               ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    // 0405 (L4A): a message in each channel (append-only: inserted once, each author in its session);
+    // the common message of advertiser A makes the revealed conversation active, the system opening of
+    // the direct exchange leaves it open
+    const messages = [
+      [
+        MESSAGE_IDS.revealedOpened,
+        CONVERSATION_IDS.revealed,
+        "common",
+        null,
+        null,
+        "0",
+      ],
+      [
+        MESSAGE_IDS.revealedCommon,
+        CONVERSATION_IDS.revealed,
+        "common",
+        accountIdOf("advertiser", "a"),
+        "advertiser",
+        "1",
+      ],
+      [
+        MESSAGE_IDS.revealedAdvertiserPrivate,
+        CONVERSATION_IDS.revealed,
+        "advertiser_private",
+        accountIdOf("advertiser", "a"),
+        "advertiser",
+        "2",
+      ],
+      [
+        MESSAGE_IDS.revealedCreatorPrivate,
+        CONVERSATION_IDS.revealed,
+        "creator_private",
+        accountIdOf("creator", "b"),
+        "creator",
+        "3",
+      ],
+      [
+        MESSAGE_IDS.directOpened,
+        CONVERSATION_IDS.directCreatorA,
+        "creator_private",
+        null,
+        null,
+        "0",
+      ],
+    ] as const;
+    for (const [id, conversation, channel, sender, role, minutes] of messages) {
+      await tx`select pg_catalog.set_config('influx.account', ${sender ?? ""}, true)`;
+      await tx`
+        insert into messaging.messages
+          (id, conversation_id, channel, kind, sender_account_id, sender_role, body,
+           system_event_code, created_at)
+        select ${id}::uuid, ${conversation}::uuid, ${channel}::messaging.message_channel,
+               ${sender === null ? "system" : "member"}::messaging.message_kind, ${sender}::uuid,
+               ${role}::messaging.participant_role,
+               ${sender === null ? null : "A T2 message of the data set"}::text,
+               ${sender === null ? "conversation.opened" : null}::text,
+               ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(mins => ${minutes}::int)
+         where not exists (select 1 from messaging.messages where id = ${id}::uuid)`;
+    }
+    await tx`select pg_catalog.set_config('influx.account', '', true)`;
+    await tx`
+      insert into messaging.conversation_reads
+        (conversation_id, account_id, channel, last_read_message_id)
+      values (${CONVERSATION_IDS.revealed}, ${accountIdOf("advertiser", "a")}, 'common',
+              ${MESSAGE_IDS.revealedCommon}),
+             (${CONVERSATION_IDS.revealed}, ${accountIdOf("creator", "b")}, 'creator_private',
+              ${MESSAGE_IDS.revealedCreatorPrivate}),
+             (${CONVERSATION_IDS.directCreatorA}, ${accountIdOf("creator", "a")}, 'creator_private',
+              ${MESSAGE_IDS.directOpened})
       on conflict do nothing`;
     // 0402 (L4A): three submissions and their formats (append-only: inserted once)
     // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)

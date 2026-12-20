@@ -49,6 +49,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-03 (L4A-T3): deals, born open and empty, 0403
   "db-tests/billing-deals.test.ts": 19,
   "db-tests/messaging-conversations.test.ts": 22,
+  // L4A-05 (L4A-T5): messages by channel, private channels sealed, 0405
+  "db-tests/t19-private-channels.test.ts": 23,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

@@ -330,7 +330,11 @@ describe("L4A-T1 the rights of the five tables (T2, T18 h; modele §3, §12 avis
     expect(outcome.tables).toEqual(
       [...TABLES].sort().map((name) => ({ name, ok: true })),
     );
-    expect(outcome.others).toEqual([]);
+    // 0405 (L4A-05, EC-L4A-05-7): the wall of a message reads the pair of an introduction (id and the
+    // two accounts, pinned by T2.7); no other role holds a right
+    expect(outcome.others).toEqual([
+      { line: "influx_intro_owner matching.introductions" },
+    ]);
     for (const role of ["influx_admin", "influx_agent"]) {
       const lines = outcome.internal.filter((line) => line.role === role);
       expect(
