@@ -1,7 +1,7 @@
 # Exécution du jalon L4B
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P5 = 10 active requests per brand (founder 2026-12-22); forms of 0418, 0419 and routes; e2e margin measured |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | P5 = 10 by trigger + door, projection by envelope, pair state from the brand's own acts only; e2e margin 148 s |
 | U | U.md | commit | sonnet | high | expert-ux | à faire | founder: « inspire toi de la maquette proto-messagerie-3-ecrans.html pour les conversation »; screen 23 incl. acceptance (L4D) |
 | F | F.md | fondateur | — | — | fondateur | à faire | validation of screen 23: screens 05-08 wait for it (P14, D109); 01-04 may start after A |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | brand cap in table under row lock; counters read by holder only; drafts purged, never a submission. I-4 |
