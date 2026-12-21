@@ -461,7 +461,7 @@ describe("L4A-T1 the rights of the five tables (T2, T18 h; modele §3, §12 avis
     for (const role of ["influx_agent", "influx_admin"]) {
       expect(outcome[`${role} aal2`]).toEqual({
         references: [INTRODUCTION_REFERENCE_B],
-        reasons: 27,
+        reasons: 29,
         hidden: Array(HIDDEN_COLUMNS.length + 2).fill(INSUFFICIENT_PRIVILEGE),
       });
       expect(String(outcome[`${role} aal1`])).toBe("0");
@@ -1483,7 +1483,7 @@ describe("L4A-T1 the two lists (04 §5.6; 13 RG82, RG83; 11 RG92; D78)", () => {
     });
   });
 
-  it("L4A-T1 loads list A as 13 RG83 and 11 RG92 (correctable or not, the rate reasons inactive under D78) and list B as 13 RG82", async () => {
+  it("L4A-T1 loads list A as 13 RG83 and 11 RG92 (correctable or not, the rate reasons inactive under D78, the neutral reasons of 0412) and list B as 13 RG82", async () => {
     const outcome = await scenario(async (tx) => ({
       a: await tx<Row[]>`
         select code, applies_to, is_correctable, requires_comment, is_active
@@ -1518,6 +1518,8 @@ describe("L4A-T1 the two lists (04 §5.6; 13 RG82, RG83; 11 RG92; D78)", () => {
       a("account_unavailable", contact, false),
       a("suspected_circumvention", contact, false),
       a("other", contact, false, true),
+      // 0412 (L4AS-1, a1): the neutral reason of each list, read by a party attached in the queue
+      a("not_retained", contact, false),
       a("application_off_brief", application, true),
       a("application_contact_details", application, true),
       a("application_motive_insufficient", application, true),
@@ -1528,6 +1530,7 @@ describe("L4A-T1 the two lists (04 §5.6; 13 RG82, RG83; 11 RG92; D78)", () => {
       a("application_already_in_progress", application, false),
       a("application_unlawful_content", application, false),
       a("application_other", application, false, true),
+      a("application_not_retained", application, false),
       a("declined_by_party", "party", false),
     ]);
     expect(outcome.b).toEqual(

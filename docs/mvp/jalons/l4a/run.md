@@ -17,5 +17,5 @@
 | 12 | 12.md | commit | sonnet | high | testeur | fait | one rolled-back transaction, real roles via the doors; 3 journeys to reveal, proof nothing remains; T12=4; shards 364/378 s |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 15 constats : L4AT-1 bloquant corrigé (2d05fb8f) ; jalon L4AT-2, 3 (fix-1), L4AS-1 (fix-2, veto production) ; 4 avant production, 7 plus tard ; I-4 : 12 SHA |
 | fix-1 | fix-1.md | fix | sonnet | high | testeur | fait | TM3.5: sla_due_at follows the queue's table value; TM3.3: 0 conversation, participant, deal at opening, 3 origins |
-| fix-2 | fix-2.md | fix | opus | xhigh | expert-database | à faire | Validé fondateur 2026-12-21 : « a1, b oui, c accepté » (a1 motif neutre par origine ; b e-mail de refus aussi au rattaché ; c risque accepté) |
+| fix-2 | fix-2.md | fix | opus | xhigh | expert-database | fait | an attached party reads as initiator: own origin, neutral reason not_retained/application_not_retained, refusal e-mail (b), export created; no other-party data |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

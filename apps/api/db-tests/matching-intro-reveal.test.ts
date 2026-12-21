@@ -213,6 +213,8 @@ type IntroFields = {
   rejection?: string;
   expiry?: string;
   decided?: boolean;
+  /** Its campaign: none for a contact request, campaign a otherwise, unless given. */
+  campaign?: string | null;
 };
 
 /** One introduction written by the superuser: an approved contact request by default, nobody accepted. */
@@ -230,6 +232,12 @@ async function newIntro(
     (proposal || status === "approved" || status === "rejected");
   const brandAccepted = fields.brandAccepted ?? false;
   const creatorAccepted = fields.creatorAccepted ?? false;
+  const campaign =
+    fields.campaign !== undefined
+      ? fields.campaign
+      : origin === "brand_contact_request"
+        ? null
+        : CAMPAIGN_IDS.a;
   const [row] = await tx<{ id: string }[]>`
     insert into matching.introductions
       (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
@@ -237,7 +245,7 @@ async function newIntro(
        decided_at, advertiser_accepted_at, advertiser_terms_version_id, creator_accepted_at,
        creator_terms_version_id, rejection_reason_code, expiry_reason)
     values (${nextReference()}, ${origin}, ${proposal ? REASON : null}, ${pair.brand},
-            ${pair.creator}, ${origin === "brand_contact_request" ? null : CAMPAIGN_IDS.a},
+            ${pair.creator}, ${campaign},
             ${decided ? agentA : null}, 'FR', 'FR', ${status},
             ${proposal ? null : "2099-01-01T00:00:00Z"},
             case when ${decided}::boolean then now() end,
@@ -1246,7 +1254,7 @@ describe("L4A-T8 a party declines before the reveal (13 RG82, RG88)", () => {
 // the projection ----------------------------------------------------------------------------------
 
 describe("L4A-T8 what a member reads of its introductions (modele §3; 03 C(18); 13 RG100, RG101)", () => {
-  it("L4A-T8 C(18): the target sees nothing before approval, no refusal A nor withdrawal of a member; the initiator its state and reason; an attached party a neutral closed; a proposal withdrawn by INFLUXX; an expiry with its public sub-reason only; one answer for what is not served", async () => {
+  it("L4A-T8 C(18): the target sees nothing before approval, no refusal A nor withdrawal of a member; the initiator its state and reason; a party attached in the queue as an initiator, with the neutral reason of its list (0412, L4AS-1); a proposal withdrawn by INFLUXX; an expiry with its public sub-reason only; one answer for what is not served", async () => {
     const outcome = await scenario(async (tx) => {
       const cases: Record<string, { pair: Pair; intro: string }> = {};
       const add = async (name: string, fields: IntroFields) => {
@@ -1352,7 +1360,7 @@ describe("L4A-T8 what a member reads of its introductions (modele §3; 03 C(18);
         creator: forbidden,
       },
       application_refused_attached: {
-        brand: view("closed", null),
+        brand: view("rejected", "brand_contact_request", "not_retained"),
         creator: view(
           "rejected",
           "creator_application",
@@ -1382,6 +1390,112 @@ describe("L4A-T8 what a member reads of its introductions (modele §3; 03 C(18);
       request_expired_unclaimed: {
         brand: view("closed", "brand_contact_request"),
         creator: forbidden,
+      },
+    });
+  });
+
+  it("L4A-T8 0412 (L4AS-1, modele §4 P4): a party attached in the queue reads its introduction as its initiator would, column for column but the id: pending, then refused with the neutral reason of its own list, never the other party's origin nor the real reason", async () => {
+    const outcome = await scenario(async (tx) => {
+      const real = {
+        brand_contact_request: await reasonA(tx, "brand_contact_request"),
+        creator_application: await reasonA(tx, "creator_application"),
+      };
+      const pairs: Record<string, { attached: Row; initiator: Row }> = {};
+      const shown: Record<string, Row> = {};
+      for (const status of ["pending_review", "rejected"] as const) {
+        for (const side of ["advertiser", "creator"] as const) {
+          const own =
+            side === "advertiser"
+              ? "brand_contact_request"
+              : "creator_application";
+          const other =
+            side === "advertiser"
+              ? "creator_application"
+              : "brand_contact_request";
+          const neutral =
+            side === "advertiser" ? "not_retained" : "application_not_retained";
+          const refused = status === "rejected";
+          const accountOf = (pair: Pair, who: Side) =>
+            who === "advertiser" ? pair.brand : pair.creator;
+          // attached: the other party started it, this one submitted while it waited in the queue
+          const attachedPair = await newPair(tx);
+          const attached = await newIntro(tx, attachedPair, {
+            origin: other,
+            campaign: CAMPAIGN_IDS.a,
+            status,
+            brandAccepted: true,
+            creatorAccepted: true,
+            ...(refused ? { rejection: real[other] } : {}),
+          });
+          const otherSide = side === "advertiser" ? "creator" : "advertiser";
+          await submit(tx, attached, accountOf(attachedPair, otherSide), other);
+          await submit(tx, attached, accountOf(attachedPair, side), own);
+          // initiator: this one started it, refused with the neutral reason of its own list
+          const initiatorPair = await newPair(tx);
+          const initiator = await newIntro(tx, initiatorPair, {
+            origin: own,
+            campaign: CAMPAIGN_IDS.a,
+            status,
+            brandAccepted: side === "advertiser",
+            creatorAccepted: side === "creator",
+            ...(refused ? { rejection: neutral } : {}),
+          });
+          await submit(tx, initiator, accountOf(initiatorPair, side), own);
+          const rowOf = async (pair: Pair, intro: string) => {
+            const [row] = rowsOf(
+              await readOwn(tx, side, accountOf(pair, side), intro),
+            );
+            if (row === undefined) throw new Error("no row");
+            // every column but the id, which differs by construction
+            const rest: Row = { ...row };
+            delete rest.introduction_id;
+            return rest;
+          };
+          const name = `${status} ${side}`;
+          pairs[name] = {
+            attached: await rowOf(attachedPair, attached),
+            initiator: await rowOf(initiatorPair, initiator),
+          };
+          shown[name] = {
+            state: pairs[name].attached.state,
+            origin: pairs[name].attached.origin,
+            reason_code: pairs[name].attached.reason_code,
+          };
+        }
+      }
+      return { pairs, shown, real };
+    });
+    for (const [name, { attached, initiator }] of Object.entries(
+      outcome.pairs,
+    )) {
+      expect(attached, name).toEqual(initiator);
+      expect(JSON.stringify(attached), name).not.toContain(
+        outcome.real.brand_contact_request,
+      );
+      expect(JSON.stringify(attached), name).not.toContain(
+        outcome.real.creator_application,
+      );
+    }
+    expect(outcome.shown).toEqual({
+      "pending_review advertiser": {
+        state: "pending",
+        origin: "brand_contact_request",
+        reason_code: null,
+      },
+      "pending_review creator": {
+        state: "pending",
+        origin: "creator_application",
+        reason_code: null,
+      },
+      "rejected advertiser": {
+        state: "rejected",
+        origin: "brand_contact_request",
+        reason_code: "not_retained",
+      },
+      "rejected creator": {
+        state: "rejected",
+        origin: "creator_application",
+        reason_code: "application_not_retained",
       },
     });
   });

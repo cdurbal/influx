@@ -1001,6 +1001,105 @@ describe("L4A-T10 rejecting an entry (13 RG45, RG86; 03 C(18); TM3.6)", () => {
     ]);
   });
 
+  it("L4A-T10 0412 (L4AS-1, b): an application the brand joined in the queue, rejected: the motivated e-mail to the creator and to the brand, each reading rejected, the creator its reason, the brand the neutral not_retained of its own list; the register unchanged", async () => {
+    const result = await scenario(async (tx) => {
+      const pair = await newPair(tx);
+      const intro = await newIntro(tx, pair, {
+        origin: "creator_application",
+        brandAccepted: true,
+        creatorAccepted: true,
+      });
+      const terms = await termsInForce(tx);
+      // the creator's application, then the brand's request attached to it while it was queued
+      await tx`
+        insert into matching.interest_submissions
+          (introduction_id, submitted_by_account_id, submitted_by_role, kind, campaign_id,
+           attempt_no, pitch, concept, accepts_gift, available_on_period, terms_version_id)
+        values (${intro}, ${pair.creator}, 'creator', 'creator_application', ${CAMPAIGN_IDS.a}, 1,
+                ${`L4A-T10 application ${"a".repeat(130)}`}, 'L4A-T10 concept', true, true,
+                ${terms}),
+               (${intro}, ${pair.brand}, 'advertiser', 'brand_contact_request', null, null,
+                ${`L4A-T10 request ${"r".repeat(130)}`}, null, null, null, ${terms})`;
+      await claim(tx, intro, agentA);
+      firstOf(await reject(tx, agentA, intro, "application_off_brief"));
+      const view = async (side: Side, account: string) => {
+        const row = firstOf(await asParty(tx, side, account, READ, [intro]));
+        return {
+          state: row.state,
+          origin: row.origin,
+          reason_code: row.reason_code,
+        };
+      };
+      return {
+        pair,
+        emails: await emailsOf(tx, intro),
+        traces: await tracesOf(tx, intro),
+        creator: await view("creator", pair.creator),
+        brand: await view("advertiser", pair.brand),
+        events: await eventTypesOf(tx, intro),
+      };
+    });
+    expect(result.emails).toEqual(
+      [result.pair.brand, result.pair.creator].sort().map((recipient) => ({
+        email_kind: "rejection_motivated",
+        recipient_account_id: recipient,
+      })),
+    );
+    expect(result.traces).toEqual({ ...NO_TRACE, emails: 2, outbox: 2 });
+    expect(result.creator).toEqual({
+      state: "rejected",
+      origin: "creator_application",
+      reason_code: "application_off_brief",
+    });
+    expect(result.brand).toEqual({
+      state: "rejected",
+      origin: "brand_contact_request",
+      reason_code: "not_retained",
+    });
+    expect(result.events).toEqual(["introduction.rejected"]);
+  });
+
+  it("L4A-T10 0412 (a1): the neutral reasons are list A of their own origin, offered for an initiator: application_not_retained on a contact request 22023, not_retained accepted and read by the brand", async () => {
+    const result = await scenario(async (tx) => {
+      const pair = await newPair(tx);
+      const intro = await newIntro(tx, pair);
+      await claim(tx, intro, agentA);
+      const otherList = detailOf(
+        await reject(tx, agentA, intro, "application_not_retained"),
+      );
+      const before = await stateOf(tx, intro);
+      firstOf(await reject(tx, agentA, intro, "not_retained"));
+      const row = firstOf(
+        await asParty(tx, "advertiser", pair.brand, READ, [intro]),
+      );
+      return {
+        pair,
+        otherList,
+        before: before.status,
+        after: await stateOf(tx, intro),
+        emails: await emailsOf(tx, intro),
+        seen: { state: row.state, reason_code: row.reason_code },
+      };
+    });
+    expect(result.otherList).toBe("22023 rejection_reason_invalid");
+    expect(result.before).toBe("in_review");
+    expect(result.after).toMatchObject({
+      status: "rejected",
+      rejection_reason_code: "not_retained",
+      rejection_comment: null,
+    });
+    expect(result.emails).toEqual([
+      {
+        email_kind: "rejection_motivated",
+        recipient_account_id: result.pair.brand,
+      },
+    ]);
+    expect(result.seen).toEqual({
+      state: "rejected",
+      reason_code: "not_retained",
+    });
+  });
+
   it("L4A-T10 the comment of a refusal: no member nor agent role reads it (42501); written once, emptied only (55000 rejection_comment_write_once); never on an entry not rejected nor beyond 1 000 characters (23514)", async () => {
     const result = await scenario(async (tx) => {
       const pair = await newPair(tx);
