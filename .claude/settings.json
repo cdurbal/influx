@@ -35,7 +35,8 @@
       "Edit(./**/.env.example)","Edit(./**/.env.local)",
       "Bash(pnpm --filter * exec playwright test*)",
       "Bash(gh run list*)", "Bash(gh run view*)", "Bash(gh run watch*)", "Bash(gh run rerun*)",
-      "Bash(git push origin main)"
+      "Bash(git push origin main)",
+      "Bash(node .claude/scripts/jalon.mjs *)"
     ],
     "deny": [
       "Read(./**/.env)", "Read(./**/.env.trial*)",

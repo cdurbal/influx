@@ -44,20 +44,6 @@ export const TD_CLASSES = cn(
   "px-(--spacing-bo-cell-x) py-(--spacing-bo-cell-y) align-top text-text-primary",
 );
 
-/**
- * A row of the dense table. Hovered or holding the keyboard focus (D75 RK-15): `surface-raised` and
- * the line of the brand green on its first cell, never on the `tr`. A selected row keeps its ground.
- */
-export function rowClasses(selected: boolean): string {
-  return selected
-    ? "bg-surface-raised"
-    : cn(
-        "hover:bg-surface-raised focus-within:bg-surface-raised",
-        "hover:*:first:shadow-(--effect-bo-row-indicator)",
-        "focus-within:*:first:shadow-(--effect-bo-row-indicator)",
-      );
-}
-
 export const FIELD_CLASSES = "flex flex-col gap-1";
 
 export const SMALL_LABEL_CLASSES = "text-sm font-semibold text-text-primary";
@@ -101,15 +87,6 @@ export const SMALL_SECONDARY_CLASSES = cn(
 );
 
 export const LINK_CLASSES = "text-text-primary underline";
-
-export const ROW_GROUP_CLASSES = "flex flex-wrap items-end gap-3";
-
-export const DL_CLASSES =
-  "grid grid-cols-1 gap-x-6 gap-y-2 text-sm md:grid-cols-2";
-
-export const DT_CLASSES = "font-semibold text-text-secondary";
-
-export const DD_CLASSES = "text-text-primary";
 
 /** A success, in teal (the brand green is an action, never a state). */
 export const SUCCESS_CLASSES = cn(

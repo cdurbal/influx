@@ -843,7 +843,6 @@ export const messages = {
         : "Désinscription levée. Le contact attend un nouveau consentement du membre.",
     suppressionNone: "Aucune désinscription enregistrée à lever.",
     dataRequests: "Demandes « mes données »",
-    noDataRequest: "Aucune demande.",
     dataRequestType: { access: "Accès (export)", erasure: "Effacement" },
     dataRequestStatus: {
       received: "reçue",
@@ -888,17 +887,7 @@ export const messages = {
     dataRequestClosing:
       "La demande ne peut être close qu’après la confirmation de Brevo.",
     history: "Historique",
-    historyEmpty: "Aucun événement.",
     historyMore: "Événements plus anciens",
-    historyLine: (at: string, actor: string, eventType: string) =>
-      `${at} · ${actor} · ${eventType}`,
-    historyActor: {
-      member: "membre",
-      agent: "commercial",
-      admin: "administrateur",
-      system: "système",
-      service: "service",
-    },
     error: "La fiche n’a pas pu être chargée.",
   },
   /**
@@ -1116,7 +1105,6 @@ export const messages = {
     completeness: "Complétude",
     changed: "Champs modifiés depuis la validation",
     changedNone: "aucun",
-    decisionsTitle: "Historique des décisions",
     decisionsEmpty: "Aucune décision n’a été prise sur ce profil.",
     decision: {
       published: (at: string, by: string) => `Publié le ${at} par ${by}`,
@@ -1436,7 +1424,6 @@ export const messages = {
     tableLabel: "Vérifications que vous pouvez lancer pour ce compte",
     loading: "Chargement des vérifications possibles…",
     error: "Les vérifications possibles n’ont pas pu être chargées.",
-    emptyCreator: "Ce créateur n’a déclaré aucun compte de réseau social.",
     emptyBrand: "Ce compte n’offre aucune vérification à lancer.",
     columns: {
       target: "Vérification",
@@ -1896,7 +1883,6 @@ export const messages = {
     title: "Santé technique",
     lead: "Lecture seule, administrateurs seulement. Une erreur est nettoyée avant d’être enregistrée : ni adresse, ni code, ni jeton ; son détail peut porter l’identifiant d’un compte, jamais son nom.",
     refresh: "Actualiser",
-    refreshing: "Actualisation…",
     refreshedAt: (time: string) => `Arrêté à ${time}`,
     loading: "Chargement de la section…",
     unavailable: "Cette section n’a pas pu être chargée.",
@@ -2116,7 +2102,6 @@ export const messages = {
         message: "Message",
       },
       stack: "Pile nettoyée",
-      noStack: "pas de pile",
       userAgent: (summary: string) => `navigateur : ${summary}`,
       unverified: "source navigateur, texte non vérifié",
     },
@@ -2265,7 +2250,6 @@ export const messages = {
     pageNext: "Page suivante",
     pageFirst: "Première page",
     pageEmpty: "Cette page ne contient plus d’entrée.",
-    legalNameUnset: "non demandée",
     tableLabel: "Entrées de la file Profils marque à valider",
     columns: {
       due: "Échéance",
@@ -2299,7 +2283,6 @@ export const messages = {
     lockUnknown: "Un collègue",
     escalatedShort: "ancienneté au-delà du seuil",
     kinds: { submission: "Première soumission", revision: "Modification" },
-    wholeProfile: "Tout le profil",
     unset: "non renseigné",
     completeness: (percent: number | null) =>
       percent === null ? "non renseigné" : `${percent} %`,
@@ -2660,7 +2643,6 @@ export const messages = {
     },
     mark: "▮",
     separator: " · ",
-    keyReleaseHint: "‹l›",
     parenthesized: (words: string) => `(${words})`,
     loggedLine: (name: string, at: string) =>
       `Consultation enregistrée : ${name}, ${at}.`,
@@ -5146,7 +5128,6 @@ export const messages = {
       approveReplacement:
         "Il remplace le visuel approuvé actuel, qui sera retiré du profil.",
       approveNotShown: "Vous n’avez pas affiché ce visuel.",
-      approveCommentRecap: "Commentaire interne joint :",
       approveConfirm: "Confirmer l’approbation",
       rejectTitle: "Refuser ce visuel",
       rejectLead:
@@ -5303,9 +5284,6 @@ export const messages = {
       name: "Le nom compte de 2 à 160 caractères, sans caractère de contrôle.",
       url: "L’adresse doit commencer par https:// et ne contenir ni espace ni caractère de contrôle (500 caractères au plus).",
       checkedOn: "Saisissez le jour du contrôle.",
-      checkedOnFuture: "Le jour du contrôle ne peut pas être dans le futur.",
-      checkedOnRefused:
-        "Le jour du contrôle est refusé : il ne peut pas être dans le futur.",
       fieldRefused:
         "Un champ est refusé : relisez le nom, l’adresse (https, sans espace) et le jour du contrôle, qui ne peut pas être dans le futur.",
       activeExists:

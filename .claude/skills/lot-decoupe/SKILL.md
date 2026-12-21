@@ -20,16 +20,21 @@ Arguments reçus : `$ARGUMENTS`
 
 ## 1. Lire (et rien d'autre)
 
-1. `docs/mvp/00-cadrage-mvp-v2.md` §7, la seule partie du lot : lignes par `Grep "^## 00-" -A 70` dans
-   `docs/mvp/INDEX.md`, puis `Read` borné.
-2. `docs/mvp/21-plan-de-developpement.md` §7 (ligne du lot) et §8 (reliquat à échéance du lot).
-3. `docs/mvp/decisions.md` : `Grep` des seules décisions citées (jamais le fichier entier).
-4. Chaque spécification du lot : sa table dans l'index (`Grep "^## <nn>-" -A 70`) ; puis, bornées,
-   ses sections « Questions ouvertes » et « Critères d'acceptation », et dans `04` les migrations et
-   tables du lot.
-5. `docs/mvp/18-plan-de-test-mvp.md` : les familles de tests que `21` §7 associe au lot (`Grep`).
+Quatre appels, chacun groupant ses lectures (`J` : `node .claude/scripts/jalon.mjs`) :
 
-Aucun sous-agent. Pas de lecture de code, sauf `ls` ou `Grep` pour vérifier qu'un module existe.
+1. `J lot <N>` : le lot dans `00` §7, sa ligne de `21` §7, les décisions citées, le reliquat de `21`
+   §8 à son échéance (extraits ; ligne entière par `J read 21:<ligne>`).
+2. `J read toc:<nn> toc:<nn>…` : les tables d'index de toutes les spécifications du lot, avec `toc:04`,
+   `toc:03` et `toc:18`.
+3. `J read <nn>#Questions <nn>#Critères…` : questions ouvertes et critères d'acceptation de chacune ;
+   dans `04`, les migrations et tables du lot ; dans `18`, les familles de tests citées par `21` §7.
+   Une section de plus de 400 lignes se lit par les plages de l'index.
+4. Seulement si un jalon en dépend : une règle précise (`J read 12@RG40`), ou `ls` et `Grep` pour
+   vérifier qu'un module existe.
+
+Le corps des règles n'est pas à lire ici : le plan cite des tranches, `/jalon-prepare` les ouvre. Les
+lots clos et `archives/` ne se lisent pas, sauf un identifiant cité par le reliquat. Aucun
+sous-agent.
 
 ## 2. Écrire `docs/mvp/jalons/lot<N>-plan.md` (12 Ko au plus)
 
@@ -41,7 +46,7 @@ Aucun sous-agent. Pas de lecture de code, sauf `ls` ou `Grep` pour vérifier qu'
 | Décision ou question | Arbitre | Bloque quel jalon | État |
 
 ## Jalons
-| ID | Objectif (une phrase) | Spécifications (tranches) | Migrations | Écrans | Tests porteurs | Dépend de | Commits estimés | Critère de fin |
+| ID | Objectif (une phrase) | Spécifications (tranches, forme `12:157-233`) | Migrations | Écrans | Tests porteurs | Dépend de | Commits estimés | Critère de fin |
 
 ## Reliquat repris (`21` §8)
 | # | Jalon qui le traite |
@@ -54,12 +59,12 @@ Durée e2e et CI ajoutées par jalon ; invariants exposés (anonymisation, RLS, 
 
 Règles de découpage :
 
-- un jalon = 4 à 10 commits, un livrable démontrable sur `staging`, un critère de fin constatable ;
+- un jalon = 4 à 10 commits de 60 tours au plus (`jalon-prepare` §4), un livrable démontrable sur `staging`, un critère de fin constatable ;
 - ordre de `21` §7 : décisions, migrations avec droits et tests de droits (T2), API, écrans, e2e ;
 - identifiants `L<N><lettre>` (L2A, L2B…) ; fiche future `jalons/l<n><lettre>-fiche.md` ;
 - chaque reliquat de `21` §8 à échéance du lot reçoit un jalon (souvent un commit « dette » en tête
   du premier) ;
-- chaque skill du domaine du lot de plus de 10 Ko (`wc -c .claude/skills/*/SKILL.md`) reçoit un
+- chaque skill du domaine du lot de plus de 12 Ko (`wc -c .claude/skills/*/SKILL.md`) reçoit un
   commit « dette skill » en tête du premier jalon (`sonnet` · `high`) : `SKILL.md` de 10 Ko au plus
   (règles, check-list, pointeurs), le reste dans `references/` lu à la demande, renvois aux
   spécifications plutôt que recopies, contradictions avec `decisions.md` corrigées (amendement D77

@@ -132,6 +132,7 @@ function Availability({ status }: { status: OpsStatusResponse }) {
     <>
       <DenseTable
         caption={ta.title}
+        landmark={false}
         columns={AVAILABILITY_COLUMNS}
         rows={probes.map((probe) => probeRow(probe, status.now))}
         state="ready"
@@ -352,6 +353,7 @@ function Alerts({ status }: { status: OpsStatusResponse }) {
   return (
     <DenseTable
       caption={tl.title}
+      landmark={false}
       columns={ALERT_COLUMNS}
       rows={status.alerts.map((alert) => alertRow(alert, status.now))}
       state="ready"

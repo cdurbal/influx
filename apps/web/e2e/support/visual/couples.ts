@@ -76,6 +76,13 @@ import {
   showMockupIdentifiedSearch,
   type IdentifiedSearchState,
 } from "./identified-search-answers";
+import { CREATOR_COUPLES } from "./couples-creators";
+import {
+  showMockupData,
+  showMockupDeletion,
+  showMockupEmailCodes,
+  showMockupEmailDone,
+} from "./account-answers";
 import {
   DECISION_ENTRY_ID,
   showMockupDecision,
@@ -2398,12 +2405,40 @@ const fieldOf = (key: string) => `#creator-profile-${key}`;
 async function showMockupAlias(
   page: Page,
   ready: string = PRESENTATION,
+  /** The handle the loader drew at random (`l3f11_…`), written as the mockup's: a region is named by it. */
+  handle?: string,
 ): Promise<void> {
   await page.route("**/api/v1/me/creator-profile", async (route) => {
     const response = await route.fetch();
     const body = (await response.json()) as Record<string, unknown>;
-    await route.fulfill({ response, json: { ...body, alias: "93JMS4" } });
+    const answered = { ...body, alias: "93JMS4" };
+    await route.fulfill({
+      response,
+      json:
+        handle === undefined
+          ? answered
+          : (JSON.parse(
+              JSON.stringify(answered).replace(/l3f11_[0-9a-f]{10}/g, handle),
+            ) as unknown),
+    });
   });
+  if (handle !== undefined) {
+    // The networks and their audiences answer the handle the loader drew: the mockup's is written in its place.
+    await page.route(
+      "**/api/v1/me/creator-profile/networks**",
+      async (route) => {
+        if (route.request().method() !== "GET") {
+          await route.continue();
+          return;
+        }
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          body: (await response.text()).replace(/l3f11_[0-9a-f]{10}/g, handle),
+        });
+      },
+    );
+  }
   // The preview of « Mon profil » (D97) draws the alias of its own answer: every `alias` of it is the mockup's.
   await page.route("**/api/v1/me/creator-profile/preview", async (route) => {
     const response = await route.fetch();
@@ -5154,6 +5189,241 @@ const IDENTIFIED_SEARCH_COUPLES: readonly VisualCouple[] = (
   ["prerempli", "libre", "vide", "chargement"] as const
 ).map(identifiedSearchCouple);
 
+// RUL-03: the states of the account, the profile of a creator, the profile of a brand and the entry that had no couple.
+// The two states of the change of address and the two of « Mes données » are answered by account-answers.ts (no code is
+// sent, no address changes, nothing is erased); the steps modified from « Mon profil » are the wizard's own steps of a
+// profile already published (E03.8, E10.7), the address of the creator's door is the entry's own (E11.2).
+const DATA_SECTIONS = ACCOUNT_SECTIONS;
+
+/** The state of the change of address once a request is open (E20.3-S01, S08 to S14) or done (S15). */
+const EMAIL_SECTION = `${ACCOUNT_SECTIONS}:last-of-type`;
+
+const EMAIL_CODES_COUPLE = accountCouple(
+  "E20.3",
+  "email-codes",
+  "/fr/compte/informations",
+  [
+    { name: "E20.3-S01", mockup: ".eprog", app: `${EMAIL_SECTION} ol` },
+    {
+      name: "E20.3-S08",
+      mockup: ".estep > .sm:not(.c2)",
+      app: `${EMAIL_SECTION} ol + p`,
+    },
+    {
+      name: "E20.3-S09",
+      mockup: ".ok-line",
+      app: `${EMAIL_SECTION} p:has(> svg)`,
+    },
+    {
+      name: "E20.3-S10",
+      mockup: "#c-new",
+      app: `${EMAIL_SECTION} input[autocomplete=one-time-code]`,
+    },
+    {
+      name: "E20.3-S12",
+      mockup: "#cn-go",
+      app: `${EMAIL_SECTION} form button[type=submit]`,
+    },
+    {
+      name: "E20.3-S13",
+      mockup: ".estep > .sm.c2",
+      app: `${EMAIL_SECTION} div:has(> p):has(> button)`,
+    },
+    {
+      name: "E20.3-S14",
+      mockup: "#e-cancel",
+      app: `${EMAIL_SECTION} div:has(> p) > button`,
+    },
+  ] as VisualCouple["matrix"],
+  [],
+  showMockupEmailCodes,
+);
+
+const EMAIL_DONE_COUPLE = accountCouple(
+  "E20.3",
+  "email-fait",
+  "/fr/compte/informations",
+  [
+    {
+      name: "E20.3-S15",
+      mockup: ".notice--success",
+      app: `${EMAIL_SECTION} > div:nth-child(2)`,
+    },
+  ] as VisualCouple["matrix"],
+  [],
+  showMockupEmailDone,
+);
+
+/** « Mes données »: the head, the request of the export, the export, the fold of the deletion (E20.6). */
+const DATA_COUPLE = accountCouple(
+  "E20.6",
+  "donnees",
+  "/fr/compte/donnees",
+  [
+    { name: "E20.6-S01", mockup: ".cp-head", app: ACCOUNT_HEAD },
+    {
+      name: "E20.6-S02",
+      mockup: "#h-req",
+      app: `${DATA_SECTIONS}:nth-of-type(1) h2`,
+    },
+    {
+      name: "E20.6-S03",
+      mockup: ".slist",
+      app: `${DATA_SECTIONS}:nth-of-type(1) ul`,
+    },
+    {
+      name: "E20.6-S04",
+      mockup: "#h-exp",
+      app: `${DATA_SECTIONS}:nth-of-type(2) h2`,
+    },
+    {
+      name: "E20.6-S05",
+      mockup: ".sec > .c2",
+      app: `${DATA_SECTIONS}:nth-of-type(2) > p:last-child`,
+    },
+    {
+      name: "E20.6-S08",
+      mockup: "#del > summary",
+      app: `${ACCOUNT_PAGE} details > summary`,
+    },
+  ] as VisualCouple["matrix"],
+  [],
+  showMockupData,
+);
+
+/** The fold of the deletion opened (E20.7): the warning, the two lists, the word, the red action and what follows. */
+const DELETION_FOLD = `${ACCOUNT_PAGE} details > div`;
+const DELETION_COUPLE = accountCouple(
+  "E20.7",
+  "supprimer",
+  "/fr/compte/donnees",
+  [
+    {
+      name: "E20.7-S01",
+      mockup: "#del > div > p.sm",
+      app: `${ACCOUNT_PAGE} details p:has(> strong)`,
+    },
+    {
+      name: "E20.7-S04",
+      mockup: "#del-w",
+      app: `${DELETION_FOLD} input[name=confirmationWord]`,
+    },
+    {
+      name: "E20.7-S06",
+      mockup: "#del-go",
+      app: `${DELETION_FOLD} button[type=submit]`,
+    },
+    {
+      name: "E20.7-S07",
+      mockup: "#del .xs",
+      app: `${DELETION_FOLD} form > p`,
+    },
+  ] as VisualCouple["matrix"],
+  [],
+  showMockupDeletion,
+);
+
+/** A step of the profile of a creator already published, opened by its line of « Mon profil » (E03.8). */
+function creatorEditCouple(
+  step: 1 | 2 | 4 | 5,
+  ready: string,
+  query: string = "",
+): VisualCouple {
+  const state = `modif-${step}`;
+  return {
+    id: `E03.8:${state}`,
+    mockup: { file: "proto-profil.html", state },
+    app: {
+      front: "web",
+      path: `/fr/compte/profil?step=${step}${query}`,
+      load: {
+        space: "creator",
+        options: { profile: "published", figuresAt: MOCKUP_INSTANT },
+      },
+      ready,
+      prepare: (page) => showMockupAlias(page, ready, "lea.cuisine"),
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      {
+        name: "E03.8-S01",
+        mockup: "#back-profile",
+        app: "[data-back-profile]",
+      },
+      { name: "E03.8-S02", mockup: "#wz-title", app: `${WIZARD} h1` },
+      { name: "E03.8-S04", mockup: "#next", app: `${WIZARD_FOOT} > button` },
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/, /l3f11_[0-9a-f]{10}/],
+  };
+}
+
+/** A step of the profile of a brand already published, opened from « Mon profil de marque » (E10.7). */
+function brandEditCouple(step: 1 | 3): VisualCouple {
+  const state = `modif-${step}`;
+  const path = `/fr/compte/profil?step=${step}`;
+  return {
+    id: `E10.7:${state}`,
+    mockup: { file: "proto-profil-marque.html", state },
+    app: {
+      front: "web",
+      path: "/fr/compte/profil",
+      load: { space: "brand", options: { profile: "draft" } },
+      ready: `${WIZARD} section h2`,
+      prepare: async (page) => {
+        await writeBrand(page, true);
+        await publishBrand(page);
+        await reopenBrand(page, path, `${WIZARD} section h2`);
+      },
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      { name: "E10.7-S01", mockup: "#wz-title", app: `${WIZARD} h1` },
+      { name: "E10.7-S04", mockup: "#next", app: `${WIZARD_FOOT} > button` },
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const CREATOR_DOOR_ADDRESS = "lea.dumont@example.test";
+
+const RUL_REMAINING_COUPLES: readonly VisualCouple[] = [
+  EMAIL_CODES_COUPLE,
+  EMAIL_DONE_COUPLE,
+  DATA_COUPLE,
+  DELETION_COUPLE,
+  creatorEditCouple(1, PRESENTATION),
+  creatorEditCouple(2, EDITORIAL),
+  creatorEditCouple(4, AUDIENCE_STEP, "&network=instagram"),
+  creatorEditCouple(5, OFFER_STEP),
+  brandEditCouple(1),
+  brandEditCouple(3),
+  // E11.2, the address of the sign-up through the creator's door: the head says « Inscription créateur ».
+  entryCouple(
+    "E11.2",
+    "email-createur",
+    "/fr/inscription/createur",
+    [
+      { name: "E11.2-S01", mockup: ".a-meta", app: ENTRY_META },
+      {
+        name: "E11.2-S02",
+        mockup: ".a-meta .link",
+        app: `${ENTRY_META} > button`,
+      },
+      ...ENTRY_ADDRESS_LINES("E11.2"),
+      { name: "E11.2-S09", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
+    ] as VisualCouple["matrix"],
+    typeAddress(CREATOR_DOOR_ADDRESS, false),
+  ),
+];
+
 export const VISUAL_COUPLES: readonly VisualCouple[] = [
   shellCouple("marque-neuve", "/fr/marque", {
     space: "brand",
@@ -5415,6 +5685,10 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...APOLLO_COUPLES,
   // RUK-10: the technical health (E21.7).
   ...HEALTH_COUPLES,
+  // RUL-02: the creator search, the anonymous profile, the selections and the preview of the creator (E02.1, E02b.1, E09, E15.1).
+  ...CREATOR_COUPLES,
+  // RUL-03: the states left without a couple, of the account, of the profiles and of the entry (E20.3, E20.6, E20.7, E03.8, E10.7, E11.2).
+  ...RUL_REMAINING_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

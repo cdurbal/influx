@@ -300,10 +300,10 @@ describe("L3E-T4 the rights of the two tables (T2; fiche invariants 1, 15; model
          order by 1`;
       const rights = await tx<{ line: string }[]>`
         select r.rolname || ' ' || c.oid::regclass::text as line
-          from pg_catalog.pg_class c
-          join pg_catalog.pg_namespace n on n.oid = c.relnamespace,
+          from pg_catalog.pg_class c,
                pg_catalog.pg_roles r
-         where n.nspname = 'matching' and c.relkind in ('r', 'p', 'v', 'm')
+         -- the two tables of 0317 (0401 gives agents and admins a read of the introductions)
+         where c.oid = any (${[...TABLES]}::regclass[])
            and r.rolname in ('influx_app', 'influx_advertiser', 'influx_creator', 'influx_agent',
                              'influx_admin', 'influx_auth', 'influx_worker', 'influx_ops',
                              'influx_privacy', 'anon', 'authenticated', 'service_role')
@@ -834,6 +834,8 @@ describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
         catalogue.map((row) => [row.name, [...row.columns].sort()]),
       ),
     );
-    expect(Object.keys(declared)).toHaveLength(2);
+    // the two tables of 0317, the five of 0401 (L4A line 01), the five of 0402 (L4A line 02), the
+    // one of 0406 (L4A line 06) and the two of 0407 (L4A line 07)
+    expect(Object.keys(declared)).toHaveLength(15);
   });
 });

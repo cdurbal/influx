@@ -113,6 +113,10 @@ export const campaigns = campaignsSchema.table("campaigns", {
   startsOn: date("starts_on"),
   endsOn: date("ends_on"),
   maxApplications: smallint("max_applications"),
+  // 0402 (l4a/modele.md §9): P3, written by matching.count_application() alone
+  activeApplicationsCount: integer("active_applications_count")
+    .notNull()
+    .default(0),
   authorizationsDeclaredAt: timestamptz("authorizations_declared_at"),
   authorizationsDeclaredByAccountId: uuid(
     "authorizations_declared_by_account_id",

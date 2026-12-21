@@ -875,6 +875,9 @@ describe("L3B-T3 the creator and INFLUXX hold nothing on campaigns.* at L3B (D78
       // 0319 (L3E commit 06): the owner of the brand's creator search door (the id, the brand, the
       // sector and the erasure of the caller's own campaigns: the origin of a search, E6)
       "influx_creator_search_definer",
+      // 0402 (L4A line 02): the counter of the applications reads max_applications and writes
+      // active_applications_count of a campaign
+      "influx_intro_owner",
       // 0310 (L3C commit 05): the worker's reads (codes, dates, counters, decision facts)
       "influx_leads_definer",
       // 0309 (L3C commit 04): the automatic closure (id, brand, end and state of a campaign)
@@ -917,7 +920,9 @@ describe("L3B-T3 the codes of Lot 3 and the closed lists (04 §4.3, modele §3)"
           }[]
         >`
         select code, domain, subject_type, severity, export_class from audit.event_types
-         where domain in ('campaigns', 'matching', 'search') order by code`,
+         where domain in ('campaigns', 'matching', 'search')
+           -- the 18 codes of 0401 (L4A) are held by db-tests/introductions-core.test.ts
+           and code not like 'introduction.%' order by code`,
     );
     expect(rows).toEqual([
       {

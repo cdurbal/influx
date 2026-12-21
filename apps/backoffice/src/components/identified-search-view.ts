@@ -471,9 +471,6 @@ export function criteriaOf(filters: Filters): Criterion[] {
 /** The value of the pill « Part du pays » of the bar: it takes every band away, the country stays. */
 export const SHARE_BANDS_CRITERION = "*shareBands";
 
-/** The facets the bar sums up in a pill of their own after « Internes » (E13.1-S09, S10), not among the chips. */
-const SUMMED_UP: readonly (keyof Filters)[] = ["G2", "G8"];
-
 /** The order of the facets, as the dialog draws them (E13-Q04): the chips of the bar follow it. */
 const FACET_ORDER: readonly ListFacet[] = [
   "F3",
@@ -556,11 +553,6 @@ export function appliedCountOf(filters: Filters): number {
   return Object.keys(filters).filter(
     (facet) => filters[facet as keyof Filters] !== undefined,
   ).length;
-}
-
-/** Whether a facet is summed up after « Internes » rather than told by a chip. */
-export function isSummedUp(facet: keyof Filters): boolean {
-  return SUMMED_UP.includes(facet);
 }
 
 /** « État du profil : Brouillon, En attente » or « … : tous » (E13.1-S09). */

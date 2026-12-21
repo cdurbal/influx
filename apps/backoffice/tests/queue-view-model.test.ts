@@ -561,6 +561,14 @@ describe("RUC-T3: the dense table (C58)", () => {
     );
   });
 
+  it("keeps the name and the keyboard stop of its box as a group, not a second landmark, under a section of the same name (RULT-1)", () => {
+    const markup = render(
+      createElement(DenseTable, { ...TABLE, landmark: false }),
+    );
+    expect(markup).toMatch(/role="group" aria-label="Entrées" tabindex="0"/);
+    expect(markup).not.toContain('role="region"');
+  });
+
   it("never says the state of a row by a colour: an overdue, held row is drawn as the others, without zebra; a box only where a mass action exists", () => {
     const markup = render(createElement(DenseTable, TABLE));
     expect(markup).toContain('data-tone="overdue" data-locked=""');

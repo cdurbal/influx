@@ -17,6 +17,7 @@ import {
   STATE_RECIPES,
 } from "../e2e/fixtures/recette";
 import { MOCKUPS, statesOf } from "../e2e/support/visual/mockups";
+import { VISUAL_COUPLES } from "../e2e/support/visual/couples";
 
 const SUPPORT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -80,8 +81,8 @@ describe("the states of the mockups (RUA-T7)", () => {
       creatable.filter((key) => (listed as string[]).includes(key)),
     ).toEqual([]);
     expect([...creatable, ...listed].sort()).toEqual([...ALL_STATES].sort());
-    expect(creatable).toHaveLength(139);
-    expect(listed).toHaveLength(8);
+    expect(creatable).toHaveLength(135);
+    expect(listed).toHaveLength(12);
   });
 
   it("names, for each state that cannot be created, the missing datum and the decision", () => {
@@ -91,7 +92,7 @@ describe("the states of the mockups (RUA-T7)", () => {
     for (const entry of NON_RECETTABLE) {
       expect(entry.states.length, entry.id).toBeGreaterThan(0);
       expect(entry.missing.length, entry.id).toBeGreaterThan(40);
-      expect(entry.decision, entry.id).toMatch(/RU-\d\d|Lot 4/);
+      expect(entry.decision, entry.id).toMatch(/RU-\d\d|Lot 4|D98/);
     }
   });
 
@@ -106,6 +107,65 @@ describe("the states of the mockups (RUA-T7)", () => {
       }
     }
     expect([...used].sort()).toEqual(Object.keys(LOADERS).sort());
+  });
+});
+
+/**
+ * The problems of the reading of the states (RUL-T5, invariant 5 of RUL): each state is in a couple or on the list of the
+ * states that cannot be read, never in both, and an entry of that list names a state of the mockups; no fourth outcome.
+ */
+function readingProblems(
+  states: readonly string[],
+  coupled: ReadonlySet<string>,
+  listed: readonly string[],
+): string[] {
+  const known = new Set(states);
+  return [
+    ...states
+      .filter((state) => !coupled.has(state) && !listed.includes(state))
+      .map((state) => `${state}: neither a couple nor listed`),
+    ...listed
+      .filter((state) => coupled.has(state))
+      .map((state) => `${state}: listed although a couple reads it`),
+    ...listed
+      .filter((state) => !known.has(state))
+      .map((state) => `${state}: listed, and no state of the mockups`),
+    ...[...coupled]
+      .filter((state) => !known.has(state))
+      .map((state) => `${state}: a couple of no state of the mockups`),
+  ];
+}
+
+describe("every state of the mockups is read or listed (RUL-T5)", () => {
+  const coupled = new Set(
+    VISUAL_COUPLES.map(
+      (couple) => `${couple.mockup.file}#${couple.mockup.state}`,
+    ),
+  );
+  const listed = NON_RECETTABLE.flatMap((entry) => entry.states as string[]);
+
+  it("puts each of the 147 states in a couple or on the list, never in both", () => {
+    expect(readingProblems(ALL_STATES, coupled, listed)).toEqual([]);
+    expect(coupled.size + listed.length).toBe(ALL_STATES.length);
+    expect(listed).toHaveLength(12);
+  });
+
+  it("fails on an entry whose state has a couple, on a state left out and on an entry that names no state", () => {
+    const someCoupled = [...coupled][0] as string;
+    expect(
+      readingProblems(ALL_STATES, coupled, [...listed, someCoupled]),
+    ).toEqual([`${someCoupled}: listed although a couple reads it`]);
+    expect(readingProblems(ALL_STATES, coupled, listed.slice(1))).toEqual([
+      `${listed[0]}: neither a couple nor listed`,
+    ]);
+    expect(
+      readingProblems(ALL_STATES, coupled, [
+        ...listed,
+        "proto-recherche.html#aucun",
+      ]),
+    ).toEqual([
+      "proto-recherche.html#aucun: listed, and no state of the mockups",
+    ]);
   });
 });
 

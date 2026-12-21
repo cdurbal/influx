@@ -1054,11 +1054,6 @@ export function cardVisualsOf(
     .map((visual) => ({ alias: card.creator.alias, visualId: visual.id }));
 }
 
-/** The key of a visual in the memory of the screen: the alias and its identifier, both opaque. */
-export function visualKeyOf(alias: string, visualId: string): string {
-  return `${alias}/${visualId}`;
-}
-
 /**
  * « Proposé car » (RG41): one sentence per reason, from its code and its parameters (codes and bands, never a
  * number). A code the words do not know shows as itself, never an invented sentence.

@@ -8,6 +8,12 @@
 > à un membre. **Q12 tranchée le même jour** : ce qu'une partie confie en aparté n'est jamais
 > rapporté à l'autre sans son accord (RG122).
 
+> **Mise à jour du 2026-12-19 (D112, D30).** Document joint depuis la saisie, contrôlé dans le fil commun (§F réécrite) ;
+> échange direct membre et INFLUXX, liste « Conversations » du commercial, récapitulatif d'accord, alerte sur un montant
+> confié en privé (**§L, RG147 à RG166, CA82 à CA92, Q16 à Q19**) ; coordonnées : prévenir l'auteur, signaler au
+> commercial, ni masquer ni bloquer (RG42 à RG50, confirmées). Amende RG1, RG2, RG14, RG36, RG47, RG48, RG65 à RG77,
+> RG119, RG128 et RG141.
+
 > **Date :** 2026-09-19 · **Auteur :** agent `product-owner`, avec l'avis de
 > `expert-conformite-rgpd` sur le statut juridique des échanges · **Statut :** spécification
 > complète de la conversation à trois (Lot 4), soumise à la validation de `chef-de-projet`, avec
@@ -159,8 +165,10 @@ Trois raisons d'être, dans cet ordre :
 **RG1** — Une conversation existe **si et seulement si** une mise en relation validée la porte,
 dans une relation un pour un. Une conversation orpheline est impossible, pas seulement interdite
 (`04` §5.7). Ce document ne décrit jamais la création d'une conversation par un autre chemin.
+*(D112)* Seule exception : l'**échange direct** entre un membre et INFLUXX, hors campagne (RG147), qui ne met jamais
+deux membres en présence.
 
-**RG2** — **Toute conversation compte trois participants dès son origine** : le compte marque, le
+**RG2** — **Toute conversation née d'une mise en relation compte trois participants dès son origine** : le compte marque, le
 compte créateur et le commercial responsable. Jamais deux. Il n'existe aucun état du produit dans
 lequel une marque et un créateur se parlent sans qu'un agent soit participant.
 
@@ -225,7 +233,9 @@ système explicitement identifié comme tel.
 | `party.write_disabled` | Une partie ne peut plus écrire (suspension), **sans motif divulgué** | Les trois |
 | `party.account_deleted` | Une partie a supprimé son compte | Les trois |
 | `conversation.write_closed_by_block` | L'écriture des deux parties est fermée à la suite d'un blocage | Les trois |
-| `document.available` | Un document contrôlé est mis à disposition | Les trois |
+| `document.available` | Un document est mis à disposition dans le fil commun ; rendu par sa **carte** (RG74) | Les trois |
+| `document.shared` | Un document est déposé dans un aparté ou un échange direct ; rendu par sa carte (RG74) | Les lecteurs de ce canal |
+| `recap.proposed` · `recap.agreed` | Récapitulatif proposé, puis accepté des deux parties (RG160) | Les trois |
 
 Le **refus** d'un document n'est **pas** un message système : il est notifié au seul déposant (RG73).
 
@@ -343,11 +353,13 @@ son en-tête, ni son décompte.
 **RG35** — Un message est un **texte brut de 1 à 10 000 caractères** une fois les espaces de bord
 retirés. Les retours à la ligne sont conservés. Ni HTML, ni mise en forme, ni contenu intégré.
 
-**RG36** — **Aucune pièce jointe ne peut être attachée à un message.** L'interface ne propose aucun
-bouton de fichier, aucun collage d'image, aucun glisser-déposer. L'interdiction est structurelle
-(`04` §5.7 : aucune colonne de fichier n'existe sur la table des messages).
+**RG36** — *(réécrite, D112)* **Un message ne contient jamais de fichier ; un document se joint depuis la zone de
+saisie et part comme un objet distinct**, affiché en carte dans le fil (§F). Texte et document envoyés ensemble font
+deux éléments : le texte part tout de suite, le document d'une partie attend son contrôle dans le fil commun. Un seul
+geste de dépôt, le bouton « Ajouter un document » ; ni collage d'image, ni glisser-déposer. La table des messages n'a
+toujours aucune colonne de fichier (`04` §5.7).
 
-> **Pourquoi cette interdiction tient tout le reste.** Sans elle, la détection de coordonnées devient
+> **Pourquoi le contrôle du fil commun tient tout le reste.** Sans lui, la détection de coordonnées devient
 > du théâtre : une capture d'écran d'un numéro, une carte de visite photographiée ou un QR code
 > passent toute détection textuelle. S'y ajoutent un canal d'exfiltration non modéré et
 > l'hébergement de contenus illicites dont la plateforme répondrait. Le besoin légitime est traité
@@ -368,7 +380,7 @@ entre les parties.
 tous fils confondus. Au-delà, l'envoi est refusé temporairement avec une explication, et une alerte
 est levée au backoffice. Aucun message déjà accepté n'est effacé.
 
-**RG41** — *(hypothèse, question ouverte Q3)* Les adresses web contenues dans un message sont
+**RG41** — *(confirmée par le fondateur le 2026-12-19, D113)* Les adresses web contenues dans un message sont
 **affichées en clair et ne sont pas cliquables** pour les membres. Un lien cliquable est le vecteur
 de sortie de plateforme le plus commode qui soit ; le rendre inerte coûte un clic de copier-coller à
 un usage légitime.
@@ -407,7 +419,11 @@ internationaux), **identifiant de réseau social**, **lien de messagerie tierce*
 web**. Le catalogue exact appartient à `01` M5 et à `intermediation-tracking` : ce document ne le
 réinvente pas.
 
-**RG48** — **On signale, on ne masque pas, on ne bloque pas, on ne sanctionne pas** (M5 allégé). Le
+*(proposé, `18` §6.4 N2 et N3)* **Ne sont pas des coordonnées** : le domaine du site et les comptes de réseaux sociaux
+de la marque de la conversation, tels qu'INFLUXX les connaît. Les citer est l'objet même d'un brief.
+
+**RG48** — *(confirmée par le fondateur le 2026-12-19, D30)* **On prévient l'auteur et on signale au commercial ; on ne
+masque pas, on ne bloque pas, on ne sanctionne pas** (M5 allégé). Le
 message part tel quel. Aucun caractère n'est remplacé, aucune sanction automatique n'existe.
 
 **RG49** — La détection s'applique **symétriquement aux deux parties et aussi aux messages des
@@ -484,7 +500,8 @@ sur 24 heures** (seuil paramétrable au backoffice). Ce seuil ne bloque rien : i
 conversation entre humains.
 
 **RG62** — Sont **interdits au MVP** : la lecture en lot, l'export de masse des messages, la recherche
-plein texte transverse à plusieurs conversations. Une conversation par appel.
+plein texte transverse à plusieurs conversations. Une conversation par appel. La liste du commercial cherche sur les
+noms, la campagne et la référence seulement (RG154).
 
 **RG63** — Une demande d'un membre d'obtenir le contenu de ses échanges est traitée comme une
 **demande d'accès RGPD par le backoffice**, jamais par un export libre depuis le fil.
@@ -496,23 +513,24 @@ silence dans l'information donnée aux utilisateurs.
 
 ---
 
-### F. Le canal de documents
+### F. Les documents joints
 
-> **Périmètre conditionnel.** Le canal de documents est une **proposition** de la skill
-> `messaging-spec` (sa question ouverte n° 4), déjà modélisée dans `04` §5.7 sous réserve
-> (`messaging.documents`). **Si le fondateur l'écarte, tout le §F disparaît** et aucune autre règle de
-> ce document n'en dépend. Les manques du modèle sont listés en §Impacts.
+> **Retenu par le fondateur le 2026-12-19 (D112)**, sans onglet séparé. Reste le **veto d'`expert-cybersecurite`**, à
+> recueillir avant de coder, absence d'antivirus comprise (RG77, Q5).
 
-**RG65** — La distinction est énoncée dans l'interface en une phrase : **« un message part tout de
-suite et n'est pas relu ; un document est contrôlé avant d'être transmis. »**
+**RG65** — Au moment de joindre, l'interface dit en une phrase ce qui va se passer. Fil commun, côté partie :
+**« Images seulement. INFLUXX contrôle chaque document avant de le transmettre. »** Ailleurs : « Images seulement.
+Contrats et factures passent hors de la messagerie. »
 
-**RG66** — Un document est rattaché à **la mise en relation**, pas à un message. Il vit dans un
-onglet du fil, pas dans le flux de discussion.
+**RG66** — Un document appartient à **une conversation et à un seul canal**, fixé au dépôt et immuable (RG114). Il
+s'affiche **en carte dans le fil** de ce canal, et dans la liste « Documents » du panneau de contexte, qui ne montre que
+les canaux visibles du lecteur. **Aucun onglet Documents.**
 
 **RG67** — Peuvent déposer : **les deux parties et les agents**.
 
 **RG68** — Types acceptés, **liste fermée** : **PNG, JPEG, WebP** (images uniquement). Taille maximale
-**10 Mo** par document, **10 documents** par mise en relation. Tout autre type — **PDF compris** — est
+**10 Mo** par document, **10 documents par déposant et par conversation**, tous ses canaux confondus : un plafond commun
+aux deux parties ferait deviner à l'une les dépôts privés de l'autre (RG118). Tout autre type — **PDF compris** — est
 refusé à l'envoi avec un message explicite.
 
 > **Correction du 2026-09-19 (arbitrage `chef-de-projet`).** La première rédaction acceptait le PDF.
@@ -534,26 +552,32 @@ qui contrôle.
 application (**A1**) ; le canal de documents n'est pas un canal contractuel et ne doit pas le devenir
 par glissement.
 
-**RG71** — **La mise à disposition de l'autre partie n'a lieu qu'après contrôle par un agent.** Délai
+**RG71** — **Dans le fil commun, le document d'une partie n'est mis à disposition de l'autre qu'après contrôle par un
+agent.** Le document déposé par un **agent** est disponible aussitôt, sous sa responsabilité. Dans un **aparté** ou un
+échange direct, il n'y a **pas de contrôle** : le lecteur est INFLUXX, ou le membre à qui INFLUXX écrit. Délai
 cible : **1 jour ouvré**, aligné sur le SLA de la file de validation (**D39**). Le dépassement est une
 alerte.
 
 **RG72** — Tant que le contrôle n'a pas eu lieu, le **déposant** voit son document avec la mention
 « en cours de contrôle » ; **l'autre partie ne voit rien** — ni le document, ni son existence, ni un
-emplacement en attente.
+emplacement en attente. Pour elle, ni date d'activité, ni ordre de liste, ni compteur ne bougent. Les agents le voient
+dans le fil et dans la file « Documents à contrôler », et le contrôlent de l'un ou de l'autre.
 
 **RG73** — Un document **refusé** l'est avec un **motif typé**. Le déposant en est informé
 individuellement ; **l'autre partie n'a jamais su qu'il existait**. Le refus n'est pas un message
 système.
 
-**RG74** — La **mise à disposition** produit un message système `document.available` dans le fil.
+**RG74** — La **mise à disposition** dans le fil commun écrit `document.available` ; le dépôt dans un aparté ou un
+échange direct écrit `document.shared` **dans ce seul canal**. Ces deux codes sont rendus par la carte du document, à
+**la date de la mise à disposition**, et comptent comme un message du déposant pour les non-lus, l'activité et les
+notifications, dont l'e-mail ne dit ni le libellé ni le contenu.
 
 **RG75** — Le **dépôt**, le **contrôle** (accepté ou refusé), la **mise à disposition** et **chaque
 téléchargement** sont journalisés avec leur auteur et leur date.
 
 **RG76** — **La détection automatique de coordonnées ne s'applique pas au contenu des documents au
-MVP.** C'est dit franchement : sur ce canal, c'est **le contrôle humain** qui tient ce rôle, et c'est
-la raison d'être du contrôle préalable.
+MVP.** C'est dit franchement : dans le fil commun, c'est **le contrôle humain** qui tient ce rôle, et c'est
+la raison d'être du contrôle préalable. En aparté, l'agent lit l'image et applique RG139.
 
 **RG77** — **Aucune analyse antivirale n'est réalisée au MVP** : risque accepté et documenté par
 `03` E1-11, qui demande explicitement sa réouverture si un canal de documents est ouvert. **C'est
@@ -908,23 +932,23 @@ les siennes.
 produit, *alors* aucune fonction d'export n'existe et le parcours le dirige vers la demande d'accès
 traitée par INFLUXX.
 
-### Documents *(si le canal est retenu)*
+### Documents
 
 **CA36** — *Étant donné* un fichier au format `.docx`, *quand* une partie tente de le déposer,
 *alors* le dépôt est refusé avec un message nommant les trois formats acceptés.
 
-**CA37** — *Étant donné* un document déposé et non encore contrôlé, *quand* l'autre partie ouvre le
-fil et l'onglet des documents, *alors* elle **ne voit rien** : ni le document, ni un emplacement en
+**CA37** — *Étant donné* un document déposé dans le fil commun et non encore contrôlé, *quand* l'autre partie ouvre le
+fil et la liste des documents, *alors* elle **ne voit rien** : ni le document, ni un emplacement en
 attente, ni un décompte.
 
-**CA38** — *Étant donné* un document nommé `devis-jean-0612345678.pdf`, *quand* il est mis à
+**CA38** — *Étant donné* un document nommé `devis-jean-0612345678.png`, *quand* il est mis à
 disposition, *alors* le membre destinataire voit un libellé de la liste fermée et **jamais** le nom de
 fichier d'origine, que l'agent, lui, peut voir.
 
 **CA39** — *Étant donné* un document refusé par un agent, *quand* on examine le fil, *alors* aucun
 message système n'a été écrit et seul le déposant a été informé.
 
-**CA40** — *Étant donné* un document accepté, *quand* il est mis à disposition, *alors* un message
+**CA40** — *Étant donné* un document du fil commun accepté, *quand* il est mis à disposition, *alors* un message
 système `document.available` apparaît, et le dépôt, le contrôle, la mise à disposition et chaque
 téléchargement ultérieur sont journalisés.
 
@@ -1010,7 +1034,7 @@ commercial reçoit une alerte.
 | Espace | Écran | Nature |
 |---|---|---|
 | App membres | **Liste des conversations**, triée par activité, avec état, référence, campagne et compteur de non-lus | Nouveau |
-| App membres | **Fil de conversation** : en-tête permanent, panneau des participants, zone de saisie, avertissement de détection, onglet documents | Nouveau |
+| App membres | **Fil de conversation** : en-tête permanent, panneau des participants, zone de saisie avec document joint, avertissement de détection, liste des documents au panneau de contexte | Nouveau |
 | App membres | **Écran d'information avant le premier message** (RG103) | Nouveau |
 | App membres | **Signalement** : choix du motif, commentaire, confirmation | Nouveau |
 | App membres | **Préférences de notification de messagerie** (immédiat / quotidien) | Nouveau |
@@ -1037,8 +1061,8 @@ l'ouverture du Lot 4 :
 | 6 | `audit.event_types` ne contient pas les codes de la messagerie : `conversation.paused`, `conversation.resumed`, `conversation.reopened`, `conversation.archived`, `document.uploaded`, `document.reviewed`, `document.downloaded`, `report.created`, `report.decided`, `detection.reviewed` | RG25, RG50, RG75, RG84 | **Moyenne** — ce sont des données, chargées par migration |
 | 7 | `read_session_id`, cité par `03` §5.2 pour regrouper les lectures à l'affichage, **n'existe pas** dans `04` | RG59 | **Basse** |
 
-Aucune table nouvelle n'est demandée hors du point 2 (`messaging.access_reasons`) et, si le canal de
-documents est retenu, d'une table de téléchargements.
+Aucune table nouvelle n'est demandée hors du point 2 (`messaging.access_reasons`) et d'une table de
+téléchargements. Les besoins de l'additif D112 sont modélisés dans `04` §5.7.2.
 
 ### Intégrations
 
@@ -1047,8 +1071,8 @@ documents est retenu, d'une table de téléchargements.
   ne transite.** Les notifications sont transactionnelles : elles ne consomment aucun consentement
   marketing et ne s'y soustraient pas (RG97).
 - **Apollo.io** — **aucun impact.** La messagerie n'émet aucun lead et n'enrichit aucun contact.
-- **Supabase Storage** — uniquement si le canal de documents est retenu ; chemin privé, jamais
-  d'URL publique, service avec en-tête `nosniff` (`03` E1).
+- **Stockage des documents** — Cloudflare R2 (D90), compartiment privé, octets relayés par `apps/api`, jamais d'URL
+  publique ni signée, en-tête `nosniff` (`03` E1, `04` §5.11).
 
 ### Indicateurs
 
@@ -1071,10 +1095,10 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 
 1. **La détection documente, elle n'empêche pas** (`01`, illusion n° 3). Un numéro dicté en visio ou
    écrit en toutes lettres passe. Le rempart est le commercial dans le fil, pas le détecteur.
-2. **L'interdiction des pièces jointes est ce qui empêche la détection de devenir du théâtre.** Toute
-   demande future d'ouvrir les fichiers dans le fil doit être arbitrée à ce niveau, pas traitée comme
-   une commodité d'interface.
-3. **Le canal de documents est un compromis.** Sans lui, le commercial enverra le brief par e-mail et
+2. **Le contrôle humain des documents du fil commun est ce qui empêche la détection de devenir du théâtre.**
+   Toute demande future de le lever doit être arbitrée à ce niveau, pas traitée comme une commodité
+   d'interface.
+3. **Le document joint est un compromis.** Sans lui, le commercial enverra le brief par e-mail et
    videra le fil de sa substance — ce qui est *exactement* la fuite qu'on cherche à éviter. Avec lui,
    INFLUXX assume un contrôle humain et une surface de sécurité. Le rejeter sans alternative serait
    pire que l'accepter.
@@ -1110,14 +1134,14 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
 | **Q1** | **Statut juridique et base légale de la supervision.** Les échanges ne sont pas des correspondances privées (**A10**) : quelle base légale pour la lecture par un agent non participant, quelle rédaction exacte dans les CGU et la politique de confidentialité, et l'information du RG103 suffit-elle sans recueil de consentement ? | Information claire et horodatée, **sans consentement** ; supervision annoncée aux cinq endroits du RG102 | **`expert-conformite-rgpd` (veto)** + juriste | **Lot 1** (les textes partent avec la première mise en ligne) |
-| **Q2** | **D30 — politique de signalement des coordonnées** : formulation exacte de l'avertissement, faut-il l'afficher aussi au destinataire (non, selon l'hypothèse), et confirmation définitive de « signaler, ne pas masquer » et de l'interdiction des pièces jointes | Avertir l'émetteur seulement, ne rien masquer, ne rien bloquer, pièces jointes interdites | `product-owner` + `expert-ux` + **Fondateur** | Lot 4 |
-| **Q3** | **Liens cliquables dans un message** (RG41). Les rendre inertes protège la plateforme mais gêne un brief légitime qui renvoie vers une page produit | **Non cliquables**, affichés en clair | `expert-ux` + **Fondateur** | Lot 4 |
+| **Q2** | **D30 — politique de signalement des coordonnées** | **Tranchée par le fondateur (2026-12-19) :** prévenir l'auteur avant l'envoi, signaler au commercial, ne rien masquer, ne rien bloquer ; le destinataire n'est jamais prévenu (RG42 à RG50). Pièces jointes : D112, §F | — | Fait |
+| **Q3** | **Liens cliquables dans un message** (RG41). Les rendre inertes protège la plateforme mais gêne un brief légitime qui renvoie vers une page produit | **Tranchée (fondateur, 2026-12-19, D113) : non cliquables**, affichés en clair | — | Fait |
 | **Q4** | **Afficher ou non aux parties que le commercial a lu le fil** (RG54). Transparence renforcée d'un côté, pression et bruit de l'autre | **Ne pas l'afficher** message par message ; annoncer la supervision globalement | `product-owner` + `expert-ux` + `expert-conformite-rgpd` | Lot 4 |
-| **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | Canal retenu tel que spécifié au §F, sans antivirus, risque documenté | **Fondateur** (périmètre) + **`expert-cybersecurite` (veto)** (antivirus) | Avant l'ouverture du Lot 4 |
+| **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | **Périmètre tranché (D112, 2026-12-19)** : §F réécrite, images seulement. **Reste** l'absence d'antivirus, risque documenté | **`expert-cybersecurite` (veto)** | Avant de coder les documents |
 | **Q6** | **Seuils** : 14 jours de silence, 90 jours avant archivage, 40 fils distincts par agent et par jour, 20 messages/minute, 5 signalements actifs, 2 e-mails par cycle. Aucun n'est mesuré, tous sont des ordres de grandeur | Valeurs ci-dessus, **paramétrables au backoffice** dès le premier jour | `product-owner` + `chef-de-projet` | Réglage à 3 mois d'exploitation |
 | **Q7** | **Réouverture d'un fil clos** (RG22) : faut-il l'autoriser, ou imposer une nouvelle mise en relation ? Autoriser est plus souple ; imposer produit une preuve d'intermédiation neuve | **Autoriser**, réservée à un agent, avec motif et message système | `product-owner` + **`expert-paiement-facturation`** (une réouverture après clôture `affaire_signee` touche la créance V2) | Lot 4 |
 | **Q8** | **Sort du fil quand une partie supprime son compte pendant une affaire en cours** : l'hypothèse conservatrice de `messaging-spec` règle 35 (conservation pseudonymisée) est-elle confirmée ? | Conservation pseudonymisée, fil lisible, « Compte supprimé » | **`expert-conformite-rgpd` (veto)** + `expert-paiement-facturation` | Lot 4 |
-| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | Limite écrite et assumée, non mentionnée dans l'information aux utilisateurs en l'état | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
+| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | **Tranchée (fondateur, 2026-12-19, D113) : limite écrite et assumée**, détenteurs de l'accès limités. **Reste** : ce que les CGU en disent (juriste) ; veto à recueillir | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
 | **Q10** | **Notifications non désabonnables** (RG97) : est-ce tenable au regard du droit de la consommation dans les pays visés, sachant qu'il s'agit d'e-mails de service et que l'adresse est le moyen d'authentification (**D37**) ? | Non désabonnables tant qu'une conversation est ouverte ou active ; choix de cadence seulement | **`expert-conformite-rgpd` (veto)** | Lot 4 |
 | **Q11** | **Blocage entre parties** (renvoi) : qui peut bloquer, avec quel motif, avec quelle information de la partie bloquée, et quel recours ? Question déjà ouverte en **Q11 du document `10`** ; ce document en dépend pour RG86 à RG89 | Blocage silencieux, motif typé, aucune information de la partie bloquée | `product-owner` + `expert-conformite-rgpd` | Lot 3, **avant** le Lot 4 |
 
@@ -1225,7 +1249,7 @@ aparté invisible au lecteur est une fuite, traitée comme un défaut bloquant.
 #### K2. Écrire en aparté
 
 **RG119** — Les règles d'écriture du fil commun s'appliquent **sans changement** : texte brut de 1 à
-10 000 caractères (RG35), **aucune pièce jointe** (RG36), ni modification ni suppression (RG37), ordre
+10 000 caractères (RG35), document joint comme objet distinct (RG36) mais **sans contrôle préalable** (RG71), ni modification ni suppression (RG37), ordre
 fixé par le serveur (RG38), refus explicite (RG39), liens non cliquables (RG41). Le plafond de RG40
 (20 par minute, 300 par jour) compte **tous les canaux confondus**.
 
@@ -1286,8 +1310,8 @@ canal**, aparté compris ; elle conserve la lecture.
 
 **RG128** — Les messages système `agent.joined`, `agent.left` et `agent.owner_changed` sont écrits
 **dans le fil commun et dans chaque aparté**, pour que chaque partie sache à tout moment qui lit ce
-qu'elle écrit en privé. Les autres messages système (pause, clôture, blocage, suspension, document)
-restent dans le fil commun ; l'état de la conversation est rappelé dans l'en-tête, qui est commun aux
+qu'elle écrit en privé. `document.shared` n'est écrit que dans l'aparté du dépôt (RG74). Les autres messages
+système (pause, clôture, blocage, suspension, `document.available`, récapitulatif) restent dans le fil commun ; l'état de la conversation est rappelé dans l'en-tête, qui est commun aux
 onglets.
 
 **RG129** — Le **bandeau de l'aparté nomme les agents participants actifs**, à jour à chaque entrée ou
@@ -1356,8 +1380,8 @@ ainsi qu'un signalement le vise (`03` C(27)).
 
 #### K7. Information, vocabulaire et droits des personnes
 
-**RG141** — L'information sur la supervision (RG102, RG103) comporte **un sixième point**, aux cinq
-endroits de RG102 et **dès la première version** du texte :
+**RG141** — L'information sur la supervision (RG102, RG103) comporte **un sixième point**, aux endroits de
+RG102 **sauf le bandeau du fil** *(D112)*, et **dès la première version** du texte :
 > « Chaque partie peut échanger en privé avec INFLUXX, et INFLUXX avec chacune d'elles. Ces échanges
 > ne sont pas visibles de l'autre partie. Comme le reste de la conversation, ils sont lus par les
 > agents INFLUXX qui la suivent, peuvent l'être par un autre agent INFLUXX dans les cas prévus, chaque
@@ -1373,6 +1397,11 @@ La règle de conduite de RG122 (Q12, tranchée le 2026-09-24) y est ajoutée, da
 
 Ces formulations sont des propositions de substance ; leur rédaction définitive dans les CGU est
 validée par un juriste (Q12).
+
+*(D112, 2026-12-19)* **L'écran de conversation ne suggère jamais à une partie que l'autre peut écrire à INFLUXX en
+privé.** Le bandeau (RG31) et « Qui peut lire ? » y parlent de la supervision et, dans son aparté, des lecteurs de cet
+aparté et de la règle de RG122 vue de son côté. L'annonce générale vit dans les CGU, la politique de confidentialité,
+l'écran d'information avant le premier message et l'e-mail de mise en relation.
 
 **RG142** — **Le mot « privé » veut dire « non visible de l'autre partie », et rien d'autre.** Aucun
 texte ne dit ni ne laisse entendre que **seul le commercial nommé** lit l'aparté : comme tout le fil,
@@ -1505,9 +1534,9 @@ voit rien.
 *quand* le signalement est créé, *alors* il est affecté à un administrateur autre que Thomas, et
 Thomas ne le voit ni dans sa file ni ailleurs.
 
-**CA78** — *Étant donné* l'écran d'information avant le premier message, le bandeau de l'aparté, les
-CGU et la politique de confidentialité, *quand* on les relit en français **et** en anglais, *alors*
-le sixième point de RG141 y figure, règle de conduite de RG122 comprise, et les formulations « seuls vous et », « confidentiel »,
+**CA78** — *Étant donné* l'écran d'information avant le premier message, les CGU, la politique de
+confidentialité et l'e-mail de mise en relation, *quand* on les relit en français **et** en anglais, *alors*
+le sixième point de RG141 y figure, règle de conduite de RG122 comprise ; là et dans le bandeau de l'aparté, les formulations « seuls vous et », « confidentiel »,
 « secret » et « strictement privé » n'apparaissent nulle part.
 
 **CA79** — *Étant donné* une demande d'accès de la marque, *quand* l'export est préparé, *alors* il
@@ -1530,10 +1559,10 @@ brouillon reste dans l'onglet de l'aparté marque, non envoyé.
 
 | Espace | Écran | Nature |
 |---|---|---|
-| App membres | **Fil de conversation** : onglets « À trois » et « Vous et INFLUXX », bandeau de l'aparté, phrase d'audience, brouillon par onglet, encart de pause renvoyant vers l'aparté | Ajustement |
+| App membres | **Fil de conversation** : espaces « À trois » et « INFLUXX · en privé », bandeau de l'aparté, phrase d'audience, brouillon par onglet, encart de pause renvoyant vers l'aparté | Ajustement |
 | App membres | **Liste des conversations** : compteurs et dernière activité calculés sur les seuls canaux visibles | Ajustement |
 | App membres | **Écran d'information avant le premier message** : sixième point | Ajustement |
-| Backoffice | **Fil supervisé** : quatre onglets (commun, aparté marque, aparté créateur, documents), chargement des apartés sur action explicite pour un non-participant | Ajustement |
+| Backoffice | **Fil supervisé** : trois espaces (aparté marque, commun, aparté créateur, dans cet ordre, D112), chargement des apartés sur action explicite pour un non-participant | Ajustement |
 | Backoffice | **Tableau de bord du commercial** et récapitulatif quotidien : messages privés non lus, par partie | Ajustement |
 | Backoffice | **Journal des lectures** : colonne « canal », filtre sur les lectures d'apartés par des non-participants | Ajustement |
 | Backoffice | **File des signalements** : un signalement visant un message d'agent n'est visible que des administrateurs autres que son auteur | Ajustement |
@@ -1574,5 +1603,168 @@ CA74), export au titre du droit d'accès (CA79). Tâche confiée au `testeur` (`
 |---|---|---|---|---|
 | **Q12** | **Confidentialité de l'aparté vis-à-vis de l'autre partie** (RG122). INFLUXX est rémunéré par les deux parties : que promet-il à chacune sur ce qu'elle lui confie en privé ? | **Tranchée par le fondateur (2026-09-24) : confidentiel par défaut.** Le commercial fait ses propres propositions (« INFLUXX propose 1 200 EUR ») mais ne rapporte jamais à l'autre partie ce qui lui a été confié sans l'accord de son auteur (RG122, texte d'information en RG141). **Reste** : la rédaction de l'engagement dans les CGU et ses éventuelles exceptions légales, à valider par un juriste, sous veto d'`expert-conformite-rgpd` | Juriste + **`expert-conformite-rgpd` (veto)** | **Lot 1** (CGU) |
 | **Q13** | **Délai d'annulation d'envoi pour les agents**, quelques secondes pendant lesquelles un message n'est pas encore remis, pour rattraper une erreur de canal qui ne se retire pas (RG37) | Non au MVP : garde-fous d'écran (RG121) et déclaration de l'incident ; décision au vu de l'indicateur « erreurs de canal » | `product-owner` + `expert-ux` | Après 3 mois d'exploitation |
-| **Q14** | **Écrire à un membre hors de toute conversation** (`17b` I11 / V5), par exemple pour relancer un créateur avant toute mise en relation | Hors périmètre de cet additif ; les apartés couvrent les conversations ouvertes | `chef-de-projet` + `product-owner` | Lot 5 |
+| **Q14** | **Écrire à un membre hors de toute conversation** (`17b` I11 / V5) | **Tranchée par le fondateur (2026-12-19, D112) : oui**, par un échange direct dans INFLUXX (RG147 à RG152) ; restent les points de Q16 | — | Fait |
 | **Q15** | **Périmètre de l'export au titre du droit d'accès** pour un aparté (RG143) | Aparté communiqué en entier, jamais celui de l'autre partie | **`expert-conformite-rgpd` (veto)**, avec `15` Q7 | Lot 5 |
+
+---
+
+## Additif du 2026-12-19 — D112 et D30
+
+> **Origine.** Maquette du Lot 4 (`docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md`), arbitrages du fondateur (D112) et
+> D30 tranchée le même jour. Les règles existantes sont amendées à leur place ; cette section ne porte que le nouveau.
+> **Veto à recueillir :** `expert-cybersecurite` sur §F, RG155, RG164 à RG166 ; `expert-conformite-rgpd` sur RG141
+> amendée, RG152 et RG161. Les points marqués *(proposé)* ne viennent ni de D112 ni de D30.
+>
+> **Lecture.** Dans ce document, « onglet » d'un canal se lit « espace » du sélecteur (`20` §7). L'onglet Documents
+> n'existe plus. Autres gestes de la maquette à spécifier avant leur jalon : liste dans `08` §3 de l'audit.
+
+### L. Échange direct, liste, récapitulatif, alerte sur les montants
+
+#### L1. L'échange direct entre un membre et INFLUXX
+
+**RG147** — Un membre et INFLUXX peuvent échanger **hors de toute campagne** (D112). Un échange direct n'a ni mise en
+relation, ni affaire, ni référence `MER-…` ; il réunit **un seul membre** et un ou plusieurs agents. Il n'accueille
+jamais un second membre et ne se transforme jamais en mise en relation : une marque et un créateur ne se parlent que
+dans une mise en relation validée (D45).
+
+**RG148** — Le membre l'ouvre par « Écrire à INFLUXX », l'agent depuis la fiche du compte. Il porte un **objet** de 3 à
+80 caractères. *(proposé)* Un membre a **au plus un échange direct non clos** : le geste ramène à celui qui existe ;
+après clôture, un nouveau peut naître.
+
+**RG149** — *(confirmée par le fondateur le 2026-12-19, Q16)* **Attribution.** L'agent qui ouvre devient responsable. Quand le membre ouvre, le
+responsable est le commercial de sa mise en relation ouverte la plus récente ; à défaut, l'échange attend dans la file
+« Messages sans commercial », visible de tous les agents, délai cible 1 jour ouvré. Le membre lit « INFLUXX vous
+répond ici », jamais le nom d'un agent qui n'est pas encore participant.
+
+**RG150** — L'échange direct n'a **qu'un canal**, celui de l'aparté de ce membre : mêmes lecteurs, même cloisonnement,
+même journal de lecture (RG115, RG130 à RG133, RG145). Écriture, détection, documents, signalement, notifications et
+droit d'accès suivent les règles d'un aparté. Aucun bandeau d'aparté : il n'y a pas d'autre partie. L'e-mail nomme
+INFLUXX, jamais l'objet, qui est un texte libre.
+
+**RG151** — États : `ouverte`, puis `active` au premier message, `close` avec motif typé, `archivée`. **Pas de pause.**
+Motif ajouté à la liste de RG20 : `demande_traitee`, réservé aux échanges directs.
+
+**RG152** — Un agent n'y révèle **jamais l'identité ni les coordonnées d'un autre membre** : une proposition de créateur
+ou de campagne passe par la mise en relation (`13`). Conservation : celle des messages (RG108). *(proposé, Q16)* Un
+échange sans message depuis 12 mois est signalé au responsable pour clôture, sans quoi sa durée de conservation ne
+commencerait jamais.
+
+#### L2. La liste « Conversations » du commercial
+
+**RG153** — Le backoffice a une entrée **« Conversations »**, limitée aux conversations **dont l'agent est participant
+actif**, échanges directs compris (D112). Une conversation dont il n'est pas participant ne s'atteint que par la mise
+en relation, la fiche de compte ou l'affaire, avec motif (RG57). Même règle pour un administrateur.
+
+**RG154** — La recherche porte sur la **marque, le créateur, la campagne, la référence et l'objet** d'un échange direct,
+**jamais sur le texte des messages** (RG62), et le champ le dit. Elle couvre aussi les conversations closes et
+archivées. Tri par dernière activité, regroupement par campagne au choix. Les non-lus sont donnés **par espace, dans
+l'ordre du sélecteur**.
+
+**RG155** — *(confirmée par le fondateur le 2026-12-19, Q17)* La liste de l'agent affiche l'auteur, l'espace et la date du dernier message, **pas son
+texte** : un extrait serait une lecture de message hors de la fonction journalisante (RG55). La maquette montre un
+extrait ; il n'entre dans le produit que sur avis d'`expert-cybersecurite`. Les membres voient l'extrait de leurs
+propres canaux.
+
+#### L3. Le récapitulatif d'accord *(confirmé, D113)*
+
+**RG156** — Un agent participant peut proposer un **récapitulatif** dans le fil commun d'une conversation `ouverte` ou
+`active`, jamais dans un aparté ni un échange direct. Champs : livrables et calendrier (obligatoires), validation,
+droits d'usage ; 500 caractères au plus chacun, préremplis depuis la campagne.
+
+**RG157** — **Aucun montant** (D48, D78) : un champ qui contient un montant est refusé, avec l'explication « La
+rémunération se voit en privé avec INFLUXX. » La détection de coordonnées s'y applique (RG42).
+
+**RG158** — Chaque partie donne son accord par « Je suis d'accord », une fois, horodaté ; l'accord de chacune est
+visible des trois. Il n'y a pas de bouton de refus : un désaccord s'écrit dans le fil. Un accord ne se retire pas ; on
+propose un nouveau récapitulatif. Un agent ne donne jamais l'accord d'une partie.
+
+**RG159** — Un récapitulatif **ne se modifie pas**. Le suivant le remplace : l'ancien reste lisible, marqué
+« remplacé », et ne reçoit plus d'accord ; les accords repartent de zéro. Celui en vigueur reste accessible en tête du
+fil commun.
+
+**RG160** — La proposition est le message système `recap.proposed`, l'accord des deux parties `recap.agreed` ; l'un et
+l'autre sont au registre. L'accord **ne change ni l'état du fil, ni celui de l'affaire** (RG26). Fil en pause ou clos :
+aucun accord possible.
+
+**RG161** — La carte dit toujours : « Un accord de principe, pas un contrat. » Les mots « contrat », « signer » et
+« engagement » en sont absents par ailleurs. Portée de cette mention : juriste (Q18).
+
+#### L4. L'alerte sur un montant confié en privé *(confirmé, D113)*
+
+**RG162** — Elle aide à tenir RG122. Quand un agent envoie un texte dans le fil commun ou dans l'aparté d'une partie, le
+serveur cherche si un montant de ce texte figure **à l'identique dans un message écrit en aparté par une autre partie
+que les lecteurs privés de ce canal** : les deux apartés pour le fil commun, celui de l'autre partie pour un aparté. Un montant que cette partie a déjà écrit
+dans le fil commun n'est plus un secret et ne déclenche rien.
+
+**RG163** — Si oui, l'agent lit, avant l'envoi : « Ce montant vient de votre échange privé avec ⟨partie⟩. Ne le
+transmettez qu'avec son accord écrit. » Deux actions, « Modifier » et « Envoyer quand même » : **l'alerte ne bloque
+pas**. Si le message contient aussi une coordonnée, un seul avertissement porte les deux. **Aucun membre n'en sait
+rien.**
+
+**RG164** — La comparaison se fait en base et ne rend à l'application que **la partie concernée**, jamais un message ni
+un extrait. Elle ne sert que les agents participants.
+
+**RG165** — Le contrôle préalable **ne stocke rien** (comme RG44). Un envoi malgré l'alerte écrit au registre
+`amount_warning.overridden` : agent, conversation, canal, **sans le montant**. Un administrateur le lit, pour la revue
+de qualité (RG122) ; aucune sanction automatique.
+
+**RG166** — **Limite à dire aux commerciaux :** seul un nombre suivi d'une devise, identique, est repéré. Un montant
+arrondi, en lettres, ou sans devise passe. L'alerte ne remplace pas la règle de conduite.
+
+### Cas limites de l'additif
+
+| Situation | Comportement attendu |
+|---|---|
+| Un membre écrit à INFLUXX alors que son échange direct est clos | Un nouvel échange s'ouvre ; l'ancien reste lisible (RG148) |
+| Compte suspendu | Il lit son échange direct et n'y écrit plus (RG127) |
+| Le seul agent d'un échange direct part | Réattribution préalable à la désactivation du compte, comme pour un fil |
+| Les deux parties acceptent un récapitulatif au même instant | Deux accords, un seul `recap.agreed` |
+| Une partie accepte un récapitulatif remplacé entre-temps | Refus expliqué, le nouveau s'affiche |
+| La partie elle-même a écrit le montant dans le fil commun | Le montant n'est plus un secret : aucune alerte (RG162) |
+| Un document d'une partie attend son contrôle, l'autre partie regarde sa liste | Rien ne bouge pour elle : ni date, ni ordre, ni compteur (RG72) |
+
+### Critères d'acceptation de l'additif
+
+**CA82** — *Étant donné* un document déposé par la marque dans le fil commun, *quand* le créateur ouvre le fil avant le
+contrôle, *alors* il ne voit ni carte, ni compteur, ni changement d'ordre ; *quand* l'agent le transmet, *alors* la
+carte apparaît à l'heure de la transmission.
+
+**CA83** — *Étant donné* un document déposé par le créateur dans son aparté, *quand* l'agent ouvre cet espace, *alors*
+il le lit aussitôt, aucune entrée n'est créée dans la file des documents, et la marque n'en voit rien.
+
+**CA84** — *Étant donné* une partie ayant déposé 10 documents dans la conversation, *quand* elle en dépose un onzième,
+*alors* il est refusé ; *quand* l'autre partie en dépose un, *alors* il est accepté.
+
+**CA85** — *Étant donné* un membre sans échange direct, *quand* il écrit à INFLUXX, *alors* l'échange naît sans mise en
+relation, sans affaire et sans référence ; aucune fonction ne permet d'y ajouter un second membre.
+
+**CA86** — *Étant donné* un agent, *quand* il ouvre « Conversations », *alors* il ne voit que celles dont il est
+participant actif, et aucune ligne ne contient de texte de message.
+
+**CA87** — *Étant donné* un mot présent dans un message seulement, *quand* l'agent le cherche, *alors* aucun résultat.
+
+**CA88** — *Étant donné* un récapitulatif dont un champ contient « 4 550 € », *quand* l'agent le propose, *alors* il est
+refusé avec une explication et rien n'est écrit.
+
+**CA89** — *Étant donné* un récapitulatif accepté par la marque, *quand* le créateur l'accepte, *alors* `recap.agreed`
+apparaît une fois et l'affaire ne change pas d'état ; *quand* l'agent en propose un autre, *alors* les deux accords sont
+à redonner.
+
+**CA90** — *Étant donné* un créateur qui a écrit « 4 550 € » dans son aparté, *quand* l'agent écrit « 4550 EUR » à la
+marque, *alors* l'alerte nomme le créateur ; *quand* il envoie quand même, *alors* le message part, le registre porte
+l'événement sans le montant, et aucune partie ne voit rien.
+
+**CA91** — *Étant donné* une marque qui cite son propre site ou son propre compte connu d'INFLUXX, *quand* elle envoie,
+*alors* aucun avertissement et aucune détection (RG47).
+
+**CA92** — *Étant donné* le fil commun, son bandeau et « Qui peut lire ? », *quand* une partie les lit en français et en
+anglais, *alors* rien n'y dit ni ne laisse entendre que l'autre partie peut écrire à INFLUXX en privé.
+
+### Questions ouvertes de l'additif
+
+| # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
+|---|---|---|---|---|
+| **Q16** | **Échange direct** : à qui arrive le message d'un membre sans commercial, un seul échange à la fois, signalement après 12 mois | **Attribution tranchée (fondateur, 2026-12-19)** : file commune à tous les agents, 1 jour ouvré (RG149). **Restent** un seul échange non clos (RG148) et le signalement après 12 mois (RG152) | `product-owner` ; `expert-conformite-rgpd` (durée) | Préparation du jalon |
+| **Q17** | **Extrait du dernier message** dans la liste de l'agent, comme dans la maquette | **Tranchée (fondateur, 2026-12-19) : pas d'extrait** (RG155) | — | Fait |
+| **Q18** | **Portée du récapitulatif accepté** : la mention de RG161 suffit-elle pour qu'il ne vaille pas contrat, selon les pays ? | Mention affichée, aucun montant, aucune signature | Juriste + `expert-conformite-rgpd` (veto) | Avant `production` |
+| **Q19** | **Forme du bandeau de supervision** : la maquette le remplace par la phrase d'audience et « Qui peut lire ? » | **Tranchée (fondateur, 2026-12-19) : le bandeau permanent est gardé** (RG31) | — | Fait |

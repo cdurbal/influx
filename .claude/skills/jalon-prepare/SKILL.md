@@ -20,9 +20,17 @@ Arguments reçus : `$ARGUMENTS`
 
 ## 1. Lire
 
-La source ; pour chaque commit, les seules tranches utiles (index par `Grep`, puis `Read` borné ; le
-crochet D77 refuse le reste) ; dans le code, `ls`, `Grep` et `wc -l` pour nommer les fichiers exacts
-et leur taille. Aucun sous-agent. But : que chaque prompt cite des lignes, pas des documents.
+Aucun sous-agent. Peu de tours, chacun avec toutes ses lectures (`J` : `node .claude/scripts/jalon.mjs`) :
+
+1. la source, et les tables d'index des spécifications qu'elle cite, en un appel :
+   `J read "docs/mvp/jalons/lot<N>-plan.md@<ID>" toc:12 toc:17b D45` ;
+2. les tranches utiles de tous les commits, groupées par document :
+   `J read 12:157-233 12@RG40 13#Cas` (le crochet D77 et le script refusent le reste) ;
+3. dans le code, un `Grep` par symbole et un `wc -l` commun, pour nommer les fichiers exacts, leur
+   taille et les lignes à lire. N'ouvre un fichier que si sa forme décide du découpage.
+
+Ne relis ni les jalons clos ni le lot entier : le plan du lot a déjà choisi les tranches. But : que
+chaque prompt cite des lignes, pas des documents ; l'exécutant les reçoit toutes en un appel.
 
 ## 2. Écrire
 
@@ -55,22 +63,32 @@ Le détail d'un commit (tests à écrire, cas limites) va dans son prompt, pas d
 
 ```markdown
 # <ID>-<NN> — `<titre imposé>`
-Grille `<agent>`. Skill : `<skill>` (seulement si utile).
-**Lire :** fiche §… ; `<spec>` §… (l. a à b) ; code : fichiers nommés.
+Grille `<agent>`. Skill : `<skill>`, référence `<fichier>` (seulement si utile).
+**Tranches :** `12:157-233` · `12@RG40` · `D45` · `apps/api/src/…/x.ts:1-120`
+**Code :** fichiers à modifier, fichier modèle à imiter (lignes).
 **Livrer :** puces vérifiables.
 **Ne pas toucher :** …
 **Prouver :** tests par identifiant, planchers, commandes exactes.
 **Arrêt si :** conditions propres à ce commit.
 ```
 
+**Tranches** est lu par `J brief`, qui joint leur texte au contexte de l'exécutant. Formes admises :
+`<nn>:a-b`, `<nn>#<début de titre>`, `<nn>@RG40` (résistent au décalage des lignes), `D45` (résumé),
+`D45+` (texte intégral), `<chemin>[:a-b]`. Y mettre ce qui est lu à coup sûr, **40 000 caractères au
+plus** ; les fichiers seulement probables restent sous **Code**. Ni la fiche ni les notes : le script
+les joint. Le modèle qu'une ligne antérieure écrira se cite aussi
+(`docs/mvp/jalons/<id>/modele.md#<titre>`) : `lint` avertit, `brief` le joint le moment venu.
+
 Plus `revue.md` (une section « Pour `testeur` », une section « Pour `expert-cybersecurite` » :
 plage, invariants à vérifier, format des constats ; **rapport de 10 Ko au plus**, détail complet
 — fichier, ligne, scénario, correctif — pour les seuls constats « bloquant » et « jalon », **une
 ligne** pour « avant production » et « plus tard » ; même règle pour `ux.md`) et `cloture.md`
-(cases du critère cochées avec leur preuve, `pnpm check` puis `pnpm test:e2e`, ligne de clôture
+(cases du critère cochées avec leur preuve, `pnpm check` puis `pnpm test:e2e`,
+`J usage <id> --write` avant l'archivage (`conso.md`, commité avec la clôture), ligne de clôture
 dans `21` §8, attestation `security-reviewed: <date> covers <sha>…` si la revue est soldée, fiche
 et dossier déplacés dans `archives/jalons/` ; **dernier jalon du lot** : `jalons/lot<N>-plan.md`
-archivé aussi, références mises à jour).
+archivé aussi, lignes closes et soldées de `21` §8 déplacées mot pour mot dans l'archive du lot,
+références mises à jour).
 
 `docs/mvp/jalons/<id>/run.md` — la table d'exécution, seul état du jalon :
 
@@ -84,12 +102,12 @@ archivé aussi, références mises à jour).
 ```
 
 **Note : 160 caractères au plus** (l'invariant clé ou la décision, mot pour mot si elle vient du
-fondateur) ; le détail va dans le message de commit ou dans l'annexe. `run.md` est relu à chaque
-ligne et par l'orchestrateur.
+fondateur) ; le détail va dans le message de commit ou dans l'annexe.
 
 Types : `commit`, `arbitrage` (un agent tranche et l'écrit), `fondateur` (décision ou recette
 humaine : arrêt), `ux` (constats `expert-ux`, sans commit), `revue`, `fix` (ajouté par la revue),
-`cloture`. États : `à faire`, `fait`, `arrêt`, `à valider`, `ignoré`. Modèles : `opus`, `sonnet`,
+`cloture`. États : `à faire`, `en cours` (posé par `J brief`), `fait`, `arrêt`,
+`à valider`, `ignoré`. Modèles : `opus`, `sonnet`,
 `haiku`, `fable` ; efforts : `low` à `max`.
 
 ## 3. Politique de modèle (D77, surchargeable ligne par ligne)
@@ -105,6 +123,11 @@ humaine : arrêt), `ux` (constats `expert-ux`, sans commit), `revue`, `fix` (ajo
 
 ## 4. Règles de découpage
 
+**Taille d'une ligne** : le coût croît avec le carré du nombre de tours. Mesuré sur 468 sous-agents :
+les 27 % qui dépassent 100 tours font 57 % de la dépense. Une ligne vise 60 tours, soit au plus 40 000 caractères de
+tranches, 6 fichiers modifiés hors tests et 10 critères d'acceptation. Au-delà, scinder (`03a`
+serveur, `03b` écran, `03c` preuves e2e) tant que chaque part laisse `main` vert.
+
 Un commit = un prompt = un titre imposé ; ordre de `21` §7 ; un commit « dette » en tête si le
 reliquat en porte ; budget de durée e2e chiffré par commit qui ajoute des parcours ; commit touchant
 `audit.*`, une politique, un `GRANT` ou `supabase/config.toml` signalé (marqueur `security-reviewed:`
@@ -113,6 +136,7 @@ une hypothèse.
 
 ## 5. Arrêt
 
+`J lint <id>` : aucune erreur (références, tailles, fichiers), avertissements levés ou justifiés.
 Ne commite rien (`/jalon-run` commite l'ouverture). Réponse de 20 lignes au plus : table des lignes
 (type, modèle, effort), arrêts prévus, questions. Dernière ligne : `ETAT: arret validation-fondateur`.
 Après accord : `/jalon-run <id>`.

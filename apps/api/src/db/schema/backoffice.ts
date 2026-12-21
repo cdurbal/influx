@@ -20,6 +20,8 @@ export const ownershipAssignments = backoffice.table("ownership_assignments", {
   unassignedAt: timestamptz("unassigned_at"),
   assignedByAccountId: uuid("assigned_by_account_id"),
   reasonCode: text("reason_code").notNull(),
+  // 0410: the internal comment of a reassignment, required by the reason other (13 RG47)
+  reasonComment: text("reason_comment"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });

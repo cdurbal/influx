@@ -156,10 +156,6 @@ const SUBMITTED: PreviewSort<BrandPreviewAnswer> = {
   },
 };
 
-export function isBrandPreviewRequest(data: unknown, entryId: string): boolean {
-  return isRequest(SUBMITTED, data, entryId);
-}
-
 /** The answer for this entry, checked as a whole; null for anything else. */
 export function brandPreviewAnswerOf(
   data: unknown,

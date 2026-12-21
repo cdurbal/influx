@@ -92,7 +92,6 @@
         "until": "Until {to}"
       },
       "countries": "Target audience: {countries}",
-      "logoAlt": "Logo of {name}",
       "daysLeft": "{days, plural, =0 {Applications: last day} one {Applications: # day} other {Applications: # days}}",
       "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}",
       "networks": "Requested networks"
@@ -357,13 +356,6 @@
         "lead": "The dates, in the order they come. About {minutes, number} min."
       }
     },
-    "blocks": {
-      "identification": "Identification",
-      "deliverables": "Deliverables",
-      "rights": "Usage rights and exclusivity",
-      "review": "Content review",
-      "audience": "Audience aimed at"
-    },
     "internalNotice": "This box is never published: only you and your INFLUXX account manager see it."
   },
   "wizard": {
@@ -448,7 +440,6 @@
     "failedTitle": "Your entry is not saved yet",
     "failedText": "It stays on this page: you can carry on. A new attempt is made in a few seconds.",
     "retryNow": "Try again now",
-    "done": "Saved",
     "recovered": "Changes saved."
   },
   "layer": {

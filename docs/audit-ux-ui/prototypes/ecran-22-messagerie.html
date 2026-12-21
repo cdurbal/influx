@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Écran 22 · Messagerie à trois</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<link rel="stylesheet" href="assets/doc.css">
+<script src="assets/icons.js" defer></script>
+<script src="assets/messagerie-icons.js" defer></script>
+<style>
+  /* Cadre vivant */
+  .live { display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .live__f { position: relative; overflow: hidden; border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-strong); background: var(--color-surface-page); margin: 0 auto; width: 100%; }
+  .live__f iframe { display: block; border: 0; transform-origin: 0 0; }
+  /* Schémas des trois pistes */
+  .ways { display: grid; gap: var(--spacing-6); } @media (width >= 1000px) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .way { display: flex; flex-direction: column; gap: var(--spacing-3); } .way h3 { font-size: var(--text-lead); }
+  .sk { display: flex; flex-direction: column; gap: var(--spacing-2); height: 17rem; padding: var(--spacing-3); border-radius: var(--radius-card); border: var(--border-width-thin) solid var(--color-border-default); background: var(--color-surface-card); font-size: var(--text-xs); color: var(--color-text-secondary); }
+  .sk b { color: var(--color-text-primary); font-family: var(--font-display); } .sk .i { width: 0.75rem; height: 0.75rem; vertical-align: -0.0938rem; }
+  .sk__tabs { display: flex; gap: var(--spacing-4); border-bottom: var(--border-width-thin) solid var(--color-border-default); } .sk__tabs span { padding: var(--spacing-1) 0 var(--spacing-2); } .sk__tabs .on { color: var(--color-text-primary); box-shadow: inset 0 -2px 0 var(--color-text-primary); }
+  .sk__b { align-self: flex-start; max-width: 75%; padding: var(--spacing-1) var(--spacing-3); border-radius: var(--radius-md); background: var(--color-surface-hover); color: var(--color-text-primary); } .sk__b--me { align-self: flex-end; background: var(--color-brand-subtle-bg); } .sk__b small { display: block; font-size: var(--text-xs); color: var(--color-text-secondary); }
+  .sk__in { margin-top: auto; display: flex; justify-content: space-between; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-3); border: var(--border-width-thin) solid var(--color-border-strong); border-radius: var(--radius-md); }
+  .sk__seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: var(--spacing-1); border-radius: var(--radius-md); background: var(--color-surface-raised); text-align: center; } .sk__seg span { padding: var(--spacing-1); border-radius: var(--radius-sm); } .sk__seg .on { background: var(--color-surface-active); color: var(--color-text-primary); }
+  .sk__room { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-2); padding: var(--spacing-2); border: var(--border-width-thin) solid var(--color-border-strong); border-radius: var(--radius-md); }
+  .kept { color: var(--color-text-brand-strong); font-family: var(--font-display); font-weight: var(--font-weight-bold); }
+  .bub { display: flex; flex-wrap: wrap; gap: var(--spacing-3); } .bub span { padding: var(--spacing-2) var(--spacing-4); border-radius: 1.125rem; border: var(--border-width-thin) solid transparent; }
+</style>
+</head>
+<body class="doc">
+<header class="d-top">
+  <a class="d-brand" href="index.html">INFLUXX <span>· prototypes</span></a>
+  <nav class="d-nav" aria-label="Messagerie"><a href="proto-messagerie.html">Maquette plein écran</a><a href="proto-messagerie-3-ecrans.html">Les trois écrans à la fois</a><a href="#decisions">Décisions</a></nav>
+</header>
+<main class="d-main">
+  <div class="d-intro">
+    <p class="overline">Écran 22 · Lot 4</p>
+    <h1 class="d-h1">Messagerie à trois</h1>
+    <p class="d-lead">Une mise en relation ouvre trois espaces : la marque seule avec INFLUXX, tous les trois, le créateur seul avec INFLUXX. Le commercial passe de l'un à l'autre. La marque et le créateur n'en voient que deux, et rien n'indique qu'il en existe un troisième.</p>
+  </div>
+
+  <section class="live" aria-label="Maquette interactive">
+    <div class="d-bar">
+      <div class="d-states" role="group" aria-label="Profil"><button type="button" data-r="commercial/c123/marque" aria-pressed="true">Commercial</button><button type="button" data-r="marque/c123/commun" aria-pressed="false">Marque</button><button type="button" data-r="createur/c123/prive" aria-pressed="false">Créateur</button></div>
+      <div class="d-states" role="group" aria-label="Largeur"><button type="button" data-w="1440" aria-pressed="true">Ordinateur</button><button type="button" data-w="390" aria-pressed="false">Téléphone</button></div>
+    </div>
+    <div class="live__f"><iframe title="Maquette de la messagerie" src="proto-messagerie.html?cadre#commercial/c123/marque"></iframe></div>
+    <p class="d-hint">Données fictives. Envoyez un message au créateur en privé, changez d'espace, cherchez « lina », groupez par campagne.</p>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">1</span>Trois pistes pour passer d'un espace à l'autre</h2>
+    <div class="ways">
+      <article class="way"><h3>A. Des onglets</h3>
+        <div class="sk" aria-hidden="true"><div class="sk__tabs"><span class="on">À trois</span><span>Nike</span><span>Lina</span><span>Documents</span></div><span class="sk__b">Une vidéo dédiée et deux Shorts.</span><span class="sk__b sk__b--me">Je résume pour tous.</span><div class="sk__in"><span>Écrire…</span><b>Envoyer</b></div></div>
+        <p>Connu, rapide à coder. Mais les trois fils se ressemblent : seul le mot dans l'onglet dit à qui l'on écrit. C'est la piste décrite aujourd'hui dans <code>20</code> §7.</p></article>
+      <article class="way"><h3>B. Un seul fil, un choix de destinataire</h3>
+        <div class="sk" aria-hidden="true"><span class="sk__b">Une vidéo dédiée.<small>à tous</small></span><span class="sk__b">Notre enveloppe est de 7 000 €.<small>Nike, en privé</small></span><span class="sk__b sk__b--me">Je résume.<small>à tous</small></span><div class="sk__in"><span>À : <b>Nike seulement ▾</b></span><b>Envoyer</b></div></div>
+        <p>Tout se lit d'un coup. Mais ce qu'on lit n'est plus ce à quoi on répond : un oubli dans le menu, et le budget de Nike part chez Lina. Un message envoyé ne se retire pas. Écartée.</p></article>
+      <article class="way"><h3>C. Trois pièces <span class="kept">· retenue</span></h3>
+        <div class="sk" aria-hidden="true"><div class="sk__seg"><span class="on"><b>Nike</b><br>en privé</span><span>À trois<br>avec vous</span><span>Lina<br>en privé</span></div><div class="sk__room"><span>Échange privé avec Nike. Lina n'y a pas accès.</span><span class="sk__b">Notre enveloppe est de 7 000 €.</span><div class="sk__in"><span>Écrire à Nike…</span><b>Envoyer à Nike</b></div></div></div>
+        <p>Chaque espace a sa place et sa forme. La marque est à gauche, le créateur à droite, l'espace commun entre les deux. Un espace privé a des murs : un cadre entoure les messages et le champ.</p></article>
+    </div>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">2</span>Comment le commercial sait où il est</h2>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th>Repère</th><th>À trois</th><th>En privé</th></tr></thead><tbody>
+      <tr><td>Place</td><td>Au centre du sélecteur</td><td>À gauche pour la marque, à droite pour le créateur. La liste suit le même ordre pour les non-lus, et l'écran glisse dans le même sens</td></tr>
+      <tr><td>Visages</td><td>Les deux avatars</td><td>Un seul avatar</td></tr>
+      <tr><td>Forme</td><td>Fil ouvert</td><td>Cadre fermé autour de l'échange, cadenas, champ au trait épais</td></tr>
+      <tr><td>Phrase</td><td>« Lu par Nike et Lina Foulée. »</td><td>« Lu par Nike. Lina Foulée ne le verra pas. »</td></tr>
+      <tr><td>Bouton</td><td>« Envoyer »</td><td>« Envoyer à Nike »</td></tr>
+    </tbody></table></div>
+    <p>Le brouillon reste dans son espace. Si le commercial recopie un montant confié en privé par l'autre partie, la maquette l'arrête et lui demande s'il a son accord.</p>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">3</span>Direction artistique</h2>
+    <p>Une salle de négociation calme. La charte KEO Emerald reste entière ; la messagerie n'ajoute aucune couleur en mode sombre.</p>
+    <div class="bub" aria-label="Couleurs des bulles"><span style="background: var(--color-brand-subtle-bg); border-color: var(--color-brand-subtle-border)">INFLUXX, sur les trois écrans</span><span style="background: var(--color-surface-active)">Vous, marque ou créateur</span><span style="background: var(--color-surface-raised)">L'autre partie</span></div>
+    <div class="d-wrap"><table class="d-table"><tbody>
+      <tr><th>Couleur</th><td>Le vert profond désigne toujours INFLUXX. Le vert vif <code>#1dd68a</code> est réservé au bouton d'envoi et à l'avatar du commercial.</td></tr>
+      <tr><th>Avatars</th><td>La forme dit le rôle : carré clair pour une marque, rond teinté pour un créateur, rond vert pour INFLUXX.</td></tr>
+      <tr><th>Typographie</th><td>Manrope pour les noms, titres et boutons ; Source Sans 3 pour les messages, à 16 px (15 px au backoffice, plus dense).</td></tr>
+      <tr><th>Structure</th><td>Liste, fil, contexte, séparés par des filets. Une seule carte à l'écran : les notes et l'affaire, réservées à INFLUXX, en pointillés comme dans le reste du backoffice.</td></tr>
+      <tr><th>Mouvement</th><td>L'indicateur et l'espace glissent en 240 ms, un message arrive en 200 ms. Rien d'autre ne bouge, et rien ne bouge si le système demande moins d'animations.</td></tr>
+      <tr><th>Téléphone</th><td>La liste, puis la conversation en plein écran, puis le contexte. On glisse du doigt d'un espace à l'autre. Les cibles font 44 px, sauf les liens dans une phrase et les petits boutons d'un message.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">4</span>Ce que voit chaque profil</h2>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th></th><th>Commercial</th><th>Marque</th><th>Créateur</th></tr></thead><tbody>
+      <tr><td>Espaces</td><td>Marque, à trois, créateur</td><td>À trois, INFLUXX</td><td>À trois, INFLUXX</td></tr>
+      <tr><td>Liste</td><td>Ses conversations, par date ou par campagne ; filtre « À répondre » et attente de plus d'un jour</td><td>Par créateur</td><td>Par marque</td></tr>
+      <tr><td>Contexte</td><td>Campagne, participants, documents, étape de l'affaire, tranche de budget, notes internes</td><td>Campagne, participants, documents</td><td>Campagne, participants, documents</td></tr>
+      <tr><td>Gestes</td><td>Épingler, proposer un récapitulatif, contrôler un document, mettre en pause, clôturer</td><td>Donner son accord, déposer un document, signaler</td><td>Donner son accord, déposer un document, signaler</td></tr>
+      <tr><td>Hors campagne</td><td>Dans la même liste</td><td>« Écrire à INFLUXX »</td><td>« Écrire à INFLUXX »</td></tr>
+    </tbody></table></div>
+    <p>Le dernier message, l'heure, l'ordre de la liste, les non-lus et « écrit… » sont calculés sur les seuls espaces visibles du lecteur. Ouvrir l'adresse d'un espace interdit donne le même écran qu'une conversation qui n'existe pas.</p>
+  </section>
+
+  <section class="d-sec" id="decisions"><h2><span class="n">5</span>Décisions</h2>
+    <p>La maquette suit votre cahier des charges. Sur six points, il s'écartait de règles déjà écrites. Tous sont tranchés depuis le 19 décembre 2026 (D112).</p>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th>Sujet</th><th>Écrit aujourd'hui</th><th>Dans la maquette</th><th>Décision</th></tr></thead><tbody>
+      <tr><td>Documents</td><td>Aucune pièce jointe dans un message ; un onglet séparé (<code>12</code> RG36, RG66 ; D30 ouverte)</td><td>Un trombone dans la saisie. Dans l'espace commun, INFLUXX contrôle le document d'une partie avant de le transmettre</td><td><b>Décidé.</b> Le contrôle est gardé, l'onglet disparaît. Images seulement, avis de l'expert cybersécurité requis</td></tr>
+      <tr><td>Liste des conversations du commercial</td><td>Absente par choix (<code>17b</code>)</td><td>Présente. La recherche porte sur les noms, jamais sur le texte des messages</td><td><b>Décidé</b>, limitée aux conversations dont il est participant</td></tr>
+      <tr><td>Échange hors campagne</td><td>Non tranché (<code>12</code> Q14)</td><td>Un fil direct entre un membre et INFLUXX</td><td><b>Décidé</b>, sans lien avec une mise en relation ni une affaire</td></tr>
+      <tr><td>Ordre et alignement</td><td>Commun en premier ; marque à gauche, créateur à droite, INFLUXX au centre du fil (<code>20</code> §7.4, <code>17b</code> §3.4.b)</td><td>Commun au centre du sélecteur ; vos messages à droite, les autres à gauche</td><td><b>Décidé.</b> Même lecture sur les trois profils</td></tr>
+      <tr><td>Existence de l'autre espace privé</td><td>Les CGU et l'information sur la supervision annoncent que chaque partie peut échanger en privé avec INFLUXX (D47, <code>12</code> RG141)</td><td>Rien à l'écran ne le laisse entendre</td><td><b>Décidé.</b> Garder l'annonce générale dans les CGU : c'est une condition posée par la conformité. Ne jamais révéler un échange donné</td></tr>
+      <tr><td>Mode clair</td><td>Le produit n'en a pas : sombre partout (D6, <code>20</code> Q6)</td><td>Une proposition, à activer dans le bandeau jaune</td><td><b>Décidé.</b> Lot 4 en sombre ; décider du clair pour tous les écrans à la fois</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">6</span>Sources et construction</h2>
+    <ul class="d-list">
+      <li>Principes repris : Airbnb, le contexte à côté de l'échange ; Messenger, les bulles groupées ; Slack, plusieurs espaces sous une même entrée ; Intercom, la file « à répondre ».</li>
+      <li>Consultés pour les comportements : Fluid Functionalism (place réservée aux actions au survol, retour au dernier message, envoi par Entrée), Impeccable (pas de cartes imbriquées, pas d'empilement de badges), shadcn/ui (découpage en message, pièce jointe, état vide). Taste Skill : règles de mouvement et de texte ; son générateur vise les sites vitrines, pas une application.</li>
+      <li>Non utilisés : Magic UI, Aceternity, React Bits, Uiverse, Rare UI, GSAP, Motion, 21st.dev. Leurs effets desservent un outil ouvert toute la journée, et les transitions nécessaires tiennent en CSS.</li>
+      <li>HTML, CSS et JavaScript sans dépendance, sur les vrais tokens et polices, comme les autres prototypes. Aucun fichier de l'application n'est touché.</li>
+      <li>Liste des fonctionnalités à spécifier : <code>docs/audit-ux-ui/08-MESSAGERIE-LOT-4.md</code>.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  (function () {
+    var box = document.querySelector(".live__f"), f = box.querySelector("iframe"), w = 1440;
+    function fit() { var h = w === 1440 ? 900 : 844, k = Math.min(1, box.parentNode.clientWidth / w); box.style.maxWidth = w + "px"; f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "scale(" + k + ")"; box.style.height = Math.round(h * k) + "px"; }
+    function press(b) { b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
+    document.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { press(b); f.src = "proto-messagerie.html?cadre#" + b.getAttribute("data-r"); }); });
+    document.querySelectorAll("[data-w]").forEach(function (b) { b.addEventListener("click", function () { press(b); w = +b.getAttribute("data-w"); fit(); }); });
+    window.addEventListener("resize", fit); fit();
+  })();
+</script>
+</body>
+</html>

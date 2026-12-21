@@ -40,8 +40,11 @@ export function StickyAside({
 }
 
 export type MobileActionBarProps = {
-  /** The name of the landmark, already translated (X11). */
-  label: string;
+  /**
+   * The name of the landmark, already translated (X11). Without it the bar is no landmark: where the mockup draws none,
+   * or where its words would only repeat the name of another landmark of the page (RULT-1).
+   */
+  label?: string;
   /** The short words beside the action, already translated: one or two lines. */
   text: ReactNode;
   /** The one action of the bar, already built: at most one is green on the screen. */
@@ -52,8 +55,8 @@ export type MobileActionBarProps = {
 };
 
 /**
- * The bar of the box below 1 024 px (C39): fixed over the bottom bar, a named region with a few words and one action.
- * The page keeps the room under it (`PageFrame`, `stickyBar`).
+ * The bar of the box below 1 024 px (C39): fixed over the bottom bar, a few words and one action, a named region when
+ * it is given a name. The page keeps the room under it (`PageFrame`, `stickyBar`).
  */
 export function MobileActionBar({
   label,
@@ -64,8 +67,9 @@ export function MobileActionBar({
   ...rest
 }: MobileActionBarProps & PassThroughProps) {
   if (hidden) return null;
+  const Tag = label === undefined ? "div" : "section";
   return (
-    <section
+    <Tag
       {...passThroughOf(rest)}
       aria-labelledby={undefined}
       aria-label={label}
@@ -74,6 +78,6 @@ export function MobileActionBar({
     >
       <div className={MOBILE_ACTION_BAR_TEXT_CLASSES}>{text}</div>
       <div className={MOBILE_ACTION_BAR_ACTION_CLASSES}>{action}</div>
-    </section>
+    </Tag>
   );
 }

@@ -16,6 +16,10 @@
 // verification-privacy (114.0 s), t1-anonymisation (98.7 s), t9-evidence-unreachable (51.5 s),
 // t8-backoffice-sign-in (42.0 s), profiles-portfolio-privacy (40.4 s) and t2-rls-matrix (32.6 s),
 // were dealt out largest first to the lighter shard, as were all the others.
+// L4A-12: a new full local run (2026-12-20, 178 files, 742.3 s of file time) gave 319.8 s and 422.5 s;
+// four files were moved (44.7 s with the new one of the line): shard 1 about 364.5 s, shard 2 about
+// 377.8 s, both far from 7:00. Slowest now: t1-anonymisation (134.9 s), t9-evidence-unreachable
+// (57.6 s), verification-privacy (34.4 s), t2-rls-matrix and t8-backoffice-sign-in (33.8 s).
 // Rule (EC-L3F-3): re-balance, from a new full local run, when one shard nears 7 min 30 s in CI
 // (L3A invariant 3) or when the CI durations of the two shards differ by more than 30 s (L3GT-10:
 // the second condition holds at the end of L3G, the re-balance is listed in the 21 section 8 backlog).
@@ -43,6 +47,34 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/creator-search-order.test.ts",
     "db-tests/creator-search-route.test.ts",
     "db-tests/matching-party-blocks.test.ts",
+    // L4A-01: a new file (rolled-back transactions, 27 cases, about 2 s locally), in shard 1
+    "db-tests/introductions-core.test.ts",
+    // L4A-02: a new file (rolled-back transactions and two committed races, 16 cases, about 2 s
+    // locally), in shard 1 with L4A-01
+    "db-tests/introductions-caps.test.ts",
+    // L4A-03: a new file (rolled-back transactions, 19 cases), in shard 1 with L4A-01 and L4A-02
+    "db-tests/billing-deals.test.ts",
+    // L4A-04: a new file (rolled-back transactions, 22 cases, about 2 s locally), in shard 1 with
+    // L4A-01 to L4A-03
+    "db-tests/messaging-conversations.test.ts",
+    // L4A-05: a new file (rolled-back transactions, 23 cases, about 2 s locally), in shard 1 with
+    // L4A-01 to L4A-04
+    "db-tests/t19-private-channels.test.ts",
+    // L4A-06: a new file (rolled-back transactions, 12 cases), in shard 1 with L4A-01 to L4A-05
+    "db-tests/introductions-emails.test.ts",
+    // L4A-07: a new file (rolled-back transactions and committed races, 21 cases), in shard 1 with
+    // L4A-01 to L4A-06
+    "db-tests/matching-intro-open.test.ts",
+    // L4A-08: a new file (rolled-back transactions and one committed race, 22 cases), in shard 1 with
+    // L4A-01 to L4A-07
+    "db-tests/matching-intro-reveal.test.ts",
+    // L4A-09: a new file (rolled-back transactions and one committed race, 13 cases), in shard 1 with
+    // L4A-01 to L4A-08
+    "db-tests/matching-intro-claims.test.ts",
+    // L4A-10: a new file (rolled-back transactions, 17 cases), in shard 1 with L4A-01 to L4A-09
+    "db-tests/matching-intro-decisions.test.ts",
+    // L4A-11: a new file (rolled-back transactions, 12 cases), in shard 1 with L4A-01 to L4A-10
+    "db-tests/introductions-privacy.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",
@@ -139,6 +171,13 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/verification-privacy.test.ts",
     "db-tests/verification-revocation.test.ts",
     "db-tests/verification-route.test.ts",
+    // L4A-12: re-balanced from the full local run of 2026-12-20 (178 files, 742.3 s of file time: shard 1
+    // 319.8 s, shard 2 422.5 s before). These three files went from shard 2 to shard 1 (42.4 s), with the
+    // new file (introduction-cycle-script, 2.3 s: a real process, rolled-back transactions, 4 cases).
+    "db-tests/introduction-cycle-script.test.ts",
+    "db-tests/profiles-portfolio-privacy.test.ts",
+    "db-tests/t4-roles.test.ts",
+    "db-tests/tm1-brevo-connector.test.ts",
   ],
   "2": [
     // RUD-03: a new file (committed fixtures, 11 cases, about 2 s locally), in shard 2 (RUD-01 and 02 in 1)
@@ -174,7 +213,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/profiles-creator-identity.test.ts",
     "db-tests/profiles-creator-networks.test.ts",
     "db-tests/profiles-creator-privacy.test.ts",
-    "db-tests/profiles-portfolio-privacy.test.ts",
     "db-tests/reference-taxonomies.test.ts",
     "db-tests/search-journal-settings.test.ts",
     // L3G-02: a new file (about 3 s of cases, committed fixtures), in shard 2, the shorter one in CI
@@ -204,7 +242,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t14-creator-search-route.test.ts",
     "db-tests/t15-campaign-feed-rate.test.ts",
     "db-tests/t3-elevated-audit.test.ts",
-    "db-tests/t4-roles.test.ts",
     "db-tests/t8-auth-settings.test.ts",
     "db-tests/t8-backoffice-screen-reads.test.ts",
     "db-tests/t8-data-requests-and-reports.test.ts",
@@ -214,7 +251,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t8-reauth-email-change.test.ts",
     "db-tests/t9-evidence-unreachable.test.ts",
     "db-tests/tm1-apollo-connector.test.ts",
-    "db-tests/tm1-brevo-connector.test.ts",
     "db-tests/tm1-brevo-ids-from-environment.test.ts",
     "db-tests/tm1-brevo-webhook-route.test.ts",
     "db-tests/tm1-periodic-runs.test.ts",

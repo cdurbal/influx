@@ -1,18 +1,16 @@
 // Token-only classes of the campaign screens (docs/mvp/17 §4.3; 20 §11.8): the page, the cards of a
-// step, the conditional block of a step, the list of the campaigns. The page and the cards are those of
-// "mon profil de marque" (same ground, same card), re-exported under the names this feature reads; the
+// step, the conditional block of a step, the list of the campaigns. The page is that of
+// "mon profil de marque" (same ground), re-exported under the names this feature reads; the
 // wizard is the frame C41 (RUG-02), its steps in the column of the space. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { cn } from "@/components/ui/class-names";
 import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
 import {
-  PROFILE_CARD_CLASSES,
   PROFILE_PAGE_CLASSES,
   SECTION_FIELDSET_CLASSES,
 } from "@/components/brand-profile/brand-profile-classes";
 
 export const CAMPAIGN_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
-export const CAMPAIGN_CARD_CLASSES = PROFILE_CARD_CLASSES;
 /** The fields of a step that is no longer editable are a disabled set, drawing no box of its own. */
 export const CAMPAIGN_FIELDSET_CLASSES = SECTION_FIELDSET_CLASSES;
 

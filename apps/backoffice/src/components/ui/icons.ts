@@ -4,7 +4,6 @@
 export {
   ArrowRight as ArrowRightIcon,
   BadgeCheck as BadgeCheckIcon,
-  Ban as BanIcon,
   Bell as BellIcon,
   BriefcaseBusiness as BriefcaseIcon,
   Calendar as CalendarIcon,
@@ -38,6 +37,7 @@ export {
   RefreshCw as RefreshCwIcon,
   Search as SearchIcon,
   Settings as SettingsIcon,
+  SlidersHorizontal as SlidersIcon,
   Star as StarIcon,
   TriangleAlert as TriangleAlertIcon,
   UsersRound as UsersRoundIcon,

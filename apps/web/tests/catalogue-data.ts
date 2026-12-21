@@ -146,3 +146,105 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     ].map((file) => `${SCREENS}/${file}.tsx`),
   },
 ];
+
+/**
+ * RUL-01 (docs/mvp/jalons/rul/01.md; 22-refonte-ux-ui/02b §4, G-RU): the left-hand names of the table of the doubles
+ * and the one place each may stay. A name that is gone lists no file; a name kept (its row says why) lists the module
+ * that holds it. Read as the copies in reprieve are (`findTransitionalCopies`): a file outside the list that holds the
+ * name, or a listed file that lost it, is a finding. Row by row of `02b` §4:
+ * - `MEMBER_CARD_CLASSES` is the base of the card C04 (`card-classes.ts`), of the card of the profile of a brand and of
+ *   the frame of the state board; no section is drawn with it any more (C03 `Section`, RUB-02);
+ * - the three `SaveStatus` are one (C25); the four lists of what is missing are C20; the three cards of the home, of the
+ *   publication and of the trust of a creator are gone (C06 `tasks`, C43, C13);
+ * - `AccountStateBlock` and `CreatorAccountStateBlock` stay, as the two readers of the state of a profile that hand
+ *   their words to the one `AccountStateLines` (C13 words, C11 link); `TermsDialog` is the dialog C27; `AccountHub` is
+ *   the list C06 `hub`;
+ * - `ErrorNotice` stays for the error of an action; the one held without announce is a rule of the reprieves above.
+ */
+export const DUPLICATE_NAMES: readonly TransitionalCopyRule[] = [
+  {
+    name: "MEMBER_CARD_CLASSES outside the card, the card of a brand and the board",
+    pattern: /\bMEMBER_CARD_CLASSES\b/,
+    files: [
+      "src/components/member/ui/card-classes.ts",
+      "src/components/brand-profile/brand-profile-classes.ts",
+      "src/app/[locale]/(member)/state-board/board-section.board.tsx",
+    ],
+  },
+  {
+    name: "a SaveStatus (C25)",
+    pattern: /\bfunction SaveStatus\b/,
+    files: [`${SCREENS}/member/ui/SaveStatus.tsx`],
+  },
+  {
+    name: "a list of what is missing (C20)",
+    pattern: /\bfunction (?:ErrorSummary|MissingList)\b/,
+    files: [`${SCREENS}/member/ui/ErrorSummary.tsx`],
+  },
+  {
+    name: "a card of the home, of the publication or of the trust of a creator",
+    pattern: /\b(?:CreatorHomeCard|CreatorPublicationCard|CreatorTrustBlock)\b/,
+    files: [],
+  },
+  {
+    name: "a block of the state of an account",
+    pattern: /\bfunction (?:Creator)?AccountStateBlock\b/,
+    files: [
+      `${SCREENS}/brand-profile/AccountStateBlock.tsx`,
+      `${SCREENS}/creator-profile/CreatorAccountStateBlock.tsx`,
+    ],
+  },
+  {
+    name: "the lines of the state of an account",
+    pattern: /\bfunction AccountStateLines\b/,
+    files: [`${SCREENS}/member/AccountStateLines.tsx`],
+  },
+  {
+    name: "the dialog of the terms (C27)",
+    pattern: /\bfunction TermsDialog\b/,
+    files: [`${SCREENS}/auth/TermsDialog.tsx`],
+  },
+  {
+    name: "the page-menu of the account (C06 hub)",
+    pattern: /\bfunction AccountHub\b/,
+    files: [`${SCREENS}/account/AccountHub.tsx`],
+  },
+];
+
+/**
+ * RUL-T2: the groups of the web locale whose leaves are read by the value of an enum of the contracts
+ * (`t(`${list}.${value}`)` in the option helpers): none of them has its key in a source, each has its value in one.
+ */
+export const VALUE_KEY_GROUPS: readonly string[] = [
+  "brandProfile.companySize",
+  "brandProfile.exclusivity",
+  "brandProfile.rhythm",
+  "brandProfile.contactRole",
+  "brandProfile.workingLanguage",
+  "campaign.campaign_type",
+  "campaign.requested_item",
+  "campaign.usage_right",
+  "campaign.usage_duration",
+  "campaign.usage_territory",
+  "campaign.review_delay",
+  "campaign.audience_band",
+  "campaign.age_band",
+  "campaign.audience_gender",
+  "creatorProfile.experience",
+  "creatorProfile.travel",
+  "creatorProfile.offer.delivery",
+  "creatorProfile.offer.availability",
+];
+
+/**
+ * RUL-T2: the keys of the verification that no screen reads and that stay: the twenty-two texts of RG93 are pinned
+ * word for word by tests/verification-view.test.ts (08 RG6, RG93), in French and in English. A text that the spec
+ * writes is not retired by a refactoring; whether the screen should say it is a question of the product, not of RUL.
+ */
+export const PINNED_KEYS: readonly string[] = [
+  "verification.verif.figures.observed",
+  "verification.verif.figures.declared",
+  "verification.verif.ownership.instructions",
+  "verification.verif.evidence.instructions",
+  "verification.ownership.confirm.back",
+];

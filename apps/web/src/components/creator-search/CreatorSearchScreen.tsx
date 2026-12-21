@@ -65,8 +65,12 @@ import {
   SEARCH_COUNT_CLASSES,
   SEARCH_FOCUS_TARGET_CLASSES,
   SEARCH_HEART_ICON_CLASSES,
+  SEARCH_CAMPAIGN_FIELD_CLASSES,
+  SEARCH_CAMPAIGN_SELECT_CLASSES,
+  SEARCH_CAMPAIGN_WRAPPER_CLASSES,
   SEARCH_INLINE_FIELD_CLASSES,
   SEARCH_REQUEST_HEAD_CLASSES,
+  SEARCH_REQUEST_ICON_CLASSES,
   SEARCH_RESULT_CLASSES,
   SEARCH_RESULTS_CELL_CLASSES,
   SEARCH_RESULTS_GRID_CLASSES,
@@ -345,12 +349,14 @@ function CreatorSearchView({
         title={t("page.title")}
         actions={
           <ActionLink
+            variant="go"
+            chevron={false}
             href={`/${locale}${requestHref(locale, place)}`}
             className={SEARCH_REQUEST_HEAD_CLASSES}
           >
             <SparklesIcon
               aria-hidden="true"
-              className={SEARCH_HEART_ICON_CLASSES}
+              className={SEARCH_REQUEST_ICON_CLASSES}
             />
             {t("request.link")}
           </ActionLink>
@@ -528,9 +534,9 @@ function CampaignControl({
   const known = current === null || options.some((item) => item.id === current);
   return (
     <>
-      <label className={SEARCH_INLINE_FIELD_CLASSES}>
+      <label className={SEARCH_CAMPAIGN_FIELD_CLASSES}>
         {t("campaign.linkedShort")}
-        <span className={FILTER_SELECT_WRAPPER_CLASSES}>
+        <span className={SEARCH_CAMPAIGN_WRAPPER_CLASSES}>
           <select
             name="campaign"
             aria-label={t("campaign.label")}
@@ -543,7 +549,7 @@ function CampaignControl({
                   event.target.value === "" ? null : event.target.value,
               })
             }
-            className={FILTER_SELECT_CLASSES}
+            className={SEARCH_CAMPAIGN_SELECT_CLASSES}
           >
             <option value="">{t("campaign.none")}</option>
             {known || current === null ? null : (

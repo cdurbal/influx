@@ -11,6 +11,8 @@ import {
   findRoleColorUse,
   findStateBoardViolations,
   findTransitionalCopies,
+  findUnreadMessageNames,
+  readKeySources,
   findClassListConflicts,
   findMatches,
   findDynamicSegmentViolations,
@@ -69,6 +71,7 @@ import { mountDecision } from "../src/lib/small-window";
 import {
   CATALOGUE_DIRECTORY,
   CATALOGUE_MODULES,
+  DUPLICATE_NAMES,
   STATE_BOARD_FILES,
   TRANSITIONAL_COPIES,
   UNCALLED_MODULES,
@@ -1234,5 +1237,95 @@ describe("RUC-07: no identity outside the identified view", () => {
         'return (\n <>\n <IdentifiedView variant="zone"></IdentifiedView>\n <IdentifiedResults />\n </>\n );',
       ),
     ).toBe(false);
+  });
+});
+
+// RUL-T1 (RUL-01, G-RU; docs/mvp/22-refonte-ux-ui/02b §4): the names of the left column of the table of the doubles
+// stay in the one place each row says; the folder of the catalogue holds one module per component (G-2, above).
+describe("RUL-T1, G-RU: no double of 02b §4 comes back", () => {
+  it("holds each name in its listed files alone, and lists no file that lost it", () => {
+    expect(findTransitionalCopies(BACKOFFICE_ROOT, DUPLICATE_NAMES)).toEqual(
+      [],
+    );
+  });
+
+  it("sees a name that is gone and comes back, a name outside its module and a listed file that lost it", () => {
+    expect(
+      findTransitionalCopies(BACKOFFICE_ROOT, [
+        {
+          name: "a second queue template",
+          pattern: /\bfunction QueueTemplate\b/,
+          files: [],
+        },
+      ]),
+    ).toHaveLength(1);
+    expect(
+      findTransitionalCopies(BACKOFFICE_ROOT, [
+        {
+          name: "a second section",
+          pattern: /\bfunction Section\b/,
+          files: ["src/components/QueueTemplate.tsx"],
+        },
+      ]),
+    ).toHaveLength(2);
+  });
+});
+
+// RUL-T2 (RUL-01): a label that no source names is not kept. The labels are French alone (D36); a label is a property
+// of the module of labels, read by its name in the sources of the repository.
+describe("RUL-T2: every label of the backoffice has a reader", () => {
+  const MESSAGES_FILE = path.join(SRC, "messages", "fr.ts");
+  // The frozen texts of the jalons (RUJ, RUK) are kept as they were written, read or not: by their last name.
+  const FROZEN_NAMES = ["ruj", "ruk"].flatMap((jalon) =>
+    Object.keys(
+      JSON.parse(
+        readFileSync(
+          path.join(
+            BACKOFFICE_ROOT,
+            "tests",
+            "fixtures",
+            `frozen-keys-${jalon}.json`,
+          ),
+          "utf8",
+        ),
+      ) as Record<string, string>,
+    ).map((key) => key.split(".").pop() as string),
+  );
+  const sources = readKeySources(
+    [
+      path.join(BACKOFFICE_ROOT, ".."),
+      path.join(BACKOFFICE_ROOT, "..", "..", "packages"),
+    ],
+    [MESSAGES_FILE],
+  );
+
+  it("names no label that nothing reads", () => {
+    expect(sources.length).toBeGreaterThan(100);
+    expect(
+      findUnreadMessageNames({
+        messagesSource: readFileSync(MESSAGES_FILE, "utf8"),
+        sources,
+        exempt: FROZEN_NAMES,
+      }),
+    ).toEqual([]);
+  });
+
+  it("sees a label that nothing reads, and a frozen text that is read by no one (RUJ, the leave warning of the codes)", () => {
+    // built here, so that this very file is not the reader of the label it invents
+    const orphan = ["zz", "Orphan", "Label"].join("");
+    expect(
+      findUnreadMessageNames({
+        messagesSource: `export const messages = {\n  group: {\n    ${orphan}: "x",\n  },\n};`,
+        sources,
+        exempt: [],
+      }),
+    ).toEqual([orphan]);
+    expect(
+      findUnreadMessageNames({
+        messagesSource: readFileSync(MESSAGES_FILE, "utf8"),
+        sources,
+        exempt: [],
+      }),
+    ).toEqual([["leave", "Warning"].join("")]);
   });
 });

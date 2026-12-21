@@ -36,14 +36,11 @@ const UNREAD_JUSTIFIED: readonly string[] = [
 
 // A word of a module of classes that the build names no rule for, one line each. None is a class: the
 // words are the variants and sizes passed as arguments to the builders of classes
-// (`buttonClasses("danger", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, the layer names keying `layer-badge-classes`).
+// (`buttonClasses("secondary", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, the layer names keying `layer-badge-classes`).
 const CLASSES_JUSTIFIED: readonly string[] = [
-  "danger",
   "md",
   "success",
   "account",
-  "primary",
-  "lg",
   "secondary",
   "text",
   "info",

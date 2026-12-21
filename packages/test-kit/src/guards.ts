@@ -3046,3 +3046,244 @@ export function findTokenUseOutside(
     );
   return [...missing, ...uses];
 }
+
+// --- RUL-T2 (docs/mvp/jalons/rul/annexe.md): the keys of the messages that nothing reads ---------------------------
+// A key nobody reads is a text nobody sees: it costs a translation and hides the one that matters. The reader of a
+// key is found in the text of the sources, not in a type: a dotted path (`hub.items.account`) or a head
+// (`` `nav.${key}` ``), a tail (`` `${group}.title` ``) or, under a `useTranslations("account.details")`, the rest of
+// the path as a literal in the same file. A group read by the value of an enum of the contracts is named, and its
+// values must exist as literals somewhere. The detector under-reports on purpose: it never calls a read key unread.
+
+/** The text of a source file that may read a message. */
+export type KeySource = { file: string; text: string };
+
+const KEY_SOURCE_FILE = /\.(?:ts|tsx|mts|mjs|js|jsx)$/;
+const KEY_SOURCE_SKIPPED = new Set([
+  "node_modules",
+  ".next",
+  "test-results",
+  "blob-report",
+  "dist",
+  ".turbo",
+  "locales",
+]);
+
+/** Every source file under the folders, comments kept out, but for the files in `except` (absolute paths). */
+export function readKeySources(
+  folders: readonly string[],
+  except: readonly string[] = [],
+): KeySource[] {
+  const walk = (directory: string): string[] =>
+    readdirSync(directory).flatMap((entry) => {
+      if (KEY_SOURCE_SKIPPED.has(entry)) {
+        return [];
+      }
+      const full = path.join(directory, entry);
+      return statSync(full).isDirectory() ? walk(full) : [full];
+    });
+  const skipped = new Set(except.map((file) => path.resolve(file)));
+  return folders
+    .filter((folder) => existsSync(folder))
+    .flatMap(walk)
+    .filter(
+      (file) => KEY_SOURCE_FILE.test(file) && !skipped.has(path.resolve(file)),
+    )
+    .map((file) => ({
+      file,
+      text: withoutComments(readFileSync(file, "utf8")),
+    }));
+}
+
+/** The path of every leaf of a parsed locale file (an array index is a segment). */
+export function localeLeaves(
+  value: unknown,
+  trail: readonly string[] = [],
+): string[][] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) =>
+      localeLeaves(item, [...trail, String(index)]),
+    );
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, item]) =>
+      localeLeaves(item, [...trail, key]),
+    );
+  }
+  return [trail.slice()];
+}
+
+/** The paths (`namespace.a.b`) present in one locale and absent from the other, both ways. */
+export function findLocaleKeyGaps(
+  reference: Readonly<Record<string, unknown>>,
+  other: Readonly<Record<string, unknown>>,
+): string[] {
+  const pathsOf = (locale: Readonly<Record<string, unknown>>): Set<string> =>
+    new Set(
+      Object.entries(locale).flatMap(([namespace, tree]) =>
+        localeLeaves(tree).map((trail) => [namespace, ...trail].join(".")),
+      ),
+    );
+  const left = pathsOf(reference);
+  const right = pathsOf(other);
+  return [
+    ...[...left]
+      .filter((key) => !right.has(key))
+      .map((key) => `${key}: only in the first locale`),
+    ...[...right]
+      .filter((key) => !left.has(key))
+      .map((key) => `${key}: only in the second locale`),
+  ];
+}
+
+export type LocaleKeyRules = {
+  /** The locale of reference, by namespace as `useTranslations` names it (`brandProfile`), parsed. */
+  locale: Readonly<Record<string, unknown>>;
+  sources: readonly KeySource[];
+  /** `namespace.path` of the groups whose leaves are read by the value of an enum of the contracts. */
+  valueGroups: readonly string[];
+  /** `namespace.path` of keys that stay without a reader found: a text a test pins word for word (RG93). */
+  exempt?: readonly string[];
+};
+
+type KeyFile = {
+  namespaces: string[];
+  quoted: Set<string>;
+  heads: Set<string>;
+};
+
+const DOTTED_TOKEN = /[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+/g;
+const KEY_HEAD =
+  /(?:^|[^A-Za-z0-9_.])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)\.\$\{/g;
+const KEY_TAIL = /\}\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)/g;
+const QUOTED_TOKEN = /["'`]([A-Za-z0-9_.]+)["'`]/g;
+const TRANSLATIONS_CALL = /(?:useTranslations|getTranslations)\(([^)]*)\)/g;
+
+/** The proper prefixes of a path, joined (`a.b.c` gives `a`, `a.b`). */
+function prefixesOf(trail: readonly string[]): string[] {
+  return trail
+    .slice(0, -1)
+    .map((_, index) => trail.slice(0, index + 1).join("."));
+}
+
+/**
+ * RUL-T2, the keys of the web locale (FR) that no source reads: `namespace.path` of each. A key counts as read by the
+ * first of: a dotted path of two segments or more ending as its own, a dynamic head or tail that matches it, the rest
+ * of its path as a literal in a file that opens its namespace, a group read by value.
+ */
+export function findUnreadLocaleKeys(rules: LocaleKeyRules): string[] {
+  const suffixes = new Set<string>();
+  const heads = new Set<string>();
+  const tails = new Set<string>();
+  const literals = new Set<string>();
+  const filesByNamespace = new Map<string, KeyFile[]>();
+  for (const { text } of rules.sources) {
+    const file: KeyFile = {
+      namespaces: [],
+      quoted: new Set(),
+      heads: new Set(),
+    };
+    for (const [token] of text.matchAll(DOTTED_TOKEN)) {
+      const parts = token.split(".");
+      for (let from = 0; from < parts.length - 1; from += 1) {
+        suffixes.add(parts.slice(from).join("."));
+      }
+    }
+    for (const match of text.matchAll(KEY_HEAD)) {
+      heads.add(match[1] as string);
+      file.heads.add(match[1] as string);
+    }
+    for (const match of text.matchAll(KEY_TAIL)) {
+      tails.add(match[1] as string);
+    }
+    for (const match of text.matchAll(QUOTED_TOKEN)) {
+      file.quoted.add(match[1] as string);
+      literals.add(match[1] as string);
+    }
+    for (const match of text.matchAll(TRANSLATIONS_CALL)) {
+      const argument = match[1] as string;
+      const named =
+        /namespace:\s*["'`]([^"'`]*)["'`]/.exec(argument) ??
+        /^\s*["'`]([^"'`]*)["'`]\s*$/.exec(argument);
+      file.namespaces.push(named === null ? "" : (named[1] as string));
+    }
+    for (const namespace of new Set(file.namespaces)) {
+      filesByNamespace.set(namespace, [
+        ...(filesByNamespace.get(namespace) ?? []),
+        file,
+      ]);
+    }
+  }
+  const readByValue = (full: readonly string[]): boolean =>
+    rules.valueGroups.some((group) => full.join(".").startsWith(`${group}.`)) &&
+    literals.has(full[full.length - 1] as string);
+  const read = (namespace: string, trail: readonly string[]): boolean => {
+    const full = [namespace, ...trail];
+    for (let from = 0; from < trail.length; from += 1) {
+      const rest = trail.slice(from);
+      if (rest.length >= 2 && suffixes.has(rest.join("."))) {
+        return true;
+      }
+      if (prefixesOf(rest).some((head) => heads.has(head))) {
+        return true;
+      }
+    }
+    for (let from = 0; from < trail.length; from += 1) {
+      if (tails.has(trail.slice(from).join("."))) {
+        return true;
+      }
+    }
+    for (let opened = 0; opened < full.length; opened += 1) {
+      const rest = full.slice(opened);
+      for (const file of filesByNamespace.get(
+        full.slice(0, opened).join("."),
+      ) ?? []) {
+        if (
+          file.quoted.has(rest.join(".")) ||
+          prefixesOf(rest).some((head) => file.heads.has(head))
+        ) {
+          return true;
+        }
+      }
+    }
+    return readByValue(full);
+  };
+  return Object.entries(rules.locale).flatMap(([namespace, tree]) =>
+    localeLeaves(tree)
+      .filter((trail) => !read(namespace, trail))
+      .map((trail) => [namespace, ...trail].join("."))
+      .filter((key) => !(rules.exempt ?? []).includes(key)),
+  );
+}
+
+export type MessageNameRules = {
+  /** The text of the module of labels of the backoffice (`messages/fr.ts`), a French-only object (D36). */
+  messagesSource: string;
+  /** Every source but the module of labels itself. */
+  sources: readonly KeySource[];
+  /** Names that stay without a reader found by name: a frozen text, a code read by value. */
+  exempt: readonly string[];
+};
+
+/**
+ * RUL-T2, the labels of the backoffice that no source names: a property of the module of labels whose name appears
+ * nowhere else as a word. A name made of a dotted code (`price_band.under_100`, an event type) is read by the value
+ * the API sends, and stays.
+ */
+export function findUnreadMessageNames(rules: MessageNameRules): string[] {
+  const words = new Set<string>();
+  for (const { text } of rules.sources) {
+    for (const [word] of text.matchAll(/[\w$]+/g)) {
+      words.add(word);
+    }
+  }
+  const names = new Set<string>();
+  for (const match of withoutComments(rules.messagesSource).matchAll(
+    /^\s*(?:"([^"\n]+)"|([A-Za-z_$][\w$]*))\s*:/gm,
+  )) {
+    names.add((match[1] ?? match[2]) as string);
+  }
+  return [...names].filter(
+    (name) =>
+      !name.includes(".") && !rules.exempt.includes(name) && !words.has(name),
+  );
+}

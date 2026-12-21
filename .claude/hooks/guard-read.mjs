@@ -13,7 +13,7 @@ const MAX_BYTES = 30 * 1024;
 const MAX_LINES = 400;
 const MAX_SLICE_BYTES = 32 * 1024;
 const HINT =
-  'Find the slice first (Grep "^## <file>" -A 70 in docs/mvp/INDEX.md, or Grep the rule id), ' +
+  'Find the slice first (node .claude/scripts/jalon.mjs read toc:12 12@RG40, or Grep the rule id), ' +
   `then Read with offset and a limit of ${MAX_LINES} lines at most.`;
 
 const DOC_PATH = /\/docs\/mvp\/.+\.md$/i;

@@ -284,7 +284,7 @@ est partie ailleurs. Au MVP, une liste d'alertes suffit — le commercial conna�
 | Contrat en ligne, net créateur calculé par l'application, reversement | **A1**. Le commercial fait tout cela hors plateforme. Le montant et la commission sont négociés dans la conversation et portés au contrat hors plateforme. |
 | Mineurs | Régimes légaux spécifiques impossibles à outiller sans risque (**D15**). |
 | Agences et managers gérant plusieurs créateurs | Parcours et contrats différents. |
-| Pièces jointes dans la messagerie | Vecteur de contournement évident (un PDF contenant un numéro de téléphone) et surface de sécurité inutile. |
+| Pièces jointes **libres** dans la messagerie | Vecteur de contournement évident (un PDF contenant un numéro de téléphone) et surface de sécurité inutile. *(D112, 2026-12-19)* Images seulement, contrôlées par INFLUXX avant transmission dans le fil commun : `12` §F. |
 | Portugais et autres langues | Français et anglais au lancement. Le portugais est le premier candidat, avant l'ouverture du Brésil. |
 
 ### 6.3 Commercial et administrateur (backoffice)
@@ -482,7 +482,7 @@ Chaque lot passe la définition du « prêt à livrer » (skill `test-strategy`)
 | Module de contrat, signature électronique, encaissement, calcul et facturation de la commission | **A1**. Le commercial fait tout cela hors plateforme. Les tables « affaires » et « taux de commission » existent déjà, pour ne pas avoir à tout reprendre | **V2**, avec D9 (prestataire) et D25 (société) |
 | Algorithme de mise en relation | **D11** : aucune donnée pour le régler aujourd'hui. Le pilote la produit | Après le pilote |
 | Connexion aux API des réseaux sociaux (Instagram, TikTok) | Agréments longs et incertains. Challenge de bio temporaire au MVP, remplacé progressivement par OAuth (D65). **OAuth YouTube ajouté dès la fin du MVP**. | Fin de MVP (YouTube) / Après le pilote (autres) |
-| Pièces jointes libres dans la messagerie | Vecteur de contournement évident et surface de sécurité inutile | À rouvrir si un vrai besoin apparaît |
+| Pièces jointes libres dans la messagerie | Vecteur de contournement évident et surface de sécurité inutile | *(D112)* Images contrôlées au Lot 4 ; PDF et envoi libre restent exclus |
 | Messagerie en temps réel | Le rafraîchissement suffit au volume du pilote | Après le pilote |
 | Portefeuilles de clients cloisonnés | Le modèle de données les prépare, la règle d'accès reste ouverte | Dès que l'équipe dépasse 2-3 commerciaux |
 | Agences, comptes multi-utilisateurs | Parcours et contrats différents | Après le pilote |
@@ -566,7 +566,7 @@ Le suivi officiel est dans `decisions.md`. Ce tableau reprend les décisions né
 | # | Sujet | Arbitre | Statut | Échéance |
 |---|---|---|---|---|
 | **D29** | Durée de la fenêtre de non-contournement, régime asymétrique B2B / B2C | Fondateur + juriste | Ouverte | Lot 1 |
-| **D30** | Politique de signalement des coordonnées ; pièces jointes interdites | `product-owner` + `expert-ux` + Fondateur | Ouverte | Lot 4 |
+| **D30** | Politique de signalement des coordonnées | Fondateur | **Tranchée le 2026-12-19** : prévenir l'auteur, signaler au commercial, ni masquer ni bloquer ; documents joints : D112 | — |
 | **D31** | *Sans objet* — remplacée par **A8** : le commercial saisit lui-même l'issue de l'affaire, on ne la demande pas aux utilisateurs | — | Fermée | — |
 | **D32** | Portée rétroactive de la commission en V2 | Fondateur | **Tranchée (A5)** : clause posée dès le jour 1, usage suspendu pendant le pilote | — |
 | **D33** | Apollo et créateurs particuliers | `expert-conformite-rgpd` (**veto maintenu**) + juriste | **Orientation du fondateur (A7) : tous les inscrits**, prise contre la recommandation. `expert-conformite-rgpd` instruit ; **validation d'un juriste obligatoire avant la mise en ligne**. Risque inscrit, non levé | Lot 1 |

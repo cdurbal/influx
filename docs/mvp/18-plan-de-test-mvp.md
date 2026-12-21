@@ -1591,7 +1591,8 @@ détection.
 - [ ] I-3 : empreinte de tête de la chaîne publiée hors de la base
 - [ ] I-11 : contrôle croisé X3 (nocturne) et revue X4 (hebdomadaire) en place
 - [ ] **Non automatisable** : le fondateur a tranché **D39** (délai de traitement de la file), et le délai est **mesuré et affiché** au tableau de bord dès le premier jour
-- [ ] **Non automatisable** : **D30** tranchée (politique de signalement des coordonnées), y compris le traitement des cas N2 et N3 de la liste blanche (§6.4)
+- [ ] **D30** : tranchée le 2026-12-19 (prévenir l'auteur, signaler au commercial, ni masquer ni bloquer) ; cas N2 et N3 de la liste blanche (§6.4) : `12` RG47, CA91
+- [ ] **D112** : `03` **T20**, `04` §5.7.2 **TB1 à TB7** et `12` **CA82 à CA92** passent (documents, échange direct, récapitulatif, alerte sur un montant)
 - [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUXX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué
 
 ---
@@ -2055,7 +2056,7 @@ couples N1 à N3 des 16 états, `E2E_VISUAL=app`, local · **RUH-T5** : états s
 recherche à la sélection · **RUH-T7** : aucun montant (T16, six écrans) · **RUH-T8** : envoi groupé du profil et des demandes,
 une transaction, tout ou rien, RG12 au dépôt, propriété avant audience, sort de l'audience, RG88, T14 (base) · **RUH-T9** : étape
 « Réseaux », aucune visite n'ouvre de code, un clic = un appel, refus groupé, confirmation · **RUH-AX** : axe 0 à 375 et 1 440,
-FR et EN. **Familles RUR-T1 à T6** (D100, ligne 11b) : réseaux en liste et en pages, dérivées de CA75 à CA94 (`jalons/rur-reseaux-en-pages.md` §9) ; `RUR-AX` couvert par RUH-AX.
+FR et EN. **Familles RUR-T1 à T6** (D100, ligne 11b) : réseaux en liste et en pages, dérivées de CA75 à CA94 (`archives/jalons/rur-reseaux-en-pages.md` §9) ; `RUR-AX` couvert par RUH-AX.
 
 **Famille RUH-T10 (D107, recette n° 6 ; lignes R6c à R6e, critères `07` CA95 à CA103).** **R6c** (étape 4) : unitaires
 `creator-audience-view.test.ts` (complet, incomplet, vide ; principal ou non ; ligne partielle) et

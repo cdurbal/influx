@@ -1,8 +1,9 @@
 // The automated accessibility check of the browser journeys (J7T-4; docs/mvp/18 risk 8: automated
 // on the key screens, blocking on what it finds; the rest is a visual check). axe-core runs in the
-// page, on the rules of WCAG 2.1 A and AA only, and the journey fails on ANY violation: each one is
-// named with its rule and the elements it found. Each pass also records the titles of the screen
-// for TK3.1 (D75; 18 §12.6), read once every pass ran by charter-headings.spec.ts: no assertion here.
+// page, on the rules of WCAG 2.1 A and AA (the best practices too when a caller asks: RUL-T6), and the
+// journey fails on ANY violation: each one is named with its rule and the elements it found. Each pass also
+// records the titles of the screen for TK3.1 (D75; 18 §12.6), read once every pass ran by
+// charter-headings.spec.ts: no assertion here.
 import type { Page } from "@playwright/test";
 import axe from "axe-core";
 import { expect } from "./journey";
@@ -59,9 +60,17 @@ export async function expectHeadingOrder(
 export async function expectNoAxeViolation(
   page: Page,
   screen: string,
-  { wcag22 = false }: { wcag22?: boolean } = {},
+  {
+    wcag22 = false,
+    bestPractice = false,
+  }: { wcag22?: boolean; bestPractice?: boolean } = {},
 ): Promise<void> {
-  const tagsRun = wcag22 ? WCAG_22_TAGS : WCAG_AA_TAGS;
+  // RULT-1: the acceptance pass of RUL-T6 asks for the best practices (landmarks named apart among them, 05 §6);
+  // the journeys of CI keep the WCAG tags.
+  const tagsRun = [
+    ...(wcag22 ? WCAG_22_TAGS : WCAG_AA_TAGS),
+    ...(bestPractice ? ["best-practice"] : []),
+  ];
   if (!(await page.evaluate(() => "axe" in window))) {
     // Evaluated by the DevTools protocol, which the page's CSP does not govern: an injected
     // <script> would be refused by the backoffice's (no 'strict-dynamic', 03 §6.5), rightly.
@@ -119,7 +128,7 @@ export async function expectNoAxeViolation(
           .map((node) => node.target.join(" "))
           .join(", ")}`,
     ),
-    `axe, WCAG ${wcag22 ? "2.2" : "2.1"} AA, ${screen}`,
+    `axe, WCAG ${wcag22 ? "2.2" : "2.1"} AA${bestPractice ? " and best practices" : ""}, ${screen}`,
   ).toEqual([]);
   await recordHeadings(page, screen);
 }

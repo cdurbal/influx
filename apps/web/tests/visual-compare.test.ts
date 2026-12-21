@@ -30,6 +30,7 @@ import {
 import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
 import { RUJ_CAUSES } from "../e2e/visual/app-deviations-ruj";
 import { RUK_CAUSES } from "../e2e/visual/app-deviations-ruk";
+import { RUL_CAUSES } from "../e2e/visual/app-deviations-rul";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -54,6 +55,8 @@ import {
 } from "../e2e/support/visual/couples";
 import {
   FAMILY_SAMPLES,
+  MESSAGING_MOCKUP_COMMIT,
+  MESSAGING_MOCKUP_MANIFEST,
   MOCKUP_COMMIT,
   MOCKUP_DIRECTORY,
   MOCKUP_MANIFEST,
@@ -398,9 +401,18 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
     ),
   ].sort();
 
-  it("has the SHA-256 of 954e009 for every proto-*.html and every asset, nothing more", () => {
-    expect(files).toEqual(Object.keys(MOCKUP_MANIFEST).sort());
-    for (const file of files) {
+  it("has the SHA-256 of its frozen commit for every proto-*.html and every asset, nothing more", () => {
+    // Two closed manifests, no file in both: the survey of the Lot 3bis, the messaging of the Lot 4.
+    const frozen = [
+      ...Object.entries(MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, MOCKUP_COMMIT] as const,
+      ),
+      ...Object.entries(MESSAGING_MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, MESSAGING_MOCKUP_COMMIT] as const,
+      ),
+    ];
+    expect(files).toEqual(frozen.map(([file]) => file).sort());
+    for (const [file, frozenSha, commit] of frozen) {
       // The manifest is computed on the committed blobs (LF): fold the CRLF of a Windows checkout.
       const bytes = readFileSync(path.join(MOCKUP_DIRECTORY, file));
       const sha = createHash("sha256")
@@ -411,16 +423,19 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
           ),
         )
         .digest("hex");
-      expect(
-        sha,
-        `${file} changed after ${MOCKUP_COMMIT}: tell the founder`,
-      ).toBe(MOCKUP_MANIFEST[file]);
+      expect(sha, `${file} changed after ${commit}: tell the founder`).toBe(
+        frozenSha,
+      );
     }
   });
 
   it("counts 23 mockups, 138 states of the selector, 9 of the anchor, 147 states, 588 captures", () => {
     expect(MOCKUPS.map((mockup) => mockup.file)).toEqual(
-      files.filter((file) => file.startsWith("proto-")),
+      files.filter(
+        (file) =>
+          file.startsWith("proto-") &&
+          !Object.hasOwn(MESSAGING_MOCKUP_MANIFEST, file),
+      ),
     );
     const sum = (count: (mockup: (typeof MOCKUPS)[number]) => number) =>
       MOCKUPS.reduce((total, mockup) => total + count(mockup), 0);
@@ -516,6 +531,21 @@ describe("RU-19: the backoffice from 768 to 1 023 px is out of N1 to N3", () => 
     ).toBeNull();
   });
 });
+
+/** The couples of RUL line 03: the states that had none (the entry, the account, the steps of the profiles modified). */
+const RUL_03_COUPLES: ReadonlySet<string> = new Set([
+  "E20.3:email-codes",
+  "E20.3:email-fait",
+  "E20.6:donnees",
+  "E20.7:supprimer",
+  "E03.8:modif-1",
+  "E03.8:modif-2",
+  "E03.8:modif-4",
+  "E03.8:modif-5",
+  "E10.7:modif-1",
+  "E10.7:modif-3",
+  "E11.2:email-createur",
+]);
 
 describe("the couples mockup ↔ application", () => {
   const couple = (overrides: Partial<VisualCouple> = {}): VisualCouple => ({
@@ -647,6 +677,33 @@ describe("the couples mockup ↔ application", () => {
       "E21.5:comptes",
       "E21.6:apollo",
       "E21.7:sante",
+      "E02.1:resultats",
+      "E02.1:chargement",
+      "E02.1:vide",
+      "E02b.1:profil",
+      "E02b.1:ajoute",
+      "E02b.1:galerie",
+      "E09.1:liste",
+      "E09.1:liste-vide",
+      "E09.2:selection",
+      "E09.2:tableau",
+      "E09.3:demande",
+      "E09.3:demande-envoyee",
+      "E15.1:avant",
+      "E15.1:apres",
+      "E15.1:non-publie",
+      "E15.1:sans-visuel",
+      "E20.3:email-codes",
+      "E20.3:email-fait",
+      "E20.6:donnees",
+      "E20.7:supprimer",
+      "E03.8:modif-1",
+      "E03.8:modif-2",
+      "E03.8:modif-4",
+      "E03.8:modif-5",
+      "E10.7:modif-1",
+      "E10.7:modif-3",
+      "E11.2:email-createur",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -669,6 +726,10 @@ describe("the couples mockup ↔ application", () => {
         "proto-bo-fiche-compte.html",
         "proto-bo-recherche.html",
         "proto-bo-admin.html",
+        "proto-recherche.html",
+        "proto-profil-anonyme.html",
+        "proto-selections.html",
+        "proto-apercu.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -699,7 +760,9 @@ describe("the couples mockup ↔ application", () => {
   });
 
   it("hold the eleven couples of the entry: the visitor, the head and the main read part by part, the lines of E11a §3 and E11b §3, no mask", () => {
-    const entry = VISUAL_COUPLES.filter((one) => one.id.startsWith("E11"));
+    const entry = VISUAL_COUPLES.filter(
+      (one) => one.id.startsWith("E11") && !RUL_03_COUPLES.has(one.id),
+    );
     const names = (index: number) =>
       (entry[index]?.matrix ?? []).map((line) => line.name).sort();
     expect(names(0)).toEqual(
@@ -751,7 +814,9 @@ describe("the couples mockup ↔ application", () => {
   });
 
   it("hold the five couples of the account: a brand seeded, the page read whole against its mockup, the lines of E20a and E20b §3, the address masked where the mockup writes it", () => {
-    const account = VISUAL_COUPLES.filter((one) => one.id.startsWith("E20"));
+    const account = VISUAL_COUPLES.filter(
+      (one) => one.id.startsWith("E20") && !RUL_03_COUPLES.has(one.id),
+    );
     const line = (screen: string, lines: readonly number[]) =>
       lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
     expect(account.map((one) => one.matrix.map((probe) => probe.name))).toEqual(
@@ -779,6 +844,30 @@ describe("the couples mockup ↔ application", () => {
     expect(account.map((one) => one.masks.length)).toEqual([1, 1, 0, 0, 0]);
     for (const mask of account.flatMap((one) => one.masks)) {
       expect(mask.kind).toBe("account-email");
+    }
+  });
+
+  it("hold the eleven couples of RUL line 03: each state answered without a request that changes anything, its lines of E20a, E20b, E03b, E10b and E11a, the address masked nowhere", () => {
+    const own = VISUAL_COUPLES.filter((one) => RUL_03_COUPLES.has(one.id));
+    expect(own.map((one) => one.id)).toEqual([...RUL_03_COUPLES]);
+    expect(own.every((one) => one.app.prepare !== undefined)).toBe(true);
+    expect(own.map((one) => one.mockup.file)).toEqual([
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-compte.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil.html",
+      "proto-profil-marque.html",
+      "proto-profil-marque.html",
+      "proto-entree.html",
+    ]);
+    for (const each of own) {
+      expect(each.app.front, each.id).toBe("web");
+      expect(each.masks, each.id).toEqual([]);
+      expect(each.matrix.length, each.id).toBeGreaterThan(0);
     }
   });
 
@@ -892,6 +981,18 @@ describe("the couples mockup ↔ application", () => {
             true,
           );
           expect(Object.values(RUK_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
+        } else if (deviation.id.startsWith("RUL-")) {
+          // The search (E02.1), the anonymous profile (E02b.1), the selections (E09.1 to E09.3) and the preview of the creator (E15.1) of RUL-02, the account (E20.3, E20.6, E20.7), the profile steps (E03.8, E10.7) and the creator's door (E11.2) of RUL-03: written by cause, granted at F1 of RUL in 06b §7.
+          expect(deviation.status, deviation.id).toBe("granted");
+          expect(id, deviation.id).toMatch(
+            /^(E02\.1|E02b\.1|E09\.[123]|E15\.1|E20\.[367]|E03\.8|E10\.7|E11\.2):/,
+          );
+          expect(deviation.id.startsWith(`RUL-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(Object.values(RUL_CAUSES), deviation.id).toContain(
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUF-")) {

@@ -16,6 +16,7 @@
 import { RUH_DEVIATIONS } from "./app-deviations-ruh.ts";
 import { RUJ_DEVIATIONS } from "./app-deviations-ruj.ts";
 import { RUK_DEVIATIONS } from "./app-deviations-ruk.ts";
+import { RUL_DEVIATIONS } from "./app-deviations-rul.ts";
 
 export type SubmittedDeviation = {
   /** `RUB-11-D<n>`: the line of the table of the commit and of F1. */
@@ -21296,16 +21297,13 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
       "campaignRecord",
       [375, 768],
       [
-        'N1 page: aria line 72: "- complementary \\"Suivi de la campagne\\"" → "- region \\"Suivi\\":"',
-        'N1 page: aria line 73: "- text: 9 jours de candidatures" → "  - text: 24 jours de candidatures"',
-        'N1 page: aria line 74: "- link \\"Gérer\\":" → "  - link \\"Gérer\\":"',
-        'N1 page: aria line 75: "  - /url: {variable}" → "    - /url: {variable}"',
+        'N1 page: aria line 72: "- complementary \\"Suivi de la campagne\\"" → "- text: 24 jours de candidatures"',
+        'N1 page: aria line 73: "- text: 9 jours de candidatures" → null',
         'N1 page: aria line 76: "- region \\"Gérer la campagne\\":" → "- region \\"Suivi\\":"',
         'N1 page: aria line 78: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
         'N1 page: aria line 79: "  - paragraph: votre commercial INFLUX" → null',
-        'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" | region "Gérer la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | region "Suivi" | region "Suivi"',
+        'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" | region "Gérer la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | region "Suivi"',
         "N2 E18.1-S30[0] <div> height: 63.796875 → 57 (6.80 px > 1 px)",
-        "N2 E18.1-S30[0] <div> tag: div → section",
         "N2 E18.1-S31[0] <section> height: 271.59375 → 269.59375 (2.00 px > 1 px)",
       ],
     ),
@@ -22256,13 +22254,9 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
       "campaignRecord",
       [375, 768],
       [
-        'N1 page: aria line 74: "- complementary \\"Suivi de la campagne\\"" → "- region \\"Suivi\\":"',
-        'N1 page: aria line 75: "- text: À corriger" → "  - text: À corriger"',
-        'N1 page: aria line 76: "- link \\"Corriger\\":" → "  - link \\"Corriger\\":"',
-        'N1 page: aria line 77: "  - /url: {variable}" → "    - /url: {variable}"',
-        'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | region "Suivi"',
+        'N1 page: aria line 74: "- complementary \\"Suivi de la campagne\\"" → null',
+        'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique"',
         "N2 E18.1-S30[0] <div> height: 61.796875 → 57 (4.80 px > 1 px)",
-        "N2 E18.1-S30[0] <div> tag: div → section",
       ],
     ),
     rug(
@@ -22717,6 +22711,37 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
       ],
     ),
   ],
+  // RUL-02: the creator search, the anonymous profile, the selections and the preview, their differences written by cause in
+  // app-deviations-rul.ts.
+  "E02.1:resultats": [],
+  "E02.1:chargement": [],
+  "E02.1:vide": [],
+  "E02b.1:profil": [],
+  "E02b.1:ajoute": [],
+  "E02b.1:galerie": [],
+  "E09.1:liste": [],
+  "E09.1:liste-vide": [],
+  "E09.2:selection": [],
+  "E09.2:tableau": [],
+  "E09.3:demande": [],
+  "E09.3:demande-envoyee": [],
+  "E15.1:avant": [],
+  "E15.1:apres": [],
+  "E15.1:non-publie": [],
+  "E15.1:sans-visuel": [],
+  // RUL-03: the states of the account, the profile steps and the entry that had no couple, their differences written by cause in
+  // app-deviations-rul.ts.
+  "E20.3:email-codes": [],
+  "E20.3:email-fait": [],
+  "E20.6:donnees": [],
+  "E20.7:supprimer": [],
+  "E03.8:modif-1": [],
+  "E03.8:modif-2": [],
+  "E03.8:modif-4": [],
+  "E03.8:modif-5": [],
+  "E10.7:modif-1": [],
+  "E10.7:modif-3": [],
+  "E11.2:email-createur": [],
   // RUJ-01b: the dashboard, its differences written by cause in app-deviations-ruj.ts.
   "E04.1:matin": [],
   "E04.1:calme": [],
@@ -23721,6 +23746,7 @@ export const SUBMITTED_DEVIATIONS: DeviationsByCouple = Object.fromEntries(
       ...(RUH_DEVIATIONS[couple] ?? []),
       ...(RUJ_DEVIATIONS[couple] ?? []),
       ...(RUK_DEVIATIONS[couple] ?? []),
+      ...(RUL_DEVIATIONS[couple] ?? []),
     ],
   ]),
 );

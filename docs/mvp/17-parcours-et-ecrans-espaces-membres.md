@@ -100,7 +100,7 @@ traités ici.
 | « Contacter » directement depuis une carte | **Impossible** (A9). L'action est « demander une mise en relation », et le bouton **énonce le processus et son délai** (`10` RG52, D39) : promettre un contact immédiat fabrique la déception |
 | Score de compatibilité en pourcentage | **Interdit** (`10` RG5). Remplacé par la ligne « Proposé car : … », 2 à 4 raisons **vérifiables sur la carte** (`10` RG41) |
 | Onboarding en 8 étapes obligatoires avant d'entrer | Inscription en **3 écrans, sans mot de passe** (`05` RG2). Le profil se complète **après**, depuis l'espace, avec une complétude **factuelle et mesurable** (`06` RG61, `07` RG90) |
-| Messagerie « comme WhatsApp », pièces jointes libres | **Conversation à trois, commercial nommé, aucune pièce jointe** (`12` RG2, RG36). Un canal de documents séparé, contrôlé, sans contrat ni facture (`12` §F) |
+| Messagerie « comme WhatsApp », pièces jointes libres | **Conversation à trois, commercial nommé** (`12` RG2). Images jointes depuis la saisie, contrôlées par INFLUXX avant d'être transmises dans le fil commun, sans contrat ni facture (`12` §F, D112) |
 | Prix affiché « à partir de X € HT » | **Trois notions nommées côte à côte** côté créateur (`07` RG69), **coût total seul** côté marque (`06` RG32, `09` RG61). Jamais « HT » ni « TTC » tant que D7 est ouverte |
 | Badge « Vérifié » générique | Badge **par réseau, daté, avec ce qu'il n'affirme pas** (`08` RG4, RG10). C'est moins flatteur et c'est défendable devant une marque mécontente |
 
@@ -1226,7 +1226,11 @@ l'initiatrice (`13` RG111, condition `03` C(18)) ; si l'autre partie a ouvert l'
 
 Cet écran existe **à l'identique dans les deux espaces**, à trois différences près : le nom affiché
 de l'autre partie, le rappel de campagne, et le bloc « fiche de l'autre partie ». Il est spécifié
-une fois ici et référencé au §5.7.
+une fois ici et référencé au §5.8.
+
+*(D112, 2026-12-19)* La maquette fait foi pour la mise en page : écran 22 de l'audit
+(`docs/audit-ux-ui/prototypes/proto-messagerie.html`). Un membre a deux espaces, « À trois » et « INFLUXX · en privé »
+(`20` §7). Le wireframe ci-dessous reste la liste de ce que l'écran doit porter.
 
 ```
 Mobile 375                                    Desktop 1440
@@ -1270,8 +1274,8 @@ Mobile 375                                    Desktop 1440
 ├───────────────────────────────┤
 │ ┌───────────────────────────┐ │
 │ │ Écrire un message…        │ │  textarea auto-extensible, 1 à 10 000 car.
-│ └───────────────────────────┘ │  AUCUN bouton de fichier, aucun collage
-│ [◦ Documents]   [■ Envoyer]   │  d'image, aucun glisser-déposer (RG36)
+│ └───────────────────────────┘ │  document : ce bouton seulement, ni collage
+│ [i:paperclip]   [■ Envoyer]   │  d'image, ni glisser-déposer (RG36)
 └───────────────────────────────┘
 ```
 
@@ -1284,7 +1288,10 @@ Mobile 375                                    Desktop 1440
 | Messages système | Liste fermée de `12` RG14, rendus dans la langue du lecteur, jamais stockés en texte. Forme visuelle **distincte d'une bulle** |
 | Coordonnées | Restent masquées **après** l'ouverture (`12` RG29). Rien dans le fil ne les réaffiche |
 | Liens | Affichés en clair, **non cliquables** (`12` RG41) |
-| Documents | Onglet séparé (§4.8), jamais un trombone dans la zone de saisie |
+| Documents | Bouton « Ajouter un document » dans la zone de saisie, carte dans le fil, liste au panneau de contexte (§4.8, D112) |
+| Récapitulatif | Carte dans le fil commun : champs, accord de chaque partie écrit (« d'accord », « en attente »), `[■ Je suis d'accord]` pour la partie qui n'a pas répondu, « Un accord de principe, pas un contrat. » Remplacé : carte grisée **et** mot « remplacé » (`12` RG156 à RG161) |
+| Échange direct | « Écrire à INFLUXX », en tête de la liste des conversations : objet, puis message. Fil à un seul espace, sans sélecteur ni bandeau d'aparté, mention « Hors campagne » dans la liste (`12` RG147 à RG152) |
+| « Qui peut lire ? » | Parle de la supervision et, en privé, des lecteurs de cet espace. **Ne dit jamais que l'autre partie peut écrire à INFLUXX en privé** (`12` RG141, D112) |
 | Fil en pause / clos | Zone de saisie remplacée par un **encart explicatif écrit** ; le motif est neutre pour les parties (`12` RG32) |
 
 **La détection de coordonnées à l'envoi** — l'interaction la plus délicate du fil :
@@ -1317,39 +1324,34 @@ message d'explication temporaire (`12` RG40) · *accès refusé* un membre qui a
 dont il n'est pas participant obtient un **404 neutre**, jamais « conversation existante mais
 interdite » (`12` RG34) · *hors ligne* bandeau, saisie conservée localement, envoi différé manuel.
 
-### 4.8 M8 — Le canal de documents
+### 4.8 M8 — Les documents joints
 
-Onglet du fil, pas un bouton dans la zone de saisie : la distinction est **énoncée en une phrase**
-(`12` RG65) — « un message part tout de suite ; un document est contrôlé par INFLUXX avant d'être
-mis à disposition ».
+*(Réécrit le 2026-12-19, D112 : plus d'onglet.)* Le bouton « Ajouter un document » ouvre un menu : choix de
+l'image, puis du libellé (liste fermée, `12` RG69), avec la phrase de `12` RG65. Le document choisi s'affiche
+au-dessus du champ, retirable, avant l'envoi.
 
 ```
-┌───────────────────────────────────────────────────────────┐
-│ Documents de la mise en relation MER-2026-000123          │
-│ Images uniquement (PNG, JPEG, WebP). Contrat, devis et    │
-│ facture ne passent pas par ce canal.          12 RG68,70  │
-│                                                           │
-│ [□ Déposer un document]   Libellé : [Brief v]  liste      │
-│                                                fermée RG69│
-│ ┌───────────────────────────────────────────────────────┐ │
-│ │ ▣ moodboard.png · Brief · déposé par vous le 12 mars  │ │
-│ │   [i:clock] En cours de contrôle par INFLUXX — pas     │ │
-│ │   encore visible de l'autre partie.          RG72     │ │
-│ ├───────────────────────────────────────────────────────┤ │
-│ │ ▣ exemple.jpg · Exemple · Marque Alpha · 11 mars      │ │
-│ │   [i:check] Mis à disposition le 11 mars       RG74   │ │
-│ ├───────────────────────────────────────────────────────┤ │
-│ │ ▣ visuel.png · refusé le 10 mars — {motif typé}       │ │
-│ │   Visible de vous seul.                        RG73   │ │
-│ └───────────────────────────────────────────────────────┘ │
+┌ Dans le fil commun ───────────────────────────────────────┐
+│ ▣ Moodboard · vous, 12 mars                               │
+│   [i:clock] INFLUXX le contrôle, puis le transmet à        │
+│   Marque Alpha.                                     RG72  │
+│ ▣ Brief · Marque Alpha, 11 mars                     RG74  │
+│ ▣ Planning · vous, 10 mars                                │
+│   [i:x] Non transmis : {motif typé}. Visible de vous et   │
+│   d'INFLUXX.                                        RG73  │
+├ En privé avec INFLUXX ────────────────────────────────────┤
+│ ▣ Planning · vous, 12 mars       lisible aussitôt   RG71  │
 └───────────────────────────────────────────────────────────┘
 ```
 
-**États :** *vide* « Aucun document. Les documents sont contrôlés avant d'être partagés. » ·
+Le nom de fichier d'origine n'apparaît jamais (`12` RG69). Un clic ouvre l'image en grand, avec ses lecteurs et
+« Télécharger ».
+
+**États :** *vide* (panneau de contexte) « Aucun document partagé. » ·
 *chargement du dépôt* barre de progression **avec pourcentage écrit**, annulation possible ·
 *erreur de dépôt* type ou taille refusés → message nommant la contrainte, **le reste du formulaire
-est conservé** · *refusé* motif typé, visible du seul déposant · *succès* message système
-`document.available` dans le fil.
+est conservé** · *plafond de 10 atteint* message qui le dit, sans mention de l'autre partie (`12` RG68) ·
+*refusé* motif typé, visible du seul déposant · *succès* la carte du document dans le fil.
 
 ### 4.9 Les autres écrans de l'espace marque
 
@@ -2019,7 +2021,7 @@ dans le compteur** (`11` RG76).
 ### 5.8 C9 — Conversation, et les autres écrans créateur
 
 La conversation est **identique à §4.7** : même en-tête, même bandeau de supervision, même
-détection avant envoi, même interdiction de pièce jointe. Deux différences de contenu :
+détection avant envoi, mêmes documents joints (§4.8). Deux différences de contenu :
 
 | | Côté marque | Côté créateur |
 |---|---|---|

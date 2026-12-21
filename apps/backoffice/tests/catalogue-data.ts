@@ -168,3 +168,60 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     ].map(SCREEN),
   },
 ];
+
+/**
+ * RUL-01 (docs/mvp/jalons/rul/01.md; 22-refonte-ux-ui/02b §4, G-RU): the left-hand names of the table of the doubles
+ * and the one place each may stay, read as the copies in reprieve are (`findTransitionalCopies`). Row by row:
+ * - `SECTION_CLASSES` is the card of a form of a gesture (12 px between its lines, no variant of C03 or C04 draws it):
+ *   `ReviewBanners.tsx` (the release of a claim, K1) and the frame of the state board keep it;
+ * - `QueueTemplate` and `QueueFilterBar` stay, each once: the template is the page of queues 2 to 15 and is made of C58
+ *   (`DenseTable`), C32 (`Pager`), C08 and C02; the filter bar is the one of C30's pills over a native list, whose
+ *   state is the address's; `QueueSummary` is a type of the view model, never a component;
+ * - the classes of a description list (`DL`, `DT`, `DD`) are gone: C07 `PropertyList` draws the lists of the
+ *   review blocks; the five screens that still draw a `<dl>` of their own keep it, named here;
+ * - the confirmation of identity of `ActionFeedback` stays an inline panel (C05), the dialog C27 being the screens of E21.
+ */
+export const DUPLICATE_NAMES: readonly TransitionalCopyRule[] = [
+  {
+    name: "SECTION_CLASSES outside the frame of a gesture",
+    pattern: /\bSECTION_CLASSES\b/,
+    files: [
+      "src/components/bo-classes.ts",
+      "src/components/ReviewBanners.tsx",
+      "src/app/state-board/board-section.board.tsx",
+    ],
+  },
+  {
+    name: "a queue template",
+    pattern: /\bfunction QueueTemplate\b/,
+    files: ["QueueTemplate.tsx"].map(SCREEN),
+  },
+  {
+    name: "a filter bar of a queue",
+    pattern: /\bfunction QueueFilterBar\b/,
+    files: ["QueueFilterBar.tsx"].map(SCREEN),
+  },
+  {
+    name: "a summary of a queue drawn as a component",
+    pattern: /\bfunction QueueSummary\b/,
+    files: [],
+  },
+  {
+    name: "the classes of a description list",
+    pattern: /\b(?:DL|DT|DD)_CLASSES\b/,
+    files: [],
+  },
+  {
+    name: "a description list drawn by hand (C07)",
+    pattern: /<dl\b/,
+    files: [
+      "AccountBrandBlocks.tsx",
+      "AccountCreatorBlocks.tsx",
+      "BoShortcuts.tsx",
+      "HealthErrors.tsx",
+      "HealthStatus.tsx",
+      "ui/KeyFigures.tsx",
+      "ui/PropertyList.tsx",
+    ].map(SCREEN),
+  },
+];

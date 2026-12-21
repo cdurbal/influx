@@ -42,6 +42,29 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/creator-search-route.test.ts": 15,
   "db-tests/leads-campaign-reads.test.ts": 8,
   "db-tests/matching-party-blocks.test.ts": 10,
+  // L4A-01 (L4A-T1): introductions, their reasons and their transitions, 0401
+  "db-tests/introductions-core.test.ts": 27,
+  // L4A-02 (L4A-T2): submissions, drafts and the caps of the applications, 0402
+  "db-tests/introductions-caps.test.ts": 16,
+  // L4A-03 (L4A-T3): deals, born open and empty, 0403
+  "db-tests/billing-deals.test.ts": 19,
+  "db-tests/messaging-conversations.test.ts": 22,
+  // L4A-05 (L4A-T5): messages by channel, private channels sealed, 0405
+  "db-tests/t19-private-channels.test.ts": 23,
+  // L4A-06 (L4A-T6): introduction e-mails, journal and queueing, 0406
+  "db-tests/introductions-emails.test.ts": 12,
+  // L4A-07 (L4A-T7): the door that opens an introduction, and the withdrawal, 0407
+  "db-tests/matching-intro-open.test.ts": 21,
+  // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
+  "db-tests/matching-intro-reveal.test.ts": 22,
+  // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
+  "db-tests/matching-intro-claims.test.ts": 13,
+  // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
+  "db-tests/matching-intro-decisions.test.ts": 17,
+  // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
+  "db-tests/introductions-privacy.test.ts": 12,
+  // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
+  "db-tests/introduction-cycle-script.test.ts": 4,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -196,7 +219,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-publication.test.ts": 2,
   "db-tests/tm10-terms-route.test.ts": 7,
   // SAA-05: +2 Drizzle parity checks across the 11 tables of schema social (0353, 0354)
-  "db-tests/tm11-drizzle-parity.test.ts": 7,
+  "db-tests/tm11-drizzle-parity.test.ts": 8,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,

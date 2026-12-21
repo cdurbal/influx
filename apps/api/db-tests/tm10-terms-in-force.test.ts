@@ -610,9 +610,12 @@ describe("EC-62: identity.terms_in_force() is reached by influx_auth only", () =
              pg_catalog.aclexplode(coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
        where p.oid = ${FUNCTION}::regprocedure and a.privilege_type = 'EXECUTE'
        order by 1`;
+    // 0407 (L4A-07): influx_intro_owner, a definer no session reaches, reads the version in force the
+    // initiator of an introduction must have accepted, from its door only; no member role executes it
     expect(rows.map((row) => row.grantee)).toEqual([
       "influx_auth",
       "influx_identity_definer",
+      "influx_intro_owner",
     ]);
   });
 

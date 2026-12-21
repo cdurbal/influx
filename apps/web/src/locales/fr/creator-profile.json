@@ -678,8 +678,7 @@
     "on": "Les marques pourront vous trouver dans la recherche, une fois votre profil publié.",
     "off": "Vous êtes retiré de la recherche : vous ne recevrez plus de demande de marque.",
     "saved": "Enregistré",
-    "failed": "Ce réglage n'a pas pu être enregistré. Réessayez dans un instant.",
-    "row": "Visibilité dans la recherche"
+    "failed": "Ce réglage n'a pas pu être enregistré. Réessayez dans un instant."
   },
   "preview": {
     "title": "Ce que voit une marque",

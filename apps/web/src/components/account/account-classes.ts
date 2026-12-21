@@ -2,7 +2,6 @@
 // (src/components/auth/auth-classes.ts) they share. Members' register, dark theme, mobile first
 // (skill design-system-influx); every value is a token of src/styles/tokens.css (CA22, G3).
 import { cn } from "@/components/ui/class-names";
-import { buttonClasses } from "@/components/member/ui/button-classes";
 import {
   sectionClasses,
   sectionTitleClasses,
@@ -10,12 +9,6 @@ import {
 import { noticeClasses } from "@/components/member/ui/notice-classes";
 import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
 import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
-
-/**
- * A destructive action: a solid red button, light text, INFLUXX pill (zone-de-danger fiche §5).
- * Its label says what it does (17 §6.3, never an icon alone); offline (`aria-disabled`) it is grey.
- */
-export const DESTRUCTIVE_BUTTON_CLASSES = buttonClasses("danger", "md");
 
 /** A success: teal, a family distinct from the brand green (skill design-system-influx). */
 export const SUCCESS_CLASSES = noticeClasses("success");

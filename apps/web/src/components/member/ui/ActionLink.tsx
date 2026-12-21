@@ -17,6 +17,8 @@ export type ActionLinkProps = AriaAttributes & {
   onClick?: MouseEventHandler<HTMLElement>;
   /** The state of a `save`, as `aria-pressed`. */
   pressed?: boolean;
+  /** `false` on a `go` the mockup draws without its chevron (the request link of the head of the search). */
+  chevron?: boolean;
   /** 14 px instead of 16 (a `go` in a dense row). */
   dense?: boolean;
   /** The text read after the label of a link that opens in a new tab (already translated): its presence opens it. */
@@ -38,6 +40,7 @@ export function ActionLink({
   onClick,
   pressed,
   dense = false,
+  chevron = true,
   external,
   className,
   children,
@@ -53,7 +56,7 @@ export function ActionLink({
       {external === undefined ? null : (
         <span className="sr-only"> {external}</span>
       )}
-      {variant === "go" ? (
+      {variant === "go" && chevron ? (
         <ChevronRightIcon
           aria-hidden="true"
           className={actionLinkChevronClasses(dense)}

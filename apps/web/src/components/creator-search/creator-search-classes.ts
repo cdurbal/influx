@@ -7,6 +7,7 @@ import {
   BUTTON_BASE_CLASSES,
   BUTTON_VARIANT_CLASSES,
 } from "@/components/member/ui/button-classes";
+import { FILTER_SELECT_CLASSES } from "@/components/member/ui/filter-bar-classes";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
 import { cn } from "@/components/ui/class-names";
@@ -40,6 +41,23 @@ export const SEARCH_CONTEXT_CLASSES =
 export const SEARCH_INLINE_FIELD_CLASSES =
   "inline-flex min-h-(--size-touch-target) items-center gap-1";
 
+/**
+ * « Liée à » alone (RULU-1): a native select is as wide as its longest option, here a campaign title of up to 140
+ * characters. The field never passes its line: its label stays on one line, the list shrinks and cuts its value with an
+ * ellipsis (the open list shows each title whole). Its wrapper is that of C30 without `shrink-0`, which the scrolling
+ * bar of the filters needs and this line must not have.
+ */
+export const SEARCH_CAMPAIGN_FIELD_CLASSES = cn(
+  SEARCH_INLINE_FIELD_CLASSES,
+  "max-w-full min-w-0 whitespace-nowrap",
+);
+export const SEARCH_CAMPAIGN_WRAPPER_CLASSES =
+  "relative inline-flex min-w-0 items-center";
+export const SEARCH_CAMPAIGN_SELECT_CLASSES = cn(
+  FILTER_SELECT_CLASSES,
+  "min-w-0 max-w-full truncate",
+);
+
 /** The explanation of the sort (C26 `fold`, B Q15): its text under its summary when open, no height animated. */
 export const SEARCH_SORT_EXPLAIN_CLASSES = "min-w-0";
 
@@ -54,8 +72,14 @@ export const SEARCH_SELECTION_LINK_CLASSES = cn(
 
 export const SEARCH_HEART_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
-/** The link of the head to the request (S02), from 1 024 px: its sparkles, 44 px high. */
-export const SEARCH_REQUEST_HEAD_CLASSES = "max-lg:hidden";
+/** The link of the head to the request (S02), from 1 024 px: a `go` of one line, without chevron, 44 px high. */
+export const SEARCH_REQUEST_HEAD_CLASSES = "whitespace-nowrap max-lg:hidden";
+
+/** Its sparkles, 2 px to the right on hover as the icon of a `go`, motion allowed. */
+export const SEARCH_REQUEST_ICON_CLASSES = cn(
+  SEARCH_HEART_ICON_CLASSES,
+  "transition-lift motion-safe:group-hover:translate-x-(--size-nudge)",
+);
 
 /** The count band and the results take the focus from the app, never from the keyboard: no ring (like the titles). */
 export const SEARCH_FOCUS_TARGET_CLASSES = "focus-visible:outline-none";
@@ -120,15 +144,6 @@ export const SELECTION_BAR_ACTIONS_CLASSES = "flex items-center gap-3";
 
 export const SELECTION_BAR_REQUEST_CLASSES = "max-sm:text-xs";
 
-/** « Proposé car »: an affirmation of INFLUXX, not a statement of the creator, so it sits on a raised ground. */
-export const SEARCH_REASONS_CLASSES = cn(
-  "flex flex-col gap-2 rounded-md bg-surface-raised p-4",
-  "border-(length:--border-width-thin) border-border-default",
-);
-
-export const SEARCH_REASON_LIST_CLASSES =
-  "m-0 flex list-none flex-col gap-1 p-0 text-sm text-text-primary";
-
 /** The actions under a card or a profile: the add button, the way to the profile or to the request. */
 export const CARD_ACTIONS_CLASSES = "flex flex-col gap-3";
 
@@ -139,9 +154,6 @@ export const CARD_ACTION_ROW_CLASSES = "flex flex-wrap items-center gap-3";
  * reduced motion (02c C06 « nouvelle »). The row is not the component's to mark, so the list does it.
  */
 export const LIST_FRESH_CLASSES = "[&>li:first-child]:animate-flash";
-
-/** The creators of a list: one column, two from xl, like the grid of the search. */
-export const LIST_ITEMS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 
 /** A form of a screen of the lists: its fields stacked, its action under them. */
 export const FORM_CLASSES = "flex flex-col gap-4";

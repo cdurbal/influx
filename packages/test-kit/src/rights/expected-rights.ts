@@ -2519,6 +2519,430 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0401 (L4A line 01, l4a/modele.md §3, §12 avis 2): the introduction and its lists. No member
+  // right (their read is the projection read_own_introductions(), 0408; a RESTRICTIVE policy
+  // refuses every row to the members); agents and admins read in aal2 the 26 queue columns of an
+  // introduction (never the accounts, the campaign, the texts, the terms nor the search) and the
+  // two lists; nobody reads the transitions nor the counters; nobody writes (03 T18 h).
+  {
+    table: "matching.introductions",
+    source:
+      "0401 (04 §5.6, 13 RG20 to RG27; l4a/modele §2, §3): the introduction, written by the doors " +
+      "of influx_intro_owner only, its queue columns read by an agent or an admin in aal2",
+    probeColumn: "reference",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0401 (modele §3): agent and admin read the queue columns in aal2, never write them",
+      },
+    }),
+  },
+  {
+    table: "matching.rejection_reasons",
+    source:
+      "0401 (04 §5.6 list A; 13 RG83, 11 RG92): the typed reasons of a refusal by INFLUXX and the " +
+      "refusal B marker",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0401 (modele §3): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "matching.decline_reasons",
+    source:
+      "0401 (04 §5.6 list B; 13 RG82 to RG87): the reasons of a party that declines, never told " +
+      "to the other party",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0401 (modele §3): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "matching.introduction_transitions",
+    source:
+      "0401 (04 §5.6): the legal state changes, read by the trigger of the transitions only",
+    probeColumn: "from_status",
+    expected: {},
+  },
+  {
+    table: "matching.reference_counters",
+    source:
+      "0401 (04 § reference_counters): the yearly counter of the references, read by the opening " +
+      "door only (0407)",
+    probeColumn: "year",
+    expected: {},
+  },
+  // 0402 (L4A line 02, l4a/modele.md §3, §6, §9): the submissions, no right to anybody (the member
+  // reads its own through read_own_introductions(), 0408, EC-L4A-02-8; no agent nor admin right:
+  // the texts come through the claim, 0409; not appendOnly: erasure and purge), written by the doors of
+  // influx_intro_owner (0407); the drafts, the creator's alone; the quota of a creator, written by
+  // the counter alone. The formats of a draft come before the draft: the delete probe of the draft
+  // takes its formats with it (cascade).
+  {
+    table: "matching.interest_submissions",
+    source:
+      "0402 (04 §5.6, modele §4, §6): one submission per party per introduction, append-only, no " +
+      "rate nor currency (D78)",
+    probeColumn: "kind",
+    ownerColumn: "submitted_by_account_id",
+    expected: {},
+  },
+  {
+    table: "matching.interest_submission_formats",
+    source:
+      "0402 (04 §5.6): the formats offered by a submission, append-only, served by the projection",
+    probeColumn: "format_code",
+    ownerColumn:
+      "(select s.submitted_by_account_id from matching.interest_submissions s where s.id = submission_id)",
+    expected: {},
+  },
+  {
+    table: "matching.application_draft_formats",
+    source:
+      "0402 (11 RG52): the formats preselected in a draft, deleted with it",
+    probeColumn: "format_code",
+    ownerColumn: "creator_account_id",
+    insertTemplate:
+      "insert into matching.application_draft_formats " +
+      "(creator_account_id, campaign_id, network_code, format_code) " +
+      `values ($1, '${CAMPAIGN_IDS.b}', 'youtube', 'youtube_short')`,
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+        insert: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+        delete: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's own drafts",
+        },
+      },
+    },
+  },
+  {
+    table: "matching.application_drafts",
+    source:
+      "0402 (04 §5.6, 11 RG52): the draft of an application, never an introduction nor counted",
+    probeColumn: "campaign_id",
+    ownerColumn: "creator_account_id",
+    updateSet: "pitch = pitch",
+    insertTemplate:
+      "insert into matching.application_drafts (creator_account_id, campaign_id, pitch) " +
+      `values ($1, '${CAMPAIGN_IDS.a}', 'T2 probe draft')`,
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        insert: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        update: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+        delete: {
+          form: "propre",
+          source: "0402 (04 §5.6): the creator's alone, no agent right",
+        },
+      },
+    },
+  },
+  {
+    table: "matching.application_quotas",
+    source:
+      "0402 (modele §9): P1 and P2 of a creator, written by matching.count_application() alone",
+    probeColumn: "creator_account_id",
+    expected: {},
+  },
+  // 0407 (L4A line 07, l4a/modele.md §9, §12): the daily proposals of an agent and the register of the
+  // refusals, written by the bodies of matching.open_introduction() (influx_intro_owner) alone; no
+  // right to any member, agent nor admin (a RESTRICTIVE policy refuses every row to the members).
+  {
+    table: "matching.proposal_quotas",
+    source:
+      "0407 (13 RG53; modele §9): the proposals of an agent on a UTC day, written by " +
+      "matching.open_proposal_batch() alone",
+    probeColumn: "agent_account_id",
+    expected: {},
+  },
+  {
+    table: "matching.open_refusals",
+    source:
+      "0407 (modele §12 point 7): the last register line of a refusal per account and code, written " +
+      "by matching.open_member_introduction() alone",
+    probeColumn: "refusal_code",
+    expected: {},
+  },
+  // 0406 (L4A line 06, l4a/modele.md §10): the send journal of the e-mails of an introduction,
+  // written with its queue line by matching.queue_introduction_email() (influx_intro_owner) alone;
+  // agents and admins read it in aal2 (identifiers, codes, dates); nothing to any member (a
+  // RESTRICTIVE policy refuses every row); nobody updates nor deletes before L4D.
+  {
+    table: "matching.introduction_emails",
+    source:
+      "0406 (04 §5.6, 13 RG79; l4a/modele §10): the journal of the e-mails of an introduction, no " +
+      "address, no text, read by an agent or an admin in aal2",
+    probeColumn: "email_kind",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0406 (modele §10): agent and admin read the journal in aal2, never write it",
+      },
+    }),
+  },
+  // 0403 (L4A line 03, 04 §5.9, 14 RG12, RG22, RG75): the deal, born open and empty at the reveal by
+  // influx_intro_owner (0408), its journal written by its trigger alone, its three lists; agents
+  // and admins read them in aal2 and write nothing (D50: from Lot 5); nothing on the transitions;
+  // no member right. The journal is append-only but not flagged here (EC-L4A-03-8: T3.1 lists the
+  // tables of Lots 0 to 2); db-tests/billing-deals.test.ts proves its guard.
+  {
+    table: "billing.deals",
+    source:
+      "0403 (04 §5.9): one deal per revealed introduction, born open and empty, read in aal2",
+    probeColumn: "state",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0403 (04 §5.9, D50): agent and admin read in aal2, write nothing at Lot 4",
+      },
+    }),
+  },
+  {
+    table: "billing.deal_field_changes",
+    source:
+      "0403 (04 §5.9, 14 RG75): every change of a field of a deal, append-only, by trigger",
+    probeColumn: "field_name",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG75): agent and admin read the journal in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.lost_reasons",
+    source: "0403 (14 RG22): the closed list of the reasons a deal is lost",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG22): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.cancellation_reasons",
+    source: "0403 (14 RG22, E5): why a signed deal is cancelled",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 RG22): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.non_monetary_reasons",
+    source: "0403 (14 E4): why a collaboration has a zero amount",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0403 (14 E4): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "billing.deal_state_transitions",
+    source:
+      "0403 (14 RG12): the legal state changes of a deal, read by the trigger of the transitions only",
+    probeColumn: "from_state",
+    expected: {},
+  },
+  // 0404 (L4A line 04, 04 §5.7, §5.7.2, l4a/modele.md §8, 12 RG32): the conversation, born open and
+  // blank by influx_intro_owner (0408, L4J); a member reads ITS conversation without any reason,
+  // comment or internal author, and its own participant row; agents and admins read in aal2 (the
+  // subject apart) and write nothing before L4G; nothing on the transitions; the lists never to a
+  // member. db-tests/messaging-conversations.test.ts proves the guards (L4A-T4).
+  {
+    table: "messaging.conversations",
+    source:
+      "0404 (04 §5.7, D112): the conversation of a revealed introduction or of a direct exchange",
+    probeColumn: "state",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0404 (12 RG32, RG33): a participant reads its conversation, never a reason nor an internal author",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "0404 (l4a/modele.md §8): agent and admin read in aal2, no content, write nothing before L4G",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_participants",
+    source:
+      "0404 (04 §5.7, 12 RG2, RG8): who takes part in a conversation, since when and until when",
+    probeColumn: "participant_role",
+    ownerColumn: "account_id",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "propre",
+          source:
+            "0404 (EC-L4A-04-6): a member reads its own participant row, never who added it",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source: "0404 (l4a/modele.md §8): agent and admin read in aal2",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.pause_reasons",
+    source: "0404 (04 §5.7, 12 RG17): why an agent pauses a conversation",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0404 (12 RG32): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.closure_reasons",
+    source: "0404 (12 RG20, RG151): why an agent closes a conversation",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source: "0404 (12 RG32): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.conversation_state_transitions",
+    source:
+      "0404 (04 §5.7): the legal state changes of a conversation, read by the trigger of the transitions only",
+    probeColumn: "from_state",
+    expected: {},
+  },
+  {
+    table: "messaging.messages",
+    source:
+      "0405 (04 §5.7, §5.7.1, 12 RG120): a message in ONE channel, never modified nor deleted",
+    probeColumn: "channel",
+    ownerColumn: "sender_account_id",
+    // $1 writes in the first conversation where it takes part, in its private channel (common for
+    // an agent): a member never reads sender_account_id, so the propre probes are on insert only
+    insertTemplate:
+      "insert into messaging.messages (conversation_id, channel, kind, sender_account_id, sender_role, body) values (" +
+      "(select p.conversation_id from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "(select case p.participant_role when 'advertiser' then 'advertiser_private' when 'creator' then 'creator_private' else 'common' end from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1)::messaging.message_channel, " +
+      "'member', $1, " +
+      "(select p.participant_role from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "'A T2 probe message')",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (2)): a member reads common and its own private channel, in its conversations",
+        },
+        insert: {
+          form: "propre",
+          source:
+            "0405 (04 §5.7.1 (2)): a member writes as itself, active participant, in its channels",
+        },
+      }),
+      forRoles(INTERNAL, {
+        insert: {
+          form: "propre",
+          source:
+            "0405 (EC-L4A-05-1): agent and admin write in aal2 as active agent participants, read nothing",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_channel_activity",
+    source:
+      "0405 (04 §5.7.1 (3)): the date of the last message of each channel, written by the trigger only",
+    probeColumn: "last_message_at",
+    expected: merge(
+      forRoles(MEMBERS, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (3)): the activity of the channels a member reads, the same constant lists",
+        },
+      }),
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "0405 (04 §5.7.1 (3)): agent and admin read the dates in aal2 (a date is not a content)",
+        },
+      }),
+    ),
+  },
+  {
+    table: "messaging.conversation_reads",
+    source:
+      "0405 (04 §5.7.1 (4)): the read cursor of a member in each of its channels",
+    probeColumn: "channel",
+    ownerColumn: "account_id",
+    updateSet: "last_read_message_id = last_read_message_id",
+    insertTemplate:
+      "insert into messaging.conversation_reads (conversation_id, account_id, channel, last_read_message_id) values (" +
+      "(select p.conversation_id from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
+      "$1, " +
+      "(select case p.participant_role when 'advertiser' then 'advertiser_private' else 'creator_private' end from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1)::messaging.message_channel, " +
+      "null) on conflict (conversation_id, account_id, channel) do update set last_read_message_id = excluded.last_read_message_id",
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4), avis S 6): a member reads its own cursors",
+      },
+      insert: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4)): a member writes its own cursors, in its channels",
+      },
+      update: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (4)): a member moves its own cursors, never their keys",
+      },
+    }),
+  },
   // 0353 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -2655,6 +3079,41 @@ export const FOREIGN_SCHEMAS_OWNED_BY_MIGRATION_ROLE = [
   "_realtime",
   "extensions",
 ] as const;
+
+/**
+ * 0401 (l4a/modele.md §3): the queue columns of matching.introductions that agents and admins read
+ * in aal2. Never advertiser_account_id, creator_account_id, campaign_id, origin_reason,
+ * decline_comment, declined_by_account_id, the two terms ids nor source_search_query_id (the
+ * identities and the texts come through the claim, 0409).
+ */
+export const INTRODUCTION_QUEUE_COLUMNS: readonly string[] = [
+  "id",
+  "reference",
+  "origin",
+  "status",
+  "proposal_batch_id",
+  "owner_agent_id",
+  "advertiser_country_at_intro",
+  "creator_country_at_intro",
+  "advertiser_accepted_at",
+  "creator_accepted_at",
+  "identity_revealed_at",
+  "rejection_reason_code",
+  "expiry_reason",
+  "declining_side",
+  "decline_reason_code",
+  "declined_at",
+  "sla_due_at",
+  "claimed_by_agent_id",
+  "claimed_at",
+  "claim_expires_at",
+  "decided_at",
+  "seconds_to_claim",
+  "seconds_to_decision",
+  "sla_breached",
+  "created_at",
+  "updated_at",
+];
 
 /**
  * T2.7: the EXACT snapshot of the privileges held by the roles of the closed list of 03 P7 on our
@@ -8401,6 +8860,557 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_privacy_definer|column|profiles.creator_public_networks.${column}|SELECT`,
   ),
+  // 0401 (L4A line 01, l4a/modele.md §3, §12 avis 2): agents and admins read in aal2 the queue
+  // columns of an introduction and the two lists of reasons; no write, nothing to any member
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|schema|matching|USAGE`,
+    `${role}|table|matching.rejection_reasons|SELECT`,
+    `${role}|table|matching.decline_reasons|SELECT`,
+    ...INTRODUCTION_QUEUE_COLUMNS.map(
+      (column) => `${role}|column|matching.introductions.${column}|SELECT`,
+    ),
+  ]),
+  // 0402 (L4A line 02, l4a/modele.md §3, §9): no member right on a submission (EC-L4A-02-8); the
+  // creator reads and writes its own drafts; the counter (influx_intro_owner) reads four keys and
+  // max_applications, writes the quota of a creator and the counter of a campaign
+  "influx_creator|schema|matching|USAGE",
+  ...["creator_account_id", "campaign_id", "network_code", "format_code"].map(
+    (column) =>
+      `influx_creator|column|matching.application_draft_formats.${column}|INSERT,SELECT`,
+  ),
+  "influx_creator|table|matching.application_draft_formats|DELETE",
+  ...["pitch", "concept", "accepts_gift", "available_on_period"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT,UPDATE`,
+  ),
+  ...["creator_account_id", "campaign_id"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT`,
+  ),
+  ...["created_at", "updated_at"].map(
+    (column) =>
+      `influx_creator|column|matching.application_drafts.${column}|SELECT`,
+  ),
+  "influx_creator|table|matching.application_drafts|DELETE",
+  "influx_intro_owner|schema|matching|USAGE",
+  "influx_intro_owner|schema|campaigns|USAGE",
+  "influx_intro_owner|schema|backoffice|USAGE",
+  "influx_intro_owner|column|backoffice.operational_settings.key|SELECT",
+  "influx_intro_owner|column|backoffice.operational_settings.value|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.id|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.max_applications|SELECT",
+  "influx_intro_owner|column|campaigns.campaigns.active_applications_count|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.creator_account_id|INSERT,SELECT",
+  "influx_intro_owner|column|matching.application_quotas.active_applications_count|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.recent_submitted_at|SELECT,UPDATE",
+  "influx_intro_owner|column|matching.application_quotas.updated_at|UPDATE",
+  "influx_intro_owner|function|matching.count_application()|EXECUTE",
+  // 0403 (L4A line 03, 04 §5.9, D50): agents and admins read the deals, their journal and the three
+  // lists in aal2, write nothing; influx_intro_owner gives birth to a deal (three columns) and owns
+  // the journal trigger, which writes the journal columns; nothing to any member
+  "influx_agent|schema|billing|USAGE",
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    [
+      "deals",
+      "deal_field_changes",
+      "lost_reasons",
+      "cancellation_reasons",
+      "non_monetary_reasons",
+    ].map((table) => `${role}|table|billing.${table}|SELECT`),
+  ),
+  "influx_intro_owner|schema|billing|USAGE",
+  // 0410 (L4A line 10, modele §2): the move of a deal's owner at a reassignment, nothing else read
+  "influx_intro_owner|column|billing.deals.id|SELECT",
+  "influx_intro_owner|column|billing.deals.introduction_id|INSERT,SELECT",
+  "influx_intro_owner|column|billing.deals.owner_agent_id|INSERT,UPDATE",
+  "influx_intro_owner|column|billing.deals.revealed_at|INSERT",
+  ...[
+    "deal_id",
+    "field_name",
+    "old_value",
+    "new_value",
+    "changed_by_account_id",
+    "changed_at",
+    "reason",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|billing.deal_field_changes.${column}|INSERT`,
+  ),
+  "influx_intro_owner|function|billing.journal_deal_field_changes()|EXECUTE",
+  // 0404 (L4A line 04, 04 §5.7, l4a/modele.md §8, 12 RG32): members read their conversation without
+  // any reason, comment, internal author nor counter, and their own participant row without its
+  // adder; agents and admins read in aal2 every column but the subject, the participants and the two
+  // lists; influx_intro_owner gives birth to a conversation and its participants; nothing writes else
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+    "influx_intro_owner",
+  ].map((role) => `${role}|schema|messaging|USAGE`),
+  ...["influx_advertiser", "influx_creator"].flatMap((role) => [
+    ...[
+      "id",
+      "kind",
+      "introduction_id",
+      "direct_account_id",
+      "subject",
+      "state",
+      "opened_at",
+      "paused_at",
+      "closed_at",
+      "reopened_at",
+      "archived_at",
+      "created_at",
+      "updated_at",
+    ].map(
+      (column) => `${role}|column|messaging.conversations.${column}|SELECT`,
+    ),
+    ...[
+      "id",
+      "conversation_id",
+      "account_id",
+      "participant_role",
+      "joined_at",
+      "left_at",
+      "created_at",
+    ].map(
+      (column) =>
+        `${role}|column|messaging.conversation_participants.${column}|SELECT`,
+    ),
+  ]),
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    ...[
+      "id",
+      "kind",
+      "introduction_id",
+      "direct_account_id",
+      "state",
+      "opened_at",
+      "paused_at",
+      "pause_reason_code",
+      "paused_by_account_id",
+      "pause_comment",
+      "closed_at",
+      "closure_reason_code",
+      "closed_by_account_id",
+      "closure_comment",
+      "reopened_at",
+      "reopened_by_account_id",
+      "reopen_count",
+      "archived_at",
+      "author_is_internal",
+      "created_at",
+      "updated_at",
+    ].map(
+      (column) => `${role}|column|messaging.conversations.${column}|SELECT`,
+    ),
+    ...["conversation_participants", "pause_reasons", "closure_reasons"].map(
+      (table) => `${role}|table|messaging.${table}|SELECT`,
+    ),
+  ]),
+  // 0405 widens the reads of influx_intro_owner for its message triggers (EC-L4A-05-7): the
+  // introduction of a conversation, the role of a participant
+  ...["id", "kind", "introduction_id", "direct_account_id"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversations.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|messaging.conversations.subject|INSERT",
+  ...["conversation_id", "account_id", "participant_role"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_participants.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|messaging.conversation_participants.added_by_account_id|INSERT",
+  // 0405 (L4A line 05, 04 §5.7, §5.7.1, 12 RG120): a member reads the messages of its two channels
+  // without their author's account id, writes as itself, reads the activity of the same channels and
+  // its own cursors; agents and admins write in aal2 without reading a message, and read the dates;
+  // influx_intro_owner writes the system messages and owns the two definers, with what they read
+  ...["influx_advertiser", "influx_creator"].flatMap((role) => [
+    ...["id", "conversation_id", "channel", "kind", "sender_role", "body"].map(
+      (column) => `${role}|column|messaging.messages.${column}|INSERT,SELECT`,
+    ),
+    `${role}|column|messaging.messages.sender_account_id|INSERT`,
+    ...["system_event_code", "system_params", "created_at"].map(
+      (column) => `${role}|column|messaging.messages.${column}|SELECT`,
+    ),
+    ...["conversation_id", "channel", "last_message_at"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_channel_activity.${column}|SELECT`,
+    ),
+    ...["conversation_id", "account_id", "channel"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_reads.${column}|INSERT,SELECT`,
+    ),
+    `${role}|column|messaging.conversation_reads.last_read_message_id|INSERT,SELECT,UPDATE`,
+    ...["last_read_at", "updated_at"].map(
+      (column) =>
+        `${role}|column|messaging.conversation_reads.${column}|SELECT`,
+    ),
+  ]),
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    ...[
+      "id",
+      "conversation_id",
+      "channel",
+      "kind",
+      "sender_account_id",
+      "sender_role",
+      "body",
+    ].map((column) => `${role}|column|messaging.messages.${column}|INSERT`),
+    `${role}|table|messaging.conversation_channel_activity|SELECT`,
+  ]),
+  "influx_intro_owner|column|messaging.conversations.state|SELECT,UPDATE",
+  "influx_intro_owner|column|messaging.conversation_participants.left_at|SELECT",
+  ...["from_state", "to_state", "is_active"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_state_transitions.${column}|SELECT`,
+  ),
+  ...[
+    "id",
+    "conversation_id",
+    "channel",
+    "kind",
+    "system_event_code",
+    "system_params",
+  ].map(
+    (column) => `influx_intro_owner|column|messaging.messages.${column}|INSERT`,
+  ),
+  ...["conversation_id", "channel"].map(
+    (column) =>
+      `influx_intro_owner|column|messaging.conversation_channel_activity.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|messaging.conversation_channel_activity.last_message_at|INSERT,SELECT,UPDATE",
+  // the SELECT of 0405 on introductions.id, advertiser_account_id and creator_account_id became
+  // INSERT,SELECT with 0407 (listed in its block)
+  ...["advertiser_account_id", "creator_account_id", "lifted_at"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.party_blocks.${column}|SELECT`,
+  ),
+  "influx_intro_owner|schema|identity|USAGE",
+  ...["id", "status"].map(
+    (column) => `influx_intro_owner|column|identity.accounts.${column}|SELECT`,
+  ),
+  "influx_intro_owner|function|messaging.assert_message_writable()|EXECUTE",
+  "influx_intro_owner|function|messaging.on_message_inserted()|EXECUTE",
+  // 0406 (L4A line 06, l4a/modele.md §10): agents and admins read the journal of the e-mails in
+  // aal2; influx_intro_owner writes a queued journal line and its queue line (RETURNING its id),
+  // reads the owner and the reveal of an introduction and the language of a recipient, and owns
+  // the helper that does both
+  ...["influx_agent", "influx_admin"].map(
+    (role) => `${role}|table|matching.introduction_emails|SELECT`,
+  ),
+  ...[
+    "id",
+    "introduction_id",
+    "recipient_account_id",
+    "recipient_side",
+    "email_kind",
+    "reminder_stage",
+    "locale",
+    "outbox_event_id",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT`,
+  ),
+  "influx_intro_owner|schema|leads|USAGE",
+  ...[
+    "event_id",
+    "event_type",
+    "destination",
+    "subject_key",
+    "priority",
+    "payload",
+    "idempotency_key",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|leads.outbox_events.${column}|INSERT`,
+  ),
+  "influx_intro_owner|column|leads.outbox_events.id|SELECT",
+  // the SELECT of 0406 on introductions.owner_agent_id became INSERT,SELECT with 0407
+  // the SELECT of 0406 on identity_revealed_at became SELECT,UPDATE with 0408 (the reveal)
+  "influx_intro_owner|column|matching.introductions.identity_revealed_at|SELECT,UPDATE",
+  "influx_intro_owner|column|identity.accounts.preferred_language|SELECT",
+  "influx_intro_owner|function|matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)|EXECUTE",
+  // 0407 (L4A line 07, l4a/modele.md §4, §9, §12): the four member and internal roles call the door
+  // and the withdrawal (the advertiser gains USAGE on matching for them); influx_intro_owner owns
+  // the door, its two inner functions and the withdrawal, writes the birth of an introduction, its
+  // submission and formats, the acceptance of the initiator, the reference counter, the daily
+  // proposals of an agent and the register of the refusals, and reads what it judges; the lock of
+  // the parties belongs to influx_identity_definer, the openness of a campaign to
+  // influx_campaign_feed_definer
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+  ].flatMap((role) => [
+    `${role}|function|matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)|EXECUTE`,
+    `${role}|function|matching.withdraw_introduction(uuid)|EXECUTE`,
+  ]),
+  "influx_advertiser|schema|matching|USAGE",
+  "influx_identity_definer|function|identity.lock_introduction_parties(uuid[])|EXECUTE",
+  "influx_campaign_feed_definer|function|search.campaign_open_to_applicant(uuid)|EXECUTE",
+  ...[
+    "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)",
+    "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)",
+    "matching.open_proposal_batch(uuid,uuid,uuid[],text)",
+    "matching.withdraw_introduction(uuid)",
+    "identity.lock_introduction_parties(uuid[])",
+    "search.campaign_open_to_applicant(uuid)",
+    "identity.terms_in_force(identity.document_kind,text)",
+    "audit.append(text,text,uuid,jsonb)",
+    "backoffice.business_deadline(text,timestamp with time zone,integer)",
+    "influx.current_aal()",
+    "influx.current_account_id()",
+    "influx.current_account_role()",
+    "influx.has_aal2()",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...["audit", "influx", "profiles", "reference", "search"].map(
+    (schema) => `influx_intro_owner|schema|${schema}|USAGE`,
+  ),
+  // 0408 (L4A line 08, l4a/modele.md §3, §5, §7, §8, §12): the two members call the acceptance, the
+  // refusal B and their projection; nobody executes the reveal; influx_intro_owner owns the four,
+  // writes the reveal and the refusal B by column, reads the reasons of list B and the caller's own
+  // submission (the column grants of 0407 below widened accordingly)
+  ...["influx_advertiser", "influx_creator"].flatMap((role) => [
+    `${role}|function|matching.record_introduction_acceptance(uuid)|EXECUTE`,
+    `${role}|function|matching.record_introduction_decline(uuid,text,text)|EXECUTE`,
+    `${role}|function|matching.read_own_introductions(uuid)|EXECUTE`,
+  ]),
+  ...[
+    "matching.reveal_identity(uuid)",
+    "matching.record_introduction_acceptance(uuid)",
+    "matching.record_introduction_decline(uuid,text,text)",
+    "matching.read_own_introductions(uuid)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "backoffice.sla_policies.business_hours|SELECT",
+    "backoffice.sla_policies.is_active|SELECT",
+    "backoffice.sla_policies.queue_code|SELECT",
+    "backoffice.sla_policies.target_decision_minutes|SELECT",
+    "campaigns.campaigns.advertiser_account_id|SELECT",
+    "campaigns.campaigns.erased_at|SELECT",
+    "campaigns.campaigns.status|SELECT",
+    "identity.account_roles.account_id|SELECT",
+    "identity.account_roles.is_internal|SELECT",
+    "identity.account_roles.role|SELECT",
+    "identity.terms_acceptances.account_id|INSERT",
+    "identity.terms_acceptances.channel|INSERT",
+    "identity.terms_acceptances.introduction_id|INSERT",
+    "identity.terms_acceptances.locale|INSERT",
+    "identity.terms_acceptances.nature|INSERT",
+    "identity.terms_acceptances.terms_version_id|INSERT",
+    "identity.terms_versions.content_hash|SELECT",
+    "identity.terms_versions.effective_from|SELECT",
+    "identity.terms_versions.effective_to|SELECT",
+    "identity.terms_versions.id|SELECT",
+    "identity.terms_versions.locale|SELECT",
+    "matching.decline_reasons.available_to_side|SELECT",
+    "matching.decline_reasons.code|SELECT",
+    "matching.decline_reasons.is_active|SELECT",
+    "matching.decline_reasons.requires_comment|SELECT",
+    "matching.interest_submission_formats.format_code|INSERT,SELECT",
+    "matching.interest_submission_formats.network_code|INSERT,SELECT",
+    "matching.interest_submission_formats.submission_id|INSERT,SELECT",
+    "matching.interest_submissions.accepts_gift|INSERT,SELECT",
+    "matching.interest_submissions.attempt_no|INSERT,SELECT",
+    "matching.interest_submissions.available_on_period|INSERT,SELECT",
+    "matching.interest_submissions.campaign_id|INSERT,SELECT",
+    "matching.interest_submissions.concept|INSERT,SELECT",
+    "matching.interest_submissions.created_at|SELECT",
+    "matching.interest_submissions.id|INSERT,SELECT",
+    "matching.interest_submissions.introduction_id|INSERT,SELECT",
+    "matching.interest_submissions.kind|INSERT,SELECT",
+    "matching.interest_submissions.pitch|INSERT,SELECT",
+    "matching.interest_submissions.submitted_by_account_id|INSERT,SELECT",
+    "matching.interest_submissions.submitted_by_role|INSERT",
+    "matching.interest_submissions.terms_version_id|INSERT",
+    "matching.introduction_transitions.allowed_actor|SELECT",
+    "matching.introduction_transitions.from_status|SELECT",
+    "matching.introduction_transitions.is_active|SELECT",
+    "matching.introduction_transitions.to_status|SELECT",
+    "matching.introductions.advertiser_accepted_at|INSERT,SELECT,UPDATE",
+    "matching.introductions.advertiser_account_id|INSERT,SELECT",
+    "matching.introductions.advertiser_country_at_intro|INSERT",
+    "matching.introductions.advertiser_terms_version_id|INSERT,SELECT,UPDATE",
+    "matching.introductions.campaign_id|INSERT,SELECT",
+    "matching.introductions.creator_accepted_at|INSERT,SELECT,UPDATE",
+    "matching.introductions.creator_account_id|INSERT,SELECT",
+    "matching.introductions.creator_country_at_intro|INSERT",
+    "matching.introductions.creator_terms_version_id|INSERT,SELECT,UPDATE",
+    "matching.introductions.created_at|SELECT",
+    "matching.introductions.decided_at|SELECT,UPDATE",
+    "matching.introductions.decline_comment|UPDATE",
+    "matching.introductions.decline_reason_code|UPDATE",
+    "matching.introductions.declined_at|SELECT,UPDATE",
+    "matching.introductions.declined_by_account_id|SELECT,UPDATE",
+    "matching.introductions.declining_side|UPDATE",
+    "matching.introductions.expiry_reason|SELECT",
+    "matching.introductions.id|INSERT,SELECT",
+    "matching.introductions.origin_reason|INSERT",
+    "matching.introductions.origin|INSERT,SELECT",
+    "matching.introductions.owner_agent_id|INSERT,SELECT,UPDATE",
+    "matching.introductions.proposal_batch_id|INSERT",
+    "matching.introductions.reference|INSERT,SELECT",
+    "matching.introductions.rejection_comment|UPDATE",
+    "matching.introductions.rejection_reason_code|SELECT,UPDATE",
+    "matching.introductions.sla_due_at|INSERT",
+    "matching.introductions.status|INSERT,SELECT,UPDATE",
+    "matching.open_refusals.account_id|INSERT,SELECT",
+    "matching.open_refusals.last_journaled_at|INSERT,SELECT,UPDATE",
+    "matching.open_refusals.refusal_code|INSERT,SELECT",
+    "matching.proposal_quotas.agent_account_id|INSERT,SELECT",
+    "matching.proposal_quotas.counted_on|INSERT,SELECT,UPDATE",
+    "matching.proposal_quotas.proposals_count|INSERT,SELECT,UPDATE",
+    "matching.proposal_quotas.updated_at|UPDATE",
+    "matching.reference_counters.last_value|INSERT,SELECT,UPDATE",
+    "matching.reference_counters.year|INSERT,SELECT",
+    "matching.rejection_reasons.applies_to|SELECT",
+    "matching.rejection_reasons.code|SELECT",
+    "matching.rejection_reasons.is_active|SELECT",
+    "matching.rejection_reasons.is_correctable|SELECT",
+    "matching.rejection_reasons.requires_comment|SELECT",
+    "profiles.creator_public_profiles.account_id|SELECT",
+    "profiles.creator_public_profiles.alias|SELECT",
+    "profiles.creator_public_profiles.status|SELECT",
+    "reference.formats.code|SELECT",
+    "reference.formats.network_code|SELECT",
+    "reference.formats.retired_at|SELECT",
+    "reference.networks.code|SELECT",
+    "reference.networks.retired_at|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0409 (L4A line 09, l4a/modele.md §2, §3): agents and admins open, release and extend a claim of
+  // queue 8, the admin alone lifts one; influx_intro_owner owns the six functions, reads and writes
+  // the lock by column, reads the session's own agent profile and the reasons of a forced release
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|function|matching.open_introduction_review(uuid)|EXECUTE`,
+    `${role}|function|matching.release_introduction_claim(uuid)|EXECUTE`,
+    `${role}|function|matching.extend_introduction_claim(uuid)|EXECUTE`,
+  ]),
+  "influx_admin|function|matching.force_release_introduction_claim(uuid,text)|EXECUTE",
+  ...[
+    "matching.require_introduction_agent(boolean)",
+    "matching.lock_held_introduction(uuid,uuid)",
+    "matching.open_introduction_review(uuid)",
+    "matching.release_introduction_claim(uuid)",
+    "matching.extend_introduction_claim(uuid)",
+    "matching.force_release_introduction_claim(uuid,text)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "matching.introductions.claimed_by_agent_id|SELECT,UPDATE",
+    "matching.introductions.claimed_at|SELECT,UPDATE",
+    "matching.introductions.claim_expires_at|SELECT,UPDATE",
+    "identity.agent_profiles.account_id|SELECT",
+    "identity.agent_profiles.is_active|SELECT",
+    "backoffice.claim_release_reasons.code|SELECT",
+    "backoffice.claim_release_reasons.is_active|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0410 (L4A line 10, l4a/modele.md §2, §7): agents and admins approve, reject and reassign an
+  // introduction; influx_intro_owner owns the three, writes the history of the owners of an
+  // introduction or a deal by column; the fresh second factor and the lock of a new owner belong to
+  // influx_identity_definer
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|function|matching.approve_introduction(uuid,uuid,boolean)|EXECUTE`,
+    `${role}|function|matching.reject_introduction(uuid,text,text)|EXECUTE`,
+    `${role}|function|matching.reassign_introduction(uuid,uuid,text,text)|EXECUTE`,
+  ]),
+  ...[
+    "identity.fresh_second_factor_at(uuid)",
+    "identity.lock_introduction_agent(uuid)",
+  ].map((name) => `influx_identity_definer|function|${name}|EXECUTE`),
+  ...[
+    "matching.approve_introduction(uuid,uuid,boolean)",
+    "matching.reject_introduction(uuid,text,text)",
+    "matching.reassign_introduction(uuid,uuid,text,text)",
+    "identity.fresh_second_factor_at(uuid)",
+    "identity.lock_introduction_agent(uuid)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "backoffice.ownership_assignments.agent_account_id|INSERT",
+    "backoffice.ownership_assignments.assigned_at|INSERT",
+    "backoffice.ownership_assignments.assigned_by_account_id|INSERT",
+    "backoffice.ownership_assignments.deal_id|INSERT,SELECT",
+    "backoffice.ownership_assignments.introduction_id|INSERT,SELECT",
+    "backoffice.ownership_assignments.reason_code|INSERT",
+    "backoffice.ownership_assignments.reason_comment|INSERT",
+    "backoffice.ownership_assignments.unassigned_at|SELECT,UPDATE",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0411 (L4A line 11, l4a/modele.md §11, 04 §9 amended): the export and the erasure of an account
+  // reach its introductions, submissions, drafts and conversations; influx_intro_owner owns the
+  // projection introductions_of, executed by influx_privacy_definer alone; the privacy owner reads
+  // by column, empties free texts, deletes drafts, closes a conversation and writes one system
+  // message, never deletes nor changes a message, never reads an acceptance or a reason B
+  "influx_intro_owner|function|matching.introductions_of(uuid,matching.party_side,uuid)|EXECUTE",
+  ...[
+    "matching.introductions_of(uuid,matching.party_side,uuid)",
+    "matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)",
+  ].map((name) => `influx_privacy_definer|function|${name}|EXECUTE`),
+  "influx_privacy_definer|schema|messaging|USAGE",
+  ...[
+    "matching.application_draft_formats|DELETE",
+    "matching.application_drafts|DELETE",
+    "matching.introduction_transitions|SELECT",
+    "messaging.closure_reasons|SELECT",
+    "messaging.conversation_state_transitions|SELECT",
+  ].map((grant) => `influx_privacy_definer|table|${grant}`),
+  ...[
+    "matching.application_draft_formats.campaign_id|SELECT",
+    "matching.application_draft_formats.creator_account_id|SELECT",
+    "matching.application_draft_formats.format_code|SELECT",
+    "matching.application_draft_formats.network_code|SELECT",
+    "matching.application_drafts.accepts_gift|SELECT",
+    "matching.application_drafts.available_on_period|SELECT",
+    "matching.application_drafts.campaign_id|SELECT",
+    "matching.application_drafts.concept|SELECT",
+    "matching.application_drafts.created_at|SELECT",
+    "matching.application_drafts.creator_account_id|SELECT",
+    "matching.application_drafts.pitch|SELECT",
+    "matching.application_drafts.updated_at|SELECT",
+    "matching.interest_submissions.concept|UPDATE",
+    "matching.interest_submissions.erased_at|SELECT,UPDATE",
+    "matching.interest_submissions.id|SELECT",
+    "matching.interest_submissions.pitch|UPDATE",
+    "matching.interest_submissions.submitted_by_account_id|SELECT",
+    "matching.introductions.advertiser_account_id|SELECT",
+    "matching.introductions.creator_account_id|SELECT",
+    "matching.introductions.decline_comment|SELECT,UPDATE",
+    "matching.introductions.declined_by_account_id|SELECT",
+    "matching.introductions.expiry_reason|SELECT,UPDATE",
+    "matching.introductions.identity_revealed_at|SELECT",
+    "matching.introductions.id|SELECT",
+    "matching.introductions.owner_agent_id|SELECT",
+    "matching.introductions.rejection_comment|SELECT,UPDATE",
+    "matching.introductions.status|SELECT,UPDATE",
+    "messaging.conversation_participants.account_id|SELECT",
+    "messaging.conversation_participants.conversation_id|SELECT",
+    "messaging.conversation_participants.joined_at|SELECT",
+    "messaging.conversation_participants.left_at|SELECT",
+    "messaging.conversation_participants.participant_role|SELECT",
+    "messaging.conversations.archived_at|SELECT",
+    "messaging.conversations.closed_at|SELECT",
+    "messaging.conversations.closed_by_account_id|UPDATE",
+    "messaging.conversations.closure_reason_code|UPDATE",
+    "messaging.conversations.created_at|SELECT",
+    "messaging.conversations.direct_account_id|SELECT",
+    "messaging.conversations.id|SELECT",
+    "messaging.conversations.introduction_id|SELECT",
+    "messaging.conversations.kind|SELECT",
+    "messaging.conversations.opened_at|SELECT",
+    "messaging.conversations.paused_at|SELECT",
+    "messaging.conversations.reopened_at|SELECT",
+    "messaging.conversations.state|SELECT,UPDATE",
+    "messaging.conversations.subject|SELECT",
+    "messaging.conversations.updated_at|SELECT",
+    "messaging.messages.body|SELECT",
+    "messaging.messages.channel|INSERT,SELECT",
+    "messaging.messages.conversation_id|INSERT,SELECT",
+    "messaging.messages.created_at|SELECT",
+    "messaging.messages.id|INSERT,SELECT",
+    "messaging.messages.kind|INSERT,SELECT",
+    "messaging.messages.sender_role|SELECT",
+    "messaging.messages.system_event_code|INSERT,SELECT",
+    "messaging.messages.system_params|INSERT,SELECT",
+  ].map((grant) => `influx_privacy_definer|column|${grant}`),
   // 0353 (SAA-01, DG-5): social schema foundation, influx_social_definer and OAuth token vault.
   // ZERO right for influx_advertiser; influx_worker added in 0354 (SAA-02).
   "influx_admin|schema|social|USAGE",
@@ -8518,7 +9528,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
  * twenty-five from L3C with influx_campaign_review_definer, 0307, twenty-six from L3D with
  * influx_campaign_feed_definer, 0314, twenty-seven from L3E with influx_search_admin_definer, 0316,
  * twenty-eight with influx_creator_search_definer, 0319, twenty-nine from L3G with
- * influx_agent_search_definer, 0328),
+ * influx_agent_search_definer, 0328, thirty from L4A with influx_intro_owner, 0401),
  * memberships.
  */
 export const EXPECTED_ROLES: Readonly<
@@ -8572,6 +9582,8 @@ export const EXPECTED_ROLES: Readonly<
   influx_creator_search_definer: { login: false, memberOf: [] },
   // 0328 (L3G, l3g/modele §1): the owner of the agents' identified door of the creator search
   influx_agent_search_definer: { login: false, memberOf: [] },
+  // 0401 (L4A, l4a/modele.md §12 avis 8): the owner of the cycle of an introduction
+  influx_intro_owner: { login: false, memberOf: [] },
   // 0353 (SAA-01, DG-5): owner of the OAuth token vault and social doors
   influx_social_definer: { login: false, memberOf: [] },
 };
@@ -8594,6 +9606,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_search_admin_definer",
   "influx_creator_search_definer",
   "influx_agent_search_definer",
+  "influx_intro_owner",
   "influx_social_definer",
 ] as const;
 
@@ -9186,6 +10199,46 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // SECURITY INVOKER, owned by the migration role
   "profiles.refresh_creator_public_line_audience(uuid)":
     "influx_identity_definer",
+  // 0402 (L4A line 02, modele §9): the counter of the applications, a trigger without EXECUTE
+  "matching.count_application()": "influx_intro_owner",
+  // 0403 (L4A line 03, 14 RG75): the journal of the field changes of a deal, a trigger without EXECUTE
+  "billing.journal_deal_field_changes()": "influx_intro_owner",
+  // 0405 (L4A line 05, avis S): the wall of a message and its after-insert effects, triggers without
+  // EXECUTE
+  "messaging.assert_message_writable()": "influx_intro_owner",
+  "messaging.on_message_inserted()": "influx_intro_owner",
+  // 0406 (L4A line 06, modele §10): the journal line and the queue line of an e-mail, together
+  "matching.queue_introduction_email(uuid,matching.introduction_email_kind,uuid,uuid,smallint)":
+    "influx_intro_owner",
+  // 0407 (L4A line 07, modele §4, §5, §9, §12): the door that opens an introduction, its two bodies
+  // without EXECUTE, the withdrawal; the lock of the parties and the feed's campaign, delegated
+  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)":
+    "influx_intro_owner",
+  "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)":
+    "influx_intro_owner",
+  "matching.open_proposal_batch(uuid,uuid,uuid[],text)": "influx_intro_owner",
+  "matching.withdraw_introduction(uuid)": "influx_intro_owner",
+  "identity.lock_introduction_parties(uuid[])": "influx_identity_definer",
+  "search.campaign_open_to_applicant(uuid)": "influx_campaign_feed_definer",
+  // 0408 (L4A line 08): the reveal, the acceptance, the refusal B and the member's projection
+  "matching.reveal_identity(uuid)": "influx_intro_owner",
+  "matching.record_introduction_acceptance(uuid)": "influx_intro_owner",
+  "matching.record_introduction_decline(uuid,text,text)": "influx_intro_owner",
+  "matching.read_own_introductions(uuid)": "influx_intro_owner",
+  // 0409 (L4A line 09): the claim of queue 8 (its two invoker helpers are not definers)
+  "matching.open_introduction_review(uuid)": "influx_intro_owner",
+  "matching.release_introduction_claim(uuid)": "influx_intro_owner",
+  "matching.extend_introduction_claim(uuid)": "influx_intro_owner",
+  "matching.force_release_introduction_claim(uuid,text)": "influx_intro_owner",
+  // 0410 (L4A line 10): the decision and the reassignment; the second factor and the new owner's lock
+  "matching.approve_introduction(uuid,uuid,boolean)": "influx_intro_owner",
+  "matching.reject_introduction(uuid,text,text)": "influx_intro_owner",
+  "matching.reassign_introduction(uuid,uuid,text,text)": "influx_intro_owner",
+  "identity.fresh_second_factor_at(uuid)": "influx_identity_definer",
+  "identity.lock_introduction_agent(uuid)": "influx_identity_definer",
+  // 0411 (L4A line 11): the projection of a member's introductions, read by the export of E-5
+  "matching.introductions_of(uuid,matching.party_side,uuid)":
+    "influx_intro_owner",
   // 0353 (SAA-01, DG-5): OAuth token vault functions
   "social.read_for_sync(uuid)": "influx_social_definer",
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":

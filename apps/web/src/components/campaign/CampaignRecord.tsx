@@ -497,7 +497,6 @@ export function CampaignRecord({
       />
       {bar === null ? null : (
         <MobileActionBar
-          label={t(ASIDE_LABEL_KEY)}
           text={
             <span className="font-display font-bold">
               {bar.kind === "manage" && bar.days.kind === "left"

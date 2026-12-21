@@ -152,6 +152,7 @@ export function ProcessesSection({ refresh }: { refresh: number }) {
             ) : (
               <DenseTable
                 caption={tp.title}
+                landmark={false}
                 columns={PROCESS_COLUMNS}
                 rows={answer.processes.map(processRow)}
                 state="ready"

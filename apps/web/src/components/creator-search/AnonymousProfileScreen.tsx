@@ -419,7 +419,6 @@ function OpenedProfileView({
         aside={<ProfileSelectionBox {...box} />}
       />
       <MobileActionBar
-        label={t("profile.selection.title")}
         data-profile-bar=""
         text={
           toggle.refusal?.from === "bar" ? (

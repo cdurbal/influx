@@ -1,6 +1,6 @@
 # 08 — Plan de développement du Lot 3bis
 
-> Découpage au format de la chaîne D77 : `../jalons/lot3bis-plan.md`. Ici : les tâches. Une tâche = un commit
+> Découpage au format de la chaîne D77 : `../archives/jalons/lot3bis-plan.md`. Ici : les tâches. Une tâche = un commit
 > (parfois deux) ; `W` = `apps/web/src/components`, `B` = `apps/backoffice/src/components`. Aucun code n'est
 > commencé avant la validation du fondateur.
 

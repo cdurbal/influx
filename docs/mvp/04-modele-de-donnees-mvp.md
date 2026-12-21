@@ -650,6 +650,11 @@ l'ajout d'un code n'exige aucun changement de schéma.
 > **Exclusions (F3) : aucune.** `introduction.reviewed` est une lecture privilégiée, due (CJUE
 > C-579/21) ; `introduction.party_declined` est exporté, code et date seulement : le motif de la
 > liste B est dans la charge utile, jamais servie (`0245` l. 730).
+> *Amendé par L4A-11 (`0411`) : l'export E-5 ne sert un code `introduction.*` ou `conversation.*`
+> qu'à son auteur ou quand INFLUXX l'a écrit sur une mise en relation **que le membre voit** (sa
+> projection) ; il ne sert jamais l'acte de l'autre partie (`party_accepted`, `party_declined`), ni
+> `claimed`, `claim_*`, `reviewed` ou `reassigned`, mécanique de file. La lecture privilégiée reste
+> due par l'accès (art. 15), pas par ce journal.*
 
 **Codes ajoutés au Lot 4, messagerie** (`12`, Impacts, manque 6 — **17 codes**, chargés par les
 migrations `0403` et `0405`).
@@ -666,7 +671,7 @@ migrations `0403` et `0405`).
 | `conversation.read` | `messaging` | `conversation` | `sensitive` | `exported` | Lecture par un rôle interne, **avec son motif typé** (`12` RG55, A10). Doublon assumé avec `messaging.conversation_access_log` : le journal détaillé sert l'exploitation, le registre sert la preuve |
 | `report.created` · `report.decided` | `messaging` | `report` | `sensitive` | **`excluded_third_party`** | Signalement émis, puis issue typée (`12` RG82, RG84) |
 | `detection.reviewed` | `messaging` | `contact_detection` | `sensitive` | **`excluded_security`** | Classement d'une détection par un commercial (`12` RG50) |
-| `document.uploaded` | `messaging` | `document` | `info` | `exported` | Dépôt d'un document *(conditionnel au canal de documents)* |
+| `document.uploaded` | `messaging` | `document` | `info` | `exported` | Dépôt d'un document (`12` §F, D112) |
 | `document.reviewed` | `messaging` | `document` | `sensitive` | `exported` | Contrôle par un agent, accepté ou refusé avec motif (`12` RG73) |
 | `document.available` | `messaging` | `document` | `info` | `exported` | **Mise à disposition de l'autre partie** — distincte du contrôle (`12` RG74) |
 | `document.downloaded` | `messaging` | `document` | `info` | `exported` | Téléchargement, avec son auteur (`12` RG75) |
@@ -2501,12 +2506,12 @@ l'objet dont tout le modèle économique dépend.
 | `id` | `uuid` | PK | — |
 | `reference` | `text` | `not null unique check (reference ~ '^MER-\d{4}-\d{6}$')` | `MER-2026-000123`. Citée dans les e-mails, les fils et la future facture |
 | `origin` | `matching.introduction_origin` | `not null`, **immuable** (déclencheur) | `brand_contact_request` · `creator_application` · `influx_proposal` |
-| `origin_reason` | `text` | `check (origin <> 'influx_proposal' or length(btrim(coalesce(origin_reason,''))) >= 10)` | **Motif écrit obligatoire** pour la proposition INFLUXX |
+| `origin_reason` | `text` | `check ((origin = 'influx_proposal') = (origin_reason is not null))`, 10 à 1 000 caractères (L4A-01, EC-L4A-01-4) | **Motif écrit obligatoire** pour la proposition INFLUXX, nul ailleurs |
 | **`proposal_batch_id`** | `uuid` | `check (proposal_batch_id is null or origin = 'influx_proposal')` | **Le lot d'envoi d'une proposition INFLUXX** (`13` RG53 à RG59). Sans table associée, ci-dessous |
 | `advertiser_account_id` | `uuid` | `not null` FK | — |
 | `creator_account_id` | `uuid` | `not null` FK, `check (<> advertiser_account_id)` | — |
 | `campaign_id` | `uuid` | FK, `check (origin = 'brand_contact_request' or campaign_id is not null)` | Obligatoire pour la candidature et la proposition |
-| `owner_agent_id` | `uuid` | FK interne, `check (status not in ('in_review','approved') or owner_agent_id is not null)` | **Le commercial responsable** |
+| `owner_agent_id` | `uuid` | FK interne, `check (status <> 'approved' or owner_agent_id is not null)` (L4A `modele` §2) | **Le commercial responsable**, réattribuable même après la révélation |
 | `advertiser_country_at_intro` | `char(2)` | `not null` FK `reference.countries` | **Copié** (R7) : le droit applicable se lit au jour des faits |
 | `creator_country_at_intro` | `char(2)` | `not null` FK | Idem |
 | `advertiser_terms_version_id` | `uuid` | FK | La version de CGU acceptée **par chaque partie**, séparément |
@@ -2519,17 +2524,29 @@ l'objet dont tout le modèle économique dépend.
 | `expiry_reason` | `matching.expiry_reason` | `check ((status = 'expired') = (expiry_reason is not null))` | **Le sous-motif de la clôture sans suite** (`11` écart 4, RG77), **sept** valeurs : `campaign_closed` · `application_deadline_passed` · `advertiser_suspended` · `creator_unavailable` · `no_advertiser_answer` · **`no_creator_answer`** · **`no_answer_both_parties`** (`13` RG95 ; les deux dernières manquaient). Sans lui, le tableau de bord confond **une campagne fermée** et **une marque silencieuse** — deux problèmes opposés, l'un de catalogue, l'autre de relance commerciale. Le message envoyé au créateur, lui, reste **neutre et identique** (`11` RG77) : le sous-motif est interne |
 | **`declining_side`** | `matching.party_side` | `check ((declining_side is not null) = (rejection_reason_code = 'declined_by_party'))` | **Refus B** : quelle partie a refusé — `advertiser` · `creator` (`13` RG82) |
 | **`decline_reason_code`** | `text` | `references matching.decline_reasons(code)`, `check (decline_reason_code is null or declining_side is not null)` | Motif de la **liste B**, **jamais communiqué à l'autre partie** |
-| **`decline_comment`** | `text` | `check (length(decline_comment) <= 1000)` | Commentaire facultatif de la partie qui refuse. Jamais transmis (`13` RG87) |
+| **`decline_comment`** | `text` | `check (decline_comment is null or (declining_side is not null and length(btrim(decline_comment)) between 1 and 1000))` (L4A-01) | Commentaire facultatif de la partie qui refuse. Jamais transmis (`13` RG87) |
 | **`declined_at`** | `timestamptz` | `check ((declining_side is null) = (declined_at is null))` | Horodatage du refus B |
 | **`declined_by_account_id`** | `uuid` | FK, `check ((declining_side is null) = (declined_by_account_id is null))` | L'auteur réel du refus, jamais déduit du côté |
-| `sla_due_at` | `timestamptz` | `not null` | Calculé **une fois**, à la création, depuis `backoffice.sla_policies` (**D39 : 1 jour ouvré**) |
-| `claimed_by_agent_id`, `claimed_at` | — | — | Prise en charge, verrou |
+| `sla_due_at` | `timestamptz` | `check ((origin = 'influx_proposal') = (sla_due_at is null))`, **immuable** (L4A `modele` §2) | Calculé **une fois**, à la création, par `backoffice.business_deadline()` (**D39 : 1 jour ouvré**). **Nul pour une proposition INFLUXX**, née `approved` hors file : un délai factice fausserait D39 |
+| `claimed_by_agent_id`, `claimed_at`, `claim_expires_at` | — | les trois ensemble, non nuls en `in_review`, `claim_expires_at >= claimed_at`, `claimed_at` écrit une fois (L4A `modele` §2) | Verrou du motif `0215` : première prise (`seconds_to_claim`), échéance = prise + `claim_expiry_minutes` ; rendre la main : `claim_expires_at = now()`, état `in_review` gardé |
 | `decided_at` | `timestamptz` | — | Mesure de la file |
 | `seconds_to_claim` | `integer` | **colonne générée `stored`** | `extract(epoch from (claimed_at - created_at))::int` |
 | `seconds_to_decision` | `integer` | **colonne générée `stored`** | Idem avec `decided_at` |
-| `sla_breached` | `boolean` | **colonne générée `stored`** | `decided_at is not null and decided_at > sla_due_at` |
+| `sla_breached` | `boolean` | **colonne générée `stored`**, `not null` | `decided_at is not null and sla_due_at is not null and decided_at > sla_due_at` |
 | `source_search_query_id` | `uuid` | FK `search.search_queries` | **Le lien entre ce que la marque a cherché et ce qu'elle a signé** (`matching-spec`, donnée manquante) |
 | `created_at`, `updated_at` | `timestamptz` | `not null` | — |
+
+> **L4A-01 (`0401`, 2026-12-19).** Écrit tel quel, avec les écarts de `jalons/l4a/modele.md` §2 et §3 :
+> - **Aucun `SELECT` de table des membres** (politique restrictive `introductions_no_member_access`) : leur lecture
+>   passe par `matching.read_own_introductions()` (`0408`). Agents et admins lisent en `aal2` les **26 colonnes de
+>   file** (`INTRODUCTION_QUEUE_COLUMNS` du kit de test) : ni `origin_reason`, ni le refus B, ni les textes ; identités
+>   et textes par la prise (`0409`). **Aucun `GRANT` d'écriture** aux quatre rôles : `influx_intro_owner` seul écrit.
+> - Naissance par une porte seulement, `pending_review` (ou `approved` pour une proposition), sans décision ni
+>   révélation, l'acceptation de l'initiateur permise (EC-L4A-01-8). Write-once et transitions lient tous les rôles,
+>   celui de la migration compris (EC-L4A-01-7) ; `DELETE` refusé aux rôles `influx_%` (`55000 introduction_kept`).
+> - `rejection_reasons` est **une table** portant `applies_to` (`brand_contact_request`, `creator_application`,
+>   `party` pour `declined_by_party`) : un refus A prend un motif actif de son origine (EC-L4A-01-1) ;
+>   `budget_mismatch` et `application_rate_mismatch` restent inactifs (D78, EC-L4A-01-2).
 
 Les trois contraintes qui portent la preuve :
 
@@ -3208,12 +3225,23 @@ table fille, une ligne par partie qui s'est exprimée.**
 | `kind` | `matching.submission_kind` | `not null` — `brand_contact_request` · `creator_application` |
 | `pitch` | `text` | `check (length(btrim(pitch)) between 120 and 2000)` — la motivation (`11` RG47) |
 | `concept` | `text` | `check (length(concept) <= 1000)` |
-| `proposed_amount_minor` | `bigint` | `check (proposed_amount_minor is null or proposed_amount_minor > 0)` |
-| `currency` | `char(3)` | FK, `check ((proposed_amount_minor is null) = (currency is null))` — **un tarif sans devise n'existe pas** (`11` RG54) |
 | `accepts_gift` | `boolean` | Case **non pré-cochée** de `11` RG47 |
 | `available_on_period` | `boolean` | Idem |
 | `terms_version_id` | `uuid` | FK — l'acceptation à l'écran, rattachée à sa version |
 | `created_at` | `timestamptz` | `not null` — **append-only, aucune modification, aucune suppression** |
+
+> **L4A-02 (`0402`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §4, §6 et §9 :
+> - **Ni tarif ni devise** (D78) : `proposed_amount_minor` et `currency` sont retirés ici et dans les brouillons.
+> - Une candidature porte `campaign_id` (celle de la mise en relation) et `attempt_no` (1, ou 2 après un refus
+>   par INFLUXX à motif `is_correctable`, `11` RG67 ; `unique (submitted_by_account_id, campaign_id, attempt_no)`) ;
+>   `available_on_period` doit être vrai ; une demande de contact n'a ni campagne, ni tentative, ni concept.
+>   L'auteur est la partie du `kind` (`23514 submission_party`).
+> - Append-only par déclencheur (`55000 submission_append_only`) ; seul l'effacement (`erased_at`, `0411`) vide
+>   `pitch` et `concept`. `created_at` est celui de la base pour un rôle `influx_%`.
+> - **Aucun droit de table** pour un membre (politique restrictive, comme `introductions`) : l'auteur lit la sienne
+>   par la projection `read_own_introductions()` (`0408`, EC-L4A-02-8) ; aucun droit agent : les agents lisent par
+>   la prise (`0409`), la porte d'ouverture (`0407`) écrit en `influx_intro_owner`.
+> - Format proposé : un format de son réseau, ou un `ugc_*` avec tout réseau (`23514 offered_format`).
 
 ```sql
 -- une partie s'exprime au plus une fois par mise en relation
@@ -3253,12 +3281,14 @@ interrompu ne recommence jamais ». Le modèle n'avait aucun endroit pour ça (`
 | `creator_account_id` | `uuid` | **PK avec `campaign_id`**, FK |
 | `campaign_id` | `uuid` | `not null` FK |
 | `pitch`, `concept` | `text` | **Sans borne basse** : un brouillon incomplet est normal, c'est tout son intérêt |
-| `proposed_amount_minor`, `currency` | — | Mêmes contraintes de couple que ci-dessus |
 | `accepts_gift`, `available_on_period` | `boolean` | — |
-| `updated_at` | `timestamptz` | `not null` |
-| `expires_at` | `timestamptz` | `not null` — purge automatique |
+| `created_at`, `updated_at` | `timestamptz` | `not null` |
 
-`matching.application_draft_formats` porte les formats pré-sélectionnés.
+> **L4A-02 (`0402`).** Sans tarif ni devise (D78) ; `expires_at` et la purge viennent avec L4B (l'inactivité se lit
+> sur `updated_at`). Bornes hautes seulement (`pitch` 2000, `concept` 1000). Le créateur écrit ses brouillons sur
+> tout identifiant de campagne, la route de L4B filtre (EC-L4A-02-6).
+
+`matching.application_draft_formats` porte les formats pré-sélectionnés (supprimés avec le brouillon).
 
 **Trois propriétés que la base garantit, et qui sont des règles produit** (`11` RG52) :
 
@@ -3285,7 +3315,21 @@ et l'insertion, deux candidatures simultanées passent toutes les deux.
 | Où | Colonne / table | Plafond contraint |
 |---|---|---|
 | **Par campagne** | `campaigns.campaigns.active_applications_count integer not null default 0` | **P3** : `max_applications` (30 par défaut). À l'atteinte, la campagne passe en « candidatures closes » (`11` RG65) |
-| **Par créateur** | `matching.application_quotas (creator_account_id PK, active_applications_count, applications_today_count, counted_on date, max_active_applications smallint, updated_at)` | **P1** (10 candidatures actives) et **P2** (5 nouvelles par jour glissant) |
+| **Par créateur** | `matching.application_quotas (creator_account_id PK, active_applications_count, recent_submitted_at timestamptz[], updated_at)` | **P1** (10 candidatures actives) et **P2** (5 nouvelles sur 24 heures glissantes) |
+
+> **L4A-02 (`0402`) remplace le dispositif ci-dessous** (`jalons/l4a/modele.md` §9, qui prime) : **aucune
+> contrainte `CHECK` compteur ≤ plafond** (`11` RG65 : un plafond abaissé ne ferme pas les candidatures déjà
+> actives). `matching.count_application()` (`SECURITY DEFINER`, `influx_intro_owner`, déclencheur `AFTER INSERT OR
+> UPDATE OF status, identity_revealed_at` sur `introductions`) incrémente par des `UPDATE` **conditionnels** sous le
+> verrou de la ligne (créateur puis campagne) et lève `23514 application_cap_reached`, le `detail` portant la clé du
+> plafond atteint ; jamais de `count(*)`. Seule `creator_application` compte, de `pending_review` à `approved` non
+> révélée ; révélée, refusée, retirée ou expirée, elle rend sa place (`11` RG62) ; une proposition ne compte jamais
+> (RG70). P2 tient la liste des instants des 24 dernières heures (`recent_submitted_at`, élaguée à chaque ajout ; un
+> retrait ne rend aucune place P2). Plafonds **en table** (`backoffice.operational_settings`, une clé par plafond,
+> bornes par `CHECK`) : `application_max_active_per_creator` (10), `application_max_new_per_creator_24h` (5),
+> `application_max_per_creator_campaign` (2), `application_max_active_per_campaign` (30, sauf `max_applications` de
+> la campagne) ; `proposal_max_creators_per_batch` (20) et `proposal_max_per_agent_day` (60) sont chargées ici,
+> tenues par la porte `0407`. `max_active_applications` et la dérogation nominative sont abandonnés.
 
 ```sql
 -- la contrainte EST le plafond : l'insertion echoue, elle ne « depasse » jamais
@@ -3421,6 +3465,27 @@ trouée invite les questions.
 ### 5.7 `messaging` — la conversation à trois (Lot 4)
 
 #### `messaging.conversations`
+
+*(Amendé le 2026-12-19, D112 : `kind` et l'échange direct, sans mise en relation, §5.7.2.)*
+
+> **L4A-04 (`0404`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §8, qui prime :
+> - **l'archive garde la clôture** : `closed_at`, motif, auteur et commentaire restent posés en `archived`
+>   (`check ((state in ('closed','archived')) = (closed_at is not null))`, `archived_at >= closed_at`) ;
+>   sortir de `paused`, clôture comprise, efface la pause ; dates de pause, clôture, réouverture et archive
+>   posées par la base (EC-L4A-04-1, 2) ;
+> - transition interdite : `55000 conversation_transition_forbidden` (et non `55006`) ; motif, auteur,
+>   commentaire ou compteur changés sans transition, `closed → closed` compris : `55000
+>   conversation_reason_frozen` (EC-L4A-04-3) ;
+> - les listes portent `message_key` (libellé neutre servi aux parties, `12` RG32) ;
+>   `closure_reasons.reserved_kind` réserve `demande_traitee` à l'échange direct (EC-L4A-04-4) ;
+> - auteurs de pause, de clôture, de réouverture, participant `agent` et `added_by_account_id` : comptes
+>   internes par clés composées sur `identity.account_roles` (colonnes générées `author_is_internal`,
+>   `agent_is_internal`, `adder_is_internal`) ; le rôle d'un participant membre est tenu par son écrivain
+>   (EC-L4A-04-5) ; `left_at` s'écrit une fois (EC-L4A-04-7) ;
+> - droits : le membre lit sa conversation sans motif, commentaire, auteur interne ni compteur, et sa seule
+>   ligne de participant sans `added_by_account_id` ; agent et administrateur lisent en aal2 tout sauf
+>   `subject`, rien sur les transitions, aucune écriture avant L4G ; `influx_intro_owner` insère seul
+>   (EC-L4A-04-6). Pas de `last_message_at`.
 
 `id`, **`introduction_id uuid not null unique references matching.introductions(id)`**, `state`
 (`open` · `active` · `paused` · `closed` · `archived`), `opened_at not null`,
@@ -3647,7 +3712,7 @@ Trois points structurants :
 2. **Les messages système ne stockent aucun texte** : un code et des paramètres
    (`{"agent_display_name":"Thomas","joined_at":"…"}`), rendus dans la langue du lecteur. Stocker
    « Thomas — INFLUXX a rejoint la conversation » condamnerait le bilinguisme (R8).
-3. **Aucune pièce jointe.** Il n'existe **aucune colonne** de fichier sur cette table : l'interdiction
+3. **Aucun fichier dans un message.** Un document joint est un autre objet (§5.7.2). Il n'existe **aucune colonne** de fichier sur cette table : l'interdiction
    est structurelle, pas une règle d'écran (`messaging-spec` règle 21).
 
 #### `messaging.conversation_reads`
@@ -3830,12 +3895,11 @@ La **personne visée n'est jamais informée** de l'existence d'un signalement (`
 colonne ne la désigne, et aucune politique ne lui donne de lecture sur cette table. Le signalant, lui,
 apprend que son signalement a été **traité**, `outcome_code` restant interne (`12` RG84).
 
-#### `messaging.documents` — le canal contrôlé (conditionnel)
+#### `messaging.documents` — les documents joints
 
-> **Périmètre conditionnel, inchangé.** Le canal de documents est une **proposition** de
-> `messaging-spec` (question ouverte n° 4, reprise en `12` Q5, arbitre : le fondateur, avec **veto de
-> `expert-cybersecurite` sur l'absence d'analyse antivirale**). S'il est écarté, les **trois** tables
-> de ce paragraphe ne sont pas créées : aucune autre table n'en dépend.
+> **Retenu par le fondateur le 2026-12-19 (D112)**, sous veto d'`expert-cybersecurite` sur l'absence
+> d'analyse antivirale (`12` Q5). **§5.7.2 (2) amende cette table** : rattachement à la conversation et à un
+> canal, contrôle dans le seul fil commun, images seulement. En cas d'écart, §5.7.2 fait foi.
 
 | Colonne | Type | Contrainte |
 |---|---|---|
@@ -3846,7 +3910,7 @@ apprend que son signalement a été **traité**, `outcome_code` restant interne 
 | `label_code` | `text` | `not null` FK `messaging.document_labels` — `brief` · `moodboard` · `exemple_de_contenu` · `charte_de_marque` · `planning` · `autre` (`12` RG69). **Ni `contrat`, ni `devis`, ni `facture`** (`12` RG70, CA41) |
 | `label_comment` | `text` | Obligatoire sur `autre` |
 | `original_filename` | `text` | **Stocké pour l'agent, jamais renvoyé à un membre** — champ de texte libre, donc vecteur de coordonnées (`devis-jean-0612345678.pdf`, `12` RG69) |
-| `content_type` | `text` | `not null check (content_type in ('image/png','image/jpeg','application/pdf'))` — **voir la réserve E1-9 ci-dessous** |
+| `content_type` | `text` | `not null check (content_type in ('image/png','image/jpeg','image/webp'))` — images seulement (D112, `03` E1-9) |
 | `byte_size` | `bigint` | `not null check (byte_size > 0 and byte_size <= 10485760)` — 10 Mo (`12` RG68) |
 | `moderation_status` | `messaging.moderation_status` | `not null default 'pending'` — `pending` · `approved` · `rejected` |
 | `moderated_by_agent_id`, `moderated_at` | — | Couple lié au statut |
@@ -3894,7 +3958,7 @@ comment on column messaging.documents.original_filename is
    Visible du seul agent qui controle. Le membre voit label_code, rendu dans sa langue.';
 ```
 
-> **Réserve à lever avant la migration `0405` — le PDF.** `03` **E1-9** pose « images uniquement
+> **Le PDF : réserve close le 2026-12-19 (D112), images seulement.** Historique du raisonnement : `03` **E1-9** pose « images uniquement
 > (PNG, JPEG, WebP), **PDF refusé au MVP** », parce qu'un PDF servi depuis notre origine est un
 > **document actif**. La règle vise explicitement le portfolio et les pièces de vérification ; son
 > motif, lui, vaut tout autant ici. Or `12` RG68 liste **PDF, PNG, JPEG** — un brief sans PDF n'est
@@ -4414,6 +4478,135 @@ catalogue `backoffice.alert_definitions` (numéro à attribuer dans `15`), dont 
 simple nombre** — ni identifiant de signalement, ni conversation, ni message. L'alerte se referme
 seule dès qu'un second administrateur actif existe : la politique `reports_admin_queue` lui rend
 alors le signalement visible sans rien changer au code.
+
+---
+
+#### 5.7.2 Documents joints, échange direct, récapitulatif, alerte sur un montant (D112, `12` §F et §L)
+
+> **Date :** 2026-12-19 · **Source :** D112, `12` RG66 à RG75 et RG147 à RG166. **Proposition à valider par
+> `expert-database`** (modèle) et par **`expert-cybersecurite` (veto)** avant la migration `0403`. Aucune table de
+> `messaging` n'existe encore : tout s'écrit dans les migrations prévues, sans reprise.
+
+##### (1) L'échange direct : une conversation d'une autre nature, pas une table de plus
+
+| Colonne de `messaging.conversations` | Type | Contrainte |
+|---|---|---|
+| **`kind`** | `messaging.conversation_kind` | `not null`, sans valeur par défaut — `introduction` · `direct` |
+| `introduction_id` | `uuid` | Reste `unique` ; **n'est plus `not null`** |
+| **`direct_account_id`** | `uuid` | FK `identity.accounts` — le membre d'un échange direct |
+| **`subject`** | `text` | 3 à 80 caractères, échange direct seulement. Texte libre : jamais dans un e-mail ni un journal |
+
+```sql
+alter table messaging.conversations
+  -- « une conversation orpheline est impossible » reste vrai : chaque nature a son rattachement
+  add constraint conversations_kind_is_anchored check (
+    (kind = 'introduction' and introduction_id is not null
+                           and direct_account_id is null and subject is null)
+    or
+    (kind = 'direct'       and introduction_id is null
+                           and direct_account_id is not null
+                           and subject is not null                        -- un CHECK laisse passer NULL
+                           and length(btrim(subject)) between 3 and 80
+                           and state <> 'paused'));                       -- 12 RG151
+
+-- un seul echange direct non clos par membre (12 RG148)
+create unique index conversations_open_direct_idx
+  on messaging.conversations (direct_account_id)
+  where kind = 'direct' and state not in ('closed', 'archived');
+```
+
+**Le canal est celui de l'aparté du membre** (`advertiser_private` ou `creator_private`) : les politiques à canal
+constant de §5.7.1 s'appliquent **sans une ligne de plus**. Le déclencheur `assert_message_writable()` refuse, dans un
+échange direct, `common` et l'aparté de l'autre rôle ; un déclencheur sur `conversation_participants` refuse tout membre
+autre que `direct_account_id`. `on_message_inserted()` rend l'échange `active` à son premier message. Les messages
+système d'un échange direct s'écrivent dans ce canal : `messages_private_system_events` admet donc aussi
+`conversation.opened`, `.closed`, `.reopened`, `.archived`, `party.account_deleted` et `document.shared`, et le
+déclencheur réserve les cinq premiers aux échanges directs. `messaging.closure_reasons` gagne `demande_traitee`.
+
+Ouverture : `messaging.open_direct()` (`03` C(50)), à ajouter à la liste du §12.1 point 7. La file des échanges sans
+commercial (`12` RG149) attend l'arbitrage de `12` Q16.
+
+##### (2) Les documents : un canal, un contrôle seulement dans le fil commun
+
+`messaging.documents` (§5.7) change ainsi :
+
+| Colonne | Changement |
+|---|---|
+| **`conversation_id`** | Remplace `introduction_id` : un échange direct n'a pas de mise en relation |
+| **`channel`** | `messaging.message_channel`, `not null`, **sans valeur par défaut**, immuable |
+| **`uploader_role`** | `messaging.participant_role`, `not null`, copie au dépôt (R7) |
+| `content_type` | `image/png`, `image/jpeg`, `image/webp` ; **plus de PDF** (D112) |
+| `moderation_status`, `review_due_at` | **Nuls hors contrôle** : renseignés pour le seul document d'une **partie** dans le **fil commun** |
+| `available_at` | Égal à `created_at` quand il n'y a pas de contrôle |
+
+```sql
+alter table messaging.documents
+  add constraint documents_review_only_in_common check (
+    num_nonnulls(moderation_status, review_due_at)
+      = case when channel = 'common' and uploader_role <> 'agent' then 2 else 0 end),
+  add constraint documents_unreviewed_is_available check (
+    moderation_status is not null or available_at is not null),
+  add constraint documents_party_channel check (                          -- meme mur que messages
+    uploader_role = 'agent'
+    or (uploader_role = 'advertiser' and channel in ('common', 'advertiser_private'))
+    or (uploader_role = 'creator'    and channel in ('common', 'creator_private')));
+-- documents_available_requires_approval devient :
+--   check (available_at is null or moderation_status is null or moderation_status = 'approved')
+
+create policy documents_select_advertiser
+  on messaging.documents for select to influx_advertiser
+  using (channel in ('common', 'advertiser_private')
+         and (uploaded_by_account_id = (select influx.current_account_id()) or available_at is not null)
+         and exists (select 1 from messaging.conversation_participants p
+                      where p.conversation_id  = documents.conversation_id
+                        and p.account_id       = (select influx.current_account_id())
+                        and p.participant_role = 'advertiser'));
+-- miroir pour influx_creator avec ('common', 'creator_private')
+```
+
+- **La carte est un message système** (`document.available` dans le fil commun, `document.shared` ailleurs) qui porte
+  `document_id` et `uploader_role` dans `system_params`. Les non-lus comptent ces deux codes comme un message du
+  déposant. Un document **en attente ou refusé n'écrit aucun message** : `conversation_channel_activity` ne bouge pas,
+  donc rien ne fuit (`12` RG72). Le déposant et les agents le lisent dans `documents`.
+- **Plafond** de 10 par **déposant et par conversation** (`12` RG68), tenu par déclencheur ; un plafond commun serait
+  une fuite.
+- **Deux points antérieurs à D90, à réécrire avec la migration :** `document_downloads.signed_url_expires_at` disparaît
+  (plus d'URL signée, octets relayés par `apps/api`) ; les 10 Mo de `12` RG68 dépassent les 8 Mio du relais (§5.11) :
+  aligner l'un sur l'autre à la préparation du jalon.
+
+##### (3) Le récapitulatif
+
+**`messaging.recaps`** (append-only) : `id`, `conversation_id` (nature `introduction` seulement, par déclencheur),
+`proposed_by_account_id`, `deliverables` et `schedule` (`not null`), `validation`, `usage_rights` (500 caractères au plus
+chacun), `created_at`. **En vigueur = le plus récent** de la conversation : aucune colonne « remplacé » à tenir.
+
+**`messaging.recap_agreements`** (append-only) : `recap_id`, `participant_role` (`advertiser` · `creator`), **PK sur les
+deux**, `account_id`, `agreed_at`. Un déclencheur refuse l'accord sur un récapitulatif remplacé ou un fil ni `open` ni
+`active`, et écrit `recap.agreed` au second accord, sous verrou de la ligne `recaps`.
+
+Aucune colonne de montant, et **aucun lien avec `billing`** (`12` RG157, RG160).
+
+##### (4) L'alerte sur un montant confié
+
+**Aucune table.** `messaging.private_amount_source(p_conversation_id, p_channel, p_amounts numeric[])`, `security
+definer`, lecture seule, renvoie `advertiser`, `creator` ou rien (`03` C(53)). `apps/api` extrait les montants du
+brouillon ; la fonction extrait ceux des apartés concernés et de ceux du fil commun, avec la même règle de lecture,
+testée sur un corpus partagé. À ajouter au §12.1 point 7.
+
+##### Registre et tests
+
+Codes ajoutés à `audit.event_types` : `conversation.direct_opened`, `recap.proposed`, `recap.agreed`,
+`amount_warning.overridden` (conversation, canal, agent ; **jamais le montant**).
+
+| # | Vérification | Critère |
+|---|---|---|
+| TB1 | Document d'une partie, fil commun, non contrôlé : zéro ligne sous l'autre rôle, activité du canal inchangée ; visible après `available_at` | CA37, CA82 |
+| TB2 | Document d'aparté : zéro ligne sous l'autre rôle, toujours ; aucune entrée de file | CA83 |
+| TB3 | Onzième document d'un déposant refusé ; l'autre partie dépose encore | CA84 |
+| TB4 | Échange direct : second membre, canal `common` et second échange non clos refusés en base | CA85 |
+| TB5 | Accord donné pour l'autre rôle, deux fois, ou sur un récapitulatif remplacé : refusé ; deux accords simultanés : un seul `recap.agreed` | CA89 |
+| TB6 | `private_amount_source()` : refusée à un membre et à un agent non participant ; ne renvoie qu'un rôle | CA90 |
+| TB7 | `original_filename` illisible sous un rôle membre | CA38 |
 
 ---
 
@@ -5569,7 +5762,7 @@ responsable, **30 j** vers l'administrateur — `14` Q13, valeurs d'attente),
 |---|---|---|---|
 | `verification-evidence` | Captures et pièces de vérification | `apps/api` seul, par le passe-plat (≤ 8 Mio sur la seule route de dépôt d'une pièce, D82), WebP ré-encodé, jamais d'URL signée (`PUT` R2 SigV4 avec `If-None-Match: "*"`, D90) | **Agents seulement**, octets relayés par l'API, chaque ouverture journalisée (`verification.evidence_viewed`). Jamais un annonceur, jamais un autre créateur |
 | `portfolio` | Visuels de portfolio | `apps/api` seul, par le passe-plat (≤ 8 Mio sur la seule route de dépôt, D82 (7)), WebP ré-encodé sans métadonnée, clé `<account_id>/<item_id>.webp`, jamais d'URL signée *(amendé à la clôture de L2G)* | Le créateur (ses visuels) et les agents (ceux de leur entrée), octets relayés par l'API et lecture d'agent journalisée ; **l'annonceur : aucun droit au Lot 2**, sa lecture des visuels `approved` arrive avec la recherche du Lot 3 |
-| `introduction-documents` | Canal de documents (Lot 4, si D30/Q4 le retient) | Participants d'une mise en relation via le même adaptateur R2 (`D90`) | Contrepartie **après** modération |
+| `introduction-documents` | Documents joints de la messagerie (Lot 4, D112, §5.7.2) | Participants d'une conversation, via le même adaptateur R2 (`D90`) | Fil commun : contrepartie **après** contrôle ; aparté et échange direct : ses seuls lecteurs |
 | `legal-documents` | *Caduc en stockage objet* — versions publiées des CGU et politiques servies depuis PostgreSQL (`identity.terms_versions`) | Administrateur (publication SQL signée) | Tout le monde |
 | `brand-logo` | Logo de marque, WebP carré 512 px ≤ 1 Mio, ré-encodé sans métadonnée (D80, EC-L2B-6) | `apps/api` seul, par le passe-plat (≤ 2 Mio), jamais d'URL signée | `apps/api` seul, octets servis par l'API |
 
@@ -6140,7 +6333,9 @@ les préparer serait inventer.
 | Preuves d'acceptation | `identity.terms_acceptances`, `identity.consent_events` | **5 ans** après la fin de la relation | `deleted_at` du compte | Preuve du consentement et de l'acceptation des CGU (durée usuelle de prescription) |
 | Pièces de vérification | `verification.evidence_files` | **45 jours** après la décision *(fondateur, 2026-11-01, `08` Q2)* | `decided_at` | La pièce n'a plus de raison d'être une fois le constat saisi. C'est le constat qui vaut, pas la pièce (`profile-verification` règle 27). Objet R2 `${R2_BUCKET_PREFIX}verification-evidence` sans versioning ni expiration côté R2, supprimé par `storage_purge` (`D90`) |
 | Badges et décisions | `verification.badges`, `verification_requests` | **3 ans** | `decided_at` ; *depuis L2F (`0230`), pour un badge fini (`expired`, `revoked`, `replaced`), `ended_at`* | Historique de responsabilité : INFLUXX répond de ce qu'il a affirmé. *L2F : à `findings_retention_days`, la ligne du badge fini est gardée, ses chiffres, valeurs déclarées, période et référence sont effacés (handle `[deleted]`, `findings_erased_at`) ; pièces `purged` et codes supprimés ; textes des contestations, retraits et entrées de la file 6 vidés sur lignes closes (`ops.purge_verification_findings()`)* |
-| Messages | `messaging.messages` | **3 ans** après la clôture de la conversation | `closed_at` | Preuve d'une négociation d'où peut naître une créance V2 (D29) |
+| **Mises en relation et soumissions** | `matching.introductions`, `introduction_transitions`, `interest_submissions`, `interest_submission_formats` | *Non fixée : Lot 6, veto RGPD* | — | *L4A-11 (`0411`) : exportées au membre **telles qu'il les lit** (`matching.introductions_of()`, la projection de `0408`) avec sa propre soumission, jamais l'acceptation, le refus B, le motif ni le commentaire de l'autre partie, ni une demande non validée qui le visait. À l'effacement : textes de ses soumissions vidés (`erased_at`), formats gardés ; commentaires libres de ses mises en relation vidés ; une mise en relation **non révélée** encore ouverte passe `expired` (§9.2)* |
+| **Brouillons de candidature** | `matching.application_drafts`, `application_draft_formats` | Vie du compte | — | *L4A-11 : exportés au créateur avec leurs formats ; **supprimés** à l'effacement* |
+| Messages | `messaging.messages` | **3 ans** après la clôture de la conversation | `closed_at` | Preuve d'une négociation d'où peut naître une créance V2 (D29). *L4A-11 : l'export sert les conversations dont le membre est partie, les messages de ses seuls canaux (`common` et son aparté, liste constante), sans compte d'expéditeur ni paramètres de système ; à l'effacement, gardés, la conversation ouverte est close (§9.2)* |
 | Journal des lectures | `messaging.conversation_access_log` | **3 ans** | `accessed_at` | Contrepartie de la supervision annoncée (A10) : elle doit être vérifiable aussi longtemps que les échanges |
 | **Documents et téléchargements** | `messaging.documents`, **`messaging.document_downloads`** | **3 ans** après la clôture de la conversation | `closed_at` du fil | **Même durée que les messages** : un brief transmis fait partie de la négociation. Les octets sortent du stockage objet (R2 si ouvert au Lot 4, `D90`) à la même échéance, le journal des téléchargements reste pendant la même durée |
 | **Journal d'envoi des e-mails** | **`matching.introduction_emails`** | **3 ans** | `created_at` | Corroboration externe d'une mise en relation (`13` RG79). Ne contient ni adresse ni texte : sa conservation coûte peu et son absence rendrait la preuve externe introuvable |
@@ -6182,7 +6377,7 @@ les préparer serait inventer.
    `accounts.email` remplacé par `deleted+<id>@invalid`, `display_name` par un libellé neutre ;
    `profiles.creator_identities` et `profiles.advertiser_contact_details` **vidées** (les lignes
    restent, les colonnes passent à `null`) ; `creator_social_accounts.handle` et `profile_url`
-   effacés (L2D, `0219` : vitrine gardée `suspended` et non cherchable, textes vidés ; listes, publics, audience, secteurs refusés et historique des métriques supprimés ; identités vidées ; lignes de réseau gardées, handle, pseudo, URL, chiffres et date vidés) ; portfolio et pièces supprimés du Storage ; `profiles.profile_field_revisions` supprimées, textes de `advertiser_review_entries` vidés, entrée ouverte `withdrawn` (L2C, `0207`).
+   effacés (L2D, `0219` : vitrine gardée `suspended` et non cherchable, textes vidés ; listes, publics, audience, secteurs refusés et historique des métriques supprimés ; identités vidées ; lignes de réseau gardées, handle, pseudo, URL, chiffres et date vidés) ; portfolio et pièces supprimés du Storage ; `profiles.profile_field_revisions` supprimées, textes de `advertiser_review_entries` vidés, entrée ouverte `withdrawn` (L2C, `0207`). *L4A-11 (`0411`) : brouillons de candidature supprimés ; textes des soumissions vidés (`erased_at`) ; `decline_comment` et `rejection_comment` vidés ; une mise en relation **non révélée** en `pending_review`, `in_review` ou `approved` passe `expired` (`creator_unavailable`, ou `advertiser_suspended` si la marque est effacée), avec l'e-mail `expiry_neutral` à l'autre partie si elle la voyait (registre `introduction.expired`) ; une conversation ouverte, active ou en pause est close `compte_supprime` au nom du commercial responsable, avec le message système `party.account_deleted` (registre `conversation.closed`). Aucune mise en relation révélée, affaire ni ligne du registre n'est supprimée.*
 3. `accounts.anonymized_at = now()`.
 4. Un événement `account.anonymized` est écrit **dans le registre**, et un événement
    `account.deleted` part dans `outbox_events` en **priorité 0** vers Brevo et Apollo — la
@@ -6205,11 +6400,11 @@ confidentialité dès le Lot 1** :
 
 | Ce qui survit | Sous quelle forme | Pourquoi |
 |---|---|---|
-| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUXX en cas de litige |
+| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** ; *L4A-11 : révélée, gardée telle quelle (statut, `identity_revealed_at`, référence) ; non révélée et ouverte, close `expired` ; soumissions gardées sans texte* | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUXX en cas de litige |
 | **L'examen du profil** (`profiles.advertiser_review_entries`) | Identifiants, type, état, dates, code du motif ; **aucun texte** (L2C, `0207`, `l2c/file.md` A1) | Trace d'une décision humaine (`06` RG6) ; à l'export : jamais le commentaire interne, un agent ni le verrou |
 | **L'affaire** (`billing.deals`) | Montants, devise, dates, commercial responsable | Obligation comptable. Un euro encaissé doit rester rattaché à un acte |
 | **Le registre** (`audit.audit_events`) | Identifiants et codes | Intégrité de la chaîne. Retirer une ligne casse toutes les suivantes |
-| **La conversation** (`messaging.*`) | Les messages restent, l'auteur devient « Compte supprimé » pour l'autre partie | `messaging-spec` règle 35 : conservation au titre de la constatation et de la défense de droits |
+| **La conversation** (`messaging.*`) | Les messages restent, l'auteur devient « Compte supprimé » pour l'autre partie ; *L4A-11 : close `compte_supprime`, message système `party.account_deleted` dans `common`* | `messaging-spec` règle 35 : conservation au titre de la constatation et de la défense de droits |
 | **Le journal des lectures** | Identifiant de l'agent, date, conversation | Sans lui, la supervision annoncée deviendrait invérifiable |
 
 > **Sans mention explicite dans la politique de confidentialité, le droit de conserver ces éléments
@@ -6574,15 +6769,17 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | 0338 | *nom fixé au commit* (RUD-08, signalé I-4) | Table `search.selection_request_creators` et colonne `selection_requests.selection_joined` (§5.5) ; porte `request_team_selection` à quatre arguments recréée depuis `0327`, ancienne supprimée (`03` C(49), S-4) ; suppression et export par `influx_privacy_definer` ; assertions de fin de `0325` rejouées | Oui tant qu'aucune sélection n'est jointe |
 | 0343 | `profiles_creator_layer_a_first_published_month` (RUH-09c, F0 Q9 amendée, A2, S2, signalé I-4) | `profiles.creator_layer_a(uuid)` recréée à signature, mode, propriétaire et droits égaux : une clé de plus, `first_published_month` (`to_char(timezone('UTC', published_at), 'YYYY-MM')`, `null` jamais publié ; jamais le jour, l'instant ni la date d'inscription) ; aucune colonne, aucune porte recréée, aucun `GRANT` ; assertions S-6 de `0337` rejouées. `0342` reste un trou toléré, la ligne 11 de RUH prend `0344` (EC-RUH-A2-1) | Oui (rien de stocké) |
 | **Lot 4** | | | |
-| 0401 | `matching_introductions` | `introductions` (**`expiry_reason` à sept valeurs**, **`proposal_batch_id`**, **les cinq colonnes de refus de partie**), `rejection_reasons` (**`is_correctable`**, + le code `declined_by_party`), **`decline_reasons` (liste B)**, **`introduction_transitions` et son déclencheur**, `interest_submissions` et leurs formats, compteur de référence, contraintes, write-once, **les 18 codes `introduction.*` de `audit.event_types`** | **Partiellement** : le schéma s'annule, la preuve non |
-| 0402b | `matching_quotas_and_drafts` | `application_quotas`, `application_drafts` et leurs formats, déclencheurs de comptage, contraintes de plafond, purge | Oui |
-| **0402a** | **`billing_deals_at_reveal`** | **`lost_reasons`, `cancellation_reasons`, `non_monetary_reasons`, `deal_state_transitions`** (avec `cancelled`, **sans** `stalled` ni `disputed`), **`deals`** (bases fiscales, payeur et parts saisies, attributs de litige et d'enlisement, champs d'estimation de contournement), **`deal_field_changes`** avec `is_financial_field` et son motif obligatoire, et le déclencheur d'historisation — **avancées du Lot 5** (arbitrage du 2026-09-19). **Dépendance stricte : doit s'appliquer avant `0402`**, qui crée l'affaire à la révélation | Oui tant qu'aucune affaire réelle n'existe ; **non** ensuite (donnée comptable, §11.3) |
-| 0402 | `matching_reveal_function` | `reveal_identity()` `SECURITY DEFINER`, `REVOKE` de colonnes, **création de l'affaire à l'état `open`**. **Dépend de `0402a`** | Oui |
-| **0402c** | **`matching_introduction_emails`** | **`introduction_emails`**, ses contraintes de chronologie, ses trois index, l'unicité du `provider_message_id` | Oui |
-| 0403 | `messaging_core` | Conversations (**pause motivée, clôture réouvrable, `reopen_count`**), **`pause_reasons`**, **`conversation_state_transitions` et son déclencheur**, participants, messages, lectures, **les 10 codes `conversation.*` de `audit.event_types`** ; **apartés (§5.7.1)** : type `message_channel`, `messages.channel` sans valeur par défaut et ses deux contraintes, politiques par canal, **`conversation_channel_activity`** (sans `conversations.last_message_at`), déclencheurs `assert_message_writable` et `on_message_inserted`, curseurs par canal | Oui |
-| 0404 | `messaging_supervision` | **`access_reasons`**, `conversation_access_log` (**`reason_code` non nul, `read_session_id`, `channel` sans valeur par défaut**), `read_conversation()` **à canal obligatoire**, **`REVOKE SELECT` sur `messages` aux agents**, index partiel des lectures d'apartés | Oui |
-| **0406** | **`backoffice_alert_instances`** | **`alert_closure_reasons`**, **`alert_instances`** et ses deux index, **les codes `alert.*` et `queue.claim_forced_release`**. Au Lot 4 : les premières alertes d'événement sont les détections de coordonnées et les signalements | Oui |
-| 0405 | `messaging_safety` | `contact_detections` (**`warned_before_send`, `sent_despite_warning`**), `reports` (**`agent_author_account_id`, son déclencheur et ses deux politiques**, §5.7.1), **`document_labels`**, **`document_rejection_reasons`**, `documents` (**`available_at`**), **`document_downloads`**, **les 7 codes `report.*`, `detection.*` et `document.*`** *(les quatre tables de documents restent conditionnelles au canal)* | Oui |
+| 0401 | `matching_introductions` (L4A-01, signalé I-4) | Rôle `influx_intro_owner` ; types ; `introductions` (verrou du motif `0215`, `sla_due_at` nul pour une proposition), `rejection_reasons` à `applies_to` (listes A et `declined_by_party`), `decline_reasons` (liste B), `introduction_transitions` et ses déclencheurs, `reference_counters` ; file `introductions` et son SLA ; les 18 codes `introduction.*` ; FK `introduction_id` de `ownership_assignments` et `terms_acceptances` ; aucun `SELECT` membre, 26 colonnes de file en `aal2` aux agents | **Partiellement** : le schéma s'annule, la preuve non |
+| 0402 | `matching_submissions_and_caps` (L4A-02, signalé I-4) | `interest_submissions` et leurs formats (aucun droit membre, l'auteur lit par `0408`, append-only, sans tarif ni devise), `application_drafts` et leurs formats (créateur auteur seul, aucun droit agent), `application_quotas`, `campaigns.active_applications_count` et `matching.count_application()` (`influx_intro_owner`) ; six clés de plafond en table | Oui tant qu'aucune candidature n'existe |
+| 0403 | *nom fixé au commit* (L4A-03) | Affaires (`billing.deals` et leurs listes, créées à la révélation) ; FK `deal_id` de `ownership_assignments` | Oui tant qu'aucune affaire réelle n'existe ; **non** ensuite (§11.3) |
+| 0404 | *nom fixé au commit* | Conversations, participants, codes `conversation.*` du cycle | Oui |
+| 0405 | *nom fixé au commit* | Messages par canal (apartés, §5.7.1 ; échange direct, §5.7.2) | Oui |
+| 0406 | *nom fixé au commit* | E-mails de mise en relation (`introduction_emails`) | Oui |
+| 0407 | *nom fixé au commit* | Ouverture et retrait (portes `SECURITY DEFINER`, `influx_intro_owner`) | Oui |
+| 0408 | *nom fixé au commit* | Acceptation, refus de partie, révélation ; projection `read_own_introductions()` | Oui |
+| 0409 | *nom fixé au commit* | Verrou de la file (prise, reprise, libération) | Oui |
+| 0410 | *nom fixé au commit* | Validation, refus, réattribution | Oui |
+| 0411 | `privacy_introductions_and_messages` (L4A-11, signalé I-4) | Export et effacement (`influx_privacy_definer`) : projection `matching.introductions_of()` (`influx_intro_owner`, `EXECUTE` au seul propriétaire de la confidentialité), `read_own_introductions()` recréée sur elle ; `export_document()` et `execute_request()` recréées (§9.1, §9.2) ; droits par colonne, aucun `DELETE` ni `UPDATE` d'un message | Oui (fonctions et droits) ; un effacement exécuté ne se rejoue pas |
 | **Lot 5** | | | |
 | ~~0501~~ | ~~`billing_deals`~~ | **Supprimée le 2026-09-19 : son contenu est passé en `0402a`** (Lot 4). Le Lot 5 n'apporte **aucune table `billing` nouvelle** — seulement les écrans de saisie du pipeline | — |
 | 0501 | **`billing_commission_receipts`** | **`commission_receipts`** append-only, ses contraintes, son index, le déclencheur qui maintient `deals.commission_received_total_minor` (`14` E1) | Oui tant qu'aucun règlement réel n'existe ; **non** ensuite |
@@ -6594,6 +6791,11 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 > **Numéros réels du L3E (EC-L3E-1).** `0315` est prise par la dette L3DS-1, en tête du jalon : le journal de recherche et les réglages (anciens `0315` et `0316`) passent ensemble en `0316`, `0317` reste aux blocages ; suivent `0318` (export et effacement), `0319` (porte de recherche anonymisée) et `0320` (tri explicable) et `0321` (alerte AL21, I-9), décrits par `archives/jalons/l3e-fiche.md`.
 
 > **Numérotation (EC-37, tranché le 2026-09-28).** Un numéro est un **ordre d'application** : la CLI Supabase n'applique pas une migration plus ancienne que la dernière appliquée. Les migrations du J3 prennent donc `0010` à `0015` (suite du Lot 0) ; **l'ancien `0108` du J3 n'existe plus** (son contenu est dans `0014` et `0015`) ; le numéro sert à `0108_identity_terms_public_read` (J5, EC-62) et la série du Lot 1 s'applique dans l'ordre de ses numéros ; **`0102` et `0107`, écrites après `0128`, sont devenues `0129` et `0130`** (J8). **`0101` ajoute la clé étrangère** `leads.transactional_sends.outbox_event_id → leads.outbox_events(id)`. Même règle au Lot 4 pour `0402a`, `0402b`, `0402c` (EC-32).
+
+> **Lot 4 renuméroté (P1, 2026-12-19, `jalons/l4a/modele.md` §1).** Les lignes « Lot 4 » ci-dessus sont celles de L4A,
+> sans suffixe, réécrites par L4A-01 (les anciennes `0402a`, `0402b`, `0402c` n'existent plus) ; noms fixés au commit de
+> chaque ligne ; supervision, alertes, signalements, documents et récapitulatif (L4G à L4J) prennent `0412` et suivants à
+> l'écriture.
 
 ### 11.3 Ce qui n'est pas réversible, et pourquoi
 
@@ -6643,7 +6845,7 @@ l'interface Supabase. Le rôle qui applique les migrations est **le propriétair
 | 4 | **`conversation_access_log` append-only mais non chaînée** (§5.7) | Arbitrage débit / force de preuve sur un acte à haute fréquence |
 | 5 | **Une seule chaîne globale** plutôt qu'une chaîne par mise en relation (§7.2) | Le choix a des conséquences sur la forme d'un extrait de preuve |
 | 6 | **Conservation de `ip_address` et `user_agent`** sur `terms_acceptances` | Renforce la preuve, augmente la surface de données personnelles. Décision partagée avec `expert-conformite-rgpd` |
-| 7 | **Liste des fonctions `SECURITY DEFINER` et de leurs propriétaires** *(réécrite le 2026-09-26, EC-1)*. Règle commune (`03` P7, règle 5) : **aucune n'appartient au rôle de migration** ; chaque propriétaire est un rôle `NOLOGIN` sans membre, aux droits limités à ce que ses fonctions lisent et écrivent ; `SET search_path = ''`, `REVOKE EXECUTE … FROM PUBLIC` puis `GRANT` nominatif. **Lot 0** : `audit.append()` → `influx_audit_writer` (appelée par `influx_identity_definer`, `influx_auth`, `influx_worker`) ; `identity.resolve_session()` → `influx_session_resolver` (appelée par `influx_app` seul, **lecture seule**) ; `identity.grant_role()` → `influx_identity_definer` (appelée par `influx_admin`). **Lot 1** : `identity.set_declared_status()` et `identity.correct_email()` → `influx_identity_definer` ; fonction d'écriture de `leads.sync_settings` → *propriétaire à nommer avec `0103`* ; **J6 (`0111`, E-3)** : `leads.claim_outbox_batch()`, `leads.begin_outbox_attempt()`, `leads.complete_outbox_attempt()`, `leads.recover_stale_outbox_lines()` → `influx_leads_definer` (appelées par `influx_worker` seul, qui reçoit aussi `EXECUTE` sur `audit.append_elevated()`, EC-52 (3)). **Lot 3** : écriture des réglages de recherche et de `backoffice.operational_settings` → *propriétaire à nommer avec `0304` et `0306`*. **Lot 4** : `matching.open_introduction()`, `approve_introduction()`, `record_introduction_acceptance()`, `record_introduction_decline()`, `reveal_identity()` → `influx_intro_owner` ; `messaging.read_conversation()`, `assert_message_writable()`, `on_message_inserted()` (apartés, §5.7.1, question A2) et la fonction d'émission d'URL de document → *propriétaire à nommer avec `0403` et `0404`*. **Lot 5** : interrupteur d'urgence des e-mails → *idem, avec `0503`*. **Ne sont plus `SECURITY DEFINER`** : `influx.current_account_id()` (lit `influx.account`, §4.1) et le déclencheur d'ajout seul (`influx.assert_append_only()`, qui ne fait que lever une erreur ; remplace le `audit.deny_mutation()` `security definer` de `03` P8). Tout ajout à cette liste est signé par `expert-cybersecurite` avec la migration qui l'introduit | Ce sont les seules portes privilégiées du modèle. Chacune mérite une revue ligne à ligne |
+| 7 | **Liste des fonctions `SECURITY DEFINER` et de leurs propriétaires** *(réécrite le 2026-09-26, EC-1)*. Règle commune (`03` P7, règle 5) : **aucune n'appartient au rôle de migration** ; chaque propriétaire est un rôle `NOLOGIN` sans membre, aux droits limités à ce que ses fonctions lisent et écrivent ; `SET search_path = ''`, `REVOKE EXECUTE … FROM PUBLIC` puis `GRANT` nominatif. **Lot 0** : `audit.append()` → `influx_audit_writer` (appelée par `influx_identity_definer`, `influx_auth`, `influx_worker`) ; `identity.resolve_session()` → `influx_session_resolver` (appelée par `influx_app` seul, **lecture seule**) ; `identity.grant_role()` → `influx_identity_definer` (appelée par `influx_admin`). **Lot 1** : `identity.set_declared_status()` et `identity.correct_email()` → `influx_identity_definer` ; fonction d'écriture de `leads.sync_settings` → *propriétaire à nommer avec `0103`* ; **J6 (`0111`, E-3)** : `leads.claim_outbox_batch()`, `leads.begin_outbox_attempt()`, `leads.complete_outbox_attempt()`, `leads.recover_stale_outbox_lines()` → `influx_leads_definer` (appelées par `influx_worker` seul, qui reçoit aussi `EXECUTE` sur `audit.append_elevated()`, EC-52 (3)). **Lot 3** : écriture des réglages de recherche et de `backoffice.operational_settings` → *propriétaire à nommer avec `0304` et `0306`*. **Lot 4** : `matching.open_introduction()`, `approve_introduction()`, `record_introduction_acceptance()`, `record_introduction_decline()`, `reveal_identity()` → `influx_intro_owner` ; `messaging.read_conversation()`, `assert_message_writable()`, `on_message_inserted()` (apartés, §5.7.1, question A2) et la fonction d'émission d'URL de document → *propriétaire à nommer avec leur migration*. **Lot 4 (avis L4A-S, L4A-01)** : fonctions de `0401` à `0410`, déclencheurs sans `EXECUTE`, `reveal_identity()` sans `GRANT` → `influx_intro_owner` ; verrou des comptes → `influx_identity_definer` ; `0411` → `influx_privacy_definer`. Aucune opération élevée. **Lot 5** : interrupteur d'urgence des e-mails → *idem, avec `0503`*. **Ne sont plus `SECURITY DEFINER`** : `influx.current_account_id()` (lit `influx.account`, §4.1) et le déclencheur d'ajout seul (`influx.assert_append_only()`, qui ne fait que lever une erreur ; remplace le `audit.deny_mutation()` `security definer` de `03` P8). Tout ajout à cette liste est signé par `expert-cybersecurite` avec la migration qui l'introduit | Ce sont les seules portes privilégiées du modèle. Chacune mérite une revue ligne à ligne |
 | 8 | Politiques du **Storage** sur les quatre compartiments (§5.11), alignées sur les RLS des tables | Exception E1 du document `02` |
 | 9 | **`identity.correct_email()`** (§5.1, RG62, question Q8 de la spécification `05`) | Depuis D37, l'adresse e-mail **est** le facteur d'authentification : cette fonction est une primitive de prise de contrôle de compte. Je fournis la trace (motif obligatoire, événement chaîné de gravité `critical`, notification aux deux adresses, remise à zéro de la vérification d'adresse) ; **la procédure de vérification d'identité préalable lui appartient** |
 | 10 | **`identity.account_roles` est la surface d'escalade de privilèges** : aucun droit d'écriture applicatif, `grant_role()` réservée à `influx_admin` et refusant d'agir sur son propre compte | À valider avec la matrice du document `03` |
@@ -6678,7 +6880,7 @@ l'interface Supabase. Le rôle qui applique les migrations est **le propriétair
 | **Q2** | **Une mise en relation peut-elle donner lieu à plusieurs affaires** (une seconde collaboration avec la même marque, plus tard) ? Le modèle pose `deals.introduction_id` **unique** | Si la réponse est oui, l'unicité saute et le rattachement comptable devient ambigu. Ma recommandation : garder l'unicité, une nouvelle collaboration = une nouvelle mise en relation |
 | ~~Q3~~ | ~~Après révélation, la marque voit-elle les chiffres exacts d'audience ?~~ | **Close le 2026-09-19 par `07` RG45 et RG59 : chiffres exacts visibles après révélation**, accompagnés obligatoirement de leur source et de leur date. Le `GRANT` du §5.2 est élargi en conséquence. **Reste soumis à `expert-cybersecurite`** (§12.1, point 3), qui arbitre la liste exacte des colonnes révélées |
 | **Q4** | **Plafond de candidatures actives** par créateur, **durée de validité** du code de propriété, **délai de grâce** après péremption du badge | Ce sont des paramètres ; je les veux **en table** (`backoffice.sla_policies` ou équivalent), pas en constantes — mais il faut des valeurs de départ |
-| **Q5** | **Le canal de documents** (§5.7) est-il retenu ? | Deux tables et un compartiment Storage en dépendent, rien d'autre |
+| ~~Q5~~ | ~~Le canal de documents (§5.7) est-il retenu ?~~ | **Close le 2026-12-19 par D112 : oui**, joint depuis la saisie, sans onglet (§5.7.2) |
 
 ### 12.5 Pour le fondateur
 
@@ -6727,7 +6929,7 @@ pour que le modèle ne comporte pas de manque, et chacun peut être rouvert par 
 |---|---|---|---|
 | 1 | ~~**Moment de création de l'affaire (`billing.deals`)**~~ | **TRANCHÉ le 2026-09-19 par `chef-de-projet` — et dans le sens inverse de ma proposition.** L'affaire est créée **automatiquement, à l'état `open`, dans la transaction de révélation**, une par mise en relation (`03` C(21) étape 4, `13` RG74, `01` §6). **Raison décisive :** sans affaire, une mise en relation **perdue** n'a nulle part où porter son **motif de perte typé**, et la donnée de transformation attendue par **A8** disparaît. Mon objection de dépendance entre migrations était fondée et se règle autrement : **six tables `billing` sont avancées au Lot 4** (migration `0402a`, juste avant `0402`) ; seules la **saisie** des montants et la table des règlements (`commission_receipts`) restent au Lot 5. Détail et conséquences au **§5.6** | **Clos** — `chef-de-projet`, 2026-09-19 |
 | 2 | **Un fil archivé peut-il être rouvert ?** `12` RG22 autorise la réouverture d'un fil **clos** ; l'archivage intervient 90 jours après la clôture et RG111 précise qu'un fil archivé reste lisible | **Non au MVP** : `archived` n'a **aucune transition sortante** dans `messaging.conversation_state_transitions`. Rouvrir une négociation endormie depuis trois mois produit une **nouvelle** mise en relation, donc une preuve d'intermédiation neuve — ce qui est plus sain pour la créance V2. Ouvrir cette transition est **une ligne de données**, si le produit le demande | `product-owner` (`12` Q7) |
-| 3 | **PDF dans le canal de documents, et absence d'analyse antivirale** — `12` RG68 liste PDF, PNG, JPEG ; `03` **E1-9** refuse le PDF au MVP, et **E1-11** demande explicitement la réouverture du sujet antiviral « si un canal de documents est ouvert » | **`application/pdf` n'est pas chargé dans la contrainte tant que les deux conditions d'E1-9 ne sont pas tenues** (origine distincte, `Content-Disposition: attachment`). Ajouter une valeur à un `CHECK` n'est pas une migration destructive ; en retirer une l'est | **`expert-cybersecurite` — veto** (`12` Q5) + Fondateur pour le périmètre du canal |
+| 3 | **PDF dans le canal de documents, et absence d'analyse antivirale** — `12` RG68 liste PDF, PNG, JPEG ; `03` **E1-9** refuse le PDF au MVP, et **E1-11** demande explicitement la réouverture du sujet antiviral « si un canal de documents est ouvert » | **`application/pdf` n'est pas chargé dans la contrainte tant que les deux conditions d'E1-9 ne sont pas tenues** (origine distincte, `Content-Disposition: attachment`). Ajouter une valeur à un `CHECK` n'est pas une migration destructive ; en retirer une l'est | **PDF écarté par D112 (2026-12-19).** Reste l'antivirus : **`expert-cybersecurite` — veto** (`12` Q5) |
 | 4 | **Base légale de la prise de connaissance de la supervision** — `identity.terms_acceptances.nature = 'acknowledgement'` (`12` RG104) | La ligne est enregistrée comme une **prise de connaissance**, jamais comme un consentement, et la contrainte de base l'empêche d'être présentée autrement. **La qualification juridique, elle, n'est pas tranchée ici** | **`expert-conformite-rgpd` — veto** (`12` Q1) + juriste |
 | 5 | **Conservation des refus de partie et de leurs motifs** — `13` Q11 | Conservation **au même titre que la mise en relation** (les colonnes vivent sur `introductions`), donc **sans purge propre** : purger le motif d'un refus laisserait une mise en relation refusée sans raison. Le motif reste **invisible de l'autre partie pour toujours**, ce qui est une règle d'accès, pas de durée | `expert-conformite-rgpd` — **veto** |
 | 6 | **Plafond de 10 documents par mise en relation** (`12` RG68) | Tenu par **déclencheur**, pas par `CHECK` : une contrainte ne peut pas compter des lignes sœurs. Même schéma que les plafonds de candidature (§5.6), donc **atomique sous concurrence**. La valeur part dans `backoffice.operational_settings` | `product-owner` (valeur) ; la forme est tranchée |

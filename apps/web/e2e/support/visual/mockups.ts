@@ -90,6 +90,31 @@ export const MOCKUP_MANIFEST: Readonly<Record<string, string>> = {
     "dd48df291e006d672d5456304d92ed96576b66271af769706313ade5b42ca293",
 };
 
+/** The commit the Lot 4 messaging mockup is frozen at (D112, screen 22). */
+export const MESSAGING_MOCKUP_COMMIT = "9082a877";
+
+/**
+ * The SHA-256 of the files of the Lot 4 messaging mockup at 9082a877, computed and compared as those
+ * of `MOCKUP_MANIFEST`, and under the same rule. Apart from it: these pages are not part of the
+ * survey of the Lot 3bis (05 §1), they have no `#demo-state` selector, and N1 to N3 do not read them.
+ */
+export const MESSAGING_MOCKUP_MANIFEST: Readonly<Record<string, string>> = {
+  "proto-messagerie-3-ecrans.html":
+    "3e48e1683d31dda08ca7fe2cd6304cdf5056d3960e6aa81cc66636df5eeab49b",
+  "proto-messagerie.html":
+    "06764a613abfdd0ce725be7bfc3f891b9abed23e981241bc470f135205b79345",
+  "assets/messagerie-data.js":
+    "43c9123031f96d1f57430357c2a89059bee6bc282c90eebadae06e3f37655d1e",
+  "assets/messagerie-icons.js":
+    "558273c50d15429969a5c35ea147bd352751be80a091a3d716761c4d5176096d",
+  "assets/messagerie-store.js":
+    "f8e2c1c226d46b2ae07173215a2d10a12bf9eb39f5b0028a2adbb4b303010fc5",
+  "assets/messagerie.css":
+    "e53d1d5e9b1eb4f6f571ae1419a8d80a335d6699f5735de166ff509a330dfa8d",
+  "assets/messagerie.js":
+    "ca2347646d12bc198d40e014751da0b15d616f7701ae9f9b626b493c3f7fd8c4",
+};
+
 /** A browser window of the comparison (05 §2). */
 export type VisualWindow = { width: number; height: number };
 

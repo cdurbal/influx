@@ -71,9 +71,6 @@ type GrantPlan =
   | { ok: true; level: "brandLogin"; body: GrantBrandByLoginRequest }
   | { ok: false; problem: Problem };
 
-export type VerificationPanel =
-  "grant" | "reject" | "reexamine" | "release" | "force" | "help" | null;
-
 type VerificationDecisionPanel = "grant" | "reject" | "reexamine";
 
 /** The figures the agent typed, the answer of the database, and the typing the answer speaks of. */

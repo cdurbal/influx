@@ -8,11 +8,13 @@
 //   TM11-P1  the schema `verification`: the same tables, the L2F ones among them (0231 to 0234)
 //   TM11-P2  every declared table: the same column names as the catalogue, generated ones included
 //   TM11-P3  (L2G 12) the six tables of 0242 and 0243, listed in tests/zod-fields.ts for TM11.4
+//   TM11-P4  (L4A 04) the schema `messaging` (0404): the same tables, the same columns
 //   TM11-W   witness: a column the declaration does not know is reported
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   creatorIdentityColumns,
+  messagingColumns,
   socialColumns,
   verificationColumns,
 } from "../src/db/schema/introspection.ts";
@@ -75,12 +77,14 @@ function gapsOf(
 
 let verificationCatalogue: Record<string, string[]>;
 let profilesCatalogue: Record<string, string[]>;
+let messagingCatalogue: Record<string, string[]>;
 let socialCatalogue: Record<string, string[]>;
 
 beforeAll(async () => {
   const sql = localSuperuser();
   verificationCatalogue = await catalogueColumns(sql, "verification");
   profilesCatalogue = await catalogueColumns(sql, "profiles");
+  messagingCatalogue = await catalogueColumns(sql, "messaging");
   socialCatalogue = await catalogueColumns(sql, "social");
 });
 
@@ -153,6 +157,28 @@ describe("TM11-P3 the list of the L2G tables has the columns of their relations"
       ]),
     );
     expect(gapsOf(declared, profilesCatalogue)).toEqual([]);
+  });
+});
+
+// L4A 04: the schema `messaging` (0404) is declared in messaging.ts, held here to the base in both
+// directions; no conversation carries a single activity date (04 §5.7, modele §8).
+describe("TM11-P4 every table of `messaging` is declared, with the columns of its relation", () => {
+  it("messaging.ts: exactly the base tables of the schema, the same column names", () => {
+    const declared = messagingColumns();
+    expect(Object.keys(declared).sort()).toEqual(
+      Object.keys(messagingCatalogue).sort(),
+    );
+    expect(Object.keys(declared)).toEqual(
+      expect.arrayContaining([
+        "closure_reasons",
+        "conversation_participants",
+        "conversation_state_transitions",
+        "conversations",
+        "pause_reasons",
+      ]),
+    );
+    expect(gapsOf(declared, messagingCatalogue)).toEqual([]);
+    expect(declared.conversations).not.toContain("last_message_at");
   });
 });
 

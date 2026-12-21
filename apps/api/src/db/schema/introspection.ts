@@ -3,8 +3,10 @@
 // src/db (02 §5 rule 6): the tests ask this module and never import the library themselves.
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import { isTable } from "drizzle-orm";
+import * as billing from "./billing.ts";
 import * as campaigns from "./campaigns.ts";
 import * as matching from "./matching.ts";
+import * as messaging from "./messaging.ts";
 import * as profilesCreatorIdentity from "./profiles-creator-identity.ts";
 import * as search from "./search.ts";
 import * as social from "./social.ts";
@@ -40,6 +42,11 @@ export function campaignsColumns(): Record<string, string[]> {
   return columnsOf(campaigns);
 }
 
+/** Database column names of every table declared in billing.ts (0007, 0403), by table: 18 TM11. */
+export function billingColumns(): Record<string, string[]> {
+  return columnsOf(billing);
+}
+
 /** Database column names of every table declared in search.ts (0314, 0316), by table: 18 TM11. */
 export function searchColumns(): Record<string, string[]> {
   return columnsOf(search);
@@ -48,6 +55,11 @@ export function searchColumns(): Record<string, string[]> {
 /** Database column names of every table declared in matching.ts (0317), by table: 18 TM11. */
 export function matchingColumns(): Record<string, string[]> {
   return columnsOf(matching);
+}
+
+/** Database column names of every table declared in messaging.ts (0404), by table: 18 TM11. */
+export function messagingColumns(): Record<string, string[]> {
+  return columnsOf(messaging);
 }
 
 /** Database column names of every table declared in social.ts (0353, 0354, SAA-05), by table. */

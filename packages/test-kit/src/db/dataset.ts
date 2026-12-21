@@ -243,6 +243,89 @@ export const CAMPAIGN_PHOTO_IDS = {
 } as const;
 
 /**
+ * 0401 (L4A line 01): one WITHDRAWN brand contact request of advertiser B towards creator B, without
+ * campaign, and the counter of its year, so that T2 finds a row in matching.introductions and in
+ * matching.reference_counters. Withdrawn, it holds no active pair and reveals nothing.
+ */
+export const INTRODUCTION_ID_B = "00000000-0000-4000-8000-00000000ff34";
+export const INTRODUCTION_REFERENCE_B = "MER-2025-000001";
+
+/**
+ * 0402 (L4A line 02): one WITHDRAWN application of creator A to the draft campaign of advertiser A,
+ * so that the submissions have an introduction of pair A. Withdrawn, it counts in no cap, holds no
+ * active pair and reveals nothing.
+ */
+export const INTRODUCTION_ID_A = "00000000-0000-4000-8000-00000000ff35";
+export const INTRODUCTION_REFERENCE_A = "MER-2025-000002";
+
+/**
+ * 0402: the submissions of the data set, so that T2 observes `propre` for both members: creator A's
+ * application and advertiser A's contact request on INTRODUCTION_ID_A, advertiser B's contact
+ * request on INTRODUCTION_ID_B; each with one format.
+ */
+export const SUBMISSION_IDS = {
+  creatorA: "00000000-0000-4000-8000-00000000ff36",
+  advertiserA: "00000000-0000-4000-8000-00000000ff37",
+  advertiserB: "00000000-0000-4000-8000-00000000ff38",
+} as const;
+
+/**
+ * 0403 (L4A line 03): one REVEALED proposal of agent A between advertiser A and creator B on the
+ * campaign of advertiser A (it holds that active triplet), and its deal, moved once to negotiating
+ * by agent A with an amount and a reason, so that T2 finds a row in billing.deals and in
+ * billing.deal_field_changes (written by the journal trigger).
+ */
+export const INTRODUCTION_ID_REVEALED = "00000000-0000-4000-8000-00000000ff39";
+export const INTRODUCTION_REFERENCE_REVEALED = "MER-2025-000003";
+export const INTRODUCTION_REVEALED_AT = "2025-12-03T00:00:00Z";
+export const DEAL_ID = "00000000-0000-4000-8000-00000000ff3a";
+
+/**
+ * 0404 (L4A line 04): the conversation of the revealed proposal (adv A, creator B, agent A as its
+ * three participants) and a direct exchange of creator A with INFLUXX (creator A alone), so that T2
+ * finds a conversation and an own participant row for each member context, A or B.
+ */
+export const CONVERSATION_IDS = {
+  revealed: "00000000-0000-4000-8000-00000000ff3b",
+  directCreatorA: "00000000-0000-4000-8000-00000000ff3c",
+} as const;
+export const CONVERSATION_PARTICIPANT_IDS = {
+  revealedAdvertiserA: "00000000-0000-4000-8000-00000000ff3d",
+  revealedCreatorB: "00000000-0000-4000-8000-00000000ff3e",
+  revealedAgentA: "00000000-0000-4000-8000-00000000ff3f",
+  directCreatorA: "00000000-0000-4000-8000-00000000ff40",
+  // 0405 (L4A line 05): admin A, an agent participant of the revealed conversation, so that T2 finds
+  // an admin context that may write a message (EC-L4A-05-1)
+  revealedAdminA: "00000000-0000-4000-8000-00000000ff41",
+} as const;
+
+/**
+ * 0405 (L4A line 05): one message in each channel of the revealed conversation (its system opening,
+ * a common message of advertiser A that makes it active, a private message of each party) and the
+ * system opening of the direct exchange of creator A, in its private channel (it stays open); three
+ * cursors, one per member context. The activity rows are written by the trigger.
+ */
+export const MESSAGE_IDS = {
+  revealedOpened: "00000000-0000-4000-8000-00000000ff42",
+  revealedCommon: "00000000-0000-4000-8000-00000000ff43",
+  revealedAdvertiserPrivate: "00000000-0000-4000-8000-00000000ff44",
+  revealedCreatorPrivate: "00000000-0000-4000-8000-00000000ff45",
+  directOpened: "00000000-0000-4000-8000-00000000ff46",
+} as const;
+
+/**
+ * 0406 (L4A line 06): the reveal confirmation of advertiser A on the revealed proposal, its queue line
+ * skipped (never claimed by a worker test) and its journal line queued, so that T2 finds a journal
+ * row for an agent or an admin to read.
+ */
+export const INTRODUCTION_EMAIL_ID = "00000000-0000-4000-8000-00000000ff47";
+
+/** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
+export const DATASET_PITCH =
+  "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
+  "requires before it is ever written down.";
+
+/**
  * 0353 (SAA-01): one INERT disconnected OAuth connection per creator on their primary line, plus
  * one inert history row, one expired/consumed oauth_state and one inert vault row (on B), so that
  * T2 observes `propre` on social.connections and finds >= 1 row in every social table.
@@ -775,6 +858,252 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          set lifted_at = '2026-01-02T00:00:00Z',
              lifted_by_account_id = ${accountIdOf("advertiser", "b")}
        where id = ${PARTY_BLOCK_ID_B} and lifted_at is null`;
+    // 0401 (L4A): one withdrawn introduction of the pair (advertiser B, creator B), and its counter
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, advertiser_account_id, creator_account_id,
+         advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
+         updated_at)
+      values (${INTRODUCTION_ID_B}, ${INTRODUCTION_REFERENCE_B}, 'brand_contact_request',
+              ${accountIdOf("advertiser", "b")}, ${accountIdOf("creator", "b")}, 'FR', 'FR',
+              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z')
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 1)
+      on conflict do nothing`;
+    // 0402 (L4A): one withdrawn application of pair A, its counter raised to 2
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, advertiser_account_id, creator_account_id, campaign_id,
+         advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
+         updated_at)
+      values (${INTRODUCTION_ID_A}, ${INTRODUCTION_REFERENCE_A}, 'creator_application',
+              ${accountIdOf("advertiser", "a")}, ${accountIdOf("creator", "a")}, ${CAMPAIGN_IDS.a},
+              'FR', 'FR', 'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z',
+              '2025-12-01T00:00:00Z')
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 2)
+      on conflict (year) do update
+        set last_value = greatest(matching.reference_counters.last_value, 2)`;
+    // 0403 (L4A): one revealed proposal (adv A, creator B, campaign A), its counter raised to 3, its
+    // deal born open, then moved to negotiating by agent A (the journal writes its lines)
+    await tx`
+      insert into matching.introductions
+        (id, reference, origin, origin_reason, advertiser_account_id, creator_account_id,
+         campaign_id, owner_agent_id, advertiser_country_at_intro, creator_country_at_intro,
+         advertiser_terms_version_id, creator_terms_version_id, advertiser_accepted_at,
+         creator_accepted_at, identity_revealed_at, status, created_at, updated_at)
+      select ${INTRODUCTION_ID_REVEALED}, ${INTRODUCTION_REFERENCE_REVEALED}, 'influx_proposal',
+             'A T2 proposal of the data set, revealed', ${accountIdOf("advertiser", "a")},
+             ${accountIdOf("creator", "b")}, ${CAMPAIGN_IDS.a}, ${accountIdOf("agent", "a")},
+             'FR', 'FR', v.id, v.id, '2025-12-02T12:00:00Z', ${INTRODUCTION_REVEALED_AT},
+             ${INTRODUCTION_REVEALED_AT}, 'approved', '2025-12-02T00:00:00Z',
+             '2025-12-03T00:00:00Z'
+        from (select v.id from identity.terms_versions v
+               where v.document_kind = 'terms_of_service'
+               order by v.effective_from desc, v.id limit 1) v
+      on conflict do nothing`;
+    await tx`
+      insert into matching.reference_counters (year, last_value) values (2025, 3)
+      on conflict (year) do update
+        set last_value = greatest(matching.reference_counters.last_value, 3)`;
+    await tx`
+      insert into billing.deals (id, introduction_id, owner_agent_id, revealed_at)
+      values (${DEAL_ID}, ${INTRODUCTION_ID_REVEALED}, ${accountIdOf("agent", "a")},
+              ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    await tx`
+      select pg_catalog.set_config('influx.account', ${accountIdOf("agent", "a")}, true),
+             pg_catalog.set_config('influx.deal_change_reason',
+                                   'First amount given by the brand', true)`;
+    await tx`
+      update billing.deals
+         set state = 'negotiating', negotiated_amount_minor = 200000, currency = 'EUR'
+       where id = ${DEAL_ID} and state = 'open'`;
+    await tx`select pg_catalog.set_config('influx.account', '', true)`;
+    // 0404 (L4A): the conversation of the revealed proposal and its three participants, and the
+    // direct exchange of creator A with its single member (open, blank: the birth of 0408 and L4J)
+    await tx`
+      insert into messaging.conversations (id, kind, introduction_id, direct_account_id, subject,
+                                           opened_at, created_at, updated_at)
+      values (${CONVERSATION_IDS.revealed}, 'introduction', ${INTRODUCTION_ID_REVEALED}, null, null,
+              ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_IDS.directCreatorA}, 'direct', null, ${accountIdOf("creator", "a")},
+              'A T2 direct exchange of the data set', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}, ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    await tx`
+      insert into messaging.conversation_participants
+        (id, conversation_id, account_id, participant_role, joined_at, created_at)
+      values (${CONVERSATION_PARTICIPANT_IDS.revealedAdvertiserA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("advertiser", "a")}, 'advertiser', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedCreatorB}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("creator", "b")}, 'creator', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedAgentA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("agent", "a")}, 'agent', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.directCreatorA}, ${CONVERSATION_IDS.directCreatorA},
+              ${accountIdOf("creator", "a")}, 'creator', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT}),
+             (${CONVERSATION_PARTICIPANT_IDS.revealedAdminA}, ${CONVERSATION_IDS.revealed},
+              ${accountIdOf("admin", "a")}, 'agent', ${INTRODUCTION_REVEALED_AT},
+              ${INTRODUCTION_REVEALED_AT})
+      on conflict do nothing`;
+    // 0405 (L4A): a message in each channel (append-only: inserted once, each author in its session);
+    // the common message of advertiser A makes the revealed conversation active, the system opening of
+    // the direct exchange leaves it open
+    const messages = [
+      [
+        MESSAGE_IDS.revealedOpened,
+        CONVERSATION_IDS.revealed,
+        "common",
+        null,
+        null,
+        "0",
+      ],
+      [
+        MESSAGE_IDS.revealedCommon,
+        CONVERSATION_IDS.revealed,
+        "common",
+        accountIdOf("advertiser", "a"),
+        "advertiser",
+        "1",
+      ],
+      [
+        MESSAGE_IDS.revealedAdvertiserPrivate,
+        CONVERSATION_IDS.revealed,
+        "advertiser_private",
+        accountIdOf("advertiser", "a"),
+        "advertiser",
+        "2",
+      ],
+      [
+        MESSAGE_IDS.revealedCreatorPrivate,
+        CONVERSATION_IDS.revealed,
+        "creator_private",
+        accountIdOf("creator", "b"),
+        "creator",
+        "3",
+      ],
+      [
+        MESSAGE_IDS.directOpened,
+        CONVERSATION_IDS.directCreatorA,
+        "creator_private",
+        null,
+        null,
+        "0",
+      ],
+    ] as const;
+    for (const [id, conversation, channel, sender, role, minutes] of messages) {
+      await tx`select pg_catalog.set_config('influx.account', ${sender ?? ""}, true)`;
+      await tx`
+        insert into messaging.messages
+          (id, conversation_id, channel, kind, sender_account_id, sender_role, body,
+           system_event_code, created_at)
+        select ${id}::uuid, ${conversation}::uuid, ${channel}::messaging.message_channel,
+               ${sender === null ? "system" : "member"}::messaging.message_kind, ${sender}::uuid,
+               ${role}::messaging.participant_role,
+               ${sender === null ? null : "A T2 message of the data set"}::text,
+               ${sender === null ? "conversation.opened" : null}::text,
+               ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(mins => ${minutes}::int)
+         where not exists (select 1 from messaging.messages where id = ${id}::uuid)`;
+    }
+    await tx`select pg_catalog.set_config('influx.account', '', true)`;
+    await tx`
+      insert into messaging.conversation_reads
+        (conversation_id, account_id, channel, last_read_message_id)
+      values (${CONVERSATION_IDS.revealed}, ${accountIdOf("advertiser", "a")}, 'common',
+              ${MESSAGE_IDS.revealedCommon}),
+             (${CONVERSATION_IDS.revealed}, ${accountIdOf("creator", "b")}, 'creator_private',
+              ${MESSAGE_IDS.revealedCreatorPrivate}),
+             (${CONVERSATION_IDS.directCreatorA}, ${accountIdOf("creator", "a")}, 'creator_private',
+              ${MESSAGE_IDS.directOpened})
+      on conflict do nothing`;
+    // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
+    const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
+    await tx`
+      insert into leads.outbox_events
+        (event_id, event_type, destination, subject_key, payload, idempotency_key, status,
+         skip_reason, completed_at)
+      values (${INTRODUCTION_EMAIL_ID}, 'introduction.identity_revealed', 'brevo_transactional',
+              ${`account:${accountIdOf("advertiser", "a")}`},
+              jsonb_build_object('event_id', ${INTRODUCTION_EMAIL_ID}::uuid,
+                                 'introduction_id', ${INTRODUCTION_ID_REVEALED}::uuid,
+                                 'account_id', ${accountIdOf("advertiser", "a")}::uuid,
+                                 'email_code', 'introduction.reveal_confirmation',
+                                 'locale', 'fr'),
+              ${revealEmailKey}, 'skipped', 'skipped_non_production', now())
+      on conflict do nothing`;
+    await tx`
+      insert into matching.introduction_emails
+        (id, introduction_id, recipient_account_id, recipient_side, email_kind, locale,
+         outbox_event_id)
+      select ${INTRODUCTION_EMAIL_ID}, ${INTRODUCTION_ID_REVEALED}, ${accountIdOf("advertiser", "a")},
+             'advertiser', 'reveal_confirmation', 'fr', o.id
+        from leads.outbox_events o
+       where o.destination = 'brevo_transactional' and o.idempotency_key = ${revealEmailKey}
+      on conflict do nothing`;
+    // 0402 (L4A): three submissions and their formats (append-only: inserted once)
+    // the terms of service of the stack (TERMS_VERSION_ID on a fresh stack only, 21 EC-62)
+    await tx`
+      insert into matching.interest_submissions
+        (id, introduction_id, submitted_by_account_id, submitted_by_role, kind, campaign_id,
+         attempt_no, pitch, concept, accepts_gift, available_on_period, terms_version_id)
+      select s.id::uuid, s.introduction_id::uuid, s.author::uuid, s.role::identity.account_role,
+             s.kind::matching.submission_kind, s.campaign_id::uuid, s.attempt_no::smallint,
+             ${DATASET_PITCH}, s.concept, s.accepts_gift::boolean, s.available::boolean,
+             (select v.id from identity.terms_versions v
+               where v.document_kind = 'terms_of_service'
+               order by v.effective_from desc, v.id limit 1)
+        from (values
+          (${SUBMISSION_IDS.creatorA}, ${INTRODUCTION_ID_A}, ${accountIdOf("creator", "a")},
+           'creator', 'creator_application', ${CAMPAIGN_IDS.a}, 1, 'A T2 concept', 'false', 'true'),
+          (${SUBMISSION_IDS.advertiserA}, ${INTRODUCTION_ID_A}, ${accountIdOf("advertiser", "a")},
+           'advertiser', 'brand_contact_request', null, null, null, null, null),
+          (${SUBMISSION_IDS.advertiserB}, ${INTRODUCTION_ID_B}, ${accountIdOf("advertiser", "b")},
+           'advertiser', 'brand_contact_request', null, null, null, null, null))
+          as s (id, introduction_id, author, role, kind, campaign_id, attempt_no, concept,
+                accepts_gift, available)
+      on conflict do nothing`;
+    await tx`
+      insert into matching.interest_submission_formats (submission_id, network_code, format_code)
+      values (${SUBMISSION_IDS.creatorA}, 'instagram', 'instagram_reel'),
+             (${SUBMISSION_IDS.advertiserA}, 'instagram', 'instagram_post'),
+             (${SUBMISSION_IDS.advertiserB}, 'tiktok', 'tiktok_video')
+      on conflict do nothing`;
+    // 0402 (L4A): one draft per creator on the campaign of advertiser B (the T2 probe inserts on
+    // that of A), one preselected format each, and the quota of creator A (empty)
+    for (const side of ["a", "b"] as const) {
+      await tx`
+        insert into matching.application_drafts
+          (creator_account_id, campaign_id, pitch, accepts_gift, available_on_period)
+        values (${accountIdOf("creator", side)}, ${CAMPAIGN_IDS.b}, ${`T2 draft ${side}`}, null, null)
+        on conflict do nothing`;
+      await tx`
+        insert into matching.application_draft_formats
+          (creator_account_id, campaign_id, network_code, format_code)
+        values (${accountIdOf("creator", side)}, ${CAMPAIGN_IDS.b},
+                ${side === "a" ? "instagram" : "tiktok"},
+                ${side === "a" ? "instagram_story" : "tiktok_video"})
+        on conflict do nothing`;
+    }
+    await tx`
+      insert into matching.application_quotas (creator_account_id)
+      values (${accountIdOf("creator", "a")})
+      on conflict do nothing`;
+    // 0407 (L4A line 07): the proposals of agent A on a past day (reset at its next proposal) and one
+    // register line of a refusal of creator B, out of its 24 h window, so that T2 finds a row in both
+    await tx`
+      insert into matching.proposal_quotas (agent_account_id, counted_on, proposals_count)
+      values (${accountIdOf("agent", "a")}, '2025-01-01', 0)
+      on conflict do nothing`;
+    await tx`
+      insert into matching.open_refusals (account_id, refusal_code, last_journaled_at)
+      values (${accountIdOf("creator", "b")}, 'campaign_closed', '2025-01-01T00:00:00Z')
+      on conflict do nothing`;
     // 0217 (L2D): the identifying objects of each creator. The identity row comes with the
     // storefront (trigger, or the reprise of 0217 on an older stack); one primary network line with
     // its exact figures and one row per audience dimension; one refused sector; one history row
