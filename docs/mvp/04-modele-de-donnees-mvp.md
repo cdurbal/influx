@@ -2536,7 +2536,7 @@ l'objet dont tout le modèle économique dépend.
 | `source_search_query_id` | `uuid` | FK `search.search_queries` | **Le lien entre ce que la marque a cherché et ce qu'elle a signé** (`matching-spec`, donnée manquante) |
 | `created_at`, `updated_at` | `timestamptz` | `not null` | — |
 
-> **L4A-01 (`0401`, 2026-12-19).** Écrit tel quel, avec les écarts de `jalons/l4a/modele.md` §2 et §3 :
+> **L4A-01 (`0401`, 2026-12-19).** Écrit tel quel, avec les écarts de `archives/jalons/l4a/modele.md` §2 et §3 :
 > - **Aucun `SELECT` de table des membres** (politique restrictive `introductions_no_member_access`) : leur lecture
 >   passe par `matching.read_own_introductions()` (`0408`). Agents et admins lisent en `aal2` les **26 colonnes de
 >   file** (`INTRODUCTION_QUEUE_COLUMNS` du kit de test) : ni `origin_reason`, ni le refus B, ni les textes ; identités
@@ -3230,7 +3230,7 @@ table fille, une ligne par partie qui s'est exprimée.**
 | `terms_version_id` | `uuid` | FK — l'acceptation à l'écran, rattachée à sa version |
 | `created_at` | `timestamptz` | `not null` — **append-only, aucune modification, aucune suppression** |
 
-> **L4A-02 (`0402`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §4, §6 et §9 :
+> **L4A-02 (`0402`, 2026-12-20).** Écrit avec les écarts de `archives/jalons/l4a/modele.md` §4, §6 et §9 :
 > - **Ni tarif ni devise** (D78) : `proposed_amount_minor` et `currency` sont retirés ici et dans les brouillons.
 > - Une candidature porte `campaign_id` (celle de la mise en relation) et `attempt_no` (1, ou 2 après un refus
 >   par INFLUXX à motif `is_correctable`, `11` RG67 ; `unique (submitted_by_account_id, campaign_id, attempt_no)`) ;
@@ -3317,7 +3317,7 @@ et l'insertion, deux candidatures simultanées passent toutes les deux.
 | **Par campagne** | `campaigns.campaigns.active_applications_count integer not null default 0` | **P3** : `max_applications` (30 par défaut). À l'atteinte, la campagne passe en « candidatures closes » (`11` RG65) |
 | **Par créateur** | `matching.application_quotas (creator_account_id PK, active_applications_count, recent_submitted_at timestamptz[], updated_at)` | **P1** (10 candidatures actives) et **P2** (5 nouvelles sur 24 heures glissantes) |
 
-> **L4A-02 (`0402`) remplace le dispositif ci-dessous** (`jalons/l4a/modele.md` §9, qui prime) : **aucune
+> **L4A-02 (`0402`) remplace le dispositif ci-dessous** (`archives/jalons/l4a/modele.md` §9, qui prime) : **aucune
 > contrainte `CHECK` compteur ≤ plafond** (`11` RG65 : un plafond abaissé ne ferme pas les candidatures déjà
 > actives). `matching.count_application()` (`SECURITY DEFINER`, `influx_intro_owner`, déclencheur `AFTER INSERT OR
 > UPDATE OF status, identity_revealed_at` sur `introductions`) incrémente par des `UPDATE` **conditionnels** sous le
@@ -3468,7 +3468,7 @@ trouée invite les questions.
 
 *(Amendé le 2026-12-19, D112 : `kind` et l'échange direct, sans mise en relation, §5.7.2.)*
 
-> **L4A-04 (`0404`, 2026-12-20).** Écrit avec les écarts de `jalons/l4a/modele.md` §8, qui prime :
+> **L4A-04 (`0404`, 2026-12-20).** Écrit avec les écarts de `archives/jalons/l4a/modele.md` §8, qui prime :
 > - **l'archive garde la clôture** : `closed_at`, motif, auteur et commentaire restent posés en `archived`
 >   (`check ((state in ('closed','archived')) = (closed_at is not null))`, `archived_at >= closed_at`) ;
 >   sortir de `paused`, clôture comprise, efface la pause ; dates de pause, clôture, réouverture et archive
@@ -6792,7 +6792,7 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 
 > **Numérotation (EC-37, tranché le 2026-09-28).** Un numéro est un **ordre d'application** : la CLI Supabase n'applique pas une migration plus ancienne que la dernière appliquée. Les migrations du J3 prennent donc `0010` à `0015` (suite du Lot 0) ; **l'ancien `0108` du J3 n'existe plus** (son contenu est dans `0014` et `0015`) ; le numéro sert à `0108_identity_terms_public_read` (J5, EC-62) et la série du Lot 1 s'applique dans l'ordre de ses numéros ; **`0102` et `0107`, écrites après `0128`, sont devenues `0129` et `0130`** (J8). **`0101` ajoute la clé étrangère** `leads.transactional_sends.outbox_event_id → leads.outbox_events(id)`. Même règle au Lot 4 pour `0402a`, `0402b`, `0402c` (EC-32).
 
-> **Lot 4 renuméroté (P1, 2026-12-19, `jalons/l4a/modele.md` §1).** Les lignes « Lot 4 » ci-dessus sont celles de L4A,
+> **Lot 4 renuméroté (P1, 2026-12-19, `archives/jalons/l4a/modele.md` §1).** Les lignes « Lot 4 » ci-dessus sont celles de L4A,
 > sans suffixe, réécrites par L4A-01 (les anciennes `0402a`, `0402b`, `0402c` n'existent plus) ; noms fixés au commit de
 > chaque ligne ; supervision, alertes, signalements, documents et récapitulatif (L4G à L4J) prennent `0412` et suivants à
 > l'écriture.

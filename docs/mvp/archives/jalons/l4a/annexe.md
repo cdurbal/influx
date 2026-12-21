@@ -4,17 +4,17 @@
 Identifiant dans le titre du `describe` ; plancher = cas livrés, inscrit dans `case-floors.ts`, jamais baissé.
 | Id | Fichier (`apps/api/db-tests/`) | Prouve | Plancher | Ligne |
 |---|---|---|---|---|
-| L4A-T1 | `introductions-core.test.ts` | TM2.3, TM2.4, TM2.6, TM2.7 ; chaque transition légale, une illégale par état, état révélé figé ; listes A et B disjointes ; lecture membre (invariant 4) ; T18 h) | 20 | 01 |
-| L4A-T2 | `introductions-caps.test.ts` | P1 à P4 ; deux candidatures simultanées au dernier rang ; place rendue par refus, retrait, expiration, révélation ; brouillon invisible d'un agent | 14 | 02 |
-| L4A-T3 | `billing-deals.test.ts` | affaire `open` vide licite ; une par mise en relation ; contraintes par état ; montant corrigé sans motif refusé ; T16 vert | 14 | 03 |
-| L4A-T4 | `messaging-conversations.test.ts` | pause et clôture complètes ; réouverture ; `closed → closed` refusé ; un seul de chaque partie ; **TB4** (participant, second échange) | 16 | 04 |
-| L4A-T5 | `t19-private-channels.test.ts` | **T19 a) à c), e)** : TA1 (`messages`), TA2, TA3 (les deux murs), TA4, TA6 ; **TB4** (canal `common`) ; message immuable ; agent sans `SELECT` | 18 | 05 |
-| L4A-T6 | `introduction-emails.test.ts` | chronologie ; `messageId` unique ; une confirmation par destinataire ; charge sans adresse ni texte | 8 | 06 |
-| L4A-T7 | `introductions-opening.test.ts` | C(21a) : origine et rôle, suspendu, blocage, doublon, campagne non publiée : même erreur ; rattachement (P4) ; TM3.3, TM3.4, TM3.5 ; retrait | 18 | 07 |
-| L4A-T8 | `t18-introduction-reveal.test.ts` | **T18 a), d) à g)**, **TM2.1, TM2.2, TM2.5** : panne simulée sur chacune des écritures, deux connexions réelles | 18 | 08 |
-| L4A-T9 | `introductions-claim.test.ts` | TM3.1, TM3.2 (expiration lue, sans tâche) ; conflit d'intérêts ; `aal1` refusé ; levée forcée par un admin | 12 | 09 |
-| L4A-T10 | `introductions-decision.test.ts` | **T18 b), c)** ; branche RG43 ; TM3.6 ; réattribution historisée | 14 | 10 |
-| L4A-T11 | `introductions-privacy.test.ts` | export sans acte ni motif de l'autre partie ; effacement avant et après révélation | 10 | 11 |
+| L4A-T1 | `introductions-core.test.ts` | TM2.3, TM2.4, TM2.6, TM2.7 ; chaque transition légale, une illégale par état, état révélé figé ; listes A et B disjointes ; lecture membre (invariant 4) ; T18 h) | 27 | 01 |
+| L4A-T2 | `introductions-caps.test.ts` | P1 à P4 ; deux candidatures simultanées au dernier rang ; place rendue par refus, retrait, expiration, révélation ; brouillon invisible d'un agent | 16 | 02 |
+| L4A-T3 | `billing-deals.test.ts` | affaire `open` vide licite ; une par mise en relation ; contraintes par état ; montant corrigé sans motif refusé ; T16 vert | 19 | 03 |
+| L4A-T4 | `messaging-conversations.test.ts` | pause et clôture complètes ; réouverture ; `closed → closed` refusé ; un seul de chaque partie ; **TB4** (participant, second échange) | 22 | 04 |
+| L4A-T5 | `t19-private-channels.test.ts` | **T19 a) à c), e)** : TA1 (`messages`), TA2, TA3 (les deux murs), TA4, TA6 ; **TB4** (canal `common`) ; message immuable ; agent sans `SELECT` | 23 | 05 |
+| L4A-T6 | `introductions-emails.test.ts` | chronologie ; `messageId` unique ; une confirmation par destinataire ; charge sans adresse ni texte | 12 | 06 |
+| L4A-T7 | `matching-intro-open.test.ts` | C(21a) : origine et rôle, suspendu, blocage, doublon, campagne non publiée : même erreur ; rattachement (P4) ; TM3.3, TM3.4, TM3.5 ; retrait | 21 | 07 |
+| L4A-T8 | `matching-intro-reveal.test.ts` | **T18 a), d) à g)**, **TM2.1, TM2.2, TM2.5** : panne simulée sur chacune des écritures, deux connexions réelles | 23 | 08 |
+| L4A-T9 | `matching-intro-claims.test.ts` | TM3.1, TM3.2 (expiration lue, sans tâche) ; conflit d'intérêts ; `aal1` refusé ; levée forcée par un admin | 13 | 09 |
+| L4A-T10 | `matching-intro-decisions.test.ts` | **T18 b), c)** ; branche RG43 ; TM3.6 ; réattribution historisée | 19 | 10 |
+| L4A-T11 | `introductions-privacy.test.ts` | export sans acte ni motif de l'autre partie ; effacement avant et après révélation | 13 | 11 |
 | L4A-T12 | `introduction-cycle-script.test.ts` | le script rejoue le cycle et n'écrit rien | 4 | 12 |
 
 T2, T2.7, T4, TM11, T16, T3 et T1-R suivent chaque commit. **Aucun e2e** (budget 0 s).
@@ -23,14 +23,22 @@ T2, T2.7, T4, TM11, T16, T3 et T1-R suivent chaque commit. **Aucun e2e** (budget
 éclat (`.github/workflows/ci.yml`, `check-db-shards.ts`), avant L4B.
 
 ## Critère de fin
-- [ ] Les trois origines mènent à une révélation, chacune par les seules portes (L4A-T7, T8, T10).
-- [ ] T18 a) à h) et TM2.1 à TM2.7 verts ; la part « réponse de l'API » de T18 d) est due à L4D.
-- [ ] T19 a) (`messages`), b), c) verts ; `conversation_access_log` en L4G ; T19 d) en L4F.
-- [ ] TB4 vert en base ; T2, T2.7, T4, T16, TM11 verts ; `commission_rates` vide.
-- [ ] `0401` à `0411` appliquées sur `staging` (« Migrate staging » vert, lecture SQL).
-- [ ] Script joué sur `staging` jusqu'à la révélation, sortie collée dans `run.md`, aucune ligne restante.
-- [ ] P1 à P4 closes dans `lot4-plan.md` ; `13` Q5, `11` Q1 et Q9 closes.
-- [ ] Éclats base ≤ 7:30 en CI ; `pnpm check` puis `pnpm test:e2e` verts ; attestation I-4.
+Preuve commune : run CI 50920344427 (`5b56b3fe`, 2026-12-21, tous les jobs verts, « Migrate staging » compris).
+- [x] Les trois origines mènent à une révélation, chacune par les seules portes (L4A-T7, T8, T10). `matching-intro-open`,
+  `-reveal`, `-decisions` verts en CI ; script sur `staging`, parcours A, B et C révélés (`run.md` § Mesures de clôture).
+- [x] T18 a) à h) et TM2.1 à TM2.7 verts ; la part « réponse de l'API » de T18 d) est due à L4D. `matching-intro-reveal`,
+  `introductions-core`, `matching-intro-decisions`, CI.
+- [x] T19 a) (`messages`), b), c) verts ; `conversation_access_log` en L4G ; T19 d) en L4F. `t19-private-channels` (23
+  cas), CI.
+- [x] TB4 vert en base ; T2, T2.7, T4, T16, TM11 verts ; `commission_rates` vide. `messaging-conversations`,
+  `t19-private-channels`, `billing-deals`, suite base complète en CI ; `staging` : `billing.commission_rates` = 0 ligne.
+- [x] `0401` à `0411` appliquées sur `staging` (« Migrate staging » vert, lecture SQL). Job vert (23:08 UTC) ; lecture :
+  versions `0401` à `0417` présentes (`0412` : `fix-2` ; `0413` à `0417` : jalon social), `matching.introductions` à 0.
+- [x] Script joué sur `staging` jusqu'à la révélation, sortie collée dans `run.md`, aucune ligne restante. 13 étapes, 3
+  parcours ; introductions, affaires, conversations, file : 0, 0, 0, 258 avant et après.
+- [x] P1 à P4 closes dans `lot4-plan.md` ; `13` Q5, `11` Q1 et Q9 closes (déjà tranchées par `modele.md` §1, §4, §5).
+- [x] Éclats base ≤ 7:30 en CI (6:39 et 4:58 ; la durée du job) ; `pnpm check` puis `pnpm test:e2e` verts en local ;
+  attestation I-4 pour les 12 SHA relus ; `0412` reste à relire par `expert-cybersecurite` (veto `production`).
 
 ## Écarts, décisions ouvertes, risques
 - **EC-L4A-1** : 12 commits pour 9 estimés ; 11 migrations pour 6. Les portes n'étaient dans aucune ligne du plan, et une

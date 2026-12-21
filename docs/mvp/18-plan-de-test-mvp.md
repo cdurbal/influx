@@ -1584,8 +1584,8 @@ e2e **56** (7 fichiers) ; `apps/api` (unitaire et base) inchangé. Aucun planche
 détection.
 
 - [ ] **T5.1 passe** : aucun chemin de lecture des messages hors de la fonction journalisante. C'est la première chose que `expert-cybersecurite` vérifiera
-- [ ] **TM2.1 et TM2.2 passent** : la révélation est atomique, elle produit exactement les cinq effets attendus
-- [ ] TM2.3 : `identity_revealed_at` est write-once, y compris pour `admin`
+- [x] **TM2.1 et TM2.2 passent** : la révélation est atomique, elle produit exactement les cinq effets attendus (L4A : `matching-intro-reveal.test.ts`, CI 50920344427 ; rejoué sur `staging` à transaction annulée, `db:staging-introduction-cycle`)
+- [x] TM2.3 : `identity_revealed_at` est write-once, y compris pour `admin` (L4A : `introductions-core.test.ts`, CI 50920344427)
 - [ ] TM3.1 : deux commerciaux ne peuvent pas traiter la même demande
 - [ ] Le corpus de détection (§6) existe, ses seuils bloquants passent, le rappel est **mesuré et consigné**
 - [ ] I-3 : empreinte de tête de la chaîne publiée hors de la base
