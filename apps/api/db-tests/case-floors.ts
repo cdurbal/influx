@@ -56,13 +56,13 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-07 (L4A-T7): the door that opens an introduction, and the withdrawal, 0407
   "db-tests/matching-intro-open.test.ts": 21,
   // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
-  "db-tests/matching-intro-reveal.test.ts": 22,
+  "db-tests/matching-intro-reveal.test.ts": 23,
   // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
   "db-tests/matching-intro-claims.test.ts": 13,
   // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
-  "db-tests/matching-intro-decisions.test.ts": 17,
+  "db-tests/matching-intro-decisions.test.ts": 19,
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
-  "db-tests/introductions-privacy.test.ts": 12,
+  "db-tests/introductions-privacy.test.ts": 13,
   // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
   "db-tests/introduction-cycle-script.test.ts": 4,
   "db-tests/ops-schema.test.ts": 12,
