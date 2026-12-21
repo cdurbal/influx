@@ -87,6 +87,12 @@ import {
   createPrivacyExecutor,
   readErasureNotificationSubjectOf,
 } from "./domains/privacy/execution.ts";
+import { createSocialProviderRegistry } from "./domains/social/registry.ts";
+import { createSocialRetentionWorker } from "./domains/social/retention-worker.ts";
+import {
+  createSocialSyncWorker,
+  type SocialSyncWorker,
+} from "./domains/social/sync-worker.ts";
 import { createTransactionalSender } from "./platform/brevo-transactional.ts";
 import { createLogger } from "./platform/logger.ts";
 import { createObjectStore, type ObjectStore } from "./platform/storage.ts";
@@ -94,6 +100,7 @@ import {
   createGoTrueUserDirectory,
   type GoTrueUserDirectory,
 } from "./platform/supabase.ts";
+import { createTokenCipher } from "./platform/token-cipher.ts";
 
 /**
  * The connectors of this process: Brevo (J6 commit 4), with the worker's own key (EC-19), and
@@ -478,8 +485,43 @@ async function main(): Promise<void> {
     now: () => Date.now(),
     sleep: pause,
   });
+  // E-7/E-9 (SAB-07, DG-5, DG-10): social sync & retention worker loops stay inactive when
+  // SOCIAL_TOKEN_ENCRYPTION_KEYS is unset (allowed in development when connectors are disabled).
+  let socialSync: SocialSyncWorker | null = null;
+  if (config.social.tokenEncryptionKeys !== null) {
+    const socialCipher = createTokenCipher(config.social.tokenEncryptionKeys);
+    const socialRegistry = createSocialProviderRegistry({
+      socialConfig: config.social,
+      logger,
+    });
+    const socialRetention = createSocialRetentionWorker({ database, logger });
+    socialSync = createSocialSyncWorker({
+      database,
+      registry: socialRegistry,
+      cipher: socialCipher,
+      retention: socialRetention,
+      worker,
+      logger,
+      now: () => Date.now(),
+      sleep: pause,
+    });
+  }
+  logger.info(
+    {
+      socialSyncActive: socialSync !== null,
+      youtubeMode: config.social.youtube.mode,
+    },
+    "social sync worker configured",
+  );
   // A turn runs to its end even when a stop is requested meanwhile (02 §11.2).
-  await Promise.all([drain.run(stop.signal), monitor.run(stop.signal)]);
+  const loops: Promise<void>[] = [
+    drain.run(stop.signal),
+    monitor.run(stop.signal),
+  ];
+  if (socialSync !== null) {
+    loops.push(socialSync.run(stop.signal));
+  }
+  await Promise.all(loops);
   await closeDatabase(database);
   logger.info("worker stopped");
 }

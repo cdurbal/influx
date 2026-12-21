@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: messages.metadata.title,
+  manifest: "/site.webmanifest",
   robots: { index: false, follow: false, noarchive: true },
 };
 

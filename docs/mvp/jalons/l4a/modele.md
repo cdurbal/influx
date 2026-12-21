@@ -57,6 +57,14 @@ prise (`0409`), qui écrit `introduction.reviewed`. `03` C(21c) amendé par L4A-
 **Motif.** Une paire, une mise en relation (D45) ; RG43 n'a d'objet que par le premier cas ; seul l'écran RG72 accepte
 une invitation (C(21c)). Chaque déposant n'apprend que son acte.
 
+**Rattaché en file (L4AS-1, décision du fondateur du 2026-12-21, `0412`).** Il lit la mise en relation comme son
+initiateur :
+- a1 : l'origine de sa propre soumission ; un refus A se lit `rejected` avec le motif neutre de sa liste
+  (`not_retained`, `application_not_retained`, aussi offerts à l'agent pour un initiateur), jamais le vrai motif ;
+  à l'export, son `introduction.party_accepted` du rattachement est servi `introduction.created` (registre inchangé) ;
+- b : l'e-mail `rejection_motivated` lui part aussi ;
+- c : risque accepté, le retrait par l'initiateur reste pour lui un `closed` neutre.
+
 ## 5. Fonctions du cycle (P3)
 
 **Décision.** C(21a) à C(21d) confirmées ; `13` Q5 et `11` Q1 closes ce jour. Suspension : `identity.accounts.status =

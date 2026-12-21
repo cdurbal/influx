@@ -356,10 +356,10 @@ export async function withUserTransaction<T>(
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Pool of each family of operations of the closed union (P7 rule 5: E-1, E-2 → auth; E-3, E-4 →
- * worker; E-5 → privacy; E-6 → ops). By family, not by operation: the table names no operation, so the worker process,
- * which imports this module, never names an operation of the api, nor the reverse (18 T6.3).
- * An operation still needs to be in the union (set U) to run.
+ * Pool of each family of operations of the closed union (P7 rule 5: E-1, E-2 → auth; E-3, E-4,
+ * E-7, E-9 → worker; E-5 → privacy; E-6 → ops). By family, not by operation: the table names no
+ * operation, so the worker process, which imports this module, never names an operation of the api,
+ * nor the reverse (18 T6.3). An operation still needs to be in the union (set U) to run.
  */
 const ELEVATED_FAMILY_POOLS: Readonly<Record<string, ElevatedPoolKind>> = {
   identity: "auth",
@@ -368,6 +368,7 @@ const ELEVATED_FAMILY_POOLS: Readonly<Record<string, ElevatedPoolKind>> = {
   maintenance: "worker",
   privacy: "privacy",
   ops: "ops",
+  social: "worker",
 };
 
 /** The pool kind of an operation name, or null (its family has no pool in apps/api). */

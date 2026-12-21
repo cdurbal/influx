@@ -223,7 +223,9 @@ est hors MVP).
   ici. Les plus transverses : D45 à D47 (courtage), D48 et D78 (aucun montant ni taux), D70 et D71
   (`staging`, `production` par PR `release/vX.Y.Z`), D73 et D74 (chartes, navigation), D76 et D77
   (cadence, jalons), D84 (aucune double validation obligatoire en métier ; administration et sécurité
-  sous contrôle d'un pair), D87 et suivantes (Lot 3bis ; la maquette fait foi, D109, D111).
+  sous contrôle d'un pair), D87 et suivantes (Lot 3bis ; la maquette fait foi, D109, D111),
+  D114 à D127 (API sociales du Lot 6.1, ex-DG-1 à DG-14 ; porte `production` : D127, vérification
+  Google OAuth, juriste).
 
 ## 10. Lots du MVP
 
@@ -232,6 +234,8 @@ RK · 2 Profils et badge · 3 Campagnes et recherche anonymisée · 3bis Refonte
 Cloudflare R2 (réserves : `21` §8).
 **Suivant : 4 Mise en relation et messagerie** · 5 Backoffice, pipeline, e-mails · 6 Recette, audit,
 ouverture · 6bis rattrapage du mode normal.
+**En parallèle** : Lot 6.1 API sociales (code `SA`, `jalons/lot6.1-social-apis-plan.md`, D126) ; SAA et SAB clos,
+suite SAC.
 
 ## 11. Glossaire
 

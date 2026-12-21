@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   AUTH_BARE_CLASSES,
   AUTH_BRAND_CLASSES,
@@ -58,7 +59,7 @@ export function AuthLayout({
     <div {...passThroughOf(rest)} className={AUTH_LAYOUT_CLASSES}>
       <header className={AUTH_HEADER_CLASSES}>
         <a href={brand.href} className={AUTH_BRAND_CLASSES}>
-          {brand.label}
+          <BrandLogo label={brand.label} priority />
         </a>
         {langSwitch?.map((link) => (
           <a

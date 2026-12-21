@@ -485,15 +485,41 @@ function currentYear(): number {
   return new Date().getUTCFullYear();
 }
 
+/** TM3.3: what exists beside the queue entry of `introductions`; an opening creates none of it. */
+async function beyondTheQueueOf(tx: Db, introductions: readonly string[]) {
+  const ids = [...introductions];
+  const [row] = await tx<Row[]>`
+    select
+      (select count(*)::int from messaging.conversations c
+        where c.introduction_id = any(${ids}::uuid[])) as conversations,
+      (select count(*)::int from messaging.conversation_participants p
+         join messaging.conversations c on c.id = p.conversation_id
+        where c.introduction_id = any(${ids}::uuid[])) as participants,
+      (select count(*)::int from billing.deals d
+        where d.introduction_id = any(${ids}::uuid[])) as deals`;
+  return row;
+}
+
+const QUEUE_ENTRY_ONLY = { conversations: 0, participants: 0, deals: 0 };
+
 // the member's door ----------------------------------------------------------------------------------
 
 describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () => {
-  it("L4A-T7 a creator's application creates the introduction: its reference, both countries, the creator's acceptance alone with its CGU version, sla_due_at, the submission and its formats, the acceptance at the screen, introduction.created; the answer carries no reference", async () => {
+  it("L4A-T7 TM3.3 TM3.5 a creator's application creates the introduction: its reference, both countries, the creator's acceptance alone with its CGU version, sla_due_at, the submission and its formats, the acceptance at the screen, introduction.created; the answer carries no reference", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);
       const campaign = await newCampaign(tx, brand);
       const creator = await newCreator(tx, { country: "BE" });
       const terms = await termsInForce(tx);
+      // TM3.5: the delay of the queue is a setting (D39), changed before the opening
+      const [policy] = await tx<{ minutes: number }[]>`
+        select target_decision_minutes as minutes from backoffice.sla_policies
+         where queue_code = 'introductions'`;
+      const defaultMinutes = Number(policy?.minutes);
+      const changedMinutes = defaultMinutes * 3;
+      await tx`
+        update backoffice.sla_policies set target_decision_minutes = ${changedMinutes}
+         where queue_code = 'introductions'`;
       const answer = answerOf(
         await apply(tx, creator, campaign, terms, {
           concept: "L4A-T7 concept",
@@ -506,7 +532,11 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
                creator_country_at_intro::text as creator_country,
                advertiser_terms_version_id, advertiser_accepted_at,
                creator_terms_version_id::text, creator_accepted_at is not null as creator_accepted,
-               sla_due_at > created_at as due_later, identity_revealed_at
+               sla_due_at = backoffice.business_deadline(
+                 'introductions', created_at, ${changedMinutes}) as due_from_the_table,
+               sla_due_at = backoffice.business_deadline(
+                 'introductions', created_at, ${defaultMinutes}) as due_at_the_default,
+               identity_revealed_at
           from matching.introductions where creator_account_id = ${creator}`;
       const submissions = await tx<Row[]>`
         select s.kind::text, s.attempt_no, s.campaign_id::text, s.terms_version_id::text,
@@ -521,17 +551,20 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
           from identity.terms_acceptances
          where account_id = ${creator} and channel = 'introduction_screen'`;
       const events = await eventsOf(tx, [answer.introduction_id ?? ""]);
+      const beyond = await beyondTheQueueOf(tx, [answer.introduction_id ?? ""]);
       return {
         answer,
         intro,
         submissions,
         acceptances,
         events,
+        beyond,
         terms,
         campaign,
         creator,
       };
     });
+    expect(outcome.beyond).toEqual(QUEUE_ENTRY_ONLY);
     expect(outcome.answer).toEqual({
       state: "submitted",
       introduction_id: outcome.intro?.id,
@@ -551,7 +584,8 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
       advertiser_accepted_at: null,
       creator_terms_version_id: outcome.terms,
       creator_accepted: true,
-      due_later: true,
+      due_from_the_table: true,
+      due_at_the_default: false,
       identity_revealed_at: null,
     });
     expect(outcome.submissions).toEqual([
@@ -587,7 +621,7 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
     ]);
   });
 
-  it("L4A-T7 a brand's contact request by alias creates the introduction with the brand's acceptance alone, with or without one of its campaigns and its formats (EC-L4A-07-8, EC-L4A-07-13)", async () => {
+  it("L4A-T7 TM3.3 a brand's contact request by alias creates the introduction with the brand's acceptance alone, with or without one of its campaigns and its formats (EC-L4A-07-8, EC-L4A-07-13)", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);
       const campaign = await newCampaign(tx, brand);
@@ -608,8 +642,13 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
                   from matching.interest_submissions s where s.introduction_id = i.id) as submissions
           from matching.introductions i
          where advertiser_account_id = ${brand} order by campaign_id nulls first`;
-      return { free, onCampaign, intros, terms, campaign };
+      const beyond = await beyondTheQueueOf(tx, [
+        free.introduction_id ?? "",
+        onCampaign.introduction_id ?? "",
+      ]);
+      return { free, onCampaign, intros, beyond, terms, campaign };
     });
+    expect(outcome.beyond).toEqual(QUEUE_ENTRY_ONLY);
     expect(outcome.free).toEqual({
       state: "submitted",
       introduction_id: expect.any(String),
@@ -1259,7 +1298,7 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
 // INFLUXX proposes ---------------------------------------------------------------------------------
 
 describe("L4A-T7 INFLUXX proposes by batch (13 RG35, RG52 to RG60)", () => {
-  it("L4A-T7 five creators, five references: approved at once, owned by the agent, of one batch, the reason and the countries copied, two invitations each, introduction.created five times and batch_created once without the reason", async () => {
+  it("L4A-T7 TM3.3 five creators, five references: approved at once, owned by the agent, of one batch, the reason and the countries copied, two invitations each, introduction.created five times and batch_created once without the reason", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);
       const campaign = await newCampaign(tx, brand);
@@ -1294,8 +1333,10 @@ describe("L4A-T7 INFLUXX proposes by batch (13 RG35, RG52 to RG60)", () => {
           from matching.introduction_emails e where introduction_id = any(${ids}::uuid[])`;
       const created = await eventsOf(tx, ids);
       const batch = await eventsOf(tx, [answer.proposal_batch_id ?? ""]);
-      return { answer, intros, emails, created, batch, creators };
+      const beyond = await beyondTheQueueOf(tx, ids);
+      return { answer, intros, emails, created, batch, beyond, creators };
     });
+    expect(outcome.beyond).toEqual(QUEUE_ENTRY_ONLY);
     expect(outcome.answer.state).toBe("batch");
     expect(outcome.answer.failures).toEqual([]);
     expect(outcome.answer.created).toHaveLength(5);

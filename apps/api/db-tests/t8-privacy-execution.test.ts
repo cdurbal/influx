@@ -1415,6 +1415,7 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       "agent.unexpected_mfa_factor",
       "backoffice.action_refused",
       "security.backoffice_login_failures",
+      "social.duplicate_claim_blocked",
       "verification.escalated",
     ],
     // 0303 (04 §4.3, note under the Lot 3 table): the declaration of one party against another

@@ -1,7 +1,8 @@
 // Short signed tokens of the authentication journeys (docs/mvp/21 §4, J3-C rule 8; §3 EC-3, EC-4
-// and EC-24): the login journey (15 min), the sign-up token (30 min) and, since J7 commit 7, the
-// journey of a member re-authentication (15 min, decision 4). The session identifier
-// is NOT one of them: it is opaque, never signed, and only its SHA-256 hash is stored.
+// and EC-24): the login journey (15 min), the sign-up token (30 min), the member
+// re-authentication journey (15 min, J7 decision 4) and the social OAuth CSRF binding token
+// (10 min, docs/social-apis/02 §4.2, SAB-03). The session identifier is NOT one of them: it is
+// opaque, never signed, and only its SHA-256 hash is stored.
 // - Signed by the signer of @fastify/cookie (HMAC-SHA-256), key AUTH_TOKEN_SIGNING_SECRET, which
 //   signs nothing else. The signature is checked in constant time (timingSafeEqual, read in
 //   @fastify/cookie 11.1.2) BEFORE anything of the value is decoded; then zod.
@@ -11,6 +12,7 @@
 //   sign-up token, nor the reverse.
 // - Readable by the browser's owner (base64url JSON, signed, not encrypted): it never holds a
 //   code, a password or a GoTrue token (RG-J3-7 of the J3 conformity opinion).
+import { SOCIAL_NETWORK_CODES } from "@influx/contracts/social";
 import { Signer } from "@fastify/cookie";
 import * as z from "zod";
 
@@ -22,6 +24,8 @@ export const LOGIN_TOKEN_TTL_SECONDS = 15 * 60;
 export const SIGNUP_TOKEN_TTL_SECONDS = 30 * 60;
 /** The re-authentication journey lives as long as a login journey; its code dies at 10 min (RG136). */
 export const REAUTH_TOKEN_TTL_SECONDS = 15 * 60;
+/** Social OAuth anti-CSRF cookie token lifetime, aligned with social.oauth_states (03 RG-SA05). */
+export const SOCIAL_OAUTH_TOKEN_TTL_SECONDS = 10 * 60;
 
 /** A signed value longer than this is refused before any computation. */
 const MAX_TOKEN_LENGTH = 2_048;
@@ -68,21 +72,43 @@ const reauthTokenSchema = z.strictObject({
   purpose: z.enum(["email_change", "data_export", "account_deletion"]),
 });
 
+/**
+ * Signed nonce binding of `__Host-influx-social-oauth` for an in-flight OAuth flow
+ * (docs/social-apis/02 §4.2, 03 RG-SA05/RG-SA06).
+ */
+const socialOauthTokenSchema = z.strictObject({
+  typ: z.literal("social_oauth"),
+  v: z.literal(AUTH_TOKEN_VERSION),
+  exp: epochSeconds,
+  nonce: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
+  network: z.enum(SOCIAL_NETWORK_CODES),
+});
+
 export type LoginToken = z.infer<typeof loginTokenSchema>;
 export type SignupToken = z.infer<typeof signupTokenSchema>;
 export type ReauthToken = z.infer<typeof reauthTokenSchema>;
+export type SocialOauthToken = z.infer<typeof socialOauthTokenSchema>;
 export type LoginTokenContent = Omit<LoginToken, "typ" | "v" | "exp">;
 export type SignupTokenContent = Omit<SignupToken, "typ" | "v" | "exp">;
 export type ReauthTokenContent = Omit<ReauthToken, "typ" | "v" | "exp">;
+export type SocialOauthTokenContent = Omit<
+  SocialOauthToken,
+  "typ" | "v" | "exp"
+>;
 
 export type AuthTokenCodec = {
   issueLogin(content: LoginTokenContent, now: Date): string;
   issueSignup(content: SignupTokenContent, now: Date): string;
   issueReauth(content: ReauthTokenContent, now: Date): string;
+  issueSocialOauth(content: SocialOauthTokenContent, now: Date): string;
   /** The token if its signature, type, version and expiry hold at `now`; null otherwise. */
   readLogin(value: string | undefined, now: Date): LoginToken | null;
   readSignup(value: string | undefined, now: Date): SignupToken | null;
   readReauth(value: string | undefined, now: Date): ReauthToken | null;
+  readSocialOauth(
+    value: string | undefined,
+    now: Date,
+  ): SocialOauthToken | null;
 };
 
 function secondsOf(date: Date): number {
@@ -92,7 +118,9 @@ function secondsOf(date: Date): number {
 export function createAuthTokenCodec(signingSecret: string): AuthTokenCodec {
   const signer = new Signer(signingSecret, "sha256");
 
-  function issue(payload: LoginToken | SignupToken | ReauthToken): string {
+  function issue(
+    payload: LoginToken | SignupToken | ReauthToken | SocialOauthToken,
+  ): string {
     const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
       "base64url",
     );
@@ -156,6 +184,15 @@ export function createAuthTokenCodec(signingSecret: string): AuthTokenCodec {
         exp: secondsOf(now) + REAUTH_TOKEN_TTL_SECONDS,
       });
     },
+    issueSocialOauth(content, now) {
+      // Type, version and expiry last: nothing of the content can replace them.
+      return issue({
+        ...content,
+        typ: "social_oauth",
+        v: AUTH_TOKEN_VERSION,
+        exp: secondsOf(now) + SOCIAL_OAUTH_TOKEN_TTL_SECONDS,
+      });
+    },
     readLogin(value, now) {
       return read(loginTokenSchema, value, now);
     },
@@ -164,6 +201,9 @@ export function createAuthTokenCodec(signingSecret: string): AuthTokenCodec {
     },
     readReauth(value, now) {
       return read(reauthTokenSchema, value, now);
+    },
+    readSocialOauth(value, now) {
+      return read(socialOauthTokenSchema, value, now);
     },
   };
 }

@@ -1770,7 +1770,7 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
     expect(create).toEqual({ leads: false, identity: false });
   });
 
-  it("influx_worker holds no table right: USAGE on leads, audit and ops (0117), EXECUTE on its E-3 and E-4 functions only", async () => {
+  it("influx_worker holds no table right: USAGE on audit, leads, ops and social (0414), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
     const schemas = OUR_SCHEMAS as unknown as string[];
     const relations = await migration<{ name: string }[]>`
       select c.oid::regclass::text as name
@@ -1790,7 +1790,12 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
        where nspname = any (${schemas})
          and pg_catalog.has_schema_privilege('influx_worker', oid, 'USAGE')
        order by 1`;
-    expect(usage.map((row) => row.name)).toEqual(["audit", "leads", "ops"]);
+    expect(usage.map((row) => row.name)).toEqual([
+      "audit",
+      "leads",
+      "ops",
+      "social",
+    ]);
     const functions = await migration<{ name: string }[]>`
       select p.oid::regprocedure::text as name
         from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
@@ -1865,6 +1870,18 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "ops.run_ops_retention(uuid,smallint)",
       "ops.save_alert_states(text,jsonb)",
       "ops.technical_alert_snapshot(timestamp with time zone)",
+      // 0414 (SAA-02, DG-5) & 0415 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
+      "social.claim_sync_jobs(text,integer,jsonb)",
+      "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
+      "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",
+      "social.purge_expired_oauth_states(integer,integer)",
+      "social.purge_expired_retention(uuid,integer)",
+      "social.read_for_sync(uuid)",
+      "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)",
+      "social.recover_stale_sync_jobs(integer)",
+      "social.schedule_due_periodic_syncs(integer)",
+      "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])",
+      "social.wipe_tokens(uuid)",
     ]);
   });
 

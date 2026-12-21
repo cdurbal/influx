@@ -153,7 +153,7 @@ describe("EC-36: audit.append_elevated()", () => {
     ).toEqual({ outcome: "error", code: INVALID_PARAMETER });
   });
 
-  it("knows the motifs of E-1 and E-2 (five at J3, the sign-up at J5), E-3 (J6), the five of J7, E-5 (J8), and no other", async () => {
+  it("knows the motifs of E-1 and E-2 (five at J3, the sign-up at J5), E-3 (J6), the five of J7, E-5 (J8), E-7/E-9 (SAA-02), and no other", async () => {
     const codes = await migration<{ code: string; subject_type: string }[]>`
       select code, subject_type from audit.event_types
        where code like 'elevated.%' order by code`;
@@ -201,6 +201,16 @@ describe("EC-36: audit.append_elevated()", () => {
       {
         code: "elevated.privacy.execute_request",
         subject_type: "data_subject_request",
+      },
+      // 0414 (SAA-02, DG-5): E-9 retention purge, on the social connection
+      {
+        code: "elevated.social.purge_retention",
+        subject_type: "social_connection",
+      },
+      // 0414 (SAA-02, DG-5): E-7 social sync, on the social connection
+      {
+        code: "elevated.social.sync_accounts",
+        subject_type: "social_connection",
       },
       // 0115 (J7 decision 6): the report of the rescue channel
       {

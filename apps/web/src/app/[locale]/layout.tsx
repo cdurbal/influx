@@ -31,6 +31,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
+    manifest: "/site.webmanifest",
     // No robots tag: indexing is a matter of environment, `X-Robots-Tag` outside production
     // (securityHeadersFor in next.config.ts, 18 §5 G6 b).
   };

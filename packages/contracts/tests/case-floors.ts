@@ -13,10 +13,14 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/brand-profile.test.ts": 11,
   "tests/creator-portfolio.test.ts": 14,
   "tests/creator-queues.test.ts": 6,
-  "tests/elevated-operations.test.ts": 4,
-  "tests/errors.test.ts": 5,
+  // SAB-07: +1 verifying E-7/E-9 promotion in ELEVATED_OPERATIONS (U = P, 17 motifs)
+  "tests/elevated-operations.test.ts": 5,
+  // SAA-05: +1 closed social API error codes envelope verification
+  "tests/errors.test.ts": 6,
   "tests/ops.test.ts": 27,
   "tests/signup.test.ts": 34,
+  // SAA-05: closed social enums, strict OAuth/connection/sync schemas, 0 token fields
+  "tests/social.test.ts": 11,
   "tests/terms.test.ts": 5,
   "tests/user-agent.test.ts": 4,
   "tests/verification.test.ts": 16,

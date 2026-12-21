@@ -152,6 +152,9 @@ const OWN_CONTACT_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   // L3F 08: the shortlists of a brand, each creator the card of the search whole (l3f/modele.md §5)
   shortlists: LAYER_A_LINE_NAMES,
   signup: ["companyName"],
+  // SAA-05: creator's own OAuth connection contracts served on /v1/me/social/* only (T14 keeps
+  // advertisers off; never declares handle, followersCount, legalName or token fields).
+  social: ["networkCode", "socialAccountId"],
   support: ["contactEmail"],
   "brevo-webhook": ["email"],
 };
@@ -208,6 +211,13 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   "/v1/me/brand-verification/request/code": ["networkCode"],
   "/v1/me/brand-verification/request/submit": ["networkCode"],
   "/v1/me/brand-verification/request/cancel": ["networkCode"],
+  // SAB-04 & SAB-05: the creator's own social routes carry networkCode and socialAccountId (T14 keeps advertisers off).
+  "/v1/me/social/connections": ["networkCode", "socialAccountId"],
+  "/v1/me/social/connections/:networkCode/oauth/start": ["networkCode"],
+  "/v1/me/social/oauth/:networkCode/complete": [
+    "networkCode",
+    "socialAccountId",
+  ],
 };
 
 type ContractModule = { name: string; schemas: [string, z.ZodType][] };
@@ -516,9 +526,13 @@ function verificationResponseFindings(server: ApiServer): string[] {
     .filter((entry) => !isWebVerificationRoute(entry.url))
     .flatMap((entry) =>
       entry.schemas.flatMap((schema) =>
-        forbiddenFieldsOf(schema, [], forbidden).map(
-          (found) => `${entry.route} ${found}`,
-        ),
+        forbiddenFieldsOf(
+          schema,
+          // SAB-04: the creator's own /v1/me/social/* routes reference their line UUID (`socialAccountId`),
+          // symmetric with the `social` contract module exemption below (T14 keeps advertisers off).
+          entry.url.startsWith("/v1/me/social/") ? ["socialAccountId"] : [],
+          forbidden,
+        ).map((found) => `${entry.route} ${found}`),
       ),
     );
 }
@@ -580,9 +594,13 @@ describe("TM11.3 (L2E 17): no field of verification.* outside the verification m
     expect(covered.map(({ name }) => name)).toContain("brand-profile");
     const findings = covered.flatMap(({ name, schemas }) =>
       schemas.flatMap(([exported, schema]) =>
-        forbiddenFieldsOf(schema, [], forbidden).map(
-          (found) => `${name}/${exported} ${found}`,
-        ),
+        forbiddenFieldsOf(
+          schema,
+          // SAA-05: the creator's own /v1/me/social/* contract references their line UUID (`socialAccountId`),
+          // while remaining checked against every other verification.* internal column.
+          name === "social" ? ["socialAccountId"] : [],
+          forbidden,
+        ).map((found) => `${name}/${exported} ${found}`),
       ),
     );
     expect(findings).toEqual([]);

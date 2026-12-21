@@ -26,9 +26,11 @@
 name: CI
 
 # D71: `production` runs the same checks, and only there do the security review markers block.
+# Gemini worktree branches (`gemini-*`) run full validation on push; `migrate-staging` stays
+# strictly restricted to `refs/heads/main`.
 on:
   push:
-    branches: [main, production]
+    branches: [main, production, "gemini-*"]
   pull_request:
     branches: [main, production]
 
@@ -46,11 +48,11 @@ env:
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
 jobs:
-  # D76: does this push change anything but documentation (`docs/`, `.claude/`, the Markdown files
-  # of the root)? Compared with the last SUCCESSFUL run of `main`, not with the previous push: a
-  # code push whose run was cancelled (concurrency above) or failed is never hidden by a
-  # documentation push after it. Anything unknown (no green run yet, history rewritten, a re-run of
-  # the same commit) counts as code.
+  # D76: does this push change anything but documentation (`docs/`, `.claude/`, `.agents/`, the
+  # Markdown files of the root)? Compared with the last SUCCESSFUL run of `main`, not with the
+  # previous push: a code push whose run was cancelled (concurrency above) or failed is never hidden
+  # by a documentation push after it. Anything unknown (no green run yet, history rewritten, a re-run
+  # of the same commit) counts as code.
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -83,7 +85,7 @@ jobs:
               changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
               echo "Changed since the last green run ($base):"
               printf '%s\n' "$changed"
-              if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -Eqv '^(docs/|\.claude/|[^/]+\.md$)'; then
+              if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -Eqv '^(docs/|\.claude/|\.agents/|[^/]+\.md$)'; then
                 code=false
               fi
             fi

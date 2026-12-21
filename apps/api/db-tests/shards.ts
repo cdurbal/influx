@@ -163,6 +163,7 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/tm12-identified-view.test.ts",
     "db-tests/tm3-backoffice-catalogue.test.ts",
     "db-tests/tm9-ops-health-reads.test.ts",
+    "db-tests/social-schema.test.ts",
     "db-tests/verification-agent-opening.test.ts",
     "db-tests/verification-bands.test.ts",
     "db-tests/verification-core.test.ts",
@@ -227,6 +228,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L3F-08: a new file (about 3 s locally), in shard 2 so that the two new files share the load
     "db-tests/selection-request-route.test.ts",
     "db-tests/t1-anonymisation.test.ts",
+    // SAB-08 (SAB-T7, SAAT-1): OAuth PKCE S256, routes and E-7/E-9 worker integration (19 cases)
+    "db-tests/social-oauth-and-sync.test.ts",
     "db-tests/t13-ops-recording.test.ts",
     "db-tests/t14-backoffice-accounts-route.test.ts",
     "db-tests/t14-backoffice-actions-route.test.ts",

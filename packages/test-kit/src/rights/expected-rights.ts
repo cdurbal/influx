@@ -1176,6 +1176,87 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
+  // 0413 (SAA-01, DG-5): placed BEFORE profiles.creator_social_accounts because its creator DELETE
+  // probe cascades to social.connections and would otherwise empty creator A's rows first.
+  {
+    table: "social.connections",
+    source:
+      "0413 (02 §3.1-3.2, 03 RG-SA08..RG-SA16): official OAuth connections without tokens; " +
+      "NOTHING for influx_advertiser (DG-5, P1-P7)",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "02 §3.1, 03 RG-SA03: creator reads own OAuth connections without tokens",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, 15 RG36: agent and admin read connections in aal2, never own account",
+        },
+      }),
+    ),
+  },
+  // 0414 (SAA-02, DG-5): placed BEFORE profiles.creator_social_accounts for the same cascade reason.
+  {
+    table: "social.account_snapshots",
+    source:
+      "0414 (02 §3.1-3.2, 03 RG-SA30..RG-SA35, DG-10): normalized account metric snapshots; " +
+      "ZERO right for influx_advertiser",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "02 §3.1: creator reads own normalized account snapshots only",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, 15 RG36: agent and admin read account snapshots in aal2, never own account",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.audience_demographics_snapshots",
+    source:
+      "0414 (02 §3.1-3.2, 03 RG-SA34, 04 §2, D15): aggregated adult-only API audience " +
+      "demographics; ZERO right for influx_advertiser",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "04 §2: creator reads own aggregated API audience demographics",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "04 §2, 15 RG36: agent and admin read aggregated demographics in aal2, never own account",
+        },
+      }),
+    ),
+  },
   {
     table: "profiles.creator_social_accounts",
     source:
@@ -2862,6 +2943,105 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       },
     }),
   },
+  // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
+  {
+    table: "social.providers",
+    source:
+      "0413 (02 §3.2, 03 RG-SA01/RG-SA02, DG-12): OAuth provider configuration and capabilities",
+    probeColumn: "network_code",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "autorisé",
+            source:
+              "03 RG-SA01: active creator reads provider catalogue and capabilities, never daily_quota_budget",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, saa/01.md: agent and admin read provider configuration in aal2",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.oauth_states",
+    source:
+      "0413 (02 §3.1-3.2, §4.2): no right for any execution role; anti-CSRF and PKCE state accessed via definer only",
+    probeColumn: "state_hash",
+    expected: {},
+  },
+  {
+    table: "social.connection_history",
+    source:
+      "0413 (02 §3.2): append-only OAuth connection lifecycle log; agent and admin read in aal2 only",
+    probeColumn: "connection_id",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.2, 03 US-SA5, 15 RG36: agent and admin read connection history in aal2, never own account",
+      },
+    }),
+  },
+  {
+    table: "social.oauth_tokens",
+    source:
+      "0413 (02 §3.1-3.2, DG-5, DG-6): locked encrypted token vault, RLS USING(false) for all " +
+      "execution roles; accessed exclusively via influx_social_definer functions",
+    probeColumn: "connection_id",
+    expected: {},
+  },
+  // 0414 (SAA-02, DG-5): sync queue, quota buckets and locked content catalog/metrics.
+  {
+    table: "social.sync_jobs",
+    source:
+      "0414 (02 §3.1-3.2, 03 RG-SA20..RG-SA24): asynchronous sync job queue; agent and admin " +
+      "read in aal2 only, never influx_advertiser or influx_creator",
+    // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
+    probeColumn: "status",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.1, 15 RG36: agent and admin read sync jobs in aal2, never own account",
+      },
+    }),
+  },
+  {
+    table: "social.quota_usage_buckets",
+    source:
+      "0414 (02 §3.1-3.2, 03 RG-SA22): provider API quota usage buckets; agent and admin read in aal2 only",
+    probeColumn: "network_code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.1, 06 §3.2: agent and admin read provider quota buckets in aal2",
+      },
+    }),
+  },
+  {
+    table: "social.content_items",
+    source:
+      "0414 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized content catalog; no right for " +
+      "any execution role, accessed via definer only",
+    probeColumn: "id",
+    expected: {},
+  },
+  {
+    table: "social.content_metric_snapshots",
+    source:
+      "0414 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized per-content metric history; " +
+      "no right for any execution role, accessed via definer only",
+    // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
+    probeColumn: "content_item_id",
+    expected: {},
+  },
 ];
 
 /**
@@ -2886,6 +3066,7 @@ export const OUR_SCHEMAS = [
   "messaging",
   "ops",
   "privacy",
+  "social",
 ] as const;
 
 /**
@@ -9230,6 +9411,111 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.messages.system_event_code|INSERT,SELECT",
     "messaging.messages.system_params|INSERT,SELECT",
   ].map((grant) => `influx_privacy_definer|column|${grant}`),
+  // 0413 (SAA-01, DG-5): social schema foundation, influx_social_definer and OAuth token vault.
+  // ZERO right for influx_advertiser; influx_worker added in 0414 (SAA-02).
+  "influx_admin|schema|social|USAGE",
+  "influx_agent|schema|social|USAGE",
+  "influx_creator|schema|social|USAGE",
+  "influx_social_definer|schema|identity|USAGE",
+  "influx_social_definer|schema|influx|USAGE",
+  "influx_social_definer|schema|social|USAGE",
+  ...[
+    "api_version",
+    "capabilities",
+    "created_at",
+    "demographics_interval_hours",
+    "is_enabled",
+    "network_code",
+    "retention_max_days",
+    "sync_interval_hours",
+    "updated_at",
+  ].map((column) => `influx_creator|column|social.providers.${column}|SELECT`),
+  "influx_admin|table|social.providers|SELECT",
+  "influx_agent|table|social.providers|SELECT",
+  "influx_creator|table|social.connections|SELECT",
+  "influx_admin|table|social.connections|SELECT",
+  "influx_agent|table|social.connections|SELECT",
+  "influx_admin|table|social.connection_history|SELECT",
+  "influx_agent|table|social.connection_history|SELECT",
+  "influx_social_definer|column|identity.accounts.id|SELECT",
+  "influx_social_definer|column|identity.accounts.status|SELECT",
+  // 0415 (SAB-01, DG-5): 13 SECURITY DEFINER OAuth/worker doors, audit.append, reference URL guard,
+  // creator profile/line writes, and full social.* access for influx_social_definer.
+  // ZERO right for influx_advertiser; ZERO table/sequence right for influx_worker.
+  "influx_social_definer|schema|audit|USAGE",
+  "influx_social_definer|schema|profiles|USAGE",
+  "influx_social_definer|schema|reference|USAGE",
+  "influx_social_definer|function|audit.append(text,text,uuid,jsonb)|EXECUTE",
+  "influx_social_definer|column|identity.account_roles.account_id|SELECT",
+  "influx_social_definer|column|identity.account_roles.role|SELECT",
+  "influx_social_definer|column|reference.networks.code|SELECT",
+  "influx_social_definer|column|reference.network_url_hosts.host|SELECT",
+  "influx_social_definer|column|reference.network_url_hosts.network_code|SELECT",
+  "influx_social_definer|column|profiles.creator_public_profiles.account_id|SELECT",
+  "influx_social_definer|column|profiles.creator_public_profiles.status|SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.account_id|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.handle|INSERT,SELECT,UPDATE",
+  "influx_social_definer|column|profiles.creator_social_accounts.id|SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.is_primary|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.network_code|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.profile_url|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.providers|SELECT",
+  "influx_social_definer|table|social.oauth_states|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.connections|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.connection_history|INSERT,SELECT",
+  "influx_social_definer|table|social.oauth_tokens|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.sync_jobs|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.quota_usage_buckets|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.account_snapshots|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.content_items|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.content_metric_snapshots|DELETE,INSERT,SELECT",
+  "influx_social_definer|table|social.audience_demographics_snapshots|DELETE,INSERT,SELECT",
+  "influx_social_definer|function|influx.current_account_id()|EXECUTE",
+  "influx_social_definer|function|influx.current_account_role()|EXECUTE",
+  "influx_social_definer|function|social.read_for_sync(uuid)|EXECUTE",
+  "influx_social_definer|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_creator|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_social_definer|function|social.wipe_tokens(uuid)|EXECUTE",
+  "influx_creator|function|social.wipe_tokens(uuid)|EXECUTE",
+  ...[
+    "social.create_oauth_state(bytea,bytea,text,uuid,text[],text,smallint,bytea,bytea,bytea,integer)",
+    "social.consume_oauth_state(bytea,bytea,text)",
+    "social.complete_oauth_connection(text,uuid,text,text,text,text,text,text,text[])",
+    "social.disconnect_own_connection(uuid,text)",
+    "social.enqueue_own_on_demand_sync(uuid,integer)",
+  ].flatMap((door) => [
+    `influx_social_definer|function|${door}|EXECUTE`,
+    `influx_creator|function|${door}|EXECUTE`,
+  ]),
+  ...[
+    "social.recover_stale_sync_jobs(integer)",
+    "social.schedule_due_periodic_syncs(integer)",
+    "social.claim_sync_jobs(text,integer,jsonb)",
+    "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)",
+    "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
+    "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",
+    "social.purge_expired_retention(uuid,integer)",
+    "social.purge_expired_oauth_states(integer,integer)",
+  ].flatMap((door) => [
+    `influx_social_definer|function|${door}|EXECUTE`,
+    `influx_worker|function|${door}|EXECUTE`,
+  ]),
+  // 0414 (SAA-02, DG-5): E-7/E-9 worker token vault grants and internal/creator reads on the six
+  // sync and snapshot tables. ZERO right for influx_advertiser; ZERO table right for influx_worker.
+  "influx_worker|schema|social|USAGE",
+  "influx_worker|function|social.read_for_sync(uuid)|EXECUTE",
+  "influx_worker|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_worker|function|social.wipe_tokens(uuid)|EXECUTE",
+  "influx_admin|table|social.sync_jobs|SELECT",
+  "influx_agent|table|social.sync_jobs|SELECT",
+  "influx_admin|table|social.quota_usage_buckets|SELECT",
+  "influx_agent|table|social.quota_usage_buckets|SELECT",
+  "influx_creator|table|social.account_snapshots|SELECT",
+  "influx_admin|table|social.account_snapshots|SELECT",
+  "influx_agent|table|social.account_snapshots|SELECT",
+  "influx_creator|table|social.audience_demographics_snapshots|SELECT",
+  "influx_admin|table|social.audience_demographics_snapshots|SELECT",
+  "influx_agent|table|social.audience_demographics_snapshots|SELECT",
 ];
 
 /**
@@ -9298,6 +9584,8 @@ export const EXPECTED_ROLES: Readonly<
   influx_agent_search_definer: { login: false, memberOf: [] },
   // 0401 (L4A, l4a/modele.md §12 avis 8): the owner of the cycle of an introduction
   influx_intro_owner: { login: false, memberOf: [] },
+  // 0413 (SAA-01, DG-5): owner of the OAuth token vault and social doors
+  influx_social_definer: { login: false, memberOf: [] },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -9319,6 +9607,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_creator_search_definer",
   "influx_agent_search_definer",
   "influx_intro_owner",
+  "influx_social_definer",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */
@@ -9950,4 +10239,28 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0411 (L4A line 11): the projection of a member's introductions, read by the export of E-5
   "matching.introductions_of(uuid,matching.party_side,uuid)":
     "influx_intro_owner",
+  // 0413 (SAA-01, DG-5): OAuth token vault functions
+  "social.read_for_sync(uuid)": "influx_social_definer",
+  "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":
+    "influx_social_definer",
+  "social.wipe_tokens(uuid)": "influx_social_definer",
+  // 0415 (SAB-01, DG-5): OAuth PKCE/connection creator doors and worker E-7/E-9 doors
+  "social.create_oauth_state(bytea,bytea,text,uuid,text[],text,smallint,bytea,bytea,bytea,integer)":
+    "influx_social_definer",
+  "social.consume_oauth_state(bytea,bytea,text)": "influx_social_definer",
+  "social.complete_oauth_connection(text,uuid,text,text,text,text,text,text,text[])":
+    "influx_social_definer",
+  "social.disconnect_own_connection(uuid,text)": "influx_social_definer",
+  "social.enqueue_own_on_demand_sync(uuid,integer)": "influx_social_definer",
+  "social.recover_stale_sync_jobs(integer)": "influx_social_definer",
+  "social.schedule_due_periodic_syncs(integer)": "influx_social_definer",
+  "social.claim_sync_jobs(text,integer,jsonb)": "influx_social_definer",
+  "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)":
+    "influx_social_definer",
+  "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)":
+    "influx_social_definer",
+  "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)":
+    "influx_social_definer",
+  "social.purge_expired_retention(uuid,integer)": "influx_social_definer",
+  "social.purge_expired_oauth_states(integer,integer)": "influx_social_definer",
 };

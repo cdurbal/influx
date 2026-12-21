@@ -238,16 +238,34 @@ export const PLATFORM_NETWORK_FILES: readonly string[] = [
  */
 export const HEALTH_ROUTE_FILE = "src/app/health/route.ts";
 
-/** What a front serves beyond the relay: apps/web its health route (EC-22), the backoffice nothing. */
-export type FrontRoutes = { healthRoute: boolean };
+/**
+ * 02 §4.2, 03 RG-SA06 (SAB-06): the OAuth 2.0 callback route of apps/web, relaying
+ * (code, state, error) to POST /v1/me/social/oauth/:networkCode/complete and redirecting 303.
+ * Web only: the backoffice has none.
+ */
+export const SOCIAL_OAUTH_CALLBACK_ROUTE_FILE =
+  "src/app/api/social/oauth/[network]/callback/route.ts";
 
-const RELAY_ONLY: FrontRoutes = { healthRoute: false };
+/** What a front serves beyond the relay: apps/web its health route (EC-22) and OAuth callback (SAB-06), the backoffice nothing. */
+export type FrontRoutes = {
+  healthRoute?: boolean;
+  socialOAuthCallbackRoute?: boolean;
+};
+
+const RELAY_ONLY: FrontRoutes = {
+  healthRoute: false,
+  socialOAuthCallbackRoute: false,
+};
 
 /** Every route file allowed under src/app of a front. */
 export function allowedRouteFilesOf(routes: FrontRoutes): readonly string[] {
-  return routes.healthRoute
-    ? [RELAY_FILES.route, HEALTH_ROUTE_FILE]
-    : [RELAY_FILES.route];
+  return [
+    RELAY_FILES.route,
+    ...(routes.healthRoute ? [HEALTH_ROUTE_FILE] : []),
+    ...(routes.socialOAuthCallbackRoute
+      ? [SOCIAL_OAUTH_CALLBACK_ROUTE_FILE]
+      : []),
+  ];
 }
 
 /**
@@ -364,6 +382,7 @@ export const WEB_STRUCTURAL_SEGMENTS: readonly string[] = [
   "[locale]",
   "[locale]/[...rest]",
   "api/[...path]",
+  "api/social/oauth/[network]",
 ];
 
 /** The backoffice has the relay route only (L2AT-4). */
@@ -458,6 +477,9 @@ export function findRelayContentViolations(
     ...relayFileLocations(frontRoot, platformRoot),
     ...(frontRoutes.healthRoute
       ? [[frontRoot, HEALTH_ROUTE_FILE] as const]
+      : []),
+    ...(frontRoutes.socialOAuthCallbackRoute
+      ? [[frontRoot, SOCIAL_OAUTH_CALLBACK_ROUTE_FILE] as const]
       : []),
   ];
   return files.flatMap(([root, relative]) => {

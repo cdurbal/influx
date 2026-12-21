@@ -7,8 +7,9 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-consent-view.test.ts": 4,
   "tests/apollo-connector.test.ts": 39,
   "tests/apollo-guard.test.ts": 2,
-  "tests/auth-cookies.test.ts": 21,
-  "tests/auth-tokens.test.ts": 17,
+  // SAB-03 (SAB-T3): 5th cookie __Host-influx-social-oauth (SameSite=Lax) + signed social_oauth token
+  "tests/auth-cookies.test.ts": 23,
+  "tests/auth-tokens.test.ts": 22,
   "tests/backoffice-alerts.test.ts": 12,
   "tests/backoffice-auth.test.ts": 27,
   "tests/backoffice-queue-view.test.ts": 8,
@@ -26,7 +27,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/client-address.test.ts": 38,
   // RUD-07 (RUD-T12): the pure function of the compared facts of RU-25
   "tests/compared-facts.test.ts": 16,
-  "tests/config.test.ts": 251,
+  // SAA-04 (SAA-T4): +41 social APIs env config, D70 deployed & secret-distinctness cases
+  "tests/config.test.ts": 292,
   "tests/creator-decision-email.test.ts": 74,
   "tests/creator-queue-refusals.test.ts": 15,
   "tests/critical-alert-email.test.ts": 3,
@@ -34,7 +36,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/data-request-received-email.test.ts": 6,
   "tests/database-variables.test.ts": 10,
   "tests/db-tests-never-skipped.test.ts": 1,
-  "tests/db-unit.test.ts": 28,
+  // SAB-07: +2 T6.2 checks refusing E-7 social.sync_accounts & E-9 social.purge_retention on ApiDatabase
+  "tests/db-unit.test.ts": 30,
   "tests/domain-guards.test.ts": 17,
   "tests/dual-control.test.ts": 7,
   "tests/email-change-email.test.ts": 6,
@@ -49,7 +52,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/leads-start-check.test.ts": 8,
   "tests/legal-manifest.test.ts": 8,
   "tests/log-lines.test.ts": 3,
-  "tests/logger.test.ts": 48,
+  // SAA-04 (SAA-T4): +4 social OAuth/PKCE redaction T13 cases
+  "tests/logger.test.ts": 52,
   "tests/login-code-email.test.ts": 8,
   "tests/matching-phrase.test.ts": 9,
   "tests/new-device-email.test.ts": 6,
@@ -62,8 +66,9 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/probe.test.ts": 9,
   "tests/provider-recording.test.ts": 17,
   // RUD-08: +1, the failures of the synchronisation by line in the inventory; RUG fix-5 +1 (the
-  // withdrawal) and fix-8 +3 (the photos of a campaign)
-  "tests/public-rate.test.ts": 247,
+  // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
+  // SAB-05: +3 creator social connection list, disconnect & sync routes
+  "tests/public-rate.test.ts": 252,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,
@@ -72,6 +77,16 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/schema-compilers.test.ts": 14,
   "tests/server.test.ts": 29,
   "tests/signup-route.test.ts": 11,
+  // SAB-02 (SAB-T2): modular social provider contracts, boundedFetch, error taxonomy & registry
+  "tests/social-registry.test.ts": 16,
+  // SAB-03 (SAB-T3): PKCE S256, opaque OAuth state, closed redirect URI & AES-256-GCM AAD state repo
+  "tests/social-oauth-state.test.ts": 14,
+  // SAB-04 (SAB-T4): /v1/me/social/* OAuth start & complete 3-step orchestration, anti-usurpation & circuit breaker
+  "tests/social-oauth-routes.test.ts": 14,
+  // SAB-05 (SAB-T5): /v1/me/social/connections list, bodiless 204 disconnect & 6h cooldown 202/429 on-demand sync
+  "tests/social-connections-routes.test.ts": 13,
+  // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
+  "tests/social-sync-worker.test.ts": 20,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
@@ -89,6 +104,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/technical-alerts.test.ts": 34,
   "tests/terms-publication.test.ts": 13,
   "tests/terms-route.test.ts": 21,
+  // SAA-03 (SAA-T3): AES-256-GCM token cipher with canonical AAD binding and kid rotation
+  "tests/token-cipher.test.ts": 15,
   "tests/trial-record-guards.test.ts": 4,
   "tests/user-agent.test.ts": 56,
   "tests/verification-dispute-refusals.test.ts": 7,

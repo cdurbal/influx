@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ERROR_CODES, errorEnvelopeSchema } from "../src/errors.ts";
+import {
+  ERROR_CODES,
+  errorCodeSchema,
+  errorEnvelopeSchema,
+} from "../src/errors.ts";
 import { systemStatusSchema } from "../src/system.ts";
 
 describe("error codes", () => {
@@ -7,6 +11,27 @@ describe("error codes", () => {
     expect(new Set(ERROR_CODES).size).toBe(ERROR_CODES.length);
     for (const code of ERROR_CODES) {
       expect(code).toMatch(/^[a-z]+(?:_[a-z]+)*$/);
+    }
+  });
+
+  it("includes the five closed social API error codes (SAA-05)", () => {
+    for (const code of [
+      "external_account_already_linked",
+      "external_account_mismatch",
+      "oauth_state_mismatch",
+      "account_type_ineligible",
+      "social_provider_disabled",
+    ] as const) {
+      expect(errorCodeSchema.safeParse(code).success).toBe(true);
+      expect(
+        errorEnvelopeSchema.safeParse({
+          error: {
+            code,
+            message: "Social error",
+            requestId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          },
+        }).success,
+      ).toBe(true);
     }
   });
 });

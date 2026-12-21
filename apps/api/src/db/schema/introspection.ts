@@ -9,6 +9,7 @@ import * as matching from "./matching.ts";
 import * as messaging from "./messaging.ts";
 import * as profilesCreatorIdentity from "./profiles-creator-identity.ts";
 import * as search from "./search.ts";
+import * as social from "./social.ts";
 import * as verification from "./verification.ts";
 
 /** Database column names of every table among `exports`, by table (enums and schemas skipped). */
@@ -59,4 +60,9 @@ export function matchingColumns(): Record<string, string[]> {
 /** Database column names of every table declared in messaging.ts (0404), by table: 18 TM11. */
 export function messagingColumns(): Record<string, string[]> {
   return columnsOf(messaging);
+}
+
+/** Database column names of every table declared in social.ts (0413, 0414, SAA-05), by table. */
+export function socialColumns(): Record<string, string[]> {
+  return columnsOf(social);
 }

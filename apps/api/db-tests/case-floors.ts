@@ -56,13 +56,13 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-07 (L4A-T7): the door that opens an introduction, and the withdrawal, 0407
   "db-tests/matching-intro-open.test.ts": 21,
   // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
-  "db-tests/matching-intro-reveal.test.ts": 22,
+  "db-tests/matching-intro-reveal.test.ts": 23,
   // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
   "db-tests/matching-intro-claims.test.ts": 13,
   // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
-  "db-tests/matching-intro-decisions.test.ts": 17,
+  "db-tests/matching-intro-decisions.test.ts": 19,
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
-  "db-tests/introductions-privacy.test.ts": 12,
+  "db-tests/introductions-privacy.test.ts": 13,
   // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
   "db-tests/introduction-cycle-script.test.ts": 4,
   "db-tests/ops-schema.test.ts": 12,
@@ -134,6 +134,11 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-selection-requests.test.ts": 16,
   "db-tests/selection-request-route.test.ts": 10,
   "db-tests/search-volume-alert.test.ts": 13,
+  // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
+  // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
+  "db-tests/social-schema.test.ts": 25,
+  // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
+  "db-tests/social-oauth-and-sync.test.ts": 19,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65
@@ -213,7 +218,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-in-force.test.ts": 41,
   "db-tests/tm10-terms-publication.test.ts": 2,
   "db-tests/tm10-terms-route.test.ts": 7,
-  "db-tests/tm11-drizzle-parity.test.ts": 6,
+  // SAA-05: +2 Drizzle parity checks across the 11 tables of schema social (0413, 0414)
+  "db-tests/tm11-drizzle-parity.test.ts": 8,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,

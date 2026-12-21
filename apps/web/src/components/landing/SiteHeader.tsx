@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { BUTTON_BASE_CLASSES, VARIANT_CLASSES } from "@/components/ui/Button";
 import { cn } from "@/components/ui/class-names";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
@@ -26,8 +27,8 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-(--z-header) border-b-(length:--border-width-thin) border-border-subtle bg-surface-page">
       <div className="relative flex h-(--header-height) w-full items-center gap-3 bg-surface-page px-page-gutter">
-        <p className="text-heading-3 font-extrabold tracking-display text-text-primary">
-          {t("common.brandName")}
+        <p className="flex items-center">
+          <BrandLogo label={t("common.brandName")} priority />
         </p>
 
         <nav aria-label={t("header.navLabel")} className="ml-4 hidden lg:block">

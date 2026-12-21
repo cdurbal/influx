@@ -156,6 +156,8 @@ type IntroFields = {
   creatorAccepted?: boolean;
   rejection?: string;
   rejectionComment?: string;
+  /** Its campaign: none for a contact request, campaign a otherwise, unless given. */
+  campaign?: string | null;
 };
 
 /** One introduction written by the superuser: an approved contact request by default. */
@@ -171,6 +173,12 @@ async function newIntro(
   const decided = proposal || status !== "pending_review";
   const brandAccepted = fields.brandAccepted ?? false;
   const creatorAccepted = fields.creatorAccepted ?? false;
+  const campaign =
+    fields.campaign !== undefined
+      ? fields.campaign
+      : origin === "brand_contact_request"
+        ? null
+        : CAMPAIGN_IDS.a;
   const [row] = await tx<{ id: string }[]>`
     insert into matching.introductions
       (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
@@ -179,8 +187,7 @@ async function newIntro(
        creator_terms_version_id, rejection_reason_code, rejection_comment)
     values (${nextReference()}, ${origin},
             ${proposal ? "L4A-T11 INFLUXX proposes this creator for the brief" : null},
-            ${pair.brand}, ${pair.creator},
-            ${origin === "brand_contact_request" ? null : CAMPAIGN_IDS.a},
+            ${pair.brand}, ${pair.creator}, ${campaign},
             ${decided ? agentA : null}, 'FR', 'FR', ${status},
             ${proposal ? null : "2099-01-01T00:00:00Z"},
             case when ${decided}::boolean then now() end,
@@ -295,10 +302,13 @@ async function declineReason(tx: Tx): Promise<string> {
   return row.code;
 }
 
-async function reasonA(tx: Tx): Promise<string> {
+async function reasonA(
+  tx: Tx,
+  origin: Exclude<Origin, "influx_proposal"> = "brand_contact_request",
+): Promise<string> {
   const [row] = await tx<{ code: string }[]>`
     select code from matching.rejection_reasons
-     where applies_to = 'brand_contact_request' and is_active order by position limit 1`;
+     where applies_to = ${origin} and is_active order by position limit 1`;
   if (row === undefined) throw new Error("no reason A");
   return row.code;
 }
@@ -673,6 +683,121 @@ describe("L4A-T11 the export of an access request (modele §11; 04 §9.1 amended
         creator.filter((c) => c.startsWith("introduction.party_accepted")),
       ).toEqual(["introduction.party_accepted:self"]);
       expect(creator).toContain("introduction.identity_revealed:self");
+    });
+  });
+
+  it("0412 (L4AS-1): a party attached in the queue is exported as its initiator: the same introduction line, introduction.created where the register keeps its party_accepted, never the real reason", async () => {
+    await scenario(async (tx) => {
+      // the member acts of the fixtures journaled as apps/api journals them (rolled back with the case)
+      await tx.unsafe(
+        "grant usage on schema audit to influx_advertiser, influx_creator",
+      );
+      await tx.unsafe(
+        "grant execute on function audit.append(text, text, uuid, jsonb) " +
+          "to influx_advertiser, influx_creator",
+      );
+      const journal = async (
+        side: Side,
+        account: string,
+        event: string,
+        intro: string,
+        payload: Row,
+      ) =>
+        rowsOf(
+          await asParty(
+            tx,
+            side,
+            account,
+            "select audit.append($1::text, 'introduction', $2::uuid, $3::text::jsonb) as seq",
+            [event, intro, JSON.stringify(payload)],
+          ),
+        );
+      const real = await reasonA(tx, "creator_application");
+
+      // the creator applied, the brand's request joined it in the queue, INFLUXX refused it
+      const attachedPair = await newPair(tx, true);
+      const attached = await newIntro(tx, attachedPair, {
+        origin: "creator_application",
+        status: "rejected",
+        brandAccepted: true,
+        creatorAccepted: true,
+        rejection: real,
+      });
+      await submit(tx, attached, attachedPair.creator, "creator");
+      await submit(tx, attached, attachedPair.brand, "advertiser");
+      await journal(
+        "creator",
+        attachedPair.creator,
+        "introduction.created",
+        attached,
+        {
+          origin: "creator_application",
+        },
+      );
+      await journal(
+        "advertiser",
+        attachedPair.brand,
+        "introduction.party_accepted",
+        attached,
+        { side: "advertiser" },
+      );
+      await tx`select audit.append('introduction.rejected', 'introduction', ${attached}::uuid, '{}'::jsonb)`;
+
+      // the brand that started its own request, refused with the neutral reason
+      const initiatorPair = await newPair(tx, true);
+      const initiator = await newIntro(tx, initiatorPair, {
+        origin: "brand_contact_request",
+        campaign: CAMPAIGN_IDS.a,
+        status: "rejected",
+        brandAccepted: true,
+        rejection: "not_retained",
+      });
+      await submit(tx, initiator, initiatorPair.brand, "advertiser");
+      await journal(
+        "advertiser",
+        initiatorPair.brand,
+        "introduction.created",
+        initiator,
+        { origin: "brand_contact_request" },
+      );
+      await tx`select audit.append('introduction.rejected', 'introduction', ${initiator}::uuid, '{}'::jsonb)`;
+
+      const lines = (file: Exported) =>
+        listOf(profileOf(file, "advertiser"), "introductions");
+      const introLog = (file: Exported) =>
+        logOf(file)
+          .filter((line) => line.code.startsWith("introduction."))
+          .map((line) => `${line.code}:${line.actor}`);
+      const asAttached = await exportOf(tx, attachedPair.brand);
+      const asInitiator = await exportOf(tx, initiatorPair.brand);
+      expect(lines(asAttached)).toEqual(lines(asInitiator));
+      expect(lines(asAttached)).toMatchObject([
+        {
+          state: "rejected",
+          origin: "brand_contact_request",
+          reason: "not_retained",
+        },
+      ]);
+      expect(introLog(asAttached)).toEqual([
+        "introduction.created:self",
+        "introduction.rejected:INFLUX",
+      ]);
+      expect(introLog(asAttached)).toEqual(introLog(asInitiator));
+      expect(asAttached.content).not.toContain(real);
+      expect(asAttached.content).not.toContain(attachedPair.creator);
+
+      // the initiator of the joined application keeps its lines, never the brand's attachment
+      const creator = await exportOf(tx, attachedPair.creator);
+      expect(introLog(creator)).toEqual([
+        "introduction.created:self",
+        "introduction.rejected:INFLUX",
+      ]);
+      // the register keeps the attachment as written
+      expect((await eventsOf(tx, attached)).map((e) => e.event_type)).toEqual([
+        "introduction.created",
+        "introduction.party_accepted",
+        "introduction.rejected",
+      ]);
     });
   });
 

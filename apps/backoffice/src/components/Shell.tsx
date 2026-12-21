@@ -51,6 +51,7 @@ import {
 } from "./bo-nav";
 import { BoCrumbs } from "./BoCrumbs";
 import { BoNav } from "./BoNav";
+import { BrandLogo } from "./BrandLogo";
 import {
   BoShortcutsDialog,
   ScreenKeysContext,
@@ -204,7 +205,15 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   }, [busy]);
 
-  const brand = <p className={BRAND_CLASSES}>{messages.brand}</p>;
+  const brand = (
+    <p className={BRAND_CLASSES}>
+      <BrandLogo
+        label={messages.brand}
+        priority
+        className="h-6 w-auto object-contain"
+      />
+    </p>
+  );
 
   if (state.kind === "loading") {
     return (
@@ -429,7 +438,11 @@ function Frame({
       <aside className={RAIL_CLASSES}>
         <div className={RAIL_HEAD_CLASSES}>
           <Link href="/accueil" className={BRAND_LINK_CLASSES}>
-            {messages.shell.name}
+            <BrandLogo
+              label={messages.shell.name}
+              priority
+              className="h-5 w-auto object-contain"
+            />
             <span className={PRODUCT_CLASSES}>{messages.shell.product}</span>
           </Link>
         </div>

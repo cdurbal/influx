@@ -1,0 +1,32 @@
+{
+  "d77-read-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/guard-read.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "gemini-git-and-safety-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file|write_file|write_to_file|edit_file|replace_file_content|multi_replace_file_content|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/guard-git.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

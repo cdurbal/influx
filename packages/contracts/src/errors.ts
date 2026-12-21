@@ -35,6 +35,17 @@ export const ERROR_CODES = [
   // The bytes of an image are refused (18 T9.4; stockage.md §1): the reason in `details`
   // (path `logo`, issue of BRAND_LOGO_REJECTIONS), never a value of the file.
   "image_rejected",
+  // Social APIs OAuth & connection errors (03 RG-SA02, RG-SA06, RG-SA08, RG-SA09, CL-6; SAA-05):
+  // An external social account is already connected to another active INFLUXX creator account.
+  "external_account_already_linked",
+  // Reconnecting an existing line returned a different external account identifier.
+  "external_account_mismatch",
+  // OAuth anti-CSRF state or __Host-influx-social-oauth cookie nonce is invalid, expired or consumed.
+  "oauth_state_mismatch",
+  // The external account type is ineligible for official API connection (e.g. Studio delegated role).
+  "account_type_ineligible",
+  // The social provider is currently disabled by kill-switch (is_enabled or SOCIAL_*_MODE).
+  "social_provider_disabled",
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);

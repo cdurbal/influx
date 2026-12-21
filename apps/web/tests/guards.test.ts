@@ -109,8 +109,11 @@ const WEB_ROOT = path.resolve(
   "..",
 );
 
-/** apps/web serves its public health route beside the relay (EC-22). */
-const WEB_ROUTES = { healthRoute: true } as const;
+/** apps/web serves its public health route (EC-22) and the social OAuth callback route (SAB-06) beside the relay. */
+const WEB_ROUTES = {
+  healthRoute: true,
+  socialOAuthCallbackRoute: true,
+} as const;
 const SRC = path.join(WEB_ROOT, "src");
 /** packages/ui: the tokens and the fonts of both fronts live there (arbitration PL-07, PL-08). */
 const BACKOFFICE_ROOT = path.resolve(WEB_ROOT, "..", "backoffice");
@@ -959,6 +962,14 @@ const CREDITED_PHOTOS = [...CREDITS.matchAll(/^\|\s*(img-[\w-]+\.jpg)\s*\|/gm)]
   .sort();
 const BRAND_ASSET_MANIFEST: readonly string[] = [
   ...CREDITED_PHOTOS,
+  "public/brand/influxx-logo-dark.png",
+  "public/brand/influxx-logo-light.png",
+  "public/favicon-96x96.png",
+  "public/web-app-manifest-192x192.png",
+  "public/web-app-manifest-512x512.png",
+  "src/app/apple-icon.png",
+  "src/app/favicon.ico",
+  "src/app/icon.svg",
   "src/components/ui/camera.png",
 ];
 
@@ -1032,7 +1043,7 @@ describe("J4S-7: no name or handle in a member path", () => {
 // and replaced by this stricter guard (02 §13.1, 18 §5, 21 §4 J1-C). The landing page still never
 // reaches the network: only the route file imports the relay, which alone imports the API client.
 describe("G5 replaced: the relay is the only server endpoint (21 J1-C, 03 PP-12)", () => {
-  it("has exactly two route files under src/app: the relay and the health route (EC-22)", () => {
+  it("has exactly three route files under src/app: the relay, the health route (EC-22) and the social OAuth callback (SAB-06)", () => {
     expect(findRouteFileViolations(WEB_ROOT, WEB_ROUTES)).toEqual([]);
   });
 
