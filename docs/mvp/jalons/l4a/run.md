@@ -15,5 +15,7 @@
 | 10 | 10.md | commit | opus | xhigh | expert-database | fait | approve: holder+aal2, reveal only via RG43 confirm+fresh TOTP; reject: list A of origin, initiator e-mail only; reassign: RG47, history kept, deal follows |
 | 11 | 11.md | commit | opus | high | expert-database | fait | export: own projection, own channels, no other party act/reason; erasure: drafts deleted, texts emptied, unrevealed expired, revealed kept, conv closed |
 | 12 | 12.md | commit | sonnet | high | testeur | fait | one rolled-back transaction, real roles via the doors; 3 journeys to reveal, proof nothing remains; T12=4; shards 364/378 s |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 15 constats : L4AT-1 bloquant corrigé (2d05fb8f) ; jalon L4AT-2, 3 (fix-1), L4AS-1 (fix-2, veto production) ; 4 avant production, 7 plus tard ; I-4 : 12 SHA |
+| fix-1 | fix-1.md | fix | sonnet | high | testeur | à valider | L4AT-2, L4AT-3 : sla_due_at égal à business_deadline à la valeur de la table ; 0 conversation, participant, affaire à l'ouverture, 3 origines |
+| fix-2 | fix-2.md | fix | opus | xhigh | expert-database | à valider | L4AS-1, veto production : un rattaché lit la ligne d'un initiateur (origine, rejected, export) ; choix a-c avant code |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
