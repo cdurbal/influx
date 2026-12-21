@@ -1649,3 +1649,199 @@ motivée et journalisée (`13` RG64).
 (`12` Q18) : juriste, avant `production` ; préalables techniques P1 à P13 du plan.
 
 **Échéance** : préparation des jalons du Lot 4
+
+## D114 — Comptes sociaux : Couche A anonyme avant la révélation, Couche I (nom, URL, abonnés exacts) après la double acceptation
+
+**Sujet** : **Visibilité des données publiques (nom de compte, URL, abonnés exacts) vs anonymisation `D16`/`D45`**
+
+**Arbitre** : **Fondateur** + `expert-matching` + `expert-cybersecurite`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Option 1 retenue :** frontière Couche A (tranches, zéro handle/URL/exact avant révélation `D45`) → Couche I (nom, URL, abonnés exacts après double acceptation `D45`).
+
+Ancien identifiant : `DG-1`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-2`, `SA-3`
+
+## D115 — OAuth officiel et badges : l'OAuth accorde `account_verified`, la collecte API alimente `audience_verified`
+
+**Sujet** : **Articulation OAuth officiel vs attribution manuelle des badges (`08` RG9, `D34`, `D65`)**
+
+**Arbitre** : **Fondateur** + `product-owner` + `expert-conformite-rgpd`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)** *(porte juriste `D34` en `production`)*
+
+**Option A retenue :** OAuth accorde automatiquement `account_verified` (`oauth_official`) et la collecte API active/fraîche alimente `audience_verified` (`official_api`, débloquant `engagement_band`), distincts du constat manuel.
+
+Ancien identifiant : `DG-2`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAC-06`), `SA-2`
+
+## D116 — Consentement démographique : opt-in par défaut, maintien transitoire des dimensions déjà saisies
+
+**Sujet** : **Consentement démographique granulaire opt-in : transition des profils manuels existants (`07` RG63, `D110`)**
+
+**Arbitre** : **Fondateur** + `product-owner` + `expert-conformite-rgpd`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Option A retenue :** opt-in strict par défaut (`false`) sur toute donnée API officielle ; maintien transitoire à `true` pour les dimensions déjà saisies manuellement avant `SA-2`, avec les 4 interrupteurs de retrait immédiat.
+
+Ancien identifiant : `DG-3`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-2` (`SAD-01`)
+
+## D117 — Scores en Couche A : note sur 100, niveau de confiance et explications neutres
+
+**Sujet** : **Exposition du Trust Score & Performance Score en Couche A (note `/100` vs palier) et libellés `D34`**
+
+**Arbitre** : **Fondateur** + `expert-matching` + `expert-cybersecurite` + **Juriste** (`production`)
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)** *(revue `expert-cybersecurite` `SAG` + juriste `D34` en `production`)*
+
+**Retenue :** note entière `/100` toujours accompagnée de son niveau de confiance et de 2–4 explications neutres sans valeur brute ; jamais de mention « sans faux abonnés » (`D34`).
+
+Ancien identifiant : `DG-4`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-3` (`SAG-02`, `SAH`)
+
+## D118 — Schéma `social`, opérations élevées E-7, E-8, E-9 et rôle `influx_social_definer`
+
+**Sujet** : **Schéma SQL dédié `social` + 3 opérations élevées nommées (`E-7`, `E-8`, `E-9`) + rôle `influx_social_definer`**
+
+**Arbitre** : `architecte` + `expert-database` + `expert-cybersecurite`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)** *(revue `I-4` `expert-cybersecurite` en `SAA`)*
+
+**Retenue :** schéma `social` isolé (zéro droit `influx_advertiser`, `oauth_tokens` verrouillée `USING(false)`, zéro `BYPASSRLS`), 100 % aligné `03` P1–P7.
+
+Ancien identifiant : `DG-5`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAA-01`)
+
+## D119 — Jetons chiffrés par l'application : AES-256-GCM, AAD et rotation `kid`
+
+**Sujet** : **Stockage chiffré applicatif AES-256-GCM + AAD (`node:crypto`) vs `pgcrypto` / Supabase Vault**
+
+**Arbitre** : `architecte` + `expert-cybersecurite`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** chiffrement applicatif **AES-256-GCM + AAD + rotation `kid` (`SOCIAL_TOKEN_ENCRYPTION_KEYS`)** dans `apps/api/src/platform/token-cipher.ts` (clé hors base, zéro dépendance tierce).
+
+Ancien identifiant : `DG-6`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAA-03`)
+
+## D120 — Trust Score : barème en six sous-indicateurs, « Non vérifié » et jamais 0/100
+
+**Sujet** : **Barème et pondérations du **INFLUXX Trust Score** (`trust-v1.0` : 30 / 20 / 15 / 15 / 10 / 10) et état `unverified`**
+
+**Arbitre** : **Fondateur** + `product-owner` + `expert-matching`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** barème 6 sous-indicateurs dans `weights.ts` (`05` §2.2), cas froid neutre `7/10` sur `T6`, annulation après classement `reviewed_benign`, et affichage **« Non vérifié »** (jamais `0/100`) pour un compte non connecté.
+
+Ancien identifiant : `DG-7`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-3` (`SAF-01`)
+
+## D121 — Performance Score : pondérations 35, 30, 25, 10 dans un fichier de constantes unique
+
+**Sujet** : **Ajustement de la pondération du **INFLUXX Performance Score** (`35 / 30 / 25 / 10` au lieu de `35 / 30 / 20 / 15`), fichier unique de constantes et priors de démarrage**
+
+**Arbitre** : **Fondateur** + `expert-matching` + `product-owner`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue + directive fondateur :** **35 % Visibilité · 30 % Engagement · 25 % Régularité · 10 % Progression** avec redistribution dynamique, priors `social.benchmark_priors` (`N ≥ 30`), et **toutes les pondérations centralisées dans un fichier de constantes unique** (`packages/domain/src/scoring/weights.ts`) pour faciliter l'optimisation ultérieure.
+
+Ancien identifiant : `DG-8`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-3` (`SAF-02`, `SAF-03`)
+
+## D122 — Score global dès deux réseaux calculés, affiché sur le profil anonyme ouvert seulement
+
+**Sujet** : **Règle d'affichage du score global multi-réseaux et placement sur la carte de recherche résumée (`D101`)**
+
+**Arbitre** : **Fondateur** + `expert-ux` + `expert-matching`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** score global affiché uniquement dès **≥ 2 réseaux calculés** (pondération `log10(abonnés) × γ_conf` + alerte disparité ≥ 20 pts) ; scores affichés sur le **profil anonyme ouvert uniquement** (carte `PhotoCard` gardée légère conformément à `D101`).
+
+Ancien identifiant : `DG-9`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-3` (`SAH-04`)
+
+## D123 — Rétention des données API : 30 jours, purge sous 24 h après révocation
+
+**Sujet** : **Politique de rétention stricte des données API brutes (30 j max / purge 24 h sur révocation pour YouTube III.E.4)**
+
+**Arbitre** : `architecte` + `expert-conformite-rgpd` + **Fondateur**
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** `retention_expires_at = +30 j` (renouvelé par synchro active) et purge sous **24 h** après révocation/déconnexion ; documenté dans la Politique de confidentialité avant Google OAuth Verification.
+
+Ancien identifiant : `DG-10`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAB-06`, `SAC-05`)
+
+## D124 — Clients API natifs (`node:crypto`, `boundedFetch`), aucun SDK Google
+
+**Sujet** : **Clients API natifs `node:crypto` + `boundedFetch` (zéro `googleapis` / zéro SDK externe)**
+
+**Arbitre** : `architecte`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** zéro `googleapis`, clients REST natifs + Zod, aligné `D64` et `D90`.
+
+Ancien identifiant : `DG-11`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAC-01`)
+
+## D125 — Alertes AL66 à AL72 ; synchronisation par défaut 24 h (statistiques), 7 j (démographie)
+
+**Sujet** : **Catalogue d'alertes `AL66`–`AL72` et fréquence de synchronisation par défaut (24 h stats / 7 j démographie)**
+
+**Arbitre** : `architecte` + `product-owner` + `integrateur`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)**
+
+**Retenue :** alertes `AL66`–`AL72` (`02` §4.5) sous cadence `D108`, fréquences configurables en table `social.providers`.
+
+Ancien identifiant : `DG-12`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque `SA-1` (`SAC`), `SA-4` (`SAI-01`)
+
+## D126 — Lot 6.1 MVP : cinq jalons macro SA-1 à SA-5, treize jalons SAA à SAM, quatre réseaux
+
+**Sujet** : **Organisation en **Lot 6.1 MVP** unique et cohérent (`SA-1` → `SA-5`) incluant YouTube, Instagram, TikTok et Facebook**
+
+**Arbitre** : **Fondateur** + `chef-de-projet`
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur — amendée ×2)**
+
+**Arbitrage fondateur :** **Lot 6.1 MVP (`SA`)** en **5 jalons macro** (`SA-1` Socle+YouTube → `SA-2` Consentements+UI → `SA-3` Scoring+UI → `SA-4` Backoffice+Sécurité → **`SA-5` Instagram+TikTok+Facebook**), exécutés en **13 sous-jalons D77 (`SAA`–`SAM`, 80 commits)**. Cohabitation locale `main` : **Option A** (zéro `supabase db reset` local sur `54322`, preuve `db`/`e2e` sur CI `origin/gemini-social-apis`).
+
+Ancien identifiant : `DG-13`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque Démarrage Lot 6.1
+
+## D127 — Google : projets Cloud distincts `staging` et `production`, vérification OAuth soumise dès SA-2
+
+**Sujet** : **Soumission Google OAuth App Verification (prérequis non technique) et lien société `D25`**
+
+**Arbitre** : **Fondateur** + **Juriste**
+
+**Statut** : **Tranchée 2026-12-16 (Fondateur)** *(porte `production`)*
+
+**Retenue :** projets Google Cloud distincts `staging` et `production` (`D70`), mise à jour Politique de confidentialité (*Limited Use* + 30 j) et soumission Google OAuth Verification (2–6 sem.) dès `SA-2` en `staging`.
+
+Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
+
+**Échéance** : bloque Ouverture `production` YouTube

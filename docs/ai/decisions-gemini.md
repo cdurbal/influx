@@ -4,6 +4,8 @@
 > **Protocole anti-collision (`gemini-environment.md` §2) :** Les décisions structurantes proposées sur une branche `gemini-*` reçoivent un identifiant provisoire **`DG-<n>`** dans ce fichier afin d'éviter tout conflit d'édition sur `docs/mvp/decisions.md`. Lors de l'intégration dans `main`, les agents Claude attribuent les numéros définitifs `D*` après arbitrage du fondateur et des référents désignés.
 > **Règle d'or (`CLAUDE.md`) :** Aucune de ces décisions ne doit être codée sans validation explicite de son arbitre.
 
+> **Numéros définitifs (2026-12-21, intégration dans `main`) :** `DG-n` devient `D(113 + n)`, soit `DG-1` → D114 … `DG-14` → D127. Le registre fait foi dans `docs/mvp/decisions.md` et `decisions-detail.md` ; ce fichier garde l'argumentaire des arbitrages.
+
 ---
 
 ## Tableau récapitulatif

@@ -690,19 +690,19 @@
 | 968 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1085 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~25k tokens)
+## 21-plan-de-developpement.md (~26k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
-| 10 | 24 | 0. L'essentiel | RG148 |
-| 34 | 7 | 1. Point de départ & conventions d'environnement |  |
-| 41 | 43 | 2. Stratégie de développement | RG44–RG148 |
-| 84 | 6 | 3. Écarts (`EC-*`) des Lots 0 et 1 |  |
-| 90 | 6 | 4. Lot 0 — le socle (J0 à J4) |  |
-| 96 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
-| 121 | 10 | 6. Configuration des services externes |  |
-| 131 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 150 | 146 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 10 | 25 | 0. L'essentiel | RG148 |
+| 35 | 7 | 1. Point de départ & conventions d'environnement |  |
+| 42 | 43 | 2. Stratégie de développement | RG44–RG148 |
+| 85 | 6 | 3. Écarts (`EC-*`) des Lots 0 et 1 |  |
+| 91 | 6 | 4. Lot 0 — le socle (J0 à J4) |  |
+| 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
+| 122 | 10 | 6. Configuration des services externes |  |
+| 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
+| 151 | 154 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

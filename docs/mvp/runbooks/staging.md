@@ -154,6 +154,18 @@ les liens d'invitation (équipe et membres). **Jamais un domaine de `production`
   distincts** bornés aux 3 compartiments (`influx-staging-api` sur `api` et dans `apps/api/.env.local`
   pour le poste opérateur D70, `influx-staging-worker` sur `worker`). Jamais un endpoint `.eu.`, un
   préfixe `influx-production-` ou un jeton de `production` ; jamais chargé par un test (`16` RG148).
+- **API sociales (D118 à D127, `02` §4.1 et §4.3 de `docs/social-apis`)** sur `api` et `worker` uniquement
+  (jamais sur `web` ni `backoffice`). **Rien à poser tant que le connecteur reste éteint** : sans
+  `SOCIAL_YOUTUBE_MODE` il vaut `disabled`, et aucune clé n'est alors exigée. Pour l'allumer en `staging`
+  (`live` y est accepté), poser ensemble sur `api` et `worker`, avec les **mêmes** valeurs :
+  `SOCIAL_YOUTUBE_MODE=live` ; `SOCIAL_TOKEN_ENCRYPTION_KEYS` (trousseau `v1:<base64 de 32 octets>`, la
+  première clé chiffre ; générée par
+  `node -e "console.log('v1:' + require('crypto').randomBytes(32).toString('base64'))"`, **distincte de
+  celle de `production` et de tout autre secret**, jamais recopiée hors de `.env.local`) ;
+  `YOUTUBE_OAUTH_CLIENT_ID` et `YOUTUBE_OAUTH_CLIENT_SECRET` d'un projet Google Cloud **propre à `staging`**
+  (D127, étape du fondateur : écran de consentement et vérification Google). Perdre la clé rend les jetons
+  enregistrés illisibles : la garder avec les autres secrets de `staging`. `YOUTUBE_API_BASE_URL` ne se pose
+  jamais sur Railway (le code le refuse hors développement).
 - Poser une variable : `railway variable set NOM --stdin -s <service> -e staging`, valeur lue depuis
   `.env.local` sans affichage. Jamais d'option qui cible `production` (interdite aussi par
   `.claude/settings.json`).
@@ -174,8 +186,8 @@ code ne les lisant encore (`R2_*` entre dans le tableau ci-dessous au commit `R2
 <!-- staging-check:begin -->
 | Service | Exigées | Facultatives |
 |---|---|---|
-| `api` | `INFLUX_ENV`, `PORT`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_SECRET_WEB`, `INFLUX_API_INTERNAL_SECRET_BACKOFFICE`, `AUTH_TOKEN_SIGNING_SECRET`, `AUTH_THROTTLE_PEPPER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `DATABASE_URL`, `AUTH_DATABASE_URL`, `OPS_DATABASE_URL`, `DATABASE_CA_CERT`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_WEBHOOK_PATH_TOKEN_CURRENT`, `BREVO_WEBHOOK_SECRET_CURRENT`, `OPS_ALERT_RECIPIENTS`, `RAILPACK_NODE_VERSION` | `BREVO_WEBHOOK_PATH_TOKEN_PREVIOUS`, `BREVO_WEBHOOK_SECRET_PREVIOUS` (rotation seulement) |
-| `worker` | `INFLUX_ENV`, `WORKER_DATABASE_URL`, `PRIVACY_DATABASE_URL`, `DATABASE_CA_CERT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `SYNC_MODE`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_LIST_ID_ADVERTISERS`, `BREVO_LIST_ID_CREATORS`, `APOLLO_API_KEY`, `OPS_ALERT_RECIPIENTS`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_URL`, `RAILPACK_NODE_VERSION` | `BREVO_SUPPRESSION_LIST_ID` |
+| `api` | `INFLUX_ENV`, `PORT`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_SECRET_WEB`, `INFLUX_API_INTERNAL_SECRET_BACKOFFICE`, `AUTH_TOKEN_SIGNING_SECRET`, `AUTH_THROTTLE_PEPPER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `DATABASE_URL`, `AUTH_DATABASE_URL`, `OPS_DATABASE_URL`, `DATABASE_CA_CERT`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_WEBHOOK_PATH_TOKEN_CURRENT`, `BREVO_WEBHOOK_SECRET_CURRENT`, `OPS_ALERT_RECIPIENTS`, `RAILPACK_NODE_VERSION` | `BREVO_WEBHOOK_PATH_TOKEN_PREVIOUS`, `BREVO_WEBHOOK_SECRET_PREVIOUS` (rotation seulement) ; `SOCIAL_YOUTUBE_MODE`, `SOCIAL_TOKEN_ENCRYPTION_KEYS`, `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` (API sociales, D118 à D127 : posées ensemble, au passage en direct seulement) |
+| `worker` | `INFLUX_ENV`, `WORKER_DATABASE_URL`, `PRIVACY_DATABASE_URL`, `DATABASE_CA_CERT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `SYNC_MODE`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_LIST_ID_ADVERTISERS`, `BREVO_LIST_ID_CREATORS`, `APOLLO_API_KEY`, `OPS_ALERT_RECIPIENTS`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_URL`, `RAILPACK_NODE_VERSION` | `BREVO_SUPPRESSION_LIST_ID` ; `SOCIAL_YOUTUBE_MODE`, `SOCIAL_TOKEN_ENCRYPTION_KEYS`, `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` (API sociales, D118 à D127 : posées ensemble, au passage en direct seulement) |
 | `web` | `INFLUX_ENV`, `INFLUX_API_INTERNAL_URL`, `INFLUX_API_INTERNAL_SECRET`, `RAILPACK_NODE_VERSION` | — |
 | `backoffice` | `INFLUX_ENV`, `INFLUX_API_INTERNAL_URL`, `INFLUX_API_INTERNAL_SECRET`, `RAILPACK_NODE_VERSION` | — |
 <!-- staging-check:end -->
