@@ -1,0 +1,13 @@
+# Exécution du jalon SAC
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | commit | opus | high | dev-react-node | à faire | OAuth Google natif (D124), scopes lecture seule exacts, account_not_found / account_type_ineligible |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | jamais search.list, quota exact, abonnés masqués NULL (jamais 0) |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | creatorContentType, reach/impressions/saves NULL unavailable_by_api, partial_scopes |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | age13-17 jetée dans le connecteur (D15), 45_plus, restricted_by_threshold |
+| 05 | 05.md | arbitrage | opus | xhigh | architecte | à faire | modele.md : badges D115 sans agent, porte D61, AL68 ; arrêt si choix manuel/OAuth ou libellé D34 |
+| 06 | 06.md | commit | opus | high | expert-database | à faire | 0418 selon modele.md, I-4, zéro droit annonceur |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | registre server/worker, porte 0418 après persistance, rétention 30 j (D123) |
+| 08 | 08.md | commit | sonnet | high | testeur | à faire | suite base YouTube bout en bout, SABT-1, éclat équilibré (SABT-2) |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-1 (SAA+SAB+SAC) |
