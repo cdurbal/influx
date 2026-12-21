@@ -66,9 +66,9 @@ export const ELEVATED_POOL_EXCEPTIONS: Readonly<
  * apps/api/src/domains/identity/code-delivery-report.ts, migration 0120); E-5, a "mes données"
  * request approved by an admin under 2V + R and executed by a task of the worker on its own pool
  * (J8 commit 8, apps/api/src/domains/privacy/execution.ts, migration 0136); E-7 with the social
- * sync worker loop (SAB-07, apps/api/src/domains/social/sync-worker.ts, migrations 0354/0355);
+ * sync worker loop (SAB-07, apps/api/src/domains/social/sync-worker.ts, migrations 0413/0414);
  * E-9 with the social retention & OAuth state purge worker (SAB-07,
- * apps/api/src/domains/social/retention-worker.ts, migrations 0354/0355).
+ * apps/api/src/domains/social/retention-worker.ts, migrations 0413/0414).
  */
 export const ELEVATED_OPERATIONS = [
   "identity.request_code",

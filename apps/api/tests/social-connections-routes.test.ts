@@ -2,7 +2,7 @@
 // on-demand sync (SAB-05, docs/social-apis/03 §3.A/C/D RG-SA01/02/15/20, CA-SA04, T14, T15, C-3, D60).
 // Exercises buildServer() end-to-end via fastify.inject() with a transactional in-memory
 // ApiDatabase simulator enforcing influx_creator RLS, column-level grants (no daily_quota_budget),
-// and 0355 SECURITY DEFINER door semantics. Zero network calls, zero Postgres port required.
+// and 0414 SECURITY DEFINER door semantics. Zero network calls, zero Postgres port required.
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import { createHash, randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";

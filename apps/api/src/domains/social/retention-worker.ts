@@ -1,4 +1,4 @@
-// E-9 `social.purge_retention` worker orchestration (docs/social-apis/02 §4.4, DG-10, 0354/0355;
+// E-9 `social.purge_retention` worker orchestration (docs/social-apis/02 §4.4, DG-10, 0413/0414;
 // sab/07.md). Sole caller of `withElevatedTransaction(..., "social.purge_retention", ...)` (`T6.1`).
 // Handles:
 // - Targeted `revocation_cleanup` purge (< 24 h SLA after disconnect/revocation);
@@ -23,7 +23,7 @@ import {
 export const RETENTION_PURGE_BATCH_LIMIT = 1_000;
 /** Bounded batches per sweep turn so a large backlog yields across worker cycles. */
 export const RETENTION_PURGE_MAX_BATCHES = 20;
-/** Grace window before deleting expired `social.oauth_states` rows (1 h, 0355 default). */
+/** Grace window before deleting expired `social.oauth_states` rows (1 h, 0414 default). */
 export const OAUTH_STATES_GRACE_SECONDS = 3_600;
 /** Maximum `social.oauth_states` rows deleted per batch. */
 export const OAUTH_STATES_PURGE_LIMIT = 1_000;

@@ -155,7 +155,7 @@ const INACTIVE_CONNECTION_DETAILS: ReadonlySet<string> = new Set([
   "suspended_by_admin",
 ]);
 
-/** Maps 0353/0355 SQLSTATE errors to closed HTTP API errors without leaking database details. */
+/** Maps 0412/0414 SQLSTATE errors to closed HTTP API errors without leaking database details. */
 export function mapSocialDoorError(error: unknown): unknown {
   if (error instanceof ApiError || error instanceof RequestValidationError) {
     return error;

@@ -728,7 +728,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
     // influx_creator_search_definer (0325): search.selection_requested, from the brand's request only
     // influx_agent_search_definer (0330): the claims and closures of queue 9, from its doors only
     // influx_intro_owner (0407): the facts of an introduction, from its doors only
-    // influx_social_definer (0355): social OAuth and retention events, from its doors only
+    // influx_social_definer (0414): social OAuth and retention events, from its doors only
     expect(appenders.sort()).toEqual([
       "influx_agent_search_definer",
       "influx_audit_writer",

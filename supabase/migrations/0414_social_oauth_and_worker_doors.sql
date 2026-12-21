@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0355_social_oauth_and_worker_doors
+-- 0414_social_oauth_and_worker_doors
 -- -----------------------------------------------------------------------------
 -- Lot 6.1 / SAB-01 (jalons/sab/01.md; sab-fiche.md invariants 1, 4, 8; DG-5, DG-10;
 -- docs/social-apis/02-architecture-socle-et-connecteurs.md §3.1-3.2;
@@ -40,7 +40,7 @@
 --    - social.purge_expired_oauth_states(...)
 --
 -- ROLLBACK (before any OAuth state, sync job or audit row emitted by these doors):
---   drop the 13 functions created below; restore the 0353 column-level SELECT grant on
+--   drop the 13 functions created below; restore the 0412 column-level SELECT grant on
 --   social.connections to influx_social_definer and revoke table-level grants on social.*,
 --   profiles.*, reference.*, identity.account_roles, and audit.append from influx_social_definer
 --   (via influx_audit_writer); drop policies *_social_definer_* added below; delete the 7
@@ -132,7 +132,7 @@ create policy creator_social_accounts_social_definer_update on profiles.creator_
   using (true)
   with check (true);
 
--- 2.5 social.* tables (oauth_tokens already has ALL in 0353; connections upgrades from 7 columns to table grant)
+-- 2.5 social.* tables (oauth_tokens already has ALL in 0412; connections upgrades from 7 columns to table grant)
 grant select on social.providers to influx_social_definer;
 drop policy if exists providers_social_definer_select on social.providers;
 create policy providers_social_definer_select on social.providers
@@ -2220,7 +2220,7 @@ comment on function social.purge_expired_oauth_states(integer, integer) is
   'E-9 hourly cleanup of expired social.oauth_states rows past grace window (02 §3.2). '
   'SECURITY DEFINER owned by influx_social_definer, empty search_path; EXECUTE for influx_worker only.';
 
--- 5. ACLs and ownership handoff to influx_social_definer (03 P7 rule 5, 0353 §9 window) --------------
+-- 5. ACLs and ownership handoff to influx_social_definer (03 P7 rule 5, 0412 §9 window) --------------
 
 revoke all on function social.create_oauth_state(
   bytea, bytea, text, uuid, text[], text, smallint, bytea, bytea, bytea, integer
@@ -2375,7 +2375,7 @@ begin
          (code = 'social.duplicate_claim_blocked' and export_class = 'excluded_security')
          or (code <> 'social.duplicate_claim_blocked' and export_class = 'exported')
        )) <> 7 then
-    raise exception 'social audit.event_types codes missing or misclassified in 0355';
+    raise exception 'social audit.event_types codes missing or misclassified in 0414';
   end if;
 
   -- Temporary owner windows cleanly closed

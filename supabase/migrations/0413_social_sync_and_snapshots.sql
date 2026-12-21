@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0354_social_sync_and_snapshots
+-- 0413_social_sync_and_snapshots
 -- -----------------------------------------------------------------------------
 -- Lot 6.1 / SAA-02 (jalons/saa/02.md; saa-fiche.md invariants 1, 4, 8; DG-5, DG-10;
 -- docs/social-apis/02-architecture-socle-et-connecteurs.md §3.1-3.2;
@@ -656,7 +656,7 @@ comment on function audit.append_elevated(text, uuid) is
   'EC-36: the register line of an elevated transaction that wrote (C-7). Accepts only a code '
   'elevated.<operation> of the catalogue (22023 otherwise); its subject type comes from the '
   'catalogue, its subject id from the caller (the business object touched, never a random id); '
-  'payload {operation} only. J6S-2 (0115, 0136, 0354): identity.*, support.* and '
+  'payload {operation} only. J6S-2 (0115, 0136, 0413): identity.*, support.* and '
   'leads.receive_brevo_event for influx_auth_login; maintenance.*, social.* and the other leads.* '
   'for influx_worker_login; privacy.* for influx_privacy_login; 42501 otherwise. Calls '
   'audit.append(), which derives the actor from session_user (V6). SECURITY DEFINER owned by '
@@ -716,7 +716,7 @@ begin
 
   if (select count(*) from pg_catalog.pg_class c
        where c.relnamespace = 'social'::regnamespace and c.relkind in ('r', 'p')) <> 11 then
-    raise exception 'expected 11 tables in schema social after 0354';
+    raise exception 'expected 11 tables in schema social after 0413';
   end if;
 
   -- Zero right for influx_advertiser on schema social or any object in it

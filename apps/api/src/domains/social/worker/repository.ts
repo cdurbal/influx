@@ -1,6 +1,6 @@
 // Worker-only SQL repository for schema `social` (docs/social-apis/02 §3.1–3.2, 03 §3.C–E,
-// 0353/0355/0357; sab/07.md). Calls only the 8 SECURITY DEFINER worker doors of 0355/0357 and the
-// 3 SECURITY DEFINER token vault doors of 0353 under `influx_worker_login` — zero direct table
+// 0412/0414/0416; sab/07.md). Calls only the 8 SECURITY DEFINER worker doors of 0414/0416 and the
+// 3 SECURITY DEFINER token vault doors of 0412 under `influx_worker_login` — zero direct table
 // privileges and zero elevated operation literals (`T6.3`).
 // Placed at `worker/repository.ts` to obey the ESLint `**/repository.ts` Drizzle boundary
 // (`EC-SAB-03-1`, 02 §5 rule 6).
@@ -150,7 +150,7 @@ export type StoredSyncTokensRow = {
   readonly tokenScopes: readonly string[];
 };
 
-/** 0355/0357 §4.1: recovers sync jobs stuck in `processing` beyond `staleAfterSeconds` (> 10 min). */
+/** 0414/0416 §4.1: recovers sync jobs stuck in `processing` beyond `staleAfterSeconds` (> 10 min). */
 export async function recoverStaleSyncJobs(
   tx: Transaction,
   staleAfterSeconds: number,
@@ -172,7 +172,7 @@ export async function recoverStaleSyncJobs(
   }));
 }
 
-/** 0355 §4.2: enqueues due hourly `periodic_sync` jobs and advances `next_sync_at`. */
+/** 0414 §4.2: enqueues due hourly `periodic_sync` jobs and advances `next_sync_at`. */
 export async function scheduleDuePeriodicSyncs(
   tx: Transaction,
   limit: number,
@@ -194,7 +194,7 @@ export async function scheduleDuePeriodicSyncs(
   }));
 }
 
-/** 0355 §4.3: claims pending jobs via `FOR UPDATE SKIP LOCKED`, obeying 80% quota reserve & pause. */
+/** 0414 §4.3: claims pending jobs via `FOR UPDATE SKIP LOCKED`, obeying 80% quota reserve & pause. */
 export async function claimSyncJobs(
   tx: Transaction,
   params: {
@@ -242,7 +242,7 @@ export async function claimSyncJobs(
   }));
 }
 
-/** 0355/0357 §4.4: atomically increments provider quota consumption and sets any `paused_until`. */
+/** 0414/0416 §4.4: atomically increments provider quota consumption and sets any `paused_until`. */
 export async function recordQuotaUsage(
   tx: Transaction,
   params: {
@@ -291,7 +291,7 @@ export async function recordQuotaUsage(
   };
 }
 
-/** 0355/0357 §4.5: closes or reschedules a claimed sync job under worker lock fencing. */
+/** 0414/0416 §4.5: closes or reschedules a claimed sync job under worker lock fencing. */
 export async function completeSyncJob(
   tx: Transaction,
   params: CompleteSyncJobParams,
@@ -330,7 +330,7 @@ export async function completeSyncJob(
   };
 }
 
-/** 0355/0357 §4.6: persists normalized account, content and adult-only demographic snapshots. */
+/** 0414/0416 §4.6: persists normalized account, content and adult-only demographic snapshots. */
 export async function persistSyncSnapshots(
   tx: Transaction,
   params: PersistSyncSnapshotsParams,
@@ -368,7 +368,7 @@ export async function persistSyncSnapshots(
   };
 }
 
-/** 0355 §4.7: targeted `revocation_cleanup` purge or bounded 30-day retention expiration sweep. */
+/** 0414 §4.7: targeted `revocation_cleanup` purge or bounded 30-day retention expiration sweep. */
 export async function purgeExpiredRetention(
   tx: Transaction,
   params: { readonly connectionId: string | null; readonly limit: number },
@@ -399,7 +399,7 @@ export async function purgeExpiredRetention(
   }));
 }
 
-/** 0355 §4.8: deletes expired `social.oauth_states` rows past the grace window. */
+/** 0414 §4.8: deletes expired `social.oauth_states` rows past the grace window. */
 export async function purgeExpiredOAuthStates(
   tx: Transaction,
   params: { readonly graceSeconds: number; readonly limit: number },
@@ -418,7 +418,7 @@ export async function purgeExpiredOAuthStates(
 }
 
 /**
- * 0353 §9: reads encrypted OAuth tokens and AAD binding fields for an active connection.
+ * 0412 §9: reads encrypted OAuth tokens and AAD binding fields for an active connection.
  * `granted_scopes` and `token_scopes` are converted via `to_jsonb` because `ConnectionPool` uses
  * `fetch_types: false` (so raw `text[]` columns would otherwise be returned as `"{...}"` text).
  */
@@ -493,7 +493,7 @@ export async function readSocialTokensForSync(
   };
 }
 
-/** 0353 §9: rotates or updates encrypted AES-256-GCM tokens in `social.oauth_tokens` as worker. */
+/** 0412 §9: rotates or updates encrypted AES-256-GCM tokens in `social.oauth_tokens` as worker. */
 export async function upsertSocialTokensAsWorker(
   tx: Transaction,
   params: UpsertSocialTokensParams,
@@ -515,7 +515,7 @@ export async function upsertSocialTokensAsWorker(
   );
 }
 
-/** 0353 §9: wipes `social.oauth_tokens` for a connection as worker (idempotent). */
+/** 0412 §9: wipes `social.oauth_tokens` for a connection as worker (idempotent). */
 export async function wipeSocialTokens(
   tx: Transaction,
   connectionId: string,

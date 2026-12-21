@@ -62,7 +62,7 @@ export function messagingColumns(): Record<string, string[]> {
   return columnsOf(messaging);
 }
 
-/** Database column names of every table declared in social.ts (0353, 0354, SAA-05), by table. */
+/** Database column names of every table declared in social.ts (0412, 0413, SAA-05), by table. */
 export function socialColumns(): Record<string, string[]> {
   return columnsOf(social);
 }

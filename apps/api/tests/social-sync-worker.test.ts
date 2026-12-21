@@ -2,7 +2,7 @@
 // worker loops (sab/07.md; docs/social-apis/02 §4.1–4.4, 03 RG-SA14, RG-SA20..24, RG-SA34,
 // CL-7..CL-9, DG-6, DG-10, D60, T13).
 // Runs against a transactional in-memory WorkerDatabase simulator implementing the 8 worker doors
-// of 0355/0357 and 3 vault doors of 0353, plus real TokenCipher, SocialProviderRegistry and pino
+// of 0414/0416 and 3 vault doors of 0412, plus real TokenCipher, SocialProviderRegistry and pino
 // redaction/capture. Proves 0 HTTP calls inside SQL transactions and 0 secret/handle leakage.
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import { randomUUID } from "node:crypto";

@@ -1,8 +1,8 @@
 -- =============================================================================
--- 0357_social_worker_greatest_fix
+-- 0416_social_worker_greatest_fix
 -- -----------------------------------------------------------------------------
--- CI fix after 0355 (SA-DB-23, SA-DB-24, SA-DB-25): four worker SECURITY
--- DEFINER doors in 0355 prefixed GREATEST(...) with `pg_catalog.`. In
+-- CI fix after 0414 (SA-DB-23, SA-DB-24, SA-DB-25): four worker SECURITY
+-- DEFINER doors in 0414 prefixed GREATEST(...) with `pg_catalog.`. In
 -- PostgreSQL, GREATEST and LEAST are native SQL value expressions (like
 -- COALESCE), not functions in `pg_catalog`, so `pg_catalog.greatest(...)`
 -- raises `function pg_catalog.greatest(...) does not exist` even under
@@ -12,7 +12,7 @@
 -- the `pg_catalog.` prefix from `greatest(...)` while keeping all parameters,
 -- return types, logic, SECURITY DEFINER / empty search_path invariants, and
 -- EXECUTE grants intact (verified: zero `pg_catalog.least` or other
--- `pg_catalog.greatest` remains in 0355/0356).
+-- `pg_catalog.greatest` remains in 0414/0415).
 --
 -- Functions replaced:
 --   - social.recover_stale_sync_jobs(integer)
@@ -20,10 +20,10 @@
 --   - social.complete_sync_job(bigint, text, text, integer, text, integer, boolean, jsonb, text)
 --   - social.persist_sync_snapshots(uuid, timestamptz, jsonb, jsonb, jsonb)
 --
--- 0355 and 0356 are kept immutable (check-migrations.ts, 21 EC-32 / EC-37).
+-- 0414 and 0415 are kept immutable (check-migrations.ts, 21 EC-32 / EC-37).
 -- Zero change to grants, policies, roles or expected-rights.ts.
 --
--- ROLLBACK: re-create the 0355 bodies of those four functions under the
+-- ROLLBACK: re-create the 0414 bodies of those four functions under the
 -- temporary influx_social_definer window.
 -- =============================================================================
 

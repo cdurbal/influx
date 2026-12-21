@@ -7,7 +7,7 @@ import { z } from "./zod.ts";
 
 const instantSchema = z.iso.datetime();
 
-/** Closed union of social networks handled by official OAuth connectors (02 §2.2, 0353). */
+/** Closed union of social networks handled by official OAuth connectors (02 §2.2, 0412). */
 export const SOCIAL_NETWORK_CODES = [
   "youtube",
   "instagram",
@@ -17,7 +17,7 @@ export const SOCIAL_NETWORK_CODES = [
 export const socialNetworkCodeSchema = z.enum(SOCIAL_NETWORK_CODES);
 export type SocialNetworkCode = z.infer<typeof socialNetworkCodeSchema>;
 
-/** Closed union of external account types recorded on social.connections (0353). */
+/** Closed union of external account types recorded on social.connections (0412). */
 export const SOCIAL_EXTERNAL_ACCOUNT_TYPES = [
   "standard",
   "brand_account",
@@ -32,7 +32,7 @@ export type SocialExternalAccountType = z.infer<
   typeof socialExternalAccountTypeSchema
 >;
 
-/** Lifecycle states of an official OAuth connection (03 RG-SA13, 0353). */
+/** Lifecycle states of an official OAuth connection (03 RG-SA13, 0412). */
 export const SOCIAL_CONNECTION_STATUSES = [
   "connected",
   "partial_scopes",
@@ -47,7 +47,7 @@ export type SocialConnectionStatus = z.infer<
   typeof socialConnectionStatusSchema
 >;
 
-/** Queue job kinds in social.sync_jobs (03 RG-SA20, 0354). */
+/** Queue job kinds in social.sync_jobs (03 RG-SA20, 0413). */
 export const SOCIAL_SYNC_JOB_KINDS = [
   "initial_sync",
   "periodic_sync",
@@ -58,7 +58,7 @@ export const SOCIAL_SYNC_JOB_KINDS = [
 export const socialSyncJobKindSchema = z.enum(SOCIAL_SYNC_JOB_KINDS);
 export type SocialSyncJobKind = z.infer<typeof socialSyncJobKindSchema>;
 
-/** Queue job states in social.sync_jobs (0354). */
+/** Queue job states in social.sync_jobs (0413). */
 export const SOCIAL_SYNC_JOB_STATUSES = [
   "pending",
   "processing",
@@ -82,7 +82,7 @@ export const METRIC_AVAILABILITIES = [
 export const metricAvailabilitySchema = z.enum(METRIC_AVAILABILITIES);
 export type MetricAvailability = z.infer<typeof metricAvailabilitySchema>;
 
-/** Normalized publication formats across connectors (02 §2.2, 0354). */
+/** Normalized publication formats across connectors (02 §2.2, 0413). */
 export const NORMALIZED_CONTENT_FORMATS = [
   "long_video",
   "short_video",
@@ -114,7 +114,7 @@ export const OAUTH_COMPLETE_OUTCOMES = [
 export const oauthCompleteOutcomeSchema = z.enum(OAUTH_COMPLETE_OUTCOMES);
 export type OAuthCompleteOutcome = z.infer<typeof oauthCompleteOutcomeSchema>;
 
-/** Declarative capability descriptor stored in social.providers.capabilities (02 §2.2, 0353). */
+/** Declarative capability descriptor stored in social.providers.capabilities (02 §2.2, 0412). */
 export const socialProviderCapabilitiesSchema = z.strictObject({
   ownershipVerification: z.boolean(),
   accountMetrics: z.boolean(),
@@ -136,7 +136,7 @@ export type SocialProviderCapabilities = z.infer<
 >;
 
 /**
- * Public/creator-visible descriptor of a configured social provider (0353, 03 RG-SA01/RG-SA02).
+ * Public/creator-visible descriptor of a configured social provider (0412, 03 RG-SA01/RG-SA02).
  * Excludes internal quota budgets (`daily_quota_budget`).
  */
 export const socialProviderPublicSchema = z.strictObject({
@@ -202,7 +202,7 @@ export const oauthCompleteBodySchema = z
 export type OAuthCompleteBody = z.infer<typeof oauthCompleteBodySchema>;
 
 /**
- * Creator-facing summary of one official OAuth connection (03 RG-SA08..RG-SA16, 0353).
+ * Creator-facing summary of one official OAuth connection (03 RG-SA08..RG-SA16, 0412).
  * Never exposes tokens, hashes, PKCE material or internal admin notes.
  */
 export const socialConnectionSummarySchema = z.strictObject({

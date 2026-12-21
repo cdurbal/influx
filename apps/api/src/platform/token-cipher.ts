@@ -17,7 +17,7 @@ export const TOKEN_CIPHER_TAG_BYTES = 16;
 export const TOKEN_CIPHER_MAX_KEY_VERSION = 32_767;
 export const TOKEN_CIPHER_AAD_PREFIX = "influx:social-token:v1";
 
-/** Closed set of encrypted secret kinds stored in schema `social` (0353). */
+/** Closed set of encrypted secret kinds stored in schema `social` (0412). */
 export const SOCIAL_TOKEN_KINDS = [
   "access_token",
   "refresh_token",

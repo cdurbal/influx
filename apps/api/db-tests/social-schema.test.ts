@@ -1,4 +1,4 @@
-// Social APIs core schema, token vault, job queue, snapshot constraints and RLS (0353 & 0354;
+// Social APIs core schema, token vault, job queue, snapshot constraints and RLS (0412 & 0413;
 // Lot 6.1 / SAA-01 & SAA-02, DG-5, DG-6, DG-10, D15).
 import {
   accountIdOf,
@@ -119,8 +119,8 @@ function requireRow<T>(row: T | undefined, label: string): T {
   return row;
 }
 
-describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () => {
-  it("SA-DB-01 (0353 RG-SA08): prevents active external_account_id hijacking across creators while allowing historical disconnected rows and reconnection", async () => {
+describe("0412 + 0413: social core schema, vault, queue, snapshots and RLS", () => {
+  it("SA-DB-01 (0412 RG-SA08): prevents active external_account_id hijacking across creators while allowing historical disconnected rows and reconnection", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
     const creatorB = dataSet.accounts.creator.b.id;
 
@@ -184,7 +184,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-02 (0353): social.connections enforces URL, disconnected_at, status and account_type CHECK constraints", async () => {
+  it("SA-DB-02 (0412): social.connections enforces URL, disconnected_at, status and account_type CHECK constraints", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -234,7 +234,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-03 (0353): social.connection_history is append-only (UPDATE, DELETE, TRUNCATE raise 42501)", async () => {
+  it("SA-DB-03 (0412): social.connection_history is append-only (UPDATE, DELETE, TRUNCATE raise 42501)", async () => {
     await inRolledBackTransaction(migration, async (tx) => {
       const upd = await probe(
         tx,
@@ -255,7 +255,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-04 (0353): social.oauth_tokens refuses direct table access to all execution roles while creator uses upsert_tokens and wipe_tokens on own connection only", async () => {
+  it("SA-DB-04 (0412): social.oauth_tokens refuses direct table access to all execution roles while creator uses upsert_tokens and wipe_tokens on own connection only", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const creatorA = memberContext("creator", "a");
       const creatorB = memberContext("creator", "b");
@@ -371,7 +371,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-05 (0353): social.upsert_tokens validates AEAD parameters (22023) and oauth_tokens enforces CHECK constraints (23514)", async () => {
+  it("SA-DB-05 (0412): social.upsert_tokens validates AEAD parameters (22023) and oauth_tokens enforces CHECK constraints (23514)", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const creatorA = memberContext("creator", "a");
       const fnSql = `select social.upsert_tokens(
@@ -452,7 +452,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-06 (0353 + 0354): social.read_for_sync serves active tokens and AAD context to influx_worker, skips disconnected rows, and refuses non-worker roles", async () => {
+  it("SA-DB-06 (0412 + 0413): social.read_for_sync serves active tokens and AAD context to influx_worker, skips disconnected rows, and refuses non-worker roles", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -603,7 +603,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-07 (0353 + 0354 DG-5): influx_advertiser holds zero privilege on schema social, tables, sequences and vault functions", async () => {
+  it("SA-DB-07 (0412 + 0413 DG-5): influx_advertiser holds zero privilege on schema social, tables, sequences and vault functions", async () => {
     const advA = memberContext("advertiser", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -652,7 +652,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-08 (0354): social.sync_jobs active idempotency_key uniqueness blocks duplicate active jobs (23505) and allows re-enqueue after terminal completion", async () => {
+  it("SA-DB-08 (0413): social.sync_jobs active idempotency_key uniqueness blocks duplicate active jobs (23505) and allows re-enqueue after terminal completion", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -708,7 +708,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-09 (0354): social.sync_jobs state machine CHECK constraints reject invalid lock, error, finished_at, key shape and attempt bounds", async () => {
+  it("SA-DB-09 (0413): social.sync_jobs state machine CHECK constraints reject invalid lock, error, finished_at, key shape and attempt bounds", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -766,7 +766,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-10 (0354): social.sync_jobs claims non-blocking across two connections via FOR UPDATE SKIP LOCKED in (priority, available_at, id) order", async () => {
+  it("SA-DB-10 (0413): social.sync_jobs claims non-blocking across two connections via FOR UPDATE SKIP LOCKED in (priority, available_at, id) order", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
     const runTag = randomUUID();
     let tempLineId: string | undefined;
@@ -871,7 +871,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     }
   });
 
-  it("SA-DB-11 (0354): social.quota_usage_buckets enforces bucket_key shape, non-negative usage and positive budget", async () => {
+  it("SA-DB-11 (0413): social.quota_usage_buckets enforces bucket_key shape, non-negative usage and positive budget", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const upsert = await probe(
         tx,
@@ -912,7 +912,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-12 (0354 DG-10): social.account_snapshots enforces basis points (0..10000), availability consistency, period bounds and retention >= collected_at", async () => {
+  it("SA-DB-12 (0413 DG-10): social.account_snapshots enforces basis points (0..10000), availability consistency, period bounds and retention >= collected_at", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -998,7 +998,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-13 (0354): social.content_items & content_metric_snapshots enforce uniqueness, closed format/provenance, counters and bp bounds", async () => {
+  it("SA-DB-13 (0413): social.content_items & content_metric_snapshots enforce uniqueness, closed format/provenance, counters and bp bounds", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -1065,7 +1065,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-14 (0354 D15): social.audience_demographics_snapshots enforces closed dimensions, empty unavailable arrays, window bounds and excludes minor bands", async () => {
+  it("SA-DB-14 (0413 D15): social.audience_demographics_snapshots enforces closed dimensions, empty unavailable arrays, window bounds and excludes minor bands", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -1151,7 +1151,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-15 (0354 E-7 / E-9): elevated social.sync_accounts and social.purge_retention log to audit.audit_events for influx_worker_login only", async () => {
+  it("SA-DB-15 (0413 E-7 / E-9): elevated social.sync_accounts and social.purge_retention log to audit.audit_events for influx_worker_login only", async () => {
     const subjectA = SOCIAL_CONNECTION_IDS.a;
     const subjectB = SOCIAL_CONNECTION_IDS.b;
 
@@ -1257,7 +1257,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-16 (0354): RLS allows creator SELECT on own snapshots only, denies sync_jobs/quota/content tables, and limits agent/admin reads to aal2", async () => {
+  it("SA-DB-16 (0413): RLS allows creator SELECT on own snapshots only, denies sync_jobs/quota/content tables, and limits agent/admin reads to aal2", async () => {
     const creatorA = memberContext("creator", "a");
     const agentA1 = internalContext("agent", "a", "aal1");
     const agentA2 = internalContext("agent", "a", "aal2");
@@ -1304,7 +1304,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
         ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
       }
 
-      // Agent in aal1 sees 0 rows across all internal-readable 0354 tables.
+      // Agent in aal1 sees 0 rows across all internal-readable 0413 tables.
       await actAsInternal(tx, "influx_agent", agentA1, async () => {
         expect(await tx`select 1 from social.sync_jobs`).toHaveLength(0);
         expect(await tx`select 1 from social.quota_usage_buckets`).toHaveLength(
@@ -1353,7 +1353,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-17 (0353 + 0354): influx_worker holds schema USAGE and token vault EXECUTE only, with zero table or sequence privilege in schema social", async () => {
+  it("SA-DB-17 (0412 + 0413): influx_worker holds schema USAGE and token vault EXECUTE only, with zero table or sequence privilege in schema social", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const [schemaUsage] = await tx<{ allowed: boolean }[]>`
         select pg_catalog.has_schema_privilege('influx_worker', 'social', 'USAGE') as allowed`;
@@ -1389,7 +1389,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-18 (0355): registers the 7 audit.event_types, 13 SECURITY DEFINER doors (influx_social_definer, empty search_path, zero dynamic SQL), and refuses cross-role execution", async () => {
+  it("SA-DB-18 (0414): registers the 7 audit.event_types, 13 SECURITY DEFINER doors (influx_social_definer, empty search_path, zero dynamic SQL), and refuses cross-role execution", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const eventTypes = await tx<
         {
@@ -1500,7 +1500,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-19 (0355): social.create_oauth_state & consume_oauth_state enforce ownership, kill-switch, suspended profile, single-use consumption, and nonce/creator binding", async () => {
+  it("SA-DB-19 (0414): social.create_oauth_state & consume_oauth_state enforce ownership, kill-switch, suspended profile, single-use consumption, and nonce/creator binding", async () => {
     const creatorA = memberContext("creator", "a");
     const creatorB = memberContext("creator", "b");
 
@@ -1670,7 +1670,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-20 (0355 RG-SA09/SA20): complete_oauth_connection creates line + connection + initial_sync P10 + audit, syncs canonical handle/URL cleanly with 0217/0243 triggers, and blocks external_account_mismatch", async () => {
+  it("SA-DB-20 (0414 RG-SA09/SA20): complete_oauth_connection creates line + connection + initial_sync P10 + audit, syncs canonical handle/URL cleanly with 0217/0243 triggers, and blocks external_account_mismatch", async () => {
     const creatorA = memberContext("creator", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -1782,7 +1782,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-21 (0355 RG-SA08/SA10): blocks cross-creator duplicate claim with AL71 audit (0 handle/URL C-2) and enforces 10 active connections cap", async () => {
+  it("SA-DB-21 (0414 RG-SA08/SA10): blocks cross-creator duplicate claim with AL71 audit (0 handle/URL C-2) and enforces 10 active connections cap", async () => {
     const creatorA = memberContext("creator", "a");
     const creatorB = memberContext("creator", "b");
 
@@ -1893,7 +1893,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-22 (0355 RG-SA15/SA20): disconnect_own_connection wipes tokens, keeps creator_social_accounts, queues P0 revocation_cleanup; enqueue_own_on_demand_sync enforces 6h cooldown and T14", async () => {
+  it("SA-DB-22 (0414 RG-SA15/SA20): disconnect_own_connection wipes tokens, keeps creator_social_accounts, queues P0 revocation_cleanup; enqueue_own_on_demand_sync enforces 6h cooldown and T14", async () => {
     const creatorA = memberContext("creator", "a");
     const creatorB = memberContext("creator", "b");
 
@@ -2047,7 +2047,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-23 (0355): worker schedule_due_periodic_syncs, recover_stale_sync_jobs, and claim_sync_jobs enforce 80 pct quota reserve, paused_until and kill-switch", async () => {
+  it("SA-DB-23 (0414): worker schedule_due_periodic_syncs, recover_stale_sync_jobs, and claim_sync_jobs enforce 80 pct quota reserve, paused_until and kill-switch", async () => {
     const creatorA = memberContext("creator", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -2203,7 +2203,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-24 (0355): worker record_quota_usage & complete_sync_job enforce worker lock fencing, 0-retry-cost 429, max_attempts promotion, and external_unavailable AL70 audit", async () => {
+  it("SA-DB-24 (0414): worker record_quota_usage & complete_sync_job enforce worker lock fencing, 0-retry-cost 429, max_attempts promotion, and external_unavailable AL70 audit", async () => {
     const creatorA = memberContext("creator", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -2315,7 +2315,7 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 
-  it("SA-DB-25 (0355 DG-10): worker persist_sync_snapshots, purge_expired_retention (24h/30d) and purge_expired_oauth_states enforce CL-9 and retention SLA", async () => {
+  it("SA-DB-25 (0414 DG-10): worker persist_sync_snapshots, purge_expired_retention (24h/30d) and purge_expired_oauth_states enforce CL-9 and retention SLA", async () => {
     const creatorA = memberContext("creator", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {

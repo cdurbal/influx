@@ -1176,12 +1176,12 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
-  // 0353 (SAA-01, DG-5): placed BEFORE profiles.creator_social_accounts because its creator DELETE
+  // 0412 (SAA-01, DG-5): placed BEFORE profiles.creator_social_accounts because its creator DELETE
   // probe cascades to social.connections and would otherwise empty creator A's rows first.
   {
     table: "social.connections",
     source:
-      "0353 (02 §3.1-3.2, 03 RG-SA08..RG-SA16): official OAuth connections without tokens; " +
+      "0412 (02 §3.1-3.2, 03 RG-SA08..RG-SA16): official OAuth connections without tokens; " +
       "NOTHING for influx_advertiser (DG-5, P1-P7)",
     probeColumn: "account_id",
     ownerColumn: "account_id",
@@ -1204,11 +1204,11 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
-  // 0354 (SAA-02, DG-5): placed BEFORE profiles.creator_social_accounts for the same cascade reason.
+  // 0413 (SAA-02, DG-5): placed BEFORE profiles.creator_social_accounts for the same cascade reason.
   {
     table: "social.account_snapshots",
     source:
-      "0354 (02 §3.1-3.2, 03 RG-SA30..RG-SA35, DG-10): normalized account metric snapshots; " +
+      "0413 (02 §3.1-3.2, 03 RG-SA30..RG-SA35, DG-10): normalized account metric snapshots; " +
       "ZERO right for influx_advertiser",
     probeColumn: "account_id",
     ownerColumn: "account_id",
@@ -1234,7 +1234,7 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.audience_demographics_snapshots",
     source:
-      "0354 (02 §3.1-3.2, 03 RG-SA34, 04 §2, D15): aggregated adult-only API audience " +
+      "0413 (02 §3.1-3.2, 03 RG-SA34, 04 §2, D15): aggregated adult-only API audience " +
       "demographics; ZERO right for influx_advertiser",
     probeColumn: "account_id",
     ownerColumn: "account_id",
@@ -2943,11 +2943,11 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       },
     }),
   },
-  // 0353 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
+  // 0412 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
     source:
-      "0353 (02 §3.2, 03 RG-SA01/RG-SA02, DG-12): OAuth provider configuration and capabilities",
+      "0412 (02 §3.2, 03 RG-SA01/RG-SA02, DG-12): OAuth provider configuration and capabilities",
     probeColumn: "network_code",
     expected: merge(
       {
@@ -2971,14 +2971,14 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.oauth_states",
     source:
-      "0353 (02 §3.1-3.2, §4.2): no right for any execution role; anti-CSRF and PKCE state accessed via definer only",
+      "0412 (02 §3.1-3.2, §4.2): no right for any execution role; anti-CSRF and PKCE state accessed via definer only",
     probeColumn: "state_hash",
     expected: {},
   },
   {
     table: "social.connection_history",
     source:
-      "0353 (02 §3.2): append-only OAuth connection lifecycle log; agent and admin read in aal2 only",
+      "0412 (02 §3.2): append-only OAuth connection lifecycle log; agent and admin read in aal2 only",
     probeColumn: "connection_id",
     expected: forRoles(INTERNAL, {
       select: {
@@ -2991,16 +2991,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.oauth_tokens",
     source:
-      "0353 (02 §3.1-3.2, DG-5, DG-6): locked encrypted token vault, RLS USING(false) for all " +
+      "0412 (02 §3.1-3.2, DG-5, DG-6): locked encrypted token vault, RLS USING(false) for all " +
       "execution roles; accessed exclusively via influx_social_definer functions",
     probeColumn: "connection_id",
     expected: {},
   },
-  // 0354 (SAA-02, DG-5): sync queue, quota buckets and locked content catalog/metrics.
+  // 0413 (SAA-02, DG-5): sync queue, quota buckets and locked content catalog/metrics.
   {
     table: "social.sync_jobs",
     source:
-      "0354 (02 §3.1-3.2, 03 RG-SA20..RG-SA24): asynchronous sync job queue; agent and admin " +
+      "0413 (02 §3.1-3.2, 03 RG-SA20..RG-SA24): asynchronous sync job queue; agent and admin " +
       "read in aal2 only, never influx_advertiser or influx_creator",
     // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
     probeColumn: "status",
@@ -3015,7 +3015,7 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.quota_usage_buckets",
     source:
-      "0354 (02 §3.1-3.2, 03 RG-SA22): provider API quota usage buckets; agent and admin read in aal2 only",
+      "0413 (02 §3.1-3.2, 03 RG-SA22): provider API quota usage buckets; agent and admin read in aal2 only",
     probeColumn: "network_code",
     expected: forRoles(INTERNAL, {
       select: {
@@ -3028,7 +3028,7 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.content_items",
     source:
-      "0354 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized content catalog; no right for " +
+      "0413 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized content catalog; no right for " +
       "any execution role, accessed via definer only",
     probeColumn: "id",
     expected: {},
@@ -3036,7 +3036,7 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   {
     table: "social.content_metric_snapshots",
     source:
-      "0354 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized per-content metric history; " +
+      "0413 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized per-content metric history; " +
       "no right for any execution role, accessed via definer only",
     // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
     probeColumn: "content_item_id",
@@ -9411,8 +9411,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.messages.system_event_code|INSERT,SELECT",
     "messaging.messages.system_params|INSERT,SELECT",
   ].map((grant) => `influx_privacy_definer|column|${grant}`),
-  // 0353 (SAA-01, DG-5): social schema foundation, influx_social_definer and OAuth token vault.
-  // ZERO right for influx_advertiser; influx_worker added in 0354 (SAA-02).
+  // 0412 (SAA-01, DG-5): social schema foundation, influx_social_definer and OAuth token vault.
+  // ZERO right for influx_advertiser; influx_worker added in 0413 (SAA-02).
   "influx_admin|schema|social|USAGE",
   "influx_agent|schema|social|USAGE",
   "influx_creator|schema|social|USAGE",
@@ -9439,7 +9439,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_agent|table|social.connection_history|SELECT",
   "influx_social_definer|column|identity.accounts.id|SELECT",
   "influx_social_definer|column|identity.accounts.status|SELECT",
-  // 0355 (SAB-01, DG-5): 13 SECURITY DEFINER OAuth/worker doors, audit.append, reference URL guard,
+  // 0414 (SAB-01, DG-5): 13 SECURITY DEFINER OAuth/worker doors, audit.append, reference URL guard,
   // creator profile/line writes, and full social.* access for influx_social_definer.
   // ZERO right for influx_advertiser; ZERO table/sequence right for influx_worker.
   "influx_social_definer|schema|audit|USAGE",
@@ -9500,7 +9500,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_social_definer|function|${door}|EXECUTE`,
     `influx_worker|function|${door}|EXECUTE`,
   ]),
-  // 0354 (SAA-02, DG-5): E-7/E-9 worker token vault grants and internal/creator reads on the six
+  // 0413 (SAA-02, DG-5): E-7/E-9 worker token vault grants and internal/creator reads on the six
   // sync and snapshot tables. ZERO right for influx_advertiser; ZERO table right for influx_worker.
   "influx_worker|schema|social|USAGE",
   "influx_worker|function|social.read_for_sync(uuid)|EXECUTE",
@@ -9584,7 +9584,7 @@ export const EXPECTED_ROLES: Readonly<
   influx_agent_search_definer: { login: false, memberOf: [] },
   // 0401 (L4A, l4a/modele.md §12 avis 8): the owner of the cycle of an introduction
   influx_intro_owner: { login: false, memberOf: [] },
-  // 0353 (SAA-01, DG-5): owner of the OAuth token vault and social doors
+  // 0412 (SAA-01, DG-5): owner of the OAuth token vault and social doors
   influx_social_definer: { login: false, memberOf: [] },
 };
 
@@ -10239,12 +10239,12 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0411 (L4A line 11): the projection of a member's introductions, read by the export of E-5
   "matching.introductions_of(uuid,matching.party_side,uuid)":
     "influx_intro_owner",
-  // 0353 (SAA-01, DG-5): OAuth token vault functions
+  // 0412 (SAA-01, DG-5): OAuth token vault functions
   "social.read_for_sync(uuid)": "influx_social_definer",
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":
     "influx_social_definer",
   "social.wipe_tokens(uuid)": "influx_social_definer",
-  // 0355 (SAB-01, DG-5): OAuth PKCE/connection creator doors and worker E-7/E-9 doors
+  // 0414 (SAB-01, DG-5): OAuth PKCE/connection creator doors and worker E-7/E-9 doors
   "social.create_oauth_state(bytea,bytea,text,uuid,text[],text,smallint,bytea,bytea,bytea,integer)":
     "influx_social_definer",
   "social.consume_oauth_state(bytea,bytea,text)": "influx_social_definer",

@@ -1,5 +1,5 @@
 // Capability-split connector contracts and normalized payloads for social OAuth and sync
-// (docs/social-apis/02-architecture-socle-et-connecteurs.md §2.1–2.2, 03 RG-SA30..35, 0354/0355).
+// (docs/social-apis/02-architecture-socle-et-connecteurs.md §2.1–2.2, 03 RG-SA30..35, 0413/0414).
 // Pure TypeScript types (erasable syntax only for Node >= 24.12, zero runtime dependencies).
 import type {
   MetricAvailability,
@@ -18,7 +18,7 @@ export type {
   SocialProviderCapabilities,
 };
 
-/** Closed origin provenance stored on snapshots (03 RG-SA31, 0354). */
+/** Closed origin provenance stored on snapshots (03 RG-SA31, 0413). */
 export const SOCIAL_METRIC_PROVENANCES = [
   "official_api_data",
   "official_api_analytics",
@@ -27,7 +27,7 @@ export const SOCIAL_METRIC_PROVENANCES = [
 ] as const;
 export type SocialMetricProvenance = (typeof SOCIAL_METRIC_PROVENANCES)[number];
 
-/** Closed format classification method stored on social.content_items (0354). */
+/** Closed format classification method stored on social.content_items (0413). */
 export const CONTENT_FORMAT_DETECTION_METHODS = [
   "api_native",
   "duration_heuristic",
@@ -36,7 +36,7 @@ export const CONTENT_FORMAT_DETECTION_METHODS = [
 export type ContentFormatDetectionMethod =
   (typeof CONTENT_FORMAT_DETECTION_METHODS)[number];
 
-/** Closed demographic dimensions stored in social.audience_demographics_snapshots (0354). */
+/** Closed demographic dimensions stored in social.audience_demographics_snapshots (0413). */
 export const DEMOGRAPHIC_DIMENSIONS = [
   "country",
   "age",
@@ -68,7 +68,7 @@ export type OAuthTokenSet = {
   readonly tokenType: string | null;
 };
 
-/** Canonical external account identity proving cryptographic ownership (03 RG-SA07..09, 0355). */
+/** Canonical external account identity proving cryptographic ownership (03 RG-SA07..09, 0414). */
 export type ConnectedExternalIdentity = {
   readonly externalAccountId: string;
   readonly externalHandle: string | null;
@@ -77,7 +77,7 @@ export type ConnectedExternalIdentity = {
   readonly externalAccountType: SocialExternalAccountType;
 };
 
-/** Normalized account snapshot aligned with social.account_snapshots and persist_sync_snapshots (0355). */
+/** Normalized account snapshot aligned with social.account_snapshots and persist_sync_snapshots (0414). */
 export type NormalizedAccountMetricsSnapshot = {
   readonly provenance: SocialMetricProvenance;
   readonly collectedAt: string;
@@ -104,7 +104,7 @@ export type NormalizedAccountMetricsSnapshot = {
   readonly platformExtras: Readonly<Record<string, unknown>>;
 };
 
-/** Per-content normalized metric snapshot aligned with social.content_metric_snapshots (0355). */
+/** Per-content normalized metric snapshot aligned with social.content_metric_snapshots (0414). */
 export type NormalizedContentItemMetrics = {
   readonly provenance: SocialMetricProvenance;
   readonly collectedAt: string;
@@ -121,7 +121,7 @@ export type NormalizedContentItemMetrics = {
   readonly platformExtras: Readonly<Record<string, unknown>>;
 };
 
-/** Minimized content catalog entry without title or description (03 RG-SA32, 0354). */
+/** Minimized content catalog entry without title or description (03 RG-SA32, 0413). */
 export type NormalizedContentItem = {
   readonly externalContentId: string;
   readonly contentFormat: NormalizedContentFormat;

@@ -1,6 +1,6 @@
 // PKCE S256 cryptography, anti-CSRF opaque token helpers, closed redirect URI builder, and
 // single-use OAuth state persistence for social connectors (docs/social-apis/02 §4.2,
-// 03 RG-SA04..RG-SA06, 0355). Never logs or echoes `codeVerifier`, `nonce`, or `state`.
+// 03 RG-SA04..RG-SA06, 0414). Never logs or echoes `codeVerifier`, `nonce`, or `state`.
 import {
   oauthReturnContextSchema,
   socialNetworkCodeSchema,
@@ -128,7 +128,7 @@ export type CreatedOAuthState = {
 
 /**
  * Generates state, nonce and PKCE S256 verifier/challenge, encrypts `code_verifier` with
- * AES-256-GCM AAD (`tokenKind: "pkce_verifier"`), and persists SHA-256 digests through 0355.
+ * AES-256-GCM AAD (`tokenKind: "pkce_verifier"`), and persists SHA-256 digests through 0414.
  */
 export async function createOAuthState(
   tx: Transaction,
