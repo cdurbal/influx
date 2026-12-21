@@ -1,5 +1,5 @@
 // Database access for social OAuth state, connection persistence, and token vault via SECURITY
-// DEFINER doors of 0412 and 0414 (docs/social-apis/02 §3.1–3.2, 03 RG-SA04..RG-SA12).
+// DEFINER doors of 0413 and 0415 (docs/social-apis/02 §3.1–3.2, 03 RG-SA04..RG-SA12).
 // Parameterised queries only (S-1): runs in the creator's transaction (`influx_creator`) and passes
 // only SHA-256 digests and AES-256-GCM encrypted payloads, never plaintext tokens or verifiers.
 import type {
@@ -208,7 +208,7 @@ export type CompletedOAuthConnectionResult =
     };
 
 /**
- * Persists or rejects an OAuth connection through `social.complete_oauth_connection` (0414).
+ * Persists or rejects an OAuth connection through `social.complete_oauth_connection` (0415).
  * Duplicate claims commit their `AL71` audit row and return `duplicate_claim_blocked` cleanly.
  */
 export async function completeOAuthConnectionRow(
@@ -306,7 +306,7 @@ export type UpsertSocialTokensParams = {
   readonly tokenScopes: readonly string[];
 };
 
-/** Stores or rotates AES-256-GCM encrypted OAuth tokens through `social.upsert_tokens` (0412). */
+/** Stores or rotates AES-256-GCM encrypted OAuth tokens through `social.upsert_tokens` (0413). */
 export async function upsertSocialTokens(
   tx: Transaction,
   params: UpsertSocialTokensParams,
@@ -470,7 +470,7 @@ export type SocialProviderCatalogRow = {
 
 /**
  * Reads creator-visible provider descriptors from `social.providers`.
- * Explicitly omits `daily_quota_budget` (which `influx_creator` is not granted in 0412).
+ * Explicitly omits `daily_quota_budget` (which `influx_creator` is not granted in 0413).
  */
 export async function listSocialProviders(
   tx: Transaction,
@@ -515,7 +515,7 @@ export type DisconnectedSocialConnectionRow = {
 };
 
 /**
- * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection` (0414).
+ * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection` (0415).
  * Wipes `oauth_tokens`, marks `disconnected`, cancels pending jobs, enqueues `revocation_cleanup`
  * P0, logs history + audit, and preserves `profiles.creator_social_accounts`.
  */
@@ -570,7 +570,7 @@ export type EnqueueOnDemandSyncResult =
 
 /**
  * Queues a creator-initiated on-demand sync (P20) subject to the 6-hour cooldown via
- * `social.enqueue_own_on_demand_sync` (0414).
+ * `social.enqueue_own_on_demand_sync` (0415).
  */
 export async function enqueueOwnOnDemandSync(
   tx: Transaction,

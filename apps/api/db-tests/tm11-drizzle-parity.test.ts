@@ -195,7 +195,7 @@ describe("TM11-W witness: a gap makes the check fail", () => {
   });
 });
 
-describe("SAA-05: every table and column of `social` (0412, 0413) is declared in Drizzle", () => {
+describe("SAA-05: every table and column of `social` (0413, 0414) is declared in Drizzle", () => {
   it("declares exactly the 11 base tables of schema `social`", () => {
     const declared = Object.keys(socialColumns()).sort();
     expect(declared).toEqual(Object.keys(socialCatalogue).sort());

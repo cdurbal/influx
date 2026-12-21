@@ -202,12 +202,12 @@ describe("EC-36: audit.append_elevated()", () => {
         code: "elevated.privacy.execute_request",
         subject_type: "data_subject_request",
       },
-      // 0413 (SAA-02, DG-5): E-9 retention purge, on the social connection
+      // 0414 (SAA-02, DG-5): E-9 retention purge, on the social connection
       {
         code: "elevated.social.purge_retention",
         subject_type: "social_connection",
       },
-      // 0413 (SAA-02, DG-5): E-7 social sync, on the social connection
+      // 0414 (SAA-02, DG-5): E-7 social sync, on the social connection
       {
         code: "elevated.social.sync_accounts",
         subject_type: "social_connection",

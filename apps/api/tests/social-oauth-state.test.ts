@@ -1,6 +1,6 @@
 // PKCE S256, opaque token entropy, closed OAuth redirect URI builder, and single-use OAuth
 // state persistence with AES-256-GCM AAD (`tokenKind: "pkce_verifier"`) (SAB-03, docs/social-apis/02
-// §4.2, 03 RG-SA04..RG-SA06). In-memory fake Transaction simulating 0414 SQL doors without DB.
+// §4.2, 03 RG-SA04..RG-SA06). In-memory fake Transaction simulating 0415 SQL doors without DB.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { Transaction } from "../src/db/index.ts";
@@ -102,7 +102,7 @@ function parsePgTextArrayLiteral(literal: string): string[] {
   );
 }
 
-/** In-memory fake Transaction enforcing the 0414 `create_oauth_state` & `consume_oauth_state` contract. */
+/** In-memory fake Transaction enforcing the 0415 `create_oauth_state` & `consume_oauth_state` contract. */
 function createFakeOAuthStateStore(
   options: {
     callerAccountId?: string;
@@ -293,7 +293,7 @@ describe("buildOAuthRedirectUri (02 §4.2, zero open redirect)", () => {
   });
 });
 
-describe("createOAuthState & consumeOAuthState (0414 doors + AES-256-GCM AAD)", () => {
+describe("createOAuthState & consumeOAuthState (0415 doors + AES-256-GCM AAD)", () => {
   it("persists SHA-256 digests + encrypted PKCE verifier and decrypts matching codeVerifier once", async () => {
     const cipher = createTokenCipher(parseTokenEncryptionKeys(`v1:${KEY_V1}`));
     const store = createFakeOAuthStateStore({ callerAccountId: ACCOUNT_A });
@@ -640,7 +640,7 @@ describe("createOAuthState & consumeOAuthState (0414 doors + AES-256-GCM AAD)", 
     expect(store.calls).toHaveLength(0);
   });
 
-  it("passes parameterised SHA-256 digests, AES-GCM quad and text[] scopes to 0414 SQL doors", async () => {
+  it("passes parameterised SHA-256 digests, AES-GCM quad and text[] scopes to 0415 SQL doors", async () => {
     const cipher = createTokenCipher(parseTokenEncryptionKeys(`v1:${KEY_V1}`));
     const store = createFakeOAuthStateStore({ callerAccountId: ACCOUNT_A });
     const scopeWithQuotes = 'scope "quoted"\\back';

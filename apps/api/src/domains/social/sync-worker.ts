@@ -1,5 +1,5 @@
 // E-7 `social.sync_accounts` worker orchestration (docs/social-apis/02 §4.1–4.4, 03 §3.C–E,
-// RG-SA14, RG-SA20..RG-SA24, RG-SA34, CL-8, CL-9, DG-6, DG-10; 0412/0414/0416; sab/07.md).
+// RG-SA14, RG-SA20..RG-SA24, RG-SA34, CL-8, CL-9, DG-6, DG-10; 0413/0415/0417; sab/07.md).
 // Sole caller of `withElevatedTransaction(..., "social.sync_accounts", ...)` (`T6.1`).
 // Strict transaction boundary (02 §18.4 G4): ZERO outbound HTTP calls inside SQL transactions.
 // Never logs tokens, code verifiers, raw handles, external URLs or raw provider payloads (D60, T13).

@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0412_social_core_schema_and_oauth
+-- 0413_social_core_schema_and_oauth
 -- -----------------------------------------------------------------------------
 -- Lot 6.1 / SAA-01 (jalons/saa/01.md; saa-fiche.md invariants 1-3, 8; DG-5;
 -- docs/social-apis/02-architecture-socle-et-connecteurs.md §3.1-3.2; 03-spec-auth-collecte-normalisation.md
@@ -19,8 +19,8 @@
 --    - social.oauth_tokens       (isolated AES-256-GCM token vault; RLS USING(false) for all
 --                                 execution roles; accessed via influx_social_definer functions only)
 -- 4. Three SECURITY DEFINER vault functions (SET search_path = '', owned by influx_social_definer):
---    - social.upsert_tokens(...) (EXECUTE: influx_creator; influx_worker added in 0413)
---    - social.read_for_sync(uuid) (NO execution-role EXECUTE yet; influx_worker added in 0413)
+--    - social.upsert_tokens(...) (EXECUTE: influx_creator; influx_worker added in 0414)
+--    - social.read_for_sync(uuid) (NO execution-role EXECUTE yet; influx_worker added in 0414)
 --    - social.wipe_tokens(uuid)   (EXECUTE: influx_creator; influx_worker/privacy added later)
 -- 5. Zero right for influx_advertiser on schema social or any object in it (DG-5, 03 P1-P7).
 --
@@ -758,7 +758,7 @@ $$;
 comment on function social.read_for_sync(uuid) is
   'Reads encrypted OAuth tokens and AAD context fields (account_id, social_account_id, network_code) '
   'for active connections during worker sync/refresh (02 §3.2, §4.1). SECURITY DEFINER owned by '
-  'influx_social_definer, empty search_path; worker EXECUTE granted in 0413 with E-7.';
+  'influx_social_definer, empty search_path; worker EXECUTE granted in 0414 with E-7.';
 
 create or replace function social.wipe_tokens(
   p_connection_id  uuid

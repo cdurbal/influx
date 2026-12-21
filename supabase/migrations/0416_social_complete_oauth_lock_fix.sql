@@ -1,7 +1,7 @@
 -- =============================================================================
--- 0415_social_complete_oauth_lock_fix
+-- 0416_social_complete_oauth_lock_fix
 -- -----------------------------------------------------------------------------
--- CI fix after 0414 (SAB-01): social.complete_oauth_connection() ran
+-- CI fix after 0415 (SAB-01): social.complete_oauth_connection() ran
 -- `SELECT ... FROM profiles.creator_public_profiles ... FOR UPDATE`, which in
 -- PostgreSQL requires UPDATE privilege on profiles.creator_public_profiles,
 -- whereas influx_social_definer holds SELECT (account_id, status) only (least
@@ -10,10 +10,10 @@
 -- and enqueue_own_on_demand_sync) and serialize concurrent creator completions
 -- via pg_advisory_xact_lock instead.
 --
--- 0414 is kept immutable (check-migrations.ts, 21 EC-32 / EC-37). Zero change
+-- 0415 is kept immutable (check-migrations.ts, 21 EC-32 / EC-37). Zero change
 -- to grants, policies, roles or expected-rights.ts.
 --
--- ROLLBACK: re-create the 0414 body of social.complete_oauth_connection() under
+-- ROLLBACK: re-create the 0415 body of social.complete_oauth_connection() under
 -- the temporary influx_social_definer window.
 -- =============================================================================
 

@@ -134,8 +134,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-selection-requests.test.ts": 16,
   "db-tests/selection-request-route.test.ts": 10,
   "db-tests/search-volume-alert.test.ts": 13,
-  // SAA-02: 0412 + 0413 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
-  // SAB-01: +8, 0414 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
+  // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
+  // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
   "db-tests/social-schema.test.ts": 25,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
@@ -218,7 +218,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-in-force.test.ts": 41,
   "db-tests/tm10-terms-publication.test.ts": 2,
   "db-tests/tm10-terms-route.test.ts": 7,
-  // SAA-05: +2 Drizzle parity checks across the 11 tables of schema social (0412, 0413)
+  // SAA-05: +2 Drizzle parity checks across the 11 tables of schema social (0413, 0414)
   "db-tests/tm11-drizzle-parity.test.ts": 8,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,

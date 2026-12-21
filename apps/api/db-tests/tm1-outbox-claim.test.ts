@@ -1770,7 +1770,7 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
     expect(create).toEqual({ leads: false, identity: false });
   });
 
-  it("influx_worker holds no table right: USAGE on audit, leads, ops and social (0413), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
+  it("influx_worker holds no table right: USAGE on audit, leads, ops and social (0414), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
     const schemas = OUR_SCHEMAS as unknown as string[];
     const relations = await migration<{ name: string }[]>`
       select c.oid::regclass::text as name
@@ -1870,7 +1870,7 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "ops.run_ops_retention(uuid,smallint)",
       "ops.save_alert_states(text,jsonb)",
       "ops.technical_alert_snapshot(timestamp with time zone)",
-      // 0413 (SAA-02, DG-5) & 0414 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
+      // 0414 (SAA-02, DG-5) & 0415 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
       "social.claim_sync_jobs(text,integer,jsonb)",
       "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
       "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",

@@ -2,8 +2,8 @@
 // RG-SA01/02/15/20; sab/05.md). Executes within a single `asCreator` transaction (`influx_creator`):
 // - listCreatorSocialConnections: own connections + public provider descriptors (never daily_quota_budget),
 //   computed missingScopes, and combined DB + env live flag (`isEnabled = db && registry.isLive`).
-// - disconnectCreatorSocialConnection: voluntary disconnect via 0414 `disconnect_own_connection`.
-// - requestOnDemandSocialSync: kill-switch check + 6h cooldown via 0414 `enqueue_own_on_demand_sync`.
+// - disconnectCreatorSocialConnection: voluntary disconnect via 0415 `disconnect_own_connection`.
+// - requestOnDemandSocialSync: kill-switch check + 6h cooldown via 0415 `enqueue_own_on_demand_sync`.
 import {
   onDemandSyncResponseSchema,
   socialConnectionListResponseSchema,

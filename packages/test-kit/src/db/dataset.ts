@@ -326,7 +326,7 @@ export const DATASET_PITCH =
   "requires before it is ever written down.";
 
 /**
- * 0412 (SAA-01): one INERT disconnected OAuth connection per creator on their primary line, plus
+ * 0413 (SAA-01): one INERT disconnected OAuth connection per creator on their primary line, plus
  * one inert history row, one expired/consumed oauth_state and one inert vault row (on B), so that
  * T2 observes `propre` on social.connections and finds >= 1 row in every social table.
  */
@@ -336,10 +336,10 @@ export const SOCIAL_CONNECTION_IDS = {
 } as const;
 
 /**
- * 0413 (SAA-02): inert content item ids (one per creator's inert connection), paired with one
+ * 0414 (SAA-02): inert content item ids (one per creator's inert connection), paired with one
  * metric snapshot, one sync_job, one account_snapshot, one demographics_snapshot and one quota
  * bucket so T2 observes `propre` on creator-readable snapshot tables and finds >= 1 row in all
- * six 0413 tables.
+ * six 0414 tables.
  */
 export const SOCIAL_CONTENT_ITEM_IDS = {
   a: "00000000-0000-4000-8000-00000000ff36",
@@ -1166,7 +1166,7 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          where not exists (select 1 from profiles.creator_network_metrics_history
                             where account_id = ${account})`;
     }
-    // 0412 (SAA-01): one inert disconnected connection per creator, one inert history row per
+    // 0413 (SAA-01): one inert disconnected connection per creator, one inert history row per
     // creator, one expired/consumed OAuth state on creator A, and one inert token row on B.
     for (const side of ["a", "b"] as const) {
       const account = accountIdOf("creator", side);
@@ -1206,7 +1206,7 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               decode('01020304', 'hex'), decode('00000000000000000000000000000001', 'hex'),
               '2026-01-01T01:00:00Z', array['t2_scope'])
       on conflict do nothing`;
-    // 0413 (SAA-02): inert quota bucket, sync jobs, account snapshots, content items, metric
+    // 0414 (SAA-02): inert quota bucket, sync jobs, account snapshots, content items, metric
     // snapshots and demographics snapshots so T2 probes every table and `propre` against B.
     await tx`
       insert into social.quota_usage_buckets

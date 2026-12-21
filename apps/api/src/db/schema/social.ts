@@ -1,4 +1,4 @@
-// Schema `social`, migrations 0412 (SAA-01) and 0413 (SAA-02). The SQL is the source of truth:
+// Schema `social`, migrations 0413 (SAA-01) and 0414 (SAA-02). The SQL is the source of truth:
 // this file is aligned by hand, never generated, and held to the PostgreSQL catalogue by
 // db-tests/tm11-drizzle-parity.test.ts (SAA-05).
 // Declaring a column here grants nothing: influx_advertiser holds ZERO privilege on schema `social`
@@ -24,7 +24,7 @@ export const socialSchema = pgSchema("social");
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
-/** 0412: configured social OAuth providers, capabilities and kill-switches (02 §3.2, RG-SA01/02). */
+/** 0413: configured social OAuth providers, capabilities and kill-switches (02 §3.2, RG-SA01/02). */
 export const providers = socialSchema.table("providers", {
   networkCode: text("network_code").primaryKey(),
   isEnabled: boolean("is_enabled").notNull().default(false),
@@ -40,7 +40,7 @@ export const providers = socialSchema.table("providers", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0412: single-use anti-CSRF, nonce binding and encrypted PKCE S256 verifier store (RG-SA05/06). */
+/** 0413: single-use anti-CSRF, nonce binding and encrypted PKCE S256 verifier store (RG-SA05/06). */
 export const oauthStates = socialSchema.table("oauth_states", {
   stateHash: bytea("state_hash").primaryKey(),
   accountId: uuid("account_id").notNull(),
@@ -61,7 +61,7 @@ export const oauthStates = socialSchema.table("oauth_states", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0412: official OAuth connection pivot, 1:1 with profiles.creator_social_accounts (Layer I/N). */
+/** 0413: official OAuth connection pivot, 1:1 with profiles.creator_social_accounts (Layer I/N). */
 export const connections = socialSchema.table("connections", {
   id: uuid("id").primaryKey().defaultRandom(),
   accountId: uuid("account_id").notNull(),
@@ -91,7 +91,7 @@ export const connections = socialSchema.table("connections", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0412: append-only OAuth connection lifecycle log (Layer N). */
+/** 0413: append-only OAuth connection lifecycle log (Layer N). */
 export const connectionHistory = socialSchema.table("connection_history", {
   id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   connectionId: uuid("connection_id").notNull(),
@@ -106,7 +106,7 @@ export const connectionHistory = socialSchema.table("connection_history", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
-/** 0412: isolated AES-256-GCM encrypted OAuth token vault (RLS USING(false) for execution roles). */
+/** 0413: isolated AES-256-GCM encrypted OAuth token vault (RLS USING(false) for execution roles). */
 export const oauthTokens = socialSchema.table("oauth_tokens", {
   connectionId: uuid("connection_id").primaryKey(),
   keyVersion: smallint("key_version").notNull(),
@@ -126,7 +126,7 @@ export const oauthTokens = socialSchema.table("oauth_tokens", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0413: asynchronous social sync and cleanup job queue claimed with FOR UPDATE SKIP LOCKED. */
+/** 0414: asynchronous social sync and cleanup job queue claimed with FOR UPDATE SKIP LOCKED. */
 export const syncJobs = socialSchema.table("sync_jobs", {
   id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   connectionId: uuid("connection_id").notNull(),
@@ -150,7 +150,7 @@ export const syncJobs = socialSchema.table("sync_jobs", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0413: provider API quota usage per reset window (03 RG-SA22, AL66). */
+/** 0414: provider API quota usage per reset window (03 RG-SA22, AL66). */
 export const quotaUsageBuckets = socialSchema.table(
   "quota_usage_buckets",
   {
@@ -165,7 +165,7 @@ export const quotaUsageBuckets = socialSchema.table(
   (table) => [primaryKey({ columns: [table.networkCode, table.bucketKey] })],
 );
 
-/** 0413: normalized append-only account metric snapshots (Layer I/N, bp 0..10000, retention 30d). */
+/** 0414: normalized append-only account metric snapshots (Layer I/N, bp 0..10000, retention 30d). */
 export const accountSnapshots = socialSchema.table("account_snapshots", {
   id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   connectionId: uuid("connection_id").notNull(),
@@ -200,7 +200,7 @@ export const accountSnapshots = socialSchema.table("account_snapshots", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0413: normalized catalog of analyzed creator publications (Layer N, minimized metadata). */
+/** 0414: normalized catalog of analyzed creator publications (Layer N, minimized metadata). */
 export const contentItems = socialSchema.table("content_items", {
   id: uuid("id").primaryKey().defaultRandom(),
   connectionId: uuid("connection_id").notNull(),
@@ -225,7 +225,7 @@ export const contentItems = socialSchema.table("content_items", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
 
-/** 0413: time-series normalized per-content metric snapshots (Layer N). */
+/** 0414: time-series normalized per-content metric snapshots (Layer N). */
 export const contentMetricSnapshots = socialSchema.table(
   "content_metric_snapshots",
   {
@@ -252,7 +252,7 @@ export const contentMetricSnapshots = socialSchema.table(
   },
 );
 
-/** 0413: aggregated API audience demographics (Layer I/N, D15 adult-only). */
+/** 0414: aggregated API audience demographics (Layer I/N, D15 adult-only). */
 export const audienceDemographicsSnapshots = socialSchema.table(
   "audience_demographics_snapshots",
   {
