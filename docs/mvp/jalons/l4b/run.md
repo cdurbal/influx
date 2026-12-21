@@ -1,0 +1,17 @@
+# Exécution du jalon L4B
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P5 = 10 active requests per brand (founder 2026-12-22); forms of 0418, 0419 and routes; e2e margin measured |
+| U | U.md | commit | sonnet | high | expert-ux | à faire | founder: « inspire toi de la maquette proto-messagerie-3-ecrans.html pour les conversation »; screen 23 incl. acceptance (L4D) |
+| F | F.md | fondateur | — | — | fondateur | à faire | validation of screen 23: screens 05-08 wait for it (P14, D109); 01-04 may start after A |
+| 01 | 01.md | commit | opus | high | expert-database | à faire | brand cap in table under row lock; counters read by holder only; drafts purged, never a submission. I-4 |
+| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | projection: alias to brand, title+brand to creator; nothing of the other party's acts (C(18)). I-4 |
+| 03 | 03.md | commit | opus | high | dev-react-node | à faire | routes via functions only; one error for unknown/foreign/invisible (T14); TM3.3 |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | draft, eligibility (RG46), counters, pair state (RG53); signals not stored; no amount |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | M5 panel, terms box unticked with version; four RG53 variants |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | RG47 form without rate; five blockers each explained; draft; summary; terms box |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | eight states, 2 and 3 one label; no refusal attributed to the brand |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | own requests only before approved; neutral states (RG100, RG101) |
+| 09 | 09.md | commit | sonnet | high | testeur | à faire | e2e 20 s; staging deposit script, run at closure |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
