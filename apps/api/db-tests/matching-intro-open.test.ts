@@ -405,15 +405,37 @@ async function newCampaign(tx: Db, brand: string): Promise<string> {
   return row.id;
 }
 
-/** The CGU version in force of `locale` (the data set's own may have been superseded). */
-async function termsInForce(tx: Db, locale = "fr"): Promise<string> {
+/** The French CGU version in force (the data set's own may have been superseded). */
+async function termsInForce(tx: Db): Promise<string> {
   const [row] = await tx<{ id: string }[]>`
     select id::text from identity.terms_versions
-     where document_kind = 'terms_of_service' and locale = ${locale}
+     where document_kind = 'terms_of_service' and locale = 'fr'
        and effective_from <= now() and (effective_to is null or effective_to > now())
      order by effective_from desc limit 1`;
-  if (row === undefined)
-    throw new Error(`no CGU version in force for ${locale}`);
+  if (row === undefined) throw new Error("no CGU version in force");
+  return row.id;
+}
+
+/**
+ * A new English CGU version in force from now, the previous one closed (motif tm10): the data set
+ * loads French only, so a test that needs English publishes it in its own transaction.
+ */
+async function publishEnglishTerms(tx: Db): Promise<string> {
+  await tx`
+    update identity.terms_versions
+       set effective_to = greatest(effective_from + interval '1 second', now())
+     where document_kind = 'terms_of_service' and locale = 'en' and effective_to is null`;
+  // terms_versions_label_format: 40 characters at most
+  const label = `l4a-t7-${randomUUID().slice(0, 18)}`;
+  const text = `# ${label}\n\nTest terms of line L4A-07.\n`;
+  const [row] = await tx<{ id: string }[]>`
+    insert into identity.terms_versions
+      (document_kind, locale, version_label, content_uri, content_hash, requires_acceptance,
+       published_at, effective_from, effective_to, content)
+    values ('terms_of_service', 'en', ${label}, ${`legal/terms_of_service/en/${label}.md`},
+            sha256(convert_to(${text}, 'UTF8')), true, now(), now(), null, ${text})
+    returning id::text`;
+  if (row === undefined) throw new Error("no new CGU version");
   return row.id;
 }
 
@@ -934,7 +956,7 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
       const ofSuspended = await newCampaign(tx, suspendedBrand);
       await suspend(tx, suspendedBrand);
       const creator = await newCreator(tx);
-      const english = await termsInForce(tx, "en");
+      const english = await publishEnglishTerms(tx);
       const answers = [
         detailOf(await apply(tx, creator, campaign, english)),
         detailOf(await apply(tx, creator, ofSuspended, english)),

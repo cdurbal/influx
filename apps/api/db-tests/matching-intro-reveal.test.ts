@@ -170,21 +170,26 @@ async function newPair(tx: Db): Promise<Pair> {
   };
 }
 
-/** The CGU version the base serves today for `locale` (English fallback, 0109). */
-async function termsInForce(tx: Db, locale = "fr"): Promise<string> {
+/** The French CGU version the base serves today. */
+async function termsInForce(tx: Db): Promise<string> {
   const [row] = await tx<{ id: string }[]>`
-    select id::text from identity.terms_in_force('terms_of_service', ${locale})`;
-  if (row === undefined)
-    throw new Error(`no CGU version in force for ${locale}`);
+    select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
+  if (row === undefined) throw new Error("no CGU version in force");
   return row.id;
 }
 
-/** A new French CGU version in force from now, the previous one closed (motif tm10). */
-async function publishNewTerms(tx: Db): Promise<string> {
+/**
+ * A new CGU version of `locale` in force from now, the previous one closed (motif tm10). The data
+ * set loads French only, so a test that needs English publishes it in its own transaction.
+ */
+async function publishNewTerms(
+  tx: Db,
+  locale: "fr" | "en" = "fr",
+): Promise<string> {
   await tx`
     update identity.terms_versions
        set effective_to = greatest(effective_from + interval '1 second', now())
-     where document_kind = 'terms_of_service' and locale = 'fr' and effective_to is null`;
+     where document_kind = 'terms_of_service' and locale = ${locale} and effective_to is null`;
   // terms_versions_label_format: 40 characters at most
   const label = `l4a-t8-${randomUUID().slice(0, 18)}`;
   const text = `# ${label}\n\nConditions d’essai de la ligne L4A-08.\n`;
@@ -192,7 +197,7 @@ async function publishNewTerms(tx: Db): Promise<string> {
     insert into identity.terms_versions
       (document_kind, locale, version_label, content_uri, content_hash, requires_acceptance,
        published_at, effective_from, effective_to, content)
-    values ('terms_of_service', 'fr', ${label}, ${`legal/terms_of_service/fr/${label}.md`},
+    values ('terms_of_service', ${locale}, ${label}, ${`legal/terms_of_service/${locale}/${label}.md`},
             sha256(convert_to(${text}, 'UTF8')), true, now(), now(), null, ${text})
     returning id::text`;
   if (row === undefined) throw new Error("no new CGU version");
@@ -777,12 +782,12 @@ describe("L4A-T8 a party accepts, the second valid acceptance reveals (13 RG68, 
       );
       // revealed through the acts, then no acceptance moves any more
       rowsOf(await accept(tx, "creator", pair.creator, intro));
-      const old = await termsInForce(tx, "en");
+      const english = await publishNewTerms(tx, "en");
       const afterReveal = await run(
         tx,
         "update matching.introductions set creator_accepted_at = now() + interval '2 minutes', " +
           "creator_terms_version_id = $2 where id = $1",
-        [intro, old],
+        [intro, english],
       );
       const revealed = await tracesOf(tx, intro);
       return {
