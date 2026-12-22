@@ -1318,11 +1318,26 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
   });
 
   it("SAC-T7-15: invalid_grant on the token refresh gives reauth_required with no retry (SABT-1) and keeps the official account badge", async () => {
-    const on = await onboard(channelWith("UC_SAC08_REAUTH"), { sync: false });
+    // EC-SAC-06-2: the official « Compte vérifié » is granted by the first sync (worker session),
+    // never at the OAuth callback; the badge to keep exists once initial_sync has run.
+    const on = await onboard(channelWith("UC_SAC08_REAUTH"));
+    const granted = (await badgesOf(on.creator.accountId)).filter(
+      (b) => b.level === "account_verified",
+    );
+    expect(granted).toHaveLength(1);
+    expect(granted[0]).toMatchObject({
+      evidence_source: "oauth_official",
+      state: "active",
+    });
+    // The next periodic sync must refresh its token (RG-SA14: expiry within 5 minutes).
     await migration`
       update social.oauth_tokens
          set access_token_expires_at = now() + interval '2 minutes'
        where connection_id = ${on.connId}::uuid`;
+    await migration`
+      update social.connections set next_sync_at = now() - interval '1 hour'
+       where id = ${on.connId}::uuid`;
+    await on.harness.syncWorker.scheduleDue();
     apiDouble.queueFault({
       kind: "invalid_grant",
       match: { method: "POST", pathPrefix: "/oauth2/token" },
@@ -1339,7 +1354,7 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
 
     await on.harness.syncWorker.turn(new AbortController().signal);
 
-    expect(await jobOf(on.connId, "initial_sync")).toMatchObject({
+    expect(await jobOf(on.connId, "periodic_sync")).toMatchObject({
       status: "failed",
       attempts: 1,
       error_code: "oauth_invalid_grant",

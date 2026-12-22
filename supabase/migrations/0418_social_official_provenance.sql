@@ -20,8 +20,9 @@
 --      findings_erased_at (the renewal in place and the immediate erasure of an official badge).
 --   3. Policies badges_verification_definer_insert_official and badges_verification_definer_official
 --      (UPDATE to active, to_refresh or expired); badges_creator_search_definer_select (0319),
---      badges_identity_definer_select_audience_0225 (0225), badges_leads_definer_select (0227)
---      replaced with the filter evidence_source in ('public_profile','native_dashboard').
+--      badges_identity_definer_select_audience_0225 (0225) replaced with the filter evidence_source
+--      in ('public_profile','native_dashboard'), badges_leads_definer_select (0227) with the three
+--      manual sources (EC-SAC-06-7).
 --   4. Doors: social.apply_official_projection(uuid, bigint) (influx_social_definer, EXECUTE
 --      influx_worker), verification.apply_official_account(uuid, text, text, text) and
 --      verification.apply_official_audience(uuid, timestamptz, bigint, integer, bigint, timestamptz)
@@ -63,6 +64,13 @@
 --                open_review_after_ownership): the official badge proves the ownership (modele §1).
 --   EC-SAC-06-5  influx_verification_definer reads social.connections.external_account_id: the
 --                official audience carries observed_platform_account_ref = the connection's ref.
+--   EC-SAC-06-6  badges_official_ref binds the holding official badges only: the account erasure
+--                (privacy.execute_request, 0411) revokes the holding badges and clears their
+--                reference without findings_erased_at; their figures go with the purge of the ended
+--                badges (ops.purge_verification_findings), as for a manual badge.
+--   EC-SAC-06-7  badges_leads_definer_select keeps the three manual sources of 0221 (modele §4
+--                « Brevo ne voit que le manuel »): the brand badge domain_and_registry stays read by
+--                leads.read_verified_badge (n1 of a brand).
 --
 -- ROLLBACK (before any official badge): drop trigger connections_official_status on
 -- social.connections; drop the four functions of point 4 and re-create ops.run_badge_lifecycle as in
@@ -103,12 +111,14 @@ alter table verification.badges
          and (granted_by_account_id is not null
               or evidence_source in ('oauth_official', 'official_api')));
 
--- an official badge carries the platform reference of its connection until its erasure
+-- a holding official badge carries the platform reference of its connection (EC-SAC-06-6: an ended
+-- one may lose it, as the account erasure of privacy.execute_request revokes and clears it)
 alter table verification.badges drop constraint if exists badges_official_ref;
 alter table verification.badges
   add constraint badges_official_ref
   check (evidence_source not in ('oauth_official', 'official_api')
          or findings_erased_at is not null
+         or state not in ('active', 'to_refresh', 'to_reconfirm')
          or observed_platform_account_ref is not null);
 
 -- the official audience: followers, posts and period (comments may be NULL, no declared figure
@@ -211,10 +221,11 @@ create policy badges_identity_definer_select_audience_0225 on verification.badge
          and exists (select 1 from identity.account_roles r
                       where r.account_id = badges.account_id and r.role = 'creator'));
 
+-- EC-SAC-06-7: the three manual sources, the brand badge (domain_and_registry) included
 drop policy if exists badges_leads_definer_select on verification.badges;
 create policy badges_leads_definer_select on verification.badges
   for select to influx_leads_definer
-  using (evidence_source in ('public_profile', 'native_dashboard')
+  using (evidence_source in ('public_profile', 'native_dashboard', 'domain_and_registry')
          and exists (select 1 from identity.accounts a
                       where a.id = badges.account_id and a.status <> 'deleted'));
 

@@ -779,10 +779,14 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
           values (${creatorA}, 'youtube', false, ${`yt_skip_${runTag.slice(0, 8)}`})
           returning id::text as id`;
         const lineId = requireRow(line, "temp youtube line").id;
+        // Committed setup: reauth_required, never connected. Since 0418 a connected status grants
+        // an official « Compte vérifié » (trigger connections_official_status) that the deletion of
+        // the line below does not remove, and that would leak into the other files of the shard.
+        // The claim order under test reads sync_jobs only, whatever the connection status.
         const [conn] = await tx<{ id: string }[]>`
           insert into social.connections
             (account_id, social_account_id, network_code, external_account_id, status)
-          values (${creatorA}, ${lineId}, 'youtube', ${`UC_SKIP_${runTag}`}, 'connected')
+          values (${creatorA}, ${lineId}, 'youtube', ${`UC_SKIP_${runTag}`}, 'reauth_required')
           returning id::text as id`;
         const connectionId = requireRow(conn, "temp connection").id;
 

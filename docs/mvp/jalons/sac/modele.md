@@ -28,7 +28,7 @@ Fait foi pour 06 et 07. **Officiel** : `evidence_source in ('oauth_official','of
 
 ## 4. Révocation
 
-Officiels clos et effacés (§1), manuels intacts (D115) ; instantanés purgés ≤ 24 h (D123) ; aucun e-mail ni `lead.updated` officiel (06 §5.3, 15 RG70). Agent : 0231 inchangé (D84). Couche A : aucun champ ni droit `influx_advertiser` (D114) ; marque et Brevo ne voient que le manuel : `badges_creator_search_definer_select` (0319 l. 390), `badges_identity_definer_select_audience_0225` (0225 l. 100), `badges_leads_definer_select` (0227) filtrées sur `public_profile|native_dashboard`. Le compte officiel permet la publication (RG16, 0344).
+Officiels clos et effacés (§1), manuels intacts (D115) ; instantanés purgés ≤ 24 h (D123) ; aucun e-mail ni `lead.updated` officiel (06 §5.3, 15 RG70). Agent : 0231 inchangé (D84). Couche A : aucun champ ni droit `influx_advertiser` (D114) ; marque et Brevo ne voient que le manuel : `badges_creator_search_definer_select` (0319 l. 390), `badges_identity_definer_select_audience_0225` (0225 l. 100), `badges_leads_definer_select` (0227) filtrées sur `public_profile|native_dashboard` (la troisième, Brevo, garde aussi `domain_and_registry`, badge de marque : EC-SAC-06-7). Le compte officiel permet la publication (RG16, 0344).
 
 ## 5. Objets de 0418
 
