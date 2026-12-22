@@ -143,7 +143,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
-  "db-tests/social-youtube-connector.test.ts": 20,
+  "db-tests/social-youtube-connector.test.ts": 21,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65

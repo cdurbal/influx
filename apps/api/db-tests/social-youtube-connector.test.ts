@@ -9,7 +9,11 @@ import type {
   OAuthCompleteResponse,
   OAuthStartResponse,
 } from "@influx/contracts/social";
-import { localRoleUrl, type LoginRole } from "@influx/test-kit/db";
+import {
+  inRolledBackTransaction,
+  localRoleUrl,
+  type LoginRole,
+} from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import {
   SOCIAL_API_DOUBLE_DEFAULT_CLIENT_ID,
@@ -38,6 +42,8 @@ import {
   type WorkerDatabase,
 } from "../src/db/index.ts";
 import type { SocialProvider } from "../src/domains/social/contracts.ts";
+import type { ClaimedLine } from "../src/domains/leads/repository.ts";
+import { readVerifiedBadgeOf } from "../src/domains/leads/queue.ts";
 import { createYouTubeProvider } from "../src/domains/social/providers/youtube/index.ts";
 import { createSocialProviderRegistry } from "../src/domains/social/registry.ts";
 import {
@@ -58,7 +64,12 @@ import {
 } from "../src/platform/token-cipher.ts";
 import { buildServer, type ApiServer } from "../src/server.ts";
 import { captureLogs, testApiConfig, WEB_SECRET } from "../tests/helpers.ts";
-import { migrationRole, testDataSet } from "./support.ts";
+import {
+  actAsMember,
+  localSuperuser,
+  migrationRole,
+  testDataSet,
+} from "./support.ts";
 
 const TEST_KEY_V1 = Buffer.alloc(32, 0x5b).toString("base64");
 const WORKER_ID = "sac08-db-worker";
@@ -467,6 +478,97 @@ async function auditEventsOf(
     select payload from audit.audit_events
      where event_type = ${eventType} and subject_id = ${subjectId}::uuid
      order by seq`;
+}
+
+/** The audience country of SAC-T7-21: every search of the case filters F6 on it (the case sets the others aside). */
+const SEARCH_COUNTRY = "IS";
+
+type SearchTx = postgres.TransactionSql;
+
+/** A creator account in the search country, storefront published and searchable, its line listed (as creator-search-door does). */
+async function publishCreatorStorefront(
+  tx: SearchTx,
+  accountId: string,
+  lineId: string,
+): Promise<string> {
+  await tx`
+    update profiles.creator_social_accounts
+       set followers_count = 47312, posts_last_30_days = 12, avg_comments_per_post = 30,
+           figures_measured_at = now()
+     where id = ${lineId}::uuid`;
+  await tx`
+    update profiles.creator_public_networks set listed_at = now()
+     where social_account_id = ${lineId}::uuid`;
+  await tx`
+    insert into profiles.creator_publication_languages (account_id, slot, language_code)
+    values (${accountId}::uuid, 1, 'fr')`;
+  await tx`
+    insert into profiles.creator_formats (account_id, format_code)
+    values (${accountId}::uuid, 'instagram_reel')`;
+  const [row] = await tx<{ alias: string }[]>`
+    update profiles.creator_public_profiles
+       set status = 'published', published_at = now() - interval '40 days',
+           is_searchable = true, primary_topic_code = 'pets',
+           main_audience_country = ${SEARCH_COUNTRY}, main_audience_share_band = 'ge_80'
+     where account_id = ${accountId}::uuid
+     returning alias`;
+  if (row === undefined) throw new Error("no storefront");
+  return row.alias;
+}
+
+/** A plain Instagram creator, filler so that the search reaches its k-anonymity threshold (5). */
+async function fillerCreator(tx: SearchTx): Promise<void> {
+  const id = randomUUID();
+  await tx`
+    insert into identity.accounts
+      (id, auth_user_id, email, email_verified_at, country_code, preferred_language, display_name,
+       is_adult_attested, adult_attested_at, declared_status)
+    values (${id}, ${randomUUID()}, ${`sac21-filler-${id}@example.test`}, now(), 'FR', 'fr',
+            'SAC21 Filler', true, now(), 'individual')`;
+  await tx`insert into identity.account_roles (account_id, role) values (${id}, 'creator')`;
+  await tx`
+    insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
+    values (${id}, profiles.new_creator_alias(), 'FR')`;
+  const [line] = await tx<{ id: string }[]>`
+    insert into profiles.creator_social_accounts
+      (account_id, network_code, is_primary, handle, followers_count, posts_last_30_days,
+       avg_comments_per_post, figures_measured_at)
+    values (${id}, 'instagram', true, ${`sac21_${id.slice(0, 8)}`}, 47312, 12, 30, now())
+    returning id::text`;
+  await publishCreatorStorefront(tx, id, line?.id ?? "");
+}
+
+/** A brand whose profile is published (10 RG1), as creator-search-door builds it. */
+async function publishedBrand(tx: SearchTx): Promise<string> {
+  const id = randomUUID();
+  await tx`
+    insert into identity.accounts
+      (id, auth_user_id, email, email_verified_at, country_code, preferred_language, display_name,
+       is_adult_attested, adult_attested_at, declared_status)
+    values (${id}, ${randomUUID()}, ${`sac21-brand-${id}@example.test`}, now(), 'FR', 'fr',
+            'SAC21 Brand', true, now(), 'business')`;
+  await tx`insert into identity.account_roles (account_id, role) values (${id}, 'advertiser')`;
+  await tx`
+    insert into profiles.advertiser_profiles
+      (account_id, legal_name, primary_sector_code, company_size_band, website_domain, presentation,
+       exclusivity_band, collaboration_rhythm, offers_non_monetary, contact_role)
+    values (${id}, 'SAC21 Brand', 'sports_leisure', '11_50',
+            ${`sac21-${id.slice(0, 8)}.example`},
+            'A brand of the SAC21 tests, which writes its own words.', 'le_3m', 'recurring', true,
+            'partnerships_influence')`;
+  await tx`
+    update profiles.advertiser_profiles set status = 'published'::profiles.advertiser_profile_status
+     where account_id = ${id}::uuid`;
+  return id;
+}
+
+/** `lead.updated` lines of the outbox naming this account, whatever their status. */
+async function leadUpdatedCountOf(accountId: string): Promise<number> {
+  const [row] = await migration<{ n: number }[]>`
+    select count(*)::int as n from leads.outbox_events
+     where event_type = 'lead.updated'
+       and (subject_key = ${`account:${accountId}`} or payload ->> 'account_id' = ${accountId})`;
+  return row?.n ?? -1;
 }
 
 async function jobOf(
@@ -1107,6 +1209,135 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
         )
       ).map((e) => e.payload),
     ).toEqual([{ level: "audience_verified", network_code: "youtube" }]);
+  });
+
+  it("SAC-T7-21: the official badges stay invisible to the brand search, the public network row and Brevo, and raise no lead.updated at grant or at expiry", async () => {
+    const creator = await createTestMember("creator");
+    const leadsBefore = await leadUpdatedCountOf(creator.accountId);
+    const on = await onboard(channelWith("UC_SAC21_HIDDEN"), { creator });
+
+    // the projection of SAC-T7-08: the official account and audience badges both hold
+    const granted = await badgesOf(creator.accountId);
+    expect(
+      granted
+        .map((b) => [b.level, b.evidence_source, b.state])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    ).toEqual([
+      ["account_verified", "oauth_official", "active"],
+      ["audience_verified", "official_api", "active"],
+    ]);
+    expect(await leadUpdatedCountOf(creator.accountId)).toBe(leadsBefore);
+
+    // the brand's search and the public network row, in a transaction that is always rolled back
+    const seen = await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      await tx`
+        update profiles.creator_public_profiles set is_searchable = false
+         where main_audience_country = ${SEARCH_COUNTRY} and is_searchable`;
+      await tx`
+        update search.search_settings set value = 'true'::jsonb
+         where key = 'is_open_to_advertisers'`;
+      for (let index = 0; index < 5; index += 1) {
+        await fillerCreator(tx);
+      }
+      const alias = await publishCreatorStorefront(
+        tx,
+        creator.accountId,
+        on.socialAccountId,
+      );
+      const brand = await publishedBrand(tx);
+      const answer = await actAsMember(
+        tx,
+        "influx_advertiser",
+        { accountId: brand, role: "advertiser", aal: "aal1" },
+        async () => {
+          const rows = await tx.unsafe<{ answer: unknown }[]>(
+            "select search.search_creators($1::text::jsonb, $2::text, $3::integer, $4::uuid) as answer",
+            [
+              JSON.stringify({ F6: { country: SEARCH_COUNTRY } }),
+              "default",
+              1,
+              null,
+            ] as postgres.ParameterOrJSON<never>[],
+          );
+          return rows[0]?.answer as {
+            state: string;
+            cards?: {
+              creator: { alias: string; lines: { badges?: unknown[] }[] };
+            }[];
+          };
+        },
+      );
+      await tx`select profiles.refresh_creator_public_network(${on.socialAccountId}::uuid)`;
+      const [network] = await tx<{ figures_source: string }[]>`
+        select figures_source from profiles.creator_public_networks
+         where social_account_id = ${on.socialAccountId}::uuid`;
+      return { alias, answer, network };
+    });
+    expect(seen.answer.state).toBe("results");
+    const card = seen.answer.cards?.find(
+      (found) => found.creator.alias === seen.alias,
+    );
+    expect(card).toBeDefined();
+    expect(card?.creator.lines).toHaveLength(1);
+    expect(
+      (card?.creator.lines ?? []).map((line) => line.badges ?? null),
+    ).toEqual([[]]);
+    const serialized = JSON.stringify(card).toLowerCase();
+    expect(serialized).not.toContain("official");
+    expect(serialized).not.toContain("uc_sac21");
+    expect(seen.network).toEqual({ figures_source: "declared" });
+
+    // Brevo's read of the badge level: the official badges are not seen (no manual one is held)
+    const event = randomUUID();
+    const [line] = await migration<{ id: string }[]>`
+      insert into leads.outbox_events
+        (event_id, event_type, destination, subject_key, priority, payload, idempotency_key)
+      values (${event}, 'lead.updated', 'brevo_contact', ${`account:${creator.accountId}`}, 100,
+              ${JSON.stringify({ event_id: event, account_id: creator.accountId })}::text::jsonb,
+              ${`lead.updated:${event}`})
+      returning id::text as id`;
+    const lineId = line?.id ?? "";
+    try {
+      await migration`
+        update leads.outbox_events
+           set status = 'processing', locked_by = 'sac21-verif-reader', locked_at = now()
+         where id = ${lineId}`;
+      const claimed: ClaimedLine = {
+        id: lineId,
+        eventId: randomUUID(),
+        eventType: "lead.updated",
+        destination: "brevo_contact",
+        subjectKey: `account:${creator.accountId}`,
+        priority: 100,
+        payload: {},
+        idempotencyKey: "unused",
+      };
+      expect(
+        await readVerifiedBadgeOf(
+          workerDatabase,
+          randomUUID(),
+          claimed,
+          "sac21-verif-reader",
+        ),
+      ).toEqual({ level: "none", at: null });
+    } finally {
+      await migration`delete from leads.outbox_events where id = ${lineId}`;
+    }
+
+    // the expiry of the official badges (disconnection) raises no lead.updated either
+    const res = await apiCall(
+      on.server,
+      "DELETE",
+      `/v1/me/social/connections/${on.connId}`,
+      { session: creator.session },
+    );
+    expect(res.statusCode, res.body).toBe(204);
+    await on.harness.syncWorker.turn(new AbortController().signal);
+    expect((await badgesOf(creator.accountId)).map((b) => b.state)).toEqual([
+      "expired",
+      "expired",
+    ]);
+    expect(await leadUpdatedCountOf(creator.accountId)).toBe(leadsBefore);
   });
 
   it("SAC-T7-09: AL68 journals a declared-versus-observed gap above 30 percent once, on entry, with neither value nor handle", async () => {
