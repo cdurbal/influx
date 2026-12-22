@@ -115,6 +115,28 @@ export const MESSAGING_MOCKUP_MANIFEST: Readonly<Record<string, string>> = {
     "ca2347646d12bc198d40e014751da0b15d616f7701ae9f9b626b493c3f7fd8c4",
 };
 
+/** The commit the L4B introduction mockup is frozen at (screen 23, D128). */
+export const INTRODUCTION_MOCKUP_COMMIT = "2062dc0b";
+
+/**
+ * The SHA-256 of the files of the L4B introduction mockup (request, application and follow-up) at
+ * 2062dc0b, computed and compared as those of `MOCKUP_MANIFEST`, and under the same rule. Apart from
+ * it, like the messaging: not part of the survey of the Lot 3bis (05 §1), no `#demo-state` selector,
+ * and N1 to N3 do not read these pages.
+ */
+export const INTRODUCTION_MOCKUP_MANIFEST: Readonly<Record<string, string>> = {
+  "proto-mise-en-relation-3-ecrans.html":
+    "40caa97f84999579ae1290ccbe37a9e62fb68208fb3fbcb751c69d991a270885",
+  "proto-mise-en-relation.html":
+    "9fb258e769bc3ef2925185ad7ffa3b5f687b2760cd9b7067a9aea7c595ddc4d0",
+  "assets/mise-en-relation-store.js":
+    "b1b806928a1d9bb4cbfd0ca3fc135b88ab12cf6d61e42d2525213555596d3f49",
+  "assets/mise-en-relation.css":
+    "53dfdf9ecc00bdf9d1ed0ed02369a5c5e6deaec36d1148fe71704200d13e0ad0",
+  "assets/mise-en-relation.js":
+    "1b172961498cb32a5e0c806ca348511751b6411093f6d97a8b2badc4805fff5d",
+};
+
 /** A browser window of the comparison (05 §2). */
 export type VisualWindow = { width: number; height: number };
 

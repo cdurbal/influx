@@ -173,6 +173,8 @@ export const introductions = matchingSchema.table("introductions", {
   declineComment: text("decline_comment"),
   declinedAt: timestamptz("declined_at"),
   declinedByAccountId: uuid("declined_by_account_id"),
+  // 0420: the side of the member who withdrew it (its initiator or the party attached in the queue)
+  withdrawnBySide: partySide("withdrawn_by_side"),
   slaDueAt: timestamptz("sla_due_at"),
   claimedByAgentId: uuid("claimed_by_agent_id"),
   claimedAt: timestamptz("claimed_at"),
@@ -363,4 +365,18 @@ export const openRefusals = matchingSchema.table(
     lastJournaledAt: timestamptz("last_journaled_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.accountId, table.refusalCode] })],
+);
+
+/**
+ * 0418: P5 of a brand (l4b/modele.md §1), its contact requests in the queue or approved and not
+ * revealed, written by matching.count_contact_request() alone under its row lock; no right to any
+ * member, agent nor admin (the holder reads it through matching.read_own_counters()).
+ */
+export const contactRequestQuotas = matchingSchema.table(
+  "contact_request_quotas",
+  {
+    advertiserAccountId: uuid("advertiser_account_id").primaryKey(),
+    activeCount: integer("active_count").notNull().default(0),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
 );

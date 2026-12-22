@@ -734,7 +734,7 @@ describe("L4A-T1 the reveal and the immutables (18 TM2.3, TM2.4, TM2.6, TM2.7)",
       rowsOf(
         await run(
           tx,
-          "update matching.introductions set status = 'withdrawn' where id = $1",
+          "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'advertiser' where id = $1",
           [closed],
         ),
       );
@@ -1080,7 +1080,9 @@ describe("L4A-T1 the transitions (04 §5.6, 13 RG103)", () => {
       const open = async () => approved(tx, await newPair(tx));
       const set = (clause: string) =>
         `update matching.introductions set ${clause} where id = $1`;
-      const withdraw = set("status = 'withdrawn'");
+      const withdraw = set(
+        "status = 'withdrawn', withdrawn_by_side = 'advertiser'",
+      );
       const expire = set(
         "status = 'expired', expiry_reason = 'no_advertiser_answer'",
       );
@@ -1183,7 +1185,13 @@ describe("L4A-T1 the transitions (04 §5.6, 13 RG103)", () => {
         ),
       );
       const withdrawn = await newIntroduction(tx, await newPair(tx));
-      rowsOf(await run(tx, set("status = 'withdrawn'"), [withdrawn]));
+      rowsOf(
+        await run(
+          tx,
+          set("status = 'withdrawn', withdrawn_by_side = 'advertiser'"),
+          [withdrawn],
+        ),
+      );
       codes["withdrawn>pending_review"] = detailOf(
         await run(tx, set("status = 'pending_review'"), [withdrawn]),
       );

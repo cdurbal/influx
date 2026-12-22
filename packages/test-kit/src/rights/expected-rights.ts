@@ -2619,10 +2619,7 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
           form: "propre",
           source: "0402 (04 §5.6): the creator's own drafts",
         },
-        insert: {
-          form: "propre",
-          source: "0402 (04 §5.6): the creator's own drafts",
-        },
+        // 0418 (l4b/modele.md §3): INSERT withdrawn, written by matching.save_application_draft()
         delete: {
           form: "propre",
           source: "0402 (04 §5.6): the creator's own drafts",
@@ -2646,14 +2643,8 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
           form: "propre",
           source: "0402 (04 §5.6): the creator's alone, no agent right",
         },
-        insert: {
-          form: "propre",
-          source: "0402 (04 §5.6): the creator's alone, no agent right",
-        },
-        update: {
-          form: "propre",
-          source: "0402 (04 §5.6): the creator's alone, no agent right",
-        },
+        // 0418 (l4b/modele.md §3): INSERT and UPDATE withdrawn, written by
+        // matching.save_application_draft() (influx_intro_owner)
         delete: {
           form: "propre",
           source: "0402 (04 §5.6): the creator's alone, no agent right",
@@ -2666,6 +2657,15 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0402 (modele §9): P1 and P2 of a creator, written by matching.count_application() alone",
     probeColumn: "creator_account_id",
+    expected: {},
+  },
+  // 0418 (L4B line 01, l4b/modele.md §1): P5 of a brand, written by matching.count_contact_request()
+  // alone, read by its holder through matching.read_own_counters(); no right to anybody
+  {
+    table: "matching.contact_request_quotas",
+    source:
+      "0418 (l4b/modele.md §1): P5 of a brand, written by matching.count_contact_request() alone",
+    probeColumn: "advertiser_account_id",
     expected: {},
   },
   // 0407 (L4A line 07, l4a/modele.md §9, §12): the daily proposals of an agent and the register of the
@@ -8871,23 +8871,25 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     ),
   ]),
   // 0402 (L4A line 02, l4a/modele.md §3, §9): no member right on a submission (EC-L4A-02-8); the
-  // creator reads and writes its own drafts; the counter (influx_intro_owner) reads four keys and
-  // max_applications, writes the quota of a creator and the counter of a campaign
+  // creator reads and deletes its own drafts (its INSERT and UPDATE withdrawn by 0418, l4b/modele.md
+  // §3: written by matching.save_application_draft()); the counter (influx_intro_owner) reads four
+  // keys and max_applications, writes the quota of a creator and the counter of a campaign
   "influx_creator|schema|matching|USAGE",
   ...["creator_account_id", "campaign_id", "network_code", "format_code"].map(
     (column) =>
-      `influx_creator|column|matching.application_draft_formats.${column}|INSERT,SELECT`,
+      `influx_creator|column|matching.application_draft_formats.${column}|SELECT`,
   ),
   "influx_creator|table|matching.application_draft_formats|DELETE",
-  ...["pitch", "concept", "accepts_gift", "available_on_period"].map(
-    (column) =>
-      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT,UPDATE`,
-  ),
-  ...["creator_account_id", "campaign_id"].map(
-    (column) =>
-      `influx_creator|column|matching.application_drafts.${column}|INSERT,SELECT`,
-  ),
-  ...["created_at", "updated_at"].map(
+  ...[
+    "pitch",
+    "concept",
+    "accepts_gift",
+    "available_on_period",
+    "creator_account_id",
+    "campaign_id",
+    "created_at",
+    "updated_at",
+  ].map(
     (column) =>
       `influx_creator|column|matching.application_drafts.${column}|SELECT`,
   ),
@@ -9548,6 +9550,81 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_social_definer|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
   "influx_worker|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
   "influx_social_definer|function|social.on_connection_status_change()|EXECUTE",
+  // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
+  // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
+  // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
+  // worker (three columns and DELETE, never a pitch)
+  ...["influx_advertiser", "influx_creator", "influx_intro_owner"].map(
+    (role) => `${role}|function|matching.read_own_counters()|EXECUTE`,
+  ),
+  ...[
+    "matching.save_application_draft(uuid,text,text,boolean,boolean,jsonb)",
+    "matching.read_application_draft(uuid)",
+  ].flatMap((name) => [
+    `influx_creator|function|${name}|EXECUTE`,
+    `influx_intro_owner|function|${name}|EXECUTE`,
+  ]),
+  "influx_intro_owner|function|matching.count_contact_request()|EXECUTE",
+  ...[
+    "matching.contact_request_quotas.advertiser_account_id|INSERT,SELECT",
+    "matching.contact_request_quotas.active_count|SELECT,UPDATE",
+    "matching.contact_request_quotas.updated_at|UPDATE",
+    "profiles.advertiser_profiles.account_id|SELECT",
+    "profiles.advertiser_profiles.status|SELECT",
+    "matching.application_drafts.creator_account_id|INSERT,SELECT",
+    "matching.application_drafts.campaign_id|INSERT,SELECT",
+    "matching.application_drafts.pitch|INSERT,SELECT,UPDATE",
+    "matching.application_drafts.concept|INSERT,SELECT,UPDATE",
+    "matching.application_drafts.accepts_gift|INSERT,SELECT,UPDATE",
+    "matching.application_drafts.available_on_period|INSERT,SELECT,UPDATE",
+    "matching.application_drafts.created_at|SELECT",
+    "matching.application_drafts.updated_at|SELECT",
+    "matching.application_draft_formats.creator_account_id|INSERT,SELECT",
+    "matching.application_draft_formats.campaign_id|INSERT,SELECT",
+    "matching.application_draft_formats.network_code|INSERT,SELECT",
+    "matching.application_draft_formats.format_code|INSERT,SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  "influx_intro_owner|table|matching.application_draft_formats|DELETE",
+  "influx_maintenance_definer|schema|matching|USAGE",
+  ...[
+    "matching.application_drafts.creator_account_id|SELECT",
+    "matching.application_drafts.campaign_id|SELECT",
+    "matching.application_drafts.updated_at|SELECT",
+  ].map((grant) => `influx_maintenance_definer|column|${grant}`),
+  "influx_maintenance_definer|table|matching.application_drafts|DELETE",
+  ...["influx_maintenance_definer", "influx_worker"].map(
+    (role) =>
+      `${role}|function|ops.purge_application_drafts(uuid,smallint)|EXECUTE`,
+  ),
+  // 0419 (L4B line 02, l4b/modele.md §5): the member's cards (both members) and the brand's pair state
+  // (the advertiser alone); influx_intro_owner reads the current snapshot's title and the brand's name
+  // of its own introductions; the feed definer reads the cap and the counter of a campaign (RG65) and
+  // executes the creator's own applications (RG8), a set of identifiers, never a row
+  ...["influx_advertiser", "influx_creator", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.read_own_introduction_cards(uuid)|EXECUTE`,
+  ),
+  ...["influx_advertiser", "influx_intro_owner"].map(
+    (role) => `${role}|function|matching.read_pair_state(text)|EXECUTE`,
+  ),
+  ...["influx_campaign_feed_definer", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.own_application_campaign_ids()|EXECUTE`,
+  ),
+  ...[
+    "campaigns.campaigns.current_snapshot_id|SELECT",
+    "campaigns.campaign_published_snapshots.id|SELECT",
+    "campaigns.campaign_published_snapshots.campaign_id|SELECT",
+    "campaigns.campaign_published_snapshots.payload|SELECT",
+    "profiles.advertiser_profiles.legal_name|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  ...["max_applications", "active_applications_count"].map(
+    (column) =>
+      `influx_campaign_feed_definer|column|campaigns.campaigns.${column}|SELECT`,
+  ),
+  // 0420 (L4B fix-3, l4b/modele.md §10): influx_intro_owner writes who withdrew (the withdrawal) and
+  // reads it (the projection, the attempts of P4)
+  "influx_intro_owner|column|matching.introductions.withdrawn_by_side|SELECT,UPDATE",
 ];
 
 /**
@@ -10271,6 +10348,18 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0411 (L4A line 11): the projection of a member's introductions, read by the export of E-5
   "matching.introductions_of(uuid,matching.party_side,uuid)":
     "influx_intro_owner",
+  // 0418 (L4B line 01): P5's trigger without EXECUTE, the member's counters, the creator's draft and
+  // the purge of the drafts for the worker
+  "matching.count_contact_request()": "influx_intro_owner",
+  "matching.read_own_counters()": "influx_intro_owner",
+  "matching.save_application_draft(uuid,text,text,boolean,boolean,jsonb)":
+    "influx_intro_owner",
+  "matching.read_application_draft(uuid)": "influx_intro_owner",
+  "ops.purge_application_drafts(uuid,smallint)": "influx_maintenance_definer",
+  // 0419 (L4B line 02): the member's cards, the brand's pair state and the creator's own applications
+  "matching.read_own_introduction_cards(uuid)": "influx_intro_owner",
+  "matching.read_pair_state(text)": "influx_intro_owner",
+  "matching.own_application_campaign_ids()": "influx_intro_owner",
   // 0413 (SAA-01, DG-5): OAuth token vault functions
   "social.read_for_sync(uuid)": "influx_social_definer",
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":

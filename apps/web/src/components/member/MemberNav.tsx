@@ -12,6 +12,8 @@ import {
   CircleCheckIcon,
   CircleDashedIcon,
   CircleDotIcon,
+  FileCheckIcon,
+  HandshakeIcon,
   HomeIcon,
   ListChecksIcon,
   MegaphoneIcon,
@@ -42,6 +44,8 @@ const ENTRY_ICONS: Partial<Record<NavEntry, typeof HomeIcon>> = {
   home: HomeIcon,
   campaigns: MegaphoneIcon,
   creators: UsersIcon,
+  applications: FileCheckIcon,
+  relations: HandshakeIcon,
   account: UserRoundIcon,
 };
 

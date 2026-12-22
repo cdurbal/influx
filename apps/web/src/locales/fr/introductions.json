@@ -1,0 +1,389 @@
+{
+  "meta": {
+    "applications": "Mes candidatures",
+    "relations": "Mises en relation",
+    "requests": "Demandes"
+  },
+  "applications": {
+    "title": "Mes candidatures",
+    "lead": "Suivez chacune de vos candidatures, de l'envoi à la réponse.",
+    "counter": {
+      "label": "Candidatures actives",
+      "value": "{used, plural, one {# active} other {# actives}} sur {cap}",
+      "detail": "Détail",
+      "tip": "Compte dans vos {cap} : une candidature envoyée, en examen ou transmise à la marque. Un brouillon, une mise en relation ouverte ou une candidature terminée ne comptent pas.",
+      "full": "Maximum atteint",
+      "fullText": "Retirez une candidature ou attendez une réponse pour en envoyer une nouvelle."
+    },
+    "tabs": {
+      "label": "Vos candidatures",
+      "active": "Actives",
+      "done": "Terminées",
+      "emptyActive": "Aucune candidature active.",
+      "emptyDone": "Aucune candidature terminée."
+    },
+    "untitled": "Campagne sans titre",
+    "badge": {
+      "draft": "Brouillon",
+      "sent": "Envoyée",
+      "forwarded": "Validée",
+      "open": "Ouverte",
+      "rejected": "Non transmise",
+      "withdrawn": "Retirée",
+      "closed": "Clôturée"
+    },
+    "state": {
+      "draft": "Brouillon enregistré",
+      "sent": "Envoyée — en cours d'examen par INFLUXX, réponse sous 1 jour ouvré.",
+      "late": "Votre candidature prend plus de temps que prévu. Un commercial INFLUXX la traite.",
+      "forwarded": "Validée par INFLUXX et transmise à la marque.",
+      "open": "Mise en relation ouverte — référence {reference}",
+      "rejected": "INFLUXX n'a pas transmis cette candidature : {reason}.",
+      "withdrawn": "Vous avez retiré cette candidature.",
+      "withdrawnOn": "Vous avez retiré cette candidature le {date}.",
+      "closed": "Cette candidature est clôturée : {cause}."
+    },
+    "sentOn": "Envoyée le {date}.",
+    "reason": {
+      "application_off_brief": "elle ne correspond pas au brief de la campagne",
+      "application_contact_details": "elle contient des coordonnées, alors que tout se passe dans INFLUXX",
+      "application_motive_insufficient": "votre motivation n'est pas assez développée",
+      "application_formats_mismatch": "les formats proposés ne correspondent pas à la campagne",
+      "application_profile_outdated": "votre profil n'est pas à jour",
+      "application_audience_mismatch": "l'audience de votre profil ne correspond pas à cette campagne",
+      "application_already_in_progress": "une démarche est déjà en cours pour cette campagne",
+      "application_unlawful_content": "son contenu ne respecte pas les conditions d'utilisation",
+      "generic": "elle ne peut pas être transmise en l'état"
+    },
+    "cause": {
+      "campaign_closed": "cette campagne n'est plus ouverte",
+      "deadline_passed": "la date limite de candidature est passée",
+      "no_follow_up": "INFLUXX a clôturé cette candidature, sans suite"
+    },
+    "reapply": "Candidater à nouveau",
+    "reapplyLabel": "Candidater à nouveau à {title}",
+    "withdraw": {
+      "action": "Retirer",
+      "actionLabel": "Retirer la candidature à {title}",
+      "title": "Retirer votre candidature ?",
+      "lead": "La marque n'en saura rien si elle ne l'a pas encore reçue. Cela libère une place parmi vos candidatures actives.",
+      "cancel": "Garder",
+      "confirm": "Retirer ma candidature",
+      "busy": "Retrait…",
+      "failed": "Le retrait n'a pas abouti. Votre candidature reste en place : réessayez.",
+      "done": "C'est fait. Votre candidature est retirée.",
+      "announce": "Candidature retirée. Une place est libérée parmi vos candidatures actives.",
+      "gone": "Cette candidature ne peut plus être retirée. La liste est à jour."
+    },
+    "loading": "Lecture de vos candidatures",
+    "failed": "Impossible de charger la liste de vos candidatures.",
+    "retry": "Réessayer",
+    "empty": {
+      "title": "Vous n'avez pas encore candidaté",
+      "body": "Parcourez les campagnes ouvertes et candidatez à celles qui vous correspondent.",
+      "action": "Voir les campagnes"
+    }
+  },
+  "action": {
+    "title": "Mise en relation",
+    "request": "Demander une mise en relation",
+    "available": "Un commercial INFLUXX vérifie, puis vous acceptez tous les deux. Rien n'est communiqué avant.",
+    "availableTip": "Aucune conversation ne s'ouvre sans validation d'un commercial puis acceptation des deux parties. Jamais d'e-mail ni de téléphone.",
+    "detail": "Précision",
+    "requested": "Demande envoyée le {date}.",
+    "open": "Mise en relation ouverte",
+    "openNote": "Vous avez tous les deux accepté. Les identités sont révélées.",
+    "unpublished": "Publiez le profil de votre marque pour demander une mise en relation.",
+    "unpublishedAction": "Compléter le profil",
+    "capped": "Vous avez {cap} demandes en file, c'est le maximum. Retirez-en une ou attendez une réponse.",
+    "loading": "Lecture de l'état de la mise en relation",
+    "failed": "Impossible de lire l'état de la mise en relation.",
+    "retry": "Réessayer"
+  },
+  "panel": {
+    "title": "Demander une mise en relation",
+    "profile": "Profil {alias}",
+    "campaign": "Campagne",
+    "optional": "Facultatif",
+    "noCampaign": "Sans campagne",
+    "untitledCampaign": "Campagne sans titre",
+    "campaignsFailed": "Vos campagnes n'ont pas pu être lues : la demande peut partir sans campagne.",
+    "message": "Votre message",
+    "required": "Obligatoire",
+    "messageHelp": "Pourquoi ce créateur ? Ne mettez ni adresse, ni numéro, ni lien : tout se passe dans INFLUXX.",
+    "messageTip": "Ce texte est lu par le commercial INFLUXX qui traitera votre demande. Il n'est pas transmis tel quel.",
+    "messageMinimum": "{min} caractères au moins.",
+    "counter": "{count} / {max}",
+    "nextTitle": "Ce qui se passe ensuite",
+    "next1": "Un commercial INFLUXX examine votre demande. Réponse sous 1 jour ouvré.",
+    "next2": "S'il la valide, le créateur est invité à accepter. Il ne voit rien d'ici là.",
+    "next3": "Si vous avez tous deux accepté, les identités sont révélées et une conversation s'ouvre avec votre commercial. Jamais d'e-mail ni de téléphone.",
+    "consent": "J'accepte cette mise en relation. Mon identité et les informations de mon profil seront communiquées à l'autre partie au moment où les siennes me seront communiquées. J'ai pris connaissance des conditions générales d'utilisation (version {version} du {date}), dont la clause de non-contournement.",
+    "termsLoading": "Lecture des conditions générales d'utilisation en vigueur",
+    "termsFailed": "Les conditions générales d'utilisation n'ont pas pu être lues. Réessayez pour envoyer votre demande.",
+    "readTerms": "Lire les CGU",
+    "newTab": "(nouvel onglet)",
+    "cancel": "Annuler",
+    "submit": "Envoyer la demande",
+    "sending": "Envoi…",
+    "summary": "Votre demande n'est pas complète",
+    "error": {
+      "empty": "Écrivez un message pour le commercial.",
+      "tooShort": "Écrivez au moins {min} caractères pour le commercial.",
+      "consent": "Cochez la case des conditions générales d'utilisation.",
+      "consentField": "Cochez la case pour envoyer votre demande.",
+      "staleTerms": "Les conditions générales d'utilisation ont changé. Relisez la nouvelle version, puis cochez à nouveau la case.",
+      "unavailable": "Ce profil ou cette campagne n'est plus disponible pour une demande. Votre message est conservé.",
+      "rateLimited": "Trop de demandes en peu de temps. Patientez un instant, votre message est conservé.",
+      "failed": "La demande n'est pas partie. Votre message est conservé : réessayez."
+    },
+    "capped": "Vous avez {cap} demandes en file, c'est le maximum. Retirez-en une ou attendez une réponse.",
+    "invited": "Une mise en relation avec ce profil vous attend déjà : elle n'attend plus que votre acceptation.",
+    "alreadyOpen": "Vous êtes déjà en relation avec ce profil."
+  },
+  "sent": {
+    "title": "Demande envoyée",
+    "text": "Référence {reference}. Un commercial INFLUXX l'examine : réponse sous 1 jour ouvré.",
+    "referenceTip": "Référence provisoire : la référence définitive est attribuée à l'ouverture de la mise en relation.",
+    "note": "Le créateur ne reçoit rien tant que votre demande n'est pas validée. Vous retrouvez son état dans Demandes.",
+    "signal": "Votre texte contient ce qui ressemble à une coordonnée. Les échanges avec le créateur se font dans INFLUXX : le commercial en tiendra compte.",
+    "announce": "Demande envoyée. Référence {reference}.",
+    "close": "Fermer"
+  },
+  "application": {
+    "apply": "Candidater",
+    "counter": "{used, plural, one {# candidature active} other {# candidatures actives}} sur {cap}.",
+    "loading": "Lecture des conditions de candidature",
+    "failed": "Les conditions de candidature n'ont pas pu être lues.",
+    "retry": "Réessayer",
+    "paused": "Cette campagne est en pause : elle ne reçoit aucune nouvelle candidature pour l'instant. La vôtre reste enregistrée.",
+    "closed": "Les candidatures à cette campagne sont closes.",
+    "blocked": {
+      "profileDraft": "Publiez votre profil pour pouvoir candidater.",
+      "profileDraftAction": "Compléter mon profil",
+      "accountInactive": "Votre compte n'est pas actif : il ne peut pas candidater pour l'instant.",
+      "accountInactiveAction": "Voir mon compte",
+      "noFormat": "Cette campagne demande des formats que votre profil ne propose pas ({formats}).",
+      "noFormatAction": "Modifier mon profil",
+      "verifiedOnly": "Cette campagne est réservée aux créateurs dont l'audience est vérifiée sur {networks}.",
+      "verifiedOnlyAction": "Demander la vérification",
+      "alreadyApplied": "Vous avez déjà candidaté à cette campagne le {date}.",
+      "alreadyAppliedUndated": "Vous avez déjà candidaté à cette campagne.",
+      "alreadyAppliedAction": "Voir mes candidatures",
+      "activeCapAction": "Voir mes candidatures",
+      "activeCap": "Vous avez atteint {cap} candidatures actives. Retirez-en une ou attendez une réponse.",
+      "dailyCap": "Vous avez atteint {cap} nouvelles candidatures en 24 heures. Vous pourrez de nouveau candidater le {date}.",
+      "dailyCapUndated": "Vous avez atteint la limite de nouvelles candidatures en 24 heures. Réessayez plus tard.",
+      "campaignAttempts": "Vous avez déjà utilisé les candidatures possibles pour cette campagne.",
+      "closed": "Les candidatures à cette campagne sont closes."
+    },
+    "page": {
+      "title": "Candidater · {campaign}",
+      "lead": "{brand}. Votre candidature est examinée par un commercial INFLUXX avant d'être transmise à la marque.",
+      "back": "Retour à la campagne",
+      "backPrefix": "Revenir :",
+      "untitled": "Campagne sans titre",
+      "loading": "Préparation de votre candidature",
+      "failed": "Votre candidature n'a pas pu être préparée.",
+      "blocked": "Vous ne pouvez pas candidater à cette campagne pour l'instant.",
+      "toCampaign": "Voir la campagne"
+    },
+    "form": {
+      "required": "Obligatoire",
+      "optional": "Facultatif",
+      "pitch": "Votre motivation",
+      "pitchRequired": "Obligatoire, {min} caractères au moins",
+      "pitchHelp": "Dites ce qui vous rend pertinent pour cette campagne. Ni adresse, ni numéro, ni lien.",
+      "counter": "{count} / {max}",
+      "concept": "Votre idée de contenu",
+      "conceptHelp": "Une piste de contenu pour la marque, si vous en avez une.",
+      "formats": "Formats proposés",
+      "formatsTip": "Seuls les formats à la fois demandés par la campagne et présents sur votre profil sont proposés.",
+      "detail": "Détail",
+      "gift": "J'accepte la contrepartie en nature prévue par la campagne.",
+      "available": "Je suis disponible sur la période : du {start} au {end}.",
+      "availableOpen": "Je suis disponible sur la période de la campagne.",
+      "consent": "J'ai pris connaissance des conditions générales d'utilisation (version {version} du {date}).",
+      "readTerms": "Lire les conditions",
+      "newTab": "(nouvel onglet)",
+      "termsLoading": "Lecture des conditions générales en vigueur",
+      "termsFailed": "Les conditions générales n'ont pas pu être lues. Réessayez pour envoyer votre candidature.",
+      "review": "Vérifier ma candidature",
+      "saveAndLeave": "Enregistrer et quitter",
+      "signal": "Ce texte semble contenir une coordonnée. Les échanges passent par INFLUXX : le commercial pourra refuser la candidature."
+    },
+    "profile": {
+      "title": "Votre profil, joint à la candidature",
+      "note": "Le commercial lit votre profil tel que les marques le verront : rien n'est à ressaisir ici.",
+      "verified": "Compte vérifié",
+      "see": "Voir mon profil",
+      "loading": "Lecture de votre profil",
+      "failed": "Votre profil n'a pas pu être lu ici ; il est joint tel qu'il est publié."
+    },
+    "draft": {
+      "idle": "Brouillon enregistré automatiquement",
+      "saving": "Enregistrement du brouillon…",
+      "saved": "Brouillon enregistré à {time}",
+      "failed": "Brouillon non enregistré : ce que vous avez saisi reste ici.",
+      "retry": "Réessayer",
+      "resumed": "Brouillon repris du {date}.",
+      "notApplication": "Un brouillon n'est pas une candidature.",
+      "tip": "INFLUXX ne le voit pas, la marque non plus, et il ne compte pas dans vos {cap} candidatures actives.",
+      "tipUncounted": "INFLUXX ne le voit pas, la marque non plus, et il ne compte pas dans vos candidatures actives."
+    },
+    "errors": {
+      "summary": "Votre candidature n'est pas complète",
+      "pitchEmpty": "Écrivez votre motivation : {min} caractères au moins.",
+      "pitchShort": "Votre motivation doit faire au moins {min} caractères ({count} actuellement).",
+      "pitchLong": "Votre motivation dépasse {max} caractères.",
+      "conceptLong": "Votre idée de contenu dépasse {max} caractères.",
+      "formats": "Choisissez au moins un format.",
+      "gift": "Acceptez la contrepartie prévue par la campagne.",
+      "available": "Confirmez votre disponibilité sur la période.",
+      "consent": "Cochez la case des conditions générales d'utilisation.",
+      "staleTerms": "Les conditions générales ont changé. Lisez la nouvelle version, puis cochez de nouveau la case.",
+      "formatsChanged": "Les formats possibles ont changé : choisissez-en au moins un parmi ceux proposés.",
+      "unavailable": "Cette campagne n'accepte plus votre candidature. Ce que vous avez saisi reste dans le brouillon.",
+      "rateLimited": "Trop d'essais en peu de temps. Patientez un instant, votre candidature est conservée.",
+      "failed": "La candidature n'est pas partie. Ce que vous avez saisi est conservé : réessayez.",
+      "capped": "Vous avez atteint la limite de candidatures. Retirez-en une ou attendez une réponse.",
+      "invited": "Un commercial INFLUXX vous a déjà proposé cette campagne : la mise en relation attend votre réponse.",
+      "alreadyOpen": "Vous êtes déjà en relation avec cette marque pour cette campagne."
+    },
+    "submit": {
+      "notice": "La marque ne recevra votre candidature qu'après validation par INFLUXX."
+    },
+    "recap": {
+      "title": "Vérifiez votre candidature",
+      "lead": "Rien n'est encore envoyé.",
+      "campaign": "Campagne",
+      "campaignValue": "{title} · {brand}",
+      "formats": "Formats",
+      "pitch": "Motivation",
+      "concept": "Idée de contenu",
+      "conceptEmpty": "Non renseignée",
+      "gift": "Contrepartie en nature",
+      "giftValue": "Acceptée",
+      "availability": "Disponibilité",
+      "availabilityValue": "Confirmée",
+      "remuneration": "Rémunération",
+      "remunerationValue": "Précisée par votre commercial, commission incluse.",
+      "validation": "Votre candidature est examinée par un commercial INFLUXX avant d'être transmise à la marque.",
+      "contact": "Votre texte semble contenir une coordonnée. Les échanges passent par INFLUXX. Vous pouvez envoyer quand même ; le commercial pourra la refuser.",
+      "counter": "Elle comptera parmi vos {cap} candidatures actives ({next} sur {cap}).",
+      "send": "Envoyer ma candidature",
+      "sending": "Envoi…",
+      "edit": "Modifier"
+    },
+    "status": {
+      "sent": "Candidature envoyée. Un commercial INFLUXX l'examine : réponse sous 1 jour ouvré. Elle compte pour {used} sur {cap}.",
+      "sentUncounted": "Candidature envoyée. Un commercial INFLUXX l'examine : réponse sous 1 jour ouvré."
+    },
+    "sent": {
+      "title": "Candidature envoyée",
+      "reference": "Référence provisoire {reference}.",
+      "referenceTip": "Référence provisoire : la référence définitive est donnée à l'ouverture de la mise en relation.",
+      "signal": "Votre texte semble contenir une coordonnée. Les échanges avec la marque passent par INFLUXX : le commercial en tiendra compte.",
+      "back": "Retour aux campagnes",
+      "toApplications": "Voir mes candidatures",
+      "announce": "Candidature envoyée. Référence {reference}."
+    }
+  },
+  "relations": {
+    "title": "Mises en relation",
+    "items": {
+      "advertiserRequests": {
+        "title": "Demandes",
+        "sub": "Les demandes que vous avez faites à des créateurs, et où elles en sont."
+      }
+    },
+    "waiting": "{count, plural, one {# demande en cours} other {# demandes en cours}}"
+  },
+  "requests": {
+    "title": "Demandes",
+    "back": "Mises en relation",
+    "backPrefix": "Retour à",
+    "lead": "Chaque demande est vérifiée par un commercial INFLUXX avant d'être transmise au créateur.",
+    "listLabel": "Vos demandes",
+    "loading": "Lecture de vos demandes",
+    "failed": "Impossible de charger la liste de vos demandes. Elles ne sont pas perdues.",
+    "retry": "Réessayer",
+    "untitled": "Campagne sans titre",
+    "noCampaign": "Hors campagne",
+    "creator": "Profil {alias}",
+    "creatorErased": "Profil supprimé",
+    "filters": {
+      "label": "Filtrer vos demandes",
+      "status": "État",
+      "statuses": {
+        "all": "Toutes",
+        "waiting": "En attente de réponse",
+        "open": "Ouvertes",
+        "over": "Terminées"
+      },
+      "campaign": "Campagne",
+      "allCampaigns": "Toutes les campagnes",
+      "none": "Aucune demande ne correspond à ces filtres.",
+      "clear": "Effacer les filtres"
+    },
+    "counter": {
+      "label": "Demandes en cours",
+      "value": "{used, plural, one {# demande en cours} other {# demandes en cours}} sur {cap}",
+      "full": "Maximum atteint",
+      "fullText": "Retirez une demande ou attendez une réponse pour en faire une nouvelle."
+    },
+    "badge": {
+      "review": "En cours d'examen",
+      "validated": "Validée",
+      "open": "Ouverte",
+      "refused": "Non transmise",
+      "declined": "Non ouverte",
+      "withdrawn": "Retirée",
+      "closed": "Clôturée"
+    },
+    "state": {
+      "review": "En cours d'examen par INFLUXX. Réponse sous 1 jour ouvré.",
+      "late": "Votre demande prend plus de temps que prévu. Un commercial INFLUXX la traite.",
+      "validated": "Validée par INFLUXX.",
+      "open": "Mise en relation ouverte — référence {reference}",
+      "refused": "INFLUXX n'a pas transmis cette demande. {reason}",
+      "declined": "INFLUXX n'a pas pu ouvrir cette mise en relation.",
+      "withdrawn": "Vous avez retiré cette demande.",
+      "withdrawnOn": "Vous avez retiré cette demande le {date}.",
+      "closed": "Cette mise en relation est clôturée."
+    },
+    "reason": {
+      "off_brief": "Ce créateur ne correspond pas à ce que vous décrivez.",
+      "motive_insufficient": "Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur.",
+      "contact_details_in_text": "Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte.",
+      "campaign_closed": "La campagne rattachée n'est plus ouverte.",
+      "creator_unavailable": "Ce créateur n'est pas disponible pour cette demande.",
+      "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
+      "account_unavailable": "Ce créateur n'est pas disponible.",
+      "generic": "Elle ne peut pas être transmise en l'état."
+    },
+    "sentOn": "Envoyée le {date}.",
+    "waitingOther": "Vous avez accepté le {date}. Nous attendons la réponse de l'autre partie.",
+    "notCorrectable": "Cette décision ne peut pas être corrigée.",
+    "retryAction": "Recommencer autrement",
+    "retryLabel": "Recommencer autrement avec {subject}",
+    "withdraw": {
+      "action": "Retirer",
+      "actionLabel": "Retirer la demande à {subject}",
+      "title": "Retirer cette demande ?",
+      "lead": "Le créateur n'en saura rien si elle ne lui a pas encore été transmise. Cela libère une place parmi vos demandes en cours.",
+      "cancel": "Garder",
+      "confirm": "Retirer ma demande",
+      "busy": "Retrait…",
+      "failed": "Le retrait n'a pas abouti. Votre demande reste en place : réessayez.",
+      "done": "C'est fait. Votre demande est retirée.",
+      "announce": "Demande retirée. Une place est libérée parmi vos demandes en cours.",
+      "gone": "Cette demande ne peut plus être retirée. La liste est à jour."
+    },
+    "empty": {
+      "title": "Aucune demande en cours",
+      "body": "Cherchez un créateur, ouvrez son profil anonymisé et demandez une mise en relation.",
+      "action": "Rechercher des créateurs"
+    }
+  }
+}

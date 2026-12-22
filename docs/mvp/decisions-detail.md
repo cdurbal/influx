@@ -1845,3 +1845,26 @@ Ancien identifiant : `DG-13`, registre provisoire de la branche `gemini-social-a
 Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
 
 **Échéance** : bloque Ouverture `production` YouTube
+
+## D128 — Écran 23 : demande, candidature et suivi (L4B)
+
+**Sujet** : **Neuf points laissés ouverts par la maquette `ecran-23-mise-en-relation.html` (L4B-F)**
+
+**Arbitre** : **Fondateur** (délégation à Claude, 2026-12-22 : « prends toi-même les décisions »)
+
+**Statut** : **Tranchée 2026-12-22 (Fondateur, par délégation)**
+
+**Retenue :**
+1. **Retrait** d'une demande ou d'une candidature : seulement tant que le commercial n'a pas validé, avec fenêtre de confirmation. Après validation, l'autre partie a pu la voir : on n'efface pas ; l'initiateur refuse à l'acceptation (L4D).
+2. **Motif de la marque** : non vide, 1 000 caractères au plus, compteur affiché.
+3. **Motif de refus par l'autre partie** : liste typée **obligatoire** (le commercial doit savoir pourquoi) ; jamais attribué à la marque côté demandeur (`11` RG72, RG77).
+4. **Nouvelle demande après un refus d'INFLUXX** : permise tout de suite, sans délai de carence ; le plafond P5 (10 demandes actives) et la lecture du commercial suffisent. À rouvrir si un abus est observé.
+5. **Signal de coordonnées** dans la demande de la marque : présent comme pour la candidature, avertit sans bloquer ni modifier, aucune copie (`11` RG51).
+6. **Libellés** « Demandes », « Conversations », « Invitations » validés (FR/EN dans les clés i18n de la maquette).
+7. **Cinq cas bloquants de « Candidater »** : formulation de la maquette retenue ; relecture à la recette humaine.
+8. **Résumé des CGU** (version 3 du 2 novembre 2026) : texte provisoire ; **à valider par le juriste avant `production`** (non tranché ici).
+9. **Une seule validation commerciale** avant l'acceptation (D84), à reprendre à l'écran de L4D.
+
+Écarts de la maquette avec `17` confirmés : tarif et net estimé retirés (D78, D48) ; adresse d'exemple omise (D46) ; motif reformulé par le commercial ; motif « budget insuffisant » retiré.
+
+**Échéance** : point 8 bloque l'ouverture `production`.

@@ -634,8 +634,8 @@ for (const width of [375, 768]) {
       .click();
     await expect(title(page)).toHaveText(ACCOUNT.fr.hub.title);
     await expect(title(page)).toBeFocused();
-    // Accueil, Campagnes (L3D) and Compte: the three entries a creator has.
-    expect(await visibleLinks()).toBe(3);
+    // Accueil, Campagnes (L3D), Candidature (L4B) and Compte: the four entries a creator has.
+    expect(await visibleLinks()).toBe(4);
     // The creator's profile (L2D, commit 12) and « Mes vérifications » (RUI-02) lead the four pages common to
     // both spaces.
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
@@ -677,7 +677,7 @@ for (const width of [375, 768]) {
       if (key === "accountProfileCreator") {
         await page.unroute("**/api/v1/me/creator-profile");
       }
-      expect(await visibleLinks(), key).toBe(3);
+      expect(await visibleLinks(), key).toBe(4);
       await expect(
         nav.getByRole("link", {
           name: MEMBER.fr.nav.entries.account,
@@ -1129,7 +1129,8 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
     const nav = mainNavigation(page, "fr");
     // The border of the bar sits above its 56 px.
     expect((await boxOf(nav.locator("ul").first())).height, where).toBe(56);
-    await expect(nav.getByRole("link"), where).toHaveCount(4);
+    // Accueil, Campagnes, Créateurs, Relations (L4B-08) and Compte.
+    await expect(nav.getByRole("link"), where).toHaveCount(5);
     if (width === 375) {
       await expectForcedContour(
         page,

@@ -8,6 +8,7 @@ import {
   CAMPAIGNS_PAGE,
   CREATORS_PAGES,
   PARENT_PAGES,
+  RELATIONS_PAGES,
   type MemberPage,
 } from "./member-paths";
 
@@ -30,13 +31,13 @@ export const SPACE_ENTRIES: Readonly<
     { entry: "home", page: "advertiserHome" },
     { entry: "campaigns", page: CAMPAIGNS_PAGE }, // Lot 3 (L3B), "Mes campagnes"
     { entry: "creators", page: "advertiserCreators" }, // Lot 3 (L3F), M4, the anonymised search
-    { entry: "relations", page: null }, // Lot 4, "Mises en relation"
+    { entry: "relations", page: "advertiserRelations" }, // Lot 4 (L4B), "Mises en relation", its page-menu
     { entry: "account", page: "accountHub" },
   ],
   creator: [
     { entry: "home", page: "creatorHome" },
     { entry: "campaigns", page: CAMPAIGNS_PAGE }, // Lot 3 (L3D), the feed of open campaigns, same page as the brand's
-    { entry: "applications", page: null }, // Lot 3, "Mes candidatures"
+    { entry: "applications", page: "creatorApplications" }, // Lot 4 (L4B), "Mes candidatures"
     { entry: "relations", page: null }, // Lot 4, "Mes relations"
     { entry: "account", page: "accountHub" },
   ],
@@ -73,6 +74,8 @@ const SUB_PAGES: Readonly<Partial<Record<NavEntry, readonly MemberPage[]>>> = {
   account: ACCOUNT_PAGES,
   // "Créateurs" (L3F, commit 11): the search, then the brand's private lists
   creators: CREATORS_PAGES,
+  // "Mises en relation" (L4B, line 08): "Demandes" now, "Conversations" with the messaging (L4F)
+  relations: RELATIONS_PAGES,
 };
 
 /**
@@ -88,7 +91,10 @@ export function subEntriesOf(
     entry === "account" && role !== undefined
       ? accountPagesOf(role)
       : (SUB_PAGES[entry] ?? []);
-  return pages.length > 1 ? pages : [];
+  // « Mises en relation » shows its first page alone: its page-menu already stands for the rubric (D74).
+  return pages.length > 1 || (entry === "relations" && pages.length > 0)
+    ? pages
+    : [];
 }
 
 /** The state of a step of a profile's wizard, as its segment of C41 shows it (`wizardStepStatesOf`). */

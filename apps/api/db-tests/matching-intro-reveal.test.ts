@@ -238,12 +238,19 @@ async function newIntro(
       : origin === "brand_contact_request"
         ? null
         : CAMPAIGN_IDS.a;
+  // 0420: a member's withdrawal is its initiator's
+  const withdrawnBy =
+    status === "withdrawn" && !proposal
+      ? origin === "creator_application"
+        ? "creator"
+        : "advertiser"
+      : null;
   const [row] = await tx<{ id: string }[]>`
     insert into matching.introductions
       (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
        owner_agent_id, advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at,
        decided_at, advertiser_accepted_at, advertiser_terms_version_id, creator_accepted_at,
-       creator_terms_version_id, rejection_reason_code, expiry_reason)
+       creator_terms_version_id, rejection_reason_code, expiry_reason, withdrawn_by_side)
     values (${nextReference()}, ${origin}, ${proposal ? REASON : null}, ${pair.brand},
             ${pair.creator}, ${campaign},
             ${decided ? agentA : null}, 'FR', 'FR', ${status},
@@ -253,7 +260,8 @@ async function newIntro(
             case when ${brandAccepted}::boolean then ${terms}::uuid end,
             case when ${creatorAccepted}::boolean then now() end,
             case when ${creatorAccepted}::boolean then ${terms}::uuid end,
-            ${fields.rejection ?? null}, ${fields.expiry ?? null}::matching.expiry_reason)
+            ${fields.rejection ?? null}, ${fields.expiry ?? null}::matching.expiry_reason,
+            ${withdrawnBy}::matching.party_side)
     returning id::text`;
   if (row === undefined) throw new Error("no introduction");
   return row.id;

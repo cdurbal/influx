@@ -863,10 +863,11 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.introductions
         (id, reference, origin, advertiser_account_id, creator_account_id,
          advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
-         updated_at)
+         updated_at, withdrawn_by_side)
       values (${INTRODUCTION_ID_B}, ${INTRODUCTION_REFERENCE_B}, 'brand_contact_request',
               ${accountIdOf("advertiser", "b")}, ${accountIdOf("creator", "b")}, 'FR', 'FR',
-              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z')
+              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z',
+              'advertiser')
       on conflict do nothing`;
     await tx`
       insert into matching.reference_counters (year, last_value) values (2025, 1)
@@ -876,11 +877,11 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.introductions
         (id, reference, origin, advertiser_account_id, creator_account_id, campaign_id,
          advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
-         updated_at)
+         updated_at, withdrawn_by_side)
       values (${INTRODUCTION_ID_A}, ${INTRODUCTION_REFERENCE_A}, 'creator_application',
               ${accountIdOf("advertiser", "a")}, ${accountIdOf("creator", "a")}, ${CAMPAIGN_IDS.a},
               'FR', 'FR', 'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z',
-              '2025-12-01T00:00:00Z')
+              '2025-12-01T00:00:00Z', 'creator')
       on conflict do nothing`;
     await tx`
       insert into matching.reference_counters (year, last_value) values (2025, 2)
@@ -1093,6 +1094,12 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
     await tx`
       insert into matching.application_quotas (creator_account_id)
       values (${accountIdOf("creator", "a")})
+      on conflict do nothing`;
+    // 0418 (L4B line 01): the P5 row of advertiser A (its trigger writes it with the contact request
+    // above; inserted here too, so that T2 finds a row on a stack loaded before 0418)
+    await tx`
+      insert into matching.contact_request_quotas (advertiser_account_id)
+      values (${accountIdOf("advertiser", "a")})
       on conflict do nothing`;
     // 0407 (L4A line 07): the proposals of agent A on a past day (reset at its next proposal) and one
     // register line of a refusal of creator B, out of its 24 h window, so that T2 finds a row in both

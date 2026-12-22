@@ -151,6 +151,9 @@ const OWN_CONTACT_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   "creator-search-profile": LAYER_A_LINE_NAMES,
   // L3F 08: the shortlists of a brand, each creator the card of the search whole (l3f/modele.md §5)
   shortlists: LAYER_A_LINE_NAMES,
+  // L4B 03: the members' own introductions, the network of a format of their own submission (a closed
+  // reference code, 11 RG47); the brand reads the creator's alias alone, never an identity (D45, D46)
+  introductions: ["networkCode"],
   signup: ["companyName"],
   // SAA-05: creator's own OAuth connection contracts served on /v1/me/social/* only (T14 keeps
   // advertisers off; never declares handle, followersCount, legalName or token fields).
@@ -192,6 +195,12 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   // name. A brand never reaches these routes (T14, db-tests/verification-route.test.ts); the public
   // badge an advertiser will read names a network by design (08 RG89) and is held free of handle, URL,
   // agent and gap by packages/contracts/tests/verification.test.ts.
+  // L4B 03: the member's own introductions, the formats of its own submission (reference codes)
+  "/v1/me/introductions": ["networkCode"],
+  "/v1/me/introductions/:id": ["networkCode"],
+  // L4B 04: the formats of its own draft and the ground of its eligibility (reference codes)
+  "/v1/me/application-drafts/:campaignId": ["networkCode"],
+  "/v1/me/application-eligibility/:campaignId": ["networkCode"],
   "/v1/me/verification": ["networkCode"],
   "/v1/me/verification/requests": ["networkCode"],
   "/v1/me/verification/requests/:id/code": ["networkCode"],

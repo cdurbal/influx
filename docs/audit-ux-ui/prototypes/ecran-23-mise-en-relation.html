@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Écran 23 · Demande, candidature et suivi</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<link rel="stylesheet" href="assets/doc.css">
+<script src="assets/icons.js" defer></script>
+<style>
+  .live { display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .live__f { position: relative; overflow: hidden; border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-strong); background: var(--color-surface-page); margin: 0 auto; width: 100%; }
+  .live__f iframe { display: block; border: 0; transform-origin: 0 0; }
+  .d-bar { flex-wrap: wrap; }
+</style>
+</head>
+<body class="doc">
+<header class="d-top">
+  <a class="d-brand" href="index.html">INFLUXX <span>· prototypes</span></a>
+  <nav class="d-nav" aria-label="Mise en relation"><a href="proto-mise-en-relation.html">Maquette plein écran</a><a href="proto-mise-en-relation-3-ecrans.html">Les trois écrans à la fois</a><a href="#ecarts">Écarts</a><a href="#questions">Questions</a></nav>
+</header>
+<main class="d-main">
+  <div class="d-intro">
+    <p class="overline">Écran 23 · Lot 4</p>
+    <h1 class="d-h1">Demande, candidature et suivi</h1>
+    <p class="d-lead">Une marque demande à rencontrer un créateur, ou un créateur candidate : rien n'arrive à l'autre partie avant qu'un commercial INFLUXX ait validé. Les deux suivent l'état de leurs demandes au même endroit, puis acceptent, ou non, dans un écran qui révèle les identités sans jamais montrer une coordonnée.</p>
+  </div>
+
+  <section class="live" aria-label="Maquette interactive">
+    <div class="d-bar">
+      <div class="d-states" role="group" aria-label="Écran">
+        <button type="button" data-r="marque/profil" aria-pressed="true">Profil anonyme (marque)</button>
+        <button type="button" data-r="marque/demandes" aria-pressed="false">Demandes (marque)</button>
+        <button type="button" data-r="createur/campagne" aria-pressed="false">Fiche campagne</button>
+        <button type="button" data-r="createur/candidater/course" aria-pressed="false">Candidater</button>
+        <button type="button" data-r="createur/candidatures" aria-pressed="false">Mes candidatures</button>
+        <button type="button" data-r="createur/invitations" aria-pressed="false">Invitations</button>
+        <button type="button" data-r="marque/accepter/e3" aria-pressed="false">Acceptation</button>
+      </div>
+      <div class="d-states" role="group" aria-label="Largeur"><button type="button" data-w="1280" aria-pressed="true">Ordinateur</button><button type="button" data-w="375" aria-pressed="false">Téléphone</button></div>
+    </div>
+    <div class="live__f"><iframe title="Maquette de la mise en relation" src="proto-mise-en-relation.html?cadre#marque/profil"></iframe></div>
+    <p class="d-hint">Données fictives. Envoyez une demande depuis le profil, essayez de la valider sans cocher la case, puis ouvrez « Les trois écrans à la fois » pour voir ce que le créateur reçoit, et quand. Chaque détail tient dans une infobulle.</p>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">1</span>Les écrans et leur source</h2>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th>Écran</th><th>Contenu</th><th>Source</th></tr></thead><tbody>
+      <tr><td>M5 · Profil anonyme, bouton et fenêtre de demande</td><td>Le bouton « Demander une mise en relation » prend quatre états : disponible, déjà demandée, plafond atteint, marque non publiée. La fenêtre demande la campagne (facultative), un motif et la case des CGU, non pré-cochée, avec la version affichée. Le motif est contrôlé sans être bloqué : un signal apparaît si le texte ressemble à une coordonnée.</td><td><code>17</code> §4.5 · <code>13</code> RG66 à RG70</td></tr>
+      <tr><td>M6 · Demandes (marque)</td><td>Compteur de demandes en file, onglets Demandes et Conversations, une carte par demande avec référence, état et prochaine étape. États vide, chargement, erreur et plein.</td><td><code>17</code> §4.6 · <code>11</code> RG92 · <code>13</code> RG83 à RG88</td></tr>
+      <tr><td>C6 et C7 · Fiche campagne et formulaire « Candidater »</td><td>Le bouton ouvre un formulaire sans aucun tarif : motivation, idée, format, disponibilité. Cinq cas où il est bloqué, chacun avec sa phrase et son lien. Enregistrement automatique en brouillon, un récapitulatif avant l'envoi.</td><td><code>17</code> §5.6, §5.7 · <code>11</code> RG92, RG94 · <code>13</code> RG104 à RG113</td></tr>
+      <tr><td>C8 · Mes candidatures</td><td>Onglets Actives et Terminées, compteur sur dix, états de la candidature, retrait, brouillon. Le brouillon ne compte pas.</td><td><code>17</code> §5.7 · <code>11</code> RG94</td></tr>
+      <tr><td>Invitations (créateur)</td><td>Les mises en relation validées qui attendent une réponse, dont celles sans campagne.</td><td><code>17</code> §4.6</td></tr>
+      <tr><td>Acceptation et révélation</td><td>Résumé de ce que chaque partie sait, case d'acceptation non pré-cochée, refus avec motif typé, puis identités révélées. Jamais d'e-mail ni de téléphone.</td><td><code>17</code> §7.2 · <code>13</code> RG69, RG70 · D45, D46</td></tr>
+      <tr><td>Aperçu commercial</td><td>Témoin pour les trois écrans : prise, validation avec reformulation du motif, refus typé. La file complète appartient au Lot 4C.</td><td><code>17b</code> · L4C</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">2</span>Ce que voit chaque profil</h2>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th></th><th>Marque</th><th>Créateur</th><th>Commercial</th></tr></thead><tbody>
+      <tr><td>Avant validation</td><td>Sa propre demande, avec son état</td><td><b>Rien.</b> Ni la demande, ni la marque, ni un compteur</td><td>La demande entière, son auteur, le motif tel qu'écrit</td></tr>
+      <tr><td>Après validation</td><td>Le créateur, anonymisé jusqu'à la seconde acceptation</td><td>Une invitation, avec le motif reformulé par le commercial</td><td>L'état des deux parties</td></tr>
+      <tr><td>Refus ou clôture</td><td>« Clôturée », sans nom ni cause attribuée</td><td>Le même libellé : les états 2 et 3 sont indiscernables</td><td>La cause exacte, en liste typée</td></tr>
+      <tr><td>Brouillon de candidature</td><td>Rien</td><td>Sa liste, sans compteur ni file</td><td>Rien</td></tr>
+      <tr><td>Coordonnées</td><td>Jamais</td><td>Jamais</td><td>Jamais dans cet écran</td></tr>
+      <tr><td>Montants</td><td>Aucun. « Commission incluse, précisée par votre commercial »</td><td>Aucun</td><td>Aucun dans cet écran</td></tr>
+    </tbody></table></div>
+    <p>Le créateur ne voit une demande qu'à l'état <code>approved</code>. Le plafond de la marque (dix demandes en file) et celui du créateur (dix candidatures actives) s'affichent sans jamais révéler l'activité de l'autre.</p>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">3</span>États et libellés</h2>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th>État</th><th>Libellé</th><th>Clé i18n</th></tr></thead><tbody>
+      <tr><td>Brouillon (créateur)</td><td>Brouillon</td><td><code>application.status.draft</code></td></tr>
+      <tr><td>Envoyée, en examen</td><td>En cours d'examen (marque) · Envoyée (créateur)</td><td><code>intro.status.review</code> · <code>application.status.sent</code></td></tr>
+      <tr><td>Plus de un jour ouvré</td><td>Plus long que prévu</td><td><code>intro.status.late</code> · <code>application.status.late</code></td></tr>
+      <tr><td>Validée, à répondre</td><td>À examiner</td><td><code>intro.accept.title</code></td></tr>
+      <tr><td>Une partie a accepté</td><td>En attente de l'autre partie · Transmise à la marque (candidature)</td><td><code>intro.status.waitingOther</code> · <code>application.status.forwarded</code></td></tr>
+      <tr><td>Ouverte</td><td>Ouverte, avec la référence</td><td><code>intro.status.opened</code></td></tr>
+      <tr><td>Refus d'INFLUXX</td><td>Non transmise, avec le motif typé</td><td><code>intro.refused.typed</code> · <code>application.status.rejected</code></td></tr>
+      <tr><td>Refus de l'autre partie, clôture</td><td>Clôturée, même libellé : « INFLUXX n'a pas pu ouvrir cette mise en relation. »</td><td><code>intro.declined.neutral</code> · <code>intro.status.closed</code></td></tr>
+      <tr><td>Retirée</td><td>Retirée</td><td><code>intro.status.withdrawn</code></td></tr>
+    </tbody></table></div>
+    <p>Un refus de l'autre partie et une clôture portent le même libellé côté demandeur (<code>11</code> RG72, RG77, RG94) : aucun texte n'attribue une fermeture à la marque.</p>
+  </section>
+
+  <section class="d-sec" id="ecarts"><h2><span class="n">4</span>Écarts avec les spécifications</h2>
+    <p>Chaque écart est aussi signalé dans la maquette, dans un encadré « Écart ».</p>
+    <div class="d-wrap"><table class="d-table"><thead><tr><th>Sujet</th><th>Écrit aujourd'hui</th><th>Dans la maquette</th></tr></thead><tbody>
+      <tr><td>Tarif et net estimé</td><td><code>17</code> §5.6 et §7.2 prévoient un tarif proposé et un net estimé</td><td>Retirés. Aucun montant côté créateur (D78) ni net affiché (D48)</td></tr>
+      <tr><td>Adresse web d'exemple</td><td><code>17</code> §7.2 en cite une dans le texte d'exemple</td><td>Omise : aucune coordonnée ne circule (D46)</td></tr>
+      <tr><td>Bloc « Pour candidater »</td><td><code>17</code> §5.6 clôt la colonne</td><td>Bloc à droite sur poste de travail et barre fixe sur téléphone, comme la fiche validée</td></tr>
+      <tr><td>Intitulé du sous-menu</td><td><code>17</code> §4.6 nomme la page « Mises en relation », sans sous-menu</td><td>Même titre, avec les sous-pages « Demandes » et « Conversations » (D74)</td></tr>
+      <tr><td>Bandeau sans campagne</td><td><code>13</code> RG66 : trois variantes, toutes avec une campagne</td><td>Une variante sans « sur cette campagne »</td></tr>
+      <tr><td>Motif transmis</td><td><code>17</code> §4.5 : le texte n'est pas transmis tel quel ; <code>13</code> RG69 : il est montré</td><td>Le commercial valide une reformulation, c'est elle que l'autre partie lit</td></tr>
+      <tr><td>Motif « budget insuffisant »</td><td>Dans la liste des refus de candidature (<code>11</code> RG92)</td><td>Retiré : le budget n'est pas vu du créateur (D78)</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="d-sec" id="questions"><h2><span class="n">5</span>Questions pour la validation (F)</h2>
+    <p>Ni <code>17</code> ni <code>11</code> ne tranchent ces points. La maquette fait un choix, à confirmer.</p>
+    <ul class="d-list">
+      <li><b>Retrait d'une demande.</b> Une fenêtre de confirmation précède le retrait. Il n'est possible que tant que le commercial n'a pas validé. Après transmission, faut-il l'autoriser aussi ?</li>
+      <li><b>Longueur du motif de la marque.</b> Aucun minimum n'est écrit. La maquette demande un texte non vide, au plus 1 000 caractères, et affiche un compteur.</li>
+      <li><b>Motif du refus par l'autre partie.</b> Liste obligatoire ou facultative ? La maquette la rend obligatoire : le commercial doit savoir pourquoi.</li>
+      <li><b>Nouvelle demande après un refus d'INFLUXX.</b> Permise tout de suite dans la maquette. Un délai de carence est possible.</li>
+      <li><b>Signal de coordonnées dans la demande de la marque.</b> Présent, comme pour la candidature : il avertit sans bloquer ni modifier le texte, et n'en garde aucune copie.</li>
+      <li><b>Nom des sous-pages.</b> « Demandes », « Conversations » et « Invitations » : libellés à valider.</li>
+      <li><b>Les cinq cas bloquants de « Candidater ».</b> Leur formulation est à relire.</li>
+      <li><b>Résumé des CGU.</b> Texte à faire valider par le juriste, version 3 du 2 novembre 2026 affichée.</li>
+      <li><b>Une seule validation commerciale</b> avant l'acceptation, conformément à D84. À confirmer pour l'écran de L4D.</li>
+    </ul>
+  </section>
+
+  <section class="d-sec"><h2><span class="n">6</span>Construction</h2>
+    <ul class="d-list">
+      <li>HTML, CSS et JavaScript sans dépendance, sur les vrais tokens KEO Emerald, thème sombre, FR. Aucun fichier de l'application n'est touché.</li>
+      <li>Un « serveur » simulé (<code>assets/mise-en-relation-store.js</code>) donne à chaque profil sa seule projection : l'écran du créateur n'a jamais reçu ce que le commercial n'a pas encore validé.</li>
+      <li>Contraste vérifié sur les paires de tokens utilisées : toutes au niveau AA (4,5 ou plus). Le vert n'est jamais seul porteur d'information : chaque état a un mot et une icône.</li>
+      <li>Aucun montant, taux ni coordonnée dans les maquettes.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  (function () {
+    var box = document.querySelector(".live__f"), f = box.querySelector("iframe"), w = 1280, hash = "marque/profil";
+    function fit() { var h = w === 1280 ? 860 : 812, k = Math.min(1, box.parentNode.clientWidth / w); box.style.maxWidth = w + "px"; f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "scale(" + k + ")"; box.style.height = Math.round(h * k) + "px"; }
+    function press(b) { b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
+    document.querySelectorAll("[data-r]").forEach(function (b) { b.addEventListener("click", function () { press(b); hash = b.getAttribute("data-r"); f.src = "proto-mise-en-relation.html?cadre#" + hash; }); });
+    document.querySelectorAll("[data-w]").forEach(function (b) { b.addEventListener("click", function () { press(b); w = +b.getAttribute("data-w"); fit(); }); });
+    window.addEventListener("resize", fit); fit();
+  })();
+</script>
+</body>
+</html>

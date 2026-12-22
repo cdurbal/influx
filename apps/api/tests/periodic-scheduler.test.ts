@@ -30,7 +30,10 @@ import {
   createBadgeLifecycle,
   createCampaignClosure,
   createSupplyCounters,
+  createApplicationDraftPurge,
   createVerificationExpiry,
+  APPLICATION_DRAFT_PURGE_BATCH,
+  APPLICATION_DRAFT_PURGE_MAX_BATCHES,
   BADGE_LIFECYCLE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
   CAMPAIGN_CLOSURE_MAX_BATCHES,
@@ -117,6 +120,9 @@ function memoryStore(options: { claimedElsewhere?: boolean } = {}) {
       return 0;
     },
     async computeSupplyCounters() {
+      return 0;
+    },
+    async purgeApplicationDrafts() {
       return 0;
     },
   };
@@ -1169,5 +1175,41 @@ describe("L3G-T7: supply_counters (0331; 10 RG2, CA60, D38; L3G commit 07)", () 
       ),
     ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
     expect(calls).toBe(0);
+  });
+});
+
+describe("L4B-T3: application_draft_purge (0418; l4b/modele.md §3; L4B line 01)", () => {
+  it("is a daily task keyed by UTC day and in the list of the health screen", () => {
+    expect(periodKeyOf("application_draft_purge", AT_0259)).toBe("2026-10-13");
+    expect(periodKeyOf("application_draft_purge", AT_0300)).toBe("2026-10-13");
+    expect(OPS_PERIODIC_TASKS).toContain("application_draft_purge");
+    expect(APPLICATION_DRAFT_PURGE_BATCH).toBe(1000);
+  });
+
+  it("calls again while a batch is full, counts the drafts purged, and stops at its bound", async () => {
+    const { store, finishes } = memoryStore();
+    const answers = [APPLICATION_DRAFT_PURGE_BATCH, 4];
+    store.purgeApplicationDrafts = async () => answers.shift() ?? 0;
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { application_draft_purge: createApplicationDraftPurge(store) },
+      logger: silentLogger().logger,
+      now: () => AT_0259,
+    });
+    await scheduler.tick(signal());
+    expect(finishes.map((finish) => [finish.outcome, finish.counts])).toEqual([
+      ["succeeded", { purged: APPLICATION_DRAFT_PURGE_BATCH + 4 }],
+    ]);
+    let calls = 0;
+    store.purgeApplicationDrafts = async () => {
+      calls += 1;
+      return APPLICATION_DRAFT_PURGE_BATCH;
+    };
+    await createApplicationDraftPurge(store)(
+      { runId: "run-2", attempt: 1 },
+      {},
+      signal(),
+    );
+    expect(calls).toBe(APPLICATION_DRAFT_PURGE_MAX_BATCHES);
   });
 });

@@ -138,6 +138,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D125 | Alertes AL66 à AL72 ; synchronisation par défaut 24 h (statistiques), 7 j (démographie) (ex-DG-12) | Tranchée 2026-12-16 (fondateur) ; fréquences en table `social.providers`, cadence D108. | § D125 |
 | D126 | Lot 6.1 MVP : cinq jalons macro SA-1 à SA-5, treize jalons SAA à SAM, quatre réseaux (ex-DG-13) | Tranchée 2026-12-16 (fondateur, amendée deux fois) ; suite D77 ; preuve base et navigateur en CI. | § D126 |
 | D127 | Google : projets Cloud distincts `staging` et `production`, vérification OAuth soumise dès SA-2 (ex-DG-14) | Tranchée 2026-12-16 (fondateur) ; porte `production`, avec juriste (D25). | § D127 |
+| D128 | Écran 23 (demande de mise en relation, candidature, suivi) : retrait avant validation, motif 1 à 1 000 caractères, motif de refus obligatoire, aucun délai de carence, signal de coordonnées, une seule validation commerciale | Tranchée 2026-12-22 (fondateur, délégation à Claude) ; texte des CGU reste à valider par le juriste, avant `production`. | § D128 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

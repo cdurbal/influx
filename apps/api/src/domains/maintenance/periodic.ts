@@ -21,6 +21,8 @@
 //                          closed by the system (09 RG9; 0309, L3C commit 06)
 //   supply_counters        daily: the counters of critical mass of the UTC day, replaced (10 RG2,
 //                          D38; 0331, L3G commit 07); they propose the opening, never flip it
+//   application_draft_purge daily: the application drafts of a closed, rejected or erased campaign,
+//                          or inactive for application_draft_retention_days (0418, l4b/modele.md §3)
 //
 // A task without its key in this process (no Brevo key, no GoTrue key) is never claimed. A task
 // that fails closes its run `failed` with the counts reached and a closed code in pino (D60): the
@@ -37,6 +39,7 @@ import {
 } from "../../db/index.ts";
 import { sqlStateOf } from "../../db/sql-state.ts";
 import {
+  APPLICATION_DRAFT_PURGE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
   claimPeriodicRun,
   closeEndedCampaigns,
@@ -49,6 +52,7 @@ import {
   claimStoragePurges,
   completeStoragePurges,
   expireVerificationRequests,
+  purgeApplicationDrafts,
   purgeBrevoInboundEvents,
   purgeDataExports,
   purgeStorageUsage,
@@ -67,6 +71,7 @@ import {
 } from "./repository.ts";
 
 export {
+  APPLICATION_DRAFT_PURGE_BATCH,
   BADGE_LIFECYCLE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
   PERIODIC_TASKS,
@@ -101,6 +106,8 @@ export const VERIFICATION_EXPIRY_MAX_BATCHES = 10;
 export const BADGE_LIFECYCLE_MAX_BATCHES = 20;
 /** Calls of ops.close_ended_campaigns() per run at most; beyond, the next day goes on. */
 export const CAMPAIGN_CLOSURE_MAX_BATCHES = 20;
+/** Calls of ops.purge_application_drafts() per run at most; beyond, the next day goes on. */
+export const APPLICATION_DRAFT_PURGE_MAX_BATCHES = 20;
 
 const INVALID_PARAMETER_VALUE = "22023";
 
@@ -153,6 +160,8 @@ export type PeriodicStore = {
   closeEndedCampaigns(run: PeriodicRun): Promise<number>;
   /** 0331: one call of ops.compute_supply_counters(), the day replaced; the rows written. */
   computeSupplyCounters(run: PeriodicRun): Promise<number>;
+  /** 0418: one call of ops.purge_application_drafts() (at most APPLICATION_DRAFT_PURGE_BATCH drafts); the count. */
+  purgeApplicationDrafts(run: PeriodicRun): Promise<number>;
 };
 
 export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
@@ -308,6 +317,13 @@ export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
       elevated(async (tx) => {
         const count = await computeSupplyCounters(tx, run);
         return { value: count, auditSubject: run.runId };
+      }),
+
+    // l4b/modele.md §3: the elevated line of the run and its counts, never an identifier of a draft
+    purgeApplicationDrafts: (run) =>
+      elevated(async (tx) => {
+        const count = await purgeApplicationDrafts(tx, run);
+        return { value: count, auditSubject: count > 0 ? run.runId : null };
       }),
   };
 }
@@ -641,5 +657,30 @@ export function createSupplyCounters(store: PeriodicStore): PeriodicTaskRunner {
   return async (run, counts, signal) => {
     checkNotStopped(signal);
     counts.rows = await store.computeSupplyCounters(run);
+  };
+}
+
+/**
+ * 0418 (l4b/modele.md §3): the application drafts of a closed, rejected or erased campaign (never a
+ * paused one), or untouched for application_draft_retention_days, deleted by batches, each in its own
+ * transaction; a submission is never touched. The delay is the database's: nothing here reads a clock.
+ */
+export function createApplicationDraftPurge(
+  store: PeriodicStore,
+): PeriodicTaskRunner {
+  return async (run, counts, signal) => {
+    counts.purged = 0;
+    for (
+      let batch = 0;
+      batch < APPLICATION_DRAFT_PURGE_MAX_BATCHES;
+      batch += 1
+    ) {
+      checkNotStopped(signal);
+      const purged = await store.purgeApplicationDrafts(run);
+      counts.purged += purged;
+      if (purged < APPLICATION_DRAFT_PURGE_BATCH) {
+        return;
+      }
+    }
   };
 }

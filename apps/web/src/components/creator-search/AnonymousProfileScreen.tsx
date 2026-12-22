@@ -10,9 +10,10 @@
 // with its dated badges, its figures and their source, and the sentence of 08 RG10 once a badge is shown; the bands of
 // the audience of the main line, named (C37); the editorial line and the offer (C38, C07), the body shared with the
 // creator's preview (ProfileBody.tsx, line 09). Beside it from 1 024 px the
-// box of the private selection (C39, ProfileSelection.tsx); below, its block at the end of the column and the bar S42.
-// The two actions the pilot has (RG55): « Ajouter à ma sélection », three buttons of one state, and « Demander une
-// sélection à l'équipe INFLUXX » (permanent, RG61). No other button: nothing leads to an introduction, which is Lot 4.
+// box « Mise en relation » and the box of the private selection (C39, ProfileSelection.tsx); below, their blocks at the
+// end of the column and the bar S42. The actions (RG55): « Ajouter à ma sélection », three buttons of one state,
+// « Demander une sélection à l'équipe INFLUXX » (permanent, RG61) and « Demander une mise en relation » with its
+// variants and its panel (jalons/l4b line 05, components/introductions), read from the API.
 // Beside the name, the icon « Profil vérifié » named with its dated badge; in the line of who, the pastille of the alias
 // and the month of the first publication as served (D102, S2), never a date of sign-up; no amount (D48, D78). Opening the profile is journaled and
 // bounded by the base (RG66, T15.2): one read per alias, never again for a gallery, a width, a list chosen or a
@@ -29,6 +30,9 @@ import {
   BACK_ICON_CLASSES,
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
+import { IntroductionAction } from "@/components/introductions/IntroductionAction";
+import { IntroductionRequestPanel } from "@/components/introductions/IntroductionRequestPanel";
+import { useIntroductionRequest } from "@/components/introductions/use-introduction-request";
 import { useMember } from "@/components/member/member-context";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { Button } from "@/components/member/ui/Button";
@@ -51,9 +55,11 @@ import {
   PROFILE_ANONYMOUS_CLASSES,
   PROFILE_BAR_NOTE_CLASSES,
   PROFILE_BAR_TITLE_CLASSES,
+  PROFILE_END_CLASSES,
   PROFILE_GALLERY_CLASSES,
   PROFILE_HEAD_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
+  PROFILE_RULE_CLASSES,
   PROFILE_SAVE_CLASSES,
   PROFILE_SAVE_HELD_CLASSES,
   PROFILE_SCREEN_CLASSES,
@@ -312,6 +318,12 @@ function OpenedProfileView({
     onSignedOut,
   });
   const toggle = useSelectionToggle(selection, alias);
+  const { me } = useMember();
+  const introduction = useIntroductionRequest({
+    alias,
+    termsLocale: me.preferredLanguage,
+    onSignedOut,
+  });
   const titleRef = useRef<HTMLHeadingElement>(null);
   const saveRefusalId = useId();
   const barRefusalId = useId();
@@ -413,11 +425,22 @@ function OpenedProfileView({
               vigilance={profile.vigilance}
               networksNote={t("profile.networksNote")}
             />
+            <IntroductionAction
+              request={introduction}
+              className={PROFILE_END_CLASSES}
+            />
             <ProfileSelectionEnd {...box} />
           </>
         }
-        aside={<ProfileSelectionBox {...box} />}
+        aside={
+          <>
+            <IntroductionAction request={introduction} />
+            <div aria-hidden="true" className={PROFILE_RULE_CLASSES} />
+            <ProfileSelectionBox {...box} />
+          </>
+        }
       />
+      <IntroductionRequestPanel request={introduction} />
       <MobileActionBar
         data-profile-bar=""
         text={

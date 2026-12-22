@@ -1,0 +1,105 @@
+/*
+ * mise-en-relation.css — maquette de la demande de mise en relation et de la candidature (Lot 4B).
+ * Posée sur tokens.css, keo.css et messagerie.css (cadre, avatars, bandeau). Aucune valeur en dur : tout vient des tokens.
+ */
+.mer-scroll { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .mer-scroll { scroll-behavior: auto; } }
+.mer-page { gap: var(--spacing-5); }
+.mer-page .page-head h1 { margin: 0; }
+.two { display: grid; gap: var(--spacing-5); align-items: start; }
+@media (width >= 1024px) { .two { grid-template-columns: minmax(0, 1fr) 20rem; } .two--wide { grid-template-columns: minmax(0, 1fr) 22rem; } }
+.stack--2 { gap: var(--spacing-2); } .stack--3 { gap: var(--spacing-3); } .stack--4 { gap: var(--spacing-4); } .stack--5 { gap: var(--spacing-5); }
+.row--between { justify-content: space-between; } .row--gap { gap: var(--spacing-2) var(--spacing-3); }
+.grow { flex: 1 1 0; min-width: 0; }
+
+/* Aide en bulle : le détail se lit au survol, au focus ou au toucher, jamais dans le flux */
+.tip { position: relative; display: inline-flex; vertical-align: middle; }
+.tip__b { display: inline-flex; align-items: center; justify-content: center; width: var(--size-touch-target); height: var(--size-touch-target); margin: calc(-1 * var(--spacing-3)); border-radius: var(--radius-round); color: var(--color-text-secondary); }
+.tip__b .i { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.tip__b:hover { color: var(--color-text-primary); }
+.tip__t { display: none; position: absolute; z-index: var(--z-raised); left: 50%; top: calc(100% + var(--spacing-3)); translate: -50% 0; width: max-content; max-width: min(18rem, 80vw); padding: var(--spacing-3); border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-strong); background: var(--color-surface-raised); color: var(--color-text-primary); font-size: var(--text-sm); font-weight: var(--font-weight-regular); line-height: var(--leading-snug); box-shadow: var(--shadow-md); text-align: left; }
+.tip:hover .tip__t, .tip:focus-within .tip__t { display: block; }
+.tip--r .tip__t { left: auto; right: calc(-1 * var(--spacing-3)); translate: 0 0; }
+.tip--l .tip__t { left: calc(-1 * var(--spacing-3)); translate: 0 0; }
+
+/* Profil anonyme et panneau M5 */
+.pcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-4); align-items: center; }
+.pcard__id { font-family: var(--font-display); font-weight: var(--font-weight-extrabold); font-size: var(--text-title-section); letter-spacing: var(--tracking-heading); }
+.ph { display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: var(--radius-round); background: var(--color-surface-active); color: var(--color-text-secondary); font-family: var(--font-display); font-weight: var(--font-weight-bold); }
+.ph--md { width: 2.75rem; height: 2.75rem; font-size: var(--text-sm); }
+.next { display: flex; flex-direction: column; gap: var(--spacing-3); counter-reset: step; }
+.next li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--spacing-3); align-items: start; counter-increment: step; }
+.next li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-round); border: var(--border-width-thin) solid var(--color-border-strong); font-size: var(--text-sm); font-weight: var(--font-weight-bold); }
+.mer-dlg { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.mer-dlg form { flex-direction: column; gap: var(--spacing-4); }
+.mer-dlg__h { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-3); }
+.mer-dlg__f { display: flex; flex-wrap: wrap; gap: var(--spacing-3); justify-content: flex-end; }
+@media (width < 640px) {
+  .mer-dlg { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius-card) var(--radius-card) 0 0; max-height: 90dvh; }
+  .mer-dlg__f .btn { flex: 1 1 100%; }
+}
+textarea.control { display: block; }
+.gate { display: flex; align-items: flex-start; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-md); background: var(--color-surface-muted); border: var(--border-width-thin) solid var(--color-border-default); }
+
+/* Liste des demandes et des candidatures */
+.tabs { display: flex; gap: var(--spacing-1); border-bottom: var(--border-width-thin) solid var(--color-border-default); overflow-x: auto; scrollbar-width: none; }
+.tabs a { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: var(--size-touch-target); padding: 0 var(--spacing-4); color: var(--color-text-secondary); text-decoration: none; font-weight: var(--font-weight-semibold); white-space: nowrap; }
+.tabs a:hover { color: var(--color-text-primary); background: var(--color-nav-item-hover-bg); }
+.tabs a[aria-current="page"] { color: var(--color-text-primary); }
+.tabs a[aria-current="page"]::after { content: ""; position: absolute; left: var(--spacing-2); right: var(--spacing-2); bottom: -1px; height: var(--border-width-thick); background: var(--color-nav-item-active-indicator); }
+.rq { display: grid; gap: var(--spacing-3); padding: var(--spacing-4); border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-default); background: var(--color-surface-card); }
+.rq--late { border-color: var(--color-feedback-warning-border); }
+.rq--act { border-color: var(--color-brand-subtle-border); background: var(--color-brand-subtle-bg); }
+.rq__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2) var(--spacing-3); }
+.rq__t { font-family: var(--font-display); font-weight: var(--font-weight-bold); min-width: 0; overflow-wrap: anywhere; }
+.rq__s { color: var(--color-text-secondary); font-size: var(--text-sm); }
+.rq__a { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-3); align-items: center; }
+.rq__a .btn { min-height: 2.25rem; font-size: var(--text-sm); padding-inline: var(--spacing-4); }
+.rq__m { margin: 0; padding-left: var(--spacing-3); border-left: var(--border-width-thick) solid var(--color-border-strong); color: var(--color-text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.meter { height: 0.5rem; border-radius: var(--radius-pill); background: var(--color-surface-active); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--color-text-brand); border-radius: inherit; }
+.meter--full > span { background: var(--color-feedback-warning-text); }
+.quota { display: grid; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-default); background: var(--color-surface-card); }
+
+/* Écran d'acceptation (17 §7.2, 13 RG69) */
+.acc { display: flex; flex-direction: column; gap: var(--spacing-5); max-width: var(--container-narrow); }
+.acc__ban { display: flex; gap: var(--spacing-3); align-items: flex-start; padding: var(--spacing-4); border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-brand-subtle-border); background: var(--color-brand-subtle-bg); font-weight: var(--font-weight-semibold); }
+.acc__out { display: grid; gap: var(--spacing-3); }
+@media (width >= 768px) { .acc__out { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.acc__out > div { padding: var(--spacing-4); border-radius: var(--radius-md); border: var(--border-width-thin) solid var(--color-border-default); background: var(--color-surface-card); }
+.acc__out h3 { margin-bottom: var(--spacing-2); }
+.acc__cta { display: flex; flex-wrap: wrap; gap: var(--spacing-3); }
+.acc__cta .btn { flex: 1 1 12rem; }
+.who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-3); align-items: center; }
+.sign { display: grid; gap: var(--spacing-3); justify-items: start; }
+
+/* Écart et question : la maquette ne tranche pas, elle le dit */
+.gap { display: flex; gap: var(--spacing-3); align-items: flex-start; padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-md); border: var(--border-width-thin) dashed var(--color-feedback-warning-border); background: var(--color-feedback-warning-bg); color: var(--color-text-primary); font-size: var(--text-sm); }
+.gap .i { color: var(--color-feedback-warning-icon); margin-top: 0.125rem; }
+.gap b { color: var(--color-feedback-warning-text); }
+body.is-embed .gap--doc { display: none; }
+
+/* Campagne (fiche courte) et formulaire */
+.cbar { display: flex; gap: var(--spacing-3); align-items: center; }
+.formats { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-5); }
+.recap dt { color: var(--color-text-secondary); } .recap { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
+@media (width < 640px) { .recap { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-1); } .recap dd { margin-bottom: var(--spacing-3); } }
+.saved { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-secondary); font-size: var(--text-sm); }
+
+/* Commercial */
+.bo .rq { background: var(--color-surface-card); }
+.bo .rq__a .btn { min-height: 2rem; }
+.bo .legend { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); color: var(--color-text-secondary); }
+.mer-state-sel { max-width: 12rem; }
+.demo select { color: inherit; }
+.demo select option { color: var(--color-mockup-banner-text); background: var(--color-mockup-banner-bg); }
+details.gap { display: block; }
+details.gap > summary { display: flex; align-items: center; gap: var(--spacing-2); min-height: var(--size-touch-target); margin-block: calc(-1 * var(--spacing-3)); cursor: pointer; list-style: none; }
+details.gap > summary::-webkit-details-marker { display: none; }
+details.gap[open] > summary { margin-bottom: 0; }
+details.gap > p { margin-top: var(--spacing-2); }
+details.gap code { font-family: var(--font-mono); }
+.mer-dlg .field { border: 0; padding: 0; margin: 0; }
+fieldset.field > legend { padding: 0; margin-bottom: var(--spacing-1); }
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+.errsum:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }

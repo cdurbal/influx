@@ -1,0 +1,389 @@
+{
+  "meta": {
+    "applications": "My applications",
+    "relations": "Introductions",
+    "requests": "Requests"
+  },
+  "applications": {
+    "title": "My applications",
+    "lead": "Follow each of your applications, from sending to the answer.",
+    "counter": {
+      "label": "Active applications",
+      "value": "{used} active of {cap}",
+      "detail": "Detail",
+      "tip": "Counts in your {cap}: an application that is sent, under review or forwarded to the brand. A draft, an open introduction or a finished application does not count.",
+      "full": "Maximum reached",
+      "fullText": "Withdraw an application or wait for an answer to send a new one."
+    },
+    "tabs": {
+      "label": "Your applications",
+      "active": "Active",
+      "done": "Finished",
+      "emptyActive": "No active application.",
+      "emptyDone": "No finished application."
+    },
+    "untitled": "Untitled campaign",
+    "badge": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "forwarded": "Approved",
+      "open": "Open",
+      "rejected": "Not forwarded",
+      "withdrawn": "Withdrawn",
+      "closed": "Closed"
+    },
+    "state": {
+      "draft": "Draft saved",
+      "sent": "Sent — under review by INFLUXX, answer within 1 business day.",
+      "late": "Your application is taking longer than expected. An INFLUXX sales agent is handling it.",
+      "forwarded": "Approved by INFLUXX and forwarded to the brand.",
+      "open": "Introduction open — reference {reference}",
+      "rejected": "INFLUXX did not forward this application: {reason}.",
+      "withdrawn": "You withdrew this application.",
+      "withdrawnOn": "You withdrew this application on {date}.",
+      "closed": "This application is closed: {cause}."
+    },
+    "sentOn": "Sent on {date}.",
+    "reason": {
+      "application_off_brief": "it does not match the campaign brief",
+      "application_contact_details": "it contains contact details, while everything happens in INFLUXX",
+      "application_motive_insufficient": "your motivation is not developed enough",
+      "application_formats_mismatch": "the proposed formats do not match the campaign",
+      "application_profile_outdated": "your profile is not up to date",
+      "application_audience_mismatch": "the audience of your profile does not match this campaign",
+      "application_already_in_progress": "a process is already under way for this campaign",
+      "application_unlawful_content": "its content does not comply with the terms of use",
+      "generic": "it cannot be forwarded as it stands"
+    },
+    "cause": {
+      "campaign_closed": "this campaign is no longer open",
+      "deadline_passed": "the application deadline has passed",
+      "no_follow_up": "INFLUXX closed this application, without follow-up"
+    },
+    "reapply": "Apply again",
+    "reapplyLabel": "Apply again to {title}",
+    "withdraw": {
+      "action": "Withdraw",
+      "actionLabel": "Withdraw the application to {title}",
+      "title": "Withdraw your application?",
+      "lead": "The brand will not know about it if it has not received it yet. This frees a place among your active applications.",
+      "cancel": "Keep it",
+      "confirm": "Withdraw my application",
+      "busy": "Withdrawing…",
+      "failed": "The withdrawal did not go through. Your application is still in place: try again.",
+      "done": "Done. Your application is withdrawn.",
+      "announce": "Application withdrawn. A place is freed among your active applications.",
+      "gone": "This application can no longer be withdrawn. The list is up to date."
+    },
+    "loading": "Reading your applications",
+    "failed": "Your applications could not be loaded.",
+    "retry": "Try again",
+    "empty": {
+      "title": "You have not applied yet",
+      "body": "Browse the open campaigns and apply to the ones that suit you.",
+      "action": "See the campaigns"
+    }
+  },
+  "action": {
+    "title": "Introduction",
+    "request": "Request an introduction",
+    "available": "An INFLUXX sales agent checks it, then you both accept. Nothing is shared before that.",
+    "availableTip": "No conversation opens without a sales agent's approval and then the acceptance of both parties. Never an email or a phone number.",
+    "detail": "Detail",
+    "requested": "Request sent on {date}.",
+    "open": "Introduction open",
+    "openNote": "You have both accepted. Identities are revealed.",
+    "unpublished": "Publish your brand profile to request an introduction.",
+    "unpublishedAction": "Complete the profile",
+    "capped": "You have {cap} requests in the queue, which is the maximum. Withdraw one or wait for an answer.",
+    "loading": "Reading the state of the introduction",
+    "failed": "The state of the introduction could not be read.",
+    "retry": "Try again"
+  },
+  "panel": {
+    "title": "Request an introduction",
+    "profile": "Profile {alias}",
+    "campaign": "Campaign",
+    "optional": "Optional",
+    "noCampaign": "No campaign",
+    "untitledCampaign": "Untitled campaign",
+    "campaignsFailed": "Your campaigns could not be read: the request can go without a campaign.",
+    "message": "Your message",
+    "required": "Required",
+    "messageHelp": "Why this creator? Leave out any address, number or link: everything happens in INFLUXX.",
+    "messageTip": "This text is read by the INFLUXX sales agent who handles your request. It is not passed on as is.",
+    "messageMinimum": "{min} characters at least.",
+    "counter": "{count} / {max}",
+    "nextTitle": "What happens next",
+    "next1": "An INFLUXX sales agent reviews your request. Answer within 1 business day.",
+    "next2": "If they approve it, the creator is invited to accept. They see nothing until then.",
+    "next3": "Once you have both accepted, identities are revealed and a conversation opens with your sales agent. Never an email or a phone number.",
+    "consent": "I accept this introduction. My identity and my profile information will be shared with the other party at the moment theirs is shared with me. I have read the terms of service (version {version} of {date}), including the non-circumvention clause.",
+    "termsLoading": "Reading the terms of service in force",
+    "termsFailed": "The terms of service could not be read. Try again to send your request.",
+    "readTerms": "Read the terms",
+    "newTab": "(new tab)",
+    "cancel": "Cancel",
+    "submit": "Send the request",
+    "sending": "Sending…",
+    "summary": "Your request is not complete",
+    "error": {
+      "empty": "Write a message for the sales agent.",
+      "tooShort": "Write at least {min} characters for the sales agent.",
+      "consent": "Tick the terms of service box.",
+      "consentField": "Tick the box to send your request.",
+      "staleTerms": "The terms of service have changed. Read the new version, then tick the box again.",
+      "unavailable": "This profile or this campaign is no longer available for a request. Your message is kept.",
+      "rateLimited": "Too many requests in a short time. Wait a moment, your message is kept.",
+      "failed": "The request did not go. Your message is kept: try again."
+    },
+    "capped": "You have {cap} requests in the queue, which is the maximum. Withdraw one or wait for an answer.",
+    "invited": "An introduction with this profile is already waiting for you: it only needs your acceptance.",
+    "alreadyOpen": "You are already in touch with this profile."
+  },
+  "sent": {
+    "title": "Request sent",
+    "text": "Reference {reference}. An INFLUXX sales agent is reviewing it: answer within 1 business day.",
+    "referenceTip": "Provisional reference: the final reference is given when the introduction opens.",
+    "note": "The creator receives nothing until your request is approved. You will find its state under Requests.",
+    "signal": "Your text holds what looks like contact details. Exchanges with the creator happen in INFLUXX: the sales agent will take it into account.",
+    "announce": "Request sent. Reference {reference}.",
+    "close": "Close"
+  },
+  "application": {
+    "apply": "Apply",
+    "counter": "{used, plural, one {# active application} other {# active applications}} out of {cap}.",
+    "loading": "Reading the application conditions",
+    "failed": "The application conditions could not be read.",
+    "retry": "Try again",
+    "paused": "This campaign is paused: it takes no new application for now. Yours is kept.",
+    "closed": "Applications to this campaign are closed.",
+    "blocked": {
+      "profileDraft": "Publish your profile to be able to apply.",
+      "profileDraftAction": "Complete my profile",
+      "accountInactive": "Your account is not active: it cannot apply for now.",
+      "accountInactiveAction": "See my account",
+      "noFormat": "This campaign asks for formats your profile does not offer ({formats}).",
+      "noFormatAction": "Edit my profile",
+      "verifiedOnly": "This campaign is reserved for creators whose audience is verified on {networks}.",
+      "verifiedOnlyAction": "Request verification",
+      "alreadyApplied": "You already applied to this campaign on {date}.",
+      "alreadyAppliedUndated": "You already applied to this campaign.",
+      "alreadyAppliedAction": "See my applications",
+      "activeCapAction": "See my applications",
+      "activeCap": "You have reached {cap} active applications. Withdraw one or wait for an answer.",
+      "dailyCap": "You have reached {cap} new applications in 24 hours. You can apply again on {date}.",
+      "dailyCapUndated": "You have reached the limit of new applications in 24 hours. Try again later.",
+      "campaignAttempts": "You have already used the applications allowed for this campaign.",
+      "closed": "Applications to this campaign are closed."
+    },
+    "page": {
+      "title": "Apply · {campaign}",
+      "lead": "{brand}. Your application is reviewed by an INFLUXX sales agent before it is passed on to the brand.",
+      "back": "Back to the campaign",
+      "backPrefix": "Go back:",
+      "untitled": "Untitled campaign",
+      "loading": "Preparing your application",
+      "failed": "Your application could not be prepared.",
+      "blocked": "You cannot apply to this campaign for now.",
+      "toCampaign": "See the campaign"
+    },
+    "form": {
+      "required": "Required",
+      "optional": "Optional",
+      "pitch": "Your motivation",
+      "pitchRequired": "Required, {min} characters at least",
+      "pitchHelp": "Say what makes you relevant for this campaign. No address, no number, no link.",
+      "counter": "{count} / {max}",
+      "concept": "Your content idea",
+      "conceptHelp": "A content idea for the brand, if you have one.",
+      "formats": "Formats offered",
+      "formatsTip": "Only the formats both asked for by the campaign and present on your profile are offered.",
+      "detail": "Detail",
+      "gift": "I accept the consideration in kind the campaign provides.",
+      "available": "I am available over the period: from {start} to {end}.",
+      "availableOpen": "I am available over the period of the campaign.",
+      "consent": "I have read the terms of service (version {version} of {date}).",
+      "readTerms": "Read the terms",
+      "newTab": "(new tab)",
+      "termsLoading": "Reading the terms of service in force",
+      "termsFailed": "The terms of service could not be read. Try again to send your application.",
+      "review": "Check my application",
+      "saveAndLeave": "Save and leave",
+      "signal": "This text seems to hold contact details. Exchanges happen in INFLUXX: the sales agent may decline the application."
+    },
+    "profile": {
+      "title": "Your profile, attached to the application",
+      "note": "The sales agent reads your profile as brands will see it: nothing to type again here.",
+      "verified": "Verified account",
+      "see": "See my profile",
+      "loading": "Reading your profile",
+      "failed": "Your profile could not be read here; it is attached as it is published."
+    },
+    "draft": {
+      "idle": "Draft saved automatically",
+      "saving": "Saving the draft…",
+      "saved": "Draft saved at {time}",
+      "failed": "Draft not saved: what you typed stays here.",
+      "retry": "Try again",
+      "resumed": "Draft resumed from {date}.",
+      "notApplication": "A draft is not an application.",
+      "tip": "INFLUXX does not see it, nor does the brand, and it does not count in your {cap} active applications.",
+      "tipUncounted": "INFLUXX does not see it, nor does the brand, and it does not count in your active applications."
+    },
+    "errors": {
+      "summary": "Your application is not complete",
+      "pitchEmpty": "Write your motivation: {min} characters at least.",
+      "pitchShort": "Your motivation must be at least {min} characters long ({count} now).",
+      "pitchLong": "Your motivation is longer than {max} characters.",
+      "conceptLong": "Your content idea is longer than {max} characters.",
+      "formats": "Choose at least one format.",
+      "gift": "Accept the consideration the campaign provides.",
+      "available": "Confirm you are available over the period.",
+      "consent": "Tick the terms of service box.",
+      "staleTerms": "The terms of service have changed. Read the new version, then tick the box again.",
+      "formatsChanged": "The possible formats have changed: choose at least one among those offered.",
+      "unavailable": "This campaign no longer takes your application. What you typed stays in the draft.",
+      "rateLimited": "Too many tries in a short time. Wait a moment, your application is kept.",
+      "failed": "The application did not go. What you typed is kept: try again.",
+      "capped": "You have reached the application limit. Withdraw one or wait for an answer.",
+      "invited": "An INFLUXX sales agent already offered you this campaign: the introduction is waiting for your answer.",
+      "alreadyOpen": "You are already in touch with this brand for this campaign."
+    },
+    "submit": {
+      "notice": "The brand will only receive your application after INFLUXX approves it."
+    },
+    "recap": {
+      "title": "Check your application",
+      "lead": "Nothing is sent yet.",
+      "campaign": "Campaign",
+      "campaignValue": "{title} · {brand}",
+      "formats": "Formats",
+      "pitch": "Motivation",
+      "concept": "Content idea",
+      "conceptEmpty": "Not provided",
+      "gift": "Consideration in kind",
+      "giftValue": "Accepted",
+      "availability": "Availability",
+      "availabilityValue": "Confirmed",
+      "remuneration": "Remuneration",
+      "remunerationValue": "Specified by your sales agent, commission included.",
+      "validation": "Your application is reviewed by an INFLUXX sales agent before it is passed on to the brand.",
+      "contact": "Your text seems to hold contact details. Exchanges happen in INFLUXX. You can send it anyway; the sales agent may decline it.",
+      "counter": "It will count among your {cap} active applications ({next} out of {cap}).",
+      "send": "Send my application",
+      "sending": "Sending…",
+      "edit": "Edit"
+    },
+    "status": {
+      "sent": "Application sent. An INFLUXX sales agent is reviewing it: answer within 1 business day. It counts for {used} out of {cap}.",
+      "sentUncounted": "Application sent. An INFLUXX sales agent is reviewing it: answer within 1 business day."
+    },
+    "sent": {
+      "title": "Application sent",
+      "reference": "Provisional reference {reference}.",
+      "referenceTip": "Provisional reference: the final reference is given when the introduction opens.",
+      "signal": "Your text seems to hold contact details. Exchanges with the brand happen in INFLUXX: the sales agent will take it into account.",
+      "back": "Back to campaigns",
+      "toApplications": "See my applications",
+      "announce": "Application sent. Reference {reference}."
+    }
+  },
+  "relations": {
+    "title": "Introductions",
+    "items": {
+      "advertiserRequests": {
+        "title": "Requests",
+        "sub": "The requests you made to creators, and where they stand."
+      }
+    },
+    "waiting": "{count, plural, one {# request pending} other {# requests pending}}"
+  },
+  "requests": {
+    "title": "Requests",
+    "back": "Introductions",
+    "backPrefix": "Back to",
+    "lead": "Each request is checked by an INFLUXX sales agent before it is forwarded to the creator.",
+    "listLabel": "Your requests",
+    "loading": "Reading your requests",
+    "failed": "Your list of requests could not be loaded. They are not lost.",
+    "retry": "Try again",
+    "untitled": "Untitled campaign",
+    "noCampaign": "No campaign",
+    "creator": "Profile {alias}",
+    "creatorErased": "Profile deleted",
+    "filters": {
+      "label": "Filter your requests",
+      "status": "Status",
+      "statuses": {
+        "all": "All",
+        "waiting": "Awaiting an answer",
+        "open": "Open",
+        "over": "Finished"
+      },
+      "campaign": "Campaign",
+      "allCampaigns": "All campaigns",
+      "none": "No request matches these filters.",
+      "clear": "Clear the filters"
+    },
+    "counter": {
+      "label": "Pending requests",
+      "value": "{used, plural, one {# request pending} other {# requests pending}} of {cap}",
+      "full": "Maximum reached",
+      "fullText": "Withdraw a request or wait for an answer to make a new one."
+    },
+    "badge": {
+      "review": "Under review",
+      "validated": "Approved",
+      "open": "Open",
+      "refused": "Not forwarded",
+      "declined": "Not opened",
+      "withdrawn": "Withdrawn",
+      "closed": "Closed"
+    },
+    "state": {
+      "review": "Under review by INFLUXX. Answer within 1 business day.",
+      "late": "Your request is taking longer than expected. An INFLUXX sales agent is handling it.",
+      "validated": "Approved by INFLUXX.",
+      "open": "Introduction open — reference {reference}",
+      "refused": "INFLUXX did not forward this request. {reason}",
+      "declined": "INFLUXX could not open this introduction.",
+      "withdrawn": "You withdrew this request.",
+      "withdrawnOn": "You withdrew this request on {date}.",
+      "closed": "This introduction is closed."
+    },
+    "reason": {
+      "off_brief": "This creator does not match what you describe.",
+      "motive_insufficient": "Your reason does not let us prepare the introduction. Tell us what you expect from this creator.",
+      "contact_details_in_text": "Your message contains an address, a number or a link. Exchanges with the creator take place in INFLUXX, once the introduction is open.",
+      "campaign_closed": "The campaign attached is no longer open.",
+      "creator_unavailable": "This creator is not available for this request.",
+      "duplicate": "An introduction is already under way with this creator.",
+      "account_unavailable": "This creator is not available.",
+      "generic": "It cannot be forwarded as it stands."
+    },
+    "sentOn": "Sent on {date}.",
+    "waitingOther": "You accepted on {date}. We are waiting for the other party's answer.",
+    "notCorrectable": "This decision cannot be corrected.",
+    "retryAction": "Start again differently",
+    "retryLabel": "Start again differently with {subject}",
+    "withdraw": {
+      "action": "Withdraw",
+      "actionLabel": "Withdraw the request to {subject}",
+      "title": "Withdraw this request?",
+      "lead": "The creator will not know about it if it was not forwarded yet. This frees a place among your pending requests.",
+      "cancel": "Keep it",
+      "confirm": "Withdraw my request",
+      "busy": "Withdrawing…",
+      "failed": "The withdrawal did not go through. Your request stays in place: try again.",
+      "done": "Done. Your request is withdrawn.",
+      "announce": "Request withdrawn. A place is freed among your pending requests.",
+      "gone": "This request can no longer be withdrawn. The list is up to date."
+    },
+    "empty": {
+      "title": "No request yet",
+      "body": "Search for a creator, open the anonymous profile and ask for an introduction.",
+      "action": "Search for creators"
+    }
+  }
+}

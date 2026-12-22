@@ -167,6 +167,13 @@ export const openCampaignRecordResponseSchema = z.strictObject({
   brand: campaignBrandViewSchema,
   remunerationNotice: z.literal(CAMPAIGN_REMUNERATION_NOTICE),
   comparedFacts: comparedFactsSchema,
+  /**
+   * l4b/modele.md §5 (11 RG8, RG65): present only when the record is served to its sole applicant
+   * outside the open door (the campaign full, closed to applications or paused): read only, no
+   * application possible; `paused` for the mention of RG8. Absent on an open record.
+   */
+  applicationsClosed: z.literal(true).optional(),
+  paused: z.boolean().optional(),
 });
 export type OpenCampaignRecordResponse = z.infer<
   typeof openCampaignRecordResponseSchema

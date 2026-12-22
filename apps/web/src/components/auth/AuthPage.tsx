@@ -28,6 +28,10 @@ const PAGE_TITLES = {
   advertiserCampaign: "campaign.meta.form",
   advertiserCampaignPreview: "campaign.meta.preview",
   creatorBrandPage: "campaign.meta.brandPage",
+  creatorApplication: "campaign.meta.apply",
+  creatorApplications: "introductions.meta.applications",
+  advertiserRelations: "introductions.meta.relations",
+  advertiserRequests: "introductions.meta.requests",
   advertiserCreators: "creatorSearch.meta.search",
   advertiserCreatorProfile: "creatorSearch.meta.profile",
   advertiserShortlists: "creatorSearch.meta.shortlists",
@@ -109,7 +113,8 @@ export function AuthMessages({
  * "mon compte" (the blocking terms screen, 17 §6.7, can show on any page), `member` for the shell,
  * `brandProfile` for the brand's profile (17 §4.2) and its labels of lists, `creatorProfile` for the
  * creator's (17 §5.2), `verification` for the badge of a creator's network line (L2E, 08 RG93),
- * `campaign` for the campaigns of a brand (17 §4.3, L3B).
+ * `campaign` for the campaigns of a brand (17 §4.3, L3B), `creatorSearch` for the search of a brand (L3F),
+ * `introductions` for the request of a brand and the application of a creator (L4B).
  */
 export function SpaceMessages({
   locale,
@@ -127,6 +132,7 @@ export function SpaceMessages({
     verification,
     campaign,
     creatorSearch,
+    introductions,
   } = MESSAGES[locale];
   return (
     <NextIntlClientProvider
@@ -139,6 +145,7 @@ export function SpaceMessages({
         verification,
         campaign,
         creatorSearch,
+        introductions,
       }}
     >
       {children}

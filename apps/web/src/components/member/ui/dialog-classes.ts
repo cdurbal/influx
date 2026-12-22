@@ -7,10 +7,16 @@
 // edges. The sizes are the keys of their object, not quoted strings (TK7.2).
 import { cn } from "@/components/ui/class-names";
 
-/** The two widths of C27: 30 rem for a confirmation, 34 rem when the dialog holds more. */
+/**
+ * The widths of C27: 30 rem for a confirmation, 34 rem when the dialog holds more; `sheet`, 34 rem and 85 % of the
+ * height at most, a drawer from the bottom edge below 768 px, as wide as the screen, its lower corners square
+ * (the panel of a request, jalons/l4b line 05).
+ */
 const DIALOG_SIZE_CLASSES = {
   confirm: "w-(--container-dialog)",
   wide: "w-(--container-confirm)",
+  sheet:
+    "w-(--container-confirm) max-h-(--size-overlay-max) max-md:mb-0 max-md:w-full max-md:max-w-full max-md:rounded-b-none",
 };
 
 export type DialogSize = keyof typeof DIALOG_SIZE_CLASSES;

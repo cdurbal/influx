@@ -271,6 +271,9 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
       select key, value from backoffice.operational_settings order by key`;
     expect(Object.fromEntries(rows.map((row) => [row.key, row.value]))).toEqual(
       {
+        // 0418 (L4B line 01): the inactivity of a draft (l4b/modele §3) and P5 (§1)
+        application_draft_retention_days: 30,
+        contact_request_max_active_per_advertiser: 10,
         // 0402 (L4A line 02): the caps of the applications and the proposals (l4a/modele §9)
         application_max_active_per_campaign: 30,
         application_max_active_per_creator: 10,

@@ -89,16 +89,18 @@ describe("TD2.1: five entries at most per role, in a fixed order (17 §2.1)", ()
     }
   });
 
-  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F) and Compte for a brand, Accueil, Campagnes (L3D) and Compte for a creator", () => {
+  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F), Relations (L4B) and Compte for a brand, Accueil, Campagnes (L3D), Candidature (L4B) and Compte for a creator", () => {
     expect(navItemsOf("advertiser")).toEqual([
       { entry: "home", page: "advertiserHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
       { entry: "creators", page: "advertiserCreators" },
+      { entry: "relations", page: "advertiserRelations" },
       { entry: "account", page: "accountHub" },
     ]);
     expect(navItemsOf("creator")).toEqual([
       { entry: "home", page: "creatorHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
+      { entry: "applications", page: "creatorApplications" },
       { entry: "account", page: "accountHub" },
     ]);
   });
@@ -165,11 +167,15 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserCampaign: "campaigns",
     advertiserCampaignPreview: "campaigns",
     creatorBrandPage: "campaigns",
+    creatorApplication: "campaigns",
+    creatorApplications: "applications",
     advertiserCreators: "creators",
     advertiserCreatorProfile: "creators",
     advertiserShortlists: "creators",
     advertiserShortlist: "creators",
     advertiserSelectionRequest: "creators",
+    advertiserRelations: "relations",
+    advertiserRequests: "relations",
     accountHub: "account",
     accountDetails: "account",
     accountProfile: "account",
@@ -319,6 +325,11 @@ describe("TD2.5: the space a page demands (17 §2.5, 05 RG66)", () => {
     expect(spaceRedirectOf("creatorHome", "creator")).toBeNull();
     // the page of the brand of an open campaign is a creator's: a brand is sent home (RUI-05, E05b.1)
     expect(spaceOf("creatorBrandPage")).toBe("creator");
+    expect(spaceOf("creatorApplication")).toBe("creator");
+    expect(spaceOf("creatorApplications")).toBe("creator");
+    expect(spaceRedirectOf("creatorApplications", "advertiser")).toBe(
+      "advertiserHome",
+    );
     expect(spaceRedirectOf("creatorBrandPage", "advertiser")).toBe(
       "advertiserHome",
     );
@@ -401,14 +412,11 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
       "accountSessions",
       "accountData",
     ]);
-    for (const entry of [
-      "home",
-      "campaigns",
-      "applications",
-      "relations",
-    ] as const) {
+    for (const entry of ["home", "campaigns", "applications"] as const) {
       expect(subEntriesOf(entry), entry).toEqual([]);
     }
+    // "Relations" shows its one sub-entry alone since L4B-08, "Conversations" waits for L4F (D74)
+    expect(subEntriesOf("relations")).toEqual(["advertiserRequests"]);
     // "Créateurs" has its sub-menu since L3F, commit 11: the search, then "Mes sélections" (D74)
     expect(subEntriesOf("creators")).toEqual([
       "advertiserCreators",
@@ -523,6 +531,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       advertiserCampaign: "advertiserCampaigns",
       advertiserCampaignPreview: "advertiserCampaigns",
       creatorBrandPage: "advertiserCampaigns",
+      creatorApplication: "advertiserCampaigns",
       advertiserSelectionRequest: "advertiserCreators",
       advertiserCreatorProfile: "advertiserCreators",
       advertiserShortlist: "advertiserShortlists",

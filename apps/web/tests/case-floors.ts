@@ -5,6 +5,8 @@
 // floor is done in a commit whose message says which cases disappear and why (18 §3 rule 2).
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-view.test.ts": 23,
+  "tests/application-form.test.ts": 23,
+  "tests/applications-view.test.ts": 35,
   "tests/auth-steps.test.ts": 16,
   "tests/brand-links.test.ts": 9,
   "tests/client-links.test.ts": 40,
@@ -36,6 +38,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/error-notice.test.ts": 3,
   "tests/frozen-keys.test.ts": 16,
   "tests/guards.test.ts": 91,
+  "tests/introduction-request.test.ts": 29,
   "tests/journey-memory.test.ts": 18,
   "tests/lot3bis-tokens.test.ts": 7,
   "tests/motion-acceptance.test.ts": 6,
@@ -47,7 +50,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/member-home-view.test.ts": 18,
   "tests/member-lists.test.ts": 25,
   "tests/member-nav-ui.test.ts": 12,
-  "tests/member-nav.test.ts": 36,
+  "tests/member-nav.test.ts": 37,
   "tests/member-pass-through.test.ts": 71,
   "tests/member-reading.test.ts": 11,
   "tests/member-structure.test.ts": 31,
@@ -59,6 +62,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/open-campaigns-view.test.ts": 18,
   "tests/recette-data.test.ts": 12,
   "tests/relay-client.test.ts": 7,
+  "tests/requests-view.test.ts": 20,
   "tests/relay.test.ts": 81,
   "tests/route-models.test.ts": 2,
   "tests/selection-gesture.test.ts": 6,

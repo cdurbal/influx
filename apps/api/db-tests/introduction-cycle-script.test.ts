@@ -3,12 +3,15 @@
 // on the local stack as a real process, the way it runs on staging at the close of the milestone.
 // It must reach the reveal by the three origins, print one line per step without a name, an address
 // or a secret, refuse production, and leave nothing behind (one transaction, always rolled back).
+// L4B-09 (jalons/l4b line 09): its `--file` mode, the one the close of the milestone runs on staging, is
+// played here the same way: it COMMITS the request of a brand (A1) and the application of a creator (B1), reads
+// the projection of the other party, and writes nothing else. The run is removed by the test afterwards.
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
-import { sharedMigrationRole } from "./support.ts";
+import { localSuperuser, sharedMigrationRole } from "./support.ts";
 
 const API_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -117,6 +120,152 @@ describe("L4A-T12 the whole cycle replayed by one script, in a transaction alway
     expect(unmarked.code).not.toBe(0);
     expect(`${unmarked.stdout}${unmarked.stderr}`).not.toContain(
       "cycle replayed",
+    );
+  });
+});
+
+// L4B-09: the filing mode. The people and the campaign it writes carry "L4B 09" in their names.
+const CHILD_TABLES = [
+  "campaign_key_messages",
+  "campaign_deliverables",
+  "campaign_usage_territories",
+  "campaign_audience_countries",
+  "campaign_audience_languages",
+  "campaign_audience_bands",
+  "campaign_audience_age_bands",
+  "campaign_topics",
+  "campaign_requested_items",
+] as const;
+
+/** What a committed run of the filing mode leaves, removed: the introductions, then the campaign, then the people retired. */
+async function removeTheFiling(): Promise<void> {
+  const sql = localSuperuser();
+  await sql.begin(async (tx) => {
+    await tx`set local session_replication_role = replica`;
+    const accounts = (
+      await tx<{ id: string }[]>`
+        select id::text from identity.accounts where display_name = 'L4B 09 Person'`
+    ).map((row) => row.id);
+    const ids = (
+      await tx<{ id: string }[]>`
+        select id::text from matching.introductions
+         where advertiser_account_id = any(${accounts}::uuid[])
+            or creator_account_id = any(${accounts}::uuid[])`
+    ).map((row) => row.id);
+    await tx`delete from identity.terms_acceptances where introduction_id = any(${ids}::uuid[])`;
+    await tx`
+      delete from matching.interest_submission_formats
+       where submission_id in (select id from matching.interest_submissions
+                                where introduction_id = any(${ids}::uuid[]))`;
+    await tx`delete from matching.interest_submissions where introduction_id = any(${ids}::uuid[])`;
+    await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
+    await tx`delete from matching.contact_request_quotas where advertiser_account_id = any(${accounts}::uuid[])`;
+    await tx`delete from matching.application_quotas where creator_account_id = any(${accounts}::uuid[])`;
+    const campaigns = `(select id from campaigns.campaigns where title = 'L4B 09 campaign title')`;
+    for (const table of CHILD_TABLES) {
+      await tx.unsafe(
+        `delete from campaigns.${table} where campaign_id in ${campaigns}`,
+      );
+    }
+    await tx.unsafe(
+      `delete from campaigns.campaign_published_snapshots where campaign_id in ${campaigns}`,
+    );
+    await tx.unsafe(
+      `delete from campaigns.campaign_review_entries where campaign_id in ${campaigns}`,
+    );
+    await tx`delete from campaigns.campaigns where title = 'L4B 09 campaign title'`;
+    await tx`
+      update profiles.creator_public_profiles set status = 'draft'
+       where status = 'published' and account_id = any(${accounts}::uuid[])`;
+    await tx`
+      update profiles.advertiser_profiles set status = 'draft'
+       where status = 'published' and account_id = any(${accounts}::uuid[])`;
+  });
+}
+
+describe("L4B-09 the filing mode: a request and an application committed, nothing at the other party (03 C(18), T14; 18 TM3.3)", () => {
+  it("files A1 and B1 in the queue, reads the other party's projection, writes no conversation, deal nor e-mail, and leaves the role grant as it was", async () => {
+    const sql = sharedMigrationRole();
+    const grant = async () => {
+      const [row] = await sql<{ allowed: boolean }[]>`
+        select pg_has_role(current_user, 'influx_app', 'SET') as allowed`;
+      return row?.allowed;
+    };
+    const before = await grant();
+    try {
+      const result = await play(["--local", "--file"]);
+      expect(result.stdout).not.toMatch(/DEVIATION|FAILED/);
+      expect(result.code).toBe(0);
+      const lines = result.stdout.split("\n");
+      for (const id of ["A1", "B1"]) {
+        const found = lines.filter((line) => line.startsWith(`${id} `));
+        expect(found, id).toHaveLength(2);
+        expect(found[0], id).toMatch(
+          / ok {2}status=pending_review .*revealed=no owner=no conversations=0 participants=0 messages=0 deals=0 /,
+        );
+        expect(found[1], id).toContain(
+          "other=0 lines (list), refused 42501 (by identifier)",
+        );
+      }
+      expect(result.stdout).toContain("A1 and B1 are in the queue");
+      expect(lines.at(-2)).toBe("deposit filed: 2 entries, 5 steps");
+      expect(await grant()).toBe(before);
+
+      // the base keeps them: two entries waiting for the commercial, and nothing beside them
+      const [kept] = await sql<Record<string, number>[]>`
+        select (select count(distinct i.id)::int from matching.introductions i
+                 join identity.accounts a on a.id in (i.advertiser_account_id, i.creator_account_id)
+                where a.display_name = 'L4B 09 Person' and i.status = 'pending_review') as filed,
+               (select count(*)::int from messaging.conversations c
+                 join matching.introductions i on i.id = c.introduction_id
+                 join identity.accounts a on a.id = i.creator_account_id
+                where a.display_name = 'L4B 09 Person') as conversations,
+               (select count(*)::int from billing.deals d
+                 join matching.introductions i on i.id = d.introduction_id
+                 join identity.accounts a on a.id = i.creator_account_id
+                where a.display_name = 'L4B 09 Person') as deals,
+               (select count(*)::int from matching.introduction_emails e
+                 join matching.introductions i on i.id = e.introduction_id
+                 join identity.accounts a on a.id = i.creator_account_id
+                where a.display_name = 'L4B 09 Person') as emails`;
+      expect(kept).toEqual({ filed: 2, conversations: 0, deals: 0, emails: 0 });
+    } finally {
+      await removeTheFiling();
+    }
+  });
+
+  it("prints no name, no address, no identifier and no secret, and the replay's own words stay at zero", async () => {
+    try {
+      const result = await play(["--local", "--file"]);
+      expect(result.code).toBe(0);
+      const everything = `${result.stdout}\n${result.stderr}`;
+      expect(everything).not.toMatch(
+        /@|example\.test|cadaero|L4B 09|postgres:\/\//,
+      );
+      expect(everything).not.toMatch(
+        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
+      );
+      expect(everything).not.toMatch(/password|secret|token|key/i);
+    } finally {
+      await removeTheFiling();
+    }
+  });
+
+  it("refuses production, a base that is neither the local stack nor staging, and the staging base without its marker, before it files anything", async () => {
+    const production = await play(["--local", "--file"], {
+      INFLUX_ENV: "production",
+    });
+    expect(production.code).not.toBe(0);
+    expect(production.stdout).not.toContain("deposit filed");
+    const outside = await play(["--local", "--file"], {
+      SUPABASE_URL: "https://abcdefghijklmnop.supabase.co",
+    });
+    expect(outside.code).not.toBe(0);
+    expect(outside.stdout).not.toContain("deposit filed");
+    const unmarked = await play(["--file"]);
+    expect(unmarked.code).not.toBe(0);
+    expect(`${unmarked.stdout}${unmarked.stderr}`).not.toContain(
+      "deposit filed",
     );
   });
 });

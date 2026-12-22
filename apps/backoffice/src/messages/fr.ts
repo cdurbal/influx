@@ -2021,6 +2021,7 @@ export const messages = {
           badge_lifecycle: "Péremption des badges",
           campaign_closure: "Clôture automatique des campagnes",
           supply_counters: "Compteurs de masse critique",
+          application_draft_purge: "Purge des brouillons de candidature",
         },
         outcomes: {
           succeeded: "réussie",
