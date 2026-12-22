@@ -114,4 +114,6 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/worker-monitor.test.ts": 2,
   // SAC-01 (SAC-T1): YouTube OAuth endpoints, read-only scopes, token lifecycle & channel identity
   "tests/youtube-auth.test.ts": 20,
+  // SAC-02 (SAC-T2): YouTube Data API v3 channel counters and recent uploads fetcher
+  "tests/youtube-data-client.test.ts": 21,
 };

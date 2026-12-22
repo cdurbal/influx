@@ -62,11 +62,12 @@ const NOT_FOUND_REASONS: ReadonlySet<string> = new Set([
   "videoNotFound",
 ]);
 /** Error codes Google returns after evaluating (and billing) a `channels.list` request. */
-const BILLED_CHANNEL_ERROR_CODES: ReadonlySet<ProviderErrorCode> = new Set([
-  "account_type_ineligible",
-  "account_not_found",
-  "account_suspended",
-]);
+export const BILLED_CHANNEL_ERROR_CODES: ReadonlySet<ProviderErrorCode> =
+  new Set([
+    "account_type_ineligible",
+    "account_not_found",
+    "account_suspended",
+  ]);
 
 /** Which Google surface answered, so a bare `403 forbidden` maps to the right closed code. */
 export type GoogleApiErrorContext = "oauth" | "channels" | "data" | "analytics";

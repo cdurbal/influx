@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | OAuth Google natif (boundedFetch, origines fermées), scopes lecture seule filtrés, items:[]→account_not_found, 403 Studio→account_type_ineligible |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | jamais search.list, quota exact, abonnés masqués NULL (jamais 0) |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | Data client: UU walk <=3 pages, videos by 50, exact quota units, NULL+hidden_by_owner, private excluded; 21 tests |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | creatorContentType, reach/impressions/saves NULL unavailable_by_api, partial_scopes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | age13-17 jetée dans le connecteur (D15), 45_plus, restricted_by_threshold |
 | 05 | 05.md | arbitrage | opus | xhigh | architecte | à faire | modele.md : badges D115 sans agent, porte D61, AL68 ; arrêt si choix manuel/OAuth ou libellé D34 |
