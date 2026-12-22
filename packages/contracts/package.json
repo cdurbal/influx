@@ -27,6 +27,7 @@
     "./creator-search-profile": "./src/creator-search-profile.ts",
     "./shortlists": "./src/shortlists.ts",
     "./selection-requests": "./src/selection-requests.ts",
+    "./introductions": "./src/introductions.ts",
     "./verification": "./src/verification.ts",
     "./social": "./src/social.ts",
     "./backoffice-auth": "./src/backoffice-auth.ts",

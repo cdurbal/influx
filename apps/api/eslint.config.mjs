@@ -6,7 +6,7 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-/** Domains of 02 §8, plus ops (D60), maintenance (E-4, J7 decision 3), privacy (E-5, J8) and social (Lot 6.1, DG-5). */
+/** Domains of 02 §8, plus ops (D60), maintenance (E-4, J7 decision 3), privacy (E-5, J8), social (Lot 6.1, DG-5) and introductions (L4B 03, the members' gestures on matching). */
 const DOMAINS = [
   "identity",
   "profiles",
@@ -22,6 +22,7 @@ const DOMAINS = [
   "maintenance",
   "privacy",
   "social",
+  "introductions",
 ];
 
 const SUPABASE = {

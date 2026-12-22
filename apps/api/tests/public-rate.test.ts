@@ -93,6 +93,12 @@ const SESSION_ROUTES: readonly string[] = [
   "DELETE /v1/me/shortlists/:id/items/:alias",
   "PUT /v1/me/shortlists/:id/items/:alias/note",
   "POST /v1/me/selection-requests",
+  // L4B 03: the members' own introductions (the address bound of the two openings: platform/member-rate.ts)
+  "POST /v1/me/contact-requests",
+  "POST /v1/me/applications",
+  "GET /v1/me/introductions",
+  "GET /v1/me/introductions/:id",
+  "POST /v1/me/introductions/:id/withdraw",
   "GET /v1/me/creator-profile",
   "PATCH /v1/me/creator-profile",
   "GET /v1/me/creator-profile/networks",

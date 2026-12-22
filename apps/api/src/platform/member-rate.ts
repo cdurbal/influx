@@ -43,6 +43,10 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/me/shortlists": 60,
   "GET /v1/me/shortlists/:id": 60,
   "POST /v1/me/selection-requests": 10,
+  // L4B 03 (l4b/modele.md §7, §8): the two openings of an introduction, a brand's contact request (1 to
+  // 25 aliases a call) and a creator's application; the caps of the account are in base (P1, P2, P5)
+  "POST /v1/me/contact-requests": 10,
+  "POST /v1/me/applications": 10,
   // L3G 09 (l3g/modele.md §8): the prefill of « Compatible creators » of an agent, a backoffice route
   // counted here like the others, before the session
   "POST /v1/bo/campaigns/:id/creator-prefill": 60,
