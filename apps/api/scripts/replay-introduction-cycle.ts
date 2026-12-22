@@ -18,6 +18,16 @@
 // transaction (the SET option of influx_app, which the migration role must give itself since a
 // hosted project grants it ADMIN only) is gone.
 //
+// FILE MODE (L4B-09, `--file`): the one mode that writes. The run of the close of L4B on staging: the
+// brand of the fake profiles asks for a creator (A1) and another creator applies to a campaign (B1), both
+// through the doors, and the transaction is COMMITTED: two entries of the queue, `pending_review`, nothing else
+// made beside them (no conversation, participant, deal nor e-mail), the campaign the application needs, and the
+// register lines of the doors. Each author reads its entry through its projection; the other party reads NOTHING of
+// it (the list holds no such line, the identifier is refused as one that is nobody's, 42501). The commercial
+// does not act: the entries wait in the queue. The SET option the migration role takes on influx_app is given
+// back before the commit (the proof reads it again); a deviation, or any failure, writes nothing. Run once per
+// close: another run files two more entries on a campaign of its own.
+//
 // Guards: refused in production (INFLUX_ENV, NODE_ENV); with --local, the loopback only; otherwise
 // the database must carry the staging marker (influx_staging.environment_marker). The people are
 // the fake profiles of staging (signup_utm_source = 'seed-fake-profiles', @cadaero.ovh) — written
@@ -123,13 +133,12 @@ async function attempt(
 }
 
 /** The door of `who`, the way apps/api takes the role; the transaction is given back to the migration role. */
-async function door(
+async function doorOutcome(
   tx: Tx,
   who: Actor,
   statement: string,
   parameters: readonly Parameter[],
-  step: string,
-): Promise<Row[]> {
+): Promise<Outcome> {
   await tx.unsafe("set local role influx_app");
   await tx.unsafe(TAKE_ROLE[who.role]);
   const claims = JSON.stringify({
@@ -154,6 +163,18 @@ async function door(
     pg_catalog.set_config('influx.account', '', true),
     pg_catalog.set_config('influx.role', '', true),
     pg_catalog.set_config('influx.aal', '', true)`;
+  return outcome;
+}
+
+/** The door of `who` when it must answer rows: a refusal is a deviation of `step`. */
+async function door(
+  tx: Tx,
+  who: Actor,
+  statement: string,
+  parameters: readonly Parameter[],
+  step: string,
+): Promise<Row[]> {
+  const outcome = await doorOutcome(tx, who, statement, parameters);
   if (!outcome.ok) {
     throw new Deviation(
       step,
@@ -652,6 +673,257 @@ async function cycle(
   await seeReference("C3", introC, creatorC);
 }
 
+// file mode (L4B-09) -------------------------------------------------------------------------------
+
+/** The words the people and the campaign a local run writes carry: not those of the replay (L4A-12). */
+const FILE_TAG = "L4B 09";
+
+const OPEN_STATEMENT =
+  "select matching.open_introduction($1::text::matching.introduction_origin, $2::text::uuid, $3::text::uuid, $4::text, $5::text::uuid[], $6::text, $7::text, $8::text, $9::text::boolean, $10::text::boolean, $11::text::jsonb) as r";
+const CARDS_STATEMENT =
+  "select r.introduction_id::text as id, r.state, r.side::text as side from matching.read_own_introduction_cards($1::text::uuid) r";
+
+/**
+ * What a member reads of one introduction through its projection: its own entry is one line in
+ * `pending`; the other party's list holds no line of it and its identifier is refused as one that is
+ * nobody's (42501 introduction_forbidden, 03 C(18), T14).
+ */
+async function readBothWays(
+  tx: Tx,
+  step: string,
+  intro: string,
+  author: Actor,
+  other: Actor,
+  line: (text: string) => void,
+): Promise<void> {
+  const own = await doorOutcome(tx, author, CARDS_STATEMENT, [intro]);
+  if (!own.ok || own.rows.length !== 1 || own.rows[0]?.state !== "pending") {
+    throw new Deviation(
+      step,
+      "the author reads its entry",
+      "one line, pending",
+      own.ok ? `${own.rows.length} lines` : own.code,
+    );
+  }
+  const list = await doorOutcome(tx, other, CARDS_STATEMENT, [null]);
+  if (!list.ok) {
+    throw new Deviation(
+      step,
+      "the other party reads its list",
+      "rows",
+      list.code,
+    );
+  }
+  const leaked = list.rows.filter((row) => row.id === intro).length;
+  if (leaked !== 0) {
+    throw new Deviation(
+      step,
+      "lines of the entry in the other party's list",
+      0,
+      leaked,
+    );
+  }
+  const byId = await doorOutcome(tx, other, CARDS_STATEMENT, [intro]);
+  if (byId.ok || byId.code !== "42501") {
+    throw new Deviation(
+      step,
+      "the other party reads the entry by its identifier",
+      "42501",
+      byId.ok ? `${byId.rows.length} lines` : byId.code,
+    );
+  }
+  line(
+    `${step.padEnd(3)} ${"read by its author, nothing at the other party".padEnd(44)} ok  author=1 line (pending) other=0 lines (list), refused 42501 (by identifier)`,
+  );
+}
+
+async function depositCycle(
+  tx: Tx,
+  allowSynthetic: boolean,
+  line: (text: string) => void,
+  introductionIds: string[],
+  ids: ProofIds,
+): Promise<void> {
+  const cast: Cast = await chooseCast(tx, allowSynthetic, FILE_TAG);
+  if (cast.source === "synthetic") {
+    ids.accounts.push(cast.brand, ...cast.creators);
+  }
+  const campaign = await publishedCampaign(
+    tx,
+    cast.brand,
+    cast.agent,
+    FILE_TAG,
+  );
+  ids.campaign = campaign;
+  line(format("0", `cast and published campaign (${cast.source} accounts)`));
+
+  const brand: Actor = { role: "advertiser", account: cast.brand, aal: "aal1" };
+  const creatorA: Actor = {
+    role: "creator",
+    account: cast.creators[0],
+    aal: "aal1",
+  };
+  const creatorB: Actor = {
+    role: "creator",
+    account: cast.creators[1],
+    aal: "aal1",
+  };
+  const filed = {
+    emails: 0,
+    status: "pending_review",
+    revealed: false,
+    owned: false,
+    conversations: 0,
+    participants: 0,
+    messages: 0,
+    deals: 0,
+    outbox: 0,
+  };
+
+  // A1. the brand asks for a creator
+  await door(
+    tx,
+    brand,
+    OPEN_STATEMENT,
+    [
+      "brand_contact_request",
+      await termsOf(tx, brand.account),
+      campaign,
+      await aliasOf(tx, creatorA.account),
+      null,
+      null,
+      PITCH,
+      null,
+      null,
+      null,
+      MEMBER_FORMATS,
+    ],
+    "A1",
+  );
+  const introA = await introductionOf(
+    tx,
+    brand.account,
+    creatorA.account,
+    campaign,
+  );
+  introductionIds.push(introA);
+  let observed = await observe(tx, introA);
+  judge("A1", observed, { ...filed, accepted: "brand" });
+  line(format("A1", "the brand asks for a creator", observed));
+  await readBothWays(tx, "A1", introA, brand, creatorA, line);
+
+  // B1. a creator applies to the campaign
+  await door(
+    tx,
+    creatorB,
+    OPEN_STATEMENT,
+    [
+      "creator_application",
+      await termsOf(tx, creatorB.account),
+      campaign,
+      null,
+      null,
+      null,
+      PITCH,
+      CONCEPT,
+      false,
+      true,
+      MEMBER_FORMATS,
+    ],
+    "B1",
+  );
+  const introB = await introductionOf(
+    tx,
+    brand.account,
+    creatorB.account,
+    campaign,
+  );
+  introductionIds.push(introB);
+  observed = await observe(tx, introB);
+  judge("B1", observed, { ...filed, accepted: "creator" });
+  line(format("B1", "the creator applies to the campaign", observed));
+  await readBothWays(tx, "B1", introB, creatorB, brand, line);
+}
+
+/** The SET option the migration role took on influx_app, given back (REVOKE SET OPTION, PostgreSQL 16). */
+async function giveBackTheRoles(tx: Tx): Promise<void> {
+  await tx.unsafe(
+    `do $$ begin execute format('revoke set option for %I from %I', 'influx_app', current_user); end $$`,
+  );
+}
+
+/**
+ * The deposit: A1 and B1 through the doors, COMMITTED. A deviation or a failure rolls the whole
+ * transaction back (nothing is written); a success is read again after the commit, by a second
+ * transaction, and the role grant is checked to be as it was.
+ */
+async function deposit(sql: postgres.Sql, local: boolean): Promise<number> {
+  const before = await canSet(sql);
+  const lines: string[] = [];
+  const introductionIds: string[] = [];
+  const ids: ProofIds = { campaign: undefined, accounts: [] };
+  const say = (text: string): void => {
+    lines.push(text);
+    process.stdout.write(`${text}\n`);
+  };
+  try {
+    await sql.begin(async (tx) => {
+      await takeTheRoles(tx);
+      await depositCycle(tx, local, say, introductionIds, ids);
+      if (!before) await giveBackTheRoles(tx);
+    });
+  } catch (error) {
+    if (!(error instanceof Deviation)) throw error;
+    const found = await proofOfRollback(sql, introductionIds, ids);
+    const remaining = Object.entries(found).filter(([, count]) => count !== 0);
+    process.stdout.write(
+      `DEVIATION at ${error.step}: ${error.what}: expected ${JSON.stringify(error.expected)}, observed ${JSON.stringify(error.observed)}\n`,
+    );
+    process.stdout.write(
+      remaining.length === 0
+        ? "nothing was written: the transaction is rolled back\n"
+        : `ROLLBACK NOT PROVEN: rows remain (${remaining.map(([table, count]) => `${table}=${count}`).join(" ")})\n`,
+    );
+    return 1;
+  }
+  if ((await canSet(sql)) !== before) {
+    process.stdout.write("FAILED: the role grant is not as it was\n");
+    return 1;
+  }
+  // after the commit: the two entries as the base holds them now
+  const [introA, introB] = introductionIds;
+  if (introA === undefined || introB === undefined) {
+    process.stdout.write("FAILED: no entry filed\n");
+    return 1;
+  }
+  const settled = await sql.begin(async (tx) => [
+    await observe(tx, introA),
+    await observe(tx, introB),
+  ]);
+  for (const [index, one] of settled.entries()) {
+    if (
+      one === undefined ||
+      one.status !== "pending_review" ||
+      one.conversations +
+        one.participants +
+        one.messages +
+        one.deals +
+        one.emails !==
+        0
+    ) {
+      process.stdout.write(
+        `FAILED: entry ${index === 0 ? "A1" : "B1"} is not as filed\n`,
+      );
+      return 1;
+    }
+  }
+  process.stdout.write(
+    `after the commit: A1 and B1 are in the queue (pending_review), no conversation, participant, deal nor e-mail; the role grant is as it was\n`,
+  );
+  process.stdout.write(`deposit filed: 2 entries, ${lines.length} steps\n`);
+  return 0;
+}
+
 async function roleOf(tx: Tx, account: string): Promise<"agent" | "admin"> {
   const [row] = await tx<{ role: "agent" | "admin" }[]>`
     select r.role::text as role from identity.account_roles r
@@ -771,7 +1043,10 @@ refuseProduction("introduction cycle replay (L4A-12)");
 const { values } = parseArgs({
   // `pnpm run x -- --a=1` may hand the `--` over: it is not an argument of this script.
   args: process.argv.slice(2).filter((argument) => argument !== "--"),
-  options: { local: { type: "boolean", default: false } },
+  options: {
+    local: { type: "boolean", default: false },
+    file: { type: "boolean", default: false },
+  },
 });
 
 let sql: postgres.Sql;
@@ -784,7 +1059,9 @@ if (values.local) {
 }
 try {
   if (!values.local) await assertStagingMarker(sql);
-  process.exitCode = await replay(sql, values.local);
+  process.exitCode = values.file
+    ? await deposit(sql, values.local)
+    : await replay(sql, values.local);
 } catch (error) {
   process.stdout.write(
     `FAILED: ${error instanceof Error ? error.message : "unknown error"}\n`,

@@ -244,6 +244,37 @@ export async function seedCreatorWithVisuals(
   return { accountId: member.accountId, ...made };
 }
 
+/**
+ * One creator signed in on this page, published and searchable in `country` with no visual (L4B-09): the account and
+ * its storefront as the sign-up writes them, a session for the browser of `page`, what `makeSearchable` gives it (an
+ * Instagram line and the `instagram_reel` format, the one a campaign of the kit asks for). The page of a brand reads
+ * its anonymous profile by `alias`; the creator reads and applies from its own.
+ */
+export async function seedMemberCreator(
+  page: Page,
+  options: { spec: CreatorSpec; country: string },
+): Promise<SearchableCreator> {
+  const member = await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  const made = await withSql((sql) =>
+    sql.begin((tx) =>
+      makeSearchable(
+        tx as unknown as Sql,
+        member.accountId,
+        options.spec,
+        options.country,
+        "l4b09",
+      ),
+    ),
+  );
+  seeded = [...seeded, member.accountId];
+  return { accountId: member.accountId, ...made };
+}
+
 /** D110: the exact audience of a second line, as the creator typed it (bands only reach a brand). */
 export const SECOND_LINE_AUDIENCE = {
   countries: [

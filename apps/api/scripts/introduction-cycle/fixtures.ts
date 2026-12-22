@@ -23,6 +23,14 @@ export type Cast = {
   source: "seeded" | "synthetic";
 };
 
+/** The words the people and the campaign of the replay of the cycle (L4A-12) carry in their names. */
+export const REPLAY_TAG = "L4A 12";
+
+/** "L4B 09" as an address or a reference reads it: "l4b-09". */
+function slugOf(tag: string): string {
+  return tag.toLowerCase().replace(/\s+/g, "-");
+}
+
 export const SEED_MARKER = "seed-fake-profiles";
 const SEED_EMAIL_PATTERN = "%@cadaero.ovh";
 
@@ -81,21 +89,22 @@ async function seededCast(
 async function syntheticAccount(
   tx: Tx,
   role: "creator" | "advertiser",
+  tag: string,
 ): Promise<string> {
   const id = randomUUID();
   await tx`
     insert into identity.accounts
       (id, auth_user_id, email, email_verified_at, country_code, preferred_language, display_name,
        is_adult_attested, adult_attested_at, declared_status)
-    values (${id}, ${randomUUID()}, ${`l4a-12-${id}@example.test`}, now(), 'FR', 'fr',
-            'L4A 12 Person', true, now(),
+    values (${id}, ${randomUUID()}, ${`${slugOf(tag)}-${id}@example.test`}, now(), 'FR', 'fr',
+            ${`${tag} Person`}, true, now(),
             ${role === "creator" ? "individual" : "business"})`;
   await tx`insert into identity.account_roles (account_id, role) values (${id}, ${role})`;
   return id;
 }
 
-async function syntheticCreator(tx: Tx): Promise<string> {
-  const id = await syntheticAccount(tx, "creator");
+async function syntheticCreator(tx: Tx, tag: string): Promise<string> {
+  const id = await syntheticAccount(tx, "creator", tag);
   await tx`
     insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
     values (${id}, profiles.new_creator_alias(), 'FR')`;
@@ -105,13 +114,14 @@ async function syntheticCreator(tx: Tx): Promise<string> {
   return id;
 }
 
-async function syntheticBrand(tx: Tx): Promise<string> {
-  const id = await syntheticAccount(tx, "advertiser");
+async function syntheticBrand(tx: Tx, tag: string): Promise<string> {
+  const id = await syntheticAccount(tx, "advertiser", tag);
   await tx`
     insert into profiles.advertiser_profiles
       (account_id, legal_name, primary_sector_code, company_size_band, website_domain, presentation,
        exclusivity_band, collaboration_rhythm, offers_non_monetary, contact_role)
-    values (${id}, 'L4A 12 Brand', 'beauty_personal_care', '11_50', 'l4a-12-brand.example',
+    values (${id}, ${`${tag} Brand`}, 'beauty_personal_care', '11_50',
+            ${`${slugOf(tag)}-brand.example`},
             'A brand of the replay of the introduction cycle, which writes its own words.', 'le_3m',
             'recurring', true, 'partnerships_influence')`;
   await tx`insert into profiles.advertiser_target_markets (account_id, slot, country_code)
@@ -141,6 +151,7 @@ async function syntheticBrand(tx: Tx): Promise<string> {
 export async function chooseCast(
   tx: Tx,
   allowSynthetic: boolean,
+  tag: string = REPLAY_TAG,
 ): Promise<Cast> {
   const agent = await pickAgent(tx);
   const seeded = await seededCast(tx);
@@ -151,11 +162,11 @@ export async function chooseCast(
     );
   }
   return {
-    brand: await syntheticBrand(tx),
+    brand: await syntheticBrand(tx, tag),
     creators: [
-      await syntheticCreator(tx),
-      await syntheticCreator(tx),
-      await syntheticCreator(tx),
+      await syntheticCreator(tx, tag),
+      await syntheticCreator(tx, tag),
+      await syntheticCreator(tx, tag),
     ],
     agent,
     source: "synthetic",
@@ -170,6 +181,7 @@ export async function publishedCampaign(
   tx: Tx,
   brand: string,
   publisher: string,
+  tag: string = REPLAY_TAG,
 ): Promise<string> {
   const [row] = await tx<{ id: string }[]>`
     insert into campaigns.campaigns
@@ -180,10 +192,10 @@ export async function publishedCampaign(
        content_review_delay, audience_gender_code, currency, remuneration_kind,
        per_creator_budget_band_code, creators_wanted, total_budget_minor, applications_close_on,
        content_due_on, starts_on, ends_on, max_applications, submitted_at)
-    values (${brand}, 'pending_review', 'L4A 12 campaign title', 'product_placement',
-            ${`L4A 12 summary ${"s".repeat(120)}`}, ${`L4A 12 brief ${"b".repeat(300)}`},
-            'L4A-12-REF', ${`L4A 12 product ${"p".repeat(20)}`}, 'sports_leisure',
-            'L4A 12 restrictions', true, 'under_100', true, 'brand', 'organic_repost', '3m',
+    values (${brand}, 'pending_review', ${`${tag} campaign title`}, 'product_placement',
+            ${`${tag} summary ${"s".repeat(120)}`}, ${`${tag} brief ${"b".repeat(300)}`},
+            ${`${slugOf(tag).toUpperCase()}-REF`}, ${`${tag} product ${"p".repeat(20)}`}, 'sports_leisure',
+            ${`${tag} restrictions`}, true, 'under_100', true, 'brand', 'organic_repost', '3m',
             'worldwide', 'none', '5bd', 'mixed', 'EUR', 'cash', '500_1000', 3, 3000000,
             (current_date + 10), (current_date + 10), (current_date + 10), (current_date + 60),
             50, now())
@@ -191,7 +203,7 @@ export async function publishedCampaign(
   if (row === undefined) throw new Error("no campaign written");
   await tx`
     insert into campaigns.campaign_key_messages (campaign_id, position, body)
-    values (${row.id}, 1, 'L4A 12 key message')`;
+    values (${row.id}, 1, ${`${tag} key message`})`;
   await tx`
     insert into campaigns.campaign_deliverables
       (campaign_id, slot, network_code, format_code, quantity)
