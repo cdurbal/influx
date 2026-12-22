@@ -2361,6 +2361,86 @@ describe("SAB-07 social sync & retention worker", () => {
       expect(payload?.avgCommentsLast12).toBe(65);
     });
 
+    const truncatedHarness = (
+      buildItems: (
+        collectedAt: string,
+      ) => NormalizedContentBatch["items"][number][],
+    ) => {
+      const harness = setupWorkerHarness({
+        fetchAccountMetrics: async () => ({
+          ok: true,
+          value: nullFigures(new Date(harness.db.nowMs).toISOString()),
+          quotaUnitsSpent: 3,
+        }),
+        fetchRecentContents: async () => {
+          const collectedAt = new Date(harness.db.nowMs).toISOString();
+          return {
+            ok: true,
+            value: {
+              ...makeContentBatch(collectedAt),
+              items: buildItems(collectedAt),
+              truncated: true,
+              nextPageToken: "next",
+            },
+            quotaUnitsSpent: 2,
+          };
+        },
+      });
+      harness.db.seedConnection(harness.cipher);
+      harness.db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+      return harness;
+    };
+
+    it("leaves posts null on a truncated batch entirely inside the 30 days, comments still derived (SAC-fix-2)", async () => {
+      const { db, syncWorker } = truncatedHarness((collectedAt) =>
+        Array.from({ length: 12 }, (_, i) =>
+          contentAt(collectedAt, i + 1, 10, `v_in_${i}`),
+        ),
+      );
+
+      await syncWorker.turn(new AbortController().signal);
+
+      const payload = db.state.accountSnapshots[0]?.payload;
+      expect(payload?.postsLast30Days).toBeNull();
+      expect(payload?.avgCommentsLast12).toBe(10);
+    });
+
+    it("derives exact posts on a truncated batch whose oldest item predates the window (SAC-fix-2)", async () => {
+      const { db, syncWorker } = truncatedHarness((collectedAt) => [
+        ...Array.from({ length: 12 }, (_, i) =>
+          contentAt(collectedAt, i + 1, 10, `v_in_${i}`),
+        ),
+        // oldest retained item, outside the window: the window is fully covered
+        contentAt(collectedAt, 40, 10, "v_old"),
+      ]);
+
+      await syncWorker.turn(new AbortController().signal);
+
+      const payload = db.state.accountSnapshots[0]?.payload;
+      expect(payload?.postsLast30Days).toBe(12);
+      expect(payload?.avgCommentsLast12).toBe(10);
+    });
+
+    it("leaves comments null on a truncated batch with fewer than 12 public items (SAC-fix-2)", async () => {
+      const { db, syncWorker } = truncatedHarness((collectedAt) => [
+        ...Array.from({ length: 11 }, (_, i) =>
+          contentAt(collectedAt, i + 1, 10, `v_pub_${i}`),
+        ),
+        // private oldest item: proves the window (any visibility) but is not a public scored item
+        {
+          ...contentAt(collectedAt, 40, 500, "v_private_old"),
+          isPublic: false,
+          isExcludedFromScoring: true,
+        },
+      ]);
+
+      await syncWorker.turn(new AbortController().signal);
+
+      const payload = db.state.accountSnapshots[0]?.payload;
+      expect(payload?.postsLast30Days).toBe(11);
+      expect(payload?.avgCommentsLast12).toBeNull();
+    });
+
     it("leaves both figures null, never 0, when the contents failed (partial sync)", async () => {
       const { db, cipher, syncWorker } = setupWorkerHarness({
         fetchAccountMetrics: async () => ({

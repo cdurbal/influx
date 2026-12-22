@@ -23,8 +23,8 @@ import type {
   SocialProvider,
 } from "./contracts.ts";
 import {
-  computeAvgCommentsLast12,
-  computePostsLast30Days,
+  computeAvgCommentsLast12FromBatch,
+  computePostsLast30DaysFromBatch,
 } from "./derived-metrics.ts";
 import { classifyProviderError, ProviderError } from "./errors.ts";
 import { dedupeScopes } from "./oauth-service.ts";
@@ -1024,7 +1024,9 @@ export function createSocialSyncWorker(
         collectedAt ??= res.value.collectedAt;
         // RG-SA35: the foundation derives the D61 figures a provider left `NULL` from the contents of
         // this very sync, at the snapshot instant. A provider value is kept; failed contents (branch
-        // above) leave both fields untouched, never 0.
+        // above) leave both fields untouched, never 0. A truncated batch (older uploads dropped) derives
+        // posts only if its oldest item predates the 30-day window, comments only from 12 public
+        // scored items; otherwise null (SAC-fix-2, EC-SAC-R-1).
         if (accountSnapshot !== null && collectedAt !== null) {
           const snapshotMs = Date.parse(collectedAt);
           if (Number.isFinite(snapshotMs)) {
@@ -1033,9 +1035,10 @@ export function createSocialSyncWorker(
               ...accountSnapshot,
               postsLast30Days:
                 postsLast30Days ??
-                computePostsLast30Days(res.value.items, snapshotMs),
+                computePostsLast30DaysFromBatch(res.value, snapshotMs),
               avgCommentsLast12:
-                avgCommentsLast12 ?? computeAvgCommentsLast12(res.value.items),
+                avgCommentsLast12 ??
+                computeAvgCommentsLast12FromBatch(res.value),
             };
           }
         }
