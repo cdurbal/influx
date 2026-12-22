@@ -1094,6 +1094,12 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.application_quotas (creator_account_id)
       values (${accountIdOf("creator", "a")})
       on conflict do nothing`;
+    // 0418 (L4B line 01): the P5 row of advertiser A (its trigger writes it with the contact request
+    // above; inserted here too, so that T2 finds a row on a stack loaded before 0418)
+    await tx`
+      insert into matching.contact_request_quotas (advertiser_account_id)
+      values (${accountIdOf("advertiser", "a")})
+      on conflict do nothing`;
     // 0407 (L4A line 07): the proposals of agent A on a past day (reset at its next proposal) and one
     // register line of a refusal of creator B, out of its 24 h window, so that T2 finds a row in both
     await tx`

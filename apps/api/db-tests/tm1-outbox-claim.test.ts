@@ -1854,6 +1854,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "ops.finish_periodic_run(uuid,smallint,ops.periodic_run_outcome,jsonb)",
       // 0125 (C5.b, J7 commit 7 review): the realignment of the hourly GoTrue pass
       "ops.gotrue_realignment_candidates(uuid,smallint,uuid)",
+      // 0418 (L4B line 01): E-4, the purge of the application drafts
+      "ops.purge_application_drafts(uuid,smallint)",
       "ops.purge_brevo_inbound_events(uuid,smallint,integer)",
       // 0137 (J8 commit 8): E-4, the purge of the exports
       "ops.purge_data_exports(uuid,smallint,integer)",

@@ -364,3 +364,17 @@ export const openRefusals = matchingSchema.table(
   },
   (table) => [primaryKey({ columns: [table.accountId, table.refusalCode] })],
 );
+
+/**
+ * 0418: P5 of a brand (l4b/modele.md §1), its contact requests in the queue or approved and not
+ * revealed, written by matching.count_contact_request() alone under its row lock; no right to any
+ * member, agent nor admin (the holder reads it through matching.read_own_counters()).
+ */
+export const contactRequestQuotas = matchingSchema.table(
+  "contact_request_quotas",
+  {
+    advertiserAccountId: uuid("advertiser_account_id").primaryKey(),
+    activeCount: integer("active_count").notNull().default(0),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+);

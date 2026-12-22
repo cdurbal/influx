@@ -68,6 +68,7 @@ import {
 import { createBrevoReads } from "./domains/maintenance/brevo-reads.ts";
 import { createBrevoReconciliation } from "./domains/maintenance/brevo-reconciliation.ts";
 import {
+  createApplicationDraftPurge,
   createBrevoInboundPurge,
   createDataExportPurge,
   createOpsRetention,
@@ -196,6 +197,8 @@ function periodicSchedulerOf(
     campaign_closure: createCampaignClosure(store),
     // 0331: the counters of critical mass of the day, which propose the opening (10 RG2, D38)
     supply_counters: createSupplyCounters(store),
+    // 0418: the drafts of a closed, rejected or erased campaign, or inactive (l4b/modele.md §3)
+    application_draft_purge: createApplicationDraftPurge(store),
   };
   if (config.brevoTransport.apiKey !== null) {
     runners.brevo_reconciliation = createBrevoReconciliation({

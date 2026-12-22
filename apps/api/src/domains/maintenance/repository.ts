@@ -10,7 +10,7 @@ import { STORAGE_BUCKETS, type StorageBucket } from "../../platform/storage.ts";
  * The closed list of ops.periodic_task (0117; data_export_purge: 0136, J8 commit 8; ops_retention:
  * 0147, J9 commit 8; storage_purge: 0205, L2B commit 09; verification_expiry: 0223, L2E commit 07;
  * badge_lifecycle: 0230, L2F commit 05; campaign_closure: 0309, L3C commit 04, its runner L3C
- * commit 06; supply_counters: 0331, L3G commit 07).
+ * commit 06; supply_counters: 0331, L3G commit 07; application_draft_purge: 0418, L4B line 01).
  */
 export const PERIODIC_TASKS = [
   "brevo_reconciliation",
@@ -23,6 +23,7 @@ export const PERIODIC_TASKS = [
   "badge_lifecycle",
   "campaign_closure",
   "supply_counters",
+  "application_draft_purge",
 ] as const;
 export type PeriodicTask = (typeof PERIODIC_TASKS)[number];
 
@@ -308,6 +309,25 @@ export async function computeSupplyCounters(
 ): Promise<number> {
   const rows = await tx.execute<{ count: number }>(
     sql`select ops.compute_supply_counters(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+/** 0418: application drafts deleted per call of ops.purge_application_drafts() at most. */
+export const APPLICATION_DRAFT_PURGE_BATCH = 1000;
+
+/**
+ * 0418 (l4b/modele.md §3): the application drafts of a closed, rejected or erased campaign, or
+ * untouched for application_draft_retention_days, deleted with their formats; the count (at most
+ * APPLICATION_DRAFT_PURGE_BATCH: call again). Only inside the open application_draft_purge run of
+ * this attempt (55000 otherwise).
+ */
+export async function purgeApplicationDrafts(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<number> {
+  const rows = await tx.execute<{ count: number }>(
+    sql`select ops.purge_application_drafts(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
   );
   return Number(rows[0]?.count ?? 0);
 }

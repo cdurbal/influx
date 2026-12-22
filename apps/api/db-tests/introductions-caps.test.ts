@@ -415,8 +415,27 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
     expect(columns).toEqual([]);
   });
 
-  it("L4A-T2 keeps a draft and its formats to their author creator: own rows written and read, another's never seen, a format of its network, deleted with the draft; no brand nor agent right", async () => {
+  it("L4A-T2 keeps a draft and its formats to their author creator: own rows read and deleted, written through save_application_draft only (0418), another's never seen, a format of its network, deleted with the draft; no brand nor agent right", async () => {
     const outcome = await scenario(async (tx) => {
+      // l4b/modele.md §3 (0418): the creator writes through save_application_draft(); here the
+      // migration role writes the rows the creator then reads and deletes (EC-L4B-01-3)
+      await tx`
+        insert into matching.application_drafts (creator_account_id, campaign_id, pitch)
+        values (${creatorA}, ${CAMPAIGN_IDS.a}, 'short on purpose'),
+               (${creatorB}, ${CAMPAIGN_IDS.a}, null)`;
+      await tx`
+        insert into matching.application_draft_formats
+          (creator_account_id, campaign_id, network_code, format_code)
+        values (${creatorA}, ${CAMPAIGN_IDS.a}, 'youtube', 'youtube_short'),
+               (${creatorA}, ${CAMPAIGN_IDS.a}, 'tiktok', 'ugc_video')`;
+      const offNetwork = detailOf(
+        await run(
+          tx,
+          "insert into matching.application_draft_formats (creator_account_id, campaign_id, " +
+            "network_code, format_code) values ($1, $2, 'tiktok', 'instagram_reel')",
+          [creatorA, CAMPAIGN_IDS.a],
+        ),
+      );
       const asCreator = await actAsMember(
         tx,
         "influx_creator",
@@ -427,7 +446,7 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
               tx,
               "insert into matching.application_drafts (creator_account_id, campaign_id, pitch) " +
                 "values ($1, $2, 'short on purpose')",
-              [creatorA, CAMPAIGN_IDS.a],
+              [creatorA, CAMPAIGN_IDS.b],
             ),
           );
           const forOther = codeOf(
@@ -435,23 +454,14 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
               tx,
               "insert into matching.application_drafts (creator_account_id, campaign_id) " +
                 "values ($1, $2)",
-              [creatorB, CAMPAIGN_IDS.a],
+              [creatorB, CAMPAIGN_IDS.b],
             ),
           );
           const format = codeOf(
             await run(
               tx,
               "insert into matching.application_draft_formats (creator_account_id, campaign_id, " +
-                "network_code, format_code) values ($1, $2, 'youtube', 'youtube_short'), " +
-                "($1, $2, 'tiktok', 'ugc_video')",
-              [creatorA, CAMPAIGN_IDS.a],
-            ),
-          );
-          const offNetwork = detailOf(
-            await run(
-              tx,
-              "insert into matching.application_draft_formats (creator_account_id, campaign_id, " +
-                "network_code, format_code) values ($1, $2, 'tiktok', 'instagram_reel')",
+                "network_code, format_code) values ($1, $2, 'instagram', 'instagram_reel')",
               [creatorA, CAMPAIGN_IDS.a],
             ),
           );
@@ -461,14 +471,13 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
               "select creator_account_id from matching.application_drafts",
             ),
           ).map((row) => row.creator_account_id);
-          const updateOther = rowsOf(
+          const update = codeOf(
             await run(
               tx,
-              "update matching.application_drafts set pitch = 'x' where creator_account_id = $1 " +
-                "returning 1",
-              [creatorB],
+              "update matching.application_drafts set pitch = 'x' where creator_account_id = $1",
+              [creatorA],
             ),
-          ).length;
+          );
           const deleted = rowsOf(
             await run(
               tx,
@@ -487,14 +496,16 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
             insert,
             forOther,
             format,
-            offNetwork,
             seen: [...new Set(seen)],
-            updateOther,
+            update,
             deleted,
             formatsLeft,
           };
         },
       );
+      const [left] = await tx<{ other: number }[]>`
+        select count(*)::int as other from matching.application_drafts
+         where creator_account_id = ${creatorB} and campaign_id = ${CAMPAIGN_IDS.a}`;
       const asBrand = await actAsMember(
         tx,
         "influx_advertiser",
@@ -502,17 +513,18 @@ describe("L4A-T2 the rights of the submissions and the drafts (modele §3; D78)"
         async () =>
           codeOf(await run(tx, "select 1 from matching.application_drafts")),
       );
-      return { ...asCreator, asBrand };
+      return { offNetwork, ...asCreator, other: left?.other, asBrand };
     });
     expect(outcome).toEqual({
-      insert: "ok",
-      forOther: INSUFFICIENT_PRIVILEGE,
-      format: "ok",
       offNetwork: `${CHECK_VIOLATION} offered_format`,
+      insert: INSUFFICIENT_PRIVILEGE,
+      forOther: INSUFFICIENT_PRIVILEGE,
+      format: INSUFFICIENT_PRIVILEGE,
       seen: [creatorA],
-      updateOther: 0,
+      update: INSUFFICIENT_PRIVILEGE,
       deleted: 1,
       formatsLeft: 0,
+      other: 1,
       asBrand: INSUFFICIENT_PRIVILEGE,
     });
   });
