@@ -10,7 +10,7 @@ née en file, tant qu'elle est en file ou validée non révélée ; refus, retra
 Nouveau déclencheur `count_contact_request()` (`count_application()` intacte) : `UPDATE` conditionnel sous verrou,
 sinon 23514 `contact_request_cap_reached`, clé en DETAIL. `0418` remplace `open_member_introduction` : P5 jugé après
 l'appelant, avant la cible, et l'exception du déclencheur rendue `cap_reached` (journal existant, une fois par 24 h) ;
-vitrine non publiée : `caller_unavailable`. Rattachement et proposition : jamais comptés.
+vitrine non publiée : `caller_unavailable`. Rattachement et proposition : jamais comptés (voir §10).
 **Motif.** Symétrique de P1 ; `cap_reached` ne dit rien du créateur.
 
 ## 2. Compteurs
@@ -71,3 +71,23 @@ signature.
 **Décision.** Run 50920344427 (2026-12-21) : 4:26, 5:02, 4:33 ; marge 148 s (précédent : 85 s). Pas de quatrième
 éclat ; remesurer à chaque ouverture, sous 70 s il s'ajoute.
 **Motif.** 20 s de L4B tiennent.
+
+## 10. Rattachement (L4BS-1, L4BS-2)
+**Décision** (fondateur, 2026-12-22 : (a) étendue, ≈ 2 j). `0420` :
+1. Rattaché en file, l'auteur prend sa place : `count_application` et `count_contact_request` comptent aussi le côté
+   accepté en file (seul le rattachement l'écrit), même `UPDATE` conditionnel sous verrou, déclenchés aussi par
+   `*_accepted_at`, P2 daté de `now()` ; rendue en sortie de file. 23514 → `cap_reached` ou `campaign_full`, rien
+   d'écrit. Après validation : jamais compté. Le commercial : une entrée, deux soumissions (RG43).
+2. `withdrawn_by_side` : non nul ssi `withdrawn` hors proposition (CHECK), écrite une fois (déclencheur neuf, 55000
+   `introduction_write_once`), reprise : initiateur. `withdraw_introduction` ouvre au rattaché en file (acteur
+   `initiator`) et ferme, `side` au journal. `introductions_of` : `withdrawn` à qui a retiré, `closed` neutre à l'autre
+   (comme une expiration `creator_unavailable`).
+3. P4 (porte, `check_submission_write`) ignore une candidature dont la mise en relation est `withdrawn` avec
+   `withdrawn_by_side = 'advertiser'` ; la seconde comptée suit un refus A corrigible de la première ;
+   `attempt_no` = rang (CHECK `≥ 1`, unique) ; `own_submission.counts_as_attempt` pour `member-reads.ts`.
+4. `fix-3` : six fonctions à signature égale (porte, retrait, deux comptes, `introductions_of`,
+   `check_submission_write`) ; P1, P3, P5 recomptés. Inversés : L4B-T1 l. 679-727, tout attendu de place absente ou de
+   404 du rattaché. Ajoutés : T14 « rattaché » (deux côtés), L4BS-2, course au plafond. Écrans inchangés.
+**Motif.** Même réponse, compteur et retrait, que l'autre ait déposé ou non (C(18)) ; RG76. Retirer sa seule soumission :
+acceptation écrite une fois, RG43 révélerait sans elle. (b) : contre RG43 et l'index de paire. `expert-cybersecurite` :
+L4BS-1 levé à la relecture de `fix-3` ; à surveiller : `closed` à l'initiateur, reprise après retrait (≈ c).
