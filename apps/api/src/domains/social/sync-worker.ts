@@ -22,6 +22,10 @@ import type {
   ProviderResult,
   SocialProvider,
 } from "./contracts.ts";
+import {
+  computeAvgCommentsLast12,
+  computePostsLast30Days,
+} from "./derived-metrics.ts";
 import { classifyProviderError, ProviderError } from "./errors.ts";
 import { dedupeScopes } from "./oauth-service.ts";
 import type { SocialProviderRegistry } from "./registry.ts";
@@ -1018,6 +1022,23 @@ export function createSocialSyncWorker(
         }
       } else {
         collectedAt ??= res.value.collectedAt;
+        // RG-SA35: the foundation derives the D61 figures a provider left `NULL` from the contents of
+        // this very sync, at the snapshot instant. A provider value is kept; failed contents (branch
+        // above) leave both fields untouched, never 0.
+        if (accountSnapshot !== null && collectedAt !== null) {
+          const snapshotMs = Date.parse(collectedAt);
+          if (Number.isFinite(snapshotMs)) {
+            const { postsLast30Days, avgCommentsLast12 } = accountSnapshot;
+            accountSnapshot = {
+              ...accountSnapshot,
+              postsLast30Days:
+                postsLast30Days ??
+                computePostsLast30Days(res.value.items, snapshotMs),
+              avgCommentsLast12:
+                avgCommentsLast12 ?? computeAvgCommentsLast12(res.value.items),
+            };
+          }
+        }
         contentItems = res.value.items.map((item) => ({
           externalContentId: item.externalContentId,
           contentFormat: item.contentFormat,

@@ -2271,6 +2271,126 @@ describe("SAB-07 social sync & retention worker", () => {
     expect(db.state.officialProjections).toHaveLength(2);
   });
 
+  describe("D61 figures derived by the foundation (RG-SA35, SAC-fix-1)", () => {
+    const nullFigures = (collectedAt: string) => ({
+      ...makeAccountSnapshot(collectedAt),
+      postsLast30Days: null,
+      avgCommentsLast12: null,
+    });
+    const contentAt = (
+      collectedAt: string,
+      daysAgo: number,
+      comments: number | null,
+      id: string,
+    ): NormalizedContentBatch["items"][number] => {
+      const base = makeContentBatch(collectedAt).items[0];
+      if (base?.metrics === null || base?.metrics === undefined) {
+        throw new Error("content fixture missing");
+      }
+      return {
+        ...base,
+        externalContentId: id,
+        publishedAt: new Date(
+          Date.parse(collectedAt) - daysAgo * 86_400_000,
+        ).toISOString(),
+        metrics: { ...base.metrics, comments },
+      };
+    };
+
+    it("computes the null figures on the contents of the sync, at the snapshot instant", async () => {
+      const { db, cipher, syncWorker } = setupWorkerHarness({
+        fetchAccountMetrics: async () => ({
+          ok: true,
+          value: nullFigures(new Date(db.nowMs).toISOString()),
+          quotaUnitsSpent: 3,
+        }),
+        fetchRecentContents: async () => {
+          const collectedAt = new Date(db.nowMs).toISOString();
+          return {
+            ok: true,
+            value: {
+              ...makeContentBatch(collectedAt),
+              items: [
+                contentAt(collectedAt, 5, 40, "v_a"),
+                contentAt(collectedAt, 12, 20, "v_b"),
+                // comments disabled: a post, left out of the mean
+                contentAt(collectedAt, 8, null, "v_c"),
+                // older than 30 days: in the mean, not in the posts
+                contentAt(collectedAt, 45, 90, "v_d"),
+                // private: never counted
+                {
+                  ...contentAt(collectedAt, 3, 999, "v_e"),
+                  isPublic: false,
+                  isExcludedFromScoring: true,
+                },
+              ],
+            },
+            quotaUnitsSpent: 2,
+          };
+        },
+      });
+      db.seedConnection(cipher);
+      db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+
+      await syncWorker.turn(new AbortController().signal);
+
+      const payload = db.state.accountSnapshots[0]?.payload;
+      expect(payload?.postsLast30Days).toBe(3);
+      expect(payload?.avgCommentsLast12).toBe(50);
+    });
+
+    it("keeps a figure the provider already supplied", async () => {
+      const { db, cipher, syncWorker } = setupWorkerHarness({
+        fetchAccountMetrics: async () => ({
+          ok: true,
+          value: {
+            ...nullFigures(new Date(db.nowMs).toISOString()),
+            postsLast30Days: 9,
+          },
+          quotaUnitsSpent: 3,
+        }),
+      });
+      db.seedConnection(cipher);
+      db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+
+      await syncWorker.turn(new AbortController().signal);
+
+      const payload = db.state.accountSnapshots[0]?.payload;
+      // Provider value kept; the other field, left null by the provider, is derived (one item, 65).
+      expect(payload?.postsLast30Days).toBe(9);
+      expect(payload?.avgCommentsLast12).toBe(65);
+    });
+
+    it("leaves both figures null, never 0, when the contents failed (partial sync)", async () => {
+      const { db, cipher, syncWorker } = setupWorkerHarness({
+        fetchAccountMetrics: async () => ({
+          ok: true,
+          value: nullFigures(new Date(db.nowMs).toISOString()),
+          quotaUnitsSpent: 3,
+        }),
+        fetchRecentContents: async () => ({
+          ok: false,
+          error: new ProviderError("insufficient_scope", {
+            networkCode: "youtube",
+            httpStatus: 403,
+          }),
+        }),
+      });
+      db.seedConnection(cipher);
+      const job = db.seedJob({
+        connectionId: CONN_ID,
+        jobKind: "initial_sync",
+      });
+
+      await syncWorker.turn(new AbortController().signal);
+
+      expect(job.status).toBe("partial");
+      const payload = db.state.accountSnapshots[0]?.payload;
+      expect(payload?.postsLast30Days).toBeNull();
+      expect(payload?.avgCommentsLast12).toBeNull();
+    });
+  });
+
   it("never leaks tokens, handles, external URLs or external account IDs in worker logs (D60, T13)", async () => {
     const { db, cipher, syncWorker, captured } = setupWorkerHarness({
       fetchAccountMetrics: async () => ({

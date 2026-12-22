@@ -49,9 +49,6 @@ export const YOUTUBE_SHORT_MAX_DURATION_SECONDS = 180;
 /** Rounding threshold: the Data API rounds subscriber counts from this value (06 §2). */
 export const YOUTUBE_SUBSCRIBER_ROUNDING_THRESHOLD = 1000;
 
-const DAY_MS = 86_400_000;
-const POSTS_WINDOW_DAYS = 30;
-const AVG_COMMENTS_SAMPLE_SIZE = 12;
 const CHANNEL_ID_PATTERN = /^UC[A-Za-z0-9_-]{1,62}$/;
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const COUNTER_PATTERN = /^\d{1,15}$/;
@@ -158,59 +155,11 @@ export function classifyContentFormatByHeuristic(input: {
   };
 }
 
-function isScoredPermanentItem(item: NormalizedContentItem): boolean {
-  return item.isPublic && !item.isExcludedFromScoring;
-}
-
-/**
- * `posts_last_30_days` (RG-SA35, 07 RG114): public permanent items published in `[now - 30 d, now]`.
- * Private and unlisted videos never count.
- */
-export function computePostsLast30Days(
-  items: readonly NormalizedContentItem[],
-  nowMs: number,
-): number {
-  const windowStartMs = nowMs - POSTS_WINDOW_DAYS * DAY_MS;
-  let count = 0;
-  for (const item of items) {
-    const publishedMs = Date.parse(item.publishedAt);
-    if (
-      isScoredPermanentItem(item) &&
-      Number.isFinite(publishedMs) &&
-      publishedMs >= windowStartMs &&
-      publishedMs <= nowMs
-    ) {
-      count += 1;
-    }
-  }
-  return count;
-}
-
-/**
- * `avg_comments_last_12` (RG-SA35, 07 RG115): mean of the comment counters over the 12 most recent
- * public items, rounded to an integer. Items whose comments are disabled (counter `NULL`) are left out
- * of the mean, never counted as zero; `null` when no item exposes a counter.
- */
-export function computeAvgCommentsLast12(
-  items: readonly NormalizedContentItem[],
-): number | null {
-  const lastTwelve = items
-    .filter(isScoredPermanentItem)
-    .map((item) => ({ item, publishedMs: Date.parse(item.publishedAt) }))
-    .filter((entry) => Number.isFinite(entry.publishedMs))
-    .sort((a, b) => b.publishedMs - a.publishedMs)
-    .slice(0, AVG_COMMENTS_SAMPLE_SIZE);
-  let total = 0;
-  let counted = 0;
-  for (const { item } of lastTwelve) {
-    const comments = item.metrics?.comments ?? null;
-    if (comments !== null) {
-      total += comments;
-      counted += 1;
-    }
-  }
-  return counted === 0 ? null : Math.round(total / counted);
-}
+/** Re-exported: the derivation lives in the social foundation (RG-SA35, derived-metrics.ts). */
+export {
+  computeAvgCommentsLast12,
+  computePostsLast30Days,
+} from "../../derived-metrics.ts";
 
 /** The uploads playlist of a channel is its id with the `UC` prefix replaced by `UU` (06 §3.1). */
 function uploadsPlaylistIdOf(channelId: string): string | null {
@@ -470,7 +419,7 @@ export function createYouTubeDataClient(
         followersIsRounded,
         totalViews,
         totalContentCount,
-        // Derived from the recent uploads (fetchRecentContents), merged by the provider at line 07.
+        // Derived by the sync worker from the contents of the same sync (RG-SA35, derived-metrics.ts).
         postsLast30Days: null,
         avgCommentsLast12: null,
         periodViews: null,
