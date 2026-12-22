@@ -9522,6 +9522,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // social owner executes its two doors; the maintenance owner reads the source (branch e). ZERO
   // right for influx_advertiser, influx_creator, influx_agent, influx_admin.
   "influx_maintenance_definer|column|verification.badges.evidence_source|SELECT",
+  // SAC fix-3 (SACS-2), right (a) chosen by the founder on 2026-12-22: track_identifier_change keeps
+  // the official badges out of queue 6 (its 0222 policy unchanged).
+  "influx_creator_verification_definer|column|verification.badges.evidence_source|SELECT",
   "influx_verification_definer|schema|social|USAGE",
   ...[
     "account_id",

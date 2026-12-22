@@ -32,6 +32,9 @@
 --      never an e-mail nor a lead.updated for an official badge).
 --   5. audit.event_types: verification.official_granted, social.declared_gap_detected (AL68).
 --   6. The reprise of the live connections (no-op on an empty base).
+--   7. SAC fix-3 (SACS-2): verification.track_identifier_change() re-created on the manual
+--      « Compte vérifié » only, the trigger badges_restore_reconfirmed_audience re-created without the
+--      official inserts (section 4.4).
 --   No figures_source widened (SAC 05 note). No column of Couche A, no creator_public_networks, no
 --   metrics_history, no creator_social_accounts written. engagement_band is not unlocked.
 --
@@ -43,7 +46,11 @@
 --     network_code, status, external_account_id) on social.connections (policy using true), the
 --     UPDATE columns of point 2, three policies on verification.badges;
 --   - influx_maintenance_definer: SELECT (evidence_source) on verification.badges (branch e, the
---     officials out of b to d).
+--     officials out of b to d);
+--   - influx_creator_verification_definer: SELECT (evidence_source) on verification.badges (SAC
+--     fix-3, right (a) chosen by the founder on 2026-12-22: track_identifier_change keeps the
+--     official badges out of queue 6; its policy badges_creator_verification_definer_select, 0222,
+--     unchanged).
 --   Every door: SECURITY DEFINER, search_path = '', no dynamic SQL, REVOKE then targeted GRANT.
 --
 -- Micro-gaps (EC):
@@ -60,8 +67,12 @@
 --                (one journal line, not one per sync); an official winner has no request: nothing
 --                escalated, nothing granted.
 --   EC-SAC-06-4  an official « Compte vérifié » inserted fires the triggers of the manual ones
---                (withdraw_superseded_disputes, restore_reconfirmed_audience,
---                open_review_after_ownership): the official badge proves the ownership (modele §1).
+--                (withdraw_superseded_disputes, open_review_after_ownership): the official badge
+--                proves the ownership (modele §1). Revoked for restore_reconfirmed_audience by SAC
+--                fix-3 (SACS-2): its trigger badges_restore_reconfirmed_audience skips an official
+--                insert (section 4.4), a manual audience to_reconfirm is never raised by an official
+--                badge (fiche invariant 9); track_identifier_change opens queue 6 on the manual
+--                « Compte vérifié » only (right (a), I-4 summary).
 --   EC-SAC-06-5  influx_verification_definer reads social.connections.external_account_id: the
 --                official audience carries observed_platform_account_ref = the connection's ref.
 --   EC-SAC-06-6  badges_official_ref binds the holding official badges only: the account erasure
@@ -72,8 +83,10 @@
 --                « Brevo ne voit que le manuel »): the brand badge domain_and_registry stays read by
 --                leads.read_verified_badge (n1 of a brand).
 --
--- ROLLBACK (before any official badge): drop trigger connections_official_status on
--- social.connections; drop the four functions of point 4 and re-create ops.run_badge_lifecycle as in
+-- ROLLBACK (before any official badge): re-create verification.track_identifier_change() and the
+-- trigger badges_restore_reconfirmed_audience as in 0233, revoke SELECT (evidence_source) on
+-- verification.badges from influx_creator_verification_definer; drop trigger
+-- connections_official_status on social.connections; drop the four functions of point 4 and re-create ops.run_badge_lifecycle as in
 -- 0230 (influx_maintenance_definer window); drop the three new policies and re-create the three
 -- replaced as in 0319, 0225, 0227; revoke the grants of points 2 and the I-4 summary; drop policy
 -- connections_verification_definer_select; re-create badges_holding_unique, badges_evidence_source,
@@ -165,6 +178,10 @@ grant update (observed_followers, observed_posts_last_30_days, observed_avg_comm
    on verification.badges to influx_verification_definer;
 
 grant select (evidence_source) on verification.badges to influx_maintenance_definer;
+
+-- SAC fix-3 (SACS-2), right (a) chosen by the founder on 2026-12-22: the trigger
+-- verification.track_identifier_change() (section 4.4) keeps the official badges out of queue 6
+grant select (evidence_source) on verification.badges to influx_creator_verification_definer;
 
 grant usage on schema social to influx_verification_definer;
 grant select (id, account_id, social_account_id, network_code, status, external_account_id)
@@ -987,6 +1004,155 @@ begin
 end
 $$;
 
+-- 4.4 The manual triggers of 0233 keep the official badges out (SAC fix-3, SACS-2) ---------------------
+-- A manual and an official « Compte vérifié » may hold the same line (badges_holding_unique): queue 6
+-- watches the manual one only (an entry on the official badge would fall at its disconnection,
+-- withdraw_identifier_reviews), and an official insert never raises a manual audience to_reconfirm.
+
+-- the identifier change, as influx_creator_verification_definer (owner and comment as in 0233)
+do $$
+begin
+  execute format('grant %I to %I with inherit false, set true',
+                 'influx_creator_verification_definer', current_user);
+end
+$$;
+grant create on schema verification to influx_creator_verification_definer;
+set role influx_creator_verification_definer;
+
+create or replace function verification.track_identifier_change()
+returns trigger
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_badge     record;
+  v_entry     record;
+  v_previous  text;
+  v_id        uuid;
+  v_count     integer;
+begin
+  if verification.normalize_handle(old.handle) is not distinct from verification.normalize_handle(new.handle) then
+    return null;
+  end if;
+  -- EC-L2F-08-1: an active « Compte vérifié » on the line (the caller's own: policy of the owner);
+  -- SAC fix-3: the manual one only, an official badge never holds an entry of queue 6
+  select b.id, b.observed_handle_at_decision into v_badge
+    from verification.badges b
+   where b.account_id = new.account_id and b.social_account_id = new.id
+     and b.level = 'account_verified' and b.state = 'active'
+     and b.evidence_source = 'public_profile';
+  if not found then
+    return null;
+  end if;
+
+  -- modele point 12: one open entry per line, updated at each new change
+  select r.id, r.previous_handle, r.change_count into v_entry
+    from verification.identifier_change_reviews r
+   where r.account_id = new.account_id and r.social_account_id = new.id and r.state = 'open'
+     for update;
+  if found then
+    if verification.normalize_handle(new.handle)
+         is not distinct from verification.normalize_handle(v_entry.previous_handle) then
+      -- EC-L2F-08-4: back to the previous handle, nothing left to control
+      update verification.identifier_change_reviews r
+         set state                 = 'withdrawn',
+             withdrawn_cause       = 'reverted',
+             closed_at             = pg_catalog.now(),
+             claimed_by_account_id = null,
+             claimed_at            = null,
+             claim_expires_at      = null
+       where r.id = v_entry.id;
+      perform audit.append('verification.identifier_change_withdrawn', 'identifier_change_review',
+                           v_entry.id,
+                           pg_catalog.jsonb_build_object('cause', 'reverted', 'badge_id', v_badge.id));
+    else
+      update verification.identifier_change_reviews r
+         set new_handle      = new.handle,
+             change_count    = r.change_count + 1,
+             last_changed_at = pg_catalog.now()
+       where r.id = v_entry.id
+      returning r.change_count into v_count;
+      perform audit.append('verification.identifier_changed', 'identifier_change_review', v_entry.id,
+                           pg_catalog.jsonb_build_object('network_code', new.network_code,
+                                                         'change_count', v_count));
+    end if;
+    return null;
+  end if;
+
+  -- modele point 12: the last confirmed finding on this badge, otherwise the badge's handle
+  select r.observed_handle into v_previous
+    from verification.identifier_change_reviews r
+   where r.badge_id = v_badge.id and r.state = 'confirmed' and r.observed_handle is not null
+   order by r.decided_at desc, r.id desc
+   limit 1;
+  v_previous := coalesce(v_previous, v_badge.observed_handle_at_decision, old.handle);
+  if v_previous is null
+     or verification.normalize_handle(new.handle)
+          is not distinct from verification.normalize_handle(v_previous) then
+    return null;
+  end if;
+
+  insert into verification.identifier_change_reviews
+    (account_id, social_account_id, network_code, badge_id, previous_handle, new_handle)
+  values (new.account_id, new.id, new.network_code, v_badge.id, v_previous, new.handle)
+  returning id into v_id;
+  perform audit.append('verification.identifier_changed', 'identifier_change_review', v_id,
+                       pg_catalog.jsonb_build_object('network_code', new.network_code,
+                                                     'change_count', 1));
+  return null;
+end
+$$;
+
+comment on function verification.track_identifier_change() is
+  'AFTER UPDATE OF handle on profiles.creator_social_accounts (0233, 0418 SAC fix-3; 08 RG78, CA54; '
+  'modele point 12; EC-L2F-08-1 to -4): when the normalised handle (verification.normalize_handle(), '
+  '0228) changes on a line that holds an active manual « Compte vérifié » (evidence public_profile; '
+  'never the official one, oauth_official): the open entry of the line updated (new_handle, '
+  'change_count, last_changed_at; verification.identifier_changed {network_code, change_count}), or '
+  'withdrawn when the handle comes back to its previous one (reverted); otherwise an entry of queue '
+  '6 opened, previous_handle = the last confirmed finding on the badge or the badge''s handle at the '
+  'decision (nothing when the new handle is that one). The badge never changes. Never a handle in the '
+  'register. Never on the erasure (WHEN current_user <> influx_privacy_definer). SECURITY DEFINER '
+  'owned by influx_creator_verification_definer, empty search_path; no EXECUTE for anyone.';
+
+reset role;
+revoke create on schema verification from influx_creator_verification_definer;
+do $$
+begin
+  execute format('revoke %I from %I', 'influx_creator_verification_definer', current_user);
+end
+$$;
+
+-- the audience restore: its trigger re-created by the owner of the table with an official insert
+-- out of its WHEN (CREATE TRIGGER requires EXECUTE on the function: granted by its owner for the
+-- creation only, then revoked; the function of 0233 is unchanged)
+do $$
+declare
+  v_me  constant text := current_user;
+begin
+  execute format('grant %I to %I with inherit false, set true', 'influx_verification_definer', v_me);
+  set role influx_verification_definer;
+  execute format('grant execute on function verification.restore_reconfirmed_audience() to %I', v_me);
+  reset role;
+
+  drop trigger if exists badges_restore_reconfirmed_audience on verification.badges;
+  create trigger badges_restore_reconfirmed_audience
+    after insert on verification.badges
+    for each row
+    when (new.level = 'account_verified' and new.state = 'active'
+          and new.evidence_source not in ('oauth_official', 'official_api'))
+    execute function verification.restore_reconfirmed_audience();
+
+  set role influx_verification_definer;
+  execute format('revoke execute on function verification.restore_reconfirmed_audience() from %I',
+                 v_me);
+  reset role;
+  execute format('revoke %I from %I', 'influx_verification_definer', v_me);
+end
+$$;
+
 -- End-state assertions -------------------------------------------------------------------------------
 
 do $$
@@ -1003,14 +1169,16 @@ begin
     join pg_catalog.pg_roles mem on mem.oid = m.member
     join pg_catalog.pg_roles grp on grp.oid = m.roleid
    where grp.rolname in ('influx_verification_definer', 'influx_social_definer',
-                         'influx_maintenance_definer')
+                         'influx_maintenance_definer', 'influx_creator_verification_definer')
      and (mem.rolname <> current_user or m.set_option or m.inherit_option);
   if v_bad is not null then
     raise exception 'definer role left with usable member: %', v_bad;
   end if;
   if pg_catalog.has_schema_privilege('influx_verification_definer', 'verification', 'CREATE')
      or pg_catalog.has_schema_privilege('influx_social_definer', 'social', 'CREATE')
-     or pg_catalog.has_schema_privilege('influx_maintenance_definer', 'ops', 'CREATE') then
+     or pg_catalog.has_schema_privilege('influx_maintenance_definer', 'ops', 'CREATE')
+     or pg_catalog.has_schema_privilege('influx_creator_verification_definer', 'verification',
+                                        'CREATE') then
     raise exception 'definer role left with CREATE privilege';
   end if;
 
@@ -1027,7 +1195,11 @@ begin
         ('social.on_connection_status_change()',
          'influx_social_definer', array[]::text[]),
         ('ops.run_badge_lifecycle(uuid,smallint)',
-         'influx_maintenance_definer', array['influx_worker'])
+         'influx_maintenance_definer', array['influx_worker']),
+        ('verification.track_identifier_change()',
+         'influx_creator_verification_definer', array[]::text[]),
+        ('verification.restore_reconfirmed_audience()',
+         'influx_verification_definer', array[]::text[])
       ) as f (sig, owner, callers)
   loop
     if (select pg_catalog.pg_get_userbyid(proowner) from pg_catalog.pg_proc
@@ -1073,6 +1245,14 @@ begin
                   where t.tgrelid = 'social.connections'::regclass
                     and t.tgname = 'connections_official_status' and not t.tgisinternal) then
     raise exception 'trigger connections_official_status missing';
+  end if;
+
+  -- SAC fix-3: the audience restore skips an official insert
+  if not exists (select 1 from pg_catalog.pg_trigger t
+                  where t.tgrelid = 'verification.badges'::regclass
+                    and t.tgname = 'badges_restore_reconfirmed_audience' and not t.tgisinternal
+                    and pg_catalog.pg_get_triggerdef(t.oid) like '%oauth_official%') then
+    raise exception 'trigger badges_restore_reconfirmed_audience must skip the official badges';
   end if;
 end
 $$;

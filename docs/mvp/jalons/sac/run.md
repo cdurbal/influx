@@ -12,7 +12,7 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Worker derives null posts_last_30_days/avg_comments_last_12 from same-sync contents (RG-SA35); provider value kept; failed contents stay null |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue rendue : SACT-1..8, SACS-1..10 ; correctifs fix-1..fix-7 (SACS-1 corrigé 856cba82) |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Truncated batch: posts null unless oldest item predates 30d window, avg null under 12 public scored items; +3 cases, floor 27->30 |
-| fix-3 | fix-3.md | fix | opus | high | expert-database | à faire | Option (a) validée par le fondateur : SELECT(evidence_source) ciblé |
+| fix-3 | fix-3.md | fix | opus | high | expert-database | fait | queue 6 on the manual account badge only; official insert never restores a manual audience; sole new right SELECT(evidence_source) to creator_verif_definer |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
 | fix-7 | fix-7.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-7) |

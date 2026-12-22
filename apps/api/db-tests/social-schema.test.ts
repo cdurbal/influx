@@ -3203,4 +3203,177 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
       });
     });
   });
+
+  it("SA-DB-32 (0418 SAC fix-3, SACS-2): a handle change on a line holding a manual and an official « Compte vérifié » opens the entry of queue 6 on the manual badge", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const { manual, official, line } = await renamedBesideOfficial(
+        tx,
+        "sac_fix3_track",
+      );
+      const entries = await identifierEntriesOf(tx, line);
+      expect(entries).toEqual([
+        { badge_id: manual, state: "open", withdrawn_cause: null },
+      ]);
+      expect(entries.some((e) => e.badge_id === official)).toBe(false);
+    });
+  });
+
+  it("SA-DB-33 (0418 SAC fix-3, SACS-2): the disconnection then expires the official badge, the entry of queue 6 stays open on the manual one", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const { manual, official, line, conn } = await renamedBesideOfficial(
+        tx,
+        "sac_fix3_disc",
+      );
+      await tx`
+        update social.connections
+           set status = 'disconnected', disconnected_at = now(), disconnect_reason = 'user_disconnect'
+         where id = ${conn}`;
+      const badges = await badgesOfLine(tx, line);
+      expect(badges.find((b) => b.id === official)?.state).toBe("expired");
+      expect(badges.find((b) => b.id === manual)?.state).toBe("active");
+      expect(await identifierEntriesOf(tx, line)).toEqual([
+        { badge_id: manual, state: "open", withdrawn_cause: null },
+      ]);
+    });
+  });
+
+  it("SA-DB-34 (0418 SAC fix-3, invariant 9): an official « Compte vérifié » inserted never gives back a manual audience to_reconfirm", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const agentA = accountIdOf("agent", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "sac_fix3_restore",
+      );
+      await giveManualAccountBadge(
+        tx,
+        creatorA,
+        line,
+        "youtube",
+        "sac_fix3_restore",
+      );
+      const [request] = await tx<{ id: string }[]>`
+        insert into verification.verification_requests
+          (account_id, social_account_id, network_code, level, status)
+        values (${creatorA}, ${line}, 'youtube', 'audience_verified', 'pending')
+        returning id::text`;
+      await tx`
+        update verification.verification_requests
+           set status = 'approved', decided_by_account_id = ${agentA}, decided_at = now(),
+               closed_at = now()
+         where id = ${requireRow(request, "audience request").id}`;
+      const [audience] = await tx<{ id: string }[]>`
+        insert into verification.badges
+          (account_id, social_account_id, network_code, request_id, level, granted_by_account_id,
+           granted_at, expires_at, evidence_source, observed_followers,
+           observed_posts_last_30_days, observed_avg_comments, observed_engagement_bp,
+           observed_period_start, observed_period_end, declared_posts_at_decision,
+           declared_comments_at_decision, observed_handle_at_decision)
+        values (${creatorA}, ${line}, 'youtube', ${request?.id ?? null}, 'audience_verified',
+                ${agentA}, now() - interval '1 day', now() + interval '90 days',
+                'native_dashboard', 47312, 12, 30, 420, current_date - 30, current_date - 1,
+                12, 30, 'sac_fix3_restore')
+        returning id::text`;
+      const audienceId = requireRow(audience, "manual audience").id;
+      await tx`update verification.badges set state = 'to_reconfirm' where id = ${audienceId}`;
+
+      const conn = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SAC_FIX3_RESTORE",
+        status: "connected",
+      });
+      await persistAndProject(tx, conn, {
+        followers: 5000,
+        posts: 3,
+        comments: 12,
+      });
+
+      const badges = await badgesOfLine(tx, line);
+      expect(
+        badges.find(
+          (b) =>
+            b.level === "account_verified" &&
+            b.evidence_source === "oauth_official",
+        )?.state,
+      ).toBe("active");
+      expect(badges.find((b) => b.id === audienceId)?.state).toBe(
+        "to_reconfirm",
+      );
+      const [reconfirmed] = await tx<{ n: number }[]>`
+        select count(*)::int as n
+          from audit.audit_events
+         where event_type = 'verification.badge_reconfirmed'
+           and payload -> 'audience_badge_ids' ? ${audienceId}`;
+      expect(reconfirmed?.n).toBe(0);
+    });
+  });
 });
+
+/**
+ * SAC fix-3: a line of creator A holding a manual « Compte vérifié » (`handle`) and, after a
+ * connection and its first sync, an official one; then the creator renames the line in his own
+ * session (the path of apps/api).
+ */
+async function renamedBesideOfficial(
+  tx: postgres.TransactionSql,
+  handle: string,
+): Promise<{ line: string; manual: string; official: string; conn: string }> {
+  const creatorA = dataSet.accounts.creator.a.id;
+  const line = await createTempSocialLine(tx, creatorA, "youtube", handle);
+  const manual = await giveManualAccountBadge(
+    tx,
+    creatorA,
+    line,
+    "youtube",
+    handle,
+  );
+  const conn = await createTempConnection(tx, {
+    accountId: creatorA,
+    socialAccountId: line,
+    networkCode: "youtube",
+    externalAccountId: `UC_${handle.toUpperCase()}`,
+    status: "connected",
+  });
+  await persistAndProject(tx, conn, {
+    followers: 5000,
+    posts: 3,
+    comments: 12,
+  });
+  const official = requireRow(
+    (await badgesOfLine(tx, line)).find(
+      (b) =>
+        b.level === "account_verified" &&
+        b.evidence_source === "oauth_official" &&
+        b.state === "active",
+    ),
+    "official account badge",
+  ).id;
+  await actAsMember(
+    tx,
+    "influx_creator",
+    memberContext("creator", "a"),
+    () =>
+      tx`update profiles.creator_social_accounts set handle = ${`${handle}_new`} where id = ${line}`,
+  );
+  return { line, manual: manual.badgeId, official, conn };
+}
+
+async function identifierEntriesOf(
+  tx: postgres.TransactionSql,
+  line: string,
+): Promise<
+  { badge_id: string; state: string; withdrawn_cause: string | null }[]
+> {
+  return tx<
+    { badge_id: string; state: string; withdrawn_cause: string | null }[]
+  >`
+    select badge_id::text, state::text, withdrawn_cause::text
+      from verification.identifier_change_reviews
+     where social_account_id = ${line}
+     order by created_at, id`;
+}

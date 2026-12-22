@@ -137,7 +137,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
   // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
   // SAC-06: +6 official provenance cases (0418, SAC-T5)
-  "db-tests/social-schema.test.ts": 31,
+  // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
+  "db-tests/social-schema.test.ts": 34,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
