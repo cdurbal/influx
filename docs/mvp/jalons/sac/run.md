@@ -1,7 +1,7 @@
 # Exécution du jalon SAC
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | commit | opus | high | dev-react-node | à faire | OAuth Google natif (D124), scopes lecture seule exacts, account_not_found / account_type_ineligible |
+| 01 | 01.md | commit | opus | high | dev-react-node | fait | OAuth Google natif (boundedFetch, origines fermées), scopes lecture seule filtrés, items:[]→account_not_found, 403 Studio→account_type_ineligible |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | jamais search.list, quota exact, abonnés masqués NULL (jamais 0) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | creatorContentType, reach/impressions/saves NULL unavailable_by_api, partial_scopes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | age13-17 jetée dans le connecteur (D15), 45_plus, restricted_by_threshold |
