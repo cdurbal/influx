@@ -219,6 +219,12 @@ type AuditRecord = {
   subjectId: string;
 };
 
+type OfficialProjectionCall = {
+  connectionId: string;
+  accountSnapshotId: string;
+  connectionStatus: StoredConnection["status"];
+};
+
 type FakeDbState = {
   connections: Map<string, StoredConnection>;
   tokens: Map<string, StoredTokenRow>;
@@ -229,6 +235,7 @@ type FakeDbState = {
   demographics: StoredDemoSnapshot[];
   oauthStates: StoredOAuthState[];
   audits: AuditRecord[];
+  officialProjections: OfficialProjectionCall[];
   nextJobSeq: number;
   nextSnapSeq: number;
 };
@@ -276,6 +283,7 @@ function cloneState(src: FakeDbState): FakeDbState {
     })),
     oauthStates: src.oauthStates.map((s) => ({ ...s })),
     audits: src.audits.map((a) => ({ ...a })),
+    officialProjections: src.officialProjections.map((p) => ({ ...p })),
     nextJobSeq: src.nextJobSeq,
     nextSnapSeq: src.nextSnapSeq,
   };
@@ -292,6 +300,7 @@ class FakeWorkerSocialDb {
     demographics: [],
     oauthStates: [],
     audits: [],
+    officialProjections: [],
     nextJobSeq: 1,
     nextSnapSeq: 1,
   };
@@ -935,6 +944,26 @@ class FakeWorkerSocialDb {
           demographics_inserted: demographics.length,
         },
       ];
+    }
+
+    if (sqlText.includes("social.apply_official_projection(")) {
+      // 0418: reads the connection status at call time; records the call for the assertions.
+      const connectionId = String(params[0]);
+      const accountSnapshotId = String(params[1]);
+      const conn = this.state.connections.get(connectionId);
+      const snap = this.state.accountSnapshots.find(
+        (candidate) =>
+          candidate.id === accountSnapshotId &&
+          candidate.connectionId === connectionId,
+      );
+      if (conn !== undefined && snap !== undefined) {
+        this.state.officialProjections.push({
+          connectionId,
+          accountSnapshotId,
+          connectionStatus: conn.status,
+        });
+      }
+      return [{ apply_official_projection: null }];
     }
 
     if (sqlText.includes("social.purge_expired_retention(")) {
@@ -2130,6 +2159,116 @@ describe("SAB-07 social sync & retention worker", () => {
     expect(job2.status).toBe("pending");
     expect(job2.attempts).toBe(0);
     expect(job2.errorCode).toBe("worker_stopping");
+  });
+
+  it("calls the 0418 projection door once, after persist and job completion, in the same transaction (SAC-07)", async () => {
+    const { db, cipher, syncWorker } = setupWorkerHarness();
+    db.seedConnection(cipher);
+    const job = db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+
+    await syncWorker.turn(new AbortController().signal);
+
+    expect(job.status).toBe("succeeded");
+    const snapshotId = db.state.accountSnapshots[0]?.id;
+    expect(snapshotId).toBeDefined();
+    expect(db.state.officialProjections).toEqual([
+      {
+        connectionId: CONN_ID,
+        accountSnapshotId: snapshotId,
+        connectionStatus: "connected",
+      },
+    ]);
+    const indexOf = (door: string) =>
+      db.sqlCalls.findIndex((q) => q.includes(door));
+    const persistAt = indexOf("social.persist_sync_snapshots(");
+    const completeAt = indexOf("social.complete_sync_job(");
+    const projectionAt = indexOf("social.apply_official_projection(");
+    expect(persistAt).toBeGreaterThan(-1);
+    expect(completeAt).toBeGreaterThan(persistAt);
+    expect(projectionAt).toBeGreaterThan(completeAt);
+    // Same transaction: no commit boundary between the persist and the projection.
+    const between = db.sqlCalls.slice(persistAt, projectionAt + 1);
+    expect(between.some((q) => q.includes("social.read_for_sync("))).toBe(
+      false,
+    );
+    expect(db.openTransactions).toBe(0);
+  });
+
+  it("projects the final connection status written by the job, partial_scopes included (SAC-07)", async () => {
+    const { db, cipher, syncWorker } = setupWorkerHarness({
+      fetchAudienceDemographics: async () => ({
+        ok: false,
+        error: new ProviderError("insufficient_scope", {
+          networkCode: "youtube",
+          httpStatus: 403,
+        }),
+      }),
+    });
+    const conn = db.seedConnection(cipher);
+    db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+
+    await syncWorker.turn(new AbortController().signal);
+
+    expect(conn.status).toBe("partial_scopes");
+    expect(db.state.officialProjections).toHaveLength(1);
+    expect(db.state.officialProjections[0]?.connectionStatus).toBe(
+      "partial_scopes",
+    );
+  });
+
+  it("never calls the projection door when nothing was persisted (CL-9, SAC-07)", async () => {
+    const { db, cipher, syncWorker } = setupWorkerHarness({
+      fetchAccountMetrics: async () => {
+        const conn = db.state.connections.get(CONN_ID);
+        if (conn !== undefined) {
+          conn.status = "disconnected";
+        }
+        return {
+          ok: true,
+          value: makeAccountSnapshot(new Date(db.nowMs).toISOString()),
+          quotaUnitsSpent: 3,
+        };
+      },
+    });
+    db.seedConnection(cipher);
+    const job = db.seedJob({ connectionId: CONN_ID, jobKind: "periodic_sync" });
+
+    await syncWorker.turn(new AbortController().signal);
+
+    expect(job.status).toBe("cancelled");
+    expect(db.state.officialProjections).toEqual([]);
+    expect(
+      db.sqlCalls.some((q) => q.includes("social.apply_official_projection(")),
+    ).toBe(false);
+  });
+
+  it("renews retention_expires_at to collected_at + 30 days on every successful sync (D123, SAC-07)", async () => {
+    const { db, cipher, syncWorker } = setupWorkerHarness();
+    db.seedConnection(cipher);
+    db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });
+    const dayMs = 86_400_000;
+
+    await syncWorker.turn(new AbortController().signal);
+    const first = db.state.accountSnapshots[0];
+    if (first === undefined) {
+      throw new Error("first snapshot missing");
+    }
+    expect(first.retentionExpiresAtMs).toBe(first.collectedAtMs + 30 * dayMs);
+
+    db.nowMs += 2 * dayMs;
+    db.seedJob({ connectionId: CONN_ID, jobKind: "periodic_sync" });
+    await syncWorker.turn(new AbortController().signal);
+
+    const second = db.state.accountSnapshots[1];
+    if (second === undefined) {
+      throw new Error("second snapshot missing");
+    }
+    expect(second.collectedAtMs).toBe(first.collectedAtMs + 2 * dayMs);
+    expect(second.retentionExpiresAtMs).toBe(second.collectedAtMs + 30 * dayMs);
+    expect(db.state.contentItems[0]?.retentionExpiresAtMs).toBe(
+      second.collectedAtMs + 30 * dayMs,
+    );
+    expect(db.state.officialProjections).toHaveLength(2);
   });
 
   it("never leaks tokens, handles, external URLs or external account IDs in worker logs (D60, T13)", async () => {

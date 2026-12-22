@@ -27,6 +27,7 @@ import { dedupeScopes } from "./oauth-service.ts";
 import type { SocialProviderRegistry } from "./registry.ts";
 import type { RevocationPurgeOutcome } from "./retention-worker.ts";
 import {
+  applyOfficialProjection,
   claimSyncJobs,
   completeSyncJob,
   persistSyncSnapshots,
@@ -1156,6 +1157,16 @@ export function createSocialSyncWorker(
         counts,
         newConnectionStatus,
       });
+
+      // SAC-07 (0418, sac/modele.md §2): D61 projection and automatic badges, same transaction and
+      // after the job wrote the connection status, so the door reads the final status. No HTTP here;
+      // the door never raises on a business condition and writes no figure into the logs.
+      if (persistRes !== null && persistRes.accountSnapshotId !== null) {
+        await applyOfficialProjection(tx, {
+          connectionId: job.connectionId,
+          accountSnapshotId: persistRes.accountSnapshotId,
+        });
+      }
 
       return {
         value: { persisted: true, quota: recordedQuota },

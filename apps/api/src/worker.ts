@@ -87,6 +87,7 @@ import {
   createPrivacyExecutor,
   readErasureNotificationSubjectOf,
 } from "./domains/privacy/execution.ts";
+import { createYouTubeProvider } from "./domains/social/providers/youtube/index.ts";
 import { createSocialProviderRegistry } from "./domains/social/registry.ts";
 import { createSocialRetentionWorker } from "./domains/social/retention-worker.ts";
 import {
@@ -492,6 +493,7 @@ async function main(): Promise<void> {
     const socialCipher = createTokenCipher(config.social.tokenEncryptionKeys);
     const socialRegistry = createSocialProviderRegistry({
       socialConfig: config.social,
+      providers: [createYouTubeProvider(config.social.youtube)],
       logger,
     });
     const socialRetention = createSocialRetentionWorker({ database, logger });

@@ -368,6 +368,26 @@ export async function persistSyncSnapshots(
   };
 }
 
+/**
+ * 0418 (SAC 06, sac/modele.md §2): projects the just-persisted account snapshot on the official
+ * badges and the D61 figures, in the same transaction as `persistSyncSnapshots`. The door never
+ * raises on a business condition (unknown connection, foreign snapshot: nothing happens).
+ */
+export async function applyOfficialProjection(
+  tx: Transaction,
+  params: {
+    readonly connectionId: string;
+    readonly accountSnapshotId: string;
+  },
+): Promise<void> {
+  await tx.execute(
+    sql`select social.apply_official_projection(
+            ${params.connectionId}::uuid,
+            ${params.accountSnapshotId}::bigint
+          )`,
+  );
+}
+
 /** 0415 §4.7: targeted `revocation_cleanup` purge or bounded 30-day retention expiration sweep. */
 export async function purgeExpiredRetention(
   tx: Transaction,

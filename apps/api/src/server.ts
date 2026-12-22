@@ -52,6 +52,7 @@ import {
 import { registerBrevoWebhookRoute } from "./domains/leads/brevo-webhook.ts";
 import { OpsRecorder } from "./domains/ops/recorder.ts";
 import { registerOpsRoutes } from "./domains/ops/routes.ts";
+import { createYouTubeProvider } from "./domains/social/providers/youtube/index.ts";
 import {
   createSocialProviderRegistry,
   type SocialProviderRegistry,
@@ -709,6 +710,7 @@ export function buildServer(
     options.social?.registry ??
     createSocialProviderRegistry({
       socialConfig: config.social,
+      providers: [createYouTubeProvider(config.social.youtube)],
       logger: app.log,
     });
   const socialCipher =
