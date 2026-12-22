@@ -278,6 +278,8 @@ export const WEB_PAGE_MODELS: readonly string[] = [
   "/en/creators/selection-request",
   "/en/creators/selections",
   "/en/creators/selections/:id",
+  "/en/introductions",
+  "/en/introductions/requests",
   "/en/privacy",
   "/en/sign-in",
   "/en/signup",
@@ -317,6 +319,8 @@ export const WEB_PAGE_MODELS: readonly string[] = [
   "/fr/inscription/createur",
   "/fr/inscription/marque",
   "/fr/marque",
+  "/fr/mises-en-relation",
+  "/fr/mises-en-relation/demandes",
 ];
 
 /** Pages of apps/backoffice (route groups removed, `[id]` written `:id`). */

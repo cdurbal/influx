@@ -1,3 +1,6 @@
+import { BACK_LINK_CLASSES } from "@/components/account/account-classes";
+import { cn } from "@/components/ui/class-names";
+
 // Classes of the brand's introduction request (jalons/l4b line 05; docs/mvp/20 §11, KEO Emerald): tokens only.
 
 /** The block of the action: its title, the button or the state, the sentence under it. */
@@ -100,3 +103,14 @@ export const APPLICATION_META_CLASSES = "text-sm text-text-secondary";
 /** The gestures of a card: a link and a button on one line that wraps. */
 export const APPLICATION_ACTIONS_ROW_CLASSES =
   "flex flex-wrap items-center gap-x-4 gap-y-2";
+
+// Classes of « Mises en relation » and « Demandes » (jalons/l4b line 08; docs/mvp/20 §11, KEO Emerald): tokens only.
+
+/** The way back to the page-menu above the h1: a phone only, the column holds the pages from 1 024 px (D74, E20-Q6). */
+export const REQUESTS_BACK_LINK_CLASSES = cn(BACK_LINK_CLASSES, "lg:hidden");
+
+/** The line of the filters: the two selects of the bar. */
+export const REQUESTS_FILTERS_CLASSES = "flex flex-col gap-3";
+
+/** The note under a refused request: what the brand may do, or that the decision stays. */
+export const REQUEST_NOTE_CLASSES = "text-sm text-text-secondary";

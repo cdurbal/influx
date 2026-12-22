@@ -1129,7 +1129,8 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
     const nav = mainNavigation(page, "fr");
     // The border of the bar sits above its 56 px.
     expect((await boxOf(nav.locator("ul").first())).height, where).toBe(56);
-    await expect(nav.getByRole("link"), where).toHaveCount(4);
+    // Accueil, Campagnes, Créateurs, Relations (L4B-08) and Compte.
+    await expect(nav.getByRole("link"), where).toHaveCount(5);
     if (width === 375) {
       await expectForcedContour(
         page,

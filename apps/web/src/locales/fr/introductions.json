@@ -1,6 +1,8 @@
 {
   "meta": {
-    "applications": "Mes candidatures"
+    "applications": "Mes candidatures",
+    "relations": "Mises en relation",
+    "requests": "Demandes"
   },
   "applications": {
     "title": "Mes candidatures",
@@ -285,6 +287,103 @@
       "back": "Retour aux campagnes",
       "toApplications": "Voir mes candidatures",
       "announce": "Candidature envoyée. Référence {reference}."
+    }
+  },
+  "relations": {
+    "title": "Mises en relation",
+    "items": {
+      "advertiserRequests": {
+        "title": "Demandes",
+        "sub": "Les demandes que vous avez faites à des créateurs, et où elles en sont."
+      }
+    },
+    "waiting": "{count, plural, one {# demande en cours} other {# demandes en cours}}"
+  },
+  "requests": {
+    "title": "Demandes",
+    "back": "Mises en relation",
+    "backPrefix": "Retour à",
+    "lead": "Chaque demande est vérifiée par un commercial INFLUXX avant d'être transmise au créateur.",
+    "listLabel": "Vos demandes",
+    "loading": "Lecture de vos demandes",
+    "failed": "Impossible de charger la liste de vos demandes. Elles ne sont pas perdues.",
+    "retry": "Réessayer",
+    "untitled": "Campagne sans titre",
+    "noCampaign": "Hors campagne",
+    "creator": "Profil {alias}",
+    "creatorErased": "Profil supprimé",
+    "filters": {
+      "label": "Filtrer vos demandes",
+      "status": "État",
+      "statuses": {
+        "all": "Toutes",
+        "waiting": "En attente de réponse",
+        "open": "Ouvertes",
+        "over": "Terminées"
+      },
+      "campaign": "Campagne",
+      "allCampaigns": "Toutes les campagnes",
+      "none": "Aucune demande ne correspond à ces filtres.",
+      "clear": "Effacer les filtres"
+    },
+    "counter": {
+      "label": "Demandes en cours",
+      "value": "{used, plural, one {# demande en cours} other {# demandes en cours}} sur {cap}",
+      "full": "Maximum atteint",
+      "fullText": "Retirez une demande ou attendez une réponse pour en faire une nouvelle."
+    },
+    "badge": {
+      "review": "En cours d'examen",
+      "validated": "Validée",
+      "open": "Ouverte",
+      "refused": "Non transmise",
+      "declined": "Non ouverte",
+      "withdrawn": "Retirée",
+      "closed": "Clôturée"
+    },
+    "state": {
+      "review": "En cours d'examen par INFLUXX. Réponse sous 1 jour ouvré.",
+      "late": "Votre demande prend plus de temps que prévu. Un commercial INFLUXX la traite.",
+      "validated": "Validée par INFLUXX.",
+      "open": "Mise en relation ouverte — référence {reference}",
+      "refused": "INFLUXX n'a pas transmis cette demande. {reason}",
+      "declined": "INFLUXX n'a pas pu ouvrir cette mise en relation.",
+      "withdrawn": "Vous avez retiré cette demande.",
+      "withdrawnOn": "Vous avez retiré cette demande le {date}.",
+      "closed": "Cette mise en relation est clôturée."
+    },
+    "reason": {
+      "off_brief": "Ce créateur ne correspond pas à ce que vous décrivez.",
+      "motive_insufficient": "Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur.",
+      "contact_details_in_text": "Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte.",
+      "campaign_closed": "La campagne rattachée n'est plus ouverte.",
+      "creator_unavailable": "Ce créateur n'est pas disponible pour cette demande.",
+      "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
+      "account_unavailable": "Ce créateur n'est pas disponible.",
+      "generic": "Elle ne peut pas être transmise en l'état."
+    },
+    "sentOn": "Envoyée le {date}.",
+    "waitingOther": "Vous avez accepté le {date}. Nous attendons la réponse de l'autre partie.",
+    "notCorrectable": "Cette décision ne peut pas être corrigée.",
+    "retryAction": "Recommencer autrement",
+    "retryLabel": "Recommencer autrement avec {subject}",
+    "withdraw": {
+      "action": "Retirer",
+      "actionLabel": "Retirer la demande à {subject}",
+      "title": "Retirer cette demande ?",
+      "lead": "Le créateur n'en saura rien si elle ne lui a pas encore été transmise. Cela libère une place parmi vos demandes en cours.",
+      "cancel": "Garder",
+      "confirm": "Retirer ma demande",
+      "busy": "Retrait…",
+      "failed": "Le retrait n'a pas abouti. Votre demande reste en place : réessayez.",
+      "done": "C'est fait. Votre demande est retirée.",
+      "announce": "Demande retirée. Une place est libérée parmi vos demandes en cours.",
+      "gone": "Cette demande ne peut plus être retirée. La liste est à jour."
+    },
+    "empty": {
+      "title": "Aucune demande en cours",
+      "body": "Cherchez un créateur, ouvrez son profil anonymisé et demandez une mise en relation.",
+      "action": "Rechercher des créateurs"
     }
   }
 }

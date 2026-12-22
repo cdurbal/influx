@@ -1,6 +1,8 @@
 {
   "meta": {
-    "applications": "My applications"
+    "applications": "My applications",
+    "relations": "Introductions",
+    "requests": "Requests"
   },
   "applications": {
     "title": "My applications",
@@ -285,6 +287,103 @@
       "back": "Back to campaigns",
       "toApplications": "See my applications",
       "announce": "Application sent. Reference {reference}."
+    }
+  },
+  "relations": {
+    "title": "Introductions",
+    "items": {
+      "advertiserRequests": {
+        "title": "Requests",
+        "sub": "The requests you made to creators, and where they stand."
+      }
+    },
+    "waiting": "{count, plural, one {# request pending} other {# requests pending}}"
+  },
+  "requests": {
+    "title": "Requests",
+    "back": "Introductions",
+    "backPrefix": "Back to",
+    "lead": "Each request is checked by an INFLUXX sales agent before it is forwarded to the creator.",
+    "listLabel": "Your requests",
+    "loading": "Reading your requests",
+    "failed": "Your list of requests could not be loaded. They are not lost.",
+    "retry": "Try again",
+    "untitled": "Untitled campaign",
+    "noCampaign": "No campaign",
+    "creator": "Profile {alias}",
+    "creatorErased": "Profile deleted",
+    "filters": {
+      "label": "Filter your requests",
+      "status": "Status",
+      "statuses": {
+        "all": "All",
+        "waiting": "Awaiting an answer",
+        "open": "Open",
+        "over": "Finished"
+      },
+      "campaign": "Campaign",
+      "allCampaigns": "All campaigns",
+      "none": "No request matches these filters.",
+      "clear": "Clear the filters"
+    },
+    "counter": {
+      "label": "Pending requests",
+      "value": "{used, plural, one {# request pending} other {# requests pending}} of {cap}",
+      "full": "Maximum reached",
+      "fullText": "Withdraw a request or wait for an answer to make a new one."
+    },
+    "badge": {
+      "review": "Under review",
+      "validated": "Approved",
+      "open": "Open",
+      "refused": "Not forwarded",
+      "declined": "Not opened",
+      "withdrawn": "Withdrawn",
+      "closed": "Closed"
+    },
+    "state": {
+      "review": "Under review by INFLUXX. Answer within 1 business day.",
+      "late": "Your request is taking longer than expected. An INFLUXX sales agent is handling it.",
+      "validated": "Approved by INFLUXX.",
+      "open": "Introduction open — reference {reference}",
+      "refused": "INFLUXX did not forward this request. {reason}",
+      "declined": "INFLUXX could not open this introduction.",
+      "withdrawn": "You withdrew this request.",
+      "withdrawnOn": "You withdrew this request on {date}.",
+      "closed": "This introduction is closed."
+    },
+    "reason": {
+      "off_brief": "This creator does not match what you describe.",
+      "motive_insufficient": "Your reason does not let us prepare the introduction. Tell us what you expect from this creator.",
+      "contact_details_in_text": "Your message contains an address, a number or a link. Exchanges with the creator take place in INFLUXX, once the introduction is open.",
+      "campaign_closed": "The campaign attached is no longer open.",
+      "creator_unavailable": "This creator is not available for this request.",
+      "duplicate": "An introduction is already under way with this creator.",
+      "account_unavailable": "This creator is not available.",
+      "generic": "It cannot be forwarded as it stands."
+    },
+    "sentOn": "Sent on {date}.",
+    "waitingOther": "You accepted on {date}. We are waiting for the other party's answer.",
+    "notCorrectable": "This decision cannot be corrected.",
+    "retryAction": "Start again differently",
+    "retryLabel": "Start again differently with {subject}",
+    "withdraw": {
+      "action": "Withdraw",
+      "actionLabel": "Withdraw the request to {subject}",
+      "title": "Withdraw this request?",
+      "lead": "The creator will not know about it if it was not forwarded yet. This frees a place among your pending requests.",
+      "cancel": "Keep it",
+      "confirm": "Withdraw my request",
+      "busy": "Withdrawing…",
+      "failed": "The withdrawal did not go through. Your request stays in place: try again.",
+      "done": "Done. Your request is withdrawn.",
+      "announce": "Request withdrawn. A place is freed among your pending requests.",
+      "gone": "This request can no longer be withdrawn. The list is up to date."
+    },
+    "empty": {
+      "title": "No request yet",
+      "body": "Search for a creator, open the anonymous profile and ask for an introduction.",
+      "action": "Search for creators"
     }
   }
 }

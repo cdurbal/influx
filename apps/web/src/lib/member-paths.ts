@@ -18,6 +18,8 @@ export type MemberPage =
   | "creatorBrandPage"
   | "creatorApplication"
   | "creatorApplications"
+  | "advertiserRelations"
+  | "advertiserRequests"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -97,6 +99,13 @@ export const MEMBER_PAGE_SLUGS: Readonly<
   // "Mes candidatures" (17 §5.7, C8; 11 RG71 to RG81; jalons/l4b line 07): the applications of a creator and their eight
   // states, the entry « applications » of its column; no dynamic segment, nothing in the query.
   creatorApplications: { fr: "candidatures", en: "applications" },
+  // "Mises en relation" (17 §2.1, §4.6; D74; jalons/l4b line 08): the page-menu of a brand's fourth entry, a list of links
+  // to the pages of the rubric, and "Demandes" (M6), its first page: the requests the brand opened and where they stand.
+  advertiserRelations: { fr: "mises-en-relation", en: "introductions" },
+  advertiserRequests: {
+    fr: "mises-en-relation/demandes",
+    en: "introductions/requests",
+  },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.
   accountHub: { fr: "compte", en: "account" },
@@ -159,6 +168,14 @@ export const CAMPAIGN_PAGE = "advertiserCampaign" as const satisfies MemberPage;
 export const CREATORS_PAGES = [
   "advertiserCreators",
   "advertiserShortlists",
+] as const satisfies readonly MemberPage[];
+
+/**
+ * The pages of "Mises en relation" a brand reaches, in the order of the column and of its page-menu (D74): the requests
+ * (L4B, M6); "Conversations" joins them with the messaging (L4F).
+ */
+export const RELATIONS_PAGES = [
+  "advertiserRequests",
 ] as const satisfies readonly MemberPage[];
 
 /**
@@ -450,6 +467,9 @@ const PAGE_SPACES: Readonly<Partial<Record<MemberPage, SignupDoor>>> = {
   creatorApplication: "creator",
   // « Mes candidatures » is a creator's too: a brand is sent home without a call.
   creatorApplications: "creator",
+  // The brand's rubric of introductions and its requests (M6): a creator is sent home without a call.
+  advertiserRelations: "advertiser",
+  advertiserRequests: "advertiser",
   advertiserCreators: "advertiser",
   advertiserCreatorProfile: "advertiser",
   advertiserShortlists: "advertiser",

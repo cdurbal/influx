@@ -7,12 +7,14 @@
         "home": "Home",
         "campaigns": "Campaigns",
         "creators": "Creators",
+        "relations": "Connections",
         "applications": "Application",
         "account": "Account"
       },
       "sub": {
         "advertiserCreators": "Search",
-        "advertiserShortlists": "My selections"
+        "advertiserShortlists": "My selections",
+        "advertiserRequests": "Requests"
       }
     },
     "space": {

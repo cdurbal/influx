@@ -8,11 +8,13 @@
         "campaigns": "Campagnes",
         "creators": "Créateurs",
         "applications": "Candidature",
+        "relations": "Relations",
         "account": "Compte"
       },
       "sub": {
         "advertiserCreators": "Recherche",
-        "advertiserShortlists": "Mes sélections"
+        "advertiserShortlists": "Mes sélections",
+        "advertiserRequests": "Demandes"
       }
     },
     "space": {
