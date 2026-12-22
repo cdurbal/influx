@@ -634,8 +634,8 @@ for (const width of [375, 768]) {
       .click();
     await expect(title(page)).toHaveText(ACCOUNT.fr.hub.title);
     await expect(title(page)).toBeFocused();
-    // Accueil, Campagnes (L3D) and Compte: the three entries a creator has.
-    expect(await visibleLinks()).toBe(3);
+    // Accueil, Campagnes (L3D), Candidature (L4B) and Compte: the four entries a creator has.
+    expect(await visibleLinks()).toBe(4);
     // The creator's profile (L2D, commit 12) and « Mes vérifications » (RUI-02) lead the four pages common to
     // both spaces.
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
@@ -677,7 +677,7 @@ for (const width of [375, 768]) {
       if (key === "accountProfileCreator") {
         await page.unroute("**/api/v1/me/creator-profile");
       }
-      expect(await visibleLinks(), key).toBe(3);
+      expect(await visibleLinks(), key).toBe(4);
       await expect(
         nav.getByRole("link", {
           name: MEMBER.fr.nav.entries.account,

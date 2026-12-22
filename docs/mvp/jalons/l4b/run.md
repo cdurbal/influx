@@ -10,7 +10,7 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Draft/eligibility/counters/pair routes; no amount; draft purged on apply; formats within campaign x profile; pair reads the brand's own acts only |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | CGU box never pre-ticked, version+link, send held until ticked; four RG53 variants read from the API; no amount or rate shown |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | RG47 form only, no rate/net; boxes never pre-ticked, CGU version; five RG46 blockers each with gesture; draft not an application; recap without amount |
-| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | eight states, 2 and 3 one label; no refusal attributed to the brand |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | My applications: 8 RG71 states FR/EN, neutral reasons (no brand decision), withdrawal frees the counter place at once; no amount or rate |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | own requests only before approved; neutral states (RG100, RG101) |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | e2e 20 s; staging deposit script, run at closure |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

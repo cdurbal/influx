@@ -1,4 +1,87 @@
 {
+  "meta": {
+    "applications": "My applications"
+  },
+  "applications": {
+    "title": "My applications",
+    "lead": "Follow each of your applications, from sending to the answer.",
+    "counter": {
+      "label": "Active applications",
+      "value": "{used} active of {cap}",
+      "detail": "Detail",
+      "tip": "Counts in your {cap}: an application that is sent, under review or forwarded to the brand. A draft, an open introduction or a finished application does not count.",
+      "full": "Maximum reached",
+      "fullText": "Withdraw an application or wait for an answer to send a new one."
+    },
+    "tabs": {
+      "label": "Your applications",
+      "active": "Active",
+      "done": "Finished",
+      "emptyActive": "No active application.",
+      "emptyDone": "No finished application."
+    },
+    "untitled": "Untitled campaign",
+    "badge": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "forwarded": "Approved",
+      "open": "Open",
+      "rejected": "Not forwarded",
+      "withdrawn": "Withdrawn",
+      "closed": "Closed"
+    },
+    "state": {
+      "draft": "Draft saved",
+      "sent": "Sent — under review by INFLUXX, answer within 1 business day.",
+      "late": "Your application is taking longer than expected. An INFLUXX sales agent is handling it.",
+      "forwarded": "Approved by INFLUXX and forwarded to the brand.",
+      "open": "Introduction open — reference {reference}",
+      "rejected": "INFLUXX did not forward this application: {reason}.",
+      "withdrawn": "You withdrew this application.",
+      "withdrawnOn": "You withdrew this application on {date}.",
+      "closed": "This application is closed: {cause}."
+    },
+    "sentOn": "Sent on {date}.",
+    "reason": {
+      "application_off_brief": "it does not match the campaign brief",
+      "application_contact_details": "it contains contact details, while everything happens in INFLUXX",
+      "application_motive_insufficient": "your motivation is not developed enough",
+      "application_formats_mismatch": "the proposed formats do not match the campaign",
+      "application_profile_outdated": "your profile is not up to date",
+      "application_audience_mismatch": "the audience of your profile does not match this campaign",
+      "application_already_in_progress": "a process is already under way for this campaign",
+      "application_unlawful_content": "its content does not comply with the terms of use",
+      "generic": "it cannot be forwarded as it stands"
+    },
+    "cause": {
+      "campaign_closed": "this campaign is no longer open",
+      "deadline_passed": "the application deadline has passed",
+      "no_follow_up": "INFLUXX closed this application, without follow-up"
+    },
+    "reapply": "Apply again",
+    "reapplyLabel": "Apply again to {title}",
+    "withdraw": {
+      "action": "Withdraw",
+      "actionLabel": "Withdraw the application to {title}",
+      "title": "Withdraw your application?",
+      "lead": "The brand will not know about it if it has not received it yet. This frees a place among your active applications.",
+      "cancel": "Keep it",
+      "confirm": "Withdraw my application",
+      "busy": "Withdrawing…",
+      "failed": "The withdrawal did not go through. Your application is still in place: try again.",
+      "done": "Done. Your application is withdrawn.",
+      "announce": "Application withdrawn. A place is freed among your active applications.",
+      "gone": "This application can no longer be withdrawn. The list is up to date."
+    },
+    "loading": "Reading your applications",
+    "failed": "Your applications could not be loaded.",
+    "retry": "Try again",
+    "empty": {
+      "title": "You have not applied yet",
+      "body": "Browse the open campaigns and apply to the ones that suit you.",
+      "action": "See the campaigns"
+    }
+  },
   "action": {
     "title": "Introduction",
     "request": "Request an introduction",
@@ -84,6 +167,8 @@
       "verifiedOnlyAction": "Request verification",
       "alreadyApplied": "You already applied to this campaign on {date}.",
       "alreadyAppliedUndated": "You already applied to this campaign.",
+      "alreadyAppliedAction": "See my applications",
+      "activeCapAction": "See my applications",
       "activeCap": "You have reached {cap} active applications. Withdraw one or wait for an answer.",
       "dailyCap": "You have reached {cap} new applications in 24 hours. You can apply again on {date}.",
       "dailyCapUndated": "You have reached the limit of new applications in 24 hours. Try again later.",
@@ -198,6 +283,7 @@
       "referenceTip": "Provisional reference: the final reference is given when the introduction opens.",
       "signal": "Your text seems to hold contact details. Exchanges with the brand happen in INFLUXX: the sales agent will take it into account.",
       "back": "Back to campaigns",
+      "toApplications": "See my applications",
       "announce": "Application sent. Reference {reference}."
     }
   }

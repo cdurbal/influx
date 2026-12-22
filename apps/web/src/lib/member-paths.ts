@@ -17,6 +17,7 @@ export type MemberPage =
   | "advertiserCampaignPreview"
   | "creatorBrandPage"
   | "creatorApplication"
+  | "creatorApplications"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -93,6 +94,9 @@ export const MEMBER_PAGE_SLUGS: Readonly<
     fr: "campagnes/[id]/candidater",
     en: "campaigns/[id]/apply",
   },
+  // "Mes candidatures" (17 §5.7, C8; 11 RG71 to RG81; jalons/l4b line 07): the applications of a creator and their eight
+  // states, the entry « applications » of its column; no dynamic segment, nothing in the query.
+  creatorApplications: { fr: "candidatures", en: "applications" },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.
   accountHub: { fr: "compte", en: "account" },
@@ -444,6 +448,8 @@ const PAGE_SPACES: Readonly<Partial<Record<MemberPage, SignupDoor>>> = {
   creatorBrandPage: "creator",
   // The application is a creator's (11 RG45): a brand is sent home without a call.
   creatorApplication: "creator",
+  // « Mes candidatures » is a creator's too: a brand is sent home without a call.
+  creatorApplications: "creator",
   advertiserCreators: "advertiser",
   advertiserCreatorProfile: "advertiser",
   advertiserShortlists: "advertiser",

@@ -61,3 +61,42 @@ export const APPLICATION_DRAFT_ROW_CLASSES =
 
 /** The reminder of the profile, read only: its networks in a wrapping row. */
 export const PROFILE_REMINDER_NETWORKS_CLASSES = "flex flex-wrap gap-2";
+
+// Classes of « Mes candidatures » (jalons/l4b line 07; docs/mvp/20 §11, KEO Emerald): tokens only.
+
+/** The counter card: its line, its bar, the notice of the cap. */
+export const APPLICATIONS_COUNTER_CLASSES = "flex flex-col gap-3";
+
+/** The line of the counter: « 3 actives sur 10 » and its tip. */
+export const APPLICATIONS_COUNTER_ROW_CLASSES =
+  "flex flex-wrap items-center gap-x-2 gap-y-1";
+
+/** The figure of the counter, in the display font as the checklist's. */
+export const APPLICATIONS_COUNTER_FIGURE_CLASSES =
+  "font-display text-md font-bold tabular-nums";
+
+/** The panel of a tab: its cards, one under the other. */
+export const APPLICATIONS_PANEL_CLASSES = "flex flex-col gap-4";
+
+/** The list of the cards of a tab. */
+export const APPLICATIONS_LIST_CLASSES = "flex flex-col gap-3";
+
+/** One application: its head, its state, its notes, its gestures. */
+export const APPLICATION_CARD_CLASSES = "flex flex-col gap-3";
+
+/** The head of a card: the campaign and the badge of its state, wrapping on a phone. */
+export const APPLICATION_CARD_HEAD_CLASSES =
+  "flex flex-wrap items-start justify-between gap-x-3 gap-y-2";
+
+/** The campaign and its brand, one above the other. */
+export const APPLICATION_CARD_SUBJECT_CLASSES = "flex min-w-0 flex-col gap-1";
+
+/** The sentence of the state (RG71): what the creator is told, in primary text. */
+export const APPLICATION_STATE_TEXT_CLASSES = "text-sm text-text-primary";
+
+/** The facts under the sentence: the sending day, the reference. */
+export const APPLICATION_META_CLASSES = "text-sm text-text-secondary";
+
+/** The gestures of a card: a link and a button on one line that wraps. */
+export const APPLICATION_ACTIONS_ROW_CLASSES =
+  "flex flex-wrap items-center gap-x-4 gap-y-2";

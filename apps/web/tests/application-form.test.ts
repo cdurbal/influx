@@ -484,15 +484,17 @@ describe.each(LOCALES)("the creator applies (%s)", (locale, texts) => {
     expect(markup).toContain(head(t.blocked.verifiedOnly));
     expect(markup).toContain("Instagram + TikTok");
     expect(markup).toContain(head(t.blocked.activeCap.replace("{cap}", "5")));
+    // « Mes candidatures » exists since L4B-07: the cap leads there (EC-L4B-06-2 lifted)
     for (const kind of [
       "profileDraft",
       "accountInactive",
       "noFormat",
       "verifiedOnly",
+      "activeCap",
     ]) {
       expect(markup).toContain(`data-apply-gesture="${kind}"`);
     }
-    expect(markup).not.toContain('data-apply-gesture="activeCap"');
+    expect(markup).toContain(esc(t.blocked.activeCapAction));
     expect(markup).toContain(esc(t.blocked.verifiedOnlyAction));
     expectNoAmount(markup);
   });
@@ -509,6 +511,7 @@ describe.each(LOCALES)("the creator applies (%s)", (locale, texts) => {
     expect(markup).toContain("day:2026-12-01");
     expect(markup).toContain("moment:2026-12-23T09:00");
     expect(markup).toContain(head(t.blocked.alreadyApplied));
+    expect(markup).toContain('data-apply-gesture="alreadyApplied"');
   });
 
   it("asks nothing of the profile again and shows it read only (CA19)", () => {

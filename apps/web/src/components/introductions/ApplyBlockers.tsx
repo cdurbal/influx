@@ -3,7 +3,8 @@
 // Why the creator cannot apply (docs/mvp/11 RG46, RG63, RG66; 17 §5.6, C6; jalons/l4b line 06; maquette
 // mise-en-relation.js): one line per condition not met, each with its own message and the gesture that lifts it, the
 // networks and formats named. « Un bouton désactivé sans explication est un défaut »: the button points to this list by
-// `aria-describedby`. A gesture whose page does not exist yet (Mes candidatures, line 07) is not drawn (EC-L4B-06-2).
+// `aria-describedby`. « Mes candidatures » (line 07) is the gesture of an application already sent and of the cap of
+// active ones (EC-L4B-06-2 lifted).
 import { useLocale, useTranslations } from "next-intl";
 import type { SubmissionFormat } from "@influx/contracts/introductions";
 import { Notice } from "@/components/member/ui/Notice";
@@ -78,10 +79,19 @@ export function ApplyBlockers({
             blocker.appliedAt === null
               ? t("alreadyAppliedUndated")
               : t("alreadyApplied", { date: words.day(blocker.appliedAt) }),
-          gesture: null,
+          gesture: {
+            page: "creatorApplications",
+            label: t("alreadyAppliedAction"),
+          },
         };
       case "activeCap":
-        return { text: t("activeCap", { cap: blocker.cap }), gesture: null };
+        return {
+          text: t("activeCap", { cap: blocker.cap }),
+          gesture: {
+            page: "creatorApplications",
+            label: t("activeCapAction"),
+          },
+        };
       case "dailyCap":
         return {
           text:

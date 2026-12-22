@@ -89,7 +89,7 @@ describe("TD2.1: five entries at most per role, in a fixed order (17 §2.1)", ()
     }
   });
 
-  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F) and Compte for a brand, Accueil, Campagnes (L3D) and Compte for a creator", () => {
+  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F) and Compte for a brand, Accueil, Campagnes (L3D), Candidature (L4B) and Compte for a creator", () => {
     expect(navItemsOf("advertiser")).toEqual([
       { entry: "home", page: "advertiserHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
@@ -99,6 +99,7 @@ describe("TD2.1: five entries at most per role, in a fixed order (17 §2.1)", ()
     expect(navItemsOf("creator")).toEqual([
       { entry: "home", page: "creatorHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
+      { entry: "applications", page: "creatorApplications" },
       { entry: "account", page: "accountHub" },
     ]);
   });
@@ -166,6 +167,7 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserCampaignPreview: "campaigns",
     creatorBrandPage: "campaigns",
     creatorApplication: "campaigns",
+    creatorApplications: "applications",
     advertiserCreators: "creators",
     advertiserCreatorProfile: "creators",
     advertiserShortlists: "creators",
@@ -321,6 +323,10 @@ describe("TD2.5: the space a page demands (17 §2.5, 05 RG66)", () => {
     // the page of the brand of an open campaign is a creator's: a brand is sent home (RUI-05, E05b.1)
     expect(spaceOf("creatorBrandPage")).toBe("creator");
     expect(spaceOf("creatorApplication")).toBe("creator");
+    expect(spaceOf("creatorApplications")).toBe("creator");
+    expect(spaceRedirectOf("creatorApplications", "advertiser")).toBe(
+      "advertiserHome",
+    );
     expect(spaceRedirectOf("creatorBrandPage", "advertiser")).toBe(
       "advertiserHome",
     );

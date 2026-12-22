@@ -29,6 +29,7 @@ const PAGE_TITLES = {
   advertiserCampaignPreview: "campaign.meta.preview",
   creatorBrandPage: "campaign.meta.brandPage",
   creatorApplication: "campaign.meta.apply",
+  creatorApplications: "introductions.meta.applications",
   advertiserCreators: "creatorSearch.meta.search",
   advertiserCreatorProfile: "creatorSearch.meta.profile",
   advertiserShortlists: "creatorSearch.meta.shortlists",

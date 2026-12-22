@@ -45,6 +45,7 @@ import { ApplyBlockers } from "./ApplyBlockers";
 import {
   ACTION_NOTE_CLASSES,
   ACTION_TIP_ICON_CLASSES,
+  APPLICATION_ACTIONS_CLASSES,
   APPLICATION_ASIDE_CLASSES,
   APPLICATION_LAYOUT_CLASSES,
   APPLICATION_MAIN_CLASSES,
@@ -300,7 +301,14 @@ function ApplicationSentView({ sent }: { sent: ApplicationSent }) {
           <span data-application-signal="">{t("sent.signal")}</span>
         </Notice>
       ) : null}
-      <div>
+      <div className={APPLICATION_ACTIONS_CLASSES}>
+        <Link
+          href={memberPageHref("creatorApplications", locale)}
+          className={buttonClasses("primary")}
+          data-application-to-applications=""
+        >
+          {t("sent.toApplications")}
+        </Link>
         <Link
           href={memberPageHref(CAMPAIGNS_PAGE, locale)}
           className={buttonClasses("secondary")}

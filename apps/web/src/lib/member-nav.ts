@@ -36,7 +36,7 @@ export const SPACE_ENTRIES: Readonly<
   creator: [
     { entry: "home", page: "creatorHome" },
     { entry: "campaigns", page: CAMPAIGNS_PAGE }, // Lot 3 (L3D), the feed of open campaigns, same page as the brand's
-    { entry: "applications", page: null }, // Lot 3, "Mes candidatures"
+    { entry: "applications", page: "creatorApplications" }, // Lot 4 (L4B), "Mes candidatures"
     { entry: "relations", page: null }, // Lot 4, "Mes relations"
     { entry: "account", page: "accountHub" },
   ],
