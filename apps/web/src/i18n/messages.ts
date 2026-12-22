@@ -5,6 +5,7 @@ import enCampaign from "@/locales/en/campaign.json";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import enCreatorSearch from "@/locales/en/creator-search.json";
 import enErrors from "@/locales/en/errors.json";
+import enIntroductions from "@/locales/en/introductions.json";
 import enLanding from "@/locales/en/landing.json";
 import enLegal from "@/locales/en/legal.json";
 import enMember from "@/locales/en/member.json";
@@ -16,6 +17,7 @@ import frCampaign from "@/locales/fr/campaign.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
 import frCreatorSearch from "@/locales/fr/creator-search.json";
 import frErrors from "@/locales/fr/errors.json";
+import frIntroductions from "@/locales/fr/introductions.json";
 import frLanding from "@/locales/fr/landing.json";
 import frLegal from "@/locales/fr/legal.json";
 import frMember from "@/locales/fr/member.json";
@@ -44,6 +46,8 @@ type FrCampaign = typeof frCampaign;
 type EnCampaign = typeof enCampaign;
 type FrCreatorSearch = typeof frCreatorSearch;
 type EnCreatorSearch = typeof enCreatorSearch;
+type FrIntroductions = typeof frIntroductions;
+type EnIntroductions = typeof enIntroductions;
 
 // Compile-time parity check (CA23): each file must be assignable to the type of the other one.
 // A key missing or added on either side makes `pnpm typecheck` fail.
@@ -69,6 +73,8 @@ const enCampaignMatchesFr: FrCampaign = enCampaign;
 const frCampaignMatchesEn: EnCampaign = frCampaign;
 const enCreatorSearchMatchesFr: FrCreatorSearch = enCreatorSearch;
 const frCreatorSearchMatchesEn: EnCreatorSearch = frCreatorSearch;
+const enIntroductionsMatchesFr: FrIntroductions = enIntroductions;
+const frIntroductionsMatchesEn: EnIntroductions = frIntroductions;
 
 export type Messages = {
   landing: FrLanding;
@@ -82,6 +88,7 @@ export type Messages = {
   verification: FrVerification;
   campaign: FrCampaign;
   creatorSearch: FrCreatorSearch;
+  introductions: FrIntroductions;
 };
 
 export const MESSAGES: Record<AppLocale, Messages> = {
@@ -97,6 +104,7 @@ export const MESSAGES: Record<AppLocale, Messages> = {
     verification: frVerificationMatchesEn,
     campaign: frCampaignMatchesEn,
     creatorSearch: frCreatorSearchMatchesEn,
+    introductions: frIntroductionsMatchesEn,
   },
   en: {
     landing: enMatchesFr,
@@ -110,5 +118,6 @@ export const MESSAGES: Record<AppLocale, Messages> = {
     verification: enVerificationMatchesFr,
     campaign: enCampaignMatchesFr,
     creatorSearch: enCreatorSearchMatchesFr,
+    introductions: enIntroductionsMatchesFr,
   },
 };

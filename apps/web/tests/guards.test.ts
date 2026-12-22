@@ -1164,6 +1164,7 @@ describe("Additional guards", () => {
       "creator-profile.json",
       "creator-search.json",
       "errors.json",
+      "introductions.json",
       "landing.json",
       "legal.json",
       "member.json",

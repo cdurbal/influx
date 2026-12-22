@@ -46,6 +46,7 @@ export {
   Globe as GlobeIcon,
   Grid2x2 as GridIcon,
   Hand as HandIcon,
+  Handshake as HandshakeIcon,
   Heart as HeartIcon,
   Hourglass as HourglassIcon,
   House as HomeIcon,
