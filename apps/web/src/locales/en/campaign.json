@@ -3,7 +3,8 @@
     "list": "Campaigns",
     "form": "Campaign",
     "preview": "What a creator sees",
-    "brandPage": "Brand page"
+    "brandPage": "Brand page",
+    "apply": "Apply"
   },
   "list": {
     "title": "My campaigns",

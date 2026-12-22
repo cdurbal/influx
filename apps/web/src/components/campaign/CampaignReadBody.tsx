@@ -12,7 +12,7 @@
 // decided here. Nothing in it is a way to contact the brand (RG81), and no amount, band, rate or net is drawn
 // (CLAUDE.md §2, D48, D78).
 import { useTranslations } from "next-intl";
-import { useId, type ComponentType } from "react";
+import { useId, type ComponentType, type ReactNode } from "react";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
@@ -75,6 +75,7 @@ export function CampaignReadBody({
   profileHref,
   inert,
   photos,
+  apply,
 }: {
   view: ReadView;
   /** The words of a campaign without a title yet (the brand's preview of a draft). */
@@ -95,6 +96,11 @@ export function CampaignReadBody({
    * preview (RG102).
    */
   photos: readonly string[];
+  /**
+   * The block « Candidater » of the creator's record (11 RG46, RG63; jalons/l4b line 06), drawn under the notice of
+   * validation; absent on the brand's preview, which keeps its sentence « La candidature n'est pas encore disponible ».
+   */
+  apply?: ReactNode;
 }) {
   const t = useTranslations("campaign");
   const essentialsId = useId();
@@ -284,12 +290,15 @@ export function CampaignReadBody({
         title={t("record.apply.title")}
         data-preview-section="apply"
       >
-        <p className="text-md" data-campaign-notice="noApplication">
-          {t("record.noApplication")}
-        </p>
+        {apply === undefined ? (
+          <p className="text-md" data-campaign-notice="noApplication">
+            {t("record.noApplication")}
+          </p>
+        ) : null}
         <p className="text-md" data-campaign-notice="validation">
           {t("application.validationNotice")}
         </p>
+        {apply}
         <p className="text-sm text-text-secondary" data-read-negotiate="">
           {t("budget.negotiate")}
         </p>

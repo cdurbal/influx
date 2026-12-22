@@ -5,9 +5,9 @@
 // modele-secu.md §2 to §4): the way back to the feed, then the reading CampaignReadBody, the one the brand reads as « Ce
 // que voit un créateur » (RG102), drawn from campaign-read-view.ts with the facts apps/api compared. A campaign that is
 // no longer open (unknown, paused, closed, greyed, a brand suspended: the same refusal, T14) is one state, « Cette
-// campagne n'est plus ouverte » (RG24, E08-Q5), never a technical error, with the way to the open campaigns. No button
-// of application (Lot 4), no link, address or form to contact the brand (RG81), no figure (CLAUDE.md §2, D48, D78). The
-// reading is journaled by the API alone (RG22); the state is use-open-campaign-record.ts.
+// campagne n'est plus ouverte » (RG24, E08-Q5), never a technical error, with the way to the open campaigns. The block
+// « Candidater » (ApplyBlock, jalons/l4b line 06) closes the reading; no link, address or form to contact the brand
+// (RG81), no figure (CLAUDE.md §2, D48, D78). The reading is journaled by the API alone (RG22); the state is use-open-campaign-record.ts.
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 import {
@@ -15,6 +15,7 @@ import {
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import { useOnline } from "@/components/auth/use-online";
+import { ApplyBlock } from "@/components/introductions/ApplyBlock";
 import { useMember } from "@/components/member/member-context";
 import { Button } from "@/components/member/ui/Button";
 import { EmptyState } from "@/components/member/ui/EmptyState";
@@ -126,6 +127,15 @@ export function CampaignRecordScreen({ id }: { id: string }) {
           profileHref={memberPagePath("accountProfile", locale)}
           inert={false}
           photos={photos}
+          apply={
+            record === null ? undefined : (
+              <ApplyBlock
+                campaignId={id}
+                record={record}
+                onSignedOut={() => signedOut(null)}
+              />
+            )
+          }
         />
       </div>
     );

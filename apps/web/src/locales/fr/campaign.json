@@ -3,7 +3,8 @@
     "list": "Campagnes",
     "form": "Campagne",
     "preview": "Ce que voit un créateur",
-    "brandPage": "Page de la marque"
+    "brandPage": "Page de la marque",
+    "apply": "Candidater"
   },
   "list": {
     "title": "Mes campagnes",

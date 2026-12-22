@@ -16,6 +16,7 @@ export type MemberPage =
   | "advertiserCampaign"
   | "advertiserCampaignPreview"
   | "creatorBrandPage"
+  | "creatorApplication"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -85,6 +86,12 @@ export const MEMBER_PAGE_SLUGS: Readonly<
   creatorBrandPage: {
     fr: "campagnes/[id]/marque",
     en: "campaigns/[id]/brand",
+  },
+  // "Candidater" (17 §5.6, C7; 11 RG45 to RG53; jalons/l4b line 06): the application of a creator to one open campaign,
+  // a child of "Campagnes"; the one dynamic segment is the CAMPAIGN's identifier (RG45: no application without one).
+  creatorApplication: {
+    fr: "campagnes/[id]/candidater",
+    en: "campaigns/[id]/apply",
   },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.
@@ -187,6 +194,7 @@ export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserCampaign: "advertiserCampaigns",
   advertiserCampaignPreview: "advertiserCampaigns",
   creatorBrandPage: CAMPAIGNS_PAGE,
+  creatorApplication: CAMPAIGNS_PAGE,
   advertiserSelectionRequest: "advertiserCreators",
   advertiserCreatorProfile: "advertiserCreators",
   advertiserShortlist: "advertiserShortlists",
@@ -434,6 +442,8 @@ const PAGE_SPACES: Readonly<Partial<Record<MemberPage, SignupDoor>>> = {
   advertiserCampaignPreview: "advertiser",
   // The page of the brand of an open campaign is a creator's (RUI-05): a brand is sent home without a call.
   creatorBrandPage: "creator",
+  // The application is a creator's (11 RG45): a brand is sent home without a call.
+  creatorApplication: "creator",
   advertiserCreators: "advertiser",
   advertiserCreatorProfile: "advertiser",
   advertiserShortlists: "advertiser",

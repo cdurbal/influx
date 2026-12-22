@@ -165,6 +165,7 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserCampaign: "campaigns",
     advertiserCampaignPreview: "campaigns",
     creatorBrandPage: "campaigns",
+    creatorApplication: "campaigns",
     advertiserCreators: "creators",
     advertiserCreatorProfile: "creators",
     advertiserShortlists: "creators",
@@ -319,6 +320,7 @@ describe("TD2.5: the space a page demands (17 §2.5, 05 RG66)", () => {
     expect(spaceRedirectOf("creatorHome", "creator")).toBeNull();
     // the page of the brand of an open campaign is a creator's: a brand is sent home (RUI-05, E05b.1)
     expect(spaceOf("creatorBrandPage")).toBe("creator");
+    expect(spaceOf("creatorApplication")).toBe("creator");
     expect(spaceRedirectOf("creatorBrandPage", "advertiser")).toBe(
       "advertiserHome",
     );
@@ -523,6 +525,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       advertiserCampaign: "advertiserCampaigns",
       advertiserCampaignPreview: "advertiserCampaigns",
       creatorBrandPage: "advertiserCampaigns",
+      creatorApplication: "advertiserCampaigns",
       advertiserSelectionRequest: "advertiserCreators",
       advertiserCreatorProfile: "advertiserCreators",
       advertiserShortlist: "advertiserShortlists",

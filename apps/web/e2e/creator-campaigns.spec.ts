@@ -37,7 +37,9 @@ import { withSql } from "./support/verification-cycle";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
+import enIntroductions from "@/locales/en/introductions.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
+import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 
 test.describe.configure({ mode: "serial" });
@@ -471,17 +473,31 @@ test("L3D-E2: a creator opens the record of a campaign from its card in French a
     record.locator('[data-campaign-notice="usageRights"]'),
   ).toHaveCount(0);
 
-  // Why there is nothing to do here: the application is not available yet (L3DU-1), said once, under the title.
+  // « Candidater » under the notice of validation (L4B-06): this creator has no published profile and no format in
+  // common, so the button is unavailable and each condition says itself, with its gesture (11 RG46).
+  const apply = record.locator('[data-preview-section="apply"]');
   await expect(
     record.locator('[data-campaign-notice="noApplication"]'),
-  ).toHaveText(fr.record.noApplication);
+  ).toHaveCount(0);
+  await expect(apply.locator("[data-apply-state]")).toHaveAttribute(
+    "data-apply-state",
+    "blocked",
+  );
+  await expect(apply.locator('[data-apply-blocker="profileDraft"]')).toHaveText(
+    new RegExp(frIntroductions.application.blocked.profileDraft),
+  );
+  await expect(apply.locator('[data-apply-blocker="noFormat"]')).toHaveCount(1);
+  await expect(
+    apply.locator('[data-apply-gesture="profileDraft"]'),
+  ).toHaveAttribute("href", "/fr/compte/profil");
 
-  // No application (Lot 4), no way to reach the brand (RG81), no figure (D48, D78): no button but the brief's fold.
+  // No way to reach the brand (RG81), no figure (D48, D78): no button but the brief's fold and « Candidater ».
   await expect(
     record
       .getByRole("button")
       .filter({ hasNotText: fr.record.brief.more })
       .filter({ hasNotText: fr.record.brief.less })
+      .filter({ hasNotText: frIntroductions.application.apply })
       .or(record.locator("form, input, textarea")),
   ).toHaveCount(0);
   await expect(
@@ -540,7 +556,10 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
   ).toHaveText(en.disclosure.notice);
   await expect(
     record.locator('[data-campaign-notice="noApplication"]'),
-  ).toHaveText(en.record.noApplication);
+  ).toHaveCount(0);
+  await expect(
+    record.locator('[data-apply-blocker="profileDraft"]'),
+  ).toHaveText(new RegExp(enIntroductions.application.blocked.profileDraft));
   // The box C39 beside the reading from 1 024 px: the creator's own profile, and no bar (E08.2-S11, S13).
   const box = page.getByRole("complementary", {
     name: en.record.applications,
@@ -569,9 +588,7 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
     "/en/campaigns",
   );
   await expect(record.locator("[data-preview-brand]")).toHaveCount(0);
-  await expect(
-    record.locator('[data-campaign-notice="noApplication"]'),
-  ).toHaveCount(0);
+  await expect(record.locator("[data-apply-button]")).toHaveCount(0);
 
   // An identifier that is nobody's, and one that is not an identifier: the same page (T14).
   for (const unknown of ["2f4d6c1e-8a3b-4b7e-9d0a-5c1e7b9f3a21", "not-an-id"]) {

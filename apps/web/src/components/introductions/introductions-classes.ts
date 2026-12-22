@@ -31,3 +31,33 @@ export const PANEL_CONSENT_CLASSES = "flex flex-col gap-2";
 /** The success view: its title takes the focus and draws no ring of its own. */
 export const SENT_TITLE_CLASSES =
   "font-display text-title-section font-bold tracking-heading focus:outline-hidden";
+
+// Classes of the creator's application (jalons/l4b line 06; docs/mvp/20 §11, KEO Emerald): tokens only.
+
+/** The conditions not met, one per line, its gesture beside it. */
+export const BLOCKER_LIST_CLASSES = "flex flex-col gap-2";
+
+/** One condition not met: its message, then the link of its gesture, wrapping on a phone. */
+export const BLOCKER_ROW_CLASSES =
+  "flex flex-wrap items-baseline gap-x-3 gap-y-1";
+
+/** The application page: the column of the form and, from 1 024 px, its aside. */
+export const APPLICATION_LAYOUT_CLASSES =
+  "grid gap-6 lg:grid-cols-(--grid-reading) lg:items-start";
+
+/** The column of the form, the recap or the success. */
+export const APPLICATION_MAIN_CLASSES = "flex flex-col gap-6";
+
+/** The aside: the counter and the notice of validation. */
+export const APPLICATION_ASIDE_CLASSES = "flex flex-col gap-3";
+
+/** The buttons under the form and the recap, stacked on a phone. */
+export const APPLICATION_ACTIONS_CLASSES =
+  "flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center";
+
+/** The line of the draft: its state, the mention that it is not an application, its tip. */
+export const APPLICATION_DRAFT_ROW_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary";
+
+/** The reminder of the profile, read only: its networks in a wrapping row. */
+export const PROFILE_REMINDER_NETWORKS_CLASSES = "flex flex-wrap gap-2";
