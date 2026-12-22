@@ -667,6 +667,15 @@ comment on function social.apply_official_projection(uuid, bigint) is
   'session only (42501 for any other influx_ connection role). SECURITY DEFINER owned by '
   'influx_social_definer, empty search_path; EXECUTE for influx_worker only.';
 
+revoke all on function social.apply_official_projection(uuid, bigint)
+  from public, anon, authenticated, service_role, influx_advertiser, influx_creator, influx_agent,
+       influx_admin;
+grant execute on function social.apply_official_projection(uuid, bigint) to influx_worker;
+
+reset role;
+
+-- the trigger function and the trigger, by the owner of the table (CREATE TRIGGER requires EXECUTE on
+-- the function: created first, then the trigger, then REVOKE and the owner change, as 0233 section 9)
 create or replace function social.on_connection_status_change()
 returns trigger
 language plpgsql
@@ -691,21 +700,15 @@ comment on function social.on_connection_status_change() is
   'official badges). SECURITY DEFINER owned by influx_social_definer, empty search_path; no EXECUTE '
   'for anyone.';
 
-revoke all on function social.apply_official_projection(uuid, bigint)
-  from public, anon, authenticated, service_role, influx_advertiser, influx_creator, influx_agent,
-       influx_admin;
-revoke all on function social.on_connection_status_change()
-  from public, anon, authenticated, service_role, influx_advertiser, influx_creator, influx_agent,
-       influx_admin;
-grant execute on function social.apply_official_projection(uuid, bigint) to influx_worker;
-
-reset role;
-
--- the trigger, by the owner of the table
 drop trigger if exists connections_official_status on social.connections;
 create trigger connections_official_status
   after insert or update of status on social.connections
   for each row execute function social.on_connection_status_change();
+
+revoke all on function social.on_connection_status_change()
+  from public, anon, authenticated, service_role, influx_advertiser, influx_creator, influx_agent,
+       influx_admin;
+alter function social.on_connection_status_change() owner to influx_social_definer;
 
 -- 6. The reprise of the live connections (no-op on an empty base) ------------------------------------
 
