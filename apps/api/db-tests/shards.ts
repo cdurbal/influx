@@ -78,6 +78,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4B-01: a new file (rolled-back transactions and one committed race, 22 cases, about 3 s
     // locally), in shard 1 with the L4A files
     "db-tests/introductions-brand-cap-counters-drafts.test.ts",
+    // L4B-02: a new file (rolled-back transactions, 18 cases, about 2 s locally), in shard 1 with the
+    // L4A and L4B files
+    "db-tests/introductions-own-reads-feed.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",

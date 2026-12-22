@@ -5,7 +5,7 @@
 | U | U.md | commit | sonnet | high | expert-ux | fait | Proto M5/C6-C8/M6/17§7.2, sans montant ni coordonnée (D45/46/48/78); rien visible avant approved; CGU non pré-cochée; états 2 et 3 même libellé; AA |
 | F | F.md | fondateur | — | — | fondateur | fait | Fondateur delegated: D128 (retrait avant validation, motif 1-1000, refus typé obligatoire, no cooldown); CGU text to juriste |
 | 01 | 01.md | commit | opus | high | expert-database | fait | P5 held by its counter under lock, same cap_reached whatever the creator; counters read by their holder only; drafts written by function, purged by worker |
-| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | projection: alias to brand, title+brand to creator; nothing of the other party's acts (C(18)). I-4 |
+| 02 | 02.md | commit | opus | xhigh | expert-database | fait | cards: alias to the brand, title and brand to the creator, nothing else of the other party; full campaign greyed; paused one read by its sole applicant |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | routes via functions only; one error for unknown/foreign/invisible (T14); TM3.3 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | draft, eligibility (RG46), counters, pair state (RG53); signals not stored; no amount |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | M5 panel, terms box unticked with version; four RG53 variants |

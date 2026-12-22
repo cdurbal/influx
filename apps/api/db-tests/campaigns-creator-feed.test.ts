@@ -516,7 +516,9 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
     ]);
   });
 
-  it("makes influx_campaign_feed_definer NOLOGIN NOINHERIT without member; it reads eight columns of a campaign and never a coordinate, the internal block, a band, a budget nor the owner, and writes its journal lines only", async () => {
+  // 0419 (L4B-02, RG65): the cap and the counter of a campaign join the eight columns of 0314, a full
+  // campaign greyed in the feed; still no coordinate, block, band, budget nor owner
+  it("makes influx_campaign_feed_definer NOLOGIN NOINHERIT without member; it reads ten columns of a campaign and never a coordinate, the internal block, a band, a budget nor the owner, and writes its journal lines only", async () => {
     const migration = migrationRole();
     const [role] = await migration<Row[]>`
       select rolcanlogin, rolinherit, rolbypassrls, rolsuper,
@@ -537,12 +539,14 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
          and not at.attisdropped
          and has_column_privilege('influx_campaign_feed_definer', at.attrelid, at.attnum, 'SELECT')`;
     expect(columns.map((row) => row.name).sort()).toEqual([
+      "active_applications_count",
       "advertiser_account_id",
       "applications_close_on",
       "current_snapshot_id",
       "ends_on",
       "first_published_at",
       "id",
+      "max_applications",
       "sector_code",
       "status",
     ]);

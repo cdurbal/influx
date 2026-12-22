@@ -91,6 +91,9 @@ const recordAnswerSchema = z.discriminatedUnion("outcome", [
     publishedOn: civilDateSchema,
     campaign: campaignSnapshotSchema,
     brand: publishedBrandPublicRowSchema,
+    // l4b/modele.md §5 (RG8, RG65, 0419): served to its sole applicant outside the open door, read only
+    applicationsClosed: z.literal(true).optional(),
+    paused: z.boolean().optional(),
   }),
   z.strictObject({ outcome: z.literal("refused") }),
   rateLimitedSchema,
@@ -191,6 +194,10 @@ export async function readOpenCampaign(
     campaign: answer.campaign,
     brand,
     remunerationNotice: CAMPAIGN_REMUNERATION_NOTICE,
+    // the applicant's read (RG8, RG65): no application possible, paused or not; absent on an open record
+    ...(answer.paused === undefined
+      ? {}
+      : { applicationsClosed: true, paused: answer.paused }),
     comparedFacts: {
       campaign: comparedFactsOf(
         {

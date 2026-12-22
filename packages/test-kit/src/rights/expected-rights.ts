@@ -9564,6 +9564,32 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (role) =>
       `${role}|function|ops.purge_application_drafts(uuid,smallint)|EXECUTE`,
   ),
+  // 0419 (L4B line 02, l4b/modele.md §5): the member's cards (both members) and the brand's pair state
+  // (the advertiser alone); influx_intro_owner reads the current snapshot's title and the brand's name
+  // of its own introductions; the feed definer reads the cap and the counter of a campaign (RG65) and
+  // executes the creator's own applications (RG8), a set of identifiers, never a row
+  ...["influx_advertiser", "influx_creator", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.read_own_introduction_cards(uuid)|EXECUTE`,
+  ),
+  ...["influx_advertiser", "influx_intro_owner"].map(
+    (role) => `${role}|function|matching.read_pair_state(text)|EXECUTE`,
+  ),
+  ...["influx_campaign_feed_definer", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.own_application_campaign_ids()|EXECUTE`,
+  ),
+  ...[
+    "campaigns.campaigns.current_snapshot_id|SELECT",
+    "campaigns.campaign_published_snapshots.id|SELECT",
+    "campaigns.campaign_published_snapshots.campaign_id|SELECT",
+    "campaigns.campaign_published_snapshots.payload|SELECT",
+    "profiles.advertiser_profiles.legal_name|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  ...["max_applications", "active_applications_count"].map(
+    (column) =>
+      `influx_campaign_feed_definer|column|campaigns.campaigns.${column}|SELECT`,
+  ),
 ];
 
 /**
@@ -10295,6 +10321,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   "matching.read_application_draft(uuid)": "influx_intro_owner",
   "ops.purge_application_drafts(uuid,smallint)": "influx_maintenance_definer",
+  // 0419 (L4B line 02): the member's cards, the brand's pair state and the creator's own applications
+  "matching.read_own_introduction_cards(uuid)": "influx_intro_owner",
+  "matching.read_pair_state(text)": "influx_intro_owner",
+  "matching.own_application_campaign_ids()": "influx_intro_owner",
   // 0413 (SAA-01, DG-5): OAuth token vault functions
   "social.read_for_sync(uuid)": "influx_social_definer",
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":
