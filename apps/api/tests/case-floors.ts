@@ -116,4 +116,6 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/youtube-auth.test.ts": 20,
   // SAC-02 (SAC-T2): YouTube Data API v3 channel counters and recent uploads fetcher
   "tests/youtube-data-client.test.ts": 21,
+  // SAC-03 (SAC-T3): YouTube Analytics API v2 performance, format split and Data merge
+  "tests/youtube-analytics-client.test.ts": 19,
 };
