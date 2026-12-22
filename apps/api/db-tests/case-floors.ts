@@ -136,7 +136,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-volume-alert.test.ts": 13,
   // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
   // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
-  "db-tests/social-schema.test.ts": 25,
+  // SAC-06: +6 official provenance cases (0418, SAC-T5)
+  "db-tests/social-schema.test.ts": 31,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45

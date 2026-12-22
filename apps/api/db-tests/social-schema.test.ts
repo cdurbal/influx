@@ -2515,3 +2515,688 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
     });
   });
 });
+
+// ---------------------------------------------------------------------------------------------------
+// 0418 (SAC 06, SAC-T5): official provenance of the verification badges (sac/modele.md §5)
+// ---------------------------------------------------------------------------------------------------
+
+const OFFICIAL_DOORS = [
+  "verification.apply_official_account(uuid,text,text,text)",
+  "verification.apply_official_audience(uuid,timestamptz,bigint,integer,bigint,timestamptz)",
+  "social.apply_official_projection(uuid,bigint)",
+] as const;
+
+/** A manual holding « Compte vérifié » of a line, through an approved request decided by agent A. */
+async function giveManualAccountBadge(
+  tx: postgres.TransactionSql,
+  accountId: string,
+  lineId: string,
+  networkCode: string,
+  handle: string,
+): Promise<{ requestId: string; badgeId: string }> {
+  const agentA = accountIdOf("agent", "a");
+  const [request] = await tx<{ id: string }[]>`
+    insert into verification.verification_requests
+      (account_id, social_account_id, network_code, level, status)
+    values (${accountId}, ${lineId}, ${networkCode}, 'account_verified', 'pending')
+    returning id::text`;
+  const requestId = requireRow(request, "manual request").id;
+  await tx`
+    update verification.verification_requests
+       set status = 'approved', decided_by_account_id = ${agentA}, decided_at = now(),
+           closed_at = now()
+     where id = ${requestId}`;
+  const [badge] = await tx<{ id: string }[]>`
+    insert into verification.badges
+      (account_id, social_account_id, network_code, request_id, level, granted_by_account_id,
+       granted_at, evidence_source, observed_handle_at_decision)
+    values (${accountId}, ${lineId}, ${networkCode}, ${requestId}, 'account_verified', ${agentA},
+            now() - interval '1 day', 'public_profile', ${handle})
+    returning id::text`;
+  return { requestId, badgeId: requireRow(badge, "manual badge").id };
+}
+
+/** Worker: persists an instantaneous account snapshot, then projects it on the official badges. */
+async function persistAndProject(
+  tx: postgres.TransactionSql,
+  connectionId: string,
+  figures: { followers: number; posts: number; comments: number },
+): Promise<string> {
+  const [persisted] = await actAs(
+    tx,
+    "worker",
+    () =>
+      tx<{ persisted: boolean; account_snapshot_id: string | null }[]>`
+      select persisted, account_snapshot_id::text
+        from social.persist_sync_snapshots(
+          ${connectionId}::uuid,
+          now()::timestamptz,
+          ${tx.json({
+            provenance: "official_api_data",
+            isInstantaneous: true,
+            followersCount: figures.followers,
+            followersAvailability: "available",
+            postsLast30Days: figures.posts,
+            avgCommentsLast12: figures.comments,
+          })},
+          '[]'::jsonb,
+          '[]'::jsonb
+        )`,
+  );
+  expect(persisted?.persisted).toBe(true);
+  const snapshotId = requireRow(
+    persisted?.account_snapshot_id ?? undefined,
+    "account snapshot id",
+  );
+  await actAs(
+    tx,
+    "worker",
+    () =>
+      tx`select social.apply_official_projection(${connectionId}::uuid, ${snapshotId}::bigint)`,
+  );
+  return snapshotId;
+}
+
+type BadgeRow = {
+  id: string;
+  level: string;
+  evidence_source: string;
+  state: string;
+  request_id: string | null;
+  granted_by_account_id: string | null;
+  observed_platform_account_ref: string | null;
+  observed_handle_at_decision: string | null;
+  erased: boolean;
+};
+
+async function badgesOfLine(
+  tx: postgres.TransactionSql,
+  lineId: string,
+): Promise<BadgeRow[]> {
+  return tx<BadgeRow[]>`
+    select id::text, level::text, evidence_source::text, state::text, request_id::text,
+           granted_by_account_id::text, observed_platform_account_ref,
+           observed_handle_at_decision, (findings_erased_at is not null) as erased
+      from verification.badges
+     where social_account_id = ${lineId}
+     order by level::text, evidence_source::text, granted_at`;
+}
+
+describe("0418 (SAC-T5): official provenance of the verification badges", () => {
+  it("SA-DB-26 (0418 SAC-T5): the official doors are SECURITY DEFINER with an empty search_path, reachable by the worker only, and their events and trigger exist", async () => {
+    const owners = await migration<
+      { sig: string; owner: string; secdef: boolean; config: string[] | null }[]
+    >`
+      select p.oid::regprocedure::text as sig, pg_get_userbyid(p.proowner) as owner,
+             p.prosecdef as secdef, p.proconfig as config
+        from pg_proc p
+       where p.oid in (to_regprocedure('verification.apply_official_account(uuid,text,text,text)'),
+                       to_regprocedure('verification.apply_official_audience(uuid,timestamptz,bigint,integer,bigint,timestamptz)'),
+                       to_regprocedure('social.apply_official_projection(uuid,bigint)'),
+                       to_regprocedure('social.on_connection_status_change()'))
+       order by 1`;
+    expect(owners.map((o) => [o.sig, o.owner])).toEqual([
+      [
+        "social.apply_official_projection(uuid,bigint)",
+        "influx_social_definer",
+      ],
+      ["social.on_connection_status_change()", "influx_social_definer"],
+      [
+        "verification.apply_official_account(uuid,text,text,text)",
+        "influx_verification_definer",
+      ],
+      [
+        "verification.apply_official_audience(uuid,timestamp with time zone,bigint,integer,bigint,timestamp with time zone)",
+        "influx_verification_definer",
+      ],
+    ]);
+    for (const fn of owners) {
+      expect(fn.secdef).toBe(true);
+      expect(fn.config).toEqual(['search_path=""']);
+    }
+
+    const reach = await migration<
+      { role: string; door: string; allowed: boolean }[]
+    >`
+      select r.role, d.door, has_function_privilege(r.role, d.door, 'EXECUTE') as allowed
+        from unnest(${[
+          "influx_advertiser",
+          "influx_creator",
+          "influx_agent",
+          "influx_admin",
+          "influx_worker",
+          "influx_social_definer",
+        ]}::text[]) as r(role)
+       cross join unnest(${[...OFFICIAL_DOORS]}::text[]) as d(door)`;
+    const allowed = reach
+      .filter((r) => r.allowed)
+      .map((r) => `${r.role}|${r.door}`)
+      .sort();
+    expect(allowed).toEqual(
+      [
+        "influx_social_definer|verification.apply_official_account(uuid,text,text,text)",
+        "influx_social_definer|verification.apply_official_audience(uuid,timestamptz,bigint,integer,bigint,timestamptz)",
+        "influx_social_definer|social.apply_official_projection(uuid,bigint)",
+        "influx_worker|social.apply_official_projection(uuid,bigint)",
+      ].sort(),
+    );
+
+    const events = await migration<
+      {
+        code: string;
+        subject_type: string;
+        severity: string;
+        export_class: string;
+      }[]
+    >`
+      select code, subject_type, severity::text, export_class::text
+        from audit.event_types
+       where code in ('verification.official_granted', 'social.declared_gap_detected')
+       order by code`;
+    expect(events).toEqual([
+      {
+        code: "social.declared_gap_detected",
+        subject_type: "social_connection",
+        severity: "sensitive",
+        export_class: "excluded_security",
+      },
+      {
+        code: "verification.official_granted",
+        subject_type: "verification_badge",
+        severity: "info",
+        export_class: "exported",
+      },
+    ]);
+
+    const [trigger] = await migration<{ name: string; definition: string }[]>`
+      select t.tgname as name, pg_get_triggerdef(t.oid) as definition
+        from pg_trigger t
+       where t.tgrelid = 'social.connections'::regclass
+         and t.tgname = 'connections_official_status' and not t.tgisinternal`;
+    expect(trigger?.definition).toContain("AFTER INSERT OR UPDATE OF status");
+    expect(trigger?.definition).toContain(
+      "social.on_connection_status_change()",
+    );
+  });
+
+  it("SA-DB-27 (0418 SAC-T5): badge constraints separate manual and official provenance, and one official badge may sit beside a manual one", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const agentA = accountIdOf("agent", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "sac06_constraints",
+      );
+
+      // a manual source without its request
+      expect(
+        sqlErrorCode(
+          await probe(
+            tx,
+            `insert into verification.badges
+               (account_id, social_account_id, network_code, level, granted_by_account_id,
+                granted_at, evidence_source, observed_handle_at_decision)
+             values ($1::uuid, $2::uuid, 'youtube', 'account_verified', $3::uuid, now(),
+                     'public_profile', 'sac06_constraints')`,
+            [creatorA, line, agentA],
+          ),
+        ),
+      ).toBe(CHECK_VIOLATION);
+
+      // an official « Compte vérifié » without the platform reference
+      expect(
+        sqlErrorCode(
+          await probe(
+            tx,
+            `insert into verification.badges
+               (account_id, social_account_id, network_code, level, granted_at, evidence_source)
+             values ($1::uuid, $2::uuid, 'youtube', 'account_verified', now(), 'oauth_official')`,
+            [creatorA, line],
+          ),
+        ),
+      ).toBe(CHECK_VIOLATION);
+
+      // an official « Audience vérifiée » without its posts
+      expect(
+        sqlErrorCode(
+          await probe(
+            tx,
+            `insert into verification.badges
+               (account_id, social_account_id, network_code, level, granted_at, evidence_source,
+                observed_followers, observed_period_start, observed_period_end,
+                observed_platform_account_ref, expires_at)
+             values ($1::uuid, $2::uuid, 'youtube', 'audience_verified', now(), 'official_api',
+                     1000, current_date - 30, current_date, 'UC_SAC06_C', now() + interval '30 days')`,
+            [creatorA, line],
+          ),
+        ),
+      ).toBe(CHECK_VIOLATION);
+
+      // an official source on the wrong level
+      expect(
+        sqlErrorCode(
+          await probe(
+            tx,
+            `insert into verification.badges
+               (account_id, social_account_id, network_code, level, granted_at, evidence_source,
+                observed_platform_account_ref)
+             values ($1::uuid, $2::uuid, 'youtube', 'account_verified', now(), 'official_api',
+                     'UC_SAC06_C')`,
+            [creatorA, line],
+          ),
+        ),
+      ).toBe(CHECK_VIOLATION);
+
+      const manual = await giveManualAccountBadge(
+        tx,
+        creatorA,
+        line,
+        "youtube",
+        "sac06_constraints",
+      );
+      const [official] = await tx<{ id: string }[]>`
+        insert into verification.badges
+          (account_id, social_account_id, network_code, level, granted_at, evidence_source,
+           observed_platform_account_ref)
+        values (${creatorA}, ${line}, 'youtube', 'account_verified', now(), 'oauth_official',
+                'UC_SAC06_C')
+        returning id::text`;
+      expect(official?.id).toBeDefined();
+
+      const holding = await badgesOfLine(tx, line);
+      expect(
+        holding
+          .filter((b) => b.state === "active")
+          .map((b) => [b.id, b.evidence_source])
+          .sort(),
+      ).toEqual(
+        [
+          [manual.badgeId, "public_profile"],
+          [official?.id ?? "", "oauth_official"],
+        ].sort(),
+      );
+
+      // a second official « Compte vérifié » holding the same line
+      expect(
+        sqlErrorCode(
+          await probe(
+            tx,
+            `insert into verification.badges
+               (account_id, social_account_id, network_code, level, granted_at, evidence_source,
+                observed_platform_account_ref)
+             values ($1::uuid, $2::uuid, 'youtube', 'account_verified', now(), 'oauth_official',
+                     'UC_SAC06_C2')`,
+            [creatorA, line],
+          ),
+        ),
+      ).toBe(UNIQUE_VIOLATION);
+    });
+  });
+
+  it("SA-DB-28 (0418 SAC-T5): a connection by the creator grants nothing in his session; the worker sync grants the official account and audience badges, journaled", async () => {
+    const creatorA = memberContext("creator", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const created = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string; social_account_id: string }[]>`
+          select connection_id::text, social_account_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SAC06_FLOW', '@sac06flow', 'SAC06 Flow',
+              'https://www.youtube.com/@sac06flow', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const conn = requireRow(created[0], "connection");
+
+      // EC-SAC-06-2: the creator's own session never grants his own badge
+      expect(await badgesOfLine(tx, conn.social_account_id)).toEqual([]);
+
+      const snapshotId = await persistAndProject(tx, conn.connection_id, {
+        followers: 25000,
+        posts: 6,
+        comments: 40,
+      });
+
+      const badges = await badgesOfLine(tx, conn.social_account_id);
+      expect(
+        badges.map((b) => ({
+          level: b.level,
+          evidence_source: b.evidence_source,
+          state: b.state,
+          request_id: b.request_id,
+          granted_by_account_id: b.granted_by_account_id,
+          observed_platform_account_ref: b.observed_platform_account_ref,
+          observed_handle_at_decision: b.observed_handle_at_decision,
+        })),
+      ).toEqual([
+        {
+          level: "account_verified",
+          evidence_source: "oauth_official",
+          state: "active",
+          request_id: null,
+          granted_by_account_id: null,
+          observed_platform_account_ref: "UC_SAC06_FLOW",
+          observed_handle_at_decision: "@sac06flow",
+        },
+        {
+          level: "audience_verified",
+          evidence_source: "official_api",
+          state: "active",
+          request_id: null,
+          granted_by_account_id: null,
+          observed_platform_account_ref: "UC_SAC06_FLOW",
+          observed_handle_at_decision: "@sac06flow",
+        },
+      ]);
+
+      const [audience] = await tx<
+        {
+          followers: string;
+          posts: number;
+          comments: string;
+          engagement: number | null;
+          expiry_is_retention: boolean;
+          period_days: number;
+        }[]
+      >`
+        select b.observed_followers::text as followers, b.observed_posts_last_30_days as posts,
+               b.observed_avg_comments::text as comments, b.observed_engagement_bp as engagement,
+               (b.expires_at = s.retention_expires_at) as expiry_is_retention,
+               (b.observed_period_end - b.observed_period_start) as period_days
+          from verification.badges b
+          join social.account_snapshots s on s.id = ${snapshotId}::bigint
+         where b.social_account_id = ${conn.social_account_id}
+           and b.level = 'audience_verified'`;
+      expect(audience).toEqual({
+        followers: "25000",
+        posts: 6,
+        comments: "40",
+        engagement: null,
+        expiry_is_retention: true,
+        period_days: 30,
+      });
+
+      const audits = await tx<
+        { subject_id: string; payload: Record<string, unknown> }[]
+      >`
+        select subject_id::text, payload
+          from audit.audit_events
+         where event_type = 'verification.official_granted'
+           and subject_id = any (${badges.map((b) => b.id)}::uuid[])
+         order by seq`;
+      expect(audits.map((a) => a.payload["level"])).toEqual([
+        "account_verified",
+        "audience_verified",
+      ]);
+      expect(JSON.stringify(audits)).not.toContain("sac06flow");
+
+      // a second sync renews the audience in place, never a second badge
+      await persistAndProject(tx, conn.connection_id, {
+        followers: 26000,
+        posts: 7,
+        comments: 41,
+      });
+      const renewed = await badgesOfLine(tx, conn.social_account_id);
+      expect(renewed.map((b) => b.id)).toEqual(badges.map((b) => b.id));
+    });
+  });
+
+  it("SA-DB-29 (0418 SAC-T5, AL68): a declared figure far from the official one is journaled once on its entry, without any value", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [line] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, followers_count)
+        values (${creatorA}, 'youtube', false, 'sac06_gap', 98765)
+        returning id::text as id`;
+      const lineId = requireRow(line, "gap line").id;
+      const conn = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: lineId,
+        networkCode: "youtube",
+        externalAccountId: "UC_SAC06_GAP",
+        status: "connected",
+      });
+
+      await persistAndProject(tx, conn, {
+        followers: 12345,
+        posts: 4,
+        comments: 10,
+      });
+      await persistAndProject(tx, conn, {
+        followers: 12346,
+        posts: 4,
+        comments: 10,
+      });
+
+      const gaps = await tx<{ payload: Record<string, unknown> }[]>`
+        select payload
+          from audit.audit_events
+         where event_type = 'social.declared_gap_detected'
+           and subject_type = 'social_connection' and subject_id = ${conn}`;
+      expect(gaps).toHaveLength(1);
+      const payload = requireRow(gaps[0], "gap event").payload;
+      expect(Object.keys(payload).sort()).toEqual([
+        "metrics",
+        "network_code",
+        "threshold_percent",
+      ]);
+      expect(payload["metrics"]).toEqual(["followers_count"]);
+      expect(payload["network_code"]).toBe("youtube");
+      const serialized = JSON.stringify(payload);
+      expect(serialized).not.toContain("98765");
+      expect(serialized).not.toContain("12345");
+      expect(serialized).not.toContain("sac06_gap");
+
+      const [audience] = await tx<
+        { declared: string | null; observed: string | null }[]
+      >`
+        select declared_followers_at_decision::text as declared,
+               observed_followers::text as observed
+          from verification.badges
+         where social_account_id = ${lineId} and level = 'audience_verified'
+           and evidence_source = 'official_api'`;
+      expect(audience).toEqual({ declared: "98765", observed: "12346" });
+    });
+  });
+
+  it("SA-DB-30 (0418 SAC-T5): a reauthorisation puts the official audience to refresh, a disconnection expires and erases the official badges, the manual badge untouched", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "sac06_cycle",
+      );
+      const manual = await giveManualAccountBadge(
+        tx,
+        creatorA,
+        line,
+        "youtube",
+        "sac06_cycle",
+      );
+      const conn = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SAC06_CYCLE",
+        status: "connected",
+      });
+      await persistAndProject(tx, conn, {
+        followers: 5000,
+        posts: 3,
+        comments: 12,
+      });
+
+      const stateOf = async () =>
+        (await badgesOfLine(tx, line)).map(
+          (b) =>
+            `${b.level}|${b.evidence_source}|${b.state}|${b.erased ? "erased" : "kept"}`,
+        );
+      expect(await stateOf()).toEqual([
+        "account_verified|oauth_official|active|kept",
+        "account_verified|public_profile|active|kept",
+        "audience_verified|official_api|active|kept",
+      ]);
+
+      await tx`update social.connections set status = 'reauth_required' where id = ${conn}`;
+      expect(await stateOf()).toEqual([
+        "account_verified|oauth_official|active|kept",
+        "account_verified|public_profile|active|kept",
+        "audience_verified|official_api|to_refresh|kept",
+      ]);
+
+      await tx`
+        update social.connections
+           set status = 'disconnected', disconnected_at = now(), disconnect_reason = 'user_disconnect'
+         where id = ${conn}`;
+      expect(await stateOf()).toEqual([
+        "account_verified|oauth_official|expired|erased",
+        "account_verified|public_profile|active|kept",
+        "audience_verified|official_api|expired|erased",
+      ]);
+      const erased = (await badgesOfLine(tx, line)).filter(
+        (b) => b.evidence_source !== "public_profile",
+      );
+      for (const b of erased) {
+        expect(b.observed_platform_account_ref).toBeNull();
+        expect(b.observed_handle_at_decision).toBe("[deleted]");
+      }
+      const [kept] = (await badgesOfLine(tx, line)).filter(
+        (b) => b.id === manual.badgeId,
+      );
+      expect(kept?.observed_handle_at_decision).toBe("sac06_cycle");
+
+      const [expiredAudits] = await tx<{ n: number }[]>`
+        select count(*)::int as n
+          from audit.audit_events
+         where event_type = 'verification.badge_expired'
+           and subject_id = any (${erased.map((b) => b.id)}::uuid[])
+           and payload ->> 'cause' = 'official_disconnected'`;
+      expect(expiredAudits?.n).toBe(2);
+    });
+  });
+
+  it("SA-DB-31 (0418 SAC-T5): the doors refuse every other role, never grant back a revoked line, and escalate a conflicting manual holder instead of granting", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const creatorB = dataSet.accounts.creator.b.id;
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const anyConn = SOCIAL_CONNECTION_IDS.a;
+      expect(
+        await actAsMember(
+          tx,
+          "influx_advertiser",
+          memberContext("advertiser", "a"),
+          () =>
+            probe(tx, "select social.apply_official_projection($1::uuid, 1)", [
+              anyConn,
+            ]),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      expect(
+        await actAsMember(
+          tx,
+          "influx_creator",
+          memberContext("creator", "a"),
+          () =>
+            probe(tx, "select social.apply_official_projection($1::uuid, 1)", [
+              anyConn,
+            ]),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      expect(
+        await actAsInternal(
+          tx,
+          "influx_agent",
+          internalContext("agent", "a", "aal2"),
+          () =>
+            probe(tx, "select social.apply_official_projection($1::uuid, 1)", [
+              anyConn,
+            ]),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      expect(
+        await actAs(tx, "worker", () =>
+          probe(
+            tx,
+            "select verification.apply_official_account($1::uuid, 'connected', 'UC_X', null)",
+            [CREATOR_SOCIAL_ACCOUNT_IDS.a],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+
+      // the latest « Compte vérifié » of the line is revoked: a connection never grants it back
+      const [revokedLine] = await tx<{ line: string; latest: string }[]>`
+        select c.social_account_id::text as line,
+               (select b.state::text from verification.badges b
+                 where b.social_account_id = c.social_account_id and b.level = 'account_verified'
+                 order by b.granted_at desc, b.id desc limit 1) as latest
+          from social.connections c where c.id = ${SOCIAL_CONNECTION_IDS.a}`;
+      expect(revokedLine?.latest).toBe("revoked");
+      await tx`
+        update social.connections
+           set status = 'connected', disconnected_at = null
+         where id = ${SOCIAL_CONNECTION_IDS.a}`;
+      const afterReconnect = await badgesOfLine(tx, revokedLine?.line ?? "");
+      expect(
+        afterReconnect.some((b) => b.evidence_source === "oauth_official"),
+      ).toBe(false);
+
+      // another creator holds the handle: his request escalated, nothing granted
+      const lineB = await createTempSocialLine(
+        tx,
+        creatorB,
+        "youtube",
+        "sac06_conflict",
+      );
+      const holder = await giveManualAccountBadge(
+        tx,
+        creatorB,
+        lineB,
+        "youtube",
+        "sac06_conflict",
+      );
+      const lineA = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "sac06_claimer",
+      );
+      const [connA] = await tx<{ id: string }[]>`
+        insert into social.connections
+          (account_id, social_account_id, network_code, external_account_id, external_handle,
+           status)
+        values (${creatorA}, ${lineA}, 'youtube', 'UC_SAC06_CLAIMER', '@SAC06_Conflict',
+                'connected')
+        returning id::text`;
+      expect(connA?.id).toBeDefined();
+
+      expect(await badgesOfLine(tx, lineA)).toEqual([]);
+      const [request] = await tx<{ escalated: boolean }[]>`
+        select (escalated_at is not null) as escalated
+          from verification.verification_requests where id = ${holder.requestId}`;
+      expect(request?.escalated).toBe(true);
+      const [escalation] = await tx<{ payload: Record<string, unknown> }[]>`
+        select payload
+          from audit.audit_events
+         where event_type = 'verification.escalated'
+           and subject_type = 'verification_request' and subject_id = ${holder.requestId}`;
+      // a system actor here (superuser session): db_session_user rides along
+      expect(escalation?.payload).toMatchObject({
+        level: "account_verified",
+        cause: "oauth_conflict",
+      });
+    });
+  });
+});

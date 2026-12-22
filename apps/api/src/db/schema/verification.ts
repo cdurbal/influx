@@ -230,9 +230,10 @@ export const badges = verification.table("badges", {
   accountId: uuid("account_id").notNull(),
   socialAccountId: uuid("social_account_id"),
   networkCode: text("network_code"),
-  requestId: uuid("request_id").notNull(),
+  // 0418 (SAC 06): NULL for an official badge (oauth_official, official_api), badges_official_origin
+  requestId: uuid("request_id"),
   level: badgeLevel("level").notNull(),
-  grantedByAccountId: uuid("granted_by_account_id").notNull(),
+  grantedByAccountId: uuid("granted_by_account_id"),
   grantedAt: timestamptz("granted_at").notNull(),
   evidenceSource: text("evidence_source").notNull(),
   registrySourceId: uuid("registry_source_id"),

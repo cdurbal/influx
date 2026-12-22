@@ -5847,14 +5847,14 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_verification_definer|column|profiles.creator_social_accounts.profile_url|SELECT",
   "influx_verification_definer|column|profiles.creator_social_accounts.pseudonym|SELECT",
   "influx_verification_definer|column|verification.badges.account_id|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.expires_at|INSERT,SELECT",
+  "influx_verification_definer|column|verification.badges.expires_at|INSERT,SELECT,UPDATE",
   "influx_verification_definer|column|verification.badges.granted_at|INSERT,SELECT",
   "influx_verification_definer|column|verification.badges.granted_by_account_id|INSERT",
   "influx_verification_definer|column|verification.badges.id|SELECT",
   "influx_verification_definer|column|verification.badges.level|INSERT,SELECT",
   "influx_verification_definer|column|verification.badges.network_code|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_handle_at_decision|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_platform_account_ref|INSERT,SELECT",
+  "influx_verification_definer|column|verification.badges.observed_handle_at_decision|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_platform_account_ref|INSERT,SELECT,UPDATE",
   "influx_verification_definer|column|verification.badges.request_id|INSERT,SELECT",
   "influx_verification_definer|column|verification.badges.social_account_id|INSERT,SELECT",
   "influx_verification_definer|column|verification.badges.state|SELECT,UPDATE",
@@ -6259,19 +6259,19 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|function|verification.submit_own_dispute(uuid,uuid,text,text)|EXECUTE",
   "influx_creator|function|verification.read_own_contestable_decisions()|EXECUTE",
   "influx_verification_definer|column|identity.agent_profiles.is_break_glass|SELECT",
-  "influx_verification_definer|column|verification.badges.declared_comments_at_decision|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.declared_engagement_bp_at_decision|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.declared_followers_at_decision|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.declared_posts_at_decision|INSERT,SELECT",
+  "influx_verification_definer|column|verification.badges.declared_comments_at_decision|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.declared_engagement_bp_at_decision|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.declared_followers_at_decision|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.declared_posts_at_decision|INSERT,SELECT,UPDATE",
   "influx_verification_definer|column|verification.badges.dispute_id|INSERT,SELECT",
   "influx_verification_definer|column|verification.badges.evidence_source|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.findings_erased_at|SELECT",
-  "influx_verification_definer|column|verification.badges.observed_avg_comments|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_engagement_bp|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_followers|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_period_end|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_period_start|INSERT,SELECT",
-  "influx_verification_definer|column|verification.badges.observed_posts_last_30_days|INSERT,SELECT",
+  "influx_verification_definer|column|verification.badges.findings_erased_at|SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_avg_comments|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_engagement_bp|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_followers|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_period_end|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_period_start|INSERT,SELECT,UPDATE",
+  "influx_verification_definer|column|verification.badges.observed_posts_last_30_days|INSERT,SELECT,UPDATE",
   "influx_verification_definer|column|verification.badges.registry_source_id|INSERT,SELECT",
   "influx_verification_definer|column|verification.dispute_outcome_reasons.code|SELECT",
   "influx_verification_definer|column|verification.dispute_outcome_reasons.is_active|SELECT",
@@ -9516,6 +9516,35 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|table|social.audience_demographics_snapshots|SELECT",
   "influx_admin|table|social.audience_demographics_snapshots|SELECT",
   "influx_agent|table|social.audience_demographics_snapshots|SELECT",
+  // 0418 (SAC 06, sac/modele.md §2, §5): the official provenance of the badges. The verification
+  // owner also UPDATEs the figures, period, declared figures, handle, reference, expiry and erasure
+  // of a badge (merged into its 0224/0232 entries above); it reads six columns of a connection; the
+  // social owner executes its two doors; the maintenance owner reads the source (branch e). ZERO
+  // right for influx_advertiser, influx_creator, influx_agent, influx_admin.
+  "influx_maintenance_definer|column|verification.badges.evidence_source|SELECT",
+  "influx_verification_definer|schema|social|USAGE",
+  ...[
+    "account_id",
+    "external_account_id",
+    "id",
+    "network_code",
+    "social_account_id",
+    "status",
+  ].map(
+    (column) =>
+      `influx_verification_definer|column|social.connections.${column}|SELECT`,
+  ),
+  "influx_social_definer|schema|verification|USAGE",
+  ...[
+    "verification.apply_official_account(uuid,text,text,text)",
+    "verification.apply_official_audience(uuid,timestamp with time zone,bigint,integer,bigint,timestamp with time zone)",
+  ].flatMap((door) => [
+    `influx_verification_definer|function|${door}|EXECUTE`,
+    `influx_social_definer|function|${door}|EXECUTE`,
+  ]),
+  "influx_social_definer|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
+  "influx_worker|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
+  "influx_social_definer|function|social.on_connection_status_change()|EXECUTE",
 ];
 
 /**
@@ -10263,4 +10292,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_social_definer",
   "social.purge_expired_retention(uuid,integer)": "influx_social_definer",
   "social.purge_expired_oauth_states(integer,integer)": "influx_social_definer",
+  // 0418 (SAC 06): the official provenance doors and the status trigger (no EXECUTE)
+  "verification.apply_official_account(uuid,text,text,text)":
+    "influx_verification_definer",
+  "verification.apply_official_audience(uuid,timestamp with time zone,bigint,integer,bigint,timestamp with time zone)":
+    "influx_verification_definer",
+  "social.apply_official_projection(uuid,bigint)": "influx_social_definer",
+  "social.on_connection_status_change()": "influx_social_definer",
 };
