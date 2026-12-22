@@ -118,4 +118,6 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/youtube-data-client.test.ts": 21,
   // SAC-03 (SAC-T3): YouTube Analytics API v2 performance, format split and Data merge
   "tests/youtube-analytics-client.test.ts": 19,
+  // SAC-04 (SAC-T4): YouTube Analytics demographics, D15 minor filter, thresholds
+  "tests/youtube-demographics-client.test.ts": 12,
 };

@@ -4,7 +4,7 @@
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | OAuth Google natif (boundedFetch, origines fermées), scopes lecture seule filtrés, items:[]→account_not_found, 403 Studio→account_type_ineligible |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | Data client: UU walk <=3 pages, videos by 50, exact quota units, NULL+hidden_by_owner, private excluded; 21 tests |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Analytics v2 client merged with Data: 0 Data unit, per-format distinct queries, api_native formats, permission_denied without scope, no invented zero |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | age13-17 jetée dans le connecteur (D15), 45_plus, restricted_by_threshold |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | age13-17 dropped in connector, unknown ages dropped, 45_plus, bp not renormalized, empty -> restricted_by_threshold, scope absent -> insufficient_scope |
 | 05 | 05.md | arbitrage | opus | xhigh | architecte | à faire | modele.md : badges D115 sans agent, porte D61, AL68 ; arrêt si choix manuel/OAuth ou libellé D34 |
 | 06 | 06.md | commit | opus | high | expert-database | à faire | 0418 selon modele.md, I-4, zéro droit annonceur |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | registre server/worker, porte 0418 après persistance, rétention 30 j (D123) |

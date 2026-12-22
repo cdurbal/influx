@@ -132,9 +132,9 @@ export type YouTubeMetricsClient = {
   readonly analytics: YouTubeAnalyticsClient;
 };
 
-type ReportRow = Readonly<Record<string, string | number>>;
+export type ReportRow = Readonly<Record<string, string | number>>;
 
-type ReportOutcome =
+export type ReportOutcome =
   | { readonly ok: true; readonly rows: readonly ReportRow[] }
   | { readonly ok: false; readonly error: ProviderError };
 
@@ -312,6 +312,49 @@ function dateOnlyOf(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * One GET on `reports.query`; the owner is always `channel==MINE`, never an id from the caller.
+ * Shared with the demographics client so both go through the same bounded fetch (D124).
+ */
+export async function queryYouTubeReport(input: {
+  readonly endpoints: YouTubeEndpoints;
+  readonly fetch: typeof fetch | undefined;
+  readonly nowMs: number;
+  readonly accessToken: string;
+  readonly params: Readonly<Record<string, string>>;
+}): Promise<ReportOutcome> {
+  const url = new URL(input.endpoints.analyticsReportsUrl);
+  url.searchParams.set("ids", "channel==MINE");
+  for (const [key, value] of Object.entries(input.params)) {
+    url.searchParams.set(key, value);
+  }
+  const sent = await boundedFetch(url, {
+    method: "GET",
+    headers: {
+      authorization: `Bearer ${input.accessToken}`,
+      accept: "application/json",
+    },
+    allowedOrigins: input.endpoints.allowedOrigins,
+    networkCode: NETWORK_CODE,
+    ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+  });
+  if (!sent.ok) {
+    return { ok: false, error: sent.error };
+  }
+  const response: BoundedHttpResponse = sent.value;
+  if (response.status !== 200) {
+    return {
+      ok: false,
+      error: mapGoogleApiErrorResponse(response, "analytics", input.nowMs),
+    };
+  }
+  const parsed = response.parseJson();
+  if (!parsed.ok) {
+    return { ok: false, error: parsed.error };
+  }
+  return parseReportBody(parsed.value);
+}
+
 /** Builds the YouTube Analytics API v2 client on the closed Google endpoint map (D124). */
 export function createYouTubeAnalyticsClient(
   options: YouTubeAnalyticsClientOptions,
@@ -355,41 +398,17 @@ export function createYouTubeAnalyticsClient(
     return null;
   }
 
-  /** One GET on `reports.query`; the owner is always `channel==MINE`, never an id from the caller. */
-  async function query(
+  function query(
     accessToken: string,
     params: Readonly<Record<string, string>>,
   ): Promise<ReportOutcome> {
-    const url = new URL(endpoints.analyticsReportsUrl);
-    url.searchParams.set("ids", "channel==MINE");
-    for (const [key, value] of Object.entries(params)) {
-      url.searchParams.set(key, value);
-    }
-    const sent = await boundedFetch(url, {
-      method: "GET",
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-        accept: "application/json",
-      },
-      allowedOrigins: endpoints.allowedOrigins,
-      networkCode: NETWORK_CODE,
-      ...(doFetch === undefined ? {} : { fetch: doFetch }),
+    return queryYouTubeReport({
+      endpoints,
+      fetch: doFetch,
+      nowMs: now(),
+      accessToken,
+      params,
     });
-    if (!sent.ok) {
-      return { ok: false, error: sent.error };
-    }
-    const response: BoundedHttpResponse = sent.value;
-    if (response.status !== 200) {
-      return {
-        ok: false,
-        error: mapGoogleApiErrorResponse(response, "analytics", now()),
-      };
-    }
-    const parsed = response.parseJson();
-    if (!parsed.ok) {
-      return { ok: false, error: parsed.error };
-    }
-    return parseReportBody(parsed.value);
   }
 
   return {
