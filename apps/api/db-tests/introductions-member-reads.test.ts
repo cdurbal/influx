@@ -778,7 +778,7 @@ describe("L4B-04 the state of a pair, for the brand, from its own acts alone (10
     expect(over.json()).toEqual({ state: "available" });
   });
 
-  it("the request of another brand and the creator's own application are invisible: available (RG53)", async () => {
+  it("T14.1: the request of another brand and the creator's own application are invisible: available (RG53)", async () => {
     const asking = await newBrand();
     const bystander = await newBrand();
     const campaign = await newCampaign(bystander);

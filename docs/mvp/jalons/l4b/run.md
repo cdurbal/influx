@@ -14,7 +14,7 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Demandes de la marque: seules ses propres demandes (C(18)), etats RG100/101, motif type au seul initiateur, retrait; aucun montant ni taux |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | e2e 6.7 s/20: each side sees own filing, other 0 (page, API 404); staging filing script --file (A1,B1 committed), no amount/rate, run at closure |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 14 constats : jalon L4BT-1, 2 (fix-1), L4BS-1 veto production (fix-2 arbitrage, fix-3 + L4BS-2) ; 3 avant production, 7 plus tard, 1 à surveiller ; I-4 : 12 SHA |
-| fix-1 | fix-1.md | fix | sonnet | high | testeur | à valider | L4BT-1, L4BT-2: T14.x named on the cases that already prove it (12 at least); annex L4B-E1 = 1 serial test, 2 filings |
-| fix-2 | fix-2.md | arbitrage | opus | xhigh | architecte | à valider | L4BS-1 veto production: (a) attached submission holds and withdraws its place or (b) one queue entry per origin; L4BS-2 P4; modele §10 |
-| fix-3 | fix-3.md | fix | opus | xhigh | expert-database | à valider | I-4. 0420 per modele §10: nothing of the other party before approved (counter, withdraw); L4B-T1 inverted, T14 attached case; L4BS-2 |
+| fix-1 | fix-1.md | fix | sonnet | high | testeur | fait | 12 titres T14.x (9+3), aucune route sans cas; L4B-E1 = 1 test serie, 2 depots |
+| fix-2 | fix-2.md | arbitrage | opus | xhigh | architecte | à faire | validé par le fondateur (/jalon-run l4b valider fix-1,fix-2,fix-3) |
+| fix-3 | fix-3.md | fix | opus | xhigh | expert-database | à faire | validé par le fondateur (/jalon-run l4b valider fix-1,fix-2,fix-3) |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

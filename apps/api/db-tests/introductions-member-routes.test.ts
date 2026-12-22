@@ -600,7 +600,7 @@ describe("L4B-03 T14.1 to T14.5 on each route: one answer for what the member ma
 });
 
 describe("L4B-03 CA48 the initiator withdraws before the reveal (11 RG63, CA48; 13 RG83)", () => {
-  it("CA48: the creator withdraws its application, its place is given back, it reads it withdrawn; a second withdraw answers as an unknown id", async () => {
+  it("CA48, T14.3, T14.4: the creator withdraws its application, its place is given back, it reads it withdrawn; a second withdraw answers as an unknown id", async () => {
     const brand = await newBrand();
     const campaign = await brandCampaign(fx, server, brand);
     const creator = await newCreator();
@@ -663,7 +663,7 @@ describe("L4B-03 CA48 the initiator withdraws before the reveal (11 RG63, CA48; 
     });
   });
 
-  it("CA48: the brand withdraws its contact request; the creator never saw it", async () => {
+  it("CA48, T14.1: the brand withdraws its contact request; the creator never saw it", async () => {
     const brand = await newBrand();
     const creator = await newCreator();
     const [result] = await opened(brand, [creator.alias]);

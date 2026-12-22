@@ -12,7 +12,7 @@
 | T14.1 à T14.5 | API (03, 04) | Chaque route nouvelle : lecture et écriture d'autrui refusées comme l'inconnu, même code et corps ; T14.5 sur une demande refusée | 12 |
 | `11` CA19 à CA21, CA29 à CA36, CA48 | API (03, 04) | Champs exacts, objet créé, brouillon hors plafond, P1 à P4, seconde chance, retrait | 14 |
 | `11` CA63, `17` §4.6 | web (07, 08) | Huit états, libellés imposés, 2 et 3 confondus, aucune attribution à la marque | 8 |
-| L4B-E1 | e2e (09) | Une demande et une candidature déposées à l'écran ; l'autre partie ne voit rien | 2 parcours |
+| L4B-E1 | e2e (09) | Une demande et une candidature déposées à l'écran ; l'autre partie ne voit rien | 1 test série, 2 dépôts (EC-L4B-09-1) |
 
 **Budget e2e :** 20 s pour le jalon (09 seul ajoute des parcours, les écrans 05 à 08 ont leurs cas de rendu en
 Vitest). La marge des éclats est mesurée par A ; sous 70 s, un quatrième éclat (plan du lot § Risques).
