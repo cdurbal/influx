@@ -15,5 +15,6 @@
 | fix-3 | fix-3.md | fix | opus | high | expert-database | à valider | SACS-2 (I-4): 0233 identifier-change and audience-restore triggers ignore official badges; SA-DB-32..34; EC-SAC-06-4 revoked |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | à valider | SACT-2: AL68 named at threshold (x1.30 silent, +1 one entry, second exit second event); SA-DB-35, 36, SAC-T7-20 |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à valider | SACS-3: official badges invisible to brand search, public row, leads reader, no lead.updated; SAC-T7-21 |
+| fix-7 | fix-7.md | fix | opus | high | expert-database | à valider | SACT-9 (I-4): disconnect door returns wiped ciphertext, route revokes after commit; before fix-6 (an à valider line stops the run), which renumbers its 0419 |
 | fix-6 | fix-6.md | fix | opus | high | expert-database | à valider | SACS-10 (I-4): renumber 0418 past main's last, last line so the number is final at merge; refs, rights, docs; warn architecte |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-1 (SAA+SAB+SAC) |
