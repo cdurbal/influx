@@ -8,6 +8,7 @@
 | 05 | 05.md | arbitrage | opus | xhigh | architecte | fait | Official badges: no request nor agent, coexist with manual per slot, hidden from brand search and Brevo, ended on disconnect, AL68 without PII |
 | 06 | 06.md | commit | opus | high | expert-database | fait | 0418: official badges only via SECURITY DEFINER doors (worker projection, status trigger); manual untouched; zero advertiser right |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | createYouTubeProvider in both registries; apply_official_projection after persist in same tx; retention 30d via DB; worker +4, provider 9 cases |
-| 08 | 08.md | commit | sonnet | high | testeur | à faire | suite base YouTube bout en bout, SABT-1, éclat équilibré (SABT-2) |
+| 08 | 08.md | commit | sonnet | high | testeur | arrêt | tests 02ebf648 ; T7-08/09/10 rouges : postsLast30Days et avgCommentsLast12 jamais calculés (défaut ligne 02/07), fix requis |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à valider | Snapshot YouTube sans posts_last_30_days ni avg_comments_last_12 : calcul au worker sur les contenus (RG-SA35) ; SAC-T7-08/09/10 verts en CI |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-1 (SAA+SAB+SAC) |
