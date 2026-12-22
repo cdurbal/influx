@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette · Mise en relation, les trois écrans à la fois</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<style>
+  /* Démonstration : trois téléphones reliés, chacun avec ses propres droits (marque, commercial, créateur). */
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  .t-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2) var(--spacing-4); padding: var(--spacing-3) var(--spacing-5); border-bottom: var(--border-width-thin) solid var(--color-border-default); }
+  .t-top h1 { font-family: var(--font-display); font-weight: var(--font-weight-extrabold); }
+  .t-top p { color: var(--color-text-secondary); font-size: var(--text-sm); flex: 1 1 24rem; }
+  .t-top .btn { min-height: 2.25rem; padding: 0 var(--spacing-4); font-size: var(--text-sm); }
+  .t-row { flex: 1; display: flex; gap: var(--spacing-5); justify-content: safe center; overflow-x: auto; padding: var(--spacing-4) var(--spacing-5) var(--spacing-5); }
+  .t-ph { display: flex; flex-direction: column; gap: var(--spacing-2); width: 24.375rem; flex-shrink: 0; }
+  .t-ph h2 { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); min-height: 2rem; font-size: var(--text-sm); }
+  .t-ph h2 b { font-family: var(--font-display); }
+  .t-ph h2 span { color: var(--color-text-secondary); }
+  .t-ph iframe { flex: 1; width: 100%; min-height: 40rem; border: var(--border-width-thin) solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-page); }
+</style>
+</head>
+<body>
+<header class="t-top">
+  <h1>La mise en relation, trois écrans à la fois</h1>
+  <p>Scénario : la marque demande Lina, le commercial valide, Lina accepte. Tant que le commercial n'a pas validé, le créateur ne voit rien.</p>
+  <button class="btn btn--secondary" type="button" data-go="a">Scénario A : demande de la marque</button>
+  <button class="btn btn--secondary" type="button" data-go="b">Scénario B : candidature du créateur</button>
+  <button class="btn btn--secondary" type="button" id="reset">Réinitialiser</button>
+  <a class="link" href="proto-mise-en-relation.html">Un seul écran</a>
+  <a class="link" href="ecran-23-mise-en-relation.html">Dossier de conception</a>
+</header>
+<main class="t-row">
+  <section class="t-ph"><h2><b>Nike</b><span>Sarah, marque</span></h2><iframe title="Écran de la marque" src="proto-mise-en-relation.html?cadre&amp;pont#marque/profil"></iframe></section>
+  <section class="t-ph"><h2><b>INFLUXX</b><span>Camille, commercial</span></h2><iframe title="Écran du commercial" src="proto-mise-en-relation.html?cadre&amp;pont#commercial/file"></iframe></section>
+  <section class="t-ph"><h2><b>Lina Foulée</b><span>créateur</span></h2><iframe title="Écran du créateur" src="proto-mise-en-relation.html?cadre&amp;pont#createur/invitations"></iframe></section>
+</main>
+<script>
+  /* Relais : chaque opération est rejouée dans les deux autres cadres, qui appliquent leurs propres droits d'affichage. */
+  var F = Array.prototype.slice.call(document.querySelectorAll("iframe")).map(function (f) { return f.contentWindow; });
+  window.addEventListener("message", function (e) { if (F.indexOf(e.source) === -1 || !e.data || !e.data.influxxOp) return; F.forEach(function (w) { if (w !== e.source) w.postMessage(e.data, "*"); }); });
+  function go(a, b, c) { F[0].postMessage({ influxxGo: a }, "*"); F[1].postMessage({ influxxGo: b }, "*"); F[2].postMessage({ influxxGo: c }, "*"); }
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { if (b.getAttribute("data-go") === "a") go("marque/profil", "commercial/file", "createur/invitations"); else go("marque/demandes", "commercial/file", "createur/campagne"); }); });
+  document.getElementById("reset").addEventListener("click", function () { document.querySelectorAll("iframe").forEach(function (f) { f.contentWindow.location.reload(); }); });
+</script>
+</body>
+</html>

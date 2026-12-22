@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Maquette · Mise en relation et candidature</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<link rel="stylesheet" href="assets/messagerie.css">
+<link rel="stylesheet" href="assets/mise-en-relation.css">
+</head>
+<body>
+<!-- Maquette interactive de la demande de mise en relation et de la candidature (Lot 4B). Données fictives, aucun appel réseau, aucun montant. Documentation : ecran-23-mise-en-relation.html -->
+<div class="demo" role="region" aria-label="Commandes de la maquette">
+  <b>Maquette</b>
+  <span class="demo__as" role="group" aria-label="Voir en tant que">
+    <button type="button" data-as="marque" aria-pressed="true">Marque</button>
+    <button type="button" data-as="commercial" aria-pressed="false">Commercial</button>
+    <button type="button" data-as="createur" aria-pressed="false">Créateur</button>
+  </span>
+  <label class="sr-only" for="demo-screen">Écran</label>
+  <select id="demo-screen" class="mer-state-sel"></select>
+  <button type="button" data-act="sim" data-k="late" aria-pressed="false">Simuler un retard</button>
+  <button type="button" data-act="sim" data-k="capped" aria-pressed="false">Plafond atteint</button>
+  <button type="button" data-act="sim" data-k="unpublished" aria-pressed="false">Marque non publiée</button>
+  <button type="button" data-act="reset">Réinitialiser</button>
+  <a href="proto-mise-en-relation-3-ecrans.html">Les trois à la fois</a>
+  <a href="ecran-23-mise-en-relation.html">Dossier de conception</a>
+</div>
+<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+<dialog id="dlg" class="dlg mer-dlg"></dialog>
+<script src="assets/icons.js"></script>
+<script src="assets/messagerie-icons.js"></script>
+<script src="assets/mise-en-relation-store.js"></script>
+<script src="assets/mise-en-relation.js"></script>
+</body>
+</html>
