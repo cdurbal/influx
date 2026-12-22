@@ -136,7 +136,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-volume-alert.test.ts": 13,
   // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
   // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
-  // SAC-06: +6 official provenance cases (0418, SAC-T5)
+  // SAC-06: +6 official provenance cases (0421, SAC-T5)
   // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
   // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
   "db-tests/social-schema.test.ts": 37,

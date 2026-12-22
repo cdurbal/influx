@@ -779,7 +779,7 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
           values (${creatorA}, 'youtube', false, ${`yt_skip_${runTag.slice(0, 8)}`})
           returning id::text as id`;
         const lineId = requireRow(line, "temp youtube line").id;
-        // Committed setup: reauth_required, never connected. Since 0418 a connected status grants
+        // Committed setup: reauth_required, never connected. Since 0421 a connected status grants
         // an official « Compte vérifié » (trigger connections_official_status) that the deletion of
         // the line below does not remove, and that would leak into the other files of the shard.
         // The claim order under test reads sync_jobs only, whatever the connection status.
@@ -2521,7 +2521,7 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
 });
 
 // ---------------------------------------------------------------------------------------------------
-// 0418 (SAC 06, SAC-T5): official provenance of the verification badges (sac/modele.md §5)
+// 0421 (SAC 06, SAC-T5): official provenance of the verification badges (sac/modele.md §5)
 // ---------------------------------------------------------------------------------------------------
 
 const OFFICIAL_DOORS = [
@@ -2626,8 +2626,8 @@ async function badgesOfLine(
      order by level::text, evidence_source::text, granted_at`;
 }
 
-describe("0418 (SAC-T5): official provenance of the verification badges", () => {
-  it("SA-DB-26 (0418 SAC-T5): the official doors are SECURITY DEFINER with an empty search_path, reachable by the worker only, and their events and trigger exist", async () => {
+describe("0421 (SAC-T5): official provenance of the verification badges", () => {
+  it("SA-DB-26 (0421 SAC-T5): the official doors are SECURITY DEFINER with an empty search_path, reachable by the worker only, and their events and trigger exist", async () => {
     const owners = await migration<
       { sig: string; owner: string; secdef: boolean; config: string[] | null }[]
     >`
@@ -2723,7 +2723,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     );
   });
 
-  it("SA-DB-27 (0418 SAC-T5): badge constraints separate manual and official provenance, and one official badge may sit beside a manual one", async () => {
+  it("SA-DB-27 (0421 SAC-T5): badge constraints separate manual and official provenance, and one official badge may sit beside a manual one", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
     const agentA = accountIdOf("agent", "a");
 
@@ -2840,7 +2840,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-28 (0418 SAC-T5): a connection by the creator grants nothing in his session; the worker sync grants the official account and audience badges, journaled", async () => {
+  it("SA-DB-28 (0421 SAC-T5): a connection by the creator grants nothing in his session; the worker sync grants the official account and audience badges, journaled", async () => {
     const creatorA = memberContext("creator", "a");
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -2952,7 +2952,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-29 (0418 SAC-T5, AL68): a declared figure far from the official one is journaled once on its entry, without any value", async () => {
+  it("SA-DB-29 (0421 SAC-T5, AL68): a declared figure far from the official one is journaled once on its entry, without any value", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -3012,7 +3012,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-30 (0418 SAC-T5): a reauthorisation puts the official audience to refresh, a disconnection expires and erases the official badges, the manual badge untouched", async () => {
+  it("SA-DB-30 (0421 SAC-T5): a reauthorisation puts the official audience to refresh, a disconnection expires and erases the official badges, the manual badge untouched", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -3091,7 +3091,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-31 (0418 SAC-T5): the doors refuse every other role, never grant back a revoked line, and escalate a conflicting manual holder instead of granting", async () => {
+  it("SA-DB-31 (0421 SAC-T5): the doors refuse every other role, never grant back a revoked line, and escalate a conflicting manual holder instead of granting", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
     const creatorB = dataSet.accounts.creator.b.id;
 
@@ -3204,7 +3204,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-32 (0418 SAC fix-3, SACS-2): a handle change on a line holding a manual and an official « Compte vérifié » opens the entry of queue 6 on the manual badge", async () => {
+  it("SA-DB-32 (0421 SAC fix-3, SACS-2): a handle change on a line holding a manual and an official « Compte vérifié » opens the entry of queue 6 on the manual badge", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const { manual, official, line } = await renamedBesideOfficial(
         tx,
@@ -3218,7 +3218,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-33 (0418 SAC fix-3, SACS-2): the disconnection then expires the official badge, the entry of queue 6 stays open on the manual one", async () => {
+  it("SA-DB-33 (0421 SAC fix-3, SACS-2): the disconnection then expires the official badge, the entry of queue 6 stays open on the manual one", async () => {
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
       const { manual, official, line, conn } = await renamedBesideOfficial(
         tx,
@@ -3237,7 +3237,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-34 (0418 SAC fix-3, invariant 9): an official « Compte vérifié » inserted never gives back a manual audience to_reconfirm", async () => {
+  it("SA-DB-34 (0421 SAC fix-3, invariant 9): an official « Compte vérifié » inserted never gives back a manual audience to_reconfirm", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
     const agentA = accountIdOf("agent", "a");
 
@@ -3313,7 +3313,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-35 (0418 SAC fix-4, SACT-2, AL68): the gap is strict at exactly 30 percent of the official followers, one unit above is journaled without any value", async () => {
+  it("SA-DB-35 (0421 SAC fix-4, SACT-2, AL68): the gap is strict at exactly 30 percent of the official followers, one unit above is journaled without any value", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -3378,7 +3378,7 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
     });
   });
 
-  it("SA-DB-36 (0418 SAC fix-4, SACT-2, AL68): on the comments alone the gap is journaled on entry, silent once back under the threshold, journaled again on a new exit", async () => {
+  it("SA-DB-36 (0421 SAC fix-4, SACT-2, AL68): on the comments alone the gap is journaled on entry, silent once back under the threshold, journaled again on a new exit", async () => {
     const creatorA = dataSet.accounts.creator.a.id;
 
     await inRolledBackTransaction(localSuperuser(), async (tx) => {
@@ -3505,8 +3505,8 @@ async function identifierEntriesOf(
      order by created_at, id`;
 }
 
-describe("0419 (SAC fix-7, SACT-9): the voluntary disconnection hands back the erased ciphertext once", () => {
-  it("SA-DB-37 (0419 RG-SA15): disconnect_own_connection returns the wiped encrypted tokens and their line once, then null on a second call", async () => {
+describe("0422 (SAC fix-7, SACT-9): the voluntary disconnection hands back the erased ciphertext once", () => {
+  it("SA-DB-37 (0422 RG-SA15): disconnect_own_connection returns the wiped encrypted tokens and their line once, then null on a second call", async () => {
     const creatorA = memberContext("creator", "a");
     const refreshIvHex = "000000000000000000000002";
     const refreshCiphertextHex = "0a0b0c0d0e0f";

@@ -149,7 +149,7 @@ type StoredLine = {
 
 type SealedToken = { iv: Buffer; ciphertext: Buffer; authTag: Buffer };
 
-/** AES-256-GCM material the 0419 door hands back once on a voluntary disconnection. */
+/** AES-256-GCM material the 0422 door hands back once on a voluntary disconnection. */
 type StoredVault = {
   keyVersion: number;
   access: SealedToken;
@@ -645,7 +645,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
             }
             const storedToken = tokens.get(connectionId);
             const tokensWiped = tokens.delete(connectionId);
-            // 0419: the erased ciphertext comes back once, NULL without a token row.
+            // 0422: the erased ciphertext comes back once, NULL without a token row.
             const vault = storedToken?.vault ?? null;
             const wipedColumns = {
               social_account_id: vault === null ? null : conn.socialAccountId,

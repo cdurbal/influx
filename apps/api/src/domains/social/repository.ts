@@ -506,7 +506,7 @@ export async function listSocialProviders(
 }
 
 /**
- * Encrypted token material erased by `social.disconnect_own_connection` (0419), handed back once for
+ * Encrypted token material erased by `social.disconnect_own_connection` (0422), handed back once for
  * the best-effort remote revocation after commit (03 RG-SA15). Never logged, audited or returned.
  */
 export type WipedSocialTokens = {
@@ -533,7 +533,7 @@ export type DisconnectedSocialConnectionRow = {
 
 /**
  * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection`
- * (0415, result extended by 0419). Wipes `oauth_tokens` and returns the erased encrypted material,
+ * (0415, result extended by 0422). Wipes `oauth_tokens` and returns the erased encrypted material,
  * marks `disconnected`, cancels pending jobs, enqueues `revocation_cleanup` P0, logs history +
  * audit, and preserves `profiles.creator_social_accounts`.
  */

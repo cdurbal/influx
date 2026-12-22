@@ -16,7 +16,7 @@ Fait foi pour 06 et 07. **Officiel** : `evidence_source in ('oauth_official','of
 ## 2. Projection D61
 
 - **Portes** : `social.apply_official_projection(p_connection_id uuid, p_account_snapshot_id bigint) returns void` (`influx_social_definer`, EXECUTE `influx_worker`, garde 0417 l. 417), après `persist_sync_snapshots`, même transaction ; elle lit l'instantané et appelle `verification.apply_official_account(p_social_account_id uuid, p_status text, p_platform_ref text, p_handle text)` puis `verification.apply_official_audience(p_connection_id uuid, p_collected_at timestamptz, p_followers bigint, p_posts integer, p_avg_comments bigint, p_expires_at timestamptz)` (`influx_verification_definer`, EXECUTE `influx_social_definer`). Aucune ne lève sur condition métier.
-- **Tables** : lues connexion, instantané, ligne, seuil ; écrites `verification.badges`, `verification_requests.escalated_at`, journal. Inchangées : `creator_social_accounts` (`declared`, 0225 l. 59-66), `creator_public_networks` et Couche A (SAD, 0419-0421), `creator_network_metrics_history` (historique officiel = `account_snapshots`, RG-SA33).
+- **Tables** : lues connexion, instantané, ligne, seuil ; écrites `verification.badges`, `verification_requests.escalated_at`, journal. Inchangées : `creator_social_accounts` (`declared`, 0225 l. 59-66), `creator_public_networks` et Couche A (SAD, 0423-0425), `creator_network_metrics_history` (historique officiel = `account_snapshots`, RG-SA33).
 - **Garde créateur** : structurelle ; officiel sur badges (lecture seule, 0221) et instantanés ; ses droits (0217 l. 513-517) n'atteignent que la ligne déclarée.
 - **`engagement_band`** : non débloqué (0225 §2 ; aucune formule officielle, RG48 ; 05 : SAF).
 
@@ -30,7 +30,7 @@ Fait foi pour 06 et 07. **Officiel** : `evidence_source in ('oauth_official','of
 
 Officiels clos et effacés (§1), manuels intacts (D115) ; instantanés purgés ≤ 24 h (D123) ; aucun e-mail ni `lead.updated` officiel (06 §5.3, 15 RG70). Agent : 0231 inchangé (D84). Couche A : aucun champ ni droit `influx_advertiser` (D114) ; marque et Brevo ne voient que le manuel : `badges_creator_search_definer_select` (0319 l. 390), `badges_identity_definer_select_audience_0225` (0225 l. 100), `badges_leads_definer_select` (0227) filtrées sur `public_profile|native_dashboard` (la troisième, Brevo, garde aussi `domain_and_registry`, badge de marque : EC-SAC-06-7). Le compte officiel permet la publication (RG16, 0344).
 
-## 5. Objets de 0418
+## 5. Objets de 0421 (ex-0418)
 
 1. `verification.badges` : deux DROP NOT NULL ; `badges_official_origin`, `badges_official_ref` (nouvelles) ; `badges_evidence_source`, `badges_audience_figures` (officiel : abonnés, publications, période), `badges_observed_handle`, `badges_holding_unique` (remplacés).
 2. `influx_verification_definer` : UPDATE (observés, période, `declared_*_at_decision`, `observed_handle_at_decision`, `expires_at`, `findings_erased_at`).

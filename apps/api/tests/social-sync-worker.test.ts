@@ -947,7 +947,7 @@ class FakeWorkerSocialDb {
     }
 
     if (sqlText.includes("social.apply_official_projection(")) {
-      // 0418: reads the connection status at call time; records the call for the assertions.
+      // 0421: reads the connection status at call time; records the call for the assertions.
       const connectionId = String(params[0]);
       const accountSnapshotId = String(params[1]);
       const conn = this.state.connections.get(connectionId);
@@ -2161,7 +2161,7 @@ describe("SAB-07 social sync & retention worker", () => {
     expect(job2.errorCode).toBe("worker_stopping");
   });
 
-  it("calls the 0418 projection door once, after persist and job completion, in the same transaction (SAC-07)", async () => {
+  it("calls the 0421 projection door once, after persist and job completion, in the same transaction (SAC-07)", async () => {
     const { db, cipher, syncWorker } = setupWorkerHarness();
     db.seedConnection(cipher);
     const job = db.seedJob({ connectionId: CONN_ID, jobKind: "initial_sync" });

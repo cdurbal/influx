@@ -16,5 +16,5 @@
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | AL68 strict > prouvé à 30 % exact et au seuil +1, second événement après retour sous le seuil ; planchers 36/20 |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | SAC-T7-21 : l'officiel invisible à la recherche marque, au réseau public et à Brevo ; aucun lead.updated à l'octroi ni à l'expiration |
 | fix-7 | fix-7.md | fix | opus | high | expert-database | fait | disconnect_own_connection (0419) rend une fois le chiffre efface ; la route revoque apres commit, 204 meme en echec ; droits inchanges |
-| fix-6 | fix-6.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
+| fix-6 | fix-6.md | fix | opus | high | expert-database | fait | provenance 0421, fix-7 0422 (main 0420), SAD 0423-0425 ; aucun objet commun avec 0418-0420 de main ; SQL inchangé hors commentaires |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-1 (SAA+SAB+SAC) |

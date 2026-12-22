@@ -369,7 +369,7 @@ export async function persistSyncSnapshots(
 }
 
 /**
- * 0418 (SAC 06, sac/modele.md §2): projects the just-persisted account snapshot on the official
+ * 0421 (SAC 06, sac/modele.md §2): projects the just-persisted account snapshot on the official
  * badges and the D61 figures, in the same transaction as `persistSyncSnapshots`. The door never
  * raises on a business condition (unknown connection, foreign snapshot: nothing happens).
  */

@@ -3,7 +3,7 @@
 // - listCreatorSocialConnections: own connections + public provider descriptors (never daily_quota_budget),
 //   computed missingScopes, and combined DB + env live flag (`isEnabled = db && registry.isLive`).
 // - disconnectCreatorSocialConnection: voluntary disconnect via 0415 `disconnect_own_connection`
-//   (0419: returns the erased ciphertext once); revokeDisconnectedTokens revokes it after commit.
+//   (0422: returns the erased ciphertext once); revokeDisconnectedTokens revokes it after commit.
 // - requestOnDemandSocialSync: kill-switch check + 6h cooldown via 0415 `enqueue_own_on_demand_sync`.
 import {
   onDemandSyncResponseSchema,

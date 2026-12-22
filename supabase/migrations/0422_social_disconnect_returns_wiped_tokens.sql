@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0419_social_disconnect_returns_wiped_tokens
+-- 0422_social_disconnect_returns_wiped_tokens
 -- -----------------------------------------------------------------------------
 -- SAC fix-7 (SACT-9, 03 RG-SA15). social.disconnect_own_connection (0415)
 -- deletes social.oauth_tokens in the creator transaction, so the P0
@@ -20,7 +20,7 @@
 --
 -- Same signature (uuid, text), same owner, same EXECUTE grantee
 -- (influx_creator only), SECURITY DEFINER, empty search_path, zero dynamic SQL:
--- zero change to expected-rights.ts. 0413 to 0418 stay immutable.
+-- zero change to expected-rights.ts. 0413 to 0417 and 0421 stay immutable.
 --
 -- ROLLBACK: drop the function and re-create the 0415 body, grants and owner
 -- under the temporary influx_social_definer window.

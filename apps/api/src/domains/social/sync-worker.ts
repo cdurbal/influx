@@ -1182,7 +1182,7 @@ export function createSocialSyncWorker(
         newConnectionStatus,
       });
 
-      // SAC-07 (0418, sac/modele.md §2): D61 projection and automatic badges, same transaction and
+      // SAC-07 (0421, sac/modele.md §2): D61 projection and automatic badges, same transaction and
       // after the job wrote the connection status, so the door reads the final status. No HTTP here;
       // the door never raises on a business condition and writes no figure into the logs.
       if (persistRes !== null && persistRes.accountSnapshotId !== null) {

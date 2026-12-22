@@ -4,7 +4,7 @@
 ## Objectif et périmètre
 Clore le jalon macro `SA-1` en branchant le premier connecteur réel sur le socle `SAA`/`SAB` :
 - `apps/api/src/domains/social/providers/youtube/` : OAuth Google + identité de chaîne, Data API v3 (chaîne, uploads, vidéos), Analytics API v2 (performances, Shorts/VOD/Live), démographie adulte (filtre `D15`) ;
-- modèle écrit de la provenance officielle (`sac/modele.md`, ligne d'arbitrage), puis migration `0418` (**I-4**) : `official_api` sur les trois tables de chiffres, badges automatiques `D115`, porte de projection `D61`, fait `AL68` ;
+- modèle écrit de la provenance officielle (`sac/modele.md`, ligne d'arbitrage), puis migration `0421` (**I-4**, ex-`0418`, renumérotée par `fix-6`) : `official_api` sur les trois tables de chiffres, badges automatiques `D115`, porte de projection `D61`, fait `AL68` ;
 - câblage du fournisseur dans le registre (`server.ts`, `worker.ts`), projection `D61` et rétention 30 j à chaque synchro ;
 - suite base bout en bout contre `social-api-double`, et fiche de remise `SA-1` à la clôture.
 
@@ -40,6 +40,6 @@ Le détail par ligne est dans le champ **Tranches** de chaque prompt (`J brief s
 | 03 | `feat(api): implement YouTube Analytics API v2 performance and format split client` | `providers/youtube/analytics-client.ts` : `reports.query` (vues, likes, commentaires, partages, rétention, abonnés gagnés/perdus), Shorts/VOD/Live, `partial_scopes`. |
 | 04 | `feat(api): implement YouTube Analytics demographics client with D15 minor filter` | `providers/youtube/demographics-client.ts` : pays puis âge/genre en requêtes séparées, `age13-17` jetée, `45_plus`, `restricted_by_threshold`. |
 | 05 | — *(arbitrage `architecte`)* | `sac/modele.md` : badges automatiques sans agent, provenance `official_api`, porte de projection `D61`, `engagement_band`, `AL68`, effets d'une révocation. |
-| 06 | `feat(db): extend verification badges and profiles for official_api provenance` | Migration `0418` selon `sac/modele.md`, `expected-rights.ts`, smoke `social-schema.test.ts` (**I-4**). |
-| 07 | `feat(api): wire YouTubeProvider into registry, D61 projection and retention 30d` | `providers/youtube/index.ts`, registre dans `server.ts`/`worker.ts`, appel de la porte `0418` après chaque synchro, rétention 30 j. |
+| 06 | `feat(db): extend verification badges and profiles for official_api provenance` | Migration `0421` (ex-`0418`) selon `sac/modele.md`, `expected-rights.ts`, smoke `social-schema.test.ts` (**I-4**). |
+| 07 | `feat(api): wire YouTubeProvider into registry, D61 projection and retention 30d` | `providers/youtube/index.ts`, registre dans `server.ts`/`worker.ts`, appel de la porte `0421` après chaque synchro, rétention 30 j. |
 | 08 | `test(api): add full YouTube connector integration and quota/retention tests` | `db-tests/social-youtube-connector.test.ts` (shard équilibré) : bout en bout contre la doublure, `invalid_grant` (`SABT-1`), quotas, purge, `AL68`, badges. |
