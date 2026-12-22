@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | P5 = 10 by trigger + door, projection by envelope, pair state from the brand's own acts only; e2e margin 148 s |
 | U | U.md | commit | sonnet | high | expert-ux | fait | Proto M5/C6-C8/M6/17§7.2, sans montant ni coordonnée (D45/46/48/78); rien visible avant approved; CGU non pré-cochée; états 2 et 3 même libellé; AA |
-| F | F.md | fondateur | — | — | fondateur | à faire | validation of screen 23: screens 05-08 wait for it (P14, D109); 01-04 may start after A |
+| F | F.md | fondateur | — | — | fondateur | fait | Fondateur delegated: D128 (retrait avant validation, motif 1-1000, refus typé obligatoire, no cooldown); CGU text to juriste |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | brand cap in table under row lock; counters read by holder only; drafts purged, never a submission. I-4 |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | projection: alias to brand, title+brand to creator; nothing of the other party's acts (C(18)). I-4 |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | routes via functions only; one error for unknown/foreign/invisible (T14); TM3.3 |
