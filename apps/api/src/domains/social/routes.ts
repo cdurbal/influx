@@ -48,6 +48,7 @@ import {
   disconnectCreatorSocialConnection,
   listCreatorSocialConnections,
   requestOnDemandSocialSync,
+  revokeDisconnectedTokens,
 } from "./connections-service.ts";
 import {
   completeOAuthConnection,
@@ -143,8 +144,13 @@ export function registerSocialRoutes(
     },
     async (request, reply): Promise<void> => {
       const { connectionId } = request.params as SocialConnectionParams;
-      const result = await asCreator(request, reply, (tx) =>
-        disconnectCreatorSocialConnection(tx, connectionId),
+      const { result, accountId } = await asCreator(
+        request,
+        reply,
+        async (tx, context) => ({
+          result: await disconnectCreatorSocialConnection(tx, connectionId),
+          accountId: context.accountId,
+        }),
       );
       request.log.info(
         {
@@ -154,6 +160,14 @@ export function registerSocialRoutes(
         },
         "social.connection.disconnected",
       );
+      // RG-SA15: the commit is done; revoke at the provider before answering, best effort.
+      await revokeDisconnectedTokens({
+        registry,
+        cipher,
+        accountId,
+        disconnected: result,
+        logger: request.log,
+      });
       await reply.code(204).send();
     },
   );

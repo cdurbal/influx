@@ -139,7 +139,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAC-06: +6 official provenance cases (0418, SAC-T5)
   // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
   // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
-  "db-tests/social-schema.test.ts": 36,
+  "db-tests/social-schema.test.ts": 37,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2

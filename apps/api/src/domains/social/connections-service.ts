@@ -2,7 +2,8 @@
 // RG-SA01/02/15/20; sab/05.md). Executes within a single `asCreator` transaction (`influx_creator`):
 // - listCreatorSocialConnections: own connections + public provider descriptors (never daily_quota_budget),
 //   computed missingScopes, and combined DB + env live flag (`isEnabled = db && registry.isLive`).
-// - disconnectCreatorSocialConnection: voluntary disconnect via 0415 `disconnect_own_connection`.
+// - disconnectCreatorSocialConnection: voluntary disconnect via 0415 `disconnect_own_connection`
+//   (0419: returns the erased ciphertext once); revokeDisconnectedTokens revokes it after commit.
 // - requestOnDemandSocialSync: kill-switch check + 6h cooldown via 0415 `enqueue_own_on_demand_sync`.
 import {
   onDemandSyncResponseSchema,
@@ -15,10 +16,13 @@ import {
 } from "@influx/contracts/social";
 import type { Transaction } from "../../db/index.ts";
 import { ApiError, RetryLaterError } from "../../platform/errors.ts";
+import type { TokenCipher } from "../../platform/token-cipher.ts";
 import {
+  bestEffortRevoke,
   dedupeScopes,
   mapSocialDoorError,
   requestedScopesForProvider,
+  type SocialOAuthLogger,
 } from "./oauth-service.ts";
 import type { SocialProviderRegistry } from "./registry.ts";
 import {
@@ -121,6 +125,101 @@ export async function disconnectCreatorSocialConnection(
     return await disconnectOwnSocialConnection(tx, normalizedId);
   } catch (error) {
     throw mapSocialDoorError(error);
+  }
+}
+
+/**
+ * Best-effort remote revocation of the tokens a voluntary disconnection just erased (03 RG-SA15,
+ * SACT-9). Runs after the commit, outside any transaction, and never throws: a missing cipher, a
+ * decryption failure or a provider failure leaves one closed code in the log and the `204` intact.
+ * The decrypted tokens live only in this call; neither they nor the ciphertext are ever logged.
+ */
+export async function revokeDisconnectedTokens(input: {
+  readonly registry: SocialProviderRegistry;
+  readonly cipher: TokenCipher | null;
+  readonly accountId: string;
+  readonly disconnected: DisconnectedSocialConnectionRow;
+  readonly logger: SocialOAuthLogger;
+}): Promise<void> {
+  const { registry, cipher, accountId, disconnected, logger } = input;
+  const wiped = disconnected.wipedTokens;
+  if (wiped === null) {
+    return;
+  }
+  const networkCode = disconnected.networkCode;
+  if (cipher === null) {
+    logger.warn(
+      { networkCode, reasonCode: "cipher_unavailable" },
+      "social.connection.revoke_skipped",
+    );
+    return;
+  }
+
+  let accessToken: string;
+  let refreshToken: string | null = null;
+  try {
+    // Same canonical AAD as the sync worker (`sync-worker.ts`, read_for_sync).
+    accessToken = cipher.decrypt(
+      {
+        keyVersion: wiped.keyVersion,
+        iv: wiped.accessTokenIv,
+        ciphertext: wiped.accessTokenCiphertext,
+        authTag: wiped.accessTokenTag,
+      },
+      {
+        accountId,
+        socialAccountId: wiped.socialAccountId,
+        networkCode,
+        tokenKind: "access_token",
+      },
+    );
+    if (
+      wiped.refreshTokenIv !== null &&
+      wiped.refreshTokenCiphertext !== null &&
+      wiped.refreshTokenTag !== null
+    ) {
+      refreshToken = cipher.decrypt(
+        {
+          keyVersion: wiped.keyVersion,
+          iv: wiped.refreshTokenIv,
+          ciphertext: wiped.refreshTokenCiphertext,
+          authTag: wiped.refreshTokenTag,
+        },
+        {
+          accountId,
+          socialAccountId: wiped.socialAccountId,
+          networkCode,
+          tokenKind: "refresh_token",
+        },
+      );
+    }
+  } catch {
+    logger.warn(
+      { networkCode, reasonCode: "token_decryption_failed" },
+      "social.connection.revoke_skipped",
+    );
+    return;
+  }
+
+  try {
+    await bestEffortRevoke(
+      registry,
+      networkCode,
+      {
+        accessToken,
+        refreshToken,
+        accessTokenExpiresAt: null,
+        refreshTokenExpiresAt: null,
+        grantedScopes: [],
+        tokenType: null,
+      },
+      logger,
+    );
+  } catch {
+    logger.warn(
+      { networkCode, reasonCode: "revoke_unexpected_error" },
+      "social.connection.revoke_skipped",
+    );
   }
 }
 

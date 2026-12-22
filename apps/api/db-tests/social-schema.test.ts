@@ -3504,3 +3504,112 @@ async function identifierEntriesOf(
      where social_account_id = ${line}
      order by created_at, id`;
 }
+
+describe("0419 (SAC fix-7, SACT-9): the voluntary disconnection hands back the erased ciphertext once", () => {
+  it("SA-DB-37 (0419 RG-SA15): disconnect_own_connection returns the wiped encrypted tokens and their line once, then null on a second call", async () => {
+    const creatorA = memberContext("creator", "a");
+    const refreshIvHex = "000000000000000000000002";
+    const refreshCiphertextHex = "0a0b0c0d0e0f";
+    const refreshTagHex = "00000000000000000000000000000002";
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [connRow] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string; social_account_id: string }[]>`
+          select connection_id::text, social_account_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA37_CONN', '@sa37conn', 'SA37',
+              'https://www.youtube.com/@sa37conn', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const conn = requireRow(connRow, "SA37 connection");
+
+      await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`
+          select social.upsert_tokens(
+            ${conn.connection_id}::uuid, 1::smallint,
+            pg_catalog.decode(${VALID_IV_HEX}, 'hex'),
+            pg_catalog.decode(${VALID_CIPHERTEXT_HEX}, 'hex'),
+            pg_catalog.decode(${VALID_TAG_HEX}, 'hex'),
+            '2027-01-01T00:00:00Z'::timestamptz,
+            pg_catalog.decode(${refreshIvHex}, 'hex'),
+            pg_catalog.decode(${refreshCiphertextHex}, 'hex'),
+            pg_catalog.decode(${refreshTagHex}, 'hex'),
+            null,
+            array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+          )`,
+      );
+
+      const disconnect = () =>
+        actAsMember(
+          tx,
+          "influx_creator",
+          creatorA,
+          () =>
+            tx<
+              {
+                tokens_wiped: boolean;
+                social_account_id: string | null;
+                key_version: number | null;
+                access_iv: string | null;
+                access_ct: string | null;
+                access_tag: string | null;
+                refresh_iv: string | null;
+                refresh_ct: string | null;
+                refresh_tag: string | null;
+              }[]
+            >`
+            select tokens_wiped,
+                   social_account_id::text as social_account_id,
+                   key_version::int as key_version,
+                   pg_catalog.encode(access_token_iv, 'hex') as access_iv,
+                   pg_catalog.encode(access_token_ciphertext, 'hex') as access_ct,
+                   pg_catalog.encode(access_token_tag, 'hex') as access_tag,
+                   pg_catalog.encode(refresh_token_iv, 'hex') as refresh_iv,
+                   pg_catalog.encode(refresh_token_ciphertext, 'hex') as refresh_ct,
+                   pg_catalog.encode(refresh_token_tag, 'hex') as refresh_tag
+              from social.disconnect_own_connection(${conn.connection_id}::uuid, 'user_disconnect')`,
+        );
+
+      const [first] = await disconnect();
+      expect(first).toEqual({
+        tokens_wiped: true,
+        social_account_id: conn.social_account_id,
+        key_version: 1,
+        access_iv: VALID_IV_HEX,
+        access_ct: VALID_CIPHERTEXT_HEX,
+        access_tag: VALID_TAG_HEX,
+        refresh_iv: refreshIvHex,
+        refresh_ct: refreshCiphertextHex,
+        refresh_tag: refreshTagHex,
+      });
+
+      const [tokCount] = await tx<{ count: number }[]>`
+        select count(*)::int as count
+          from social.oauth_tokens
+         where connection_id = ${conn.connection_id}`;
+      expect(tokCount?.count).toBe(0);
+
+      const [second] = await disconnect();
+      expect(second).toEqual({
+        tokens_wiped: false,
+        social_account_id: null,
+        key_version: null,
+        access_iv: null,
+        access_ct: null,
+        access_tag: null,
+        refresh_iv: null,
+        refresh_ct: null,
+        refresh_tag: null,
+      });
+    });
+  });
+});

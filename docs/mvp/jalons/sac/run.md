@@ -15,6 +15,6 @@
 | fix-3 | fix-3.md | fix | opus | high | expert-database | fait | queue 6 on the manual account badge only; official insert never restores a manual audience; sole new right SELECT(evidence_source) to creator_verif_definer |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | AL68 strict > prouvé à 30 % exact et au seuil +1, second événement après retour sous le seuil ; planchers 36/20 |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | SAC-T7-21 : l'officiel invisible à la recherche marque, au réseau public et à Brevo ; aucun lead.updated à l'octroi ni à l'expiration |
-| fix-7 | fix-7.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-7) |
+| fix-7 | fix-7.md | fix | opus | high | expert-database | fait | disconnect_own_connection (0419) rend une fois le chiffre efface ; la route revoque apres commit, 204 meme en echec ; droits inchanges |
 | fix-6 | fix-6.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-1 (SAA+SAB+SAC) |

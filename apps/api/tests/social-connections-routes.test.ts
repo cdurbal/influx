@@ -13,6 +13,11 @@ import { createSocialProviderRegistry } from "../src/domains/social/registry.ts"
 import { AUTH_COOKIES } from "../src/platform/auth-cookies.ts";
 import { createAuthTokenCodec } from "../src/platform/auth-tokens.ts";
 import { createLogger } from "../src/platform/logger.ts";
+import {
+  createTokenCipher,
+  parseTokenEncryptionKeys,
+  type TokenCipher,
+} from "../src/platform/token-cipher.ts";
 import { buildServer, type ApiServer } from "../src/server.ts";
 import {
   captureLogs,
@@ -39,6 +44,8 @@ const SESSION_CREATOR_B = randomBytes(32).toString("base64url");
 const SESSION_ADVERTISER = randomBytes(32).toString("base64url");
 
 const SECRET_ACCESS_TOKEN = "ya29.secret-access-token-connections-123";
+const SECRET_REFRESH_TOKEN = "1//secret-refresh-token-connections-456";
+const KEY_V1 = Buffer.alloc(32, 0x44).toString("base64");
 const RAW_HANDLE_A = "@secret_yt_creator_a";
 const RAW_DISPLAY_A = "Secret Channel A";
 const RAW_URL_A = "https://www.youtube.com/@secret_yt_creator_a";
@@ -139,6 +146,49 @@ type StoredLine = {
   handle: string | null;
   profileUrl: string | null;
 };
+
+type SealedToken = { iv: Buffer; ciphertext: Buffer; authTag: Buffer };
+
+/** AES-256-GCM material the 0419 door hands back once on a voluntary disconnection. */
+type StoredVault = {
+  keyVersion: number;
+  access: SealedToken;
+  refresh: SealedToken | null;
+};
+
+/** Seals both tokens with the sync worker's canonical AAD (account, line, network, kind). */
+function sealTokens(
+  cipher: TokenCipher,
+  aad: { accountId: string; socialAccountId: string; networkCode: string },
+  withRefresh = true,
+): StoredVault {
+  const access = cipher.encrypt(SECRET_ACCESS_TOKEN, {
+    ...aad,
+    tokenKind: "access_token",
+  });
+  const refresh = withRefresh
+    ? cipher.encrypt(SECRET_REFRESH_TOKEN, {
+        ...aad,
+        tokenKind: "refresh_token",
+      })
+    : null;
+  return {
+    keyVersion: access.keyVersion,
+    access: {
+      iv: access.iv,
+      ciphertext: access.ciphertext,
+      authTag: access.authTag,
+    },
+    refresh:
+      refresh === null
+        ? null
+        : {
+            iv: refresh.iv,
+            ciphertext: refresh.ciphertext,
+            authTag: refresh.authTag,
+          },
+  };
+}
 
 type StoredConnection = {
   id: string;
@@ -377,12 +427,16 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
   ]);
 
   const connections = new Map<string, StoredConnection>();
-  const tokens = new Map<string, { ciphertext: string }>();
+  const tokens = new Map<
+    string,
+    { ciphertext: string; vault: StoredVault | null }
+  >();
   const jobs: StoredJob[] = [];
   const history: StoredHistory[] = [];
   const audits: StoredAudit[] = [];
   const sqlCalls: string[] = [];
   let nextJobId = 1;
+  let openTransactions = 0;
 
   const logger = {
     info: () => undefined,
@@ -589,7 +643,20 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
             ) {
               throw pgSqlError("P0002", "social connection not found");
             }
+            const storedToken = tokens.get(connectionId);
             const tokensWiped = tokens.delete(connectionId);
+            // 0419: the erased ciphertext comes back once, NULL without a token row.
+            const vault = storedToken?.vault ?? null;
+            const wipedColumns = {
+              social_account_id: vault === null ? null : conn.socialAccountId,
+              key_version: vault?.keyVersion ?? null,
+              access_token_iv: vault?.access.iv ?? null,
+              access_token_ciphertext: vault?.access.ciphertext ?? null,
+              access_token_tag: vault?.access.authTag ?? null,
+              refresh_token_iv: vault?.refresh?.iv ?? null,
+              refresh_token_ciphertext: vault?.refresh?.ciphertext ?? null,
+              refresh_token_tag: vault?.refresh?.authTag ?? null,
+            };
             if (conn.status === "disconnected") {
               const existingCleanup = [...jobs]
                 .reverse()
@@ -609,6 +676,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
                   cleanup_job_id: existingCleanup
                     ? String(existingCleanup.id)
                     : null,
+                  ...wipedColumns,
                 },
               ];
             }
@@ -677,6 +745,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
                 disconnected_at: disconnectedAtIso,
                 tokens_wiped: tokensWiped,
                 cleanup_job_id: String(cleanupJob.id),
+                ...wipedColumns,
               },
             ];
           }
@@ -811,6 +880,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
         },
       };
 
+      openTransactions += 1;
       try {
         return await fn(tx);
       } catch (error) {
@@ -826,6 +896,8 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
         history.splice(0, history.length, ...snapHistory);
         audits.splice(0, audits.length, ...snapAudits);
         throw error;
+      } finally {
+        openTransactions -= 1;
       }
     },
   })) as unknown as ConnectionPool["acquire"];
@@ -852,6 +924,9 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
     history,
     audits,
     sqlCalls,
+    get openTransactions() {
+      return openTransactions;
+    },
     setProviderEnabled(network: string, enabled: boolean) {
       const prov = providers.get(network);
       if (prov !== undefined) {
@@ -870,10 +945,14 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
         s.suspended = suspended;
       }
     },
-    seedConnection(conn: StoredConnection, withToken = true) {
+    seedConnection(
+      conn: StoredConnection,
+      withToken = true,
+      vault: StoredVault | null = null,
+    ) {
       connections.set(conn.id, conn);
       if (withToken) {
-        tokens.set(conn.id, { ciphertext: SECRET_ACCESS_TOKEN });
+        tokens.set(conn.id, { ciphertext: SECRET_ACCESS_TOKEN, vault });
       }
     },
     seedJob(job: Omit<StoredJob, "id">) {
@@ -890,6 +969,7 @@ function makeStubProvider(
     isConfigured?: boolean;
     requiredScopes?: readonly string[];
     defaultScopes?: readonly string[];
+    revokeToken?: SocialProvider["revokeToken"];
   } = {},
 ): SocialProvider {
   return {
@@ -935,9 +1015,11 @@ function makeStubProvider(
         error: new ProviderError("provider_unavailable", { networkCode }),
       };
     },
-    async revokeToken() {
-      return { ok: true, value: null };
-    },
+    revokeToken:
+      overrides.revokeToken ??
+      (async () => {
+        return { ok: true, value: null };
+      }),
   };
 }
 
@@ -955,6 +1037,7 @@ function buildTestServer(options: {
     Record<"youtube" | "instagram" | "tiktok" | "facebook", "disabled" | "live">
   >;
   now?: () => Date;
+  cipher?: TokenCipher | null;
 }) {
   const logs = captureLogs();
   const registryLogger = createLogger(
@@ -986,7 +1069,7 @@ function buildTestServer(options: {
     identity: { now, tokens },
     social: {
       registry,
-      cipher: null,
+      cipher: options.cipher ?? null,
       tokens,
       publicWebOrigin: WEB_ORIGIN,
       now,
@@ -994,6 +1077,59 @@ function buildTestServer(options: {
   });
 
   return { api: activeApp, logs, registry };
+}
+
+type RevokeInput = Parameters<NonNullable<SocialProvider["revokeToken"]>>[0];
+
+type RevokeObservation = {
+  token: string;
+  tokenTypeHint: string | undefined;
+  openTransactions: number;
+  tokenStillStored: boolean;
+  status: string | undefined;
+};
+
+/** What the provider sees at revocation time: proves the call happens after the commit. */
+function observeRevoke(
+  db: ReturnType<typeof createFakeApiDatabase>,
+  input: RevokeInput,
+): RevokeObservation {
+  return {
+    token: input.token,
+    tokenTypeHint: input.tokenTypeHint,
+    openTransactions: db.openTransactions,
+    tokenStillStored: db.tokens.has(CONN_A1_ID),
+    status: db.connections.get(CONN_A1_ID)?.status,
+  };
+}
+
+function providersRevokingWith(
+  revokeToken: NonNullable<SocialProvider["revokeToken"]>,
+): SocialProvider[] {
+  return [
+    makeStubProvider("youtube", {
+      requiredScopes: ["https://www.googleapis.com/auth/youtube.readonly"],
+      defaultScopes: [
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics.readonly",
+      ],
+      revokeToken,
+    }),
+    makeStubProvider("instagram"),
+    makeStubProvider("tiktok"),
+  ];
+}
+
+function deleteConnection(api: ApiServer, connectionId: string) {
+  return api.inject({
+    method: "DELETE",
+    url: `/v1/me/social/connections/${connectionId}`,
+    headers: {
+      "x-influx-internal": WEB_SECRET,
+      "sec-fetch-site": "same-origin",
+      cookie: `${AUTH_COOKIES.webSession}=${SESSION_CREATOR_A}`,
+    },
+  });
 }
 
 function sampleConnection(
@@ -1403,6 +1539,160 @@ describe("social connections list, disconnect and on-demand sync endpoints (SAB-
     expect(db.connections.get(CONN_B_ID)?.status).toBe("connected");
     expect(db.tokens.has(CONN_B_ID)).toBe(true);
     expect(db.audits).toHaveLength(0);
+  });
+
+  it("SACT-9: revokes the erased refresh token at the provider after the commit and before the 204, without any token or ciphertext in the logs (RG-SA15)", async () => {
+    const cipher = createTokenCipher(parseTokenEncryptionKeys(`v1:${KEY_V1}`));
+    const db = createFakeApiDatabase();
+    const vault = sealTokens(cipher, {
+      accountId: CREATOR_A_ID,
+      socialAccountId: LINE_A1_ID,
+      networkCode: "youtube",
+    });
+    db.seedConnection(sampleConnection(), true, vault);
+    const calls: RevokeObservation[] = [];
+    const { api, logs } = buildTestServer({
+      db,
+      cipher,
+      providers: providersRevokingWith(async (input) => {
+        calls.push(observeRevoke(db, input));
+        return { ok: true, value: null };
+      }),
+    });
+
+    const res = await deleteConnection(api, CONN_A1_ID);
+    expect(res.statusCode).toBe(204);
+    expect(res.body).toBe("");
+
+    expect(calls).toEqual([
+      {
+        token: SECRET_REFRESH_TOKEN,
+        tokenTypeHint: "refresh_token",
+        openTransactions: 0,
+        tokenStillStored: false,
+        status: "disconnected",
+      },
+    ]);
+    const sealed = [vault.access.ciphertext];
+    if (vault.refresh !== null) {
+      sealed.push(vault.refresh.ciphertext);
+    }
+    expect(
+      valuesFoundIn(logs.text(), [
+        SECRET_ACCESS_TOKEN,
+        SECRET_REFRESH_TOKEN,
+        ...sealed.flatMap((bytes) => [
+          bytes.toString("base64"),
+          bytes.toString("hex"),
+        ]),
+      ]),
+    ).toEqual([]);
+    expect(JSON.stringify(db.audits)).not.toContain("token_ciphertext");
+  });
+
+  it("SACT-9: answers 204 with one closed code in the log when the provider refuses, the ciphertext does not decrypt or no cipher is configured", async () => {
+    const cipher = createTokenCipher(parseTokenEncryptionKeys(`v1:${KEY_V1}`));
+    const aad = {
+      accountId: CREATOR_A_ID,
+      socialAccountId: LINE_A1_ID,
+      networkCode: "youtube",
+    };
+    const scenarios: {
+      vault: StoredVault;
+      cipher: TokenCipher | null;
+      expectedCalls: number;
+      code: string;
+    }[] = [
+      {
+        vault: sealTokens(cipher, aad),
+        cipher,
+        expectedCalls: 1,
+        code: "social.oauth.revoke_failed",
+      },
+      {
+        // Sealed for another line: the worker AAD rejects it.
+        vault: sealTokens(cipher, { ...aad, socialAccountId: LINE_A2_ID }),
+        cipher,
+        expectedCalls: 0,
+        code: "token_decryption_failed",
+      },
+      {
+        vault: sealTokens(cipher, aad, false),
+        cipher: null,
+        expectedCalls: 0,
+        code: "cipher_unavailable",
+      },
+    ];
+
+    for (const scenario of scenarios) {
+      const db = createFakeApiDatabase();
+      db.seedConnection(sampleConnection(), true, scenario.vault);
+      const calls: RevokeObservation[] = [];
+      const { api, logs } = buildTestServer({
+        db,
+        cipher: scenario.cipher,
+        providers: providersRevokingWith(async (input) => {
+          calls.push(observeRevoke(db, input));
+          return {
+            ok: false,
+            error: new ProviderError("provider_unavailable", {
+              networkCode: "youtube",
+            }),
+          };
+        }),
+      });
+
+      const res = await deleteConnection(api, CONN_A1_ID);
+      expect(res.statusCode, scenario.code).toBe(204);
+      expect(res.body).toBe("");
+      expect(calls).toHaveLength(scenario.expectedCalls);
+      expect(db.connections.get(CONN_A1_ID)?.status).toBe("disconnected");
+      const logText = logs.text();
+      expect(logText).toContain(scenario.code);
+      expect(
+        valuesFoundIn(logText, [SECRET_ACCESS_TOKEN, SECRET_REFRESH_TOKEN]),
+      ).toEqual([]);
+      await api.close();
+      activeApp = undefined;
+    }
+  });
+
+  it("SACT-9: a second DELETE finds no ciphertext left and calls the provider no more", async () => {
+    const cipher = createTokenCipher(parseTokenEncryptionKeys(`v1:${KEY_V1}`));
+    const db = createFakeApiDatabase();
+    db.seedConnection(
+      sampleConnection(),
+      true,
+      sealTokens(
+        cipher,
+        {
+          accountId: CREATOR_A_ID,
+          socialAccountId: LINE_A1_ID,
+          networkCode: "youtube",
+        },
+        false,
+      ),
+    );
+    const calls: RevokeObservation[] = [];
+    const { api } = buildTestServer({
+      db,
+      cipher,
+      providers: providersRevokingWith(async (input) => {
+        calls.push(observeRevoke(db, input));
+        return { ok: true, value: null };
+      }),
+    });
+
+    expect((await deleteConnection(api, CONN_A1_ID)).statusCode).toBe(204);
+    expect(calls).toEqual([
+      expect.objectContaining({
+        token: SECRET_ACCESS_TOKEN,
+        tokenTypeHint: "access_token",
+      }),
+    ]);
+    expect((await deleteConnection(api, CONN_A1_ID)).statusCode).toBe(204);
+    expect(calls).toHaveLength(1);
+    expect(db.tokens.has(CONN_A1_ID)).toBe(false);
   });
 
   it("queues on-demand sync with 202, priority 20 and 6h nextAvailableAt for connected and partial_scopes connections (RG-SA20)", async () => {
