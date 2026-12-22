@@ -26,10 +26,38 @@
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAC-0` (découpage)** : `08` plaçait la migration (`SAC-06`) après le câblage (`SAC-05`) ; or la projection `official_api` est refusée par les contraintes `0225` (`figures_source = 'declared'`) et les badges exigent `request_id` et `granted_by_account_id` non nuls (`0221`). Ordre retenu : arbitrage (05) → migration (06) → câblage (07). Les titres imposés de `08` sont conservés ; numéros de ligne décalés.
 - **Arbitrage 05** : la modélisation d'un badge accordé sans agent ni demande n'est écrite nulle part (`D115` fixe le principe, pas le modèle). `architecte` l'écrit ; s'il faut choisir entre badge manuel et badge OAuth sur le même créneau, ou toucher au libellé public (`D34`), la ligne s'arrête pour le fondateur.
-- **Migration** : `0418` provisoire (dernier `main` : `0412`), renumérotée à la remise si collision.
+- **Migration** : `0418` provisoire (dernier `main` : `0412`), renumérotée à la remise si collision. Collision avérée (`SACS-10`) : `fix-6`.
 - **Reliquat `SAB`** : `SABT-1` repris en `SAC-08` ; `SABT-2` traité par l'affectation d'éclat ; `SABS-1` à `SABS-4` restent « avant production ».
 - **Risques** : mode *Testing* Google (refresh révoqué au bout de 7 jours, 100 testeurs) à signaler en `staging` ; vérification OAuth Google (`D127`, 2 à 6 semaines) à soumettre par le fondateur après `SA-2` ; mentions YouTube/Google (`06` §5.3) et branding en `SAE` ; `sync-worker.ts` (1 369 lignes) partagé, modification bornée.
 - **Après clôture (fondateur, hors jalon)** : provisionner le projet Google Cloud *Testing* de `staging` (décision du 2026-12-16).
 
 ## Revue
 *(rempli par `/jalon-run` : `SACT-n`, `SACS-n`, une ligne chacun)*
+
+**Verdict.** `testeur` : non prêt tant que la CI base n'est pas verte (run 51166166080 rouge, cause `SACS-1`). `expert-cybersecurite` : un bloquant (`SACS-1`, corrigé), deux « jalon » (`SACS-2`, `SACS-3`). Collision de numéro relevée à la consignation (`SACS-10`). Correctifs : `fix-2` à `fix-6`, à valider ; renumérotation en dernier (le numéro libre de `main` se fige juste avant la fusion).
+
+**Bloquant**
+- `SACS-1` · corrigé par 856cba82 : 0418 créait le trigger `connections_official_status` après le `REVOKE` de sa fonction (CI base rouge) ; preuve restante : CI verte base 1/2 et 2/2 (SA-DB-26 à 31, SAC-T7, T2, T4). Pas de ligne fix.
+
+**Jalon** (une ligne `fix` chacun)
+- `SACT-2` · `fix-4` : AL68 sans preuve nommée au seuil (règle `>` stricte, 0418 l. 490-515) ni du second événement après retour sous le seuil.
+- `SACT-3` · `fix-2` (classé « avant production », inclus par le fondateur) : `sync-worker.ts` l. 1025-1041 dérive `postsLast30Days` d'un lot tronqué (150 contenus, `contracts.ts` l. 141), borne basse silencieuse.
+- `SACS-2` · `fix-3` : `track_identifier_change` (0233 l. 511-514) peut viser le compte officiel (entrée de file 6 retirée à la déconnexion) ; `badges_restore_reconfirmed_audience` (0233 l. 811-815) rend active une audience manuelle à l'insertion d'un officiel ; `EC-SAC-06-4` révoqué pour la restauration.
+- `SACS-3` · `fix-5` : `modele` §4 non prouvé : recherche annonceur, `refresh_creator_public_network`, `leads.read_verified_badge`, aucun `lead.updated` officiel.
+- `SACS-10` · `fix-6` : `main` porte `0418_matching_brand_cap_counters_draft_purge` et `0419_matching_own_reads_and_feed` ; provenance officielle à renuméroter avant toute fusion (SAD décalé d'autant).
+
+**Avant production ou plus tard** (une ligne, sans fix)
+- `SACT-4` : équilibre des éclats base (`SABT-2`) à mesurer au premier run base complet vert.
+- `SACT-5` : passe manuelle en `staging` contre l'API Google réelle.
+- `SACT-6` : tests de `derived-metrics.ts` à déplacer dans leur propre fichier.
+- `SACT-7` : horloge figée dans `social-youtube-connector.test.ts` (l. 408, 1218, 1284, 1316).
+- `SACT-8` : assertion « pas de titre » sur la liste exacte des clés.
+- `SACS-4` : poignée du badge officiel (`D123`), avis conformité.
+- `SACS-5` : accès à la chaîne ≠ propriété (`06` §1.3) ; libellé `D34`, `AL71`.
+- Reliquat `SA1-*` : `SOCIAL_YOUTUBE_MODE` ≠ `live` en production, à surveiller.
+- `SACS-6` : `SAVEPOINT` autour de la porte de projection.
+- `SACS-7` : cas T2 de l'auto-exclusion 0231 à 0233.
+- `SACS-8` : `fields=` sur `part=snippet`.
+- `SACS-9` : échéance du badge officiel en `reauth_required`.
+
+**I-4.** SHA à couvrir par `security-reviewed:` : `07e54bc5337aab229379e22165c966c9ff58f473` (SAC-06), `856cba82` (SACS-1), puis les commits `fix(db)` de `fix-3` et `fix-6` ; attestation après CI verte seulement.
