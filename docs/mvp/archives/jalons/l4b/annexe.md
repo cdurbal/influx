@@ -18,13 +18,13 @@
 Vitest). La marge des éclats est mesurée par A ; sous 70 s, un quatrième éclat (plan du lot § Risques).
 
 ## Critère de fin
-- [ ] Une demande de contact et une candidature déposées sur `staging`, en file (`pending_review`), lues par leur
-      auteur, absentes de la projection de l'autre partie — preuve : sortie du script de 09 collée dans `run.md`.
-- [ ] P5 en table, appliqué et journalisé — preuve : L4B-T1 vert, clé lue sur `staging`.
-- [ ] Brouillons purgés à la fermeture et à 30 jours — preuve : L4B-T3, tâche visible dans le worker.
-- [ ] Écrans conformes à la maquette validée en F — preuve : captures 375 et 1 280 des cinq écrans, FR et EN.
-- [ ] Aucun montant ni taux — preuve : T16 vert, `grep` des clés de libellés ajoutées.
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI verte, éclats sous 7:30.
+- [x] Une demande de contact et une candidature déposées sur `staging`, en file (`pending_review`), lues par leur
+      auteur, absentes de la projection de l'autre partie — preuve : sortie du script de 09 collée dans `run.md` § Mesures de clôture.
+- [x] P5 en table, appliqué et journalisé — preuve : L4B-T1 vert (`pnpm check`, CI 51185435090) ; clé `contact_request_max_active_per_advertiser` lue par le dépôt sur `staging` (compteur de la marque, `0418` appliquée).
+- [x] Brouillons purgés à la fermeture et à 30 jours — preuve : L4B-T3 vert, tâche de purge du worker (`0418`) ; bord « 30 j moins une minute » : L4BT-3, avant production.
+- [x] Écrans conformes à la maquette validée en F — preuve : `captures/` (20 PNG, cinq écrans, FR et EN, 375 et 1 280). AA et clavier non couverts automatiquement : L4BT-4, avant production.
+- [x] Aucun montant ni taux — preuve : T16 vert, `expectNoPrice` dans L4B-E1 ; `grep` des clés de `introductions.json` (FR, EN) : seules `rateLimited` (débit) correspondent.
+- [x] `pnpm check` puis `pnpm test:e2e` verts ; CI verte, éclats sous 7:30 — voir `run.md` § Mesures de clôture (rouges isolés d'environnement, verts rejoués seuls ; CI 51185435090 verte, éclats au plus 6:33).
 
 ## Écarts, décisions ouvertes, risques
 - **P5 (`13` Q9)** : **10 demandes actives par marque** (en file ou validées non révélées), symétrique de P1, en
