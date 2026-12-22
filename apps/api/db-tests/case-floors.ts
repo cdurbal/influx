@@ -138,11 +138,12 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
   // SAC-06: +6 official provenance cases (0418, SAC-T5)
   // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
-  "db-tests/social-schema.test.ts": 34,
+  // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
+  "db-tests/social-schema.test.ts": 36,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
-  "db-tests/social-youtube-connector.test.ts": 19,
+  "db-tests/social-youtube-connector.test.ts": 20,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65

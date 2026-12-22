@@ -1175,6 +1175,50 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
     ).toEqual([]);
   });
 
+  it("SAC-T7-20: AL68 is strict, silent at exactly 30 percent above the official audience and journaled once one follower above", async () => {
+    // 48 500 observed: 63 050 declared is exactly + 30 percent (the rule is a strict >).
+    const edge = await onboard(channelWith("UC_SAC20_EDGE"), { sync: false });
+    await migration`
+      update profiles.creator_social_accounts
+         set followers_count = 63050
+       where id = ${edge.socialAccountId}::uuid`;
+    expect(
+      await edge.harness.syncWorker.turn(new AbortController().signal),
+    ).toBe(1);
+    expect(
+      (await badgesOf(edge.creator.accountId)).filter(
+        (b) => b.level === "audience_verified",
+      ),
+    ).toHaveLength(1);
+    expect(
+      await auditEventsOf("social.declared_gap_detected", edge.connId),
+    ).toEqual([]);
+
+    const above = await onboard(channelWith("UC_SAC20_ABOVE"), {
+      sync: false,
+    });
+    await migration`
+      update profiles.creator_social_accounts
+         set followers_count = 63051
+       where id = ${above.socialAccountId}::uuid`;
+    expect(
+      await above.harness.syncWorker.turn(new AbortController().signal),
+    ).toBe(1);
+    const gaps = await auditEventsOf(
+      "social.declared_gap_detected",
+      above.connId,
+    );
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]?.payload).toEqual({
+      network_code: "youtube",
+      metrics: ["followers_count"],
+      threshold_percent: 30,
+    });
+    const serialized = JSON.stringify(gaps[0]?.payload);
+    expect(serialized).not.toContain("63051");
+    expect(serialized).not.toContain("48500");
+  });
+
   it("SAC-T7-11: disconnecting expires the official badges, erases their findings and journals the cause", async () => {
     const on = await onboard(channelWith("UC_SAC08_WITHDRAW"));
     const before = await badgesOf(on.creator.accountId);

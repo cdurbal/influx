@@ -13,7 +13,7 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue rendue : SACT-1..8, SACS-1..10 ; correctifs fix-1..fix-7 (SACS-1 corrigé 856cba82) |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Truncated batch: posts null unless oldest item predates 30d window, avg null under 12 public scored items; +3 cases, floor 27->30 |
 | fix-3 | fix-3.md | fix | opus | high | expert-database | fait | queue 6 on the manual account badge only; official insert never restores a manual audience; sole new right SELECT(evidence_source) to creator_verif_definer |
-| fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
+| fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | AL68 strict > prouvé à 30 % exact et au seuil +1, second événement après retour sous le seuil ; planchers 36/20 |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |
 | fix-7 | fix-7.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-7) |
 | fix-6 | fix-6.md | fix | opus | high | expert-database | à faire | Validé par le fondateur (/jalon-run sac valider fix-2..fix-6) |

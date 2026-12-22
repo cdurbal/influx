@@ -3312,6 +3312,133 @@ describe("0418 (SAC-T5): official provenance of the verification badges", () => 
       expect(reconfirmed?.n).toBe(0);
     });
   });
+
+  it("SA-DB-35 (0418 SAC fix-4, SACT-2, AL68): the gap is strict at exactly 30 percent of the official followers, one unit above is journaled without any value", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      // observed 10 000: declared 13 000 is exactly + 30 percent (300 000 > 300 000 is false)
+      const gapEventsOf = (conn: string) => tx<
+        { payload: Record<string, unknown> }[]
+      >`
+        select payload
+          from audit.audit_events
+         where event_type = 'social.declared_gap_detected'
+           and subject_type = 'social_connection' and subject_id = ${conn}`;
+      const lineAt = async (
+        handle: string,
+        channel: string,
+        declared: number,
+      ) => {
+        const [row] = await tx<{ id: string }[]>`
+          insert into profiles.creator_social_accounts
+            (account_id, network_code, is_primary, handle, followers_count)
+          values (${creatorA}, 'youtube', false, ${handle}, ${declared})
+          returning id::text as id`;
+        const lineId = requireRow(row, "threshold line").id;
+        const conn = await createTempConnection(tx, {
+          accountId: creatorA,
+          socialAccountId: lineId,
+          networkCode: "youtube",
+          externalAccountId: channel,
+          status: "connected",
+        });
+        await persistAndProject(tx, conn, {
+          followers: 10000,
+          posts: 4,
+          comments: 10,
+        });
+        return conn;
+      };
+
+      const atThreshold = await lineAt(
+        "sac_fix4_edge",
+        "UC_SAC_FIX4_EDGE",
+        13000,
+      );
+      expect(await gapEventsOf(atThreshold)).toEqual([]);
+
+      const aboveThreshold = await lineAt(
+        "sac_fix4_above",
+        "UC_SAC_FIX4_ABOVE",
+        13001,
+      );
+      const gaps = await gapEventsOf(aboveThreshold);
+      expect(gaps).toHaveLength(1);
+      const payload = requireRow(gaps[0], "gap event").payload;
+      expect(payload).toEqual({
+        network_code: "youtube",
+        metrics: ["followers_count"],
+        threshold_percent: 30,
+      });
+      const serialized = JSON.stringify(payload);
+      expect(serialized).not.toContain("13001");
+      expect(serialized).not.toContain("10000");
+      expect(serialized).not.toContain("sac_fix4");
+    });
+  });
+
+  it("SA-DB-36 (0418 SAC fix-4, SACT-2, AL68): on the comments alone the gap is journaled on entry, silent once back under the threshold, journaled again on a new exit", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [row] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, avg_comments_per_post)
+        values (${creatorA}, 'youtube', false, 'sac_fix4_comments', 20)
+        returning id::text as id`;
+      const lineId = requireRow(row, "comments line").id;
+      const conn = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: lineId,
+        networkCode: "youtube",
+        externalAccountId: "UC_SAC_FIX4_COMMENTS",
+        status: "connected",
+      });
+      const gapEvents = () => tx<{ payload: Record<string, unknown> }[]>`
+        select payload
+          from audit.audit_events
+         where event_type = 'social.declared_gap_detected'
+           and subject_type = 'social_connection' and subject_id = ${conn}
+         order by seq`;
+
+      // |20 - 10| * 100 = 1 000 > 30 * 10 = 300: the entry
+      await persistAndProject(tx, conn, {
+        followers: 5000,
+        posts: 4,
+        comments: 10,
+      });
+      const entered = await gapEvents();
+      expect(entered).toHaveLength(1);
+      expect(entered[0]?.payload).toEqual({
+        network_code: "youtube",
+        metrics: ["avg_comments_per_post"],
+        threshold_percent: 30,
+      });
+
+      // |20 - 18| * 100 = 200 <= 30 * 18 = 540: back under the threshold, nothing new
+      await persistAndProject(tx, conn, {
+        followers: 5000,
+        posts: 4,
+        comments: 18,
+      });
+      expect(await gapEvents()).toHaveLength(1);
+
+      // |20 - 5| * 100 = 1 500 > 30 * 5 = 150: a new exit, a second event
+      await persistAndProject(tx, conn, {
+        followers: 5000,
+        posts: 4,
+        comments: 5,
+      });
+      const events = await gapEvents();
+      expect(events).toHaveLength(2);
+      expect(events[1]?.payload).toEqual({
+        network_code: "youtube",
+        metrics: ["avg_comments_per_post"],
+        threshold_percent: 30,
+      });
+    });
+  });
 });
 
 /**
