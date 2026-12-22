@@ -55,6 +55,8 @@ import {
 } from "../e2e/support/visual/couples";
 import {
   FAMILY_SAMPLES,
+  INTRODUCTION_MOCKUP_COMMIT,
+  INTRODUCTION_MOCKUP_MANIFEST,
   MESSAGING_MOCKUP_COMMIT,
   MESSAGING_MOCKUP_MANIFEST,
   MOCKUP_COMMIT,
@@ -402,13 +404,17 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
   ].sort();
 
   it("has the SHA-256 of its frozen commit for every proto-*.html and every asset, nothing more", () => {
-    // Two closed manifests, no file in both: the survey of the Lot 3bis, the messaging of the Lot 4.
+    // Three closed manifests, no file in two: the survey of the Lot 3bis, the messaging of the Lot 4,
+    // the introductions of the L4B.
     const frozen = [
       ...Object.entries(MOCKUP_MANIFEST).map(
         ([file, sha]) => [file, sha, MOCKUP_COMMIT] as const,
       ),
       ...Object.entries(MESSAGING_MOCKUP_MANIFEST).map(
         ([file, sha]) => [file, sha, MESSAGING_MOCKUP_COMMIT] as const,
+      ),
+      ...Object.entries(INTRODUCTION_MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, INTRODUCTION_MOCKUP_COMMIT] as const,
       ),
     ];
     expect(files).toEqual(frozen.map(([file]) => file).sort());
@@ -434,7 +440,8 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
       files.filter(
         (file) =>
           file.startsWith("proto-") &&
-          !Object.hasOwn(MESSAGING_MOCKUP_MANIFEST, file),
+          !Object.hasOwn(MESSAGING_MOCKUP_MANIFEST, file) &&
+          !Object.hasOwn(INTRODUCTION_MOCKUP_MANIFEST, file),
       ),
     );
     const sum = (count: (mockup: (typeof MOCKUPS)[number]) => number) =>
