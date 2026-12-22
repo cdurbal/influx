@@ -253,3 +253,178 @@ export const introductionWithdrawalResponseSchema = z.strictObject({
 export type IntroductionWithdrawalResponse = z.infer<
   typeof introductionWithdrawalResponseSchema
 >;
+
+// ---------------------------------------------------------------------------------------------------
+// L4B line 04: the application draft, the counters, the eligibility and the state of a pair
+// (docs/mvp/11 RG46, RG52, RG63; 10 RG53; jalons/l4b/modele.md §2, §3, §6, §7). No amount, rate nor net
+// estimate anywhere (D48, D78).
+// ---------------------------------------------------------------------------------------------------
+
+/** The caps a member reads the counter of: P1 and P2 of a creator, P5 of a brand; never P3 nor P4. */
+export const COUNTER_CAP_KEYS = [
+  "application_max_active_per_creator",
+  "application_max_new_per_creator_24h",
+  "contact_request_max_active_per_advertiser",
+] as const;
+
+/** One counter of the member (modele §2): `releasesAt` is set once the 24 h cap is reached. */
+export const counterSchema = z.strictObject({
+  capKey: z.enum(COUNTER_CAP_KEYS),
+  used: z.number().int().min(0),
+  cap: z.number().int().min(0),
+  releasesAt: z.iso.datetime().nullable(),
+});
+export type Counter = z.infer<typeof counterSchema>;
+
+/** GET /v1/me/counters, 200. */
+export const counterListResponseSchema = z.strictObject({
+  counters: z.array(counterSchema),
+});
+export type CounterListResponse = z.infer<typeof counterListResponseSchema>;
+
+/** GET|PUT|DELETE /v1/me/application-drafts/:campaignId and GET /v1/me/application-eligibility/:campaignId. */
+export const campaignParamsSchema = z.strictObject({ campaignId: z.uuid() });
+export type CampaignParams = z.infer<typeof campaignParamsSchema>;
+
+/** The issue of a format outside the common ground of the campaign and the profile (11 RG47). */
+export const FORMAT_NOT_OFFERED_ISSUE = "not_offered";
+
+/** A draft has no lower bound (11 RG52); the upper bounds are the base's (trimmed, in code points). */
+const draftPitchSchema = z
+  .string()
+  .max(PITCH_MAX_CHARACTERS * 4)
+  .refine((text) => charactersOf(text) <= PITCH_MAX_CHARACTERS, {
+    message: INTRODUCTION_TEXT_ISSUE,
+  });
+
+/**
+ * PUT /v1/me/application-drafts/:campaignId: the fields of RG47 as the creator has typed them so far, each
+ * one empty or not; the formats are replaced as a whole. No price (D78), no CGU version (a draft accepts
+ * nothing).
+ */
+export const applicationDraftBodySchema = z.strictObject({
+  pitch: draftPitchSchema.nullable().default(null),
+  concept: conceptSchema.nullable().default(null),
+  acceptsGift: z.boolean().nullable().default(null),
+  availableOnPeriod: z.boolean().nullable().default(null),
+  formats: formatsSchema.default([]),
+});
+export type ApplicationDraftBody = z.input<typeof applicationDraftBodySchema>;
+export type ApplicationDraftPayload = z.output<
+  typeof applicationDraftBodySchema
+>;
+
+/** The draft of the creator for a campaign (11 RG52): never an introduction, never counted. */
+export const applicationDraftSchema = z.strictObject({
+  pitch: z.string().nullable(),
+  concept: z.string().nullable(),
+  acceptsGift: z.boolean().nullable(),
+  availableOnPeriod: z.boolean().nullable(),
+  formats: z.array(submissionFormatSchema),
+  savedAt: z.iso.datetime(),
+});
+export type ApplicationDraft = z.infer<typeof applicationDraftSchema>;
+
+/** GET /v1/me/application-drafts/:campaignId, 200: the draft, or none yet. */
+export const applicationDraftResponseSchema = z.strictObject({
+  draft: applicationDraftSchema.nullable(),
+});
+export type ApplicationDraftResponse = z.infer<
+  typeof applicationDraftResponseSchema
+>;
+
+/** PUT …, 200: the instant of the save and the contact signals of the texts (RG51), never the texts. */
+export const applicationDraftSavedResponseSchema = z.strictObject({
+  savedAt: z.iso.datetime(),
+  signals: z.array(contactSignalSchema),
+});
+export type ApplicationDraftSavedResponse = z.infer<
+  typeof applicationDraftSavedResponseSchema
+>;
+
+/** DELETE …, 200: whether the creator held a draft of its own for the campaign. */
+export const applicationDraftDeletedResponseSchema = z.strictObject({
+  deleted: z.boolean(),
+});
+export type ApplicationDraftDeletedResponse = z.infer<
+  typeof applicationDraftDeletedResponseSchema
+>;
+
+/** The five conditions of 11 RG46, in this order, each served with its own reason. */
+export const APPLICATION_CONDITION_CODES = [
+  "profile_published",
+  "account_active",
+  "common_format",
+  "verified_audience",
+  "caps_available",
+] as const;
+export type ApplicationConditionCode =
+  (typeof APPLICATION_CONDITION_CODES)[number];
+
+/** What a condition not met says, one reason per condition (the screen writes the message). */
+export const APPLICATION_CONDITION_REASONS = [
+  "profile_not_published",
+  "account_not_active",
+  "no_common_format",
+  "verified_audience_required",
+  "already_applied",
+  "cap_reached",
+  "campaign_closed",
+] as const;
+
+export const APPLICATION_CAP_KEYS = [
+  "application_max_active_per_creator",
+  "application_max_new_per_creator_24h",
+  "application_max_per_creator_campaign",
+] as const;
+
+/**
+ * One condition: met, or the reason it is not; `networks` names the networks a verified-audience
+ * restriction asks for, `capKey` and `releasesAt` the cap that is reached, `appliedAt` the date of the
+ * application the creator already holds on this campaign (11 RG66).
+ */
+export const applicationConditionSchema = z.strictObject({
+  code: z.enum(APPLICATION_CONDITION_CODES),
+  met: z.boolean(),
+  reason: z.enum(APPLICATION_CONDITION_REASONS).nullable(),
+  networks: z.array(z.string()),
+  capKey: z.enum(APPLICATION_CAP_KEYS).nullable(),
+  releasesAt: z.iso.datetime().nullable(),
+  appliedAt: z.iso.datetime().nullable(),
+});
+export type ApplicationCondition = z.infer<typeof applicationConditionSchema>;
+
+/**
+ * GET /v1/me/application-eligibility/:campaignId, 200 (11 RG46, RG63, RG66): the five conditions, the
+ * formats the creator may propose (the campaign's deliverables ∩ the profile's couples) and its counters.
+ */
+export const applicationEligibilityResponseSchema = z.strictObject({
+  campaignId: z.uuid(),
+  eligible: z.boolean(),
+  conditions: z.array(applicationConditionSchema).length(5),
+  commonFormats: z.array(submissionFormatSchema),
+  counters: z.array(counterSchema),
+});
+export type ApplicationEligibilityResponse = z.infer<
+  typeof applicationEligibilityResponseSchema
+>;
+
+/** GET /v1/me/contact-requests/pair/:alias: the alias of a card, resolved by the base alone. */
+export const pairParamsSchema = z.strictObject({ alias: creatorAliasSchema });
+export type PairParams = z.infer<typeof pairParamsSchema>;
+
+/**
+ * The state of a pair for the brand (10 RG53; modele §6), from its own acts alone: its storefront not
+ * published, an introduction revealed (its id), its own request still active (its date), or none. A refusal,
+ * a block, the creator's own application and an unknown alias are all `available`.
+ */
+export const pairStateResponseSchema = z.discriminatedUnion("state", [
+  z.strictObject({ state: z.literal("brand_unpublished") }),
+  z.strictObject({ state: z.literal("open"), introductionId: z.uuid() }),
+  z.strictObject({
+    state: z.literal("requested"),
+    sentAt: z.iso.datetime(),
+  }),
+  z.strictObject({ state: z.literal("available") }),
+]);
+export type PairStateResponse = z.infer<typeof pairStateResponseSchema>;

@@ -216,6 +216,36 @@ export async function readOpenCampaign(
   });
 }
 
+/** What the application of a creator needs of an open campaign: its deliverables, and whether it takes none. */
+export type OpenCampaignDeliverables = {
+  deliverables: { networkCode: string; formatCode: string }[];
+  /** The record is served to its applicant outside the open door (greyed or paused): no application. */
+  applicationsClosed: boolean;
+};
+
+/**
+ * The deliverables (network, format) of an open campaign through the door of the record, or the refusal the
+ * base journaled (L4B 04: the common formats of RG46 and RG47). Nothing else of the snapshot leaves.
+ */
+export async function readOpenCampaignDeliverables(
+  tx: Transaction,
+  campaignId: string,
+): Promise<OpenCampaignDeliverables | OpenCampaignRefusal> {
+  const answer = recordAnswerSchema.parse(
+    await callOpenCampaignDoor(tx, campaignId),
+  );
+  if (answer.outcome !== "served") {
+    return answer;
+  }
+  return {
+    deliverables: answer.campaign.deliverables.map((line) => ({
+      networkCode: line.networkCode,
+      formatCode: line.formatCode,
+    })),
+    applicationsClosed: answer.applicationsClosed === true,
+  };
+}
+
 /** One campaign of the door of the brand page (0337): the snapshot's title and deadline alone. */
 const brandCampaignsAnswerSchema = z.discriminatedUnion("outcome", [
   z.strictObject({

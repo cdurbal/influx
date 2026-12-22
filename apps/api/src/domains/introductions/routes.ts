@@ -1,11 +1,19 @@
 // Routes of the members' own introductions (docs/mvp/13 RG14, RG15, RG63, RG67, RG70; 11 RG47, RG51, RG76;
 // 03 C(18); 18 T14, TM3.3; D45, D46, D48, D78; jalons/l4b/modele.md §4, §7, §8; fiche invariants 1 to 4,
-// 7, 10, 11). Web surface only, member session required:
+// 7, 10, 11; L4B line 04: 10 RG53, 11 RG46, RG52, RG63, jalons/l4b/modele.md §2, §3, §6). Web surface only,
+// member session required:
 // - POST /v1/me/contact-requests            a brand, by alias (1 to 25), one door call per alias;
 // - POST /v1/me/applications                a creator, the exact fields of RG47 (no price, D78);
 // - GET  /v1/me/introductions               both member roles, their own, by the projection alone;
 // - GET  /v1/me/introductions/:id           the one;
-// - POST /v1/me/introductions/:id/withdraw  its initiator, before the reveal.
+// - POST /v1/me/introductions/:id/withdraw  its initiator, before the reveal;
+// - GET  /v1/me/counters                    its caps (a creator P1, P2; a brand P5), never P3 nor P4;
+// - GET|PUT|DELETE /v1/me/application-drafts/:campaignId   a creator's draft of an application (RG52);
+// - GET  /v1/me/application-eligibility/:campaignId        a creator's five conditions of RG46;
+// - GET  /v1/me/contact-requests/pair/:alias               a brand's state for a pair (10 RG53).
+// The campaign of a draft or an eligibility the creator may not reach (unknown, closed, invisible) answers
+// as an address that does not exist, like every identifier of another (T14); the door of the record
+// journals and refuses as for the page, the refusal answered after the COMMIT. No amount anywhere (D78).
 // The writes go through matching.open_introduction() and matching.withdraw_introduction(), the reads
 // through matching.read_own_introduction_cards(): no table of `matching` is read. A gesture of a member
 // creates a queue entry and nothing else: no conversation, no participant, no deal (TM3.3); nothing is
@@ -22,6 +30,16 @@
 // (platform/member-rate.ts), before the session; the caps are the base's (P1, P2, P5).
 import {
   applicationBodySchema,
+  applicationDraftBodySchema,
+  applicationDraftDeletedResponseSchema,
+  applicationDraftResponseSchema,
+  applicationDraftSavedResponseSchema,
+  applicationEligibilityResponseSchema,
+  campaignParamsSchema,
+  counterListResponseSchema,
+  FORMAT_NOT_OFFERED_ISSUE,
+  pairParamsSchema,
+  pairStateResponseSchema,
   applicationResponseSchema,
   contactRequestBodySchema,
   contactRequestResponseSchema,
@@ -30,14 +48,23 @@ import {
   introductionResponseSchema,
   introductionWithdrawalResponseSchema,
   STALE_TERMS_ISSUE,
+  type ApplicationDraftDeletedResponse,
+  type ApplicationDraftPayload,
+  type ApplicationDraftResponse,
+  type ApplicationDraftSavedResponse,
+  type ApplicationEligibilityResponse,
   type ApplicationPayload,
   type ApplicationResponse,
+  type CampaignParams,
   type ContactRequestPayload,
   type ContactRequestResponse,
+  type CounterListResponse,
   type IntroductionListResponse,
   type IntroductionParams,
   type IntroductionResponse,
   type IntroductionWithdrawalResponse,
+  type PairParams,
+  type PairStateResponse,
 } from "@influx/contracts/introductions";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ApiDatabase, Transaction } from "../../db/index.ts";
@@ -48,6 +75,7 @@ import {
   type MemberContext,
 } from "../identity/member-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
+import type { OpenCampaignRefusal } from "../search/open-campaigns/open-campaigns.ts";
 import {
   apply,
   IntroductionNotVisibleError,
@@ -56,6 +84,14 @@ import {
   requestContacts,
   withdraw,
 } from "./introductions.ts";
+import {
+  discardDraft,
+  readDraft,
+  readEligibility,
+  readOwnCounters,
+  readPairState,
+  saveDraft,
+} from "./member-reads.ts";
 
 export type IntroductionRoutesDependencies = {
   database: ApiDatabase;
@@ -67,6 +103,11 @@ export const APPLICATIONS_ROUTE = "/v1/me/applications";
 export const INTRODUCTIONS_ROUTE = "/v1/me/introductions";
 export const INTRODUCTION_ROUTE = "/v1/me/introductions/:id";
 export const INTRODUCTION_WITHDRAW_ROUTE = "/v1/me/introductions/:id/withdraw";
+export const COUNTERS_ROUTE = "/v1/me/counters";
+export const APPLICATION_DRAFT_ROUTE = "/v1/me/application-drafts/:campaignId";
+export const APPLICATION_ELIGIBILITY_ROUTE =
+  "/v1/me/application-eligibility/:campaignId";
+export const PAIR_STATE_ROUTE = "/v1/me/contact-requests/pair/:alias";
 
 /** Seconds a client is asked to wait when the door's births contended three times (40001). */
 const CONTENTION_RETRY_AFTER_SECONDS = 1;
@@ -88,6 +129,19 @@ function doorRefusalOf(error: unknown): Error | null {
     (state === "P0002" && detail === "introduction_not_found")
   ) {
     return new ApiError("not_found");
+  }
+  // 0418: a draft of a campaign not in the creator's feed with its applications open, or a session whose
+  // role is not held: the answer of an address that does not exist (EC-L4A-02-6)
+  if (
+    (state === "P0002" && detail === "application_draft_not_found") ||
+    (state === "42501" && detail === "application_draft_forbidden")
+  ) {
+    return new ApiError("not_found");
+  }
+  if (state === "22023" && detail === "application_draft_arguments") {
+    return new ApiError("validation_failed", [
+      { path: "formats", issue: "application_draft_arguments" },
+    ]);
   }
   if (state === "55000" && detail === "stale_terms") {
     return new ApiError("conflict", [
@@ -120,7 +174,7 @@ export function registerIntroductionRoutes(
     roles: readonly MemberRole[],
     request: FastifyRequest,
     reply: FastifyReply,
-    work: (tx: Transaction) => Promise<T>,
+    work: (tx: Transaction, context: MemberContext) => Promise<T>,
   ): Promise<T> {
     void reply.header("cache-control", "no-store");
     try {
@@ -136,7 +190,7 @@ export function registerIntroductionRoutes(
           if (context.termsToAccept !== null) {
             throw new ApiError("terms_acceptance_required");
           }
-          return work(tx);
+          return work(tx, context);
         },
         { terms: "exempt" },
       );
@@ -152,6 +206,25 @@ export function registerIntroductionRoutes(
       throw refusal;
     }
   }
+
+  /** A refusal of the door of the record the base committed, answered after the COMMIT (l3d modele §7). */
+  function refuse(
+    request: FastifyRequest,
+    refusal: OpenCampaignRefusal,
+  ): never {
+    request.log.info(
+      { outcome: refusal.outcome },
+      "introductions.member_read.refused",
+    );
+    if (refusal.outcome === "rate_limited") {
+      throw new RetryLaterError("rate_limited", refusal.retryAfterSeconds);
+    }
+    throw new ApiError("not_found");
+  }
+
+  /** The campaign of the path, lower case as the base writes it. */
+  const campaignOf = (request: FastifyRequest): string =>
+    (request.params as CampaignParams).campaignId.toLowerCase();
 
   /** The introduction of the path, lower case as the base writes it. */
   const introductionOf = (request: FastifyRequest): string =>
@@ -234,6 +307,115 @@ export function registerIntroductionRoutes(
       return asMember(["advertiser", "creator"], request, reply, (tx) =>
         withdraw(tx, id),
       );
+    },
+  );
+
+  app.get(
+    COUNTERS_ROUTE,
+    { schema: { response: { 200: counterListResponseSchema } } },
+    async (request, reply): Promise<CounterListResponse> =>
+      asMember(["advertiser", "creator"], request, reply, (tx) =>
+        readOwnCounters(tx),
+      ),
+  );
+
+  app.get(
+    PAIR_STATE_ROUTE,
+    {
+      schema: {
+        params: pairParamsSchema,
+        response: { 200: pairStateResponseSchema },
+      },
+    },
+    async (request, reply): Promise<PairStateResponse> => {
+      const { alias } = request.params as PairParams;
+      return asMember(["advertiser"], request, reply, (tx) =>
+        readPairState(tx, alias),
+      );
+    },
+  );
+
+  app.get(
+    APPLICATION_DRAFT_ROUTE,
+    {
+      schema: {
+        params: campaignParamsSchema,
+        response: { 200: applicationDraftResponseSchema },
+      },
+    },
+    async (request, reply): Promise<ApplicationDraftResponse> => {
+      const campaignId = campaignOf(request);
+      const draft = await asMember(["creator"], request, reply, (tx) =>
+        readDraft(tx, campaignId),
+      );
+      return { draft };
+    },
+  );
+
+  app.put(
+    APPLICATION_DRAFT_ROUTE,
+    {
+      schema: {
+        params: campaignParamsSchema,
+        body: applicationDraftBodySchema,
+        response: { 200: applicationDraftSavedResponseSchema },
+      },
+    },
+    async (request, reply): Promise<ApplicationDraftSavedResponse> => {
+      const campaignId = campaignOf(request);
+      const body = request.body as ApplicationDraftPayload;
+      const outcome = await asMember(["creator"], request, reply, (tx) =>
+        saveDraft(tx, campaignId, body),
+      );
+      switch (outcome.kind) {
+        case "refused":
+          return refuse(request, outcome.refusal);
+        case "formats_not_offered":
+          throw new ApiError("validation_failed", [
+            { path: "formats", issue: FORMAT_NOT_OFFERED_ISSUE },
+          ]);
+        case "saved":
+          return outcome.response;
+      }
+    },
+  );
+
+  app.delete(
+    APPLICATION_DRAFT_ROUTE,
+    {
+      schema: {
+        params: campaignParamsSchema,
+        response: { 200: applicationDraftDeletedResponseSchema },
+      },
+    },
+    async (request, reply): Promise<ApplicationDraftDeletedResponse> => {
+      const campaignId = campaignOf(request);
+      const deleted = await asMember(["creator"], request, reply, (tx) =>
+        discardDraft(tx, campaignId),
+      );
+      return { deleted };
+    },
+  );
+
+  app.get(
+    APPLICATION_ELIGIBILITY_ROUTE,
+    {
+      schema: {
+        params: campaignParamsSchema,
+        response: { 200: applicationEligibilityResponseSchema },
+      },
+    },
+    async (request, reply): Promise<ApplicationEligibilityResponse> => {
+      const campaignId = campaignOf(request);
+      const outcome = await asMember(
+        ["creator"],
+        request,
+        reply,
+        (tx, context) => readEligibility(tx, campaignId, context.accountId),
+      );
+      return outcome.kind === "refused"
+        ? refuse(request, outcome.refusal)
+        : outcome.response;
     },
   );
 }

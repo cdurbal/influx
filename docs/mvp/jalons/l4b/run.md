@@ -7,7 +7,7 @@
 | 01 | 01.md | commit | opus | high | expert-database | fait | P5 held by its counter under lock, same cap_reached whatever the creator; counters read by their holder only; drafts written by function, purged by worker |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | cards: alias to the brand, title and brand to the creator, nothing else of the other party; full campaign greyed; paused one read by its sole applicant |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | Members open, withdraw, read introductions via SQL doors only; unknown/foreign/invisible = one 404; signals to author, never stored or logged; no price |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | draft, eligibility (RG46), counters, pair state (RG53); signals not stored; no amount |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Draft/eligibility/counters/pair routes; no amount; draft purged on apply; formats within campaign x profile; pair reads the brand's own acts only |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | M5 panel, terms box unticked with version; four RG53 variants |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | RG47 form without rate; five blockers each explained; draft; summary; terms box |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | eight states, 2 and 3 one label; no refusal attributed to the brand |

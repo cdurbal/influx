@@ -198,6 +198,9 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   // L4B 03: the member's own introductions, the formats of its own submission (reference codes)
   "/v1/me/introductions": ["networkCode"],
   "/v1/me/introductions/:id": ["networkCode"],
+  // L4B 04: the formats of its own draft and the ground of its eligibility (reference codes)
+  "/v1/me/application-drafts/:campaignId": ["networkCode"],
+  "/v1/me/application-eligibility/:campaignId": ["networkCode"],
   "/v1/me/verification": ["networkCode"],
   "/v1/me/verification/requests": ["networkCode"],
   "/v1/me/verification/requests/:id/code": ["networkCode"],

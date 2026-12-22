@@ -27,6 +27,7 @@ import { memberMessageSignals } from "../backoffice/queues/entry-alerts.ts";
 import {
   callOpenIntroduction,
   callWithdrawIntroduction,
+  deleteApplicationDraft,
   readOwnIntroductionCards,
   type DoorFormat,
   type IntroductionCardRow,
@@ -84,7 +85,7 @@ function openingOf(answer: unknown): IntroductionOpening {
 
 /** RG51: the kinds of direct contact each text holds, its field named, never the text itself. */
 export function contactSignalsOf(texts: {
-  pitch: string;
+  pitch: string | null;
   concept?: string | null;
 }): ContactSignalFinding[] {
   const findings: ContactSignalFinding[] = [];
@@ -146,8 +147,13 @@ export async function apply(
     availableOnPeriod: body.availableOnPeriod,
     formats: doorFormatsOf(body.formats),
   });
+  const result = openingOf(answer);
+  if (result.state === "submitted" || result.state === "invited") {
+    // the draft is spent once the application is filed (modele §7; 11 RG52): it was never counted
+    await deleteApplicationDraft(tx, body.campaignId.toLowerCase());
+  }
   return applicationResponseSchema.parse({
-    result: openingOf(answer),
+    result,
     signals: contactSignalsOf({ pitch: body.pitch, concept: body.concept }),
   });
 }

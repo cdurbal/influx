@@ -69,7 +69,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-08: +1, the failures of the synchronisation by line in the inventory; RUG fix-5 +1 (the
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
-  "tests/public-rate.test.ts": 257,
+  "tests/public-rate.test.ts": 263,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

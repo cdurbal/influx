@@ -99,6 +99,13 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/introductions",
   "GET /v1/me/introductions/:id",
   "POST /v1/me/introductions/:id/withdraw",
+  // L4B 04: the counters, the application draft, the eligibility and the state of a pair
+  "GET /v1/me/counters",
+  "GET /v1/me/application-drafts/:campaignId",
+  "PUT /v1/me/application-drafts/:campaignId",
+  "DELETE /v1/me/application-drafts/:campaignId",
+  "GET /v1/me/application-eligibility/:campaignId",
+  "GET /v1/me/contact-requests/pair/:alias",
   "GET /v1/me/creator-profile",
   "PATCH /v1/me/creator-profile",
   "GET /v1/me/creator-profile/networks",
