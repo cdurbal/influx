@@ -16,6 +16,7 @@
 import { SHORTLIST_FULL_ISSUE } from "@influx/contracts/shortlists";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
+import enIntroductions from "@/locales/en/introductions.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
@@ -73,7 +74,7 @@ const LONG_BIO = Array.from(
     `Semaine ${index + 1} : des recettes de saison pour toute la famille, testées en cuisine et filmées en lumière naturelle, avec des produits simples.`,
 ).join(" ");
 
-test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals, the region, two actions and nothing identifying (RG15, RG48, RG50, RG55), in English at 1 440 px", async ({
+test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals, the region, its actions and nothing identifying (RG15, RG48, RG50, RG55), in English at 1 440 px", async ({
   page,
 }) => {
   const copy = enCreatorSearch;
@@ -278,9 +279,18 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
     await expect(main.locator("[data-selection-end]")).toBeHidden();
     await expect(main.locator("[data-profile-bar]")).toBeHidden();
 
-    // two actions, two only (RG55): the add (S05 by the title, S38 in the box, one state) and the request; « Read
-    // more » is the one other button; nothing leads to an introduction
-    await expect(profile.getByRole("button")).toHaveCount(2);
+    // the actions are those the pilot has and those whose next step exists (RG55 only forbids a button whose sequel
+    // does not exist): the add (S05 by the title, S38 in the box, one state), the request for a selection, and since
+    // jalons/l4b line 05 « Request an introduction » of the block « Introduction » with the detail of its sentence;
+    // « Read more » is the one other button. Nothing else: no button to a conversation or to a list yet
+    const profileButtons = profile.getByRole("button");
+    await expect(profileButtons).toHaveCount(4);
+    await expect(profileButtons).toHaveText([
+      copy.profile.readMore,
+      enIntroductions.action.request,
+      enIntroductions.action.detail,
+      copy.shortlist.add,
+    ]);
     await expect(profile.locator("[data-add-to-selection]")).toHaveText(
       copy.shortlist.add,
     );
@@ -293,9 +303,10 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
       "href",
       `/en/creators/selection-request?F6=${PROFILE_COUNTRY}`,
     );
+    // the introduction is asked by one named button of the block; nothing else leads to one
     await expect(
       main.getByRole("button", { name: /introduc|in touch/i }),
-    ).toHaveCount(0);
+    ).toHaveText(enIntroductions.action.request);
 
     // nothing identifying, no amount (the handle and the link the seed gave are never on the page)
     const screen = await main.innerText();
