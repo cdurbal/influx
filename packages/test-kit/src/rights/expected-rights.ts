@@ -9590,6 +9590,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_campaign_feed_definer|column|campaigns.campaigns.${column}|SELECT`,
   ),
+  // 0420 (L4B fix-3, l4b/modele.md §10): influx_intro_owner writes who withdrew (the withdrawal) and
+  // reads it (the projection, the attempts of P4)
+  "influx_intro_owner|column|matching.introductions.withdrawn_by_side|SELECT,UPDATE",
 ];
 
 /**

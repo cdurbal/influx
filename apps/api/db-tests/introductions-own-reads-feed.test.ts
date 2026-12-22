@@ -448,7 +448,11 @@ async function moveIntroduction(
   const terms = await termsInForce(tx);
   await outsideTheGuards(tx, () =>
     to === "withdrawn"
-      ? tx`update matching.introductions set status = 'withdrawn' where id = ${introduction}`
+      ? tx`update matching.introductions
+              set status = 'withdrawn',
+                  withdrawn_by_side = case when origin = 'creator_application'
+                                           then 'creator' else 'advertiser' end::matching.party_side
+            where id = ${introduction}`
       : tx`update matching.introductions
               set status = 'approved', owner_agent_id = ${agentA}, decided_at = now(),
                   advertiser_accepted_at = case when ${to === "revealed"}::boolean then now() end,

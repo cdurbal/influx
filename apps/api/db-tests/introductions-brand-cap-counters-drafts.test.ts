@@ -3,7 +3,9 @@
 // - P5: the Nth active contact request passes, the N+1th answers {state: cap_reached} as a committed
 //   result, journaled once per 24 h; the same answer whatever the creator; a storefront not published
 //   is the caller unavailable; the place given back on a refusal, a withdrawal, an expiry and a reveal;
-//   an attachment and a proposal never counted; two committed connections at N-1.
+//   a proposal never counted; since 0420 (modele §10, L4BS-1) an attachment to a queued application
+//   counted as a request, withdrawn by the brand alone, its withdrawal no attempt of the creator's
+//   (L4BS-2); two committed connections at N-1, with or without an attachment.
 // - The counters: read by their holder only, no argument; a brand, an agent or another creator gets
 //   the refusal an unknown gets.
 // - The drafts: written through save_application_draft only; purged by the worker when the campaign is
@@ -181,6 +183,50 @@ function countersAs(
   context: UserContext,
 ): Promise<Outcome<Counter>> {
   return actAsMember(tx, role, context, () => run<Counter>(tx, COUNTERS));
+}
+
+type MemberRole = "influx_advertiser" | "influx_creator";
+
+function sessionOf(role: MemberRole, accountId: string): UserContext {
+  return role === "influx_advertiser"
+    ? brandSession(accountId)
+    : creatorSession(accountId);
+}
+
+/** The member withdraws `introduction` through the door of apps/api. */
+function withdraw(
+  tx: Tx,
+  role: MemberRole,
+  accountId: string,
+  introduction: string,
+): Promise<Outcome<{ answer: unknown }>> {
+  return actAsMember(tx, role, sessionOf(role, accountId), () =>
+    run<{ answer: unknown }>(
+      tx,
+      "select matching.withdraw_introduction($1::uuid) as answer",
+      [introduction],
+    ),
+  );
+}
+
+/** What the member reads of `introduction`: its state and whether its submission is an attempt. */
+async function readOf(
+  tx: Tx,
+  role: MemberRole,
+  accountId: string,
+  introduction: string,
+): Promise<{ state: string; attempt: boolean | null } | undefined> {
+  const rows = rowsOf(
+    await actAsMember(tx, role, sessionOf(role, accountId), () =>
+      run<{ state: string; attempt: boolean | null }>(
+        tx,
+        "select r.state, (r.own_submission ->> 'counts_as_attempt')::boolean as attempt " +
+          "from matching.read_own_introductions($1::uuid) r",
+        [introduction],
+      ),
+    ),
+  );
+  return rows[0];
 }
 
 // the fixtures ------------------------------------------------------------------------------------
@@ -594,7 +640,7 @@ describe("L4B-T1 the brand's cap P5 (l4b/modele.md §1)", () => {
       );
       seen.push(await quotaOf(tx, brand));
       await step(
-        "update matching.introductions set status = 'withdrawn' where id = $1",
+        "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'advertiser' where id = $1",
         [withdrawn],
       );
       seen.push(await quotaOf(tx, brand));
@@ -676,7 +722,7 @@ describe("L4B-T1 the brand's cap P5 (l4b/modele.md §1)", () => {
     });
   });
 
-  it("L4B-T1 an attachment to a creator's application and an INFLUXX proposal are never counted; an application is untouched by the brand's cap", async () => {
+  it("L4B-T1 an attachment to a creator's queued application takes a place as a request does (modele §10, L4BS-1); an INFLUXX proposal never; an application is untouched by the brand's cap", async () => {
     const outcome = await scenario(async (tx) => {
       await setSetting(tx, P5, 1);
       const brand = await newBrand(tx);
@@ -717,12 +763,128 @@ describe("L4B-T1 the brand's cap P5 (l4b/modele.md §1)", () => {
         quota: await quotaOf(tx, brand),
       };
     });
+    // inverted by L4B fix-3 (L4BS-1): the attachment was free (afterBoth null, the next request
+    // submitted), which told the brand an application was queued on its campaign
     expect(outcome).toEqual({
       applied: "submitted",
       attached: "submitted",
-      afterBoth: null,
-      counted: "submitted",
+      afterBoth: 1,
+      counted: `cap_reached ${P5}`,
       quota: 1,
+    });
+  });
+
+  it("L4B-T1 the brand attached to a queued application withdraws it as its own request: its place back, it reads withdrawn, the creator a neutral closed with its place back (modele §10, L4BS-1)", async () => {
+    const outcome = await scenario(async (tx) => {
+      await setSetting(tx, P5, 1);
+      const brand = await newBrand(tx);
+      const campaign = await newCampaign(tx, brand);
+      const terms = await termsInForce(tx);
+      const applicant = await newCreator(tx, { published: true });
+      const id = introductionOf(await apply(tx, applicant, campaign, terms));
+      const attached = stateOf(
+        await request(tx, brand, await aliasOf(tx, applicant), terms, campaign),
+      );
+      const held = await quotaOf(tx, brand);
+      const withdrawn = detailOf(
+        await withdraw(tx, "influx_advertiser", brand, id),
+      );
+      const [row] = await tx<{ status: string; side: string | null }[]>`
+        select status::text, withdrawn_by_side::text as side from matching.introductions
+         where id = ${id}`;
+      const [places] = await tx<{ n: number }[]>`
+        select active_applications_count as n from matching.application_quotas
+         where creator_account_id = ${applicant}`;
+      return {
+        attached,
+        held,
+        withdrawn,
+        row,
+        quota: await quotaOf(tx, brand),
+        places: places?.n,
+        brandReads: await readOf(tx, "influx_advertiser", brand, id),
+        creatorReads: await readOf(tx, "influx_creator", applicant, id),
+        again: detailOf(await withdraw(tx, "influx_advertiser", brand, id)),
+      };
+    });
+    expect(outcome).toEqual({
+      attached: "submitted",
+      held: 1,
+      withdrawn: "ok",
+      row: { status: "withdrawn", side: "advertiser" },
+      quota: 0,
+      places: 0,
+      brandReads: { state: "withdrawn", attempt: null },
+      creatorReads: { state: "closed", attempt: false },
+      again: "P0002 introduction_not_found",
+    });
+  });
+
+  it("L4B-T1 L4BS-2: a closure by the brand is no attempt of the creator's; it applies again to the campaign, attached or not, and its own withdrawal still counts", async () => {
+    const outcome = await scenario(async (tx) => {
+      await setSetting(tx, "application_max_per_creator_campaign", 2);
+      await setSetting(tx, "application_max_new_per_creator_24h", 10);
+      await setSetting(tx, "application_max_active_per_creator", 10);
+      const brand = await newBrand(tx);
+      const [first, second] = [
+        await newCampaign(tx, brand),
+        await newCampaign(tx, brand),
+      ];
+      const terms = await termsInForce(tx);
+      const creator = await newCreator(tx, { published: true });
+      const alias = await aliasOf(tx, creator);
+      // on the first campaign the creator applied and the brand attached; on the second the brand
+      // asked and the creator attached: the brand withdraws both
+      const applied = introductionOf(await apply(tx, creator, first, terms));
+      stateOf(await request(tx, brand, alias, terms, first));
+      const requested = introductionOf(
+        await request(tx, brand, alias, terms, second),
+      );
+      stateOf(await apply(tx, creator, second, terms));
+      const withdrawals = [
+        detailOf(await withdraw(tx, "influx_advertiser", brand, applied)),
+        detailOf(await withdraw(tx, "influx_advertiser", brand, requested)),
+      ];
+      const closed = [
+        await readOf(tx, "influx_creator", creator, applied),
+        await readOf(tx, "influx_creator", creator, requested),
+      ];
+      const again = await apply(tx, creator, first, terms);
+      const joined = stateOf(await apply(tx, creator, second, terms));
+      const [attempts] = await tx<{ ranks: number[] }[]>`
+        select array_agg(attempt_no order by created_at, attempt_no)::int[] as ranks
+          from matching.interest_submissions
+         where submitted_by_account_id = ${creator} and campaign_id = ${first}`;
+      // its own withdrawal of the new application is an attempt: the third is refused
+      const own = detailOf(
+        await withdraw(tx, "influx_creator", creator, introductionOf(again)),
+      );
+      const third = stateOf(await apply(tx, creator, first, terms));
+      const refusals = await tx<{ refusal_code: string }[]>`
+        select refusal_code from matching.open_refusals where account_id = ${creator}`;
+      return {
+        withdrawals,
+        closed,
+        again: stateOf(again),
+        joined,
+        ranks: attempts?.ranks,
+        own,
+        third,
+        refusals: refusals.map((line) => line.refusal_code),
+      };
+    });
+    expect(outcome).toEqual({
+      withdrawals: ["ok", "ok"],
+      closed: [
+        { state: "closed", attempt: false },
+        { state: "closed", attempt: false },
+      ],
+      again: "submitted",
+      joined: "submitted",
+      ranks: [1, 2],
+      own: "ok",
+      third: "unavailable",
+      refusals: ["application_attempt"],
     });
   });
 
@@ -807,6 +969,7 @@ const callers = [
 const committed = {
   brands: [] as string[],
   creators: [] as string[],
+  campaigns: [] as string[],
   year: new Date().getUTCFullYear(),
   counter: undefined as number | null | undefined,
 };
@@ -832,6 +995,12 @@ afterAll(async () => {
     await tx`
       delete from matching.contact_request_quotas
        where advertiser_account_id = any(${committed.brands}::uuid[])`;
+    await tx`
+      delete from matching.application_quotas
+       where creator_account_id = any(${committed.creators}::uuid[])`;
+    await tx`
+      update campaigns.campaigns set status = 'closed', closed_at = now()
+       where id = any(${committed.campaigns}::uuid[])`;
     await tx`delete from matching.open_refusals where account_id = any(${accounts}::uuid[])`;
     await tx`
       update profiles.advertiser_profiles set status = 'draft'
@@ -914,6 +1083,86 @@ describe("L4B-T1 two contact requests at once at N-1 (modele §1: the counter un
        where advertiser_account_id = ${fixtures.brand}`;
     expect(row).toEqual({ intros: 1 });
     expect(await counterOf(sql)).toBe((before ?? 0) + 1);
+  });
+
+  it("L4B-T1 at N-1 an attachment to a committed application and a request at once: one submitted, one cap_reached, the counter at N, never N+1 (modele §10, L4BS-1)", async () => {
+    if (committed.counter === undefined) {
+      committed.counter = await counterOf(localSuperuser());
+    }
+    const fixtures = await localSuperuser().begin(async (tx) => {
+      const brand = await newBrand(tx);
+      const campaign = await newCampaign(tx, brand);
+      const terms = await termsInForce(tx);
+      const [applicant, other] = await publishedCreators(tx, 2);
+      const application = introductionOf(
+        await apply(tx, applicant ?? "", campaign, terms),
+      );
+      const [cap] = await tx<{ n: number }[]>`
+        select (value #>> '{}')::int as n from backoffice.operational_settings where key = ${P5}`;
+      const max = cap?.n ?? 10;
+      await tx`insert into matching.contact_request_quotas (advertiser_account_id, active_count)
+               values (${brand}, ${max - 1})`;
+      return {
+        brand,
+        campaign,
+        creators: [applicant ?? "", other ?? ""],
+        application,
+        aliases: [
+          await aliasOf(tx, applicant ?? ""),
+          await aliasOf(tx, other ?? ""),
+        ],
+        max,
+        terms,
+      };
+    });
+    committed.brands.push(fixtures.brand);
+    committed.creators.push(...fixtures.creators);
+    committed.campaigns.push(fixtures.campaign);
+    let pending: Promise<string>[] = [];
+    let waiting = 0;
+    // the attachment and the request both wait behind the lock of the brand's counter
+    await holder.begin(async (held) => {
+      const locked = await held`
+        select 1 from matching.contact_request_quotas
+         where advertiser_account_id = ${fixtures.brand} for update`;
+      expect(locked).toHaveLength(1);
+      const [self] = await held<
+        { pid: number }[]
+      >`select pg_backend_pid() as pid`;
+      pending = callers.map((sql, i) =>
+        sql.begin(async (tx) =>
+          stateOf(
+            await request(
+              tx,
+              fixtures.brand,
+              fixtures.aliases[i] ?? "",
+              fixtures.terms,
+              i === 0 ? fixtures.campaign : null,
+            ),
+          ),
+        ),
+      );
+      waiting = await lockWaitersBehind(localSuperuser(), self?.pid ?? 0, 2);
+    });
+    const answers = (await Promise.all(pending)).sort();
+    expect(waiting).toBe(2);
+    expect(answers).toEqual([`cap_reached ${P5}`, "submitted"]);
+    const sql = localSuperuser();
+    expect(await quotaOf(sql, fixtures.brand)).toBe(fixtures.max);
+    const [row] = await sql<
+      { requests: number; attached: number; submissions: number }[]
+    >`
+      select (select count(*)::int from matching.introductions
+               where advertiser_account_id = ${fixtures.brand}
+                 and origin = 'brand_contact_request') as requests,
+             (select count(*)::int from matching.introductions
+               where id = ${fixtures.application}
+                 and advertiser_accepted_at is not null) as attached,
+             (select count(*)::int from matching.interest_submissions
+               where submitted_by_account_id = ${fixtures.brand}) as submissions`;
+    // exactly one of the two took the last place, the loser wrote nothing
+    expect((row?.requests ?? 0) + (row?.attached ?? 0)).toBe(1);
+    expect(row?.submissions).toBe(1);
   });
 });
 

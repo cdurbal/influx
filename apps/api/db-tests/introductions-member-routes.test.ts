@@ -679,3 +679,173 @@ describe("L4B-03 CA48 the initiator withdraws before the reveal (11 RG63, CA48; 
     expect(await listOf(creator)).toEqual([]);
   });
 });
+
+describe("L4B fix-3 T14 attached: a party attached in the queue counts, reads and withdraws as an initiator (l4b/modele.md §10; L4BS-1; 11 RG76)", () => {
+  const P1 = "application_max_active_per_creator";
+
+  async function usedOf(member: Member, key: string): Promise<number> {
+    const response = await send(member, "GET", "/v1/me/counters");
+    expect(response.statusCode, response.body).toBe(200);
+    const body = response.json() as {
+      counters: { capKey: string; used: number }[];
+    };
+    return present(body.counters.find((c) => c.capKey === key)).used;
+  }
+
+  /** What an initiator and an attached party must read alike: the card without its ids and dates. */
+  function comparable(card: Card | undefined) {
+    const found = present(card);
+    return {
+      reference: found["reference"],
+      origin: found["origin"],
+      campaignId: found["campaignId"],
+      side: found.side,
+      state: found.state,
+      reasonCode: found["reasonCode"],
+      acceptanceCurrent: found["acceptanceCurrent"],
+      declinedAt: found["declinedAt"],
+      openedAt: found["openedAt"],
+      ownSubmission: found["ownSubmission"],
+      campaignTitle: found["campaignTitle"],
+      brandName: found["brandName"],
+    };
+  }
+
+  /** The member's whole path on one introduction: its counter, its GETs, its withdrawal. */
+  async function pathOf(member: Member, id: string, key: string) {
+    const used = await usedOf(member, key);
+    const card = (await listOf(member)).find((c) => c.introductionId === id);
+    const one = await send(member, "GET", `${URL_INTRODUCTIONS}/${id}`);
+    expect(one.statusCode, one.body).toBe(200);
+    expect((one.json() as { introduction: Card }).introduction).toEqual(card);
+    const withdrawn = await send(
+      member,
+      "POST",
+      `${URL_INTRODUCTIONS}/${id}/withdraw`,
+      {},
+    );
+    expect(withdrawn.statusCode, withdrawn.body).toBe(200);
+    expect(withdrawn.json()).toEqual({
+      state: "withdrawn",
+      introductionId: id,
+    });
+    const after = (await listOf(member)).find((c) => c.introductionId === id);
+    return {
+      used,
+      card: comparable(card),
+      usedAfter: await usedOf(member, key),
+      after: present(after).state,
+    };
+  }
+
+  it("T14 attached: a brand attached to a creator's application gets the answer, the P5 counter, the GET and the withdrawal of an initiator; the creator reads it closed", async () => {
+    const brand = await newBrand();
+    const campaign = await brandCampaign(fx, server, brand);
+    const [applicant, plain] = await newCreators(2);
+    const applied = await send(
+      present(applicant),
+      "POST",
+      URL_APPLICATIONS,
+      application(campaign.id),
+    );
+    const application_ = idOf((applied.json() as { result: Opening }).result);
+    expect(await usedOf(brand, P5)).toBe(0);
+    const [attached] = await opened(brand, [present(applicant).alias], {
+      campaignId: campaign.id,
+    });
+    expect(present(attached)).toEqual({
+      state: "submitted",
+      introductionId: application_,
+    });
+    const asAttached = await pathOf(brand, application_, P5);
+    // the same gestures on a creator who never applied: the brand cannot tell them apart
+    const [created] = await opened(brand, [present(plain).alias], {
+      campaignId: campaign.id,
+    });
+    expect(present(created).state).toBe("submitted");
+    const asInitiator = await pathOf(brand, idOf(present(created)), P5);
+    expect(asAttached).toEqual({
+      used: 1,
+      card: asInitiator.card,
+      usedAfter: 0,
+      after: "withdrawn",
+    });
+    expect(asInitiator).toMatchObject({
+      used: 1,
+      usedAfter: 0,
+      after: "withdrawn",
+    });
+    expect(asAttached.card).toMatchObject({
+      side: "advertiser",
+      state: "pending",
+      origin: "brand_contact_request",
+    });
+    // the creator, whose application it was, reads a neutral closed and has its place back (RG76)
+    const theirs = (await listOf(present(applicant))).find(
+      (c) => c.introductionId === application_,
+    );
+    expect(theirs).toMatchObject({ state: "closed" });
+    expect(await usedOf(present(applicant), P1)).toBe(0);
+  });
+
+  it("T14 attached: a creator attached to a brand's request gets the answer, the P1 counter, the GET and the withdrawal of an initiator; the brand reads it closed", async () => {
+    const brand = await newBrand();
+    const campaign = await brandCampaign(fx, server, brand);
+    const other = await brandCampaign(fx, server, brand);
+    const creator = await newCreator();
+    const [requested] = await opened(brand, [creator.alias], {
+      campaignId: campaign.id,
+    });
+    const request = idOf(present(requested));
+    expect(await usedOf(creator, P1)).toBe(0);
+    const joined = await send(
+      creator,
+      "POST",
+      URL_APPLICATIONS,
+      application(campaign.id),
+    );
+    expect(joined.statusCode, joined.body).toBe(200);
+    expect((joined.json() as { result: Opening }).result).toEqual({
+      state: "submitted",
+      introductionId: request,
+    });
+    const asAttached = await pathOf(creator, request, P1);
+    // the same gestures on a campaign where the brand asked nothing
+    const applied = await send(
+      creator,
+      "POST",
+      URL_APPLICATIONS,
+      application(other.id),
+    );
+    expect(applied.statusCode, applied.body).toBe(200);
+    const created = (applied.json() as { result: Opening }).result;
+    expect(created.state).toBe("submitted");
+    const asInitiator = await pathOf(creator, idOf(created), P1);
+    expect(asAttached).toEqual({
+      used: 1,
+      card: {
+        ...asInitiator.card,
+        campaignId: campaign.id,
+        campaignTitle: campaign.title,
+      },
+      usedAfter: 0,
+      after: "withdrawn",
+    });
+    expect(asInitiator).toMatchObject({
+      used: 1,
+      usedAfter: 0,
+      after: "withdrawn",
+    });
+    expect(asAttached.card).toMatchObject({
+      side: "creator",
+      state: "pending",
+      origin: "creator_application",
+    });
+    // the brand, whose request it was, reads a neutral closed and has its P5 place back
+    const theirs = (await listOf(brand)).find(
+      (c) => c.introductionId === request,
+    );
+    expect(theirs).toMatchObject({ state: "closed" });
+    expect(await usedOf(brand, P5)).toBe(0);
+  });
+});

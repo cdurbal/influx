@@ -173,6 +173,8 @@ export const introductions = matchingSchema.table("introductions", {
   declineComment: text("decline_comment"),
   declinedAt: timestamptz("declined_at"),
   declinedByAccountId: uuid("declined_by_account_id"),
+  // 0420: the side of the member who withdrew it (its initiator or the party attached in the queue)
+  withdrawnBySide: partySide("withdrawn_by_side"),
   slaDueAt: timestamptz("sla_due_at"),
   claimedByAgentId: uuid("claimed_by_agent_id"),
   claimedAt: timestamptz("claimed_at"),

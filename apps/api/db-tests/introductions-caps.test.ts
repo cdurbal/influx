@@ -646,7 +646,7 @@ describe("L4A-T2 the shape of a submission (04 §5.6 amended, modele §4, 11 RG6
           rowsOf(
             await run(
               tx,
-              "update matching.introductions set status = 'withdrawn' where id = $1",
+              "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'creator' where id = $1",
               [id],
             ),
           );
@@ -691,7 +691,7 @@ describe("L4A-T2 the shape of a submission (04 §5.6 amended, modele §4, 11 RG6
       rowsOf(
         await run(
           tx,
-          "update matching.introductions set status = 'withdrawn' where id = $1",
+          "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'creator' where id = $1",
           [await firstOf(gone, goneCampaign)],
         ),
       );
@@ -930,7 +930,7 @@ describe("L4A-T2 the caps of the applications (modele §9, 11 RG62 to RG65, RG70
       rowsOf(
         await run(
           tx,
-          "update matching.introductions set status = 'withdrawn' where id = $1",
+          "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'creator' where id = $1",
           [fifth],
         ),
       );
@@ -1005,7 +1005,7 @@ describe("L4A-T2 the caps of the applications (modele §9, 11 RG62 to RG65, RG70
       rowsOf(
         await run(
           tx,
-          "update matching.introductions set status = 'withdrawn' where id = $1",
+          "update matching.introductions set status = 'withdrawn', withdrawn_by_side = 'creator' where id = $1",
           [withdrawn],
         ),
       );

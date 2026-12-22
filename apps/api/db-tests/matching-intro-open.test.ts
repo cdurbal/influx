@@ -1120,7 +1120,7 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
     expect(outcome.written).toEqual({ intros: 0 });
   });
 
-  it("L4A-T7 a submission attached in the queue answers as a creation: same introduction, the acceptance of its author and its CGU version, introduction.party_accepted, sla_due_at and reference unchanged, no place taken (EC-L4A-07-3)", async () => {
+  it("L4A-T7 a submission attached in the queue answers as a creation: same introduction, the acceptance of its author and its CGU version, introduction.party_accepted, sla_due_at and reference unchanged, its place taken as an application's (modele §10, L4BS-1)", async () => {
     const outcome = await scenario(async (tx) => {
       const terms = await termsInForce(tx);
       const brand = await newBrand(tx);
@@ -1186,11 +1186,12 @@ describe("L4A-T7 a member opens an introduction (modele §4, §5; 07.md)", () =>
       creator_accepted: true,
       advertiser_accepted: true,
     });
+    // inverted by L4B fix-3 (L4BS-1): places 0 (EC-L4A-07-3) told the creator a request was queued
     expect(outcome.counts).toEqual({
       intros: 1,
       submissions: 2,
       acceptances: 2,
-      places: 0,
+      places: 1,
     });
     expect(
       outcome.events.map((event) => [
@@ -1628,10 +1629,11 @@ describe("L4A-T7 the withdrawal before the reveal (13 RG63; EC-L4A-07-7)", () =>
         outcome.brand,
         { origin: "brand_contact_request" },
       ],
+      // 0420 (L4B fix-3): a member's withdrawal names its side
       [
         "introduction.withdrawn",
         outcome.brand,
-        { from_status: "pending_review" },
+        { from_status: "pending_review", side: "advertiser" },
       ],
     ]);
     for (const event of outcome.events) {

@@ -66,9 +66,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
   "db-tests/introduction-cycle-script.test.ts": 7,
   // L4B-01 (L4B-T1 10 and its race, L4B-T2 6, L4B-T3 6): the brand's cap, the counters, the drafts, 0418
-  "db-tests/introductions-brand-cap-counters-drafts.test.ts": 22,
+  "db-tests/introductions-brand-cap-counters-drafts.test.ts": 25,
   // L4B-03 (TM3.3 2, signals 1, refusals 4, T14.1 to T14.5 5, CA48 2): the members' introduction routes
-  "db-tests/introductions-member-routes.test.ts": 14,
+  "db-tests/introductions-member-routes.test.ts": 16,
   "db-tests/introductions-member-reads.test.ts": 25,
   // L4B-02 (L4B-T4 8, L4B-T5 6, the pair's state 4): the member's cards, RG65 and RG8, RG53, 0419
   "db-tests/introductions-own-reads-feed.test.ts": 18,

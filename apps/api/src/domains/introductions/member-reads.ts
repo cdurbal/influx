@@ -144,6 +144,16 @@ export function commonFormatsOf(
 /** The states in which an application of the creator still holds its campaign (11 RG62, RG66). */
 const HOLDING_STATES: readonly string[] = ["pending", "approved", "open"];
 
+/** Whether an own application is the creator's attempt (0420: not once the brand withdrew it). */
+function countsAsAttempt(submission: unknown): boolean {
+  return !(
+    typeof submission === "object" &&
+    submission !== null &&
+    "counts_as_attempt" in submission &&
+    submission.counts_as_attempt === false
+  );
+}
+
 /** A condition's details when it has none: a fresh object at each use. */
 const noDetail = (): Pick<
   ApplicationCondition,
@@ -217,10 +227,14 @@ export async function readEligibility(
     }
     // 11 RG66, RG67: a second attempt follows a refusal only; a first attempt withdrawn or expired closes
     // the campaign to its creator (the door answers application_attempt), a refusal's corrigibility is the
-    // door's to judge (L4C).
-    const first = cards[0];
+    // door's to judge (L4C). 0420 (l4b/modele.md §10): an application whose introduction the brand
+    // withdrew is not an attempt (counts_as_attempt false).
+    const attempts = cards.filter((card) =>
+      countsAsAttempt(card.own_submission),
+    );
+    const first = attempts[0];
     if (
-      cards.length >= 2 ||
+      attempts.length >= 2 ||
       (first !== undefined && first.state !== "rejected")
     ) {
       return {

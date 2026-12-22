@@ -863,10 +863,11 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.introductions
         (id, reference, origin, advertiser_account_id, creator_account_id,
          advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
-         updated_at)
+         updated_at, withdrawn_by_side)
       values (${INTRODUCTION_ID_B}, ${INTRODUCTION_REFERENCE_B}, 'brand_contact_request',
               ${accountIdOf("advertiser", "b")}, ${accountIdOf("creator", "b")}, 'FR', 'FR',
-              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z')
+              'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z', '2025-12-01T00:00:00Z',
+              'advertiser')
       on conflict do nothing`;
     await tx`
       insert into matching.reference_counters (year, last_value) values (2025, 1)
@@ -876,11 +877,11 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       insert into matching.introductions
         (id, reference, origin, advertiser_account_id, creator_account_id, campaign_id,
          advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, created_at,
-         updated_at)
+         updated_at, withdrawn_by_side)
       values (${INTRODUCTION_ID_A}, ${INTRODUCTION_REFERENCE_A}, 'creator_application',
               ${accountIdOf("advertiser", "a")}, ${accountIdOf("creator", "a")}, ${CAMPAIGN_IDS.a},
               'FR', 'FR', 'withdrawn', '2025-12-02T00:00:00Z', '2025-12-01T00:00:00Z',
-              '2025-12-01T00:00:00Z')
+              '2025-12-01T00:00:00Z', 'creator')
       on conflict do nothing`;
     await tx`
       insert into matching.reference_counters (year, last_value) values (2025, 2)

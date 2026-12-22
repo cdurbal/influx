@@ -16,5 +16,5 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 14 constats : jalon L4BT-1, 2 (fix-1), L4BS-1 veto production (fix-2 arbitrage, fix-3 + L4BS-2) ; 3 avant production, 7 plus tard, 1 à surveiller ; I-4 : 12 SHA |
 | fix-1 | fix-1.md | fix | sonnet | high | testeur | fait | 12 titres T14.x (9+3), aucune route sans cas; L4B-E1 = 1 test serie, 2 depots |
 | fix-2 | fix-2.md | arbitrage | opus | xhigh | architecte | fait | rattache en file: place prise et rendue par les comptes, retrait en initiateur (withdrawn_by_side), closed neutre a l'autre; P4 ignore un retrait de la marque |
-| fix-3 | fix-3.md | fix | opus | xhigh | expert-database | à faire | validé par le fondateur (/jalon-run l4b valider fix-1,fix-2,fix-3) |
+| fix-3 | fix-3.md | fix | opus | xhigh | expert-database | fait | rattaché en file = initiateur : place P1/P5, GET, retrait (withdrawn_by_side) ; l'autre lit closed ; un retrait de la marque n'est pas une tentative P4 |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

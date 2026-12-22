@@ -56,6 +56,8 @@ const doorSubmissionSchema = z.strictObject({
   concept: z.string().nullable(),
   accepts_gift: z.boolean().nullable(),
   available_on_period: z.boolean().nullable(),
+  // 0420: whether an application is the creator's attempt (P4), null for a contact request
+  counts_as_attempt: z.boolean().nullable(),
   formats: z.array(
     z.strictObject({ network_code: z.string(), format_code: z.string() }),
   ),
