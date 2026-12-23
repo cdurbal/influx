@@ -1,17 +1,29 @@
-// The feed of open campaigns of a creator (docs/mvp/11 RG15, RG26, RG33 to RG36; 17 §5.5; D11, D46, D48, D78;
-// jalons/l3d, commit 04), pure: the answer of `GET /v1/open-campaigns` in, the state of the screen and the
-// view of each card out (C48, RUG-08). The answer is the ONLY input: a card shows exactly what the contract gives it
-// (RG15 as RUG-00 amends it, D98; RG25), and no amount, range, currency, net, count of applications or of views, nor contact of the
-// brand exists in it, so none is built here (CLAUDE.md §2, D46, D48, D78). The nature of the consideration is
-// followed by the notice of the answer, never by a figure. The order is the API's (RG33, D11): nothing here
-// ranks, filters or counts. A card whose applications are closed has no way in (RG26, CA9). Every word comes from
-// `labels` (the translation files), a code without a label shows as itself.
+// The feed of open campaigns of a creator, a search since D129 (3) (docs/mvp/11 RG15, RG26, RG27, RG29 to RG31,
+// RG33 to RG36 as D129 amends it; 17 §5.5; D11, D46, D48, D78; jalons/l3d, commit 04), pure: the address in, the
+// query, the body of `POST /v1/open-campaigns/search`, the chips of the criteria and the two pills of the creator's
+// own values out; the answer in, the state of the screen and the view of each card out (C48, RUG-08). The answer is
+// the ONLY input of a card: it shows exactly what the contract gives it (RG15 as RUG-00 amends it, D98; RG25), and no
+// amount, range, currency, net, count of applications or of views, nor contact of the brand exists in it, so none is
+// built here (CLAUDE.md §2, D46, D48, D78). The nature of the consideration is followed by the notice of the answer,
+// never by a figure. The order, the filtering, the count and the pages are the API's (RG29, RG33, D11): nothing here
+// ranks, filters or counts cards. A card whose applications are closed has no way in (RG26, CA9). Every word comes
+// from `labels` (the translation files), a code without a label shows as itself.
 import type {
-  OpenCampaignCard,
-  OpenCampaignCardBrand,
-  OpenCampaignCardCampaign,
-  OpenCampaignSort,
-  OpenCampaignsResponse,
+  CreatorNetworkLine,
+  CreatorProfileReferences,
+  CreatorProfileResponse,
+} from "@influx/contracts/creator-profile";
+import {
+  OPEN_CAMPAIGN_FILTER_LIST_MAX,
+  OPEN_CAMPAIGNS_PAGE_MAX,
+  openCampaignFiltersSchema,
+  type OpenCampaignCard,
+  type OpenCampaignCardBrand,
+  type OpenCampaignCardCampaign,
+  type OpenCampaignFilters,
+  type OpenCampaignSort,
+  type OpenCampaignsResponse,
+  type OpenCampaignsSearchBody,
 } from "@influx/contracts/open-campaigns";
 import type { PreviewLabels } from "./campaign-preview-view";
 import { recordDaysOf } from "./campaign-record-view";
@@ -56,164 +68,464 @@ export function feedFailureOf(refusal: FeedRefusal): FeedFailure {
   return "unavailable";
 }
 
-/** The cards a page adds to those already shown: a card already seen is ignored, the order is kept (L3D-A §4). */
-export function mergeCards(
-  seen: readonly OpenCampaignCard[],
-  incoming: readonly OpenCampaignCard[],
-): OpenCampaignCard[] {
-  const ids = new Set(seen.map((card) => card.id));
-  const added: OpenCampaignCard[] = [];
-  for (const card of incoming) {
-    if (!ids.has(card.id)) {
-      ids.add(card.id);
-      added.push(card);
+// --- the query and its address (D129 (3)) ------------------------------------------------------
+
+/** What a search of the feed asks: the filters of RG27 and the sort; the page is the address's own. */
+export type FeedQuery = {
+  filters: OpenCampaignFilters;
+  sort: OpenCampaignSort;
+};
+
+export const EMPTY_FEED_QUERY: FeedQuery = {
+  filters: {},
+  sort: DEFAULT_FEED_SORT,
+};
+
+/** The query and the page an address holds. */
+export type FeedAddress = { query: FeedQuery; page: number };
+
+/**
+ * The parameters of the address of the feed: each list of codes separated by commas, the two booleans `1`, then
+ * `sort` and `page`. A value that is unreadable is ignored (never an error, never a page that does not open): inside a
+ * list, the unreadable codes are dropped. The address is the applied search: a reload and the back button read it.
+ */
+const PARAM = {
+  topics: "topics",
+  networks: "networks",
+  formats: "formats",
+  audienceCountries: "countries",
+  remunerationKinds: "natures",
+  canApply: "open",
+  productSent: "product",
+  sort: "sort",
+  page: "page",
+} as const;
+
+/** The lists of codes of the filters, in the order of the contract. */
+const LIST_KEYS = [
+  "topics",
+  "networks",
+  "formats",
+  "audienceCountries",
+  "remunerationKinds",
+] as const;
+export type FeedListKey = (typeof LIST_KEYS)[number];
+
+const SEPARATOR = ",";
+const ON = "1";
+
+/** Reads one parameter of an address by its name; `undefined` when it holds none. */
+export type FeedParamReader = (name: string) => string | undefined;
+
+/** What Next gives a page for its query string: a value, a list of them, or nothing. */
+export type FeedRawParams = Readonly<
+  Record<string, string | readonly string[] | undefined>
+>;
+
+/** The legible codes of one list of an address, each checked by the contract: distinct, at most 20, none when nothing holds. */
+function listOfParam(
+  key: FeedListKey,
+  raw: string | undefined,
+): string[] | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const item = openCampaignFiltersSchema.shape[key];
+  const codes = [...new Set(raw.split(SEPARATOR))]
+    .filter((code) => item.safeParse([code]).success)
+    .slice(0, OPEN_CAMPAIGN_FILTER_LIST_MAX);
+  return codes.length === 0 ? undefined : codes;
+}
+
+export function feedAddressOf(read: FeedParamReader): FeedAddress {
+  const raw: Record<string, unknown> = {};
+  for (const key of LIST_KEYS) {
+    const codes = listOfParam(key, read(PARAM[key]));
+    if (codes !== undefined) {
+      raw[key] = codes;
     }
   }
-  return [...seen, ...added];
-}
-
-/** What "Voir la suite" is doing. */
-export type MoreState =
-  | { kind: "idle" }
-  | { kind: "loading" }
-  | { kind: "failed"; failure: FeedFailure; retryAfterSeconds: number | null };
-
-/** The state of the screen: loading, unreadable, or a page of cards with what follows. */
-export type FeedState =
-  | { phase: "loading"; sort: OpenCampaignSort }
-  | {
-      phase: "failed";
-      sort: OpenCampaignSort;
-      failure: FeedFailure;
-      retryAfterSeconds: number | null;
-    }
-  | {
-      phase: "ready";
-      sort: OpenCampaignSort;
-      items: readonly OpenCampaignCard[];
-      /** Every card of the feed, the greyed ones included (RG35). */
-      total: number;
-      /** The rank of the page "Voir la suite" asks, null at the end and at the cap (RG36). */
-      nextPage: number | null;
-      /** The cap hides cards: said, never a silent end (RG21). */
-      capReached: boolean;
-      more: MoreState;
-    };
-
-export type FeedAction =
-  | { type: "load"; sort: OpenCampaignSort }
-  | {
-      type: "first";
-      sort: OpenCampaignSort;
-      response: OpenCampaignsResponse;
-    }
-  | { type: "first-failed"; sort: OpenCampaignSort; refusal: FeedRefusal }
-  | { type: "more" }
-  | {
-      type: "page";
-      sort: OpenCampaignSort;
-      response: OpenCampaignsResponse;
-    }
-  | {
-      type: "more-failed";
-      sort: OpenCampaignSort;
-      page: number;
-      refusal: FeedRefusal;
-    };
-
-export function initialFeedState(
-  sort: OpenCampaignSort = DEFAULT_FEED_SORT,
-): FeedState {
-  return { phase: "loading", sort };
-}
-
-function failureOf(refusal: FeedRefusal): {
-  failure: FeedFailure;
-  retryAfterSeconds: number | null;
-} {
+  if (read(PARAM.canApply) === ON) {
+    raw.canApply = true;
+  }
+  if (read(PARAM.productSent) === ON) {
+    raw.productSent = true;
+  }
+  // every list was checked code by code: the whole holds, read by the contract itself
+  const parsed = openCampaignFiltersSchema.safeParse(raw);
+  const filters: OpenCampaignFilters = parsed.success ? parsed.data : {};
+  const pageValue = read(PARAM.page);
+  const page =
+    pageValue !== undefined && /^[0-9]{1,3}$/.test(pageValue)
+      ? Number(pageValue)
+      : 1;
   return {
-    failure: feedFailureOf(refusal),
-    retryAfterSeconds: refusal.retryAfterSeconds ?? null,
+    query: { filters, sort: sortOf(read(PARAM.sort) ?? "") },
+    page: page >= 1 && page <= OPEN_CAMPAIGNS_PAGE_MAX ? page : 1,
   };
 }
 
+/** `feedAddressOf` over the `searchParams` of a page (the first value of a name repeated). */
+export function feedAddressOfParams(params: FeedRawParams): FeedAddress {
+  return feedAddressOf((name) => {
+    const value = params[name];
+    return typeof value === "string" ? value : value?.[0];
+  });
+}
+
 /**
- * The state after an event. An answer for another sort than the one shown, or for a page that is not the one
- * asked, is a late answer and changes nothing: a sort changed while a page loads never receives the old cards.
+ * The query string of a query and a page, canonical (the order of the contract, defaults left out): "" for the feed
+ * whole on its first page, else "?topics=beauty,food&sort=deadline&page=2". The same string keys a search.
+ */
+export function feedAddressParamsOf(query: FeedQuery, page = 1): string {
+  const { filters } = query;
+  const parts: string[] = [];
+  for (const key of LIST_KEYS) {
+    const codes = filters[key];
+    if (codes !== undefined && codes.length > 0) {
+      parts.push(`${PARAM[key]}=${codes.join(SEPARATOR)}`);
+    }
+  }
+  if (filters.canApply === true) {
+    parts.push(`${PARAM.canApply}=${ON}`);
+  }
+  if (filters.productSent === true) {
+    parts.push(`${PARAM.productSent}=${ON}`);
+  }
+  if (query.sort !== DEFAULT_FEED_SORT) {
+    parts.push(`${PARAM.sort}=${query.sort}`);
+  }
+  if (page > 1) {
+    parts.push(`${PARAM.page}=${page}`);
+  }
+  return parts.length === 0 ? "" : `?${parts.join("&")}`;
+}
+
+/** The key of a search: two addresses with the same filters, sort and page are the same search. */
+export function feedKeyOf(address: FeedAddress): string {
+  return feedAddressParamsOf(address.query, address.page);
+}
+
+/** The body of the call: the whole entry of the contract, nothing else (no size of page, the base holds it). */
+export function feedBodyOf(address: FeedAddress): OpenCampaignsSearchBody {
+  return {
+    filters: address.query.filters,
+    sort: address.query.sort,
+    page: address.page,
+  };
+}
+
+// --- the criteria ------------------------------------------------------------------------------
+
+/** A criterion applied, as a chip that retires it (RG29: every active criterion shown, each retired by one gesture). */
+export type FeedCriterion = {
+  id: string;
+  key: FeedListKey | "canApply" | "productSent";
+  /** The code the chip stands for; null for a boolean. */
+  value: string | null;
+  label: string;
+};
+
+/** The words of the criteria a chip writes, from the translation files. */
+export type FeedCriteriaWords = {
+  country: (name: string) => string;
+  canApply: string;
+  productSent: string;
+};
+
+/** The value of a list as it is written: the topic, the network, the format, the country, the nature. */
+export function feedValueLabel(
+  key: FeedListKey,
+  code: string,
+  labels: PreviewLabels,
+): string {
+  switch (key) {
+    case "topics":
+      return labels.option("reference.topic", code);
+    case "networks":
+      return labels.option("reference.network", code);
+    case "formats":
+      return labels.option("reference.format", code);
+    case "audienceCountries":
+      return labels.country(code);
+    case "remunerationKinds":
+      return labels.nature(code);
+  }
+}
+
+/** The criteria applied, in the order of the contract: one chip per code, one per boolean on. */
+export function feedCriteriaOf(
+  filters: OpenCampaignFilters,
+  labels: PreviewLabels,
+  words: FeedCriteriaWords,
+): FeedCriterion[] {
+  const criteria: FeedCriterion[] = [];
+  for (const key of LIST_KEYS) {
+    for (const code of filters[key] ?? []) {
+      const label = feedValueLabel(key, code, labels);
+      criteria.push({
+        id: `${key}:${code}`,
+        key,
+        value: code,
+        label: key === "audienceCountries" ? words.country(label) : label,
+      });
+    }
+  }
+  if (filters.canApply === true) {
+    criteria.push({
+      id: "canApply",
+      key: "canApply",
+      value: null,
+      label: words.canApply,
+    });
+  }
+  if (filters.productSent === true) {
+    criteria.push({
+      id: "productSent",
+      key: "productSent",
+      value: null,
+      label: words.productSent,
+    });
+  }
+  return criteria;
+}
+
+/** The filters without one criterion: the chip removed. The last code of a list removes the list. */
+export function withoutFeedCriterion(
+  filters: OpenCampaignFilters,
+  criterion: Pick<FeedCriterion, "key" | "value">,
+): OpenCampaignFilters {
+  const next: OpenCampaignFilters = { ...filters };
+  const { key, value } = criterion;
+  if (key === "canApply" || key === "productSent" || value === null) {
+    delete next[key];
+    return next;
+  }
+  return withFeedList(
+    next,
+    key,
+    (filters[key] ?? []).filter((code) => code !== value),
+  );
+}
+
+/** How many criteria the filters hold: the count of the button « Filtres » and of RG30's sentence. */
+export function feedCriteriaCountOf(filters: OpenCampaignFilters): number {
+  let count = 0;
+  for (const key of LIST_KEYS) {
+    count += filters[key]?.length ?? 0;
+  }
+  return (
+    count +
+    (filters.canApply === true ? 1 : 0) +
+    (filters.productSent === true ? 1 : 0)
+  );
+}
+
+/** The codes of one list of the filters, `[]` when it holds none. */
+export function feedListOf(
+  filters: OpenCampaignFilters,
+  key: FeedListKey,
+): string[] {
+  return [...(filters[key] ?? [])];
+}
+
+/** The filters with one list replaced; an empty list removes it (the contract admits 1 to 20 codes). */
+export function withFeedList(
+  filters: OpenCampaignFilters,
+  key: FeedListKey,
+  codes: readonly string[],
+): OpenCampaignFilters {
+  const next: OpenCampaignFilters = { ...filters };
+  delete next[key];
+  const kept = [...new Set(codes)].slice(0, OPEN_CAMPAIGN_FILTER_LIST_MAX);
+  if (kept.length === 0) {
+    return next;
+  }
+  // the codes come from the lists the screen offers; one the contract refuses leaves the list out
+  const parsed = openCampaignFiltersSchema.safeParse({ ...next, [key]: kept });
+  return parsed.success ? parsed.data : next;
+}
+
+/** The filters with C7 « Campagnes auxquelles je peux candidater » on or off. */
+export function withCanApply(
+  filters: OpenCampaignFilters,
+  on: boolean,
+): OpenCampaignFilters {
+  const next: OpenCampaignFilters = { ...filters };
+  if (on) {
+    next.canApply = true;
+  } else {
+    delete next.canApply;
+  }
+  return next;
+}
+
+/** The filters after a press of the pill « Produit envoyé »: on, then off. */
+export function toggledProductSent(
+  filters: OpenCampaignFilters,
+): OpenCampaignFilters {
+  const next: OpenCampaignFilters = { ...filters };
+  if (next.productSent === true) {
+    delete next.productSent;
+  } else {
+    next.productSent = true;
+  }
+  return next;
+}
+
+/** Whether two sets of filters are the same search (their canonical address): an unchanged draft searches nothing. */
+export function sameFeedFilters(
+  a: OpenCampaignFilters,
+  b: OpenCampaignFilters,
+): boolean {
+  return (
+    feedAddressParamsOf({ ...EMPTY_FEED_QUERY, filters: a }) ===
+    feedAddressParamsOf({ ...EMPTY_FEED_QUERY, filters: b })
+  );
+}
+
+// --- « Mes thématiques » and « Mes réseaux » (RG31) ------------------------------------------------
+
+/** The creator's own topics and networks, as his profile declares them: what the two pills apply. */
+export type FeedOwnValues = { topics: string[]; networks: string[] };
+
+/**
+ * The values of the two pills from the creator's own profile: the main topic then the others, the main network line
+ * first then the others, each code once. Nothing is deduced: a profile that declares none gives no pill.
+ */
+export function feedOwnValuesOf(
+  profile: Pick<CreatorProfileResponse, "primaryTopic" | "secondaryTopics">,
+  lines: readonly Pick<CreatorNetworkLine, "networkCode" | "isPrimary">[],
+): FeedOwnValues {
+  const distinct = (codes: readonly (string | null)[]): string[] => [
+    ...new Set(codes.filter((code): code is string => code !== null)),
+  ];
+  return {
+    topics: distinct([profile.primaryTopic, ...profile.secondaryTopics]).slice(
+      0,
+      OPEN_CAMPAIGN_FILTER_LIST_MAX,
+    ),
+    networks: distinct([
+      ...lines.filter((line) => line.isPrimary).map((line) => line.networkCode),
+      ...lines
+        .filter((line) => !line.isPrimary)
+        .map((line) => line.networkCode),
+    ]).slice(0, OPEN_CAMPAIGN_FILTER_LIST_MAX),
+  };
+}
+
+/** The pill of the creator's own values is on when its list is exactly them (the same set, whatever the order). */
+export function ownPillOn(
+  filters: OpenCampaignFilters,
+  key: "topics" | "networks",
+  own: readonly string[],
+): boolean {
+  const applied = filters[key] ?? [];
+  return (
+    own.length > 0 &&
+    applied.length === own.length &&
+    own.every((code) => applied.includes(code))
+  );
+}
+
+/** The filters after a press of a pill of the creator's own values: on, its list becomes them; off, the list leaves. */
+export function toggledOwn(
+  filters: OpenCampaignFilters,
+  key: "topics" | "networks",
+  own: readonly string[],
+): OpenCampaignFilters {
+  return withFeedList(filters, key, ownPillOn(filters, key, own) ? [] : own);
+}
+
+// --- the references of the dialog ---------------------------------------------------------------
+
+/** The codes the dialog offers, from the creator's own profile's `references` (the active codes; labels are the front's). */
+export type FeedReferences = {
+  topics: string[];
+  networks: string[];
+  formats: string[];
+};
+
+export function feedReferencesOf(
+  references: Pick<CreatorProfileReferences, "topics" | "formats">,
+): FeedReferences {
+  const networks: string[] = [];
+  const formats: string[] = [];
+  for (const format of references.formats) {
+    if (format.networkCode !== null && !networks.includes(format.networkCode)) {
+      networks.push(format.networkCode);
+    }
+    if (!formats.includes(format.code)) {
+      formats.push(format.code);
+    }
+  }
+  return { topics: [...references.topics], networks, formats };
+}
+
+// --- the state of the screen -------------------------------------------------------------------
+
+/** The state of the screen: a page being read, a page shown, or a refusal (keyed by the address it answers). */
+export type FeedState =
+  | { phase: "loading"; key: string }
+  | { phase: "ready"; key: string; response: OpenCampaignsResponse }
+  | {
+      phase: "failed";
+      key: string;
+      failure: FeedFailure;
+      retryAfterSeconds: number | null;
+    };
+
+export type FeedAction =
+  | { type: "ask"; key: string }
+  | { type: "answer"; key: string; response: OpenCampaignsResponse }
+  | { type: "refused"; key: string; refusal: FeedRefusal };
+
+export function initialFeedState(key = ""): FeedState {
+  return { phase: "loading", key };
+}
+
+/**
+ * The state after an event. An answer for another address than the one being read is a late answer and changes
+ * nothing: a filter, a sort or a page changed while a page loads never receives the old cards.
  */
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   switch (action.type) {
-    case "load":
-      return { phase: "loading", sort: action.sort };
-    case "first":
-      if (state.phase !== "loading" || state.sort !== action.sort) {
+    case "ask":
+      return { phase: "loading", key: action.key };
+    case "answer":
+      if (state.phase !== "loading" || state.key !== action.key) {
         return state;
       }
-      return {
-        phase: "ready",
-        sort: action.sort,
-        items: mergeCards([], action.response.items),
-        total: action.response.total,
-        nextPage: action.response.nextPage,
-        capReached: action.response.capReached,
-        more: { kind: "idle" },
-      };
-    case "first-failed":
-      if (state.phase !== "loading" || state.sort !== action.sort) {
+      return { phase: "ready", key: action.key, response: action.response };
+    case "refused":
+      if (state.phase !== "loading" || state.key !== action.key) {
         return state;
       }
       return {
         phase: "failed",
-        sort: action.sort,
-        ...failureOf(action.refusal),
+        key: action.key,
+        failure: feedFailureOf(action.refusal),
+        retryAfterSeconds: action.refusal.retryAfterSeconds ?? null,
       };
-    case "more":
-      if (
-        state.phase !== "ready" ||
-        state.nextPage === null ||
-        state.more.kind === "loading"
-      ) {
-        return state;
-      }
-      return { ...state, more: { kind: "loading" } };
-    case "page":
-      if (
-        state.phase !== "ready" ||
-        state.sort !== action.sort ||
-        state.more.kind !== "loading" ||
-        state.nextPage !== action.response.page
-      ) {
-        return state;
-      }
-      return {
-        ...state,
-        items: mergeCards(state.items, action.response.items),
-        total: action.response.total,
-        nextPage: action.response.nextPage,
-        capReached: action.response.capReached,
-        more: { kind: "idle" },
-      };
-    case "more-failed": {
-      if (
-        state.phase !== "ready" ||
-        state.sort !== action.sort ||
-        state.more.kind !== "loading" ||
-        state.nextPage !== action.page
-      ) {
-        return state;
-      }
-      const { failure, retryAfterSeconds } = failureOf(action.refusal);
-      // Beyond the cap: the end of the feed, said as such, never a failure to retry (RG21, CA18).
-      return failure === "page_cap"
-        ? {
-            ...state,
-            nextPage: null,
-            capReached: true,
-            more: { kind: "idle" },
-          }
-        : { ...state, more: { kind: "failed", failure, retryAfterSeconds } };
-    }
   }
+}
+
+/** What the body of a page shows once it is answered (RG30: an empty result under filters names them). */
+export type FeedResultKind =
+  "cards" | "empty" | "empty_filtered" | "past_the_end";
+
+export function feedResultKindOf(
+  response: Pick<OpenCampaignsResponse, "total" | "items">,
+  filters: OpenCampaignFilters,
+): FeedResultKind {
+  if (response.items.length > 0) {
+    return "cards";
+  }
+  if (response.total > 0) {
+    // a page beyond the last one (an address kept while campaigns closed): back to the first
+    return "past_the_end";
+  }
+  return feedCriteriaCountOf(filters) > 0 ? "empty_filtered" : "empty";
 }
 
 function listText(items: readonly string[], separator: string): string | null {

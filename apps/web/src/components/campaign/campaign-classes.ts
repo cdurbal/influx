@@ -4,6 +4,19 @@
 // wizard is the frame C41 (RUG-02), its steps in the column of the space. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { cn } from "@/components/ui/class-names";
+import {
+  SEARCH_BAND_CLASSES,
+  SEARCH_BAND_MAIN_CLASSES,
+  SEARCH_CONTEXT_CLASSES,
+  SEARCH_COUNT_CLASSES,
+  SEARCH_FOCUS_TARGET_CLASSES,
+  SEARCH_INLINE_FIELD_CLASSES,
+  SEARCH_RESULTS_CELL_CLASSES,
+  SEARCH_RESULTS_GRID_CLASSES,
+  SEARCH_RESULTS_SECTION_CLASSES,
+  SEARCH_RESULTS_SKELETON_CLASSES,
+  SEARCH_WIDENINGS_CLASSES,
+} from "@/components/creator-search/creator-search-classes";
 import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
 import {
   PROFILE_PAGE_CLASSES,
@@ -71,18 +84,24 @@ export const CAMPAIGN_CONDITIONAL_CLASSES = cn(
  * The feed of a creator (E08.1; E08 §2): the count and the sort beside the title (under it, full width, below 640 px),
  * the cards C48 in a grid that fills its row with columns of 18 rem at least, 16 px apart.
  */
-export const FEED_TOOLBAR_CLASSES =
-  "flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end";
-
-export const FEED_SORT_CLASSES = "min-w-0 sm:w-(--size-feed-sort)";
-
-export const FEED_COUNT_CLASSES = "text-sm text-text-secondary";
-
-export const FEED_LIST_CLASSES = "grid grid-cols-(--grid-photo-cards) gap-4";
-
-/** A skeleton of a card while the first page loads: a block of the card's own height. */
-export const FEED_SKELETON_CLASSES =
-  "h-(--size-feed-skeleton) rounded-card border-(length:--border-width-thin) border-border-default bg-surface-card";
+/**
+ * The campaign search of a creator (D129 (3)) in the frame of the brand's creator search (M4): the page, the band of
+ * the count and the sort, the grid of the cards and its skeletons, the same tokens; the page takes the whole width
+ * from 1 536 px as M4 does. No bar fixed at the bottom: a creator keeps no selection.
+ */
+export const FEED_SCREEN_CLASSES = cn(CAMPAIGN_PAGE_CLASSES, "2xl:max-w-none");
+export const FEED_RESULTS_SECTION_CLASSES = SEARCH_RESULTS_SECTION_CLASSES;
+export const FEED_BAND_CLASSES = SEARCH_BAND_CLASSES;
+export const FEED_BAND_MAIN_CLASSES = SEARCH_BAND_MAIN_CLASSES;
+export const FEED_CONTEXT_CLASSES = SEARCH_CONTEXT_CLASSES;
+export const FEED_INLINE_FIELD_CLASSES = SEARCH_INLINE_FIELD_CLASSES;
+export const FEED_COUNT_CLASSES = SEARCH_COUNT_CLASSES;
+export const FEED_FOCUS_TARGET_CLASSES = SEARCH_FOCUS_TARGET_CLASSES;
+export const FEED_RESULTS_CELL_CLASSES = SEARCH_RESULTS_CELL_CLASSES;
+export const FEED_GRID_CLASSES = SEARCH_RESULTS_GRID_CLASSES;
+export const FEED_SKELETON_CLASSES = SEARCH_RESULTS_SKELETON_CLASSES;
+/** The actions of a state (retry, remove the filters): side by side where they fit. */
+export const FEED_ACTIONS_CLASSES = SEARCH_WIDENINGS_CLASSES;
 
 /**
  * The glance of the page of a brand (E05b.1-S07; jalons/ruh R4d §6, §7: the mockup proto-marque.html) around C35

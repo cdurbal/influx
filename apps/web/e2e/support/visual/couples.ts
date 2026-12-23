@@ -4248,7 +4248,8 @@ const CAMPAIGN_RECORD_COUPLES: readonly VisualCouple[] = [
 // from a run to the next (2 and 9 days, the mockup's first two cards); the record is opened by the creator's own click,
 // its deadline 9 days away as the mockup's, and the facts the API would serve to a creator whose profile shares the
 // topic and the country of the campaign. The empty feed is the answer of a base without an open campaign.
-const OPEN_CAMPAIGNS_ANSWER = /\/api\/v1\/open-campaigns(\?|$)/;
+// D129 (3): the screen reads the feed by its search, `POST /v1/open-campaigns/search`
+const OPEN_CAMPAIGNS_ANSWER = /\/api\/v1\/open-campaigns\/search$/;
 const OPEN_CAMPAIGN_RECORD_ANSWER = /\/api\/v1\/open-campaigns\/[0-9a-f-]{36}$/;
 const FEED_DUE_DAYS = [2, 9] as const;
 const RECORD_DUE_DAYS = 9;
@@ -4302,6 +4303,7 @@ async function showBrandFeed(page: Page): Promise<void> {
       json: {
         ...body,
         total: items.length,
+        pageCount: 1,
         nextPage: null,
         capReached: false,
         items,
@@ -4346,7 +4348,14 @@ async function showBrandFeed(page: Page): Promise<void> {
 async function showEmptyFeed(page: Page): Promise<void> {
   await page.route(OPEN_CAMPAIGNS_ANSWER, (route) =>
     route.fulfill({
-      json: { total: 0, page: 1, nextPage: null, capReached: false, items: [] },
+      json: {
+        total: 0,
+        page: 1,
+        pageCount: 1,
+        nextPage: null,
+        capReached: false,
+        items: [],
+      },
     }),
   );
   await page.reload();

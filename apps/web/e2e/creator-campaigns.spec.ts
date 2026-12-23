@@ -5,8 +5,11 @@
 // the nature of the consideration followed by « À négocier avec votre commercial », no figure and no contact, the
 // greyed card with no way in, the two sorts) and in English at 1 440 px (the entry of the column, the same cards,
 // the same sort). A third journey draws the states the base cannot make cheaply from the same screen with the
-// network answers it would give: unreadable and retried, read too often, « Voir la suite » that skips a card
-// already seen, the cap said, and the empty feed. The texts are the locale files', never copies. No amount, rate
+// network answers it would give: unreadable and retried, read too often, « Page n sur N » (D129 (3), RG36 amended),
+// the cap said, and the empty feed; a fourth the search of D129 (3) in the style of the brand's: the pills off on
+// arrival, « Mes thématiques » naming the creator's own topics, « Mes réseaux » absent for a profile without a
+// network, « Produit envoyé », the dialog « Filtres » and its chip, the empty result under criteria (RG30), the pages
+// and the address kept by a reload. The texts are the locale files', never copies. No amount, rate
 // or price anywhere (CLAUDE.md §2, D48, D78). Two more journeys read the record C6 (commit 05): from a card, in French
 // at 375 px (the brief, the brand without contact (its role at most), the notice of the commercial nature, no way to apply or to
 // write), and in English at 1 440 px for a campaign with the heaviest usage rights (both notices), paused then
@@ -38,7 +41,9 @@ import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json"
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
 import enIntroductions from "@/locales/en/introductions.json" with { type: "json" };
+import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
+import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
 import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 
@@ -49,7 +54,17 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-const FEED_PATH = /\/api\/v1\/open-campaigns(\?|$)/;
+/** D129 (3): the screen reads the feed under its filters, `POST /v1/open-campaigns/search`, the criteria in the body. */
+const FEED_PATH = /\/api\/v1\/open-campaigns\/search$/;
+const PROFILE_PATH = /\/api\/v1\/me\/creator-profile$/;
+const NETWORKS_PATH = /\/api\/v1\/me\/creator-profile\/networks$/;
+
+/** What the screen asked of the feed: the body of its search. */
+type FeedBody = {
+  filters: Record<string, unknown>;
+  sort: string;
+  page: number;
+};
 
 type Seeded = {
   tag: string;
@@ -283,16 +298,9 @@ test("L3D-E1: a creator reaches the feed by the column in English at 1 440 px: t
   });
 });
 
-test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voir la suite » that skips a card already seen, the cap said, the empty feed (11 RG21, RG35, RG36; 17 §5.5)", async ({
-  page,
-}) => {
-  const fr = frCampaign.feed;
-  await signInAsCreator(page, "fr");
-  await page.setViewportSize({ width: 375, height: 900 });
-  // RUG-fix-16: « tomorrow » is the browser's, the day the card counts its delay from.
-  const tomorrow = await localCivilDateIn(page, 1);
-
-  const card = (n: number) => ({
+/** A card of the feed as the API serves it, numbered; the first one closes tomorrow. */
+function mockCard(n: number, tomorrow: string) {
+  return {
     id: `7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a0${n}`,
     publishedOn: "2026-11-10",
     applicationsClosed: false,
@@ -318,20 +326,41 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
       badge: null,
     },
     remunerationNotice: "campaign.budget.negotiate",
-  });
+  };
+}
+
+const EMPTY_FEED = {
+  total: 0,
+  page: 1,
+  pageCount: 1,
+  nextPage: null,
+  capReached: false,
+  items: [],
+};
+
+test("L3D-E1: the feed says what happens: a refusal and an error retried, « Page n sur N », the cap said, the empty feed (11 RG21, RG35, RG36 as D129 amends it; 17 §5.5)", async ({
+  page,
+}) => {
+  const fr = frCampaign.feed;
+  await signInAsCreator(page, "fr");
+  await page.setViewportSize({ width: 375, height: 900 });
+  // RUG-fix-16: « tomorrow » is the browser's, the day the card counts its delay from.
+  const tomorrow = await localCivilDateIn(page, 1);
   const page1 = {
     total: 3,
     page: 1,
+    pageCount: 2,
     nextPage: 2,
     capReached: false,
-    items: [card(1), card(2)],
+    items: [mockCard(1, tomorrow), mockCard(2, tomorrow)],
   };
   const page2 = {
     total: 3,
     page: 2,
+    pageCount: 2,
     nextPage: null,
     capReached: true,
-    items: [card(2), card(3)],
+    items: [mockCard(3, tomorrow)],
   };
   const refusal = (status: number, code: string, headers = {}) => ({
     status,
@@ -349,11 +378,9 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
   ];
   const asked: string[] = [];
   await page.route(FEED_PATH, async (route) => {
-    const url = new URL(route.request().url());
-    asked.push(
-      `${url.searchParams.get("sort")}:${url.searchParams.get("page")}`,
-    );
-    if (url.searchParams.get("page") === "2") {
+    const body = route.request().postDataJSON() as FeedBody;
+    asked.push(`${body.sort}:${body.page}`);
+    if (body.page === 2) {
       await route.fulfill({ json: page2 });
       return;
     }
@@ -361,15 +388,7 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
     if (next === "page1") {
       await route.fulfill({ json: page1 });
     } else if (next === "empty") {
-      await route.fulfill({
-        json: {
-          total: 0,
-          page: 1,
-          nextPage: null,
-          capReached: false,
-          items: [],
-        },
-      });
+      await route.fulfill({ json: EMPTY_FEED });
     } else {
       await route.fulfill(next);
     }
@@ -383,7 +402,7 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
   await expect(page.getByText(fr.unavailable)).toBeVisible();
   await page.getByRole("button", { name: fr.retry }).click();
 
-  // The first page, the count of every card before it, and « Voir la suite » (never an endless scroll).
+  // The first page, the count of every card before it, and « Page 1 sur 2 » (never an endless scroll).
   await expect(page.locator("[data-feed-count]")).toHaveText(
     "3 campagnes ouvertes",
   );
@@ -395,26 +414,166 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
   );
   // A card without a deadline draws no delay.
   await expect(page.locator("[data-feed-due]")).toHaveCount(1);
-  await page.getByRole("button", { name: fr.more }).click();
-  // The second page repeats a card (a publication moved the pages): it is shown once, and the cap is said.
-  await expect(page.locator("[data-feed-card]")).toHaveCount(3);
-  await expect(
-    page.getByText(
-      fr.capReached.replace("{count}", "3").replace("{total}", "3"),
-    ),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: fr.more })).toHaveCount(0);
+  const pager = page.locator('[data-pager="pages"]');
+  await expect(pager).toContainText(
+    frCreatorSearch.results.pageOf
+      .replace("{page}", "1")
+      .replace("{total}", "2"),
+  );
+  await pager
+    .getByRole("button", {
+      name: frCreatorSearch.results.goToPage.replace("{page}", "2"),
+    })
+    .click();
+  // The second page: its cards, the cap said, the address carrying it, the focus at the top of the results.
+  await expect(page.locator("[data-feed-card]")).toHaveCount(1);
+  await expect(page.getByText(fr.capReached)).toBeVisible();
+  await expect(page).toHaveURL(/\/fr\/campagnes\?page=2$/);
+  await expect(page.locator("[data-feed-count]")).toBeFocused();
   expect(asked).toEqual(["recent:1", "recent:1", "recent:1", "recent:2"]);
 
-  // The empty feed: what a creator can do, not an error.
-  await page.reload();
+  // The empty feed: what a creator can do, not an error; neither the bar nor the band has anything to act on.
+  await open(page, "/fr/campagnes");
   await expect(page.getByText(fr.empty.title)).toBeVisible();
   await expect(page.getByText(fr.empty.text)).toBeVisible();
   await expect(page.locator("[data-feed-card]")).toHaveCount(0);
+  await expect(page.locator("[data-feed-filters]")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: fr.empty.profileLink }),
   ).toHaveAttribute("href", "/fr/compte/profil");
   expect(frMember.shell.nav.entries.campaigns).toBe("Campagnes");
+});
+
+test("D129 (3): a creator searches the campaigns in French at 375 px as a brand searches profiles: the pills off on arrival, « Mes thématiques » naming the profile's topics, « Produit envoyé », the dialog and its chip, the empty result under criteria, the pages and the address kept (11 RG27, RG29 to RG31, RG36 amended)", async ({
+  page,
+}) => {
+  const fr = frCampaign.feed;
+  const topic = frBrandProfile.reference.topic;
+  await signInAsCreator(page, "fr");
+  await page.setViewportSize({ width: 375, height: 900 });
+  const tomorrow = await localCivilDateIn(page, 1);
+  // The creator's own profile declares two topics and no network line: the pill « Mes réseaux » is not drawn.
+  await page.route(PROFILE_PATH, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: { ...body, primaryTopic: "food", secondaryTopics: ["travel"] },
+    });
+  });
+  await page.route(NETWORKS_PATH, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...body, lines: [] } });
+  });
+  const bodies: FeedBody[] = [];
+  await page.route(FEED_PATH, async (route) => {
+    const body = route.request().postDataJSON() as FeedBody;
+    bodies.push(body);
+    if (body.filters.productSent === true) {
+      await route.fulfill({ json: EMPTY_FEED });
+      return;
+    }
+    await route.fulfill({
+      json: {
+        total: 3,
+        page: body.page,
+        pageCount: 2,
+        nextPage: body.page === 1 ? 2 : null,
+        capReached: false,
+        items:
+          body.page === 1
+            ? [mockCard(1, tomorrow), mockCard(2, tomorrow)]
+            : [mockCard(3, tomorrow)],
+      },
+    });
+  });
+
+  await open(page, "/fr/campagnes");
+  const bar = page.getByRole("group", { name: fr.filters.title });
+  const myTopics = bar.getByRole("button", { name: fr.filters.myTopics });
+  const productSent = bar.getByRole("button", {
+    name: fr.filters.productSent,
+  });
+  // Every pill off on arrival (D129: the mockup), in the order of the mockup; no pill for networks the profile lacks.
+  await expect(myTopics).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    bar.getByRole("button", { name: fr.filters.country }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await expect(productSent).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    bar.getByRole("button", { name: fr.filters.myNetworks }),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-feed-card]")).toHaveCount(2);
+  expect(bodies.at(-1)).toEqual({ filters: {}, sort: "recent", page: 1 });
+  await expectNoAxeViolation(page, "creator campaign search, FR 375", {
+    wcag22: true,
+  });
+
+  // « Mes thématiques »: on, it names the creator's topics (RG31: visible, named, retired in one press).
+  await myTopics.click();
+  const named = fr.filters.myTopicsOn.replace(
+    "{values}",
+    `${topic.food}, ${topic.travel}`,
+  );
+  await expect(bar.getByRole("button", { name: named })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page).toHaveURL(/\/fr\/campagnes\?topics=food,travel$/);
+  expect(bodies.at(-1)?.filters).toEqual({ topics: ["food", "travel"] });
+
+  // « Produit envoyé » too: nothing matches, the screen names the three criteria and offers to remove them (RG30).
+  await productSent.click();
+  const filtered = page.locator('[data-feed-empty="filtered"]');
+  await expect(filtered).toContainText(
+    fr.empty.filtered
+      .replace(/\{count, plural.*\}\}/u, "3 filtres")
+      .split(".")[0]!,
+  );
+  expect(bodies.at(-1)?.filters).toEqual({
+    topics: ["food", "travel"],
+    productSent: true,
+  });
+  await filtered.getByRole("button", { name: fr.empty.clearFilters }).click();
+  await expect(page.locator("[data-feed-card]")).toHaveCount(2);
+  await expect(page).toHaveURL(/\/fr\/campagnes$/);
+
+  // The dialog « Filtres »: C7 applied by « Voir les campagnes », then shown as a chip retired by its cross.
+  await bar.getByRole("button", { name: new RegExp(fr.filters.open) }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox", { name: fr.filters.canApply }).check();
+  await dialog.getByRole("button", { name: fr.filters.apply }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(bodies.at(-1)?.filters).toEqual({ canApply: true });
+  await expect(page).toHaveURL(/\/fr\/campagnes\?open=1$/);
+  await bar
+    .getByRole("button", {
+      name: fr.criteria.remove.replace("{label}", fr.criteria.canApply),
+    })
+    .click();
+  await expect(page).toHaveURL(/\/fr\/campagnes$/);
+  expect(bodies.at(-1)?.filters).toEqual({});
+
+  // The sort and a page are in the address: a reload asks the same search again.
+  await page.getByLabel(fr.sort.label).selectOption("deadline");
+  await page
+    .locator('[data-pager="pages"]')
+    .getByRole("button", {
+      name: frCreatorSearch.results.goToPage.replace("{page}", "2"),
+    })
+    .click();
+  await expect(page).toHaveURL(/\/fr\/campagnes\?sort=deadline&page=2$/);
+  await expect(page.locator("[data-feed-card]")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("[data-feed-card]")).toHaveCount(1);
+  expect(bodies.at(-1)).toEqual({ filters: {}, sort: "deadline", page: 2 });
+  await expect(page.getByLabel(fr.sort.label)).toHaveValue("deadline");
+  // No figure anywhere on the search (D48, D78).
+  const screen = await page.locator("main").innerText();
+  for (const forbidden of ["€", "EUR", "commission", "%"]) {
+    expect(screen, forbidden).not.toContain(forbidden);
+  }
 });
 
 test("L3D-E2: a creator opens the record of a campaign from its card in French at 375 px: the brief, the brand without contact (its role at most), the notice of the commercial nature, no way to apply or to write (09 RG32, RG81; 11 RG16)", async ({

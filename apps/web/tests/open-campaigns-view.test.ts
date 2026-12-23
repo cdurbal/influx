@@ -1,11 +1,13 @@
-// The creator's feed of open campaigns (docs/mvp/11 RG15, RG26, RG33 to RG36; 17 §5.5; D11, D48, D78; jalons/l3d,
-// commit 04, L3D-T7): a card drawn from the answer and from nothing else, never a figure nor a counter, a greyed
-// card with no way in, the state of the screen after each answer (a late one changes nothing), the refusals told
-// in words, the two sorts, and the texts of the translation files that no state may lack. Pure functions, no
-// browser.
+// The creator's feed of open campaigns (docs/mvp/11 RG15, RG26, RG27, RG29 to RG31, RG33 to RG36; 17 §5.5; D11, D48,
+// D78; D129 (3); jalons/l3d, commit 04, L3D-T7): a card drawn from the answer and from nothing else, never a figure nor
+// a counter, a greyed card with no way in, the address of a search read and written (a reload and the back button), the
+// chips of the criteria and the pills of the creator's own values, the state of the screen after each answer (a late
+// one changes nothing), the refusals told in words, the two sorts, and the texts of the translation files that no state
+// may lack. Pure functions, no browser.
 import {
   openCampaignsResponseSchema,
   type OpenCampaignCard,
+  type OpenCampaignFilters,
   type OpenCampaignsResponse,
 } from "@influx/contracts/open-campaigns";
 import { describe, expect, it } from "vitest";
@@ -20,10 +22,27 @@ import {
   feedCardViewOf,
   feedDueOf,
   feedFailureOf,
+  feedAddressOf,
+  feedAddressOfParams,
+  feedAddressParamsOf,
+  feedBodyOf,
+  feedCriteriaCountOf,
+  feedCriteriaOf,
+  feedKeyOf,
+  feedOwnValuesOf,
   feedReducer,
+  feedReferencesOf,
+  feedResultKindOf,
   initialFeedState,
-  mergeCards,
+  ownPillOn,
+  sameFeedFilters,
   sortOf,
+  toggledOwn,
+  toggledProductSent,
+  withCanApply,
+  withFeedList,
+  withoutFeedCriterion,
+  EMPTY_FEED_QUERY,
   type FeedState,
 } from "@/components/campaign/open-campaigns-view";
 
@@ -83,6 +102,7 @@ function page(
   return openCampaignsResponseSchema.parse({
     total: numbers.length,
     page: 1,
+    pageCount: 1,
     nextPage: null,
     capReached: false,
     items: numbers.map((n) => card(n)),
@@ -244,114 +264,287 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
   });
 });
 
-describe("L3D-T7: the pages of the feed (RG35, RG36, L3D-A §4)", () => {
-  it("keeps the cards already seen and adds the new ones in order, ignoring an identifier already shown", () => {
-    const seen = [card(1), card(2)];
-    const merged = mergeCards(seen, [card(2), card(3), card(1), card(4)]);
-    expect(merged.map(({ id }) => id)).toEqual([ID(1), ID(2), ID(3), ID(4)]);
-    expect(mergeCards([], [])).toEqual([]);
+describe("D129 (3): the address of the search, read and written (a reload and the back button keep it)", () => {
+  const read = (query: string) =>
+    feedAddressOf((name) => new URLSearchParams(query).get(name) ?? undefined);
+
+  it("opens on the feed whole, the most recent first, page 1, and writes nothing for it", () => {
+    expect(read("")).toEqual({ query: EMPTY_FEED_QUERY, page: 1 });
+    expect(feedAddressParamsOf(EMPTY_FEED_QUERY)).toBe("");
+    expect(feedKeyOf({ query: EMPTY_FEED_QUERY, page: 1 })).toBe("");
   });
 
-  it("opens loading in the most recent sort, then shows the first page with the count of every card", () => {
-    let state: FeedState = initialFeedState();
-    expect(state).toEqual({ phase: "loading", sort: "recent" });
-    state = feedReducer(state, {
-      type: "first",
-      sort: "recent",
-      response: page([1, 2], { total: 14, nextPage: 2 }),
+  it("reads every criterion, the sort and the page, and writes them back in the canonical order", () => {
+    const address = read(
+      "page=3&sort=deadline&product=1&open=1&natures=gift_only,cash&countries=FR,BE&formats=instagram_reel&networks=instagram,youtube&topics=beauty",
+    );
+    expect(address).toEqual({
+      query: {
+        sort: "deadline",
+        filters: {
+          topics: ["beauty"],
+          networks: ["instagram", "youtube"],
+          formats: ["instagram_reel"],
+          audienceCountries: ["FR", "BE"],
+          remunerationKinds: ["gift_only", "cash"],
+          canApply: true,
+          productSent: true,
+        },
+      },
+      page: 3,
     });
-    expect(state).toMatchObject({
-      phase: "ready",
-      sort: "recent",
-      total: 14,
-      nextPage: 2,
-      capReached: false,
-      more: { kind: "idle" },
-    });
-    expect(state.phase === "ready" && state.items.length).toBe(2);
+    expect(feedAddressParamsOf(address.query, address.page)).toBe(
+      "?topics=beauty&networks=instagram,youtube&formats=instagram_reel&countries=FR,BE&natures=gift_only,cash&open=1&product=1&sort=deadline&page=3",
+    );
+    expect(read(feedAddressParamsOf(address.query, address.page))).toEqual(
+      address,
+    );
   });
 
-  it("appends the next page on « Voir la suite » and ends the list when there is none", () => {
-    let state = feedReducer(initialFeedState(), {
-      type: "first",
-      sort: "recent",
-      response: page([1, 2], { total: 3, nextPage: 2 }),
-    });
-    state = feedReducer(state, { type: "more" });
-    expect(state).toMatchObject({ more: { kind: "loading" } });
-    // A second press while it loads asks nothing more.
-    expect(feedReducer(state, { type: "more" })).toBe(state);
-    state = feedReducer(state, {
-      type: "page",
-      sort: "recent",
-      response: page([2, 3], { total: 3, page: 2, nextPage: null }),
-    });
-    expect(state).toMatchObject({
-      phase: "ready",
-      nextPage: null,
-      more: { kind: "idle" },
-    });
-    expect(state.phase === "ready" && state.items.map(({ id }) => id)).toEqual([
-      ID(1),
-      ID(2),
-      ID(3),
-    ]);
-    // Nothing to ask at the end.
-    expect(feedReducer(state, { type: "more" })).toBe(state);
-  });
-
-  it("ignores a late answer: a page of the old sort, a page that is not the one asked", () => {
-    let state = feedReducer(initialFeedState(), {
-      type: "first",
-      sort: "recent",
-      response: page([1], { total: 3, nextPage: 2 }),
-    });
-    state = feedReducer(state, { type: "more" });
-    // The sort changes while page 2 loads: loading again, in the other sort.
-    const resorted = feedReducer(state, { type: "load", sort: "deadline" });
-    expect(resorted).toEqual({ phase: "loading", sort: "deadline" });
+  it("drops what it cannot read, never failing: unknown natures and countries, odd codes, duplicates, a page outside 1 to 50, a sort it does not offer", () => {
     expect(
-      feedReducer(resorted, {
-        type: "page",
+      read(
+        "topics=beauty,beauty,b%C3%A9b%C3%A9,&natures=salary,cash&countries=fr,XX,FR&open=yes&product=0&sort=score&page=51",
+      ),
+    ).toEqual({
+      query: {
         sort: "recent",
-        response: page([2], { total: 3, page: 2 }),
-      }),
-    ).toBe(resorted);
-    expect(
-      feedReducer(resorted, {
-        type: "first",
-        sort: "recent",
-        response: page([1]),
-      }),
-    ).toBe(resorted);
-    expect(
-      feedReducer(state, {
-        type: "page",
-        sort: "recent",
-        response: page([9], { total: 3, page: 3 }),
-      }),
-    ).toBe(state);
+        filters: {
+          topics: ["beauty"],
+          remunerationKinds: ["cash"],
+          audienceCountries: ["FR"],
+        },
+      },
+      page: 1,
+    });
+    expect(read("page=0").page).toBe(1);
+    expect(read("page=x").page).toBe(1);
+    const many = Array.from({ length: 25 }, (_, n) => `topic_${n}`).join(",");
+    expect(read(`topics=${many}`).query.filters.topics).toHaveLength(20);
   });
 
-  it("tells the cap when the API says it hides cards, and a page beyond it as the end, never as a failure (RG21, CA18)", () => {
-    let state = feedReducer(initialFeedState(), {
-      type: "first",
-      sort: "recent",
-      response: page([1], { total: 200, nextPage: 2, capReached: false }),
-    });
-    state = feedReducer(state, { type: "more" });
-    const capped = feedReducer(state, {
-      type: "more-failed",
-      sort: "recent",
+  it("takes the first value of a name repeated in the parameters of a page", () => {
+    expect(
+      feedAddressOfParams({ topics: ["food", "beauty"], page: "2" }),
+    ).toEqual({
+      query: { ...EMPTY_FEED_QUERY, filters: { topics: ["food"] } },
       page: 2,
-      refusal: { code: "validation_failed", issues: ["page_cap"] },
     });
-    expect(capped).toMatchObject({
-      phase: "ready",
-      nextPage: null,
-      capReached: true,
-      more: { kind: "idle" },
+  });
+
+  it("asks the API exactly the filters, the sort and the page of the address (no size of page)", () => {
+    expect(
+      feedBodyOf({
+        query: { filters: { topics: ["food"] }, sort: "deadline" },
+        page: 2,
+      }),
+    ).toEqual({ filters: { topics: ["food"] }, sort: "deadline", page: 2 });
+  });
+});
+
+describe("D129 (3), RG29: the criteria applied, each a chip retired by one gesture", () => {
+  const words = {
+    country: (name: string) => `Pays : ${name}`,
+    canApply: "can-apply",
+    productSent: "product-sent",
+  };
+  const filters: OpenCampaignFilters = {
+    topics: ["beauty", "food"],
+    networks: ["instagram"],
+    formats: ["instagram_reel"],
+    audienceCountries: ["FR"],
+    remunerationKinds: ["cash"],
+    canApply: true,
+    productSent: true,
+  };
+
+  it("names one chip per code and one per boolean on, in the order of the contract, with the words of the screen", () => {
+    expect(
+      feedCriteriaOf(filters, LABELS, words).map(({ id, label }) => [
+        id,
+        label,
+      ]),
+    ).toEqual([
+      ["topics:beauty", "reference.topic/beauty"],
+      ["topics:food", "reference.topic/food"],
+      ["networks:instagram", "reference.network/instagram"],
+      ["formats:instagram_reel", "reference.format/instagram_reel"],
+      ["audienceCountries:FR", "Pays : country/FR"],
+      ["remunerationKinds:cash", "nature/cash"],
+      ["canApply", "can-apply"],
+      ["productSent", "product-sent"],
+    ]);
+    expect(feedCriteriaCountOf(filters)).toBe(8);
+    expect(feedCriteriaCountOf({})).toBe(0);
+    expect(feedCriteriaCountOf({ canApply: false })).toBe(0);
+  });
+
+  it("retires one code, the last one of a list takes the list away, a boolean goes", () => {
+    expect(
+      withoutFeedCriterion(filters, { key: "topics", value: "beauty" }).topics,
+    ).toEqual(["food"]);
+    expect(
+      "networks" in
+        withoutFeedCriterion(filters, { key: "networks", value: "instagram" }),
+    ).toBe(false);
+    expect(
+      "canApply" in
+        withoutFeedCriterion(filters, { key: "canApply", value: null }),
+    ).toBe(false);
+  });
+
+  it("sets a list (an empty one removes it, 20 codes at most, each once), C7 and the pill « Produit envoyé »", () => {
+    expect(withFeedList({}, "formats", ["a", "a", "b"])).toEqual({
+      formats: ["a", "b"],
     });
+    expect(withFeedList({ formats: ["a"] }, "formats", [])).toEqual({});
+    expect(
+      withFeedList(
+        {},
+        "topics",
+        Array.from({ length: 30 }, (_, n) => `t${n}`),
+      ).topics,
+    ).toHaveLength(20);
+    // a code the contract refuses leaves the list out rather than send a refused search
+    expect(withFeedList({}, "remunerationKinds", ["salary"])).toEqual({});
+    expect(withCanApply({}, true)).toEqual({ canApply: true });
+    expect(withCanApply({ canApply: true }, false)).toEqual({});
+    expect(toggledProductSent({})).toEqual({ productSent: true });
+    expect(toggledProductSent({ productSent: true })).toEqual({});
+    expect(
+      sameFeedFilters(
+        { topics: ["a"], canApply: true },
+        { topics: ["a"], canApply: true },
+      ),
+    ).toBe(true);
+    expect(sameFeedFilters({ topics: ["a"] }, {})).toBe(false);
+  });
+});
+
+describe("D129 (3), RG31: « Mes thématiques » and « Mes réseaux », the creator's own values, named and retired in one press", () => {
+  it("takes the main topic then the others, the main network line then the others, each once; none when the profile declares none", () => {
+    expect(
+      feedOwnValuesOf(
+        { primaryTopic: "food", secondaryTopics: ["travel", "food"] },
+        [
+          { networkCode: "youtube", isPrimary: false },
+          { networkCode: "instagram", isPrimary: true },
+          { networkCode: "youtube", isPrimary: false },
+        ],
+      ),
+    ).toEqual({
+      topics: ["food", "travel"],
+      networks: ["instagram", "youtube"],
+    });
+    expect(
+      feedOwnValuesOf({ primaryTopic: null, secondaryTopics: [] }, []),
+    ).toEqual({ topics: [], networks: [] });
+  });
+
+  it("is on when the list is exactly the creator's values, whatever the order; a press sets them, a second takes them away", () => {
+    const own = ["food", "travel"];
+    expect(ownPillOn({}, "topics", own)).toBe(false);
+    expect(ownPillOn({ topics: ["travel", "food"] }, "topics", own)).toBe(true);
+    expect(ownPillOn({ topics: ["food"] }, "topics", own)).toBe(false);
+    expect(ownPillOn({}, "topics", [])).toBe(false);
+    const on = toggledOwn({ productSent: true }, "topics", own);
+    expect(on).toEqual({ productSent: true, topics: own });
+    expect(toggledOwn(on, "topics", own)).toEqual({ productSent: true });
+    // another choice of topics made in the dialog: the press puts the creator's own instead
+    expect(toggledOwn({ topics: ["gaming"] }, "topics", own)).toEqual({
+      topics: own,
+    });
+  });
+
+  it("offers the active codes the profile serves: its topics, the formats and the networks they belong to, each once", () => {
+    expect(
+      feedReferencesOf({
+        topics: ["beauty", "food"],
+        formats: [
+          { code: "instagram_reel", networkCode: "instagram" },
+          { code: "instagram_story", networkCode: "instagram" },
+          { code: "ugc_video", networkCode: null },
+          { code: "youtube_video", networkCode: "youtube" },
+        ],
+      }),
+    ).toEqual({
+      topics: ["beauty", "food"],
+      networks: ["instagram", "youtube"],
+      formats: [
+        "instagram_reel",
+        "instagram_story",
+        "ugc_video",
+        "youtube_video",
+      ],
+    });
+  });
+});
+
+describe("D129 (3): the state of the search, a page at a time (RG35, RG36 amended)", () => {
+  it("opens loading, then shows the page answered for the address asked, with its count and its pages", () => {
+    let state: FeedState = initialFeedState("?topics=food");
+    expect(state).toEqual({ phase: "loading", key: "?topics=food" });
+    const response = page([1, 2], { total: 14, pageCount: 2, nextPage: 2 });
+    state = feedReducer(state, {
+      type: "answer",
+      key: "?topics=food",
+      response,
+    });
+    expect(state).toEqual({ phase: "ready", key: "?topics=food", response });
+  });
+
+  it("ignores a late answer: one for another address, one that comes after the page was answered", () => {
+    const asked = feedReducer(initialFeedState(""), {
+      type: "ask",
+      key: "?page=2",
+    });
+    expect(
+      feedReducer(asked, { type: "answer", key: "", response: page([1]) }),
+    ).toBe(asked);
+    expect(feedReducer(asked, { type: "refused", key: "", refusal: {} })).toBe(
+      asked,
+    );
+    const ready = feedReducer(asked, {
+      type: "answer",
+      key: "?page=2",
+      response: page([3], { page: 2, pageCount: 2 }),
+    });
+    expect(
+      feedReducer(ready, {
+        type: "answer",
+        key: "?page=2",
+        response: page([9]),
+      }),
+    ).toBe(ready);
+  });
+
+  it("keeps the delay the API asked on a refusal, and a retry asks the same address again", () => {
+    const refused = feedReducer(initialFeedState(""), {
+      type: "refused",
+      key: "",
+      refusal: { code: "rate_limited", retryAfterSeconds: 30 },
+    });
+    expect(refused).toEqual({
+      phase: "failed",
+      key: "",
+      failure: "rate_limited",
+      retryAfterSeconds: 30,
+    });
+    expect(feedReducer(refused, { type: "ask", key: "" })).toEqual({
+      phase: "loading",
+      key: "",
+    });
+  });
+
+  it("RG30: tells the cards, the feed empty, the feed empty under criteria, and a page past the last one", () => {
+    expect(feedResultKindOf(page([1]), {})).toBe("cards");
+    expect(feedResultKindOf(page([]), {})).toBe("empty");
+    expect(feedResultKindOf(page([]), { productSent: true })).toBe(
+      "empty_filtered",
+    );
+    expect(
+      feedResultKindOf(page([], { total: 3, page: 4, pageCount: 1 }), {}),
+    ).toBe("past_the_end");
   });
 });
 
@@ -365,49 +558,10 @@ describe("L3D-T7: a refusal is told in words, never by a technical code (L3D-A �
       feedFailureOf({ code: "validation_failed", issues: ["page_cap"] }),
     ).toBe("page_cap");
     expect(
-      feedFailureOf({ code: "validation_failed", issues: ["other"] }),
+      feedFailureOf({ code: "validation_failed", issues: ["invalid_filters"] }),
     ).toBe("unavailable");
     expect(feedFailureOf({ code: "not_found" })).toBe("unavailable");
     expect(feedFailureOf({})).toBe("unavailable");
-  });
-
-  it("keeps the delay the API asked, on the first page and on the next one, and a failure of « Voir la suite » keeps the cards", () => {
-    const loading = initialFeedState();
-    expect(
-      feedReducer(loading, {
-        type: "first-failed",
-        sort: "recent",
-        refusal: { code: "rate_limited", retryAfterSeconds: 30 },
-      }),
-    ).toEqual({
-      phase: "failed",
-      sort: "recent",
-      failure: "rate_limited",
-      retryAfterSeconds: 30,
-    });
-    let state = feedReducer(loading, {
-      type: "first",
-      sort: "recent",
-      response: page([1], { total: 2, nextPage: 2 }),
-    });
-    state = feedReducer(state, { type: "more" });
-    state = feedReducer(state, {
-      type: "more-failed",
-      sort: "recent",
-      page: 2,
-      refusal: {},
-    });
-    expect(state).toMatchObject({
-      phase: "ready",
-      nextPage: 2,
-      more: { kind: "failed", failure: "unavailable", retryAfterSeconds: null },
-    });
-    expect(state.phase === "ready" && state.items.length).toBe(1);
-    // The retry asks the same page again.
-    expect(feedReducer(state, { type: "more" })).toMatchObject({
-      more: { kind: "loading" },
-      nextPage: 2,
-    });
   });
 });
 

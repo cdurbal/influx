@@ -59,7 +59,8 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/network-check-view.test.ts": 12,
   "tests/network-icon.test.ts": 15,
   "tests/profile-steps.test.ts": 44,
-  "tests/open-campaigns-view.test.ts": 18,
+  // D129 (3): the address, the chips, the own pills and the pages of the campaign search replace « Voir la suite »
+  "tests/open-campaigns-view.test.ts": 27,
   "tests/recette-data.test.ts": 12,
   "tests/relay-client.test.ts": 7,
   "tests/requests-view.test.ts": 20,

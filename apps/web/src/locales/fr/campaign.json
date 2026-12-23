@@ -70,15 +70,52 @@
       "deadlineShort": "Date limite proche",
       "announce": "Tri : {sort}."
     },
-    "more": "Voir la suite",
-    "moreLoading": "Chargement…",
-    "capReached": "Liste limitée : {count} campagnes affichées sur {total}.",
-    "moreFailed": "La suite n'a pas pu être chargée. Réessayez dans un instant.",
+    "filters": {
+      "title": "Filtres des campagnes",
+      "open": "Filtres",
+      "activeCount": "{count, plural, =0 {Aucun filtre actif} one {# filtre actif} other {# filtres actifs}}",
+      "myTopics": "Mes thématiques",
+      "myTopicsOn": "Mes thématiques : {values}",
+      "myNetworks": "Mes réseaux",
+      "myNetworksOn": "Mes réseaux : {values}",
+      "country": "Pays",
+      "productSent": "Produit envoyé",
+      "topics": "Thématique",
+      "networks": "Réseau",
+      "formats": "Format",
+      "countries": "Pays d'audience visé",
+      "natures": "Nature de la contrepartie",
+      "canApplyGroup": "Candidature",
+      "canApply": "Campagnes auxquelles je peux candidater",
+      "canApplyHelp": "Sans les campagnes closes ni celles où vous avez déjà candidaté.",
+      "apply": "Voir les campagnes",
+      "clear": "Tout effacer",
+      "clearGroup": "Effacer",
+      "close": "Fermer",
+      "listLimit": "Plusieurs choix possibles, {max} au plus.",
+      "pickerCount": "{count} sur {max}",
+      "pickerLimitReached": "Maximum atteint : retirez un choix pour en prendre un autre.",
+      "addCountry": "Ajouter un pays…",
+      "pickerSelected": "Choix retenus",
+      "pickerRemove": "Retirer {label}",
+      "pickerRemoved": "Retiré : {label}.",
+      "noChoices": "Aucun choix disponible pour l'instant.",
+      "referencesFailed": "Les listes de choix ne se sont pas chargées : certains filtres sont momentanément vides.",
+      "referencesRetry": "Recharger les listes"
+    },
+    "criteria": {
+      "country": "Pays : {country}",
+      "canApply": "Je peux candidater",
+      "remove": "Retirer le filtre : {label}"
+    },
+    "capReached": "D'autres campagnes existent : affinez vos filtres pour les atteindre.",
     "closed": "Candidatures closes",
     "empty": {
       "title": "Aucune campagne ouverte pour le moment.",
       "text": "Complétez votre profil : c'est ce que regarde un commercial INFLUXX quand il rapproche une marque d'un créateur.",
-      "profileLink": "Aller à mon profil"
+      "profileLink": "Aller à mon profil",
+      "filtered": "Aucune campagne ne correspond à vos {count, plural, one {# filtre} other {# filtres}}. Retirez un filtre pour voir plus de campagnes.",
+      "clearFilters": "Retirer les filtres"
     },
     "unavailable": "Nous ne parvenons pas à afficher les campagnes pour le moment. Réessayez dans quelques minutes.",
     "forbidden": "Les campagnes ne sont pas accessibles avec l'état actuel de votre compte.",
@@ -96,7 +133,10 @@
       "daysLeft": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : # jour} other {Candidatures : # jours}}",
       "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}",
       "networks": "Réseaux demandés"
-    }
+    },
+    "endOfResults": "Il n'y a plus de campagnes à cette page.",
+    "backToFirst": "Revenir à la première page",
+    "pageAnnounce": "Page {page} sur {total} affichée"
   },
   "usageRights": {
     "warning": "Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager."
@@ -194,8 +234,8 @@
         "1_10": "1–10",
         "11_50": "11–50",
         "51_250": "51–250",
-        "251_1000": "251–1\u202f000",
-        "1001_plus": "1\u202f000+"
+        "251_1000": "251–1 000",
+        "1001_plus": "1 000+"
       }
     },
     "countMore": "{count}+",
@@ -713,16 +753,16 @@
     "male_majority": "Majorité masculine (60 % et plus)"
   },
   "price_band": {
-    "under_100": "Moins de 100\u00a0{currency}",
-    "100_250": "100 à 250\u00a0{currency}",
-    "250_500": "250 à 500\u00a0{currency}",
-    "500_1000": "500 à 1\u202f000\u00a0{currency}",
-    "1000_2500": "1\u202f000 à 2\u202f500\u00a0{currency}",
-    "2500_5000": "2\u202f500 à 5\u202f000\u00a0{currency}",
-    "5000_10000": "5\u202f000 à 10\u202f000\u00a0{currency}",
-    "10000_25000": "10\u202f000 à 25\u202f000\u00a0{currency}",
-    "25000_50000": "25\u202f000 à 50\u202f000\u00a0{currency}",
-    "50000_plus": "50\u202f000\u00a0{currency} et plus"
+    "under_100": "Moins de 100 {currency}",
+    "100_250": "100 à 250 {currency}",
+    "250_500": "250 à 500 {currency}",
+    "500_1000": "500 à 1 000 {currency}",
+    "1000_2500": "1 000 à 2 500 {currency}",
+    "2500_5000": "2 500 à 5 000 {currency}",
+    "5000_10000": "5 000 à 10 000 {currency}",
+    "10000_25000": "10 000 à 25 000 {currency}",
+    "25000_50000": "25 000 à 50 000 {currency}",
+    "50000_plus": "50 000 {currency} et plus"
   },
   "photos": {
     "title": "Photos de la campagne",

@@ -1506,6 +1506,12 @@ describe("RUL-T1, G-RU: no double of 02b §4 comes back", () => {
   });
 });
 
+/**
+ * The case that invents keys scans every source of the front three times: about 4 s alone, past the default 5 s under
+ * the load of the whole suite as the locales grow (D129 (3) added the campaign search's keys).
+ */
+const UNREAD_KEYS_SCAN_TIMEOUT_MS = 20_000;
+
 // RUL-T2 (RUL-01): a text that no source reads is not kept. The reading is found in the text of the sources of the
 // repository (the two fronts, the API that sends the e-mails, the specs, the packages), by the detector of the test-kit.
 describe("RUL-T2: every key of the locales has a reader, in French as in English", () => {
@@ -1539,40 +1545,44 @@ describe("RUL-T2: every key of the locales has a reader, in French as in English
     ).toEqual([]);
   });
 
-  it("sees a key that nothing reads, a group read by value that lost its values, and a key of one language alone", () => {
-    // built here, so that this very file is not the reader of the keys it invents
-    const group = ["never", "Read"].join("");
-    const stale = ["stale", "List"].join("");
-    const leaf = ["zz", "Title"].join("");
-    const fr = localeOf("fr");
-    const withNobodysKey = {
-      ...fr,
-      account: { ...(fr.account as object), [group]: { [leaf]: "x" } },
-    };
-    expect(
-      findUnreadLocaleKeys({
-        locale: withNobodysKey,
-        sources,
-        valueGroups: VALUE_KEY_GROUPS,
-        exempt: PINNED_KEYS,
-      }),
-    ).toEqual([`account.${group}.${leaf}`]);
-    expect(
-      findUnreadLocaleKeys({
-        locale: {
-          ...fr,
-          account: { ...(fr.account as object), [stale]: { [leaf]: "x" } },
-        },
-        sources,
-        valueGroups: [...VALUE_KEY_GROUPS, `account.${stale}`],
-        exempt: PINNED_KEYS,
-      }),
-    ).toEqual([`account.${stale}.${leaf}`]);
-    expect(
-      findLocaleKeyGaps(fr, {
+  it(
+    "sees a key that nothing reads, a group read by value that lost its values, and a key of one language alone",
+    () => {
+      // built here, so that this very file is not the reader of the keys it invents
+      const group = ["never", "Read"].join("");
+      const stale = ["stale", "List"].join("");
+      const leaf = ["zz", "Title"].join("");
+      const fr = localeOf("fr");
+      const withNobodysKey = {
         ...fr,
-        account: { ...(fr.account as object), [group]: "x" },
-      }),
-    ).toHaveLength(1);
-  });
+        account: { ...(fr.account as object), [group]: { [leaf]: "x" } },
+      };
+      expect(
+        findUnreadLocaleKeys({
+          locale: withNobodysKey,
+          sources,
+          valueGroups: VALUE_KEY_GROUPS,
+          exempt: PINNED_KEYS,
+        }),
+      ).toEqual([`account.${group}.${leaf}`]);
+      expect(
+        findUnreadLocaleKeys({
+          locale: {
+            ...fr,
+            account: { ...(fr.account as object), [stale]: { [leaf]: "x" } },
+          },
+          sources,
+          valueGroups: [...VALUE_KEY_GROUPS, `account.${stale}`],
+          exempt: PINNED_KEYS,
+        }),
+      ).toEqual([`account.${stale}.${leaf}`]);
+      expect(
+        findLocaleKeyGaps(fr, {
+          ...fr,
+          account: { ...(fr.account as object), [group]: "x" },
+        }),
+      ).toHaveLength(1);
+    },
+    UNREAD_KEYS_SCAN_TIMEOUT_MS,
+  );
 });

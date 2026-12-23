@@ -70,15 +70,52 @@
       "deadlineShort": "Deadline soon",
       "announce": "Sorted by: {sort}."
     },
-    "more": "Show more",
-    "moreLoading": "Loading…",
-    "capReached": "List limited: {count} campaigns shown out of {total}.",
-    "moreFailed": "More campaigns could not be loaded. Try again in a moment.",
+    "filters": {
+      "title": "Campaign filters",
+      "open": "Filters",
+      "activeCount": "{count, plural, =0 {No active filter} one {# active filter} other {# active filters}}",
+      "myTopics": "My topics",
+      "myTopicsOn": "My topics: {values}",
+      "myNetworks": "My networks",
+      "myNetworksOn": "My networks: {values}",
+      "country": "Country",
+      "productSent": "Product sent",
+      "topics": "Topic",
+      "networks": "Network",
+      "formats": "Format",
+      "countries": "Target audience country",
+      "natures": "Type of consideration",
+      "canApplyGroup": "Application",
+      "canApply": "Campaigns I can apply to",
+      "canApplyHelp": "Without closed campaigns or those you have already applied to.",
+      "apply": "Show campaigns",
+      "clear": "Clear all",
+      "clearGroup": "Clear",
+      "close": "Close",
+      "listLimit": "Several choices possible, {max} at most.",
+      "pickerCount": "{count} of {max}",
+      "pickerLimitReached": "Limit reached: remove a choice to pick another.",
+      "addCountry": "Add a country…",
+      "pickerSelected": "Selected choices",
+      "pickerRemove": "Remove {label}",
+      "pickerRemoved": "Removed: {label}.",
+      "noChoices": "No choice available for now.",
+      "referencesFailed": "The lists of choices did not load: some filters are empty for now.",
+      "referencesRetry": "Reload the lists"
+    },
+    "criteria": {
+      "country": "Country: {country}",
+      "canApply": "I can apply",
+      "remove": "Remove the filter: {label}"
+    },
+    "capReached": "More campaigns exist: narrow your filters to reach them.",
     "closed": "Applications closed",
     "empty": {
       "title": "No open campaign for now.",
       "text": "Complete your profile: it is what an INFLUXX account manager looks at when matching a brand with a creator.",
-      "profileLink": "Go to my profile"
+      "profileLink": "Go to my profile",
+      "filtered": "No campaign matches your {count, plural, one {# filter} other {# filters}}. Remove a filter to see more campaigns.",
+      "clearFilters": "Remove the filters"
     },
     "unavailable": "We cannot show the campaigns right now. Please try again in a few minutes.",
     "forbidden": "Campaigns are not available with the current state of your account.",
@@ -96,7 +133,10 @@
       "daysLeft": "{days, plural, =0 {Applications: last day} one {Applications: # day} other {Applications: # days}}",
       "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}",
       "networks": "Requested networks"
-    }
+    },
+    "endOfResults": "There are no more campaigns on this page.",
+    "backToFirst": "Back to the first page",
+    "pageAnnounce": "Page {page} of {total} shown"
   },
   "usageRights": {
     "warning": "What becomes of your content: this campaign requires unlimited worldwide paid media rights. Your content may be used with no time or country limit. Check these conditions before you commit."
@@ -713,16 +753,16 @@
     "male_majority": "Mostly male (60% or more)"
   },
   "price_band": {
-    "under_100": "Under 100\u00a0{currency}",
-    "100_250": "100 to 250\u00a0{currency}",
-    "250_500": "250 to 500\u00a0{currency}",
-    "500_1000": "500 to 1,000\u00a0{currency}",
-    "1000_2500": "1,000 to 2,500\u00a0{currency}",
-    "2500_5000": "2,500 to 5,000\u00a0{currency}",
-    "5000_10000": "5,000 to 10,000\u00a0{currency}",
-    "10000_25000": "10,000 to 25,000\u00a0{currency}",
-    "25000_50000": "25,000 to 50,000\u00a0{currency}",
-    "50000_plus": "50,000\u00a0{currency} or more"
+    "under_100": "Under 100 {currency}",
+    "100_250": "100 to 250 {currency}",
+    "250_500": "250 to 500 {currency}",
+    "500_1000": "500 to 1,000 {currency}",
+    "1000_2500": "1,000 to 2,500 {currency}",
+    "2500_5000": "2,500 to 5,000 {currency}",
+    "5000_10000": "5,000 to 10,000 {currency}",
+    "10000_25000": "10,000 to 25,000 {currency}",
+    "25000_50000": "25,000 to 50,000 {currency}",
+    "50000_plus": "50,000 {currency} or more"
   },
   "photos": {
     "title": "Campaign photos",

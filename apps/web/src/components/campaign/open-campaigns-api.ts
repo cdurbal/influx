@@ -15,6 +15,7 @@ import {
   type OpenCampaignRecordResponse,
   type OpenCampaignSort,
   type OpenCampaignsResponse,
+  type OpenCampaignsSearchBody,
 } from "@influx/contracts/open-campaigns";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 
@@ -31,6 +32,21 @@ export function readOpenCampaigns(
     openCampaignsResponseSchema,
     undefined,
     { sort, page: String(page) },
+  );
+}
+
+/**
+ * One page of the feed under its filters (D129 (3), RG27): the filters, the sort and the rank of the page in a body,
+ * the codes of a list never fitting the plain query of the relay; the count and `pageCount` in the answer.
+ */
+export function searchOpenCampaigns(
+  body: OpenCampaignsSearchBody,
+): Promise<RelayResult<OpenCampaignsResponse>> {
+  return callRelay(
+    "POST",
+    `${OPEN_CAMPAIGNS_PATH}/search`,
+    openCampaignsResponseSchema,
+    body,
   );
 }
 
