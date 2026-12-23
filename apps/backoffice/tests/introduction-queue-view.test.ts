@@ -403,4 +403,36 @@ describe("the dashboard of queue 8 (RG107)", () => {
     expect(reasonWords("other")).toBe("Autre");
     expect(reasonWords("unknown_code")).toBe("unknown_code");
   });
+
+  it("words every active refusal reason, each differently", () => {
+    const codes = [
+      "off_brief",
+      "motive_insufficient",
+      "contact_details_in_text",
+      "campaign_closed",
+      "creator_unavailable",
+      "duplicate",
+      "account_unavailable",
+      "suspected_circumvention",
+      "other",
+      "not_retained",
+      "application_off_brief",
+      "application_contact_details",
+      "application_motive_insufficient",
+      "application_formats_mismatch",
+      "application_profile_outdated",
+      "application_audience_mismatch",
+      "application_already_in_progress",
+      "application_unlawful_content",
+      "application_other",
+      "application_not_retained",
+    ];
+    expect(codes).toHaveLength(20);
+    const words = codes.map((c) => reasonWords(c));
+    for (const [i, c] of codes.entries()) {
+      expect(words[i]).not.toBe(c);
+      expect(words[i]?.trim()).not.toBe("");
+    }
+    expect(new Set(words).size).toBe(20);
+  });
 });
