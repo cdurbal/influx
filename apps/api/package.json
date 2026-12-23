@@ -18,6 +18,7 @@
     "db:staging-demo-accounts": "node --env-file=.env.local scripts/seed-staging-demo-accounts.ts",
     "db:staging-introduction-cycle": "node --env-file=.env.local scripts/replay-introduction-cycle.ts",
     "db:staging-introduction-filing": "node --env-file=.env.local scripts/replay-introduction-cycle.ts --file",
+    "db:staging-introduction-decision": "node --env-file=.env.local scripts/replay-introduction-cycle.ts --decide",
     "db:staging-fake-profiles": "node --env-file=.env.local scripts/seed-staging-fake-profiles.ts",
     "db:publish-terms": "node scripts/publish-terms.ts",
     "db:publish-terms:staging": "node --env-file=.env.local scripts/publish-terms.ts --target=staging",

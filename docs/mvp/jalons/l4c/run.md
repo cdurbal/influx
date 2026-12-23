@@ -12,6 +12,6 @@
 | fix-1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | 20 active refusal codes each have a distinct FR label; floor 17->18 |
 | fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | fait | creator_unavailable/account_unavailable speak for INFLUXX in 4 files; RG83, CA23 amended; case + floor 5 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Alertes en tête, mesures sous le tableau (prop below), partie repliée par origine en CSS max-xl, lead sans montant |
-| 07 | 07.md | commit | sonnet | high | testeur | à faire | L4C-E1 ≤ 20 s ; --decide joué sur staging à la clôture seulement |
+| 07 | 07.md | commit | sonnet | high | testeur | fait | E1 spec: 2 agents, 1 entry, refusal read by brand, creator nothing (unrun, no Chromium); decide mode rolled back, local green |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

@@ -1,25 +1,28 @@
-// Queue 8 in the backoffice, the decision screen of one introduction (docs/mvp/11 RG27 to RG37; 13 RG32, RG33; 15 C1,
-// C2; 17b §2.5, §3.1, I10; jalons/l4c, line 05, budget L4C-E1), in French only (the backoffice has no English before
-// D36): an agent opens an introduction from the list (which takes it in charge and writes ONE line
-// `introduction.reviewed`), reads the five blocks in the order of RG32, the texts the brand wrote exactly as written
-// (markup shown as text, a hidden bidirectional control kept), the contact written in them pointed at by type and
-// position and never repeated; a second agent reads the same introduction, the first one named, with nothing to act
-// on; the first gives the hand back, then takes it again and refuses it with a typed reason (line 06): it leaves the list. The brand and the creator are written by the base (their screens are not under
-// test); the words are the locale file's, never copies. No amount, no tariff, no commission anywhere (D48, D78).
-import { randomInt, randomUUID } from "node:crypto";
+// Queue 8 in the backoffice, the decision screen of one introduction (docs/mvp/11 RG27 to RG37; 13 RG29, RG32, RG33,
+// RG45; 15 C1, C2; 17b §2.5, §3.1, I10; 18 TM3.1, TM3.6; jalons/l4c, lines 05 to 07, budget L4C-E1), in French only
+// (the backoffice has no English before D36): the brand files a contact request; an agent opens it from the list
+// (which takes it in charge and writes ONE line `introduction.reviewed`), reads the five blocks in the order of RG32,
+// the texts the brand wrote exactly as written (markup shown as text, a hidden bidirectional control kept), the contact
+// written in them pointed at by type and position and never repeated, and the delay in clear; a second agent opens the
+// same entry: « déjà prise en charge par ⟨nom⟩ », the delay too, nothing to act on; the first gives the hand back, takes
+// it again and refuses it with a typed reason (line 06): it leaves the list. Then the brand reads the refusal and its
+// neutral message in « Demandes », and the creator, the party aimed at, has nothing: not a row, not a page, an
+// identifier answered as one that is nobody's (RG45, C(18)). The brand and the creator are members signed in by the
+// base (their sign-up is not under test), their screens are the ones read; the words are the locale files', never
+// copies. No amount, no tariff, no commission anywhere (D48, D78).
+import { randomUUID, randomInt } from "node:crypto";
+import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
 import { messages as bo } from "../../backoffice/src/messages/fr";
+import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import {
-  retireInternals,
-  runTag,
-  seedInternal,
-  seedSignup,
-} from "./support/backoffice";
+import { retireInternals, seedInternal } from "./support/backoffice";
+import { removeOwnCampaigns } from "./support/campaign-cleanup";
 import { watchClaimCalls } from "./support/claim-calls";
+import { removeOwnSelections, signedInBrand } from "./support/creator-search";
 import { removeIntroductionsOf } from "./support/introductions";
-import { expect, test } from "./support/journey";
+import { expect, open, test } from "./support/journey";
 import { expectNoPrice } from "./support/no-price";
-import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { BACKOFFICE_ORIGIN, WEB_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
 
 const R = bo.introductionReview;
@@ -29,6 +32,8 @@ const accounts: string[] = [];
 
 test.afterAll(async () => {
   await removeIntroductionsOf(accounts);
+  await removeOwnSelections();
+  await removeOwnCampaigns();
   await retireInternals();
 });
 
@@ -36,33 +41,34 @@ test.afterAll(async () => {
 const PITCH =
   "Bonjour <b>équipe</b> & merci\nÉcrivez-moi : jean.dupont@exemple.fr\n‮fin‬";
 
-test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads its five blocks and the texts as written, a second agent reads it with the first one named, the first gives the hand back, then refuses it with a typed reason and it leaves the list (11 RG32; 13 RG83; 15 C1; 17b §2.5, §3.1)", async ({
+test("L4C-E1, L4C-05, L4C-06, L4C-07, E16.1-T06: two agents open one entry, the first takes it and the second reads « déjà prise en charge par » with the delay, the first refuses with a typed reason, the brand reads the refusal and its neutral message, the creator has nothing (11 RG32; 13 RG29, RG45; 15 C1; 17b §2.5, §3.1; 18 TM3.1, TM3.6)", async ({
   page,
   browser,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const tag = runTag("in");
-  const brandId = await seedSignup({
-    tag,
-    role: "advertiser",
-    countryCode: "FR",
-    language: "fr",
-    consent: true,
+  // The two members, each in a context of its own (their cookies are not the agents'): the brand with a published
+  // profile, the creator with the storefront the sign-up writes.
+  const brandContext = await browser.newContext({
+    baseURL: WEB_ORIGIN,
+    viewport: { width: 1280, height: 900 },
   });
-  const creatorId = await seedSignup({
-    tag,
+  const creatorContext = await browser.newContext({
+    baseURL: WEB_ORIGIN,
+    viewport: { width: 1280, height: 900 },
+  });
+  const brandPage = await brandContext.newPage();
+  const creatorPage = await creatorContext.newPage();
+  const { accountId: brandId } = await signedInBrand(brandPage, "fr");
+  const { accountId: creatorId } = await seedMember(creatorPage, {
     role: "creator",
-    countryCode: "FR",
     language: "fr",
-    consent: true,
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
   });
   accounts.push(brandId, creatorId);
   const reference = `MER-2097-${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
   const introductionId = randomUUID();
   await withSql(async (sql) => {
-    await sql`
-      insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
-      values (${creatorId}, profiles.new_creator_alias(), 'FR')`;
     await sql`
       insert into matching.introductions
         (id, reference, origin, advertiser_account_id, creator_account_id,
@@ -109,6 +115,9 @@ test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads i
   await expect(page.locator("[data-decision-facts]")).toContainText(
     /Vous avez pris cette entrée en charge à \d{2} h \d{2}/,
   );
+  // The delay is written in clear (13 RG31; TM3.5): the word of the line, then the instant.
+  const due = bo.queueReview.head.due("").trim();
+  await expect(page.locator("[data-decision-facts]")).toContainText(due);
   await expect(page.locator("main")).toContainText(
     /Consultation enregistrée : .+, /,
   );
@@ -222,9 +231,15 @@ test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads i
   await expect(other.locator("[data-decision-facts]")).toContainText(
     /Déjà prise en charge par .*Alice.* depuis \d{2} h \d{2}/,
   );
+  await expect(other.locator("[data-decision-facts]")).toContainText(due);
   await expect(
     other.getByRole("region", { name: R.sections.written, exact: true }),
   ).toBeVisible();
+  for (const label of [R.decision.approve, R.decision.reject]) {
+    await expect(
+      other.getByRole("button", { name: label, exact: true }),
+    ).toHaveCount(0);
+  }
   await expect(
     other.getByRole("button", { name: bo.queueReview.decision.release }),
   ).toHaveCount(0);
@@ -292,4 +307,56 @@ test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads i
   await expect(
     page.getByRole("link", { name: Q.openEntryOf(brandName, reference) }),
   ).toHaveCount(0);
+
+  // L4C-07: the brand, the author, reads the refusal and its typed message; the agent is not named in it.
+  const fr = frIntroductions.requests;
+  await open(brandPage, "/fr/mises-en-relation/demandes");
+  const request = brandPage.locator(`[data-request-id="${introductionId}"]`);
+  await expect(request).toHaveAttribute("data-request", "refused");
+  await expect(request.locator("[data-request-badge]")).toHaveText(
+    fr.badge.refused,
+  );
+  await expect(request.locator("[data-request-state]")).toHaveText(
+    fr.state.refused.replace("{reason}", fr.reason.contact_details_in_text),
+  );
+  const brandRead = await brandPage.locator("main").innerText();
+  expect(brandRead).not.toContain("Alice");
+  expectNoPrice(brandRead, "requests, refused, fr, 1280");
+
+  // The creator, the party aimed at, has nothing (C(18)): the brand's page is not its own (it is sent home), its
+  // applications hold no line of it, and the identifier is answered as one that is nobody's, same status, same body.
+  await open(creatorPage, "/fr/mises-en-relation/demandes");
+  await expect(creatorPage).not.toHaveURL(/mises-en-relation\/demandes/);
+  await expect(creatorPage.locator("[data-request-id]")).toHaveCount(0);
+  await open(creatorPage, "/fr/candidatures");
+  await expect(creatorPage.locator("[data-application-id]")).toHaveCount(0);
+  const creatorRead = await creatorPage.locator("main").innerText();
+  for (const trace of [
+    reference,
+    introductionId,
+    fr.reason.contact_details_in_text,
+  ]) {
+    expect(creatorRead).not.toContain(trace);
+  }
+  const list = await creatorPage.request.get("/api/v1/me/introductions");
+  expect(list.status()).toBe(200);
+  expect(await list.text()).not.toContain(introductionId);
+  const answer = async (id: string) => {
+    const response = await creatorPage.request.get(
+      `/api/v1/me/introductions/${id}`,
+    );
+    return {
+      status: response.status(),
+      body: (await response.text()).replace(
+        /"requestId":"[^"]*"/,
+        '"requestId":"-"',
+      ),
+    };
+  };
+  const unknown = await answer(randomUUID());
+  expect(unknown.status).toBe(404);
+  expect(await answer(introductionId)).toEqual(unknown);
+
+  await brandContext.close();
+  await creatorContext.close();
 });
