@@ -291,6 +291,83 @@ export function teamSelectionDeadlineAlerts(overdue: {
     : [];
 }
 
+/**
+ * AL1 to AL3 of queue 8 (15 §F A1 to A3; jalons/l4c/modele.md §5; 0421), as the counters door counted them
+ * under the mask of 13 RG35: AL1 entries never claimed past their claim target; AL2 entries past their
+ * escalation point (the door counts them for the admins only); AL3 claims expired without a release nor a
+ * decision: the caller's own for an agent (`lock_holder`), the whole team's for an administrator once past
+ * the threshold of the table. A count null (definition inactive, or not the caller's) or zero raises nothing.
+ */
+export function introductionQueueAlerts(
+  counters: {
+    neverClaimed: number | null;
+    neverClaimedSince: string | null;
+    escalated: number | null;
+    escalatedSince: string | null;
+    orphanedMine: number | null;
+    orphanedMineSince: string | null;
+    orphaned: number | null;
+    orphanedSince: string | null;
+  },
+  visible: { al1: boolean; al2: boolean; al3: boolean; admin: boolean },
+): Alert[] {
+  const alerts: Alert[] = [];
+  const push = (
+    code: "AL1" | "AL2" | "AL3",
+    cause:
+      | "introduction_never_claimed"
+      | "introduction_escalated"
+      | "introduction_claim_orphaned",
+    count: number | null,
+    since: string | null,
+  ): void => {
+    if (count !== null && count > 0) {
+      alerts.push({
+        code,
+        cause,
+        destination: null,
+        setting: null,
+        count,
+        since,
+      });
+    }
+  };
+  if (visible.al1) {
+    push(
+      "AL1",
+      "introduction_never_claimed",
+      counters.neverClaimed,
+      counters.neverClaimedSince,
+    );
+  }
+  if (visible.al2) {
+    push(
+      "AL2",
+      "introduction_escalated",
+      counters.escalated,
+      counters.escalatedSince,
+    );
+  }
+  if (visible.al3) {
+    if (visible.admin) {
+      push(
+        "AL3",
+        "introduction_claim_orphaned",
+        counters.orphaned,
+        counters.orphanedSince,
+      );
+    } else {
+      push(
+        "AL3",
+        "introduction_claim_orphaned",
+        counters.orphanedMine,
+        counters.orphanedMineSince,
+      );
+    }
+  }
+  return alerts;
+}
+
 /** A number of a threshold, or the starting value of its document when absent. */
 export function thresholdNumber(
   threshold: Record<string, unknown> | undefined,

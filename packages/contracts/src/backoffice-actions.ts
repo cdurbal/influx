@@ -693,6 +693,10 @@ export type SuppressionLiftResponse = z.infer<
 
 /** The alerts of RG104 evaluated at J8 (0130 catalogue): all state alerts, derived at each read. */
 export const ALERT_CODES = [
+  // queue 8 (15 §F A1 to A3; 0421, l4c/modele.md §5)
+  "AL1",
+  "AL2",
+  "AL3",
   "AL21",
   "AL22",
   "AL23",
@@ -734,6 +738,10 @@ export const ALERT_CAUSES = [
   "k_blocked_share",
   // AL23 (15 §F; 0330): requests of queue 9 left open past their deadline
   "selection_past_deadline",
+  // AL1 to AL3 (15 §F; 0421): queue 8, never claimed, escalated, a claim expired without release nor decision
+  "introduction_never_claimed",
+  "introduction_escalated",
+  "introduction_claim_orphaned",
 ] as const;
 
 export const alertSchema = z.strictObject({

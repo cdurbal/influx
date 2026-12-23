@@ -153,6 +153,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65
   "db-tests/team-selection-queue-route.test.ts": 13,
+  "db-tests/introduction-queue-route.test.ts": 13,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes

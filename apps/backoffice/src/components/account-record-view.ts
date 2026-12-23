@@ -11,7 +11,7 @@ import type { AccountEntry } from "@influx/contracts/backoffice-queues";
 import type { AccountBadgeRow } from "@influx/contracts/verification";
 import { messages } from "@/messages/fr";
 import { fieldLabel } from "./queue-review-facts";
-import { entryHrefOf, sectionOfQueue } from "./bo-nav";
+import { entryHrefOf, isRailQueue, sectionOfQueue } from "./bo-nav";
 import {
   countryName,
   formatDate,
@@ -146,7 +146,10 @@ export function todoRowsOf(
   entries: readonly AccountEntry[],
   now: Date,
 ): TodoRow[] {
-  return entries.map((entry) => {
+  return entries.flatMap((entry) => {
+    // queue 8 has no screen of the rail before L4C 04
+    const queue = entry.queue;
+    if (!isRailQueue(queue)) return [];
     const holder =
       entry.holder === null
         ? t.todo.free
@@ -157,8 +160,8 @@ export function todoRowsOf(
           );
     return {
       id: `${entry.queue}:${entry.entryId}`,
-      href: entryHrefOf(entry.queue, entry.entryId),
-      title: messages.nav[sectionOfQueue(entry.queue)],
+      href: entryHrefOf(queue, entry.entryId),
+      title: messages.nav[sectionOfQueue(queue)],
       facts: [
         {
           key: "since",

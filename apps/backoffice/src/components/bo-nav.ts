@@ -286,8 +286,14 @@ export type QueueCounters = Readonly<{
   sections: Readonly<Partial<Record<SectionKey, QueueCount>>>;
 }>;
 
+/**
+ * The queues of the overview that have a screen of the rail. Queue 8 (`introductions`, L4C 02) is served by
+ * apps/api before its screen exists (L4C 04): it is left out of the rail, the home and the records until then.
+ */
+export type RailQueueCode = Exclude<OverviewQueueCode, "introductions">;
+
 /** The sub-entry of each queue of the overview (15 RG29). */
-const OVERVIEW_SECTIONS: Readonly<Record<OverviewQueueCode, SectionKey>> = {
+const OVERVIEW_SECTIONS: Readonly<Record<RailQueueCode, SectionKey>> = {
   profiles_advertiser: "brandReviewQueue",
   profiles_creator: "creatorReviewQueue",
   portfolio_moderation: "portfolioQueue",
@@ -299,8 +305,13 @@ const OVERVIEW_SECTIONS: Readonly<Record<OverviewQueueCode, SectionKey>> = {
   team_selection: "teamSelectionQueue",
 };
 
+/** A queue of the overview with a screen of the rail. */
+export function isRailQueue(queue: OverviewQueueCode): queue is RailQueueCode {
+  return Object.hasOwn(OVERVIEW_SECTIONS, queue);
+}
+
 /** The sub-entry of a queue of the overview. */
-export function sectionOfQueue(queue: OverviewQueueCode): SectionKey {
+export function sectionOfQueue(queue: RailQueueCode): SectionKey {
   return OVERVIEW_SECTIONS[queue];
 }
 
@@ -320,6 +331,8 @@ export function hrefOfSection(
 
 /** The address of one entry of a queue: its decision screen. */
 export function entryHrefOf(queue: OverviewQueueCode, entryId: string): string {
+  // queue 8 has no screen of the rail before L4C 04: the home, never an address that throws
+  if (!isRailQueue(queue)) return "/";
   return `${hrefOfSection(sectionOfQueue(queue))}/${entryId}`;
 }
 
@@ -336,7 +349,9 @@ export function pairCountOf(pairs: { brevo: number; apollo: number }): number {
 export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
   const sections: Partial<Record<SectionKey, QueueCount>> = {};
   for (const { queue, pending, overdue } of overview.queues) {
-    sections[OVERVIEW_SECTIONS[queue]] = { count: pending, late: overdue };
+    if (isRailQueue(queue)) {
+      sections[OVERVIEW_SECTIONS[queue]] = { count: pending, late: overdue };
+    }
   }
   sections.syncFailures = {
     count: pairCountOf(overview.syncFailures),

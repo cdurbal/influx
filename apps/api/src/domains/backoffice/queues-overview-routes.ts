@@ -31,6 +31,7 @@ import {
   type QueueAttentionResponse,
   type QueueOverviewResponse,
 } from "@influx/contracts/backoffice-queues";
+import { INTRODUCTIONS_QUEUE } from "@influx/contracts/backoffice-introductions";
 import { CAMPAIGN_REVIEW_QUEUE } from "@influx/contracts/campaign-review";
 import {
   CREATOR_REVIEW_QUEUE,
@@ -59,6 +60,10 @@ import {
   listTeamSelectionRequestsPage,
   readTeamSelectionCounters,
 } from "./team-selection-queue/repository.ts";
+import {
+  listIntroductionQueue,
+  readIntroductionCounters,
+} from "./introduction-queue/repository.ts";
 import { listDisputes } from "./verification-disputes/repository.ts";
 import { listIdentifierChanges } from "./verification-identifier-changes/repository.ts";
 import { listEntries as listVerificationEntries } from "./verification-queues/repository.ts";
@@ -71,6 +76,7 @@ export type BackofficeQueuesOverviewDependencies = { database: ApiDatabase };
 const PROFILES_CREATOR: OverviewQueueCode = CREATOR_REVIEW_QUEUE;
 const PORTFOLIO_MODERATION: OverviewQueueCode = PORTFOLIO_REVIEW_QUEUE;
 const CAMPAIGNS: OverviewQueueCode = CAMPAIGN_REVIEW_QUEUE;
+const INTRODUCTIONS: OverviewQueueCode = INTRODUCTIONS_QUEUE;
 
 /** The counters a queue's repository returns (15 RG28), with its delay (RG38). */
 type CountersRow = {
@@ -141,6 +147,11 @@ async function overviewQueues(
       TEAM_SELECTION_QUEUE,
       overviewOf(TEAM_SELECTION_QUEUE, selection),
     );
+  }
+  // queue 8 (L4C 02): its counters door, under the mask of 13 RG35
+  const introductions = await readIntroductionCounters(tx);
+  if (introductions !== null) {
+    found.set(INTRODUCTIONS, overviewOf(INTRODUCTIONS, introductions));
   }
   return OVERVIEW_QUEUE_CODES.flatMap((code) => {
     const counters = found.get(code);
@@ -306,6 +317,31 @@ async function attentionLines(
       selection.items,
       (row) => row.brandName,
       selection.resumeAfter !== null,
+    ),
+  );
+  // queue 8 (L4C 02): its list door, the first page (50, read deeper than 20); the label is the trading name,
+  // else the alias. The door serves no claim start (no `matching` table is read outside the doors): the
+  // claim of a line is undated here (EC-L4C-02-3); an entry without a deadline (an INFLUXX proposal) is left out.
+  const introductions = await listIntroductionQueue(tx, { ...filter });
+  const introductionRows = introductions.items.flatMap((row) =>
+    row.slaDueAt === null
+      ? []
+      : [
+          {
+            id: row.id,
+            slaDueAt: row.slaDueAt,
+            claimedAt: null,
+            label: row.tradingName ?? row.creatorAlias,
+          },
+        ],
+  );
+  const introductionPage = cut(introductionRows);
+  lines.push(
+    linesOf(
+      INTRODUCTIONS,
+      introductionPage.rows,
+      (row) => row.label,
+      introductionPage.more || introductions.more,
     ),
   );
   return lines;

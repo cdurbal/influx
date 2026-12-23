@@ -560,6 +560,13 @@ export const messages = {
       // AL23 (0330): the requests of queue 9 left open past their deadline
       selection_past_deadline: (_destination: string, count: number) =>
         `${count} demande${count > 1 ? "s" : ""} de sélection par l’équipe INFLUXX hors délai : prenez-${count > 1 ? "les" : "la"} en charge ou clôturez-${count > 1 ? "les" : "la"} avec un motif.`,
+      // AL1 to AL3 (0421): queue 8, the introductions to review
+      introduction_never_claimed: (_destination: string, count: number) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation jamais prise${count > 1 ? "s" : ""} en charge dans le délai cible.`,
+      introduction_escalated: (_destination: string, count: number) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation hors délai depuis le seuil d’escalade : à répartir dans l’équipe.`,
+      introduction_claim_orphaned: (_destination: string, count: number) =>
+        `${count} prise${count > 1 ? "s" : ""} en charge de mise en relation échue${count > 1 ? "s" : ""} sans décision ni main rendue.`,
     } as Readonly<
       Record<
         string,

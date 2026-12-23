@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | File 8 par portes 0421, RG35 en base ; dossier sans tarif (D78) ; introduction.reviewed seule ligne ; 4e éclat e2e |
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | file 8 lue sous masque RG35 (liste, compteurs, mesures, contexte, candidats), aucun montant ni taux ; portes definer intro_owner, EXECUTE agent/admin aal2 seuls |
-| 02 | 02.md | commit | opus | high | dev-react-node | à faire | Prise conditionnelle, 409 au nom du titulaire ; une ouverture = un introduction.reviewed ; T15 |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | queue 8 list/open/release/force-release via 0409/0421 doors only; conditional claim, 2nd agent read-only then 409 named; RG35 404; raw texts; T15 bounds |
 | 03 | 03.md | commit | opus | xhigh | dev-react-node | à faire | Révélation : deux acceptations + confirmation + R frais ; refus typé, la partie visée n'apprend rien (C(18)) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Gabarit écran 16, hors délai en tête, délai en clair ; aucune règle dans un composant |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Cinq blocs RG32 sans tarif ; texte brut ; second agent en lecture seule |
