@@ -257,10 +257,13 @@ export const PROFILE_BAR_NOTE_CLASSES = "text-xs text-text-secondary";
 export const PROFILE_NAME_CLASSES =
   "font-display text-sm font-bold text-text-primary";
 
-/** « Profil {alias} » and the icon « Profil vérifié » beside it (E02b.1-S03, E15.1-S08; D102), on one line. */
+/**
+ * « Profil {alias} », the logos of its networks (D129 (1)) and the icon « Profil vérifié » (E02b.1-S03, E15.1-S08;
+ * D102), on one line that wraps on a narrow screen rather than squeezing the alias.
+ */
 export const PROFILE_NAME_ROW_CLASSES = cn(
   PROFILE_NAME_CLASSES,
-  "flex items-center gap-2",
+  "flex flex-wrap items-center gap-2",
 );
 
 /** The icon « Profil vérifié »: 16 px, the verified tint (the mockup's `.i--sm`); its name is read, never seen. */
@@ -286,7 +289,11 @@ export const PROFILE_PASTILLE_CLASSES = cn(
 /** « Profil {alias} » over the seniority (the mockup's `.t-card`), the two one under the other. */
 export const PROFILE_WHO_BODY_CLASSES = "flex min-w-0 flex-col";
 
-export const PROFILE_WHO_NAME_CLASSES = CARD_TITLE;
+/** « Profil {alias} » in the line of who, then the logos of its networks (D129 (1)); it wraps on a narrow screen. */
+export const PROFILE_WHO_NAME_CLASSES = cn(
+  CARD_TITLE,
+  "flex flex-wrap items-center gap-2",
+);
 
 /** « Sur INFLUXX depuis … · Chiffres mis à jour le … » (S17): the mockup's `sm c2`. */
 export const PROFILE_WHO_TEXT_CLASSES = "text-sm text-text-secondary";

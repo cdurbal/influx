@@ -229,6 +229,7 @@
     "title": "Anonymous profile",
     "anonymous": "Anonymous profile: no identity is visible before an introduction.",
     "verified": "Verified profile",
+    "networks": "Declared networks",
     "onInfluxxSince": "On INFLUXX since {month}",
     "region": "Region of residence",
     "loading": "Opening the profile…",

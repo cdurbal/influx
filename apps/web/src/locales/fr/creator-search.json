@@ -229,6 +229,7 @@
     "title": "Profil anonyme",
     "anonymous": "Profil anonyme : aucune identité visible avant la mise en relation.",
     "verified": "Profil vérifié",
+    "networks": "Réseaux déclarés",
     "onInfluxxSince": "Sur INFLUXX depuis {month}",
     "region": "Région de résidence",
     "loading": "Ouverture du profil…",

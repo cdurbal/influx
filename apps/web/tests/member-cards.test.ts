@@ -8,6 +8,10 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  NetworkLogos,
+  mainNetworkFirst,
+} from "@/components/member/NetworkLogos";
+import {
   PhotoNetworks,
   distinctCodes,
 } from "@/components/member/PhotoNetworks";
@@ -19,7 +23,10 @@ import {
 import {
   PHOTO_ARROW_CLASSES,
   PHOTO_CARD_CLASSES,
+  PHOTO_CARD_NETWORKS_CLASSES,
   PHOTO_DOTS_CLASSES,
+  PHOTO_NETWORK_CLASSES,
+  PHOTO_NETWORK_ICON_CLASSES,
   photoBadgeClasses,
   photoDotClasses,
   photoHeartClasses,
@@ -339,5 +346,88 @@ describe("RUB-T9: the card of the feed (C48)", () => {
       "tiktok",
       "instagram",
     ]);
+  });
+});
+
+// D129 (1) and (2), founder 2026-12-23: the logos of the networks right after the alias, and the chips on a photo on
+// the soft scrim, their glyph shadowed.
+describe("D129: the logos of the networks beside the alias, the chips on a photo", () => {
+  const NETWORKS = [
+    { code: "instagram", name: "Instagram" },
+    { code: "tiktok", name: "TikTok" },
+  ];
+
+  it("writes a named list of glyphs, each decorative with its name for a screen reader, in spans that a paragraph may hold", () => {
+    const markup = html(
+      createElement(NetworkLogos, {
+        networks: NETWORKS,
+        label: "Declared networks",
+      }),
+    );
+    expect(markup).toMatch(
+      /^<span role="list" aria-label="Declared networks" data-network-logos="named"/,
+    );
+    expect(markup.match(/role="listitem"/g)).toHaveLength(2);
+    expect(markup).toMatch(
+      /<span role="listitem" data-network-logo="instagram"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only">Instagram<\/span><\/span>/,
+    );
+    expect(markup).not.toMatch(/<ul|<li/);
+    expect(markup).toContain("text-text-secondary");
+    expect(markup).toContain("size-(--size-icon-sm)");
+  });
+
+  it("hides from a screen reader a row that repeats a named list, without roles nor names, and draws nothing without a network", () => {
+    const markup = html(createElement(NetworkLogos, { networks: NETWORKS }));
+    expect(markup).toMatch(
+      /^<span aria-hidden="true" data-network-logos="decorative"/,
+    );
+    expect(markup).not.toContain("role=");
+    expect(markup).not.toContain("sr-only");
+    expect(markup.match(/data-network-logo="/g)).toHaveLength(2);
+    expect(html(createElement(NetworkLogos, { networks: [] }))).toBe("");
+  });
+
+  it("orders the networks of a profile with the main one first, then the others as served, each once", () => {
+    expect(
+      mainNetworkFirst([
+        { code: "youtube", name: "YouTube", primary: false },
+        { code: "tiktok", name: "TikTok", primary: true },
+        { code: "instagram", name: "Instagram", primary: false },
+        { code: "youtube", name: "YouTube", primary: false },
+      ]),
+    ).toEqual([
+      { code: "tiktok", name: "TikTok" },
+      { code: "youtube", name: "YouTube" },
+      { code: "instagram", name: "Instagram" },
+    ]);
+    expect(mainNetworkFirst([])).toEqual([]);
+  });
+
+  it("lays the logos right after the alias of the card, outside its link, the verified mark pushed to the right, the alias never shrunk", () => {
+    const markup = photoCard({
+      afterName: createElement(NetworkLogos, {
+        networks: NETWORKS,
+        className: PHOTO_CARD_NETWORKS_CLASSES,
+      }),
+      verified: { label: "Verified · Instagram" },
+    });
+    expect(markup).toMatch(
+      /Profile 93JMS4<\/a><span aria-hidden="true" data-network-logos="decorative" class="[^"]*overflow-hidden[^"]*">.*?<\/span><span data-photo-verified="" class="[^"]*ml-auto[^"]*"/,
+    );
+    // the one link of the card, still stretched over it, on one line
+    expect(markup.match(/<a /g)).toHaveLength(1);
+    expect(markup).toMatch(
+      /<a id="[^"]+" href="#profile" class="[^"]*after:inset-0[^"]*shrink-0 whitespace-nowrap[^"]*">/,
+    );
+    expect(PHOTO_CARD_NETWORKS_CLASSES).toContain("h-(--size-icon-sm)");
+    expect(PHOTO_CARD_NETWORKS_CLASSES).toContain("flex-wrap");
+  });
+
+  it("fills the chips on a photo with the soft scrim, their glyph with the shadow of a glyph on a photo (D129 (2))", () => {
+    expect(PHOTO_NETWORK_CLASSES).toContain("bg-(--effect-photo-scrim-soft)");
+    expect(PHOTO_NETWORK_CLASSES).not.toContain("scrim-strong");
+    expect(PHOTO_NETWORK_ICON_CLASSES).toContain(
+      "filter-(--effect-photo-shadow)",
+    );
   });
 });

@@ -1,12 +1,13 @@
 // Classes of the photo card (C31; docs/mvp/22-refonte-ux-ui/02b C31, 02c, R04 lines 11 to 15 and 22, RUB-B §5 AP1 and
 // AP2, 20 §11.8): a photo of 4 / 3 with 16 px corners on `surface-raised`, the lines under it 12 px below and 2 px
 // apart. The one module of the member front that reads the four `effect-photo-*` tokens (G8, PHOTO_EFFECT_READERS):
-// the dark badge on `effect-photo-scrim-strong`, the heart filled with `effect-photo-scrim-soft`, and the shadow of
-// every glyph laid on the photo without a ground of its own (the heart, the dots). Every control laid on the photo (the
-// heart, the arrows) has a double ring: the usual `focus-ring` over a halo of `surface-page` (AP2). The heart is never
-// green: saved, it is filled with `text-primary`, and a transparent contour stands for its fill under forced colours
-// (AP1). The badge tones are the bare keys of their object, not quoted strings (TK7.2). Plain strings where a class
-// holds `[` or `opacity-0`: the lint forbids them inside `cn()` (CA22).
+// the dark badge on `effect-photo-scrim-strong`, the heart and the chips of the networks filled with
+// `effect-photo-scrim-soft` (glyphs, never text), and the shadow of every glyph laid on the photo (the heart, the dots,
+// the glyph of a network chip). Every control laid on the photo (the heart, the arrows) has a double ring: the usual
+// `focus-ring` over a halo of `surface-page` (AP2). The heart is never green: saved, it is filled with `text-primary`,
+// and a transparent contour stands for its fill under forced colours (AP1). The badge tones are the bare keys of their
+// object, not quoted strings (TK7.2). Plain strings where a class holds `[` or `opacity-0`: the lint forbids them
+// inside `cn()` (CA22).
 import { cn } from "@/components/ui/class-names";
 import { TOUCH_ZONE_AREA_CLASSES } from "./touch-zone-classes";
 
@@ -171,20 +172,32 @@ export const PHOTO_CARD_CORNER_CLASSES =
 export const PHOTO_NETWORKS_CLASSES = "flex items-center gap-1";
 
 /**
- * One network on a photo: a chip of 28 px with 8 px corners, on the dark scrim of 82 %, its glyph in primary text (the
- * ground of its own makes the shadow of a glyph needless).
+ * One network on a photo: a chip of 28 px with 8 px corners, on the soft scrim of 45 % so that the photo shows through
+ * (D129 (2)), its glyph in primary text. The soft scrim carries no text (PHOTO_SCRIM_PAIRS): the glyph keeps the shadow
+ * of a glyph on a photo, which holds it on the lightest one; its name is read by a screen reader only.
  */
 export const PHOTO_NETWORK_CLASSES =
-  "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-strong) text-text-primary";
+  "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-soft) text-text-primary";
 
-export const PHOTO_NETWORK_ICON_CLASSES = "size-(--size-icon-sm)";
+export const PHOTO_NETWORK_ICON_CLASSES =
+  "size-(--size-icon-sm) filter-(--effect-photo-shadow)";
 
 /** The lines under the photo: 2 px apart. */
 export const PHOTO_CARD_BODY_CLASSES = "flex flex-col gap-(--size-nudge)";
 
-/** The first line: the alias on the left, the verified mark on the right, never glued to the name (D88). */
-export const PHOTO_CARD_HEAD_CLASSES =
-  "flex items-center justify-between gap-2";
+/**
+ * The first line: the alias on the left, the logos of its networks right after it when the screen gives them (D129
+ * (1)), the verified mark pushed to the right, never glued to the name (D88).
+ */
+export const PHOTO_CARD_HEAD_CLASSES = "flex items-center gap-2";
+
+/**
+ * The logos after the alias on a card: they yield the room, the alias never does. One line of glyphs, high as one
+ * glyph: a glyph that no longer fits wraps under it and is clipped whole, never cut in half. They repeat the chips on
+ * the photo, which are the named list.
+ */
+export const PHOTO_CARD_NETWORKS_CLASSES =
+  "h-(--size-icon-sm) min-w-0 flex-wrap overflow-hidden";
 
 /**
  * The alias: Manrope 700, the one link of the card, stretched over it by its `after`; the ring is drawn around the
@@ -198,8 +211,18 @@ export const PHOTO_CARD_LINK_CLASSES = cn(
   "focus-visible:after:outline-offset-(--focus-ring-offset)",
 );
 
+/**
+ * The alias of a member card (« Profil 93JMS4 », short and of a fixed length): on one line, never shrunk by the logos
+ * that follow it. A real name (`identified`) keeps PHOTO_CARD_LINK_CLASSES alone.
+ */
+export const PHOTO_CARD_ALIAS_CLASSES = cn(
+  PHOTO_CARD_LINK_CLASSES,
+  "shrink-0 whitespace-nowrap",
+);
+
 /** The verified mark of the card (RU-02, D88): the blue icon of 20 px, its words for the screen reader. */
-export const PHOTO_CARD_VERIFIED_CLASSES = "shrink-0 text-verified-text";
+export const PHOTO_CARD_VERIFIED_CLASSES =
+  "ml-auto shrink-0 text-verified-text";
 export const PHOTO_CARD_VERIFIED_ICON_CLASSES = "size-(--size-icon-md)";
 
 /** A line: 14 px on one line, the first in primary text, the others in secondary text. */

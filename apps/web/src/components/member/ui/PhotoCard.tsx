@@ -14,6 +14,7 @@ import {
   PHOTO_ARROW_ICON_CLASSES,
   PHOTO_ARROW_NEXT_CLASSES,
   PHOTO_ARROW_PREVIOUS_CLASSES,
+  PHOTO_CARD_ALIAS_CLASSES,
   PHOTO_CARD_BLOCKED_CLASSES,
   PHOTO_CARD_BLOCKED_ICON_CLASSES,
   PHOTO_CARD_BODY_CLASSES,
@@ -62,6 +63,11 @@ type PhotoCardBaseProps = {
   corner?: ReactNode;
   /** The alias (« Profil 93JMS4 »), never a real name before the reveal: the name of the card. */
   name: string;
+  /**
+   * What follows the alias on its line, inert (the logos of the networks, D129 (1)): given whole by the screen, which
+   * hides it from a screen reader when it repeats the corner.
+   */
+  afterName?: ReactNode;
   /**
    * The verified mark of the card alone (RU-02, D88): the blue icon, its words read by a screen reader only
    * (« Vérifié · Instagram »), and the complete date. Every other place writes the dated badge whole.
@@ -252,6 +258,7 @@ export function PhotoCard({
   badge,
   corner,
   name,
+  afterName,
   verified,
   lines,
   why,
@@ -334,7 +341,7 @@ export function PhotoCard({
       <div className={PHOTO_CARD_BODY_CLASSES}>
         <div className={PHOTO_CARD_HEAD_CLASSES}>
           {identified === undefined ? (
-            <a id={nameId} href={href} className={PHOTO_CARD_LINK_CLASSES}>
+            <a id={nameId} href={href} className={PHOTO_CARD_ALIAS_CLASSES}>
               {name}
             </a>
           ) : (
@@ -346,6 +353,7 @@ export function PhotoCard({
               <span className="sr-only"> {identified.markLabel}</span>
             </a>
           )}
+          {afterName}
           {verified === undefined ? null : (
             <span
               data-photo-verified=""
