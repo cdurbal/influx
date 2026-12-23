@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0421_social_official_provenance
+-- 0423_social_official_provenance
 -- -----------------------------------------------------------------------------
 -- SAC line 06 (jalons/sac/modele.md §1 to §5, D114 to D127): the official provenance of the
 -- verification badges. A connection of the Lot 6.1 (social.connections, 0413) and its synced
@@ -413,7 +413,7 @@ end
 $$;
 
 comment on function verification.apply_official_account(uuid, text, text, text) is
-  'SAC 06 (0421; sac/modele.md §1, §2): the official « Compte vérifié » of a line from the status of '
+  'SAC 06 (0423; sac/modele.md §1, §2): the official « Compte vérifié » of a line from the status of '
   'its connection. connected|partial_scopes: granted (evidence oauth_official, no request, no agent, '
   'no expiry, ref = external_account_id, handle = external_handle or NULL; '
   'verification.official_granted {level, network_code}) unless an official one holds the line, the '
@@ -598,7 +598,7 @@ end
 $$;
 
 comment on function verification.apply_official_audience(uuid, timestamptz, bigint, integer, bigint, timestamptz) is
-  'SAC 06 (0421; sac/modele.md §1 to §3): the official « Audience vérifiée » of a connection at each '
+  'SAC 06 (0423; sac/modele.md §1 to §3): the official « Audience vérifiée » of a connection at each '
   'sync. Only for a connection connected|partial_scopes of an active account whose line holds an '
   'active official « Compte vérifié » of the same reference, followers and posts known, an expiry '
   'ahead, no queue-6 entry open: inserted (verification.official_granted {level, network_code}) or '
@@ -687,7 +687,7 @@ end
 $$;
 
 comment on function social.apply_official_projection(uuid, bigint) is
-  'SAC 06 (0421; sac/modele.md §2): after social.persist_sync_snapshots, in the same transaction, '
+  'SAC 06 (0423; sac/modele.md §2): after social.persist_sync_snapshots, in the same transaction, '
   'the account snapshot of the connection projected on the official badges: '
   'verification.apply_official_account (the connection status, external_account_id, '
   'external_handle), then verification.apply_official_audience (followers, posts, avg_comments_last_12, '
@@ -722,7 +722,7 @@ end
 $$;
 
 comment on function social.on_connection_status_change() is
-  'SAC 06 (0421; sac/modele.md §1, §2): AFTER INSERT OR UPDATE OF status on social.connections, a '
+  'SAC 06 (0423; sac/modele.md §1, §2): AFTER INSERT OR UPDATE OF status on social.connections, a '
   'status written (unchanged on UPDATE: nothing): verification.apply_official_account with the new '
   'status, external_account_id and external_handle (grant, to_refresh, expiry and erasure of the '
   'official badges). SECURITY DEFINER owned by influx_social_definer, empty search_path; no EXECUTE '
@@ -980,7 +980,7 @@ end
 $$;
 
 comment on function ops.run_badge_lifecycle(uuid, smallint) is
-  'E-4 badge_lifecycle (0230, 0421; 08 RG69 to RG71, CA45 to CA47; 06 RG54, CA31; 03 C(15); '
+  'E-4 badge_lifecycle (0230, 0423; 08 RG69 to RG71, CA45 to CA47; 06 RG54, CA31; 03 C(15); '
   'l2f/modele.md points 1, 2, 6; sac/modele.md §1): at most 500 badges per call (500: call again), '
   'in this order: a. a holding badge of a network line that no longer exists -> expired (cause '
   'line_deleted; an official one erased at once, no e-mail nor lead.updated); e. an official '
@@ -1106,7 +1106,7 @@ end
 $$;
 
 comment on function verification.track_identifier_change() is
-  'AFTER UPDATE OF handle on profiles.creator_social_accounts (0233, 0421 SAC fix-3; 08 RG78, CA54; '
+  'AFTER UPDATE OF handle on profiles.creator_social_accounts (0233, 0423 SAC fix-3; 08 RG78, CA54; '
   'modele point 12; EC-L2F-08-1 to -4): when the normalised handle (verification.normalize_handle(), '
   '0228) changes on a line that holds an active manual « Compte vérifié » (evidence public_profile; '
   'never the official one, oauth_official): the open entry of the line updated (new_handle, '

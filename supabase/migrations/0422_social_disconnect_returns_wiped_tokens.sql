@@ -20,7 +20,7 @@
 --
 -- Same signature (uuid, text), same owner, same EXECUTE grantee
 -- (influx_creator only), SECURITY DEFINER, empty search_path, zero dynamic SQL:
--- zero change to expected-rights.ts. 0413 to 0417 and 0421 stay immutable.
+-- zero change to expected-rights.ts. 0413 to 0417 and 0423 stay immutable.
 --
 -- ROLLBACK: drop the function and re-create the 0415 body, grants and owner
 -- under the temporary influx_social_definer window.

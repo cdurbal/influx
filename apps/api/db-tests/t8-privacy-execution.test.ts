@@ -1418,7 +1418,7 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       // account, never served to a party
       "introductions.queue_rate_limited",
       "security.backoffice_login_failures",
-      // 0421 (SAC-06, sac/modele.md §3): the AL68 declared-versus-observed gap, a fraud signal
+      // 0423 (SAC-06, sac/modele.md §3): the AL68 declared-versus-observed gap, a fraud signal
       "social.declared_gap_detected",
       "social.duplicate_claim_blocked",
       "verification.escalated",

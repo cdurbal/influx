@@ -9519,7 +9519,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|table|social.audience_demographics_snapshots|SELECT",
   "influx_admin|table|social.audience_demographics_snapshots|SELECT",
   "influx_agent|table|social.audience_demographics_snapshots|SELECT",
-  // 0421 (SAC 06, sac/modele.md §2, §5): the official provenance of the badges. The verification
+  // 0423 (SAC 06, sac/modele.md §2, §5): the official provenance of the badges. The verification
   // owner also UPDATEs the figures, period, declared figures, handle, reference, expiry and erasure
   // of a badge (merged into its 0224/0232 entries above); it reads six columns of a connection; the
   // social owner executes its two doors; the maintenance owner reads the source (branch e). ZERO
@@ -10436,7 +10436,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_social_definer",
   "social.purge_expired_retention(uuid,integer)": "influx_social_definer",
   "social.purge_expired_oauth_states(integer,integer)": "influx_social_definer",
-  // 0421 (SAC 06): the official provenance doors and the status trigger (no EXECUTE)
+  // 0423 (SAC 06): the official provenance doors and the status trigger (no EXECUTE)
   "verification.apply_official_account(uuid,text,text,text)":
     "influx_verification_definer",
   "verification.apply_official_audience(uuid,timestamp with time zone,bigint,integer,bigint,timestamp with time zone)":
