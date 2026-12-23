@@ -2110,6 +2110,8 @@ describe("L3D-T6: L3D (commit 03): the open campaigns join the sweeps", () => {
         `GET ${OPEN_CAMPAIGNS}/:id/brand-campaigns`,
         // RUG fix-9 (D99, 0341): a photo of the current snapshot of a visible campaign
         `GET ${OPEN_CAMPAIGNS}/:id/photos/:photoId`,
+        // D129 (3): a page of the feed under filters, in the body
+        `POST ${OPEN_CAMPAIGNS}/search`,
       ].sort(),
     );
   });
@@ -3973,6 +3975,10 @@ describe("T1.6 before the reveal: no contact of the other party, no data of anot
         `GET ${OPEN_CAMPAIGNS} (200): L3D campaign title`,
         `GET ${OPEN_CAMPAIGNS}/:id (200): L3D campaign title`,
         `GET ${OPEN_CAMPAIGNS}/:id (200): L3D campaign brief`,
+        // D129 (3): the filtered page serves the same card, the title alone; the sweep sends it three bodies
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
       ].sort(),
     );
     const statuses = statusesOf(result);
