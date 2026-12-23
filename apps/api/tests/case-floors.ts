@@ -44,6 +44,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/email-switch.test.ts": 5,
   "tests/env-local-guard.test.ts": 4,
   // L4C-03: the sentence of a refusal, word for word the member's, generic otherwise, never a figure
+  // L4C-fix-5: the alerts of a case file, edge by edge
+  "tests/introduction-case-alerts.test.ts": 8,
   "tests/introduction-reason-messages.test.ts": 5,
   "tests/erasure-completed-email.test.ts": 5,
   "tests/images.test.ts": 29,
