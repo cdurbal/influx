@@ -31,7 +31,7 @@ aucun attendu antérieur affaibli (`matching-intro-claims`, `matching-intro-deci
 - [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, éclats sous 7 min 30 — check sauf
       `format:check` de `CLAUDE.local.md` (local) verts ; e2e locale 385/385 avec Google Chrome 159, **non le Chromium 156 de la CI**
       (CDN refusé ici). CI : run `51381651927` sur `58aee6a1` vert, « Migrate staging » success, « Migrate production » skipped
-      (`0421` à `0424` appliquées sur `staging`) ; **ouverte : CI du commit de clôture**, relevée après le push de clôture.
+      (`0421` à `0424` appliquées sur `staging`) ; CI du push de clôture `00d38596` : run `51394818704` vert (documentation seule, contrôles légers, jobs lourds ignorés).
 
 ## Écarts, décisions ouvertes, risques
 - **D78 contre `17b` §3.1 et `13` RG32, RG33 :** blocs « tarifs exacts », « tarif proposé », alerte « écart

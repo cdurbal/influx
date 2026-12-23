@@ -28,9 +28,9 @@
   `t1-anonymisation`, 34 fichiers, 803/803 verts ; ces rouges sont remplacés.**
 - e2e : `playwright test -c playwright.local.config.ts` (apps/web) : **385/385 en 12,4 min**, planchers de cas atteints, sur HEAD
   `91a2571a` plus `run.md` modifié, avec Google Chrome 159 du poste et non le Chromium 156 de la CI (CDN refusé ici). CI : `58aee6a1`
-  run `51381651927` vert, « Migrate staging » success ; CI du push de clôture : voir ci-dessous.
+  run `51381651927` vert, « Migrate staging » success ; CI du push de clôture `00d38596` : run `51394818704` vert (documentation seule, contrôles légers).
 - Script `--decide` sur `staging` : case ouverte (aucun accès direct à `staging`), non cochée.
 - fix-7 relu par `expert-cybersecurite` : veto L4CS-1 levé ; attestation I-4 `covers f8ea665f… 5bbc6b8c…` commitée en clôture.
   `conso.md` écrit, `lot4-plan.md` et `21` §8 à jour.
-- **Cases ouvertes** : script `--decide` sur `staging`, captures (délai, tableau de bord), CI du push de clôture (suivie ensuite),
+- **Cases ouvertes** : script `--decide` sur `staging`, captures (délai, tableau de bord),
   L4CS-6 (`0420`) avant production. Archivage vers `archives/jalons/` : voir l'état de la ligne C.
