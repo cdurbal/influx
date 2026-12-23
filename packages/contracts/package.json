@@ -35,6 +35,7 @@
     "./backoffice-actions": "./src/backoffice-actions.ts",
     "./backoffice-invitations": "./src/backoffice-invitations.ts",
     "./backoffice-queues": "./src/backoffice-queues.ts",
+    "./backoffice-introductions": "./src/backoffice-introductions.ts",
     "./creator-queues": "./src/creator-queues.ts",
     "./backoffice-ops": "./src/backoffice-ops.ts",
     "./ops": "./src/ops.ts",

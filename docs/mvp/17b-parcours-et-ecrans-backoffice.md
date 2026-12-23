@@ -705,6 +705,12 @@ qui est la marque → qui est le créateur → ce qui a été écrit → ce qui 
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : pas de cadre « Tarifs exacts ».*
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : les filtres d'origine ne portent aucune fourchette en devise.*
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : pas de ligne « Écart tarifaire ».*
+
 **Variante étroite (1024–1280 px).** Les blocs ① et ② passent en accordéon vertical, ① replié par
 défaut quand l'origine est une **candidature** (c'est le créateur qu'on examine) et ② replié quand
 l'origine est une **demande de contact**. Le bloc ⑤ reste **collé en bas de fenêtre** : le bouton de

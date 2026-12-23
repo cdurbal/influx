@@ -249,6 +249,30 @@ import {
   type VerificationQueueView,
   type VerificationRegistrySourcesResponse,
 } from "@influx/contracts/verification";
+import {
+  approveIntroductionResponseSchema,
+  introductionQueueCountersResponseSchema,
+  introductionQueueMeasuresResponseSchema,
+  introductionQueueResponseSchema,
+  introductionReasonsResponseSchema,
+  introductionReassignCandidatesResponseSchema,
+  openIntroductionResponseSchema,
+  reassignIntroductionResponseSchema,
+  rejectIntroductionResponseSchema,
+  type ApproveIntroductionResponse,
+  type IntroductionOrigin,
+  type IntroductionQueueCountersResponse,
+  type IntroductionQueueMeasuresResponse,
+  type IntroductionQueueResponse,
+  type IntroductionQueueSearch,
+  type IntroductionReasonsResponse,
+  type IntroductionReassignCandidatesResponse,
+  type OpenIntroductionResponse,
+  type ReassignIntroductionRequest,
+  type ReassignIntroductionResponse,
+  type RejectIntroductionRequest,
+  type RejectIntroductionResponse,
+} from "@influx/contracts/backoffice-introductions";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 import {
   portfolioViewOf,
@@ -1726,6 +1750,158 @@ export function closeTeamSelectionEntry(
     `${TEAM_SELECTION_ENTRIES}/${idSegment(id)}/close`,
     closeTeamSelectionResponseSchema,
     body,
+  );
+}
+
+// --- Queue 8, the introductions to review (13 RG27, RG107; l4c/modele.md §1, §4; L4C-04) ---
+
+const INTRODUCTIONS = "/v1/bo/introductions";
+
+/** One page: the filters, the period and the cursor in the BODY (a POST that writes nothing); fifty lines, never more. */
+export function searchIntroductionEntries(
+  body: IntroductionQueueSearch,
+): Promise<RelayResult<IntroductionQueueResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/search`,
+    introductionQueueResponseSchema,
+    body,
+  );
+}
+
+/** The permanent counters of the queue, masked as the list is (15 RG28, RG36). */
+export function readIntroductionCounters(): Promise<
+  RelayResult<IntroductionQueueCountersResponse>
+> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/counters`,
+    introductionQueueCountersResponseSchema,
+  );
+}
+
+/** The measures of the dashboard of the queue (13 RG107): the caller's own, and the team's for an administrator. */
+export function readIntroductionMeasures(): Promise<
+  RelayResult<IntroductionQueueMeasuresResponse>
+> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/measures`,
+    introductionQueueMeasuresResponseSchema,
+  );
+}
+
+/**
+ * Opening is claiming (13 RG27; l4c/modele.md §2, §3): the case file once `introduction.reviewed` is written, and
+ * the claim; a colleague's entry comes `read_only`, a decided one `closed` without a case file.
+ */
+export function openIntroductionEntry(
+  id: string,
+): Promise<RelayResult<OpenIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/open`,
+    openIntroductionResponseSchema,
+  );
+}
+
+/** « Je rends la main » (13 RG30): the holder gives the entry back; no comment is sent from the screen. */
+export function releaseIntroductionEntry(
+  id: string,
+): Promise<RelayResult<ReleaseEntryResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/release`,
+    releaseEntryResponseSchema,
+  );
+}
+
+export function extendIntroductionEntryClaim(
+  id: string,
+): Promise<RelayResult<ExtendEntryResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/extend`,
+    extendEntryResponseSchema,
+  );
+}
+
+/** 13 RG31: an administrator lifts a live claim, with a typed reason. */
+export function forceReleaseIntroductionClaim(
+  id: string,
+  body: ForceReleaseRequest,
+): Promise<RelayResult<ForceReleaseResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/force-release`,
+    forceReleaseResponseSchema,
+    body,
+  );
+}
+
+/**
+ * 13 RG39 to RG44: the holder approves. Both acceptances there, the API refuses without `confirmReveal` (409
+ * `reveal_confirmation_required`, nothing written); with it, a stale R answers 403 `reauthentication_required`.
+ */
+export function approveIntroductionEntry(
+  id: string,
+  confirmReveal: boolean,
+): Promise<RelayResult<ApproveIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/approve`,
+    approveIntroductionResponseSchema,
+    confirmReveal ? { confirmReveal: true } : {},
+  );
+}
+
+/** 13 RG45: a reason of the list of the entry's origin, the internal comment where the reason asks one. */
+export function rejectIntroductionEntry(
+  id: string,
+  body: RejectIntroductionRequest,
+): Promise<RelayResult<RejectIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/reject`,
+    rejectIntroductionResponseSchema,
+    body,
+  );
+}
+
+/** 13 RG47: an approved introduction to another agent, a typed reason (no second factor, D84). */
+export function reassignIntroductionEntry(
+  id: string,
+  body: ReassignIntroductionRequest,
+): Promise<RelayResult<ReassignIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/reassign`,
+    reassignIntroductionResponseSchema,
+    body,
+  );
+}
+
+/** The agents an approved introduction may go to (409 `entry_closed` for any other state). */
+export function readIntroductionReassignCandidates(
+  id: string,
+): Promise<RelayResult<IntroductionReassignCandidatesResponse>> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/${idSegment(id)}/reassign-candidates`,
+    introductionReassignCandidatesResponseSchema,
+  );
+}
+
+/** The active refusal reasons of one origin, each with the sentence its initiator reads (13 RG83). */
+export function readIntroductionReasons(
+  origin: IntroductionOrigin,
+): Promise<RelayResult<IntroductionReasonsResponse>> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/reasons`,
+    introductionReasonsResponseSchema,
+    undefined,
+    { origin },
   );
 }
 

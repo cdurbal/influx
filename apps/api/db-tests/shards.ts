@@ -87,6 +87,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4B-04: a new file (the draft, the counters, the eligibility and the pair, 25 cases, about 7 s
     // locally), in shard 1 with the other L4B files
     "db-tests/introductions-member-reads.test.ts",
+    // L4C-01: a new file (queue 8 listed, counted, measured; rolled-back transactions, 14 cases,
+    // about 4 s locally), in shard 1 with the other L4 files
+    "db-tests/matching-intro-queue.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",
@@ -116,6 +119,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/search-settings-reader.test.ts",
     // L3G-10: two new files (about 4 s locally each), in shard 1, 09 having put its two files in shard 2
     "db-tests/team-selection-queue-route.test.ts",
+    "db-tests/introduction-queue-route.test.ts",
+    // L4C-03: the decisions of queue 8, next to its routes (about 5 s locally)
+    "db-tests/introduction-queue-decision-route.test.ts",
     "db-tests/search-settings-route.test.ts",
     // L3F-07: three new files (about 14, 8 and 10 s locally), in the shorter shard in CI (4:32 + 3 s
     // against 5:07 at 65d99b7)

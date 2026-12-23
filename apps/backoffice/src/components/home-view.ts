@@ -11,7 +11,9 @@ import { messages } from "@/messages/fr";
 import {
   hrefOfSection,
   railCountersOf,
+  isRailQueue,
   sectionOfQueue,
+  type RailQueueCode,
   type SectionKey,
 } from "./bo-nav";
 import { durationWords, minutesBetween, policyWords } from "./queue-view-model";
@@ -74,11 +76,21 @@ function fileRow(
  * failures of synchronisation, then the actions awaiting when the answer holds them (CA63). Nothing
  * serves the late entries nor the claims of the last two.
  */
+/** The queues of the overview that have a screen of the rail (the nine, queue 8 since L4C-04). */
+function railQueuesOf(
+  queues: QueueOverviewResponse["queues"],
+): (QueueOverviewResponse["queues"][number] & { queue: RailQueueCode })[] {
+  return queues.flatMap((queue) => {
+    const code = queue.queue;
+    return isRailQueue(code) ? [{ ...queue, queue: code }] : [];
+  });
+}
+
 export function fileRowsOf(overview: QueueOverviewResponse): FileRow[] {
   const { asOf, syncFailures, dualControl } = overview;
   const age = (instant: string | null) =>
     instant === null ? null : ageWords(instant, asOf);
-  const rows = overview.queues.map((queue) =>
+  const rows = railQueuesOf(overview.queues).map((queue) =>
     fileRow(sectionOfQueue(queue.queue), {
       pending: queue.pending,
       oldest: age(queue.oldestCreatedAt),
@@ -115,7 +127,7 @@ export function fileRowsOf(overview: QueueOverviewResponse): FileRow[] {
 export function delayLineOf(
   queues: QueueOverviewResponse["queues"],
 ): string | null {
-  const delays = queues.map((queue) => ({
+  const delays = railQueuesOf(queues).map((queue) => ({
     section: sectionOfQueue(queue.queue) as FileSection,
     words: policyWords(
       queue.policy.decisionMinutes,
@@ -144,6 +156,10 @@ const ALERT_ORDER: readonly Alert["code"][] = [
   "AL26",
   "AL27",
   "AL23",
+  // queue 8 (L4C 02): never claimed, escalated, a claim left to expire
+  "AL1",
+  "AL2",
+  "AL3",
   "AL22",
   "AL65",
 ];

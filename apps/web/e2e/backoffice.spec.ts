@@ -1884,6 +1884,7 @@ const FILES_LINES = [
   m.nav.identifierChanges,
   m.nav.rail.campaignReviewQueue,
   m.nav.teamSelectionQueue,
+  m.nav.introductionQueue,
   m.nav.syncFailures,
 ].map(railLine);
 

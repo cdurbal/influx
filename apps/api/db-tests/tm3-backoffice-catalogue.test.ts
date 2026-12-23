@@ -750,7 +750,11 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
         from backoffice.alert_definitions
        order by substr(code, 3)::int`;
     expect(rows.map((row) => [row.code, row.nature, row.recipients])).toEqual([
+      // 0421 (L4C-01, l4c/modele.md §5): AL1, an entry of queue 8 never claimed at its target
+      ["AL1", "etat", ["agent", "admin"]],
       ["AL2", "etat", ["agent", "admin"]],
+      // 0421 (L4C-01): AL3, an orphaned claim, for its former holder and the admins past 30 min
+      ["AL3", "etat", ["lock_holder", "admin"]],
       ["AL5", "etat", ["agent", "admin"]],
       // 0321 (L3E-10): the volume of the creator search (I-9), a state alert for the admins
       ["AL21", "etat", ["admin"]],

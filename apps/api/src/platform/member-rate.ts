@@ -59,6 +59,11 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   // L3G 09 (l3g/modele.md §8): the prefill of « Compatible creators » of an agent, a backoffice route
   // counted here like the others, before the session
   "POST /v1/bo/campaigns/:id/creator-prefill": 60,
+  // L4C 02 (18 T15.4; l4c/modele.md §6): the list of queue 8 and the opening of an introduction, which
+  // serves both parties' records; the bucket of the account is in base (0421: 120 lists, 60 openings in 15 min)
+  "GET /v1/bo/introductions": 60,
+  "POST /v1/bo/introductions/search": 60,
+  "POST /v1/bo/introductions/:id/open": 30,
   // L3G 03 (L3FS-3): the six writes of the shortlists, each route counted on its own
   "POST /v1/me/shortlists": SHORTLIST_WRITE_ADDRESS_RATE,
   "PUT /v1/me/shortlists/:id": SHORTLIST_WRITE_ADDRESS_RATE,

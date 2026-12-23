@@ -11,7 +11,7 @@
 | **P2.** Modèle D112 (`04` §5.7.2) ; fonctions `assert_message_writable`, `on_message_inserted` (`04` §5.7.1 A2) | `expert-database` ; `expert-cybersecurite` (veto) | L4A | ✅ Close 2026-12-21 (`archives/jalons/l4a/modele.md` §8 ; `0404`, `0405`) ; veto de L4A-S : avis rendu avec conditions, L4AS-1 corrigé par `0412`, relecture de `0412` due avant `production` |
 | **P3.** `13` Q5 et `11` Q1 : écrites comme ouvertes, réglées par `03` C(21a) à C(21d) (2026-09-19). À clore dans les textes | `architecte` | L4A | ✅ Closes 2026-12-21 (`archives/jalons/l4a/modele.md` §5 ; `13` Q5, `11` Q1) |
 | **P4.** `11` Q9 : candidature sur un triplet déjà en file ; `04:3184-3245` propose le support | `expert-database`, `product-owner` | L4A | ✅ Close 2026-12-21 (`archives/jalons/l4a/modele.md` §4 ; `11` Q9 ; `0407`) |
-| **P5.** Plafond de demandes actives par marque (`13` Q9) | `chef-de-projet`, `product-owner` | L4B | Valeur à fixer |
+| **P5.** Plafond de demandes actives par marque (`13` Q9) | `chef-de-projet`, `product-owner` | L4B | ✅ Close 2026-12-22 (fondateur : 10, en table ; `archives/jalons/l4b/modele.md` §1 ; `0418`) |
 | **P6.** `13` Q3 (CGU modifiées entre-temps), Q4 (retrait d'une acceptation), Q11 (conservation) | Veto `expert-conformite-rgpd` ; juriste | L4D ; `production` | Hypothèses codées ; revue au Lot 6 |
 | **P7. Arrivée des messages à l'écran** : aucun document ne fixe le transport. Proposé : relecture périodique par l'API, sans connexion permanente, jamais Supabase depuis le front | `architecte` | L4F | À trancher |
 | **P8.** Lecture hors journal par un administrateur Supabase (`12` Q9) | `expert-cybersecurite` (veto) | L4G | Acceptée par le fondateur (D113) ; veto à recueillir |
@@ -20,7 +20,7 @@
 | **P11.** Documents sans antivirus (`12` Q5) ; 10 Mo demandés contre 8 Mio relayés (`04` §5.7.2) | `expert-cybersecurite` (veto) ; `architecte` | L4I | Ouvert |
 | **P12.** Échange direct : un seul non clos, signalement à 12 mois (`12` Q16) | `product-owner`, `expert-conformite-rgpd` | L4J | Hypothèses de RG148, RG152 |
 | **P13.** Session du backoffice sur téléphone (D58), annoncée « avant le Lot 4 » | `architecte`, `expert-cybersecurite` | L4K | Ouvert |
-| **P14.** Maquettes des écrans de demande, de candidatures, de suivi et d'acceptation | `expert-ux` ; fondateur | L4B, L4D | À dessiner (D113) |
+| **P14.** Maquettes des écrans de demande, de candidatures, de suivi et d'acceptation | `expert-ux` ; fondateur | L4B, L4D | ✅ Part L4B close 2026-12-22 (écran 23, validé en F ; `archives/jalons/l4b/`) ; part acceptation : L4D |
 
 D30, D39, D45 à D49, D112 : tranchées. Portée du récapitulatif (`12` Q18) : juriste, avant `production`.
 
@@ -29,7 +29,7 @@ D30, D39, D45 à D49, D112 : tranchées. Portée du récapitulatif (`12` Q18) : 
 | ID | Objectif | Spécifications | Migrations | Écrans | Tests porteurs | Dépend de | Commits estimés | Critère de fin |
 |---|---|---|---|---|---|---|---|---|
 | **L4A** ✅ clos 2026-12-21 (`0401` à `0412`) | Le cycle complet existe en base : création, décision, deux acceptations, révélation tout ou rien | `04:2494-3314`, `04:3423-3658`, `04:3969-4465`, `04:4956-5295` ; `03:481-717`, `03:1065-1263` | `0401` introductions · `0402` soumissions, brouillons, plafonds · `0403` affaires · `0404` conversations (`kind`) · `0405` messages par canal · `0406` e-mails · `0407` ouverture · `0408` révélation · `0409` verrou · `0410` décisions · `0411` export et effacement (`archives/jalons/l4a/modele.md` §1) | Aucun | **T18**, TM2, T19 a) à c), T2, TB4 | P1 à P4 | 9 | Migrations appliquées sur `staging` ; le cycle y est rejoué par script jusqu'à la révélation |
-| **L4B** | Une marque demande un contact, un créateur candidate ; chacun suit sa demande | `11:422-666`, `13:226-303`, `09@RG8`, `17:1112-1224`, `17:1846-2020` | — | Profil anonyme (action), fiche de campagne (« Candidater »), Mes candidatures, Mes demandes | TM3.3, T14, `11` CA plafonds | L4A, P5, P14 | 9 | Une demande et une candidature déposées sur `staging`, en file, rien chez l'autre partie |
+| **L4B** ✅ clos 2026-12-23 (`0418` à `0420`) | Une marque demande un contact, un créateur candidate ; chacun suit sa demande | `11:422-666`, `13:226-303`, `09@RG8`, `17:1112-1224`, `17:1846-2020` | — | Profil anonyme (action), fiche de campagne (« Candidater »), Mes candidatures, Mes demandes | TM3.3, T14, `11` CA plafonds | L4A, P5, P14 | 9 | Une demande et une candidature déposées sur `staging`, en file, rien chez l'autre partie |
 | **L4C** | Le commercial prend en charge, valide, refuse ou réattribue, dans le délai D39 | `13:304-441`, `13:874-926`, `11:667-746`, `17b:652-774` | — | File 8, décision, tableau de bord (délai mesuré) | **TM3**, T15 | L4B | 8 | Deux agents, une entrée : un seul décide ; délai affiché ; refus motivé reçu par son seul auteur |
 | **L4D** | Les deux parties acceptent, l'identité est révélée, la preuve part par e-mail | `13:543-873`, `17:2334-2468`, `16:771-953` | — | Acceptation, attente, refus, détail d'une mise en relation | **T1** (T1.3, T1.6), TM2, T18 d) à g) | L4C, P6, P14 | 9 | Révélation de bout en bout ; deux e-mails reçus ; relances et clôture à 7 jours constatées |
 | **L4E** | Le commercial propose une campagne à plusieurs créateurs en trois clics | `13:442-542`, `17b:775-1017`, `10:300-315` | — | Recherche identifiée (sélection, « Proposer »), compte rendu d'envoi, clôture de la file 9 | TM3.4, `13` CA27 à CA37 | L4D | 7 | Cinq propositions envoyées en moins de temps qu'un appel, chronométrées par le fondateur |
@@ -53,6 +53,8 @@ Si un jalon doit sortir du lot : L4J d'abord, puis L4I.
 |---|---|
 | L2GT-3 (T1.3, T1.6 « après » la révélation) | L4D. Les deux traces « avant production » restent au §8 |
 | L3GU-A4 (clôture de la file 9 qui pousse hors plateforme) | L4E |
+| EC-L4B-1 : accusé par e-mail d'une demande ou d'une candidature (`11` CA56), rendu des e-mails de mise en relation (L4B : accusé à l'écran seulement) | L4D |
+| EC-L4B-2 : « depuis la sélection » livré tel quel par L4B ; reste RG54 (`source_search_query_id`), qui n'entre pas par la porte | L4K |
 | RUCS-4 (bandeaux obligatoires sur une vue téléphone qui agit) | L4K |
 | Hors §8, dus au Lot 4 : `09` RG7, RG8, Q12 (campagne corrigée, lecture « en pause ») | L4K ; lecture « en pause » par les candidats : L4B |
 | Hors §8 : I-3 · I-11 (`03` §9) | L4H · L4G |

@@ -269,3 +269,78 @@ describe("L4B-09 the filing mode: a request and an application committed, nothin
     );
   });
 });
+
+// L4C-07: the decision mode. Two synthetic agents, one entry: the first takes it, the second reads it held by the first and
+// cannot decide it, the first refuses it with a typed reason, the brand reads the refusal and the creator nothing. Always
+// rolled back (the agents never outlive the transaction), so nothing is removed afterwards.
+describe("L4C-07 the decision mode: one entry, two agents, one refusal read by its author alone (13 RG29, RG45; 18 TM3.1, TM3.6)", () => {
+  it("takes, reads held, refuses, reads by the author, one line per step, and exits 0", async () => {
+    const result = await play(["--local", "--decide"]);
+    expect(result.stdout).not.toMatch(/DEVIATION|FAILED/);
+    expect(result.code).toBe(0);
+    const lines = result.stdout.split("\n");
+    const stepOf = (id: string) =>
+      lines.find((line) => line.startsWith(`${id} `));
+    expect(stepOf("D1")).toMatch(
+      / ok {2}status=pending_review accepted=brand /,
+    );
+    expect(stepOf("D2")).toMatch(/ ok {2}status=in_review /);
+    expect(stepOf("D3")).toMatch(/ ok {2}status=in_review /);
+    expect(stepOf("D4")).toMatch(/ ok {2}status=in_review .*emails=0 /);
+    expect(stepOf("D5")).toMatch(
+      / ok {2}status=rejected .*conversations=0 participants=0 messages=0 deals=0 emails=1 /,
+    );
+    expect(stepOf("D6")).toContain(
+      "author=1 line (rejected) other=0 lines (list), refused 42501 (by identifier)",
+    );
+    expect(lines.at(-2)).toBe(
+      "decision replayed: 7 steps, 1 refusal read by its author alone",
+    );
+  });
+
+  it("prints no name, no address, no identifier and no secret, and writes nothing: the agents are gone with the transaction", async () => {
+    const sql = sharedMigrationRole();
+    const result = await play(["--local", "--decide"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain(
+      "proof: transaction rolled back, nothing remains",
+    );
+    const everything = `${result.stdout}\n${result.stderr}`;
+    expect(everything).not.toMatch(
+      /@|example\.test|cadaero|L4C 07|postgres:\/\//,
+    );
+    expect(everything).not.toMatch(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/,
+    );
+    expect(everything).not.toMatch(/password|secret|token|key/i);
+    const [left] = await sql<Record<string, number>[]>`
+      select (select count(*)::int from identity.accounts
+               where display_name = 'L4C 07 Person') as accounts,
+             (select count(*)::int from campaigns.campaigns
+               where title = 'L4C 07 campaign title') as campaigns,
+             (select count(*)::int from identity.agent_profiles
+               where first_name = 'L4C 07 agent') as agents`;
+    expect(left).toEqual({ accounts: 0, campaigns: 0, agents: 0 });
+  });
+
+  it("refuses production, a base that is neither the local stack nor staging, the staging base without its marker, and the two modes together", async () => {
+    const production = await play(["--local", "--decide"], {
+      INFLUX_ENV: "production",
+    });
+    expect(production.code).not.toBe(0);
+    expect(production.stdout).not.toContain("D1 ");
+    const outside = await play(["--local", "--decide"], {
+      SUPABASE_URL: "https://abcdefghijklmnop.supabase.co",
+    });
+    expect(outside.code).not.toBe(0);
+    expect(outside.stdout).not.toContain("D1 ");
+    const unmarked = await play(["--decide"]);
+    expect(unmarked.code).not.toBe(0);
+    expect(`${unmarked.stdout}${unmarked.stderr}`).not.toContain(
+      "decision replayed",
+    );
+    const both = await play(["--local", "--decide", "--file"]);
+    expect(both.code).not.toBe(0);
+    expect(both.stdout).not.toContain("D1 ");
+  });
+});

@@ -143,6 +143,7 @@ export const messages = {
     portfolioQueue: "Visuels de portfolio à modérer",
     campaignReviewQueue: "Campagnes à valider",
     teamSelectionQueue: "Sélections par l’équipe",
+    introductionQueue: "Mises en relation",
     verificationCreators: "Vérifications créateurs",
     verificationBrands: "Vérifications marques",
     verificationDisputes: "Contestations",
@@ -182,6 +183,7 @@ export const messages = {
     verification_disputes: "Contestations de badge",
     identity_change_review: "Identifiants modifiés à contrôler",
     team_selection: "Sélections par l’équipe INFLUXX",
+    introductions: "Mises en relation à valider",
   },
   /** 17b §1.4 and §1.7: the head band, the rail, and the screen of a window too small. */
   shell: {
@@ -198,6 +200,7 @@ export const messages = {
       profiles: "Profils et visuels",
       verifications: "Vérifications",
       campaigns: "Campagnes et sélections",
+      matching: "Faire se rencontrer",
       operations: "Fonctionnement",
       controls: "Obligations et contrôles",
     },
@@ -440,6 +443,7 @@ export const messages = {
         identifierChanges: "Identifiants modifiés",
         campaignReviewQueue: "Campagnes à valider",
         teamSelectionQueue: "Sélections par l’équipe",
+        introductionQueue: "Mises en relation",
         syncFailures: "Échecs de synchronisation",
         dualControl: "Actions en attente de validation",
       },
@@ -560,6 +564,13 @@ export const messages = {
       // AL23 (0330): the requests of queue 9 left open past their deadline
       selection_past_deadline: (_destination: string, count: number) =>
         `${count} demande${count > 1 ? "s" : ""} de sélection par l’équipe INFLUXX hors délai : prenez-${count > 1 ? "les" : "la"} en charge ou clôturez-${count > 1 ? "les" : "la"} avec un motif.`,
+      // AL1 to AL3 (0421): queue 8, the introductions to review
+      introduction_never_claimed: (_destination: string, count: number) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation jamais prise${count > 1 ? "s" : ""} en charge dans le délai cible.`,
+      introduction_escalated: (_destination: string, count: number) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation hors délai depuis le seuil d’escalade : à répartir dans l’équipe.`,
+      introduction_claim_orphaned: (_destination: string, count: number) =>
+        `${count} prise${count > 1 ? "s" : ""} en charge de mise en relation échue${count > 1 ? "s" : ""} sans décision ni main rendue.`,
     } as Readonly<
       Record<
         string,
@@ -568,6 +579,7 @@ export const messages = {
     >,
     /** AL23: the queue of the requests; AL22 and AL65: the settings of the search, an administrator's. */
     openTeamSelection: "Ouvrir la file",
+    openIntroductionQueue: "Ouvrir la file des mises en relation",
     openSearchSettings: "Réglages de la recherche",
     line: (code: string, text: string, since: string | null) =>
       `Alerte ${code} — ${text}${since === null ? "" : ` (depuis le ${since})`}`,
@@ -5668,6 +5680,422 @@ export const messages = {
     untitledCampaign: "Campagne sans titre",
     openEntryOf: (brand: string) =>
       `Ouvrir la demande de sélection de ${brand}`,
+  },
+  /**
+   * Queue 8, « mises en relation » (11 RG88; 13 RG27 to RG37, RG107; 17b §1.6, §2.2, §2.3; l4c/modele.md §1, §4;
+   * L4C-04). French alone (D36). The list shows the labels S-7 only, never a registered name, a pseudonym nor an
+   * amount (D48, D78); the measures are served by apps/api, written here without any rate.
+   */
+  introductionQueue: {
+    lead: "Demandes de contact des marques et candidatures des créateurs, dans une seule file. Ouvrez une entrée pour la prendre en charge, puis validez-la, refusez-la ou réattribuez-la.",
+    tableLabel: "Mises en relation à valider",
+    columns: {
+      brand: "Marque",
+      due: "Échéance",
+      origin: "Origine",
+      creator: "Créateur",
+      campaign: "Campagne",
+      holder: "Verrou",
+    },
+    origin: "Origine",
+    origins: {
+      brand_contact_request: "Demande de contact",
+      creator_application: "Candidature",
+      influx_proposal: "Proposition INFLUXX",
+    },
+    unknownBrand: "Marque sans nom",
+    noAlias: "Créateur sans alias",
+    noCampaign: "Sans campagne",
+    untitledCampaign: "Campagne sans titre",
+    noDeadline: "sans échéance",
+    reference: (reference: string) => `Réf. ${reference}`,
+    openEntryOf: (brand: string, reference: string) =>
+      `Ouvrir la mise en relation ${reference} de ${brand}`,
+    sortWords: "triées par échéance, hors délai en tête",
+    alertsLabel: "Alertes de la file",
+    alerts: {
+      neverClaimed: (count: number, since: string | null) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation jamais prise${count > 1 ? "s" : ""} en charge dans le délai cible${since === null ? "" : ` (depuis ${since})`}.`,
+      escalated: (count: number, since: string | null) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation hors délai depuis le seuil d’escalade${since === null ? "" : ` (depuis ${since})`}.`,
+      orphanedMine: (count: number, minutes: number | null) =>
+        `${count} de vos prises en charge ${count > 1 ? "sont échues" : "est échue"}${minutes === null ? "" : ` depuis plus de ${minutes} min`} : décidez ou rendez la main.`,
+      orphaned: (count: number, minutes: number | null) =>
+        `${count} prise${count > 1 ? "s" : ""} en charge d’équipe échue${count > 1 ? "s" : ""}${minutes === null ? "" : ` depuis plus de ${minutes} min`}, sans décision ni main rendue.`,
+    },
+  },
+  /** The dashboard of queue 8 (13 RG107): figures served by apps/api, written to the right of their name. */
+  introductionMeasures: {
+    title: "Mesures de la file",
+    error: "Les mesures de la file n’ont pas pu être chargées.",
+    loading: "Chargement des mesures de la file…",
+    asOf: (day: string, zone: string) => `Arrêtées à ${day} (${zone})`,
+    selfTitle: "Mes décisions",
+    teamTitle: "Pour toute l’équipe, sur 30 jours",
+    none: "—",
+    columns: { measure: "Mesure", value: "Valeur" },
+    count: (value: number) => String(value),
+    ratio: (part: number, whole: number) => `${part} sur ${whole}`,
+    self: {
+      decidedThisWeek: "Décidées cette semaine",
+      proposals: "Propositions INFLUXX acceptées, cette semaine",
+      decided30d: "Décidées sur 30 jours",
+      medianDecision30d: "Délai médian de mes décisions",
+    },
+    team: {
+      claimed30d: "Prises en charge",
+      medianClaim: "Prise en charge, délai médian",
+      p90Claim: "Prise en charge, 9 cas sur 10 en moins de",
+      decided30d: "Décisions",
+      medianDecision: "Décision, délai médian",
+      p90Decision: "Décision, 9 cas sur 10 en moins de",
+      breached: "Décisions hors délai",
+      openEscalations: "Escalades ouvertes",
+      approvedUnaccepted3d: "Validées sans acceptation depuis plus de 3 jours",
+      proposals: "Propositions INFLUXX acceptées",
+      campaignsAtCap: "Campagnes au plafond de candidatures",
+    },
+    perAgentTitle: "Décidées par commercial et par semaine",
+    perAgentColumns: {
+      agent: "Commercial",
+      week: "Semaine",
+      decided: "Décidées",
+    },
+    unnamedAgent: "Commercial sans nom",
+    refusalsTitle: "Refus par motif, ce mois-ci",
+    refusalsColumns: { reason: "Motif", count: "Refus" },
+    otherTitle: "Part de « Autre » dans les refus, ce mois-ci",
+    otherColumns: { origin: "Origine", share: "« Autre »" },
+    noRows: "Aucune donnée pour cette période.",
+    reasons: {
+      off_brief: "Hors brief",
+      motive_insufficient: "Motif insuffisant",
+      contact_details_in_text: "Coordonnées dans le texte",
+      campaign_closed: "Campagne fermée",
+      creator_unavailable: "Créateur indisponible",
+      duplicate: "Doublon",
+      account_unavailable: "Compte indisponible",
+      suspected_circumvention: "Soupçon de contournement",
+      not_retained: "Non retenue",
+      application_off_brief: "Hors brief de la campagne",
+      application_contact_details: "Coordonnées dans la candidature",
+      application_motive_insufficient: "Motivation insuffisante",
+      application_formats_mismatch: "Formats inadaptés",
+      application_profile_outdated: "Profil à mettre à jour",
+      application_audience_mismatch: "Audience inadaptée",
+      application_already_in_progress: "Démarche déjà en cours",
+      application_unlawful_content: "Contenu non conforme",
+      application_other: "Autre (candidature)",
+      application_not_retained: "Non retenue (candidature)",
+      other: "Autre",
+    } as Readonly<Record<string, string>>,
+  },
+  /**
+   * L4C-05 (13 RG27 to RG37; 11 RG32, RG33; 17b §2.5, §3.1; l4c/modele.md §2, §3): the decision screen of an
+   * introduction of queue 8, five blocks in the order of RG32. French alone (D36). The members' texts are shown
+   * as written (invariant 10); no amount, tariff, range nor budget band anywhere (D48, D78). The actions of the
+   * column are L4C-06's.
+   */
+  introductionReview: {
+    heading: "Mise en relation",
+    loading: "Ouverture de la mise en relation…",
+    notProvided: "Non renseigné",
+    sections: {
+      situation: "La mise en relation",
+      brand: "La marque",
+      creator: "Le créateur",
+      written: "Ce qui a été écrit",
+      alerts: "Alertes et décision",
+    },
+    noDossier:
+      "Cette mise en relation est déjà décidée : le dossier des deux parties n’est plus servi.",
+    facts: {
+      what: (origin: string, createdAt: string) =>
+        `${origin} · créée le ${createdAt}`,
+      byMe: (time: string) =>
+        `· Vous avez pris cette entrée en charge à ${time}.`,
+      byOther: (name: string, time: string) =>
+        `· Déjà prise en charge par ${name} depuis ${time}.`,
+      byOtherUnknown: "· Déjà prise en charge par un collègue.",
+      noDeadline: "· Sans échéance : proposition INFLUXX",
+    },
+    situation: {
+      reference: "Référence",
+      origin: "Origine",
+      createdAt: "Créée le",
+      deadline: "Échéance",
+      overdue: "hors délai",
+      noDeadline: "Sans échéance (proposition INFLUXX)",
+      campaign: "Campagne",
+      noCampaign: "Sans campagne",
+      untitledCampaign: "Campagne sans titre",
+      campaignLine: (title: string, reference: string | null, state: string) =>
+        `${title}${reference === null ? "" : ` · ${reference}`} — ${state}`,
+      holder: "Verrou",
+      holderFree: "Libre",
+      holderMe: (time: string) => `Vous, depuis ${time}`,
+      holderOther: (name: string, time: string) => `${name}, depuis ${time}`,
+      holderUnknown: "Un collègue",
+      owner: "Comptes suivis par",
+      status: "État",
+      statuses: {
+        pending_review: "À examiner",
+        in_review: "En cours d’examen",
+        approved: "Validée",
+        rejected: "Refusée",
+        withdrawn: "Retirée",
+        expired: "Expirée",
+      } as Readonly<Record<string, string>>,
+      campaignStates: {
+        draft: "brouillon",
+        pending_review: "en validation",
+        published: "publiée",
+        paused: "en pause",
+        closed: "close",
+        rejected: "refusée",
+      } as Readonly<Record<string, string>>,
+    },
+    accordion: {
+      open: "Déplier",
+      close: "Replier",
+    },
+    brand: {
+      name: "Marque",
+      unknownName: "Marque sans nom",
+      sector: "Secteur principal",
+      contact: "Interlocuteur",
+      contactLine: (name: string | null, role: string | null) =>
+        [name, role].filter((part) => part !== null && part !== "").join(", "),
+      account: "Compte",
+      active: "Actif",
+      suspended: "Suspendu",
+      verified: "Marque vérifiée",
+      terms: "CGU acceptées",
+      noTerms: "Aucune version des CGU enregistrée",
+      profile: "Profil",
+      profileLine: (status: string, percent: number | null) =>
+        percent === null ? status : `${status}, complet à ${percent} %`,
+    },
+    creator: {
+      identifiedLabel: "Vue identifiée du créateur",
+      hat: "Vue identifiée",
+      lead: "Nom réel et chiffres exacts : l’ouverture de cette entrée est journalisée.",
+      realName: "Nom réel",
+      handlePrefix: (handle: string) => `${handle} · `,
+      alias: "Alias public",
+      noName: "Nom non renseigné",
+      noAlias: "Sans alias",
+      topics: "Thématiques",
+      noTopic: "Aucune thématique",
+      availability: "Disponibilité",
+      availabilityLine: (band: string, declaredAt: string | null) =>
+        declaredAt === null ? band : `${band} — déclaré le ${declaredAt}`,
+      notDeclared: "Non déclarée",
+      badges: "Badges",
+      noBadge: "Aucun badge",
+      badgeLine: (name: string, since: string, refresh: boolean) =>
+        `${name} — ${since}${refresh ? " (à réexaminer)" : ""}`,
+      networks: "Réseaux et chiffres exacts",
+      noNetwork: "Aucun réseau renseigné.",
+      primary: "Réseau principal",
+      followers: "abonnés",
+      posts: "publications sur 30 jours",
+      comments: "commentaires en moyenne",
+      engagement: "engagement",
+      measured: (date: string) => `mesuré le ${date}`,
+      account: "Compte",
+      active: "Actif",
+      suspended: "Suspendu",
+    },
+    history: {
+      title: "Historique",
+      open: "Mises en relation ouvertes",
+      revealed: "Identités révélées",
+      rejected: "Demandes refusées",
+      withdrawn: "Retirées",
+      expired: "Expirées",
+      invited: "Invitations reçues",
+      accepted: "Invitations acceptées",
+      declined: "Invitations déclinées",
+      since: "Depuis l’ouverture du compte, en nombres.",
+      rejectedBy: "Refus par motif",
+      declinedBy: "Déclinées par motif",
+      none: "Aucun",
+    },
+    written: {
+      advertiser: (date: string) => `Motif de la marque — ${date}`,
+      creator: (date: string) => `Candidature du créateur — ${date}`,
+      attempt: (no: number) => `tentative ${no}`,
+      terms: (label: string) => `CGU ${label} acceptée`,
+      pitch: "Motif",
+      concept: "Proposition de concept",
+      formats: "Formats proposés",
+      noFormat: "Aucun format",
+      gift: "Accepte un envoi de produit",
+      period: "Disponible sur la période",
+      yes: "Oui",
+      no: "Non",
+      sides: { advertiser: "marque", creator: "créateur" } as Readonly<
+        Record<string, string>
+      >,
+      none: "Aucun texte n’a été déposé.",
+      help: "Textes tels qu’écrits par les membres : jamais abrégés, aucun lien ni aucune mise en forme n’est interprété.",
+    },
+    alerts: {
+      none: "Aucune alerte sur cette mise en relation.",
+      intro: "Les alertes informent : aucune ne bloque la décision.",
+      bothSought:
+        "Les deux parties se sont cherchées — la marque a demandé ce créateur et le créateur a candidaté à cette campagne. Valider révélera immédiatement les deux identités.",
+      contact: (signals: string, location: string) =>
+        `Coordonnée détectée — type : ${signals} · position : ${location}.`,
+      location: (where: string, places: string) =>
+        `${where}, caractères ${places}`,
+      fields: {
+        pitch: "motif",
+        concept: "concept",
+      } as Readonly<Record<string, string>>,
+      signals: {
+        email: "adresse e-mail",
+        url: "lien",
+        domain: "nom de domaine",
+        phone: "numéro de téléphone",
+        handle: "pseudo",
+        messenger: "messagerie",
+      } as Readonly<Record<string, string>>,
+      suspended: (side: "advertiser" | "creator") =>
+        side === "advertiser"
+          ? "Compte suspendu : le compte de la marque n’est plus actif."
+          : "Compte suspendu : le compte du créateur n’est plus actif.",
+      stale: (network: string, date: string | null, days: number | null) =>
+        `Chiffres périmés — ${network}${date === null ? "" : ` : mesure du ${date}`}${days === null ? "" : `, ${days} jours`}.`,
+      campaign: (state: string) =>
+        `Campagne ${state} : la décision reste possible.`,
+    },
+    decision: {
+      validateNotReveal:
+        "Valider n’est pas révéler : les deux parties recevront une invitation. Rien ne sera montré tant que les deux n’ont pas accepté.",
+      closed: (status: string) =>
+        `Cette mise en relation est déjà décidée (${status}) : rien ne se décide plus ici.`,
+      shortcuts: {
+        keys: "‹v› valide · ‹r› refuse · ‹l› rend la main · ‹?› raccourcis",
+        approve: "Valider (ouvre la confirmation si la validation révèle)",
+        reject: "Refuser avec motif (ouvre la liste des motifs)",
+      },
+      // L4C-06 (13 RG41 to RG47, RG83; 11 RG92; 17b §3.1): the column, the reveal, the refusal, the reassignment
+      approve: "Valider",
+      approveReveal: "Valider et révéler",
+      reject: "Refuser avec motif",
+      bothSought:
+        "Les deux parties se sont cherchées — la marque a demandé ce créateur et le créateur a candidaté à cette campagne. Valider révélera immédiatement les deux identités.",
+      comment: "Commentaire interne (facultatif, invisible des membres)",
+      commentHelp:
+        "Il accompagne un refus et n’est jamais montré aux membres ; une validation ne l’enregistre pas.",
+      busy: "Enregistrement…",
+      reveal: {
+        title: "Confirmer une révélation d’identité",
+        irreversible:
+          "Cette action est irréversible : les deux parties verront l’identité l’une de l’autre.",
+        brand: "Marque",
+        brandLine: (name: string, contact: string | null) =>
+          `${name} — ${contact === null ? "son interlocuteur" : `l’interlocuteur ${contact}`} sera présenté au créateur, sans e-mail ni téléphone.`,
+        creator: "Créateur",
+        creatorLine: (name: string, alias: string) =>
+          `${name} / ${alias} — ses pseudos, identifiants, liens et chiffres exacts seront communiqués à la marque.`,
+        campaign: "Campagne",
+        campaignLine: (title: string, reference: string | null) =>
+          `« ${title} »${reference === null ? "" : ` (${reference})`}`,
+        noCampaign: "Sans campagne",
+        effects: "Effets",
+        effectLines: [
+          "Une conversation à trois s’ouvre avec vous comme intermédiaire nommé.",
+          "Une affaire est créée à l’état « ouverte ».",
+          "Deux e-mails de confirmation partent, un par partie.",
+        ],
+        undo: "Annuler ?",
+        undoLine: "Non. Une révélation ne s’annule jamais.",
+        back: "Revenir",
+        confirm: "Je confirme la révélation",
+        busy: "Révélation…",
+      },
+      rejectTitle: "Refuser avec motif",
+      rejectLead:
+        "Le message du motif part au seul initiateur ; votre commentaire interne ne part jamais.",
+      reasonLegend: "Motif du refus",
+      reasonConfirm: "Refuser",
+      messageTo: {
+        brand: "Message envoyé à la marque :",
+        creator: "Message envoyé au créateur :",
+        none: "Message enregistré avec le refus :",
+      },
+      correctable: {
+        brand: "Corrigible : oui — la marque pourra corriger et redemander.",
+        creator:
+          "Corrigible : oui — le créateur pourra corriger et candidater de nouveau.",
+        none: "Corrigible : oui.",
+        no: "Corrigible : non.",
+      },
+      noReason: "Aucun motif de refus n’est ouvert pour cette origine.",
+      reasonsUnavailable:
+        "Les motifs de refus n’ont pas pu être chargés. Rouvrez l’entrée pour réessayer.",
+      reasonRequired: "Choisissez un motif.",
+      ownComment: "Commentaire interne",
+      ownCommentHelp:
+        "Obligatoire pour ce motif, 1 000 caractères au plus. Il n’est jamais montré aux membres.",
+      commentCount: (count: number) => `${count} / 1 000 caractères`,
+      commentRequired: "Ce motif demande un commentaire interne.",
+      commentTooLong: "Le commentaire dépasse 1 000 caractères.",
+      refusals: {
+        partyUnavailable:
+          "Une des deux parties n’est plus disponible : la mise en relation ne peut plus être validée. Vous pouvez la refuser.",
+        reasonInvalid:
+          "Ce motif n’est pas accepté pour cette mise en relation : choisissez-en un autre.",
+      },
+      done: {
+        approved:
+          "Mise en relation validée : les deux parties reçoivent une invitation. Rien n’est révélé tant que les deux n’ont pas accepté.",
+        revealed:
+          "Mise en relation validée et révélée : les identités sont communiquées et la conversation à trois est ouverte.",
+        rejected: (reason: string) =>
+          `Mise en relation refusée — motif : ${reason}. Seul l’initiateur reçoit le message du motif.`,
+      },
+      reassign: {
+        open: "Réattribuer",
+        title: "Réattribuer la mise en relation",
+        lead: "Elle passe à un autre agent ; après une révélation, l’affaire et la conversation le suivent.",
+        agent: "Agent",
+        agentHelp:
+          "Ni le responsable actuel, ni une partie, ni le responsable d’un des comptes.",
+        agentPlaceholder: "Choisir un agent",
+        unnamed: "Agent sans prénom",
+        noCandidate: "Aucun agent ne peut reprendre cette mise en relation.",
+        legend: "Motif de la réattribution",
+        reasons: {
+          absence: "Absence",
+          workload: "Charge de travail",
+          conflict_of_interest: "Conflit d’intérêts",
+          expertise: "Expertise d’un collègue",
+          portfolio_transfer: "Changement de portefeuille",
+          departure: "Départ de l’entreprise",
+          other: "Autre",
+        } as Readonly<Record<string, string>>,
+        comment: "Commentaire interne",
+        commentHelp:
+          "Obligatoire pour « Autre », 1 000 caractères au plus. Il n’est jamais montré aux membres.",
+        confirm: "Réattribuer",
+        busy: "Réattribution…",
+        agentRequired: "Choisissez un agent.",
+        reasonRequired: "Choisissez un motif.",
+        commentRequired: "Le motif « Autre » demande un commentaire.",
+        done: (name: string) => `Mise en relation réattribuée à ${name}.`,
+        refusals: {
+          unchanged: "Cet agent en est déjà responsable.",
+          conflict:
+            "Cet agent ne peut pas la reprendre : il est partie ou responsable d’un des comptes.",
+          unavailable: "Cet agent n’est plus disponible.",
+          closed: "Cette mise en relation ne peut plus être réattribuée.",
+        },
+      },
+    },
   },
   teamSelectionReview: {
     subtitle: (campaign: string | null, language: string, createdAt: string) =>

@@ -856,6 +856,9 @@ export const OVERVIEW_QUEUE_CODES = [
   IDENTITY_CHANGE_QUEUE,
   "campaigns",
   TEAM_SELECTION_QUEUE,
+  // L4C 02 (l4c/modele.md §1): queue 8, INTRODUCTIONS_QUEUE of backoffice-introductions.ts (which imports
+  // this file); appended, so the ranks of the other queues do not move until the rail places it (L4C 04)
+  "introductions",
 ] as const;
 export const overviewQueueCodeSchema = z.enum(OVERVIEW_QUEUE_CODES);
 export type OverviewQueueCode = z.infer<typeof overviewQueueCodeSchema>;

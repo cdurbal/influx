@@ -1,0 +1,17 @@
+# Exécution du jalon L4C
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | File 8 par portes 0421, RG35 en base ; dossier sans tarif (D78) ; introduction.reviewed seule ligne ; 4e éclat e2e |
+| 01 | 01.md | commit | opus | xhigh | expert-database | fait | file 8 lue sous masque RG35 (liste, compteurs, mesures, contexte, candidats), aucun montant ni taux ; portes definer intro_owner, EXECUTE agent/admin aal2 seuls |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | queue 8 list/open/release/force-release via 0409/0421 doors only; conditional claim, 2nd agent read-only then 409 named; RG35 404; raw texts; T15 bounds |
+| 03 | 03.md | commit | opus | xhigh | dev-react-node | fait | reveal only with confirmReveal + fresh R of the session (409/403, nothing written); holder only; reasons of the origin list, never to a party; RG35 404 first |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | File 8 au rail, liste écran 16, hors délai en tête, mesures RG107 servies par l'API ; aucun montant, aucun nom réel |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Five RG32 sections, texts raw, alerts by type/position only, no amount or contact; opening claims and writes introduction.reviewed |
+| 06 | 06.md | commit | opus | high | dev-react-node | fait | A reveal needs v, then the irreversible dialog, then fresh R if asked; refusal needs a reason of the origin (comment for other); next entry opens on click only |
+| U | U.md | ux | sonnet | high | expert-ux | fait | L4CU-1 à 6 : fix-1 (1), fix-2 (2, RG85), fix-3 (3, 4, 6) ; L4CU-5 plus tard ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
+| fix-1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | 20 active refusal codes each have a distinct FR label; floor 17->18 |
+| fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | fait | creator_unavailable/account_unavailable speak for INFLUXX in 4 files; RG83, CA23 amended; case + floor 5 |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Alertes en tête, mesures sous le tableau (prop below), partie repliée par origine en CSS max-xl, lead sans montant |
+| 07 | 07.md | commit | sonnet | high | testeur | fait | E1 spec: 2 agents, 1 entry, refusal read by brand, creator nothing (unrun, no Chromium); decide mode rolled back, local green |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |

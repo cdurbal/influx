@@ -28,7 +28,8 @@ import { InnerPanel } from "./ui/InnerPanel";
 
 const TOTP_SHAPE = /^\d{6}$/;
 
-function ReauthForm({
+/** Also drawn inside the dialog of a reveal (L4C-06), where the confirmation asks R before the same call. */
+export function ReauthForm({
   onConfirmed,
   onCancelled,
   fieldWidth,

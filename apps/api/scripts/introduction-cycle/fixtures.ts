@@ -145,6 +145,35 @@ async function syntheticBrand(tx: Tx, tag: string): Promise<string> {
 }
 
 /**
+ * An agent of the replay of a decision (L4C-07), written inside the transaction that is rolled back: an account with
+ * the agent role, an active profile with its pinned TOTP factor, and a backoffice session proven now, so that its doors
+ * answer (aal2). It never outlives the transaction: a staging run leaves no agent behind.
+ */
+export async function syntheticAgent(
+  tx: Tx,
+  tag: string,
+): Promise<{ account: string; session: string }> {
+  const id = randomUUID();
+  await tx`
+    insert into identity.accounts
+      (id, auth_user_id, email, email_verified_at, country_code, preferred_language, display_name,
+       is_adult_attested, adult_attested_at, declared_status)
+    values (${id}, ${randomUUID()}, ${`${slugOf(tag)}-${id}@example.test`}, now(), 'FR', 'fr',
+            ${`${tag} Person`}, true, now(), 'business')`;
+  await tx`insert into identity.account_roles (account_id, role) values (${id}, 'agent')`;
+  await tx`
+    insert into identity.agent_profiles
+      (account_id, first_name, activated_at, mfa_enrolled_at, mfa_factor_id)
+    values (${id}, ${`${tag} agent`}, now(), now(), ${randomUUID()})`;
+  const [session] = await tx<{ id: string }[]>`
+    insert into identity.sessions (token_hash, account_id, surface, mfa_method, user_agent_summary)
+    values (sha256(gen_random_uuid()::text::bytea), ${id}, 'backoffice', 'totp', 'firefox.linux')
+    returning id::text`;
+  if (session === undefined) throw new Error("no session written");
+  return { account: id, session: session.id };
+}
+
+/**
  * The cast of the replay. `allowSynthetic` is true on the local stack only: staging without its
  * seeded profiles is an error (db:staging-fake-profiles), never a reason to write other accounts.
  */

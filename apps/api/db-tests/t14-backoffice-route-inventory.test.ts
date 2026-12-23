@@ -185,6 +185,24 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/team-selection/entries/:id/close": {
     body: { reasonCode: "duplicate" },
   },
+  "GET /v1/bo/introductions": {},
+  "POST /v1/bo/introductions/search": { body: {} },
+  "GET /v1/bo/introductions/counters": {},
+  "GET /v1/bo/introductions/measures": {},
+  "POST /v1/bo/introductions/:id/open": {},
+  "POST /v1/bo/introductions/:id/release": {},
+  "POST /v1/bo/introductions/:id/extend": {},
+  "POST /v1/bo/introductions/:id/force-release": {
+    body: { reasonCode: "holder_absent" },
+  },
+  // L4C 03: the decisions of queue 8, the agents of a reassignment and the reasons of a refusal
+  "POST /v1/bo/introductions/:id/approve": { body: {} },
+  "POST /v1/bo/introductions/:id/reject": { body: { reasonCode: "off_brief" } },
+  "POST /v1/bo/introductions/:id/reassign": {
+    body: { newOwnerId: NIL, reasonCode: "absence" },
+  },
+  "GET /v1/bo/introductions/:id/reassign-candidates": {},
+  "GET /v1/bo/introductions/reasons": {},
   "GET /v1/bo/settings/search": {},
   "GET /v1/bo/queues/verification-creators/entries": {},
   "POST /v1/bo/queues/verification-creators/entries/search": { body: {} },
@@ -799,6 +817,24 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         async () => [{ who: agent, id: await heldSelectionRequest() }],
       ]),
     ),
+    // L4C 02: an entry of queue 8 whose party's account the caller HOLDS answers like an unknown one, on
+    // every route (13 RG35; 0421 masks it, the routes of the claim are checked through its context first)
+    ...Object.fromEntries(
+      [
+        "POST /v1/bo/introductions/:id/open",
+        "POST /v1/bo/introductions/:id/release",
+        "POST /v1/bo/introductions/:id/extend",
+        "POST /v1/bo/introductions/:id/force-release",
+        // L4C 03: the decisions answer the same 404 before any door (0410 reassign does not read the mask)
+        "POST /v1/bo/introductions/:id/approve",
+        "POST /v1/bo/introductions/:id/reject",
+        "POST /v1/bo/introductions/:id/reassign",
+        "GET /v1/bo/introductions/:id/reassign-candidates",
+      ].map((route) => [
+        route,
+        async () => [{ who: agent, id: await heldIntroduction() }],
+      ]),
+    ),
     // L2E 14: a verification request of the caller's own account is hidden by the database (0221,
     // C(3)): the answer of an unknown request, on every route of both views (an own request of the
     // creator view on the creator routes, of the brand view on the brand routes).
@@ -1057,6 +1093,57 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         await tx`delete from profiles.advertiser_profiles where account_id = ${brandId}`;
         await tx`delete from identity.account_roles where account_id = ${brandId}`;
         await tx`delete from identity.accounts where id = ${brandId}`;
+      });
+    }
+  });
+
+  let heldIntroductionFixture:
+    Promise<{ accounts: string[]; introductionId: string }> | undefined;
+
+  /** An open entry of queue 8 whose brand the agent holds (13 RG35), written by the superuser. */
+  async function heldIntroduction(): Promise<string> {
+    heldIntroductionFixture ??= (async () => {
+      const brandId = randomUUID();
+      const creatorId = randomUUID();
+      const introductionId = randomUUID();
+      await localSuperuser().begin(async (tx) => {
+        await tx`set local session_replication_role = replica`;
+        for (const [id, role] of [
+          [brandId, "advertiser"],
+          [creatorId, "creator"],
+        ] as const) {
+          await tx`
+            insert into identity.accounts
+              (id, auth_user_id, email, email_verified_at, country_code, preferred_language,
+               is_adult_attested, adult_attested_at, declared_status, owner_agent_id)
+            values (${id}, ${randomUUID()}, ${`t14-inv-intro-${id}@example.test`}, now(), 'FR',
+                    'fr', true, now(), ${role === "creator" ? "individual" : "business"},
+                    ${role === "advertiser" ? agent.accountId : null})`;
+          await tx`
+            insert into identity.account_roles (account_id, role) values (${id}, ${role})`;
+        }
+        await tx`
+          insert into matching.introductions
+            (id, reference, origin, advertiser_account_id, creator_account_id,
+             advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at)
+          values (${introductionId},
+                  ${`MER-2095-${String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0")}`},
+                  'brand_contact_request', ${brandId}, ${creatorId}, 'FR', 'FR', 'pending_review',
+                  now() + interval '1 day')`;
+      });
+      return { accounts: [brandId, creatorId], introductionId };
+    })();
+    return (await heldIntroductionFixture).introductionId;
+  }
+
+  afterAll(async () => {
+    if (heldIntroductionFixture !== undefined) {
+      const { accounts, introductionId } = await heldIntroductionFixture;
+      await localSuperuser().begin(async (tx) => {
+        await tx`set local session_replication_role = replica`;
+        await tx`delete from matching.introductions where id = ${introductionId}`;
+        await tx`delete from identity.account_roles where account_id = any(${accounts}::uuid[])`;
+        await tx`delete from identity.accounts where id = any(${accounts}::uuid[])`;
       });
     }
   });

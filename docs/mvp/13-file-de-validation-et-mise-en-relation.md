@@ -336,6 +336,10 @@ typé et une trace (`03` C(20)). Le titulaire dépossédé en est informé.
 | **4. Ce qui a été écrit** | La ou **les** expressions d'intérêt (`matching.interest_submissions`) : motivation intégrale, proposition de concept, formats proposés, tarif proposé et sa devise, cases cochées, date, **version de CGU acceptée**. Le motif de la marque pour une demande de contact, avec **les filtres de la recherche d'origine** (`10` RG54) |
 | **5. Alertes et décision** | Toutes les alertes du RG33, puis les **trois actions** et le champ de commentaire interne |
 
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : le bloc 3 ne sert aucun tarif exact.*
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : le bloc 4 ne sert ni tarif proposé, ni fourchette, ni tranche de budget.*
+
 **RG33** — Les **alertes affichées sur l'écran de décision** sont une liste fermée, chacune écrite en
 clair et non portée par la seule couleur :
 
@@ -348,6 +352,8 @@ clair et non portée par la seule couleur :
 | Écart tarifaire | Tarif proposé hors fourchette de la campagne (`11` RG56) | Information, jamais un blocage |
 | Campagne fermée ou dépubliée | `campaigns` | La décision reste possible ; la clôture aussi (§H) |
 | Volume anormal côté marque | `10` RG68 | On appelle la marque avant de la suspendre |
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : l'alerte « Écart tarifaire » n'est pas tenue.*
 
 **RG34** — **L'ouverture de l'écran de décision est journalisée** (`introduction.reviewed`, gravité
 « sensible »), avec l'agent et l'horodatage. Elle expose deux identités **non encore révélées** : la
@@ -699,9 +705,9 @@ envoyé à la marque** et son caractère **corrigible** :
 | `motive_insufficient` | « Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur. » | Oui |
 | `contact_details_in_text` | « Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
 | `campaign_closed` | « La campagne rattachée n'est plus ouverte. » | Oui |
-| `creator_unavailable` | « Ce créateur n'est pas disponible pour cette demande. » | Non |
+| `creator_unavailable` | « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)* | Non |
 | `duplicate` | « Une mise en relation est déjà en cours avec ce créateur. » | Non |
-| `account_unavailable` | « Ce créateur n'est pas disponible. » | Non |
+| `account_unavailable` | « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)* | Non |
 | `suspected_circumvention` | Message neutre + **escalade administrateur obligatoire** | Non |
 | `other` | Message rédigé par l'agent, **en complément** d'une explication typée | Selon le cas |
 
@@ -1201,8 +1207,7 @@ au motif, **dans sa langue**.
 *alors* **rien n'y apparaît** : ni la demande, ni son existence, ni un compteur.
 
 **CA23** — *Étant donné* un créateur ayant refusé le secteur de la marque, *quand* la demande est
-refusée, *alors* le message reçu par la marque est « ce créateur n'est pas disponible pour cette
-demande », et **la liste des secteurs refusés n'est ni citée, ni déductible**.
+refusée, *alors* le message reçu par la marque est « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)*, et **la liste des secteurs refusés n'est ni citée, ni déductible**.
 
 **CA24** — *Étant donné* un refus enregistré par erreur, *quand* le commercial tente de l'annuler,
 *alors* **aucun chemin ne le lui permet** ; il peut ajouter une correction motivée, journalisée.
@@ -1586,7 +1591,7 @@ sélection (20), plafond journalier de propositions (60), seuils des alertes A5 
 | **Q6** | **Valeurs de départ des délais et plafonds** : 4 h ouvrées de prise en charge, 30 min de verrou, 7 jours d'acceptation, relances J+3 et J+6, 20 créateurs par envoi, 60 propositions par jour et par commercial | **Tranchée (fondateur, 2026-12-19, D113) : valeurs ci-contre**, toutes en table, calibrées après un mois de mesure | — | Fait |
 | **Q7** | **La liste B des motifs de refus par une partie est-elle montrée telle quelle au membre ?** Six entrées, dont « nous travaillons déjà ensemble » | **Oui**, avec une option « je préfère ne pas dire » (RG89). Un motif obligatoire produirait des motifs faux | `expert-ux` + `product-owner` | Lot 4 |
 | **Q8** | **Le motif écrit du commercial est-il montré tel quel aux deux parties ?** Il a été écrit pour convaincre, pas pour être lu par la marque et le créateur en même temps | **Oui, tel quel** (RG61) : un motif réécrit pour l'affichage cesserait d'être la trace du rapprochement. Le commercial le sait, et l'écran le lui rappelle au clic 2 | `product-owner` + `expert-ux` | Lot 4 |
-| **Q9** | **Faut-il un plafond de demandes de contact par marque**, symétrique des plafonds P1 à P4 des créateurs ? Le document `10` n'en prévoit aucun ; seuls des plafonds de débit de recherche existent | **Tranchée (fondateur, 2026-12-22) : oui, 10 demandes actives par marque** (en file ou validées non révélées), en table (`contact_request_max_active_per_advertiser`, `jalons/l4b/modele.md` §1) | — | Fait |
+| **Q9** | **Faut-il un plafond de demandes de contact par marque**, symétrique des plafonds P1 à P4 des créateurs ? Le document `10` n'en prévoit aucun ; seuls des plafonds de débit de recherche existent | **Tranchée (fondateur, 2026-12-22) : oui, 10 demandes actives par marque** (en file ou validées non révélées), en table (`contact_request_max_active_per_advertiser`, `archives/jalons/l4b/modele.md` §1) ; **close le 2026-12-23** : appliquée en table et dans la porte par `0418` | — | Fait |
 | **Q10** | **Langue du backoffice** (**D36**) : les motifs typés, les alertes et les libellés de file sont-ils traduits ? | Ne rien coder en dur ; les clés existent dans les deux langues | **Fondateur** | Lot 4 |
 | **Q11** | **Durée de conservation** des mises en relation refusées, retirées et clôturées, et du journal des lectures d'écran de décision | Conservation le temps de l'usage produit, purge à échéance écrite ; **le registre chaîné n'est jamais purgé** (`01` M4) | `expert-conformite-rgpd` (**veto**) | Lot 4 |
 | **Q12** | **Un administrateur peut-il autoriser une re-proposition après un refus de partie** (RG64), et sur quels critères ? | **Tranchée (fondateur, 2026-12-19, D113) : oui, au cas par cas, journalisé.** Sans garde-fou, la proposition devient du harcèlement et le créateur cesse de répondre | — | Fait |

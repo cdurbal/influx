@@ -28,6 +28,13 @@
 // back before the commit (the proof reads it again); a deviation, or any failure, writes nothing. Run once per
 // close: another run files two more entries on a campaign of its own.
 //
+// DECISION MODE (L4C-07, `--decide`): the decision of queue 8, replayed through the doors alone, ROLLED BACK like the
+// cycle: the brand asks for a creator (D1), a first synthetic agent takes the entry (D2), a second one opens the same
+// entry and reads it held by the first (D3, never an error), cannot decide it (D4), the first refuses it with a typed
+// reason (D5), the brand reads the refusal, and the creator reads nothing of it (D6). The two agents are written in the
+// transaction and never outlive it; staging gains and keeps nothing. Run on the local stack by the test of the script,
+// on `staging` at the close of the milestone only.
+//
 // Guards: refused in production (INFLUX_ENV, NODE_ENV); with --local, the loopback only; otherwise
 // the database must carry the staging marker (influx_staging.environment_marker). The people are
 // the fake profiles of staging (signup_utm_source = 'seed-fake-profiles', @cadaero.ovh) — written
@@ -40,6 +47,7 @@ import type postgres from "postgres";
 import {
   chooseCast,
   publishedCampaign,
+  syntheticAgent,
   type Cast,
 } from "./introduction-cycle/fixtures.ts";
 import {
@@ -695,13 +703,14 @@ async function readBothWays(
   author: Actor,
   other: Actor,
   line: (text: string) => void,
+  state: "pending" | "rejected" = "pending",
 ): Promise<void> {
   const own = await doorOutcome(tx, author, CARDS_STATEMENT, [intro]);
-  if (!own.ok || own.rows.length !== 1 || own.rows[0]?.state !== "pending") {
+  if (!own.ok || own.rows.length !== 1 || own.rows[0]?.state !== state) {
     throw new Deviation(
       step,
       "the author reads its entry",
-      "one line, pending",
+      `one line, ${state}`,
       own.ok ? `${own.rows.length} lines` : own.code,
     );
   }
@@ -733,7 +742,7 @@ async function readBothWays(
     );
   }
   line(
-    `${step.padEnd(3)} ${"read by its author, nothing at the other party".padEnd(44)} ok  author=1 line (pending) other=0 lines (list), refused 42501 (by identifier)`,
+    `${step.padEnd(3)} ${"read by its author, nothing at the other party".padEnd(44)} ok  author=1 line (${state}) other=0 lines (list), refused 42501 (by identifier)`,
   );
 }
 
@@ -843,6 +852,155 @@ async function depositCycle(
   judge("B1", observed, { ...filed, accepted: "creator" });
   line(format("B1", "the creator applies to the campaign", observed));
   await readBothWays(tx, "B1", introB, creatorB, brand, line);
+}
+
+// decision mode (L4C-07) -------------------------------------------------------------------------------
+
+/** The words the people and the campaign of a decision run carry. */
+const DECIDE_TAG = "L4C 07";
+const DECISION_REASON = "contact_details_in_text";
+const REVIEW_STATEMENT =
+  "select r.outcome, r.holder_account_id::text as holder from matching.open_introduction_review($1::text::uuid) r";
+const REJECT_STATEMENT =
+  "select matching.reject_introduction($1::text::uuid, $2::text, $3::text) as r";
+
+async function decideCycle(
+  tx: Tx,
+  allowSynthetic: boolean,
+  line: (text: string) => void,
+  introductionIds: string[],
+  ids: ProofIds,
+): Promise<void> {
+  const cast: Cast = await chooseCast(tx, allowSynthetic, DECIDE_TAG);
+  if (cast.source === "synthetic") {
+    ids.accounts.push(cast.brand, ...cast.creators);
+  }
+  const campaign = await publishedCampaign(
+    tx,
+    cast.brand,
+    cast.agent,
+    DECIDE_TAG,
+  );
+  ids.campaign = campaign;
+  const firstAgent = await syntheticAgent(tx, DECIDE_TAG);
+  const secondAgent = await syntheticAgent(tx, DECIDE_TAG);
+  ids.accounts.push(firstAgent.account, secondAgent.account);
+  line(format("0", `cast, campaign and two agents (${cast.source} accounts)`));
+
+  const brand: Actor = { role: "advertiser", account: cast.brand, aal: "aal1" };
+  const creator: Actor = {
+    role: "creator",
+    account: cast.creators[0],
+    aal: "aal1",
+  };
+  const agentOf = (who: { account: string; session: string }): Actor => ({
+    role: "agent",
+    account: who.account,
+    aal: "aal2",
+    session: who.session,
+  });
+  const first = agentOf(firstAgent);
+  const second = agentOf(secondAgent);
+
+  // D1. the brand asks for a creator
+  await door(
+    tx,
+    brand,
+    OPEN_STATEMENT,
+    [
+      "brand_contact_request",
+      await termsOf(tx, brand.account),
+      campaign,
+      await aliasOf(tx, creator.account),
+      null,
+      null,
+      PITCH,
+      null,
+      null,
+      null,
+      MEMBER_FORMATS,
+    ],
+    "D1",
+  );
+  const intro = await introductionOf(
+    tx,
+    brand.account,
+    creator.account,
+    campaign,
+  );
+  introductionIds.push(intro);
+  let observed = await observe(tx, intro);
+  judge("D1", observed, {
+    status: "pending_review",
+    accepted: "brand",
+    emails: 0,
+    conversations: 0,
+    deals: 0,
+  });
+  line(format("D1", "the brand asks for a creator", observed));
+
+  // D2. the first agent takes the entry: the transition that wins
+  const [taken] = await door(tx, first, REVIEW_STATEMENT, [intro], "D2");
+  if (taken?.outcome !== "claimed" || taken.holder !== first.account) {
+    throw new Deviation(
+      "D2",
+      "outcome",
+      "claimed by the first",
+      taken?.outcome,
+    );
+  }
+  observed = await observe(tx, intro);
+  judge("D2", observed, { status: "in_review", emails: 0 });
+  line(format("D2", "the first agent takes the entry", observed));
+
+  // D3. the second agent opens it: read only, the first one is the holder, never an error (13 RG29)
+  const [read] = await door(tx, second, REVIEW_STATEMENT, [intro], "D3");
+  if (read?.outcome !== "read_only" || read.holder !== first.account) {
+    throw new Deviation(
+      "D3",
+      "outcome",
+      "read_only, held by the first",
+      read?.outcome,
+    );
+  }
+  observed = await observe(tx, intro);
+  judge("D3", observed, { status: "in_review", emails: 0 });
+  line(format("D3", "the second agent reads it, held by the first", observed));
+
+  // D4. the second agent cannot decide: no live claim of its own (55P03), nothing written
+  const refused = await doorOutcome(tx, second, REJECT_STATEMENT, [
+    intro,
+    DECISION_REASON,
+    null,
+  ]);
+  if (refused.ok || refused.code !== "55P03") {
+    throw new Deviation(
+      "D4",
+      "the second agent decides",
+      "55P03",
+      refused.ok ? "ok" : refused.code,
+    );
+  }
+  observed = await observe(tx, intro);
+  judge("D4", observed, { status: "in_review", emails: 0 });
+  line(format("D4", "the second agent cannot decide", observed));
+
+  // D5. the first agent refuses with a typed reason: the author is told, in the same transaction
+  await door(tx, first, REJECT_STATEMENT, [intro, DECISION_REASON, null], "D5");
+  observed = await observe(tx, intro);
+  judge("D5", observed, {
+    status: "rejected",
+    emails: 1,
+    revealed: false,
+    conversations: 0,
+    participants: 0,
+    messages: 0,
+    deals: 0,
+  });
+  line(format("D5", "the first agent refuses with a typed reason", observed));
+
+  // D6. the brand reads the refusal; the creator reads nothing of it
+  await readBothWays(tx, "D6", intro, brand, creator, line, "rejected");
 }
 
 /** The SET option the migration role took on influx_app, given back (REVOKE SET OPTION, PostgreSQL 16). */
@@ -987,7 +1145,11 @@ async function proofOfRollback(
   return row ?? {};
 }
 
-async function replay(sql: postgres.Sql, local: boolean): Promise<number> {
+async function replay(
+  sql: postgres.Sql,
+  local: boolean,
+  mode: "cycle" | "decide" = "cycle",
+): Promise<number> {
   const before = await canSet(sql);
   const lines: string[] = [];
   const introductionIds: string[] = [];
@@ -1001,7 +1163,13 @@ async function replay(sql: postgres.Sql, local: boolean): Promise<number> {
     await sql.begin(async (tx) => {
       await takeTheRoles(tx);
       try {
-        await cycle(tx, local, say, introductionIds, ids);
+        await (mode === "decide" ? decideCycle : cycle)(
+          tx,
+          local,
+          say,
+          introductionIds,
+          ids,
+        );
       } catch (error) {
         if (!(error instanceof Deviation)) throw error;
         deviation = error;
@@ -1032,7 +1200,9 @@ async function replay(sql: postgres.Sql, local: boolean): Promise<number> {
     return 1;
   }
   process.stdout.write(
-    `cycle replayed: ${lines.length} steps, 3 journeys revealed\n`,
+    mode === "decide"
+      ? `decision replayed: ${lines.length} steps, 1 refusal read by its author alone\n`
+      : `cycle replayed: ${lines.length} steps, 3 journeys revealed\n`,
   );
   return 0;
 }
@@ -1046,8 +1216,13 @@ const { values } = parseArgs({
   options: {
     local: { type: "boolean", default: false },
     file: { type: "boolean", default: false },
+    decide: { type: "boolean", default: false },
   },
 });
+if (values.file && values.decide) {
+  process.stdout.write("FAILED: --file and --decide are two modes\n");
+  process.exit(1);
+}
 
 let sql: postgres.Sql;
 if (values.local) {
@@ -1061,7 +1236,7 @@ try {
   if (!values.local) await assertStagingMarker(sql);
   process.exitCode = values.file
     ? await deposit(sql, values.local)
-    : await replay(sql, values.local);
+    : await replay(sql, values.local, values.decide ? "decide" : "cycle");
 } catch (error) {
   process.stdout.write(
     `FAILED: ${error instanceof Error ? error.message : "unknown error"}\n`,

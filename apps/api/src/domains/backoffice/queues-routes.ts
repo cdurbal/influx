@@ -58,6 +58,8 @@ import { registerCampaignQueueRoutes } from "./campaign-queue-routes.ts";
 import { registerCreatorQueueRoutes } from "./creator-queues-routes.ts";
 import { registerBackofficeQueueOverviewRoutes } from "./queues-overview-routes.ts";
 import { registerTeamSelectionQueueRoutes } from "./team-selection-queue-routes.ts";
+import { registerIntroductionQueueRoutes } from "./introduction-queue-routes.ts";
+import { registerIntroductionQueueDecisionRoutes } from "./introduction-queue-decision-routes.ts";
 import { registerBackofficeQueueDecisionRoutes } from "./queues-decision-routes.ts";
 import { registerBackofficeQueueLogoRoutes } from "./queues-logo-routes.ts";
 import {
@@ -258,6 +260,10 @@ export function registerBackofficeQueueRoutes(
   registerBackofficeCampaignPhotoRoutes(app, dependencies);
   // Queue 9, the requests for a selection by the team (L3G 10): team-selection-queue-routes.ts
   registerTeamSelectionQueueRoutes(app, dependencies);
+  // Queue 8, the introductions to review (L4C 02): introduction-queue-routes.ts
+  registerIntroductionQueueRoutes(app, dependencies);
+  // Its decisions, approve, reject, reassign and the reasons (L4C 03): introduction-queue-decision-routes.ts
+  registerIntroductionQueueDecisionRoutes(app, dependencies);
   // The reads across the nine queues (RUD-01): overview and attention, queues-overview-routes.ts
   registerBackofficeQueueOverviewRoutes(app, dependencies);
 

@@ -22,6 +22,7 @@ import { revokeSessions, seedMember } from "./support/account";
 import { withSql } from "./support/verification-cycle";
 import { expectNoAxeViolation } from "./support/axe";
 import { focusedElement } from "./support/focus";
+import { settled } from "./support/rendering";
 import {
   AUTH_LABELS,
   expect,
@@ -1160,6 +1161,8 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
       await page.mouse.move(0, 400);
     }
     const other = banner.locator("a[hreflang]");
+    // The zoom of the hover goes back to 1 before the boxes are measured, or they are read mid-transition.
+    await settled(other);
     await expect(other).toHaveAttribute("lang", locale === "fr" ? "en" : "fr");
     for (const [width, inset, roleInset] of [
       [320, "12px", "8px"],

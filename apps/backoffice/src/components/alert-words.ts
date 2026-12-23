@@ -3,6 +3,7 @@
 // functions. The cause says why (never the colour alone, RG66); the count is the one apps/api derived.
 import type { Alert } from "@influx/contracts/backoffice-actions";
 import { messages } from "@/messages/fr";
+import { INTRODUCTION_LIST } from "./introduction-queue-view";
 import { SEARCH_SETTINGS_HREF } from "./search-settings-view";
 import { TEAM_SELECTION_LIST } from "./team-selection-view";
 import { formatDateTime } from "./view-model";
@@ -32,7 +33,7 @@ export function alertText(alert: Alert): string {
   );
 }
 
-/** The screen an alert of queue 9 or of the search leads to; null for the others. */
+/** The screen an alert of queues 8 and 9 or of the search leads to; null for the others. */
 export function alertLink(
   alert: Pick<Alert, "code">,
 ): { href: string; label: string } | null {
@@ -41,6 +42,13 @@ export function alertLink(
       return {
         href: TEAM_SELECTION_LIST,
         label: messages.alert.openTeamSelection,
+      };
+    case "AL1":
+    case "AL2":
+    case "AL3":
+      return {
+        href: INTRODUCTION_LIST,
+        label: messages.alert.openIntroductionQueue,
       };
     case "AL22":
     case "AL65":

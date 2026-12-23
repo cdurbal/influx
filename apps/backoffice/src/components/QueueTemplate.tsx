@@ -133,6 +133,10 @@ export type QueueTemplateProps<
   withAlertFilter?: boolean;
   /** Queue 9 has no commercial responsible to filter by (its search body has no `owner`): not offered, not sent. */
   withOwnerFilter?: boolean;
+  /** What the queue shows between its head and its filters (queue 8: its alerts). */
+  aside?: ReactNode;
+  /** What the queue shows after its table and its foot, or its empty state (queue 8: the measures of the queue). */
+  below?: ReactNode;
 };
 
 type Load<Value> =
@@ -169,6 +173,8 @@ export function QueueTemplate<
     footNotes,
     withAlertFilter = true,
     withOwnerFilter = true,
+    aside = null,
+    below = null,
   } = props;
   const router = useRouter();
   const pathname = usePathname();
@@ -473,6 +479,8 @@ export function QueueTemplate<
         }
       />
 
+      {aside}
+
       {emptyUnfiltered ? null : (
         <QueueFilterBar
           filters={filters}
@@ -619,6 +627,8 @@ export function QueueTemplate<
           {pageFoot(entriesLoad.data.items, entriesLoad.data.nextCursor)}
         </section>
       )}
+
+      {below}
     </>
   );
 }

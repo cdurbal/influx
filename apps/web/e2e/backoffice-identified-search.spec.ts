@@ -608,15 +608,20 @@ test("L3G-E1, E13.1-CA05: the compatible creators of a campaign open the search 
   await added.getByRole("button", { name: S.facets.submit }).click();
   await expect(added).toBeHidden();
   await expect(chips).toContainText(S.criteria.audienceCountry(COUNTRY_NAME));
-  const addedLine = await withSql(
-    (sql) => sql<
-      { filters: Record<string, unknown>; prefill: string | null }[]
-    >`
-      select q.filters, q.prefill_id::text as prefill from search.search_queries q
-       where q.account_id = ${agent.accountId}
-       order by q.created_at desc, q.id desc limit 1`,
-  );
-  expect(Object.keys(addedLine[0]?.filters ?? {})).toEqual(["F6"]);
+  // The chip is the page's own state: the search it sends is journaled when apps/api answers, a moment later.
+  const latestLine = () =>
+    withSql(
+      (sql) => sql<
+        { filters: Record<string, unknown>; prefill: string | null }[]
+      >`
+        select q.filters, q.prefill_id::text as prefill from search.search_queries q
+         where q.account_id = ${agent.accountId}
+         order by q.created_at desc, q.id desc limit 1`,
+    );
+  await expect
+    .poll(async () => Object.keys((await latestLine())[0]?.filters ?? {}))
+    .toEqual(["F6"]);
+  const addedLine = await latestLine();
   expect(addedLine[0]?.prefill).toBe(cleared[0]?.prefill);
   await expectNoAxeViolation(page, "identified search prefilled, 1 440", {
     wcag22: true,

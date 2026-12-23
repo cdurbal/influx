@@ -11,6 +11,10 @@ import {
   type ContactSignal,
   isUnusualWebsiteDomain,
 } from "@influx/domain/brand-profile";
+import {
+  locateDirectContact,
+  type ContactFinding,
+} from "@influx/domain/creator-profile";
 
 /** What the moderator examines: the pending proposal of a field when there is one, else the live value. */
 export type ExaminedValues = {
@@ -44,6 +48,17 @@ export function contactAlerts(examined: ExaminedValues): ReviewAlert[] {
  */
 export function memberMessageSignals(message: string): ContactSignal[] {
   return [...detectDirectContact(message)];
+}
+
+/**
+ * Queue 8 (jalons/l4c/modele.md §2; 11 RG32): where a member's submission text holds a direct contact, by
+ * type and position in the text as it was typed, never the text itself. The text is served raw beside it
+ * (l4c-fiche invariant 10): the agent sees the signal, the member's words are not altered.
+ */
+export function submissionContactFindings(
+  text: string | null,
+): ContactFinding[] {
+  return [...locateDirectContact(text)];
 }
 
 /** L2BS-8: a domain that is not plain ASCII, or written as punycode. */

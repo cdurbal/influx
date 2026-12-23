@@ -32,6 +32,7 @@ import {
 import { adminRoleGrants } from "./dual-control/repository.ts";
 import { readCriticalMassAlerts } from "./search-settings/repository.ts";
 import { readOverdueTeamSelection } from "./team-selection-queue/repository.ts";
+import { readIntroductionCounters } from "./introduction-queue/repository.ts";
 import {
   businessCutoff,
   businessHoursOf,
@@ -43,6 +44,7 @@ import {
   failureAlerts,
   reconciliationAlerts,
   teamSelectionDeadlineAlerts,
+  introductionQueueAlerts,
   thresholdCodes,
   thresholdNumber,
 } from "./alerts.ts";
@@ -61,6 +63,9 @@ async function evaluateAlerts(
   const definitions = new Map(
     (
       await alertDefinitions(tx, [
+        "AL1",
+        "AL2",
+        "AL3",
         "AL21",
         "AL22",
         "AL23",
@@ -76,7 +81,10 @@ async function evaluateAlerts(
     const recipients = definitions.get(code)?.recipients ?? [];
     return isAdmin
       ? recipients.includes("admin")
-      : recipients.includes("agent") || recipients.includes("owner_agent");
+      : recipients.includes("agent") ||
+          recipients.includes("owner_agent") ||
+          // AL3 (0421): the holder of an orphaned claim; the door counts the caller's own claims only
+          recipients.includes("lock_holder");
   };
   const alerts: Alert[] = [];
 
@@ -167,6 +175,20 @@ async function evaluateAlerts(
         await readOverdueTeamSelection(tx, context.accountId),
       ),
     );
+  }
+  // AL1 to AL3 (0421, l4c/modele.md §5): queue 8, read through its counters door, under the mask of 13 RG35
+  if (visible("AL1") || visible("AL2") || visible("AL3")) {
+    const introductions = await readIntroductionCounters(tx);
+    if (introductions !== null) {
+      alerts.push(
+        ...introductionQueueAlerts(introductions, {
+          al1: visible("AL1"),
+          al2: visible("AL2"),
+          al3: visible("AL3"),
+          admin: isAdmin,
+        }),
+      );
+    }
   }
   // AL22 and AL65 (0331, l3g/modele.md §6): the critical mass of the search, for the admins. One reader serves
   // both and answers 42501 to an agent: `visible()` is asked first, and the reader once, for either code.

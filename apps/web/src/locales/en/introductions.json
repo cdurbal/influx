@@ -357,9 +357,9 @@
       "motive_insufficient": "Your reason does not let us prepare the introduction. Tell us what you expect from this creator.",
       "contact_details_in_text": "Your message contains an address, a number or a link. Exchanges with the creator take place in INFLUXX, once the introduction is open.",
       "campaign_closed": "The campaign attached is no longer open.",
-      "creator_unavailable": "This creator is not available for this request.",
+      "creator_unavailable": "INFLUXX cannot follow up on this request at the moment.",
       "duplicate": "An introduction is already under way with this creator.",
-      "account_unavailable": "This creator is not available.",
+      "account_unavailable": "INFLUXX cannot follow up on this request at the moment.",
       "generic": "It cannot be forwarded as it stands."
     },
     "sentOn": "Sent on {date}.",

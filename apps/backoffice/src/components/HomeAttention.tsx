@@ -9,7 +9,13 @@ import type {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import { entryHrefOf, sectionOfQueue, type SectionKey } from "./bo-nav";
+import {
+  entryHrefOf,
+  isRailQueue,
+  sectionOfQueue,
+  type RailQueueCode,
+  type SectionKey,
+} from "./bo-nav";
 import { ErrorNotice } from "./ErrorNotice";
 import {
   BLOCK_CLASSES,
@@ -30,14 +36,21 @@ import { formatTime } from "./view-model";
 
 const t = messages.home.attention;
 
+/** A line of a queue that has a screen of the rail (the nine, queue 8 since L4C-04). */
+type RailItem = AttentionItem & { queue: RailQueueCode };
+
+function isRailItem(item: AttentionItem): item is RailItem {
+  return isRailQueue(item.queue);
+}
+
 /** The queue of an entry, under its short name of the rail. */
-function queueName(queue: AttentionItem["queue"]): string {
+function queueName(queue: RailQueueCode): string {
   const key = sectionOfQueue(queue);
   const short: Partial<Record<SectionKey, string>> = messages.nav.rail;
   return short[key] ?? messages.nav[key];
 }
 
-function Line({ item, when }: { item: AttentionItem; when: ReactNode }) {
+function Line({ item, when }: { item: RailItem; when: ReactNode }) {
   return (
     <li className={LINE_CLASSES}>
       <span className="min-w-0 flex-1">
@@ -64,7 +77,15 @@ function Lists({
   data: QueueAttentionResponse;
   totals: QueueOverviewResponse["totals"] | undefined;
 }) {
-  const { overdue, claims, asOf } = data;
+  const { asOf } = data;
+  const overdue = {
+    ...data.overdue,
+    items: data.overdue.items.filter(isRailItem),
+  };
+  const claims = {
+    ...data.claims,
+    items: data.claims.items.filter(isRailItem),
+  };
   if (overdue.items.length === 0 && claims.items.length === 0) {
     return (
       <p className={`flex items-center gap-2 ${SECONDARY_CLASSES}`}>

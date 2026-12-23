@@ -165,6 +165,8 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
     ["/reglages/apollo", "admin", "apollo"],
     ["/reglages/recherche", "admin", "searchSettings"],
     ["/files/selections-equipe", "queues", "teamSelectionQueue"],
+    ["/files/mises-en-relation", "queues", "introductionQueue"],
+    ["/files/mises-en-relation/abc", "queues", "introductionQueue"],
     ["/reglages/sources-registre", "admin", "registrySources"],
     ["/sante-technique", "admin", "health"],
   ];
@@ -224,6 +226,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "identifierChanges",
       "campaignReviewQueue",
       "teamSelectionQueue",
+      "introductionQueue",
       "syncFailures",
       "dualControl",
     ]);
@@ -238,6 +241,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/identifiants-modifies",
       "/files/campagnes",
       "/files/selections-equipe",
+      "/files/mises-en-relation",
       "/files/echecs-synchronisation",
       "/double-validation",
     ]);
@@ -305,6 +309,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "identifierChanges",
       "campaignReviewQueue",
       "teamSelectionQueue",
+      "introductionQueue",
       "syncFailures",
       "signups",
       "memberInvitations",
@@ -426,7 +431,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     }
   });
 
-  it("puts the queues under five surtitles in the order of the rail, the last for an admin alone (D109)", () => {
+  it("puts the queues under six surtitles in the order of the rail, the last for an admin alone (D109)", () => {
     const groupsOf = (role: "agent" | "admin") => {
       const queues = navItemsOf(role).find((item) => item.key === "queues");
       if (queues === undefined) {
@@ -440,6 +445,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
+      ["matching", 1],
       ["operations", 1],
       ["controls", 1],
     ]);

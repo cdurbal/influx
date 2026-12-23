@@ -1414,6 +1414,9 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       "agent.reauthentication_failed",
       "agent.unexpected_mfa_factor",
       "backoffice.action_refused",
+      // 0421 (l4c/modele.md §6, EC-L4C-01-2): a read of queue 8 refused by its rate, on the agent's
+      // account, never served to a party
+      "introductions.queue_rate_limited",
       "security.backoffice_login_failures",
       // 0421 (SAC-06, sac/modele.md §3): the AL68 declared-versus-observed gap, a fraud signal
       "social.declared_gap_detected",
