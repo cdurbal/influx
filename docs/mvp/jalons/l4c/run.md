@@ -18,4 +18,14 @@
 | fix-5 | fix-5.md | fix | sonnet | medium | testeur | fait | caseAlertsOf edge by edge: 90 d exact vs +1 s, sides, status, fixed order; 3 mutations red |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | TM3.2: claim = minutes read in table (7), bords now()+1s/now()/now()-1s, claim_expired une fois |
 | fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0422: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à valider | VPS de dev: e2e, CI, staging impossibles; non clos |
+
+## Mesures de clôture (C, 2026-12-23, VPS de développement)
+- `pnpm check` : format:check rouge sur `CLAUDE.local.md` seul (fichier local non versionné) ; typecheck, lint, build,
+  `test:artifacts` verts ; `pnpm test` : api 4499 verts, 2 rouges dans `t1-anonymisation` (marqueur aléatoire
+  « creator 0 exact posts », vert seul : 45/45, donc collision de données sous charge) et 8 fichiers `t8-*`/`t14-*`
+  sans Supabase Auth locale (environnement).
+- `pnpm test:e2e` : non jouable (Playwright et Chromium absents du VPS). CI : non poussée (push réservé à l'orchestrateur).
+- Script `--decide` sur `staging` : case ouverte, `CLAUDE.local.md` interdit `staging` sur ce VPS.
+- Restent : fix-7 à relire par `expert-cybersecurite` (attestation I-4 non écrite), points 2 à 8 du prompt (CI, captures,
+  `lot4-plan.md`, `21` §8, `conso.md`, archivage).
