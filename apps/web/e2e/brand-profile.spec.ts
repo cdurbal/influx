@@ -1294,8 +1294,9 @@ test("E01.0-T03, E01.1-T01, E01.1-T03, E01.1-T04, E01.1-CA01, E01.1-CA02, E01.1-
   await expect(toProfile.first()).toBeVisible();
 
   // D86: a draft of a campaign before the profile is published; it opens its form, and the task is done after it.
+  // The form writes its step in the address (`?step=1`) once drawn: the bare address is only the instant before.
   await main.getByRole("button", { name: home.brand.campaign.create }).click();
-  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}(\?step=\d+)?$/);
   await open(page, "/fr/marque");
   await expect(
     main.getByRole("link", { name: home.brand.campaign.see }),
