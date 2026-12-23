@@ -453,19 +453,31 @@ test("D129 (3): a creator searches the campaigns in French at 375 px as a brand 
   await page.setViewportSize({ width: 375, height: 900 });
   const tomorrow = await localCivilDateIn(page, 1);
   // The creator's own profile declares two topics and no network line: the pill « Mes réseaux » is not drawn.
-  await page.route(PROFILE_PATH, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.json()) as Record<string, unknown>;
-    await route.fulfill({
-      response,
-      json: { ...body, primaryTopic: "food", secondaryTopics: ["travel"] },
+  // The shell reads the profile again at each change of address (its summary): a read still running when the page
+  // reloads would lose its answer (« Response has been disposed »). Each read of the base is made once, before any
+  // gesture, and every later read is answered from it, never fetched again.
+  const patched = (
+    path: RegExp,
+    patch: (body: Record<string, unknown>) => Record<string, unknown>,
+  ) => {
+    let answer: { status: number; json: Record<string, unknown> } | null = null;
+    return page.route(path, async (route) => {
+      if (answer === null) {
+        const response = await route.fetch();
+        answer = {
+          status: response.status(),
+          json: patch((await response.json()) as Record<string, unknown>),
+        };
+      }
+      await route.fulfill(answer);
     });
-  });
-  await page.route(NETWORKS_PATH, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.json()) as Record<string, unknown>;
-    await route.fulfill({ response, json: { ...body, lines: [] } });
-  });
+  };
+  await patched(PROFILE_PATH, (body) => ({
+    ...body,
+    primaryTopic: "food",
+    secondaryTopics: ["travel"],
+  }));
+  await patched(NETWORKS_PATH, (body) => ({ ...body, lines: [] }));
   const bodies: FeedBody[] = [];
   await page.route(FEED_PATH, async (route) => {
     const body = route.request().postDataJSON() as FeedBody;
