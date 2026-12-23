@@ -9243,10 +9243,11 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.created_at|SELECT",
     "matching.introductions.decided_at|SELECT,UPDATE",
     "matching.introductions.decline_comment|UPDATE",
-    "matching.introductions.decline_reason_code|UPDATE",
+    // 0421 adds SELECT to the three below (the history, the dates of the measures)
+    "matching.introductions.decline_reason_code|SELECT,UPDATE",
     "matching.introductions.declined_at|SELECT,UPDATE",
     "matching.introductions.declined_by_account_id|SELECT,UPDATE",
-    "matching.introductions.declining_side|UPDATE",
+    "matching.introductions.declining_side|SELECT,UPDATE",
     "matching.introductions.expiry_reason|SELECT",
     "matching.introductions.id|INSERT,SELECT",
     "matching.introductions.origin_reason|INSERT",
@@ -9256,7 +9257,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.reference|INSERT,SELECT",
     "matching.introductions.rejection_comment|UPDATE",
     "matching.introductions.rejection_reason_code|SELECT,UPDATE",
-    "matching.introductions.sla_due_at|INSERT",
+    "matching.introductions.sla_due_at|INSERT,SELECT",
     "matching.introductions.status|INSERT,SELECT,UPDATE",
     "matching.open_refusals.account_id|INSERT,SELECT",
     "matching.open_refusals.last_journaled_at|INSERT,SELECT,UPDATE",
@@ -9593,6 +9594,47 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // 0420 (L4B fix-3, l4b/modele.md §10): influx_intro_owner writes who withdrew (the withdrawal) and
   // reads it (the projection, the attempts of P4)
   "influx_intro_owner|column|matching.introductions.withdrawn_by_side|SELECT,UPDATE",
+  // 0421 (L4C line 01, l4c/modele.md §1, §2, §4, §6, §7, §9): agents and admins list, count, measure
+  // and read queue 8, see the candidates of a reassignment and reserve a read; influx_intro_owner owns
+  // the six doors and the mask, reads the stored durations, the targets and AL1 to AL3, the campaign's
+  // title and reference, the owner agent of an account and a CGU label, reserves through
+  // identity.reserve_auth_attempt() and calls the candidates helper of influx_identity_definer
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    [
+      "matching.list_introduction_queue(matching.introduction_origin,boolean,text,timestamp with time zone,timestamp with time zone,uuid)",
+      "matching.introduction_queue_counters()",
+      "matching.introduction_queue_measures()",
+      "matching.introduction_review_context(uuid)",
+      "matching.introduction_reassign_candidates(uuid)",
+      "matching.reserve_introduction_queue_read(text)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  "influx_identity_definer|function|identity.introduction_agent_candidates(uuid[])|EXECUTE",
+  ...[
+    "matching.introduction_masked(uuid,uuid,uuid)",
+    "matching.list_introduction_queue(matching.introduction_origin,boolean,text,timestamp with time zone,timestamp with time zone,uuid)",
+    "matching.introduction_queue_counters()",
+    "matching.introduction_queue_measures()",
+    "matching.introduction_review_context(uuid)",
+    "matching.introduction_reassign_candidates(uuid)",
+    "matching.reserve_introduction_queue_read(text)",
+    "identity.introduction_agent_candidates(uuid[])",
+    "identity.reserve_auth_attempt(identity.throttle_scope,bytea,identity.throttle_window,integer)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "matching.introductions.seconds_to_claim|SELECT",
+    "matching.introductions.seconds_to_decision|SELECT",
+    "matching.introductions.sla_breached|SELECT",
+    "identity.accounts.owner_agent_id|SELECT",
+    "identity.terms_versions.version_label|SELECT",
+    "campaigns.campaigns.title|SELECT",
+    "campaigns.campaigns.internal_reference|SELECT",
+    "backoffice.sla_policies.target_claim_minutes|SELECT",
+    "backoffice.sla_policies.escalate_after_minutes|SELECT",
+    "backoffice.alert_definitions.code|SELECT",
+    "backoffice.alert_definitions.threshold_value|SELECT",
+    "backoffice.alert_definitions.is_active|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10328,6 +10370,16 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.read_own_introduction_cards(uuid)": "influx_intro_owner",
   "matching.read_pair_state(text)": "influx_intro_owner",
   "matching.own_application_campaign_ids()": "influx_intro_owner",
+  // 0421 (L4C line 01): queue 8 listed, counted, measured, read; the candidates and the rate of a read
+  // (the mask is an invoker, not a definer)
+  "matching.list_introduction_queue(matching.introduction_origin,boolean,text,timestamp with time zone,timestamp with time zone,uuid)":
+    "influx_intro_owner",
+  "matching.introduction_queue_counters()": "influx_intro_owner",
+  "matching.introduction_queue_measures()": "influx_intro_owner",
+  "matching.introduction_review_context(uuid)": "influx_intro_owner",
+  "matching.introduction_reassign_candidates(uuid)": "influx_intro_owner",
+  "matching.reserve_introduction_queue_read(text)": "influx_intro_owner",
+  "identity.introduction_agent_candidates(uuid[])": "influx_identity_definer",
   // 0413 (SAA-01, DG-5): OAuth token vault functions
   "social.read_for_sync(uuid)": "influx_social_definer",
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":

@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | File 8 par portes 0421, RG35 en base ; dossier sans tarif (D78) ; introduction.reviewed seule ligne ; 4e éclat e2e |
-| 01 | 01.md | commit | opus | xhigh | expert-database | à faire | 0421 ; I-4 ; liste sans identité non révélée hors S-7 ; RG35 en base ; aucun montant |
+| 01 | 01.md | commit | opus | xhigh | expert-database | fait | file 8 lue sous masque RG35 (liste, compteurs, mesures, contexte, candidats), aucun montant ni taux ; portes definer intro_owner, EXECUTE agent/admin aal2 seuls |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | Prise conditionnelle, 409 au nom du titulaire ; une ouverture = un introduction.reviewed ; T15 |
 | 03 | 03.md | commit | opus | xhigh | dev-react-node | à faire | Révélation : deux acceptations + confirmation + R frais ; refus typé, la partie visée n'apprend rien (C(18)) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Gabarit écran 16, hors délai en tête, délai en clair ; aucune règle dans un composant |

@@ -72,6 +72,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/introductions-member-reads.test.ts": 25,
   // L4B-02 (L4B-T4 8, L4B-T5 6, the pair's state 4): the member's cards, RG65 and RG8, RG53, 0419
   "db-tests/introductions-own-reads-feed.test.ts": 18,
+  // L4C-01 (list 5 with TM3.1 and TM3.2, counters 2 with TM3.5, L4C-M1 1, L4C-M2 1, context 1,
+  // candidates 1, rate 1, refusals and T4 2): queue 8 for the agents, 0421
+  "db-tests/matching-intro-queue.test.ts": 14,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
