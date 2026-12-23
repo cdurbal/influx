@@ -164,27 +164,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 243 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 811 | 4985 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 811 | 4990 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 813 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1261 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1542 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1709 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
-| 2159 | 338 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
-| 2497 | 968 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3465 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4613 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4978 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5359 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5753 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5796 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 6003 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6285 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6323 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6459 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6624 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6836 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 7013 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7049 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 2159 | 343 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
+| 2502 | 968 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
+| 3470 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4618 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4983 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5364 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5758 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5801 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 6008 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6290 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6328 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6464 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6629 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6841 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7018 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7054 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -358,30 +358,30 @@
 | 1466 | 19 | Hors périmètre | RG6–RG105 |
 | 1485 | 26 | Questions ouvertes | RG1–RG86 |
 
-## 11-recherche-campagnes-et-candidature.md (~30k tokens)
+## 11-recherche-campagnes-et-candidature.md (~31k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
-| 62 | 24 | Besoin |  |
-| 86 | 18 | Acteurs |  |
-| 104 | 56 | User stories |  |
-| 160 | 695 | Règles de gestion | RG1–RG116 |
-| 162 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
-| 221 | 99 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
-| 320 | 55 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
-| 375 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
-| 422 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
-| 522 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
-| 571 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
-| 642 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
-| 667 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
-| 747 | 45 | ↳ J — Notifications | RG40–RG108 |
-| 792 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
-| 855 | 111 | Cas limites | RG2–RG110 |
-| 966 | 240 | Critères d'acceptation | RG15–RG113 |
-| 1206 | 76 | Impacts | RG15–RG98 |
-| 1282 | 19 | Hors périmètre | RG17 |
-| 1301 | 19 | Questions ouvertes | RG15–RG110 |
+| 68 | 24 | Besoin |  |
+| 92 | 18 | Acteurs |  |
+| 110 | 56 | User stories |  |
+| 166 | 695 | Règles de gestion | RG1–RG116 |
+| 168 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
+| 227 | 99 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
+| 326 | 55 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
+| 381 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
+| 428 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
+| 528 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
+| 577 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
+| 648 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
+| 673 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
+| 753 | 45 | ↳ J — Notifications | RG40–RG108 |
+| 798 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
+| 861 | 111 | Cas limites | RG2–RG110 |
+| 972 | 240 | Critères d'acceptation | RG15–RG113 |
+| 1212 | 76 | Impacts | RG15–RG98 |
+| 1288 | 19 | Hors périmètre | RG17 |
+| 1307 | 19 | Questions ouvertes | RG15–RG110 |
 
 ## 12-messagerie-a-trois.md (~36k tokens)
 
@@ -699,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 181 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 182 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

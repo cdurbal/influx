@@ -2248,6 +2248,11 @@ recherche identifiée ; **nul hors `agent_identified` et sans campagne** (CHECK
 `search_queries_prefill_identified`). Écrit par la porte identifiée, appel servi ou `page_cap` ;
 « Vider » (filtres vidés) garde le lien.
 
+*Amendé par D129 (`0425`).* Troisième `view_mode`, `creator_campaign_feed` (`actor_role = creator`, sans campagne ni
+blocage k, `sort_code` `recent` ou `deadline`, `facet_config_version` nul pour cette vue seule) : une ligne par page
+servie ou `page_cap` du fil créateur, filtres normalisés (`11` RG32) ; exportée au créateur sous
+`creator_profile.campaign_searches`.
+
 #### `search.campaign_prefills` — le pré-remplissage depuis le brief (L3G, `0329`)
 
 *Les filtres proposés à un agent depuis le brief d'une campagne admise* (`archives/jalons/l3g/modele.md` §4 ;
