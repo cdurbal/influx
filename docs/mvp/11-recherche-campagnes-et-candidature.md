@@ -56,6 +56,12 @@
 > pas servie (option désactivée, colonne non créée). **Réponse Q1 (fondateur, 2026-11-18)** : la fiche d'une campagne en
 > pause répond « n'est plus ouverte » au Lot 3 (RG100 et RG14 l'excluent de toute réponse ; aucun candidat n'existe) ;
 > la lecture « en pause » par les candidats vient au Lot 4 (`09` RG3, RG8).
+>
+> **Amendement D129 (fondateur, 2026-12-23).** EC-L3D-2 est levé : les filtres C1 à C4, C6 et C7 (RG27, RG29 à RG32,
+> CA11 à CA14) sont livrés avant le Lot 6bis, au style de la recherche de profils (barre de pilules, boîte « Filtres »,
+> pied « Page n sur N »). Pilules de la maquette : « Mes thématiques », « Mes réseaux » (tirées du profil, désactivées à
+> l'arrivée, RG31), « Pays », « Produit envoyé » (la marque envoie un produit, `productIsSent`, quelle que soit C6). C5 reste
+> suspendu (D78). Journal RG32 : `view_mode = creator_campaign_feed` (`0425`).
 
 ---
 
@@ -369,7 +375,7 @@ pertinence existera, il sera **expliqué à l'écran** et spécifié par `expert
 **RG35** — Le nombre de résultats est affiché **avant** la liste. Un créateur doit savoir s'il regarde
 4 campagnes ou 40.
 
-**RG36** — La pagination est **explicite** (pages numérotées ou bouton « voir la suite »), jamais un
+**RG36** — *(Amendée par D129 : pages numérotées « Page n sur N », comme la recherche de profils.)* La pagination est **explicite** (pages numérotées ou bouton « voir la suite »), jamais un
 défilement infini : un défilement infini rend le plafond de pages de RG21 incompréhensible.
 
 ### D — Ce qu'un créateur ne voit jamais

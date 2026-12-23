@@ -139,6 +139,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D126 | Lot 6.1 MVP : cinq jalons macro SA-1 à SA-5, treize jalons SAA à SAM, quatre réseaux (ex-DG-13) | Tranchée 2026-12-16 (fondateur, amendée deux fois) ; suite D77 ; preuve base et navigateur en CI. | § D126 |
 | D127 | Google : projets Cloud distincts `staging` et `production`, vérification OAuth soumise dès SA-2 (ex-DG-14) | Tranchée 2026-12-16 (fondateur) ; porte `production`, avec juriste (D25). | § D127 |
 | D128 | Écran 23 (demande de mise en relation, candidature, suivi) : retrait avant validation, motif 1 à 1 000 caractères, motif de refus obligatoire, aucun délai de carence, signal de coordonnées, une seule validation commerciale | Tranchée 2026-12-22 (fondateur, délégation à Claude) ; texte des CGU reste à valider par le juriste, avant `production`. | § D128 |
+| D129 | Recette UI 2026-12-23 : logos réseaux près de « Profil XXXX », pastilles photo plus transparentes, recherche de campagnes créateur façon M4 | Tranchée 2026-12-23 (fondateur) : avance EC-L3D-2, RU-35 ; amende D87 (a). | § D129 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

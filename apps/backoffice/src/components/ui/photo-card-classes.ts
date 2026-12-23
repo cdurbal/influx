@@ -167,20 +167,32 @@ export const PHOTO_CARD_CORNER_CLASSES =
 export const PHOTO_NETWORKS_CLASSES = "flex items-center gap-1";
 
 /**
- * One network on a photo: a chip of 28 px with 8 px corners, on the dark scrim of 82 %, its glyph in primary text (the
- * ground of its own makes the shadow of a glyph needless).
+ * One network on a photo: a chip of 28 px with 8 px corners, on the soft scrim of 45 % so that the photo shows through
+ * (D129 (2)), its glyph in primary text. The soft scrim carries no text (PHOTO_SCRIM_PAIRS): the glyph keeps the shadow
+ * of a glyph on a photo, which holds it on the lightest one; its name is read by a screen reader only.
  */
 export const PHOTO_NETWORK_CLASSES =
-  "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-strong) text-text-primary";
+  "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-soft) text-text-primary";
 
-export const PHOTO_NETWORK_ICON_CLASSES = "size-(--size-icon-sm)";
+export const PHOTO_NETWORK_ICON_CLASSES =
+  "size-(--size-icon-sm) filter-(--effect-photo-shadow)";
 
 /** The lines under the photo: 2 px apart. */
 export const PHOTO_CARD_BODY_CLASSES = "flex flex-col gap-(--size-nudge)";
 
-/** The first line: the alias on the left, the verified mark on the right, never glued to the name (D88). */
-export const PHOTO_CARD_HEAD_CLASSES =
-  "flex items-center justify-between gap-2";
+/**
+ * The first line: the alias on the left, the logos of its networks right after it when the screen gives them (D129
+ * (1)), the verified mark pushed to the right, never glued to the name (D88).
+ */
+export const PHOTO_CARD_HEAD_CLASSES = "flex items-center gap-2";
+
+/**
+ * The logos after the alias on a card: they yield the room, the alias never does. One line of glyphs, high as one
+ * glyph: a glyph that no longer fits wraps under it and is clipped whole, never cut in half. The twin of the members';
+ * no screen of the backoffice gives them.
+ */
+export const PHOTO_CARD_NETWORKS_CLASSES =
+  "h-(--size-icon-sm) min-w-0 flex-wrap overflow-hidden";
 
 /**
  * The alias: Manrope 700, the one link of the card, stretched over it by its `after`; the ring is drawn around the
@@ -194,8 +206,18 @@ export const PHOTO_CARD_LINK_CLASSES = cn(
   "focus-visible:after:outline-offset-(--focus-ring-offset)",
 );
 
+/**
+ * The alias of a member card (« Profil 93JMS4 », short and of a fixed length): on one line, never shrunk by the logos
+ * that follow it. A real name (`identified`, the variant of the backoffice) keeps PHOTO_CARD_LINK_CLASSES alone.
+ */
+export const PHOTO_CARD_ALIAS_CLASSES = cn(
+  PHOTO_CARD_LINK_CLASSES,
+  "shrink-0 whitespace-nowrap",
+);
+
 /** The verified mark of the card (RU-02, D88): the blue icon of 20 px, its words for the screen reader. */
-export const PHOTO_CARD_VERIFIED_CLASSES = "shrink-0 text-verified-text";
+export const PHOTO_CARD_VERIFIED_CLASSES =
+  "ml-auto shrink-0 text-verified-text";
 export const PHOTO_CARD_VERIFIED_ICON_CLASSES = "size-(--size-icon-md)";
 
 /** A line: 14 px on one line, the first in primary text, the others in secondary text. */

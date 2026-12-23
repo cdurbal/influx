@@ -138,6 +138,13 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
     const main = page.locator("main");
     const found = main.locator(`[data-search-card="${visual.alias}"]`);
     await expect(found).toBeVisible();
+    // D129 (1): the logos of the networks right after the alias repeat the chips of the photo, the one named list
+    await expect(
+      found.getByRole("list", { name: copy.card.networks }),
+    ).toHaveCount(1);
+    await expect(
+      found.locator('[data-network-logos="decorative"][aria-hidden="true"]'),
+    ).toHaveCount(1);
     // E02.1-T05: the card of the grid reads its first visual as it is drawn; its track holds three, with dots and
     // arrows; the focus reads nothing more, an arrow key on the track reads the second and the third, once
     const track = found.locator("[data-photo-track]");
@@ -181,6 +188,14 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
     ).toBeVisible();
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
     await expect(main.locator("[data-profile-verified]")).toHaveCount(0);
+    // D129 (1): the logos of the declared networks follow the alias under the title, a list named once; beside the
+    // pastille they are repeated, hidden from the reading
+    const logos = main.getByRole("list", { name: copy.profile.networks });
+    await expect(logos).toHaveCount(1);
+    await expect(logos.getByRole("listitem").first()).toBeVisible();
+    await expect(
+      main.locator('[data-network-logos="decorative"][aria-hidden="true"]'),
+    ).toHaveCount(1);
     // Replaced assertion (D102, S2 SA-4; was « no date of sign-up »): the month of the first publication as served,
     // in UTC, in a `time` of its month, once; never its day, never the month after; no other date of the account
     const since = main.locator("time");

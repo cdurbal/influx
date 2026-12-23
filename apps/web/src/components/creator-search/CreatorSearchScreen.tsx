@@ -33,6 +33,8 @@ import { FilterBar, type FilterPill } from "@/components/member/ui/FilterBar";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { PhotoCard } from "@/components/member/ui/PhotoCard";
+import { PHOTO_CARD_NETWORKS_CLASSES } from "@/components/member/ui/photo-card-classes";
+import { NetworkLogos } from "@/components/member/NetworkLogos";
 import {
   PhotoNetworks,
   distinctCodes,
@@ -934,6 +936,7 @@ function ResultCard({
     [audienceFocus, card, labels],
   );
   const media = cardMediaOf(card, visuals.images, visuals.failed);
+  const networks = networksOfCard(card, labels);
   const { open } = visuals;
   const gesture = useMemo(
     () => ({ onFirstGesture: () => open(alias), onIndex: setIndex }),
@@ -1027,11 +1030,15 @@ function ResultCard({
             : { label: view.label.text, tone: view.label.tone }
         }
         name={view.name}
-        corner={
-          <PhotoNetworks
-            networks={networksOfCard(card, labels)}
-            label={t("card.networks")}
+        // the same networks as the corner, which is their named list: hidden from a screen reader here (D129 (1))
+        afterName={
+          <NetworkLogos
+            networks={networks}
+            className={PHOTO_CARD_NETWORKS_CLASSES}
           />
+        }
+        corner={
+          <PhotoNetworks networks={networks} label={t("card.networks")} />
         }
         verified={
           view.verifiedName === null ? undefined : { label: view.verifiedName }

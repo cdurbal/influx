@@ -73,6 +73,8 @@ const feedAnswerSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("served"),
     total: z.number().int().min(0),
     page: z.number().int().min(1),
+    // 0425 (D129 « Page n sur N »): read whole, not served until the contract carries it
+    pageCount: z.number().int().min(1),
     nextPage: z.number().int().min(2).nullable(),
     capReached: z.boolean(),
     items: z.array(feedItemSchema),

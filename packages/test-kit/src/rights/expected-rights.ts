@@ -7935,7 +7935,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_campaign_feed_definer|function|search.campaign_read_retry_after(uuid)|EXECUTE",
   "influx_campaign_feed_definer|function|search.read_open_campaign(uuid)|EXECUTE",
   "influx_campaign_feed_definer|function|search.read_open_campaign_brand_logo(uuid)|EXECUTE",
-  "influx_campaign_feed_definer|function|search.read_open_campaigns(text,integer)|EXECUTE",
+  "influx_campaign_feed_definer|function|search.read_open_campaigns(text,integer,jsonb)|EXECUTE",
   "influx_campaign_feed_definer|function|search.require_campaign_reader()|EXECUTE",
   "influx_campaign_feed_definer|function|search.visible_campaigns(uuid)|EXECUTE",
   "influx_campaign_feed_definer|schema|backoffice|USAGE",
@@ -7947,7 +7947,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_campaign_feed_definer|schema|verification|USAGE",
   "influx_creator|function|search.read_open_campaign(uuid)|EXECUTE",
   "influx_creator|function|search.read_open_campaign_brand_logo(uuid)|EXECUTE",
-  "influx_creator|function|search.read_open_campaigns(text,integer)|EXECUTE",
+  "influx_creator|function|search.read_open_campaigns(text,integer,jsonb)|EXECUTE",
   "influx_creator|schema|search|USAGE",
   "influx_privacy_definer|column|search.creator_campaign_reads.campaign_id|SELECT",
   "influx_privacy_definer|column|search.creator_campaign_reads.creator_account_id|SELECT",
@@ -9667,6 +9667,27 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "backoffice.alert_definitions.threshold_value|SELECT",
     "backoffice.alert_definitions.is_active|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0425 (D129, 11 RG7, RG27, RG32): the owner of the feed reads the code of the four closed lists of
+  // its filters and inserts its caller's line of the journal of searches (never reads it back)
+  "influx_campaign_feed_definer|schema|reference|USAGE",
+  ...["topics", "networks", "formats", "countries"].map(
+    (table) =>
+      `influx_campaign_feed_definer|column|reference.${table}.code|SELECT`,
+  ),
+  ...[
+    "account_id",
+    "actor_role",
+    "view_mode",
+    "outcome",
+    "filters",
+    "sort_code",
+    "result_count",
+    "page_reached",
+    "request_id",
+  ].map(
+    (column) =>
+      `influx_campaign_feed_definer|column|search.search_queries.${column}|INSERT`,
+  ),
 ];
 
 /**
@@ -10261,7 +10282,9 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0314 (L3D commit 02): the creator's three doors on the open campaigns; their four helpers
   // (require_campaign_reader, campaign_read_retry_after, visible_campaigns, brand_public_row) are
   // SECURITY INVOKER, same owner; the guard of the journal is the migration role's.
-  "search.read_open_campaigns(text,integer)": "influx_campaign_feed_definer",
+  // 0425 (D129): recreated with the filters of the feed, a third argument
+  "search.read_open_campaigns(text,integer,jsonb)":
+    "influx_campaign_feed_definer",
   "search.read_open_campaign(uuid)": "influx_campaign_feed_definer",
   "search.read_open_campaign_brand_logo(uuid)": "influx_campaign_feed_definer",
   // 0316 (L3E commit 03): the two writers of an administrator; require_search_admin() is SECURITY

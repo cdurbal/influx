@@ -28,6 +28,10 @@ import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import {
+  NetworkLogos,
+  mainNetworkFirst,
+} from "@/components/member/NetworkLogos";
+import {
   passThroughOf,
   type PassThroughProps,
 } from "@/components/member/ui/pass-through";
@@ -167,19 +171,24 @@ function RevealedMark() {
 }
 
 /**
- * « Profil {alias} » under the title of E02b (S03) and of E15 (S08), and beside it the icon « Profil vérifié » of the
- * mockup (D102; jalons/ruh R1, founder 2026-12-11): the icon and its name read, the dated badge it rests on (08 RG4) in
- * its tip, never a `title`.
+ * « Profil {alias} » under the title of E02b (S03) and of E15 (S08), right after it the logos of the declared networks,
+ * the main one first (D129 (1)), a list named for a screen reader, then the icon « Profil vérifié » of the mockup (D102;
+ * jalons/ruh R1, founder 2026-12-11): the icon and its name read, the dated badge it rests on (08 RG4) in its tip, never
+ * a `title`.
  */
 export function ProfileName({
   view,
 }: {
-  view: Pick<AnonymousProfileView, "name" | "verified">;
+  view: Pick<AnonymousProfileView, "name" | "verified" | "networks">;
 }) {
   const t = useTranslations("creatorSearch");
   return (
     <p className={PROFILE_NAME_ROW_CLASSES}>
       <span>{view.name}</span>
+      <NetworkLogos
+        networks={mainNetworkFirst(view.networks)}
+        label={t("profile.networks")}
+      />
       {view.verified === null ? null : (
         <InfoTip
           data-profile-verified=""
@@ -199,9 +208,10 @@ export function ProfileName({
 
 /**
  * S17, the line of who (C33), as the mockup draws it (jalons/ruh R1): the pastille of the two first characters of the
- * alias, `aria-hidden`, text alone, one look for every profile (S2 §4); beside it « Profil {alias} », then the month of
- * the first publication as served, in a `time` of its month (S2 SA-4, never a day), and the date of the figures of the
- * main line.
+ * alias, `aria-hidden`, text alone, one look for every profile (S2 §4); beside it « Profil {alias} » and the logos of its
+ * networks (D129 (1)), hidden from a screen reader: ProfileName, just above on the same page, reads them as a list; then
+ * the month of the first publication as served, in a `time` of its month (S2 SA-4, never a day), and the date of the
+ * figures of the main line.
  */
 function WhoLine({ view }: { view: AnonymousProfileView }) {
   const { since, figuresUpdated } = view;
@@ -211,7 +221,10 @@ function WhoLine({ view }: { view: AnonymousProfileView }) {
         {view.pastille}
       </span>
       <div className={PROFILE_WHO_BODY_CLASSES}>
-        <p className={PROFILE_WHO_NAME_CLASSES}>{view.name}</p>
+        <p className={PROFILE_WHO_NAME_CLASSES}>
+          <span>{view.name}</span>
+          <NetworkLogos networks={mainNetworkFirst(view.networks)} />
+        </p>
         {since === null && figuresUpdated === null ? null : (
           <p className={PROFILE_WHO_TEXT_CLASSES}>
             {since === null ? null : (

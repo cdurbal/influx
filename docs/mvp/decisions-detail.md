@@ -1868,3 +1868,24 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 Écarts de la maquette avec `17` confirmés : tarif et net estimé retirés (D78, D48) ; adresse d'exemple omise (D46) ; motif reformulé par le commercial ; motif « budget insuffisant » retiré.
 
 **Échéance** : point 8 bloque l'ouverture `production`.
+
+## D129 — Recette interface du 2026-12-23 : logos réseaux, pastilles sur photo, recherche de campagnes
+
+**Sujet** : **trois retouches d'interface demandées par le fondateur le 2026-12-23**
+
+**Arbitre** : **Fondateur** (réponses aux trois questions de l'analyse d'impact, 2026-12-23)
+
+**Statut** : **Tranchée 2026-12-23 (Fondateur)**
+
+**Retenue :**
+1. **Logos des réseaux à côté du nom** : partout où « Profil {alias} » est écrit sur la fiche anonyme (E02b, sous le titre et dans la ligne « qui »), l'aperçu créateur (E15) et la carte de la recherche de profils (C31), les logos des réseaux déclarés suivent le nom, réseau principal d'abord, chacun une fois. Sur la carte, ils doublent ceux posés sur la photo : ce second jeu est décoratif (`aria-hidden`), le premier reste nommé. Le badge « vérifié » garde sa place à droite. Aucune donnée nouvelle servie.
+2. **Pastilles des réseaux posées sur une photo** (cartes C31 et C48) : fond plus transparent, voile `--effect-photo-scrim-soft` (45 %) au lieu du voile de 82 %, le glyphe reprenant l'ombre `--effect-photo-shadow` pour rester lisible (WCAG AA) ; aucune couleur nouvelle.
+3. **Recherche de campagnes du créateur** (`campagnes`, E08.1) au style de la recherche de profils de la marque (M4) : barre de pilules (C30), bouton « Filtres » et boîte de dialogue (C28), bandeau du compteur et du tri, grille de cartes, pied « Page n sur N » (comme D103) au lieu de « Voir la suite » (RG36 amendée : pages explicites, jamais un défilement sans fin). **Avance EC-L3D-2 et RU-35** (filtres C1 à C4, C6, C7 de `11` RG27 ; RG29 à RG32 ; CA11 à CA14) du Lot 6bis ; **amende D87 (a)**.
+   - Pilules de la maquette `proto-campagnes-createur.html` : « Mes thématiques » et « Mes réseaux » (valeurs tirées du profil, libellé nommant les valeurs une fois activée, RG31), « Pays », « Produit envoyé » (C6) ; **désactivées à l'arrivée** (maquette).
+   - Boîte « Filtres » : thématique (C1), réseau (C2), format (C3), pays d'audience visé (C4), nature de la contrepartie (C6), « campagnes auxquelles je peux candidater » (C7). **C5 reste suspendu (D78)** : aucun filtre ni affichage de montant.
+   - Filtrage par l'API seule (cumulatif, RG29), journalisé dans `search.search_queries` avec un `view_mode` propre au fil créateur (RG32) ; un résultat vide nomme les critères et propose d'en retirer (RG30).
+
+**Conséquences** : `11` (amendement en tête, RG36), `17` §5.5, contrat `@influx/contracts/open-campaigns`, porte SQL du fil, `21` §8.
+
+**Échéance** : aucune.
+
