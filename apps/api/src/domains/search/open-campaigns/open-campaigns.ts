@@ -24,6 +24,7 @@ import {
   openCampaignsResponseSchema,
   type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignCard,
+  type OpenCampaignFilters,
   type OpenCampaignRecordResponse,
   type OpenCampaignsResponse,
   type OpenCampaignSort,
@@ -73,7 +74,7 @@ const feedAnswerSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("served"),
     total: z.number().int().min(0),
     page: z.number().int().min(1),
-    // 0425 (D129 « Page n sur N »): read whole, not served until the contract carries it
+    // 0425 (D129 « Page n sur N »): the pages a creator may reach, served as such
     pageCount: z.number().int().min(1),
     nextPage: z.number().int().min(2).nullable(),
     capReached: z.boolean(),
@@ -131,14 +132,48 @@ function cardOf(item: z.infer<typeof feedItemSchema>): OpenCampaignCard {
   });
 }
 
-/** GET /v1/open-campaigns: a page of the feed, or the refusal the base journaled. */
+/**
+ * The filters as the door reads them (0425): the criteria present alone, a boolean only when true (false is
+ * no criterion, EC-D129-DB-1), so that the door and its journal never see an empty key.
+ */
+export function doorFiltersOf(
+  filters: OpenCampaignFilters,
+): Record<string, unknown> {
+  const entry: Record<string, unknown> = {};
+  const lists = [
+    "topics",
+    "networks",
+    "formats",
+    "audienceCountries",
+    "remunerationKinds",
+  ] as const;
+  for (const key of lists) {
+    const codes = filters[key];
+    if (codes !== undefined && codes.length > 0) {
+      entry[key] = codes;
+    }
+  }
+  if (filters.canApply === true) {
+    entry.canApply = true;
+  }
+  if (filters.productSent === true) {
+    entry.productSent = true;
+  }
+  return entry;
+}
+
+/**
+ * GET /v1/open-campaigns and POST /v1/open-campaigns/search: a page of the feed under its filters (none for
+ * the GET), or the refusal the base journaled.
+ */
 export async function readOpenCampaigns(
   tx: Transaction,
   sort: OpenCampaignSort,
   page: number,
+  filters: OpenCampaignFilters = {},
 ): Promise<OpenCampaignsResponse | OpenCampaignRefusal> {
   const answer = feedAnswerSchema.parse(
-    await callOpenCampaignsDoor(tx, sort, page),
+    await callOpenCampaignsDoor(tx, sort, page, doorFiltersOf(filters)),
   );
   if (answer.outcome !== "served") {
     return answer;
@@ -146,6 +181,7 @@ export async function readOpenCampaigns(
   return openCampaignsResponseSchema.parse({
     total: answer.total,
     page: answer.page,
+    pageCount: answer.pageCount,
     nextPage: answer.nextPage,
     capReached: answer.capReached,
     items: answer.items.map(cardOf),

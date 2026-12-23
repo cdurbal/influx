@@ -254,6 +254,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/open-campaigns/:id/brand-campaigns",
   "/v1/open-campaigns/:id/brand-logo",
   "/v1/open-campaigns/:id/photos/:photoId",
+  "/v1/open-campaigns/search",
   "/v1/ops/client-errors",
   "/v1/signup",
   "/v1/status",

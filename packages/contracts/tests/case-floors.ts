@@ -17,6 +17,8 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/elevated-operations.test.ts": 5,
   // SAA-05: +1 closed social API error codes envelope verification
   "tests/errors.test.ts": 6,
+  // D129 (3): the filters of the creator's campaign search and the page count of its answer
+  "tests/open-campaigns.test.ts": 6,
   "tests/ops.test.ts": 27,
   "tests/signup.test.ts": 34,
   // SAA-05: closed social enums, strict OAuth/connection/sync schemas, 0 token fields

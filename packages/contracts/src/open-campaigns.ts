@@ -1,7 +1,10 @@
 // Contract of the creator's read of the open campaigns (docs/mvp/11 RG13 to RG26, RG33, RG35, RG36,
 // CA2 to CA5, CA10, CA15 to CA18; 09 RG98 to RG101; D46, D48, D78; jalons/l3d/modele.md §3, §4, §7,
-// which prevails for every name). Shared by apps/api and apps/web. Three routes, for a creator alone:
+// which prevails for every name). Shared by apps/api and apps/web. Routes for a creator alone:
 // - GET /v1/open-campaigns?sort&page   the feed: a page of cards, the count before it (RG35);
+// - POST /v1/open-campaigns/search     D129 (3): the same page under the filters of RG27 (C1 to C4, C6,
+//                                      C7 and « Produit envoyé »), in a body: the codes of a list never
+//                                      fit the plain query string of the relay (21 EC-62, 64 characters);
 // - GET /v1/open-campaigns/:id         the record of an OPEN campaign: the published snapshot whole,
 //                                      the published brand profile whole, the notice of D78;
 // - GET /v1/open-campaigns/:id/brand-logo  the logo of the brand of a visible campaign, relayed;
@@ -27,6 +30,8 @@ import {
   campaignPhotoImageResponseSchema,
   campaignPhotoParamsSchema,
   campaignPhotosSchema,
+  REMUNERATION_KINDS,
+  remunerationKindSchema,
 } from "./campaign.ts";
 import { countryCodeSchema } from "./signup.ts";
 
@@ -54,6 +59,82 @@ export type OpenCampaignsQuery = z.infer<typeof openCampaignsQuerySchema>;
 
 /** The issue of `page` beyond the cap of the base (RG21, CA18). */
 export const OPEN_CAMPAIGNS_PAGE_CAP_ISSUE = "page_cap";
+
+/** The codes one criterion of the feed holds at most (0425: 1 to 20 distinct codes, OR inside it, RG29). */
+export const OPEN_CAMPAIGN_FILTER_LIST_MAX = 20;
+
+/**
+ * The issue of a criterion the base refused (0425, 22023): a code unknown of its reference list; the path
+ * is `filters` or `filters.<criterion>`, as the DETAIL of the door names it.
+ */
+export const OPEN_CAMPAIGNS_FILTERS_ISSUE = "invalid_filters";
+
+/** A code of a reference list as an entry: plain characters; the base says whether it is known (0425). */
+const filterCodeSchema = z.string().regex(/^[A-Za-z0-9_]{1,64}$/);
+
+/** 1 to `max` distinct values: OR inside a criterion (RG29). */
+function filterList<T extends z.ZodType<string>>(item: T, max: number) {
+  return z
+    .array(item)
+    .min(1)
+    .max(max)
+    .refine((values) => new Set(values).size === values.length, {
+      message: "duplicate",
+    });
+}
+
+/**
+ * The filters of the feed (11 RG27, D129 (3); the door of 0425), each optional, AND between them (RG29):
+ * C1 topics, C2 networks, C3 formats (a deliverable asks for one), C4 audience countries, C6 natures of the
+ * consideration, C7 `canApply` (open and not applied yet) and `productSent` (the pill « Produit envoyé »);
+ * a boolean false is no criterion. C5 stays suspended (D78): no amount, band nor currency exists here.
+ */
+export const openCampaignFiltersSchema = z.strictObject({
+  topics: filterList(
+    filterCodeSchema,
+    OPEN_CAMPAIGN_FILTER_LIST_MAX,
+  ).optional(),
+  networks: filterList(
+    filterCodeSchema,
+    OPEN_CAMPAIGN_FILTER_LIST_MAX,
+  ).optional(),
+  formats: filterList(
+    filterCodeSchema,
+    OPEN_CAMPAIGN_FILTER_LIST_MAX,
+  ).optional(),
+  audienceCountries: filterList(
+    countryCodeSchema,
+    OPEN_CAMPAIGN_FILTER_LIST_MAX,
+  ).optional(),
+  remunerationKinds: filterList(
+    remunerationKindSchema,
+    REMUNERATION_KINDS.length,
+  ).optional(),
+  canApply: z.boolean().optional(),
+  productSent: z.boolean().optional(),
+});
+export type OpenCampaignFilters = z.infer<typeof openCampaignFiltersSchema>;
+
+/** The keys of the filters, in the order of the contract (the DETAIL the door may name, 0425). */
+export const OPEN_CAMPAIGN_FILTER_KEYS = [
+  "topics",
+  "networks",
+  "formats",
+  "audienceCountries",
+  "remunerationKinds",
+  "canApply",
+  "productSent",
+] as const satisfies readonly (keyof OpenCampaignFilters)[];
+
+/** POST /v1/open-campaigns/search: the filters, the sort and the rank of the page; nothing else (no size). */
+export const openCampaignsSearchBodySchema = z.strictObject({
+  filters: openCampaignFiltersSchema.default({}),
+  sort: openCampaignSortSchema.default("recent"),
+  page: z.number().int().min(1).max(OPEN_CAMPAIGNS_PAGE_MAX).default(1),
+});
+export type OpenCampaignsSearchBody = z.infer<
+  typeof openCampaignsSearchBodySchema
+>;
 
 /** The path of a record and of a logo: the campaign's own identifier, opaque (RG39). */
 export const openCampaignParamsSchema = z.strictObject({ id: z.uuid() });
@@ -104,12 +185,15 @@ export const openCampaignCardSchema = z.strictObject({
 export type OpenCampaignCard = z.infer<typeof openCampaignCardSchema>;
 
 /**
- * GET /v1/open-campaigns (modele §4): `total` counts every card of the feed, greyed ones included
- * (RG35); `nextPage` is null at the end and at the cap; `capReached` says the cap hides cards (RG36).
+ * GET /v1/open-campaigns and POST /v1/open-campaigns/search (modele §4): `total` counts every card of the
+ * feed under its filters, greyed ones included (RG35); `pageCount` the pages a creator may reach, at least
+ * 1 and capped by the base (D129 « Page n sur N », RG36 amended); `nextPage` is null at the end and at the
+ * cap; `capReached` says the cap hides cards (RG21).
  */
 export const openCampaignsResponseSchema = z.strictObject({
   total: z.number().int().min(0),
   page: z.number().int().min(1).max(OPEN_CAMPAIGNS_PAGE_MAX),
+  pageCount: z.number().int().min(1).max(OPEN_CAMPAIGNS_PAGE_MAX),
   nextPage: z.number().int().min(2).max(OPEN_CAMPAIGNS_PAGE_MAX).nullable(),
   capReached: z.boolean(),
   items: z.array(openCampaignCardSchema),

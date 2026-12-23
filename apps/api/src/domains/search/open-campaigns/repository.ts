@@ -9,14 +9,19 @@ import type { Transaction } from "../../../db/index.ts";
 
 const ISO_UTC = 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"';
 
-/** search.read_open_campaigns(sort, page): the JSON answer of the door, as it is. */
+/**
+ * search.read_open_campaigns(sort, page, filters) (0425, D129 (3)): the JSON answer of the door, as it is.
+ * `filters` holds the criteria present alone (doorFiltersOf); the door refuses an unknown code 22023 with
+ * the criterion as DETAIL, before anything is journaled.
+ */
 export async function callOpenCampaignsDoor(
   tx: Transaction,
   sort: string,
   page: number,
+  filters: Readonly<Record<string, unknown>>,
 ): Promise<unknown> {
   const rows = await tx.execute<{ answer: unknown }>(
-    sql`select search.read_open_campaigns(${sort}::text, ${page}::integer) as answer`,
+    sql`select search.read_open_campaigns(${sort}::text, ${page}::integer, ${JSON.stringify(filters)}::jsonb) as answer`,
   );
   return rows[0]?.answer ?? null;
 }

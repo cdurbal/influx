@@ -71,6 +71,8 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/campaigns/:id/photos/:photoId/image",
   // L3D 03: the creator's read of the open campaigns (its address bound: platform/member-rate.ts)
   "GET /v1/open-campaigns",
+  // D129 (3): the feed under its filters (its address bound: platform/member-rate.ts)
+  "POST /v1/open-campaigns/search",
   "GET /v1/open-campaigns/:id",
   "GET /v1/open-campaigns/:id/brand-logo",
   // RUG fix-9 (D99): a photo of a visible campaign (its address bound: platform/member-rate.ts)

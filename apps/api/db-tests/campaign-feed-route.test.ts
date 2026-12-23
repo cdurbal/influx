@@ -13,6 +13,9 @@
 //   the logo of a visible campaign alone, relayed as JSON; `no-store` everywhere; parity with the
 //   brand's own preview (the same `brand`, modele §1);
 //   RUH-R7b a logo waiting for its review and a profile sent are their brand's alone, never a creator's.
+//   D129 (3) the feed under its filters (POST /v1/open-campaigns/search, 0425): the filters reach the
+//         door, `pageCount` is served, a code the door refuses is a 400 on its criterion, an entry
+//         outside the contract a 400 before any door, each served page one line of the journal (RG32).
 // Accounts COMMITTED through campaign-routes-kit.ts; the published states by the migration role, as a
 // decision of INFLUXX would; each case closes the campaigns of the cases before it (closeFeed) and reads
 // with a creator of its own (the bucket of the account counts every read, modele §5).
@@ -634,6 +637,176 @@ describe("RUH-R7b the brand's own page before its validation is its own (recette
         update profiles.brand_logo_objects set state = 'purging', purge_requested_at = now()
          where account_id = ${brand.accountId} and state in ('active', 'in_review')`;
     }
+  });
+});
+
+describe("D129 (3) the feed under its filters (11 RG27, RG29, RG32, RG36 amended; 0425)", () => {
+  const URL_SEARCH = `${URL_FEED}/search`;
+
+  function search(member: Member | null, body: unknown) {
+    return fx.call(
+      server,
+      "POST",
+      URL_SEARCH,
+      member === null ? null : member.session,
+      body,
+    );
+  }
+
+  async function searched(
+    creator: Member,
+    body: unknown,
+  ): Promise<OpenCampaignsResponse> {
+    const response = await search(creator, body);
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    return response.json() as OpenCampaignsResponse;
+  }
+
+  /** The lines of the journal of searches of an account's feed (RG32), oldest first. */
+  async function journalOf(creator: Member) {
+    return fx.migration<
+      {
+        view_mode: string;
+        outcome: string;
+        filters: unknown;
+        sort_code: string;
+        result_count: number;
+        page_reached: number;
+      }[]
+    >`
+      select view_mode, outcome, filters, sort_code, result_count, page_reached
+        from search.search_queries
+       where account_id = ${creator.accountId}
+       order by created_at, id`;
+  }
+
+  it("serves the page of the filters (AND between criteria), `pageCount` on both routes, each served page one line of the journal", async () => {
+    const { campaign, creator } = await scene();
+    const matching = await searched(creator, {
+      filters: {
+        topics: ["sport_fitness"],
+        networks: ["instagram"],
+        formats: ["instagram_reel"],
+        audienceCountries: ["FR"],
+        remunerationKinds: ["cash_and_gift"],
+        canApply: true,
+        productSent: true,
+      },
+      sort: "deadline",
+    });
+    expect(matching).toMatchObject({
+      total: 1,
+      page: 1,
+      pageCount: 1,
+      nextPage: null,
+      capReached: false,
+    });
+    expect(matching.items.map((item) => item.id)).toEqual([campaign.id]);
+    const other = await searched(creator, { filters: { topics: ["food"] } });
+    expect(other).toMatchObject({ total: 0, page: 1, pageCount: 1 });
+    expect(other.items).toEqual([]);
+    // false is no criterion; no filter at all is the feed whole, as the GET
+    const unfiltered = await searched(creator, {
+      filters: { canApply: false, productSent: false },
+    });
+    expect(unfiltered.items.map((item) => item.id)).toEqual([campaign.id]);
+    expect(await feed(creator)).toMatchObject({ total: 1, pageCount: 1 });
+    expect(await journalOf(creator)).toEqual([
+      {
+        view_mode: "creator_campaign_feed",
+        outcome: "served",
+        filters: {
+          topics: ["sport_fitness"],
+          networks: ["instagram"],
+          formats: ["instagram_reel"],
+          audienceCountries: ["FR"],
+          remunerationKinds: ["cash_and_gift"],
+          canApply: true,
+          productSent: true,
+        },
+        sort_code: "deadline",
+        result_count: 1,
+        page_reached: 1,
+      },
+      {
+        view_mode: "creator_campaign_feed",
+        outcome: "served",
+        filters: { topics: ["food"] },
+        sort_code: "recent",
+        result_count: 0,
+        page_reached: 1,
+      },
+      {
+        view_mode: "creator_campaign_feed",
+        outcome: "served",
+        filters: {},
+        sort_code: "recent",
+        result_count: 1,
+        page_reached: 1,
+      },
+      {
+        view_mode: "creator_campaign_feed",
+        outcome: "served",
+        filters: {},
+        sort_code: "recent",
+        result_count: 1,
+        page_reached: 1,
+      },
+    ]);
+  });
+
+  // a country outside ISO 3166-1 is the contract's own refusal (countryCodeSchema), below
+  it("answers a code the door does not know 400 on its criterion, nothing journaled (22023, 0425)", async () => {
+    const { creator } = await scene();
+    for (const [filters, path] of [
+      [{ topics: ["no_such_topic"] }, "filters.topics"],
+      [{ networks: ["no_such_network"] }, "filters.networks"],
+      [{ formats: ["no_such_format"] }, "filters.formats"],
+    ] as const) {
+      const response = await search(creator, { filters });
+      expect(fx.errorBody(response), path).toEqual({
+        status: 400,
+        code: "validation_failed",
+        message: "Validation failed",
+      });
+      expect(fx.issuesOf(response), path).toEqual([
+        { path, issue: "invalid_filters" },
+      ]);
+    }
+    expect(await journalOf(creator)).toEqual([]);
+    expect(await readsOf(fx, creator)).toEqual([]);
+  });
+
+  it("refuses an entry outside the contract by its schema (400), before any door: no amount, no size, no other key", async () => {
+    const { creator } = await scene();
+    for (const body of [
+      { filters: { topics: [] } },
+      { filters: { topics: ["food", "food"] } },
+      { filters: { topics: Array.from({ length: 21 }, (_, n) => `t${n}`) } },
+      { filters: { remunerationKinds: ["salary"] } },
+      { filters: { minimumAmount: 100 } },
+      { filters: { audienceCountries: ["fr"] } },
+      { filters: { audienceCountries: ["XX"] } },
+      { filters: {}, limit: 100 },
+      { sort: "score" },
+      { page: 0 },
+      { page: 51 },
+    ]) {
+      const response = await search(creator, body);
+      expect(response.statusCode, JSON.stringify(body)).toBe(400);
+      expect(fx.errorBody(response).code, JSON.stringify(body)).toBe(
+        "validation_failed",
+      );
+    }
+    expect(await journalOf(creator)).toEqual([]);
+  });
+
+  it("T14.3: a brand finds no such route; 401 without a session, before any door", async () => {
+    const { brand } = await scene();
+    const response = await search(brand, {});
+    expect(fx.errorBody(response).code).toBe("not_found");
+    expect((await search(null, {})).statusCode).toBe(401);
   });
 });
 

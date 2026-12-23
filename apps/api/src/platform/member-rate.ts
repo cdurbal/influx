@@ -24,6 +24,8 @@ export const SHORTLIST_WRITE_ADDRESS_RATE = 30;
  */
 export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/open-campaigns": 60,
+  // D129 (3): the feed under its filters, a page per call as the GET, counted in the account's bucket too
+  "POST /v1/open-campaigns/search": 60,
   "GET /v1/open-campaigns/:id": 60,
   "GET /v1/open-campaigns/:id/brand-logo": 240,
   // RUG fix-9 (D99, 0341): the photos of a visible campaign, a relay of the images of its card and

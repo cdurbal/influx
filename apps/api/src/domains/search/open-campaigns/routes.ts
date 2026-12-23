@@ -2,6 +2,9 @@
 // CA2 to CA5, CA10, CA15 to CA18; 09 RG99 to RG101; 18 T14, T15.3 to T15.5; jalons/l3d/modele.md §5,
 // §7; fiche invariants 1, 2, 5 to 8). Web surface only, member session required, creator role only.
 // - GET /v1/open-campaigns?sort=recent|deadline&page=1..50   a page of the feed
+// - POST /v1/open-campaigns/search {filters, sort, page}      D129 (3): a page of the feed under the
+//                                                              filters of RG27 (0425), a read in a body
+//                                                              (the relay's query is plain characters)
 // - GET /v1/open-campaigns/:id                                the record of an OPEN campaign
 // - GET /v1/open-campaigns/:id/brand-logo                     the logo of its brand, relayed as JSON
 // - GET /v1/open-campaigns/:id/photos/:photoId                D99 (0341): a photo of its CURRENT snapshot
@@ -18,11 +21,15 @@
 //   suspended: 404 not_found, the same code and body as an address that does not exist (T14, RG24);
 // - the bucket of the account full: 429 rate_limited with Retry-After (CA18, T15.5);
 // - a page beyond the cap of the base: 400 validation_failed on `page` (RG21, CA18);
+// - a criterion the door refused (an unknown code, 22023, nothing journaled): 400 validation_failed on
+//   `filters` or `filters.<criterion>`, as its DETAIL names it;
 // - the door refusing the caller (a storefront suspended, RG23): 403 forbidden, nothing journaled.
 // Any role but creator gets the answer of a route that does not exist (T14.3): before any door is
 // called, and before the terms gate, as the brand's campaign routes do. The rate per client address
 // is server.ts's (platform/member-rate.ts), before the session. Every answer is `no-store`.
 import {
+  OPEN_CAMPAIGN_FILTER_KEYS,
+  OPEN_CAMPAIGNS_FILTERS_ISSUE,
   OPEN_CAMPAIGNS_PAGE_CAP_ISSUE,
   openCampaignBrandCampaignsResponseSchema,
   openCampaignBrandLogoResponseSchema,
@@ -32,6 +39,7 @@ import {
   openCampaignRecordResponseSchema,
   openCampaignsQuerySchema,
   openCampaignsResponseSchema,
+  openCampaignsSearchBodySchema,
   type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignBrandLogoResponse,
   type OpenCampaignParams,
@@ -40,9 +48,11 @@ import {
   type OpenCampaignRecordResponse,
   type OpenCampaignsQuery,
   type OpenCampaignsResponse,
+  type OpenCampaignsSearchBody,
 } from "@influx/contracts/open-campaigns";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ApiDatabase, Transaction } from "../../../db/index.ts";
+import { sqlDetailOf, sqlStateOf } from "../../../db/sql-state.ts";
 import { ApiError, RetryLaterError } from "../../../platform/errors.ts";
 import type { ObjectStore } from "../../../platform/storage.ts";
 import {
@@ -71,7 +81,32 @@ export type OpenCampaignRoutesDependencies = {
 };
 
 export const OPEN_CAMPAIGNS_ROUTE = "/v1/open-campaigns";
+export const OPEN_CAMPAIGNS_SEARCH_ROUTE = `${OPEN_CAMPAIGNS_ROUTE}/search`;
 const OPEN_CAMPAIGN_ROUTE = `${OPEN_CAMPAIGNS_ROUTE}/:id`;
+
+const FILTER_DETAILS: readonly string[] = OPEN_CAMPAIGN_FILTER_KEYS;
+
+/**
+ * A criterion the door of the feed refused before writing anything (0425: 22023, DETAIL `filters` or the
+ * key of the criterion), as the 400 of the API; null for any other error, which stays a fault.
+ */
+function filtersRefusalOf(error: unknown): ApiError | null {
+  if (sqlStateOf(error) !== "22023") {
+    return null;
+  }
+  const detail = sqlDetailOf(error);
+  if (detail === "filters") {
+    return new ApiError("validation_failed", [
+      { path: "filters", issue: OPEN_CAMPAIGNS_FILTERS_ISSUE },
+    ]);
+  }
+  if (detail !== null && FILTER_DETAILS.includes(detail)) {
+    return new ApiError("validation_failed", [
+      { path: `filters.${detail}`, issue: OPEN_CAMPAIGNS_FILTERS_ISSUE },
+    ]);
+  }
+  return null;
+}
 
 /** The door refused the caller (search.require_campaign_reader, 0314): 42501 `forbidden`. */
 function isReaderRefused(error: unknown): boolean {
@@ -162,6 +197,40 @@ export function registerOpenCampaignRoutes(
       const answer = await asCreator(request, reply, (tx) =>
         readOpenCampaigns(tx, sort, page),
       );
+      if (isRefusal(answer)) {
+        refuse(request, answer);
+      }
+      return answer;
+    },
+  );
+
+  // D129 (3): the same page under the filters of RG27, the door journaling every served page (RG32)
+  app.post(
+    OPEN_CAMPAIGNS_SEARCH_ROUTE,
+    {
+      schema: {
+        body: openCampaignsSearchBodySchema,
+        response: { 200: openCampaignsResponseSchema },
+      },
+    },
+    async (request, reply): Promise<OpenCampaignsResponse> => {
+      const { filters, sort, page } = request.body as OpenCampaignsSearchBody;
+      let answer: Awaited<ReturnType<typeof readOpenCampaigns>>;
+      try {
+        answer = await asCreator(request, reply, (tx) =>
+          readOpenCampaigns(tx, sort, page, filters),
+        );
+      } catch (error) {
+        const refusal = filtersRefusalOf(error);
+        if (refusal === null) {
+          throw error;
+        }
+        request.log.info(
+          { outcome: "invalid_filters" },
+          "search.open_campaigns.refused",
+        );
+        throw refusal;
+      }
       if (isRefusal(answer)) {
         refuse(request, answer);
       }

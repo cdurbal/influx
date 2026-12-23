@@ -184,6 +184,8 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   // L3D 03: what a creator reads of a published campaign, the same two views (no identity of a
   // creator: the reader is one, and no other creator is in it; no contact of the brand, 06 RG38)
   "/v1/open-campaigns": ["networkCode", "companyName"],
+  // D129 (3): the same page of the feed, under its filters
+  "/v1/open-campaigns/search": ["networkCode", "companyName"],
   "/v1/open-campaigns/:id": ["networkCode", "companyName"],
   // L3E 08: a page of the brand's creator search, each card the layer A whole (07 RG104)
   "/v1/creator-search": LAYER_A_LINE_NAMES,
