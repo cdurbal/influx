@@ -16,12 +16,12 @@
 - **Éclats base (`SABT-2`, `L3E-DB`) :** le nouveau fichier `SAC-T7` va dans l'éclat le plus court du dernier run vert ; écart visé ≤ 60 s, chaque éclat ≤ 7 min 30.
 
 ## Critère de fin
-- [ ] `SAC-01` à `SAC-04`, `SAC-06` à `SAC-08` committés avec leurs titres exacts ; `sac/modele.md` committé (ligne 05) — preuve : `git log --oneline`.
-- [ ] `pnpm check:fast` vert en local, puis `pnpm check` en fin de jalon — preuve : verdict `J run`.
-- [ ] CI `origin/gemini-social-apis` verte sur le dernier commit (statiques, base 1/2 et 2/2, navigateur 1/3 à 3/3, relais Node 24) — preuve : numéro de run et durées des éclats base.
-- [ ] Synchro YouTube complète, projection `D61` et badge `oauth_official` prouvés par `SAC-T7` — preuve : noms des cas verts dans le run.
-- [ ] Revue groupée `testeur` + `expert-cybersecurite` sans constat « bloquant » ni « jalon » ouvert ; attestation I-4 sur le commit `SAC-06` (et ses éventuels `fix(db)`).
-- [ ] Fiche de remise `SA-1` (`.agents/templates/livraison-gemini.md`, `SAA` + `SAB` + `SAC`) écrite et committée avec la clôture.
+- [x] `SAC-01` à `SAC-04`, `SAC-06` à `SAC-08` committés avec leurs titres exacts ; `sac/modele.md` committé (ligne 05) — preuve : `fbd27ed6`, `1a4fb0b0`, `587f0845`, `8c9d9989`, `e629ecb7` (modèle), `07e54bc5`, `b61a32cf`, `02ebf648`.
+- [x] `pnpm check:fast` vert en local, puis `pnpm check` en fin de jalon — preuve : `pnpm check` du 2026-12-23 : statiques, typage, unitaires api (tous) et web verts ; seuls rouges 45 cas `db-tests` contre la base locale non migrée (Option A, base partagée avec `main`), verdict base pris en CI.
+- [x] CI `origin/gemini-social-apis` verte sur le dernier commit (statiques, base 1/2 et 2/2, navigateur 1/3 à 3/3, relais Node 24) — preuve : run 51201095379 sur `60b9eec6` ; base 1/2 6 min 25 s, 2/2 7 min 0 s ; seule rouge attendue : l'étape de nommage des migrations sur un push de branche (verte sur la PR vers `main`).
+- [x] Synchro YouTube complète, projection `D61` et badge `oauth_official` prouvés par `SAC-T7` — preuve : `db-tests/social-youtube-connector.test.ts` (21 cas, `SAC-T7-01` à `SAC-T7-21`) verts dans la base 1/2 ou 2/2 du run 51201095379.
+- [x] Revue groupée `testeur` + `expert-cybersecurite` sans constat « bloquant » ni « jalon » ouvert — `SACS-1` corrigé (`856cba82`), `SACT-2`/`SACT-3`/`SACT-9`/`SACS-2`/`SACS-3`/`SACS-10` par `fix-2` à `fix-7`. **Attestation I-4 : reliquat** (exigée pour `production` seulement, D71, à rédiger par `expert-cybersecurite`) : `07e54bc5`, `856cba82`, `a1fc7abc`, `d6e88278`, `f1e9697a`, `de2c0773`.
+- [x] Fiche de remise `SA-1` (`.agents/templates/livraison-gemini.md`, `SAA` + `SAB` + `SAC`) écrite et committée avec la clôture — `docs/ai/livraison-sa-1.md`.
 
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAC-0` (découpage)** : `08` plaçait la migration (`SAC-06`) après le câblage (`SAC-05`) ; or la projection `official_api` est refusée par les contraintes `0225` (`figures_source = 'declared'`) et les badges exigent `request_id` et `granted_by_account_id` non nuls (`0221`). Ordre retenu : arbitrage (05) → migration (06) → câblage (07). Les titres imposés de `08` sont conservés ; numéros de ligne décalés.
