@@ -1,7 +1,7 @@
 # Exécution du jalon L4C
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | Liste masquée RG35, dossier sans tarif (D78), mesures RG107, R frais, T15 ; maquette exigée ⇒ ligne fondateur avant 04 |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | File 8 par portes 0421, RG35 en base ; dossier sans tarif (D78) ; introduction.reviewed seule ligne ; 4e éclat e2e |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | 0421 ; I-4 ; liste sans identité non révélée hors S-7 ; RG35 en base ; aucun montant |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | Prise conditionnelle, 409 au nom du titulaire ; une ouverture = un introduction.reviewed ; T15 |
 | 03 | 03.md | commit | opus | xhigh | dev-react-node | à faire | Révélation : deux acceptations + confirmation + R frais ; refus typé, la partie visée n'apprend rien (C(18)) |

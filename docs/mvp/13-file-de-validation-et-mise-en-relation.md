@@ -336,6 +336,10 @@ typé et une trace (`03` C(20)). Le titulaire dépossédé en est informé.
 | **4. Ce qui a été écrit** | La ou **les** expressions d'intérêt (`matching.interest_submissions`) : motivation intégrale, proposition de concept, formats proposés, tarif proposé et sa devise, cases cochées, date, **version de CGU acceptée**. Le motif de la marque pour une demande de contact, avec **les filtres de la recherche d'origine** (`10` RG54) |
 | **5. Alertes et décision** | Toutes les alertes du RG33, puis les **trois actions** et le champ de commentaire interne |
 
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : le bloc 3 ne sert aucun tarif exact.*
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : le bloc 4 ne sert ni tarif proposé, ni fourchette, ni tranche de budget.*
+
 **RG33** — Les **alertes affichées sur l'écran de décision** sont une liste fermée, chacune écrite en
 clair et non portée par la seule couleur :
 
@@ -348,6 +352,8 @@ clair et non portée par la seule couleur :
 | Écart tarifaire | Tarif proposé hors fourchette de la campagne (`11` RG56) | Information, jamais un blocage |
 | Campagne fermée ou dépubliée | `campaigns` | La décision reste possible ; la clôture aussi (§H) |
 | Volume anormal côté marque | `10` RG68 | On appelle la marque avant de la suspendre |
+
+*Écart D78 (L4C, `jalons/l4c/modele.md` §2) : l'alerte « Écart tarifaire » n'est pas tenue.*
 
 **RG34** — **L'ouverture de l'écran de décision est journalisée** (`introduction.reviewed`, gravité
 « sensible »), avec l'agent et l'horodatage. Elle expose deux identités **non encore révélées** : la
