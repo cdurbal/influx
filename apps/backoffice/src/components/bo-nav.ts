@@ -33,6 +33,7 @@ export type SectionKey =
   | "identifierChanges"
   | "campaignReviewQueue"
   | "teamSelectionQueue"
+  | "introductionQueue"
   | "syncFailures"
   | "signups"
   | "memberInvitations"
@@ -46,7 +47,12 @@ export type SectionKey =
 
 /** The surtitles of the queues under Files (17b §1.3, D109), in the order of the rail. */
 export type NavGroupKey =
-  "profiles" | "verifications" | "campaigns" | "operations" | "controls";
+  | "profiles"
+  | "verifications"
+  | "campaigns"
+  | "matching"
+  | "operations"
+  | "controls";
 
 export type Section = {
   key: SectionKey;
@@ -129,6 +135,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
         href: "/files/selections-equipe",
         adminOnly: false,
         group: "campaigns",
+      },
+      // queue 8, the introductions to review (11 RG88; 13 RG27; 17b §2.2; L4C-04)
+      {
+        key: "introductionQueue",
+        href: "/files/mises-en-relation",
+        adminOnly: false,
+        group: "matching",
       },
       // the failed synchronisations, a queue of their own (E21.1; RUK F0 1)
       {
@@ -286,11 +299,8 @@ export type QueueCounters = Readonly<{
   sections: Readonly<Partial<Record<SectionKey, QueueCount>>>;
 }>;
 
-/**
- * The queues of the overview that have a screen of the rail. Queue 8 (`introductions`, L4C 02) is served by
- * apps/api before its screen exists (L4C 04): it is left out of the rail, the home and the records until then.
- */
-export type RailQueueCode = Exclude<OverviewQueueCode, "introductions">;
+/** The queues of the overview that have a screen of the rail: the nine of them, queue 8 since L4C-04. */
+export type RailQueueCode = OverviewQueueCode;
 
 /** The sub-entry of each queue of the overview (15 RG29). */
 const OVERVIEW_SECTIONS: Readonly<Record<RailQueueCode, SectionKey>> = {
@@ -303,6 +313,7 @@ const OVERVIEW_SECTIONS: Readonly<Record<RailQueueCode, SectionKey>> = {
   identity_change_review: "identifierChanges",
   campaigns: "campaignReviewQueue",
   team_selection: "teamSelectionQueue",
+  introductions: "introductionQueue",
 };
 
 /** A queue of the overview with a screen of the rail. */
@@ -331,7 +342,6 @@ export function hrefOfSection(
 
 /** The address of one entry of a queue: its decision screen. */
 export function entryHrefOf(queue: OverviewQueueCode, entryId: string): string {
-  // queue 8 has no screen of the rail before L4C 04: the home, never an address that throws
   if (!isRailQueue(queue)) return "/";
   return `${hrefOfSection(sectionOfQueue(queue))}/${entryId}`;
 }

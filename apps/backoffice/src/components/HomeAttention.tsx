@@ -36,7 +36,7 @@ import { formatTime } from "./view-model";
 
 const t = messages.home.attention;
 
-/** A line of a queue that has a screen of the rail (queue 8 has none before L4C 04). */
+/** A line of a queue that has a screen of the rail (the nine, queue 8 since L4C-04). */
 type RailItem = AttentionItem & { queue: RailQueueCode };
 
 function isRailItem(item: AttentionItem): item is RailItem {

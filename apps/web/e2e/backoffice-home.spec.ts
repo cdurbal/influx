@@ -352,7 +352,7 @@ test("E04.1-T06, T08, E04.1-CA13: the calm state says so in words and passes axe
   await expect(region(page, t.attention.title)).toContainText(t.attention.calm);
   await expect(
     region(page, t.files.title).getByText(t.files.empty),
-  ).toHaveCount(10);
+  ).toHaveCount(11);
   await expect(region(page, t.alertsTitle)).toContainText(t.noAlert);
   for (const state of ["calme", "matin"]) {
     if (state === "matin") {

@@ -133,6 +133,8 @@ export type QueueTemplateProps<
   withAlertFilter?: boolean;
   /** Queue 9 has no commercial responsible to filter by (its search body has no `owner`): not offered, not sent. */
   withOwnerFilter?: boolean;
+  /** What the queue shows between its head and its filters (queue 8: its alerts and the dashboard of the queue). */
+  aside?: ReactNode;
 };
 
 type Load<Value> =
@@ -169,6 +171,7 @@ export function QueueTemplate<
     footNotes,
     withAlertFilter = true,
     withOwnerFilter = true,
+    aside = null,
   } = props;
   const router = useRouter();
   const pathname = usePathname();
@@ -472,6 +475,8 @@ export function QueueTemplate<
           )
         }
       />
+
+      {aside}
 
       {emptyUnfiltered ? null : (
         <QueueFilterBar

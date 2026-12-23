@@ -76,7 +76,7 @@ function fileRow(
  * failures of synchronisation, then the actions awaiting when the answer holds them (CA63). Nothing
  * serves the late entries nor the claims of the last two.
  */
-/** The queues of the overview that have a screen of the rail (queue 8 has none before L4C 04). */
+/** The queues of the overview that have a screen of the rail (the nine, queue 8 since L4C-04). */
 function railQueuesOf(
   queues: QueueOverviewResponse["queues"],
 ): (QueueOverviewResponse["queues"][number] & { queue: RailQueueCode })[] {

@@ -143,6 +143,7 @@ export const messages = {
     portfolioQueue: "Visuels de portfolio à modérer",
     campaignReviewQueue: "Campagnes à valider",
     teamSelectionQueue: "Sélections par l’équipe",
+    introductionQueue: "Mises en relation",
     verificationCreators: "Vérifications créateurs",
     verificationBrands: "Vérifications marques",
     verificationDisputes: "Contestations",
@@ -182,6 +183,7 @@ export const messages = {
     verification_disputes: "Contestations de badge",
     identity_change_review: "Identifiants modifiés à contrôler",
     team_selection: "Sélections par l’équipe INFLUXX",
+    introductions: "Mises en relation à valider",
   },
   /** 17b §1.4 and §1.7: the head band, the rail, and the screen of a window too small. */
   shell: {
@@ -198,6 +200,7 @@ export const messages = {
       profiles: "Profils et visuels",
       verifications: "Vérifications",
       campaigns: "Campagnes et sélections",
+      matching: "Faire se rencontrer",
       operations: "Fonctionnement",
       controls: "Obligations et contrôles",
     },
@@ -440,6 +443,7 @@ export const messages = {
         identifierChanges: "Identifiants modifiés",
         campaignReviewQueue: "Campagnes à valider",
         teamSelectionQueue: "Sélections par l’équipe",
+        introductionQueue: "Mises en relation",
         syncFailures: "Échecs de synchronisation",
         dualControl: "Actions en attente de validation",
       },
@@ -575,6 +579,7 @@ export const messages = {
     >,
     /** AL23: the queue of the requests; AL22 and AL65: the settings of the search, an administrator's. */
     openTeamSelection: "Ouvrir la file",
+    openIntroductionQueue: "Ouvrir la file des mises en relation",
     openSearchSettings: "Réglages de la recherche",
     line: (code: string, text: string, since: string | null) =>
       `Alerte ${code} — ${text}${since === null ? "" : ` (depuis le ${since})`}`,
@@ -5675,6 +5680,111 @@ export const messages = {
     untitledCampaign: "Campagne sans titre",
     openEntryOf: (brand: string) =>
       `Ouvrir la demande de sélection de ${brand}`,
+  },
+  /**
+   * Queue 8, « mises en relation » (11 RG88; 13 RG27 to RG37, RG107; 17b §1.6, §2.2, §2.3; l4c/modele.md §1, §4;
+   * L4C-04). French alone (D36). The list shows the labels S-7 only, never a registered name, a pseudonym nor an
+   * amount (D48, D78); the measures are served by apps/api, written here without any rate.
+   */
+  introductionQueue: {
+    lead: "Demandes de contact des marques et candidatures des créateurs, dans une seule file. Ouvrez une entrée pour la prendre en charge, puis validez-la, refusez-la ou réattribuez-la. Aucun montant n’est affiché.",
+    tableLabel: "Mises en relation à valider",
+    columns: {
+      brand: "Marque",
+      due: "Échéance",
+      origin: "Origine",
+      creator: "Créateur",
+      campaign: "Campagne",
+      holder: "Verrou",
+    },
+    origin: "Origine",
+    origins: {
+      brand_contact_request: "Demande de contact",
+      creator_application: "Candidature",
+      influx_proposal: "Proposition INFLUXX",
+    },
+    unknownBrand: "Marque sans nom",
+    noAlias: "Créateur sans alias",
+    noCampaign: "Sans campagne",
+    untitledCampaign: "Campagne sans titre",
+    noDeadline: "sans échéance",
+    reference: (reference: string) => `Réf. ${reference}`,
+    openEntryOf: (brand: string, reference: string) =>
+      `Ouvrir la mise en relation ${reference} de ${brand}`,
+    sortWords: "triées par échéance, hors délai en tête",
+    alertsLabel: "Alertes de la file",
+    alerts: {
+      neverClaimed: (count: number, since: string | null) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation jamais prise${count > 1 ? "s" : ""} en charge dans le délai cible${since === null ? "" : ` (depuis ${since})`}.`,
+      escalated: (count: number, since: string | null) =>
+        `${count} mise${count > 1 ? "s" : ""} en relation hors délai depuis le seuil d’escalade${since === null ? "" : ` (depuis ${since})`}.`,
+      orphanedMine: (count: number, minutes: number | null) =>
+        `${count} de vos prises en charge ${count > 1 ? "sont échues" : "est échue"}${minutes === null ? "" : ` depuis plus de ${minutes} min`} : décidez ou rendez la main.`,
+      orphaned: (count: number, minutes: number | null) =>
+        `${count} prise${count > 1 ? "s" : ""} en charge d’équipe échue${count > 1 ? "s" : ""}${minutes === null ? "" : ` depuis plus de ${minutes} min`}, sans décision ni main rendue.`,
+    },
+  },
+  /** The dashboard of queue 8 (13 RG107): figures served by apps/api, written to the right of their name. */
+  introductionMeasures: {
+    title: "Mesures de la file",
+    error: "Les mesures de la file n’ont pas pu être chargées.",
+    loading: "Chargement des mesures de la file…",
+    asOf: (day: string, zone: string) => `Arrêtées à ${day} (${zone})`,
+    selfTitle: "Mes décisions",
+    teamTitle: "Pour toute l’équipe, sur 30 jours",
+    none: "—",
+    columns: { measure: "Mesure", value: "Valeur" },
+    count: (value: number) => String(value),
+    ratio: (part: number, whole: number) => `${part} sur ${whole}`,
+    self: {
+      decidedThisWeek: "Décidées cette semaine",
+      proposals: "Propositions INFLUXX acceptées, cette semaine",
+      decided30d: "Décidées sur 30 jours",
+      medianDecision30d: "Délai médian de mes décisions",
+    },
+    team: {
+      claimed30d: "Prises en charge",
+      medianClaim: "Prise en charge, délai médian",
+      p90Claim: "Prise en charge, 9 cas sur 10 en moins de",
+      decided30d: "Décisions",
+      medianDecision: "Décision, délai médian",
+      p90Decision: "Décision, 9 cas sur 10 en moins de",
+      breached: "Décisions hors délai",
+      openEscalations: "Escalades ouvertes",
+      approvedUnaccepted3d: "Validées sans acceptation depuis plus de 3 jours",
+      proposals: "Propositions INFLUXX acceptées",
+      campaignsAtCap: "Campagnes au plafond de candidatures",
+    },
+    perAgentTitle: "Décidées par commercial et par semaine",
+    perAgentColumns: {
+      agent: "Commercial",
+      week: "Semaine",
+      decided: "Décidées",
+    },
+    unnamedAgent: "Commercial sans nom",
+    refusalsTitle: "Refus par motif, ce mois-ci",
+    refusalsColumns: { reason: "Motif", count: "Refus" },
+    otherTitle: "Part de « Autre » dans les refus, ce mois-ci",
+    otherColumns: { origin: "Origine", share: "« Autre »" },
+    noRows: "Aucune donnée pour cette période.",
+    reasons: {
+      off_brief: "Hors brief",
+      motive_insufficient: "Motif insuffisant",
+      contact_details_in_text: "Coordonnées dans le texte",
+      campaign_closed: "Campagne fermée",
+      creator_unavailable: "Créateur indisponible",
+      duplicate: "Doublon",
+      account_unavailable: "Compte indisponible",
+      application_off_brief: "Hors brief de la campagne",
+      application_contact_details: "Coordonnées dans la candidature",
+      application_motive_insufficient: "Motivation insuffisante",
+      application_formats_mismatch: "Formats inadaptés",
+      application_profile_outdated: "Profil à mettre à jour",
+      application_audience_mismatch: "Audience inadaptée",
+      application_already_in_progress: "Démarche déjà en cours",
+      application_unlawful_content: "Contenu non conforme",
+      other: "Autre",
+    } as Readonly<Record<string, string>>,
   },
   teamSelectionReview: {
     subtitle: (campaign: string | null, language: string, createdAt: string) =>

@@ -5,7 +5,7 @@
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | file 8 lue sous masque RG35 (liste, compteurs, mesures, contexte, candidats), aucun montant ni taux ; portes definer intro_owner, EXECUTE agent/admin aal2 seuls |
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | queue 8 list/open/release/force-release via 0409/0421 doors only; conditional claim, 2nd agent read-only then 409 named; RG35 404; raw texts; T15 bounds |
 | 03 | 03.md | commit | opus | xhigh | dev-react-node | fait | reveal only with confirmReveal + fresh R of the session (409/403, nothing written); holder only; reasons of the origin list, never to a party; RG35 404 first |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Gabarit écran 16, hors délai en tête, délai en clair ; aucune règle dans un composant |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | File 8 au rail, liste écran 16, hors délai en tête, mesures RG107 servies par l'API ; aucun montant, aucun nom réel |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Cinq blocs RG32 sans tarif ; texte brut ; second agent en lecture seule |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | Valider n'est pas révéler ; dialogue irréversible puis R ; motif de l'origine, « autre » commenté |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | Écrans 5, 16, 4 et 17b §3.1 ; AA, clavier ; aucun motif n'attribue la décision à l'autre partie |

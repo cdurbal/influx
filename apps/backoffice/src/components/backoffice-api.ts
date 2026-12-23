@@ -249,6 +249,15 @@ import {
   type VerificationQueueView,
   type VerificationRegistrySourcesResponse,
 } from "@influx/contracts/verification";
+import {
+  introductionQueueCountersResponseSchema,
+  introductionQueueMeasuresResponseSchema,
+  introductionQueueResponseSchema,
+  type IntroductionQueueCountersResponse,
+  type IntroductionQueueMeasuresResponse,
+  type IntroductionQueueResponse,
+  type IntroductionQueueSearch,
+} from "@influx/contracts/backoffice-introductions";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 import {
   portfolioViewOf,
@@ -1726,6 +1735,44 @@ export function closeTeamSelectionEntry(
     `${TEAM_SELECTION_ENTRIES}/${idSegment(id)}/close`,
     closeTeamSelectionResponseSchema,
     body,
+  );
+}
+
+// --- Queue 8, the introductions to review (13 RG27, RG107; l4c/modele.md §1, §4; L4C-04) ---
+
+const INTRODUCTIONS = "/v1/bo/introductions";
+
+/** One page: the filters, the period and the cursor in the BODY (a POST that writes nothing); fifty lines, never more. */
+export function searchIntroductionEntries(
+  body: IntroductionQueueSearch,
+): Promise<RelayResult<IntroductionQueueResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/search`,
+    introductionQueueResponseSchema,
+    body,
+  );
+}
+
+/** The permanent counters of the queue, masked as the list is (15 RG28, RG36). */
+export function readIntroductionCounters(): Promise<
+  RelayResult<IntroductionQueueCountersResponse>
+> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/counters`,
+    introductionQueueCountersResponseSchema,
+  );
+}
+
+/** The measures of the dashboard of the queue (13 RG107): the caller's own, and the team's for an administrator. */
+export function readIntroductionMeasures(): Promise<
+  RelayResult<IntroductionQueueMeasuresResponse>
+> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/measures`,
+    introductionQueueMeasuresResponseSchema,
   );
 }
 
