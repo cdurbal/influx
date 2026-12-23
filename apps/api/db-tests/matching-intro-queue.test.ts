@@ -622,6 +622,116 @@ describe("L4C-01 the list of queue 8 (modele §1; 15 RG35, S-7; 03 C(43))", () =
     expect(result.admin.orphaned_since).toBeInstanceOf(Date);
     expect(result.agentA.unclaimed).toBe(result.beforeA.unclaimed + 2);
   });
+
+  it("L4C-fix-6 TM3.2: the claim lasts the minutes read in table, to the second: 7 minutes set, one second left reads read_only, the end instant and one second past take the entry and write claim_expired once each", async () => {
+    const result = await scenario(async (tx) => {
+      // the setting is read in table by the function: 7, never 30
+      await tx`
+        update backoffice.operational_settings
+           set value = to_jsonb(7) where key = 'claim_expiry_minutes'`;
+      const state = async (intro: string) => {
+        const [row] = await tx<
+          {
+            holder: string | null;
+            left: number | null;
+            claimed_ago: number;
+          }[]
+        >`
+          select claimed_by_agent_id::text as holder,
+                 extract(epoch from claim_expires_at - now())::float8 as left,
+                 extract(epoch from now() - claimed_at)::float8 as claimed_ago
+            from matching.introductions where id = ${intro}`;
+        if (row === undefined) throw new Error("no introduction");
+        return row;
+      };
+
+      // a free entry: opened, the end is now() + 7 min
+      const free = await newEntry(tx, await newPair(tx));
+      const opened = firstOf(
+        await asInternal<{ outcome: string }>(tx, agentA, OPEN, [free]),
+      );
+      const fresh = await state(free);
+
+      // a held entry whose claim began 30 min ago (the first claim is written once) with one
+      // second left: the live holder keeps it
+      const intro = await newEntry(tx, await newPair(tx), {
+        claimedBy: agentA,
+        createdAgo: 3600,
+        claimAfter: 1800,
+        claimEnds: 1,
+      });
+      const expiredEvents = async () =>
+        (await eventsOf(tx, intro)).filter(
+          (event) => event.event_type === "introduction.claim_expired",
+        );
+      const second = firstOf(
+        await asInternal<{
+          outcome: string;
+          holder_account_id: string | null;
+        }>(tx, agentB, OPEN, [intro]),
+      );
+      const keptState = await state(intro);
+      const keptEvents = await expiredEvents();
+
+      // the end is now(): not live any more, the second agent takes it
+      await tx`
+        update matching.introductions
+           set claim_expires_at = now() where id = ${intro}`;
+      const atEnd = firstOf(
+        await asInternal<{ outcome: string }>(tx, agentB, OPEN, [intro]),
+      );
+      const atEndState = await state(intro);
+      const atEndEvents = await expiredEvents();
+
+      // handed back to the first agent, the end one second past: taken again
+      await tx`
+        update matching.introductions
+           set claimed_by_agent_id = ${agentA},
+               claim_expires_at = now() - interval '1 second'
+         where id = ${intro}`;
+      const past = firstOf(
+        await asInternal<{ outcome: string }>(tx, agentB, OPEN, [intro]),
+      );
+      const pastState = await state(intro);
+      const pastEvents = await expiredEvents();
+      return {
+        opened: opened.outcome,
+        fresh,
+        second,
+        keptState,
+        keptEvents,
+        atEnd: atEnd.outcome,
+        atEndState,
+        atEndEvents,
+        past: past.outcome,
+        pastState,
+        pastEvents,
+      };
+    });
+    expect(result.opened).toBe("claimed");
+    expect(result.fresh.holder).toBe(agentA);
+    expect(result.fresh.left).toBe(7 * 60);
+    expect(result.second.outcome).toBe("read_only");
+    expect(result.second.holder_account_id).toBe(agentA);
+    expect(result.keptState.holder).toBe(agentA);
+    expect(result.keptState.left).toBe(1);
+    expect(result.keptState.claimed_ago).toBe(30 * 60);
+    expect(result.keptEvents).toHaveLength(0);
+    expect(result.atEnd).toBe("claimed");
+    expect(result.atEndState.holder).toBe(agentB);
+    expect(result.atEndState.left).toBe(7 * 60);
+    expect(result.atEndEvents).toHaveLength(1);
+    expect(result.atEndEvents[0]?.payload.holder_account_id).toBe(agentA);
+    expect(result.past).toBe("claimed");
+    expect(result.pastState.holder).toBe(agentB);
+    expect(result.pastState.left).toBe(7 * 60);
+    expect(result.pastEvents).toHaveLength(2);
+    expect(
+      result.pastEvents.every(
+        (event) => event.payload.holder_account_id === agentA,
+      ),
+    ).toBe(true);
+  });
 });
 
 // the counters (modele §1, §5) --------------------------------------------------------------------
