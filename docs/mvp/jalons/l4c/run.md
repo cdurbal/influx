@@ -1,0 +1,14 @@
+# Exécution du jalon L4C
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | Liste masquée RG35, dossier sans tarif (D78), mesures RG107, R frais, T15 ; maquette exigée ⇒ ligne fondateur avant 04 |
+| 01 | 01.md | commit | opus | xhigh | expert-database | à faire | 0421 ; I-4 ; liste sans identité non révélée hors S-7 ; RG35 en base ; aucun montant |
+| 02 | 02.md | commit | opus | high | dev-react-node | à faire | Prise conditionnelle, 409 au nom du titulaire ; une ouverture = un introduction.reviewed ; T15 |
+| 03 | 03.md | commit | opus | xhigh | dev-react-node | à faire | Révélation : deux acceptations + confirmation + R frais ; refus typé, la partie visée n'apprend rien (C(18)) |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Gabarit écran 16, hors délai en tête, délai en clair ; aucune règle dans un composant |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Cinq blocs RG32 sans tarif ; texte brut ; second agent en lecture seule |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | Valider n'est pas révéler ; dialogue irréversible puis R ; motif de l'origine, « autre » commenté |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | Écrans 5, 16, 4 et 17b §3.1 ; AA, clavier ; aucun motif n'attribue la décision à l'autre partie |
+| 07 | 07.md | commit | sonnet | high | testeur | à faire | L4C-E1 ≤ 20 s ; --decide joué sur staging à la clôture seulement |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
