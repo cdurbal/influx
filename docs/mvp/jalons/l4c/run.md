@@ -13,11 +13,11 @@
 | fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | fait | creator_unavailable/account_unavailable speak for INFLUXX in 4 files; RG83, CA23 amended; case + floor 5 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Alertes en tête, mesures sous le tableau (prop below), partie repliée par origine en CSS max-xl, lead sans montant |
 | 07 | 07.md | commit | sonnet | high | testeur | fait | E1 spec: 2 agents, 1 entry, refusal read by brand, creator nothing (unrun, no Chromium); decide mode rolled back, local green |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 16 findings, 0 blocking: jalon L4CT-1..3 (fix-4..6), L4CS-1 veto production (fix-7, 0422); 4 before production, 8 later in 21 §8; I-4: 1 SHA |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 16 findings, 0 blocking: jalon L4CT-1..3 (fix-4..6), L4CS-1 veto production (fix-7, 0424); 4 before production, 8 later in 21 §8; I-4: 1 SHA |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | list of queue 8 bounded to the 429: 120 per account (journaled action list), 60 per address on GET and search |
 | fix-5 | fix-5.md | fix | sonnet | medium | testeur | fait | caseAlertsOf edge by edge: 90 d exact vs +1 s, sides, status, fixed order; 3 mutations red |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | TM3.2: claim = minutes read in table (7), bords now()+1s/now()/now()-1s, claim_expired une fois |
-| fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0422: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
+| fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0424: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
 | C | cloture.md | cloture | sonnet | medium | — | à valider | VPS de dev: e2e, CI, staging impossibles; non clos |
 
 ## Mesures de clôture (C, 2026-12-23, VPS de développement)

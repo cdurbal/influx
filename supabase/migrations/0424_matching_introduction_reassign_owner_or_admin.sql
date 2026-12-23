@@ -76,7 +76,7 @@ begin
     raise exception 'entry_closed'
       using errcode = 'object_not_in_prerequisite_state', detail = 'entry_closed';
   end if;
-  -- 0422 (L4CS-1; D50, 14 RG39): its owner or an admin alone, before any other check (no oracle);
+  -- 0424 (L4CS-1; D50, 14 RG39): its owner or an admin alone, before any other check (no oracle);
   -- another agent asks for the reassignment
   if v_agent is distinct from v_intro.owner_agent_id
      and influx.current_account_role()::text is distinct from 'admin' then
@@ -193,9 +193,9 @@ end
 $$;
 
 comment on function matching.reassign_introduction(uuid, uuid, text, text) is
-  '0410, 0422 (13 RG47, RG48; 03 C(22); 12 RG10; modele §2; D50, 14 RG39): an agent or an admin in '
+  '0410, 0424 (13 RG47, RG48; 03 C(22); 12 RG10; modele §2; D50, 14 RG39): an agent or an admin in '
   'aal2 (42501; a party neither) reaches an approved introduction (55000 entry_closed otherwise); since '
-  '0422 (L4CS-1) its owner_agent_id or an admin alone hands it over, any other agent 42501 before any '
+  '0424 (L4CS-1) its owner_agent_id or an admin alone hands it over, any other agent 42501 before any '
   'other check. To p_new_owner_id with a reason of 13 RG47 (22023 reassignment_reason_invalid), other '
   'with its comment (22023 reassignment_comment_required, _too_long); 22023 new_owner_unchanged, '
   'new_owner_conflict (a party or the owner agent of a party''s account), new_owner_unavailable (not an '
@@ -237,7 +237,7 @@ begin
     raise exception 'entry_closed'
       using errcode = 'object_not_in_prerequisite_state', detail = 'entry_closed';
   end if;
-  -- 0422 (L4CS-1; D50, 14 RG39): the gate of matching.reassign_introduction, its owner or an admin
+  -- 0424 (L4CS-1; D50, 14 RG39): the gate of matching.reassign_introduction, its owner or an admin
   if v_caller is distinct from v_intro.owner_agent_id
      and influx.current_account_role()::text is distinct from 'admin' then
     raise exception 'forbidden' using errcode = 'insufficient_privilege';
@@ -262,11 +262,11 @@ end
 $$;
 
 comment on function matching.introduction_reassign_candidates(uuid) is
-  'l4c/modele.md §7, 0422 (13 RG47; 15 RG35, RG36; D50): for the calling active agent or admin in aal2, '
+  'l4c/modele.md §7, 0424 (13 RG47; 15 RG35, RG36; D50): for the calling active agent or admin in aal2, '
   'the agents and admins a reassignment of the approved introduction p_introduction_id may name: '
   'active, with an active agent profile, minus its current owner, its parties and the owner agents of '
   'their accounts; id and first name, 200 at most. 42501 for an unknown one, a party and the mask (one '
-  'answer); 55000 entry_closed outside approved; since 0422 (L4CS-1) 42501 for a caller neither its '
+  'answer); 55000 entry_closed outside approved; since 0424 (L4CS-1) 42501 for a caller neither its '
   'owner_agent_id nor an admin, the gate of matching.reassign_introduction. Writes nothing. SECURITY '
   'DEFINER owned by influx_intro_owner, empty search_path; EXECUTE for influx_agent, influx_admin.';
 
@@ -302,13 +302,13 @@ begin
                                    coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
                            where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner), '')
                 = 'influx_admin,influx_agent') then
-      raise exception '0422: % is not the definer of influx_intro_owner executed by agents and admins alone',
+      raise exception '0424: % is not the definer of influx_intro_owner executed by agents and admins alone',
         v_fn.signature;
     end if;
     -- the gate of the owner or the admin is in both bodies
     if position('influx.current_account_role()' in pg_catalog.pg_get_functiondef(
                   v_fn.signature::regprocedure)) = 0 then
-      raise exception '0422: % lacks the gate of its owner or an admin', v_fn.signature;
+      raise exception '0424: % lacks the gate of its owner or an admin', v_fn.signature;
     end if;
   end loop;
 
@@ -320,14 +320,14 @@ begin
                        'matching.reassign_introduction(uuid, uuid, text, text)', 'EXECUTE')
                      or pg_catalog.has_function_privilege(ro.oid,
                           'matching.introduction_reassign_candidates(uuid)', 'EXECUTE'))) then
-    raise exception '0422: a member or a non-internal role reaches a reassignment';
+    raise exception '0424: a member or a non-internal role reaches a reassignment';
   end if;
   if pg_catalog.has_schema_privilege('influx_intro_owner', 'matching', 'CREATE') then
-    raise exception '0422: influx_intro_owner kept CREATE on matching';
+    raise exception '0424: influx_intro_owner kept CREATE on matching';
   end if;
   if exists (select 1 from pg_catalog.pg_roles r
               where r.rolname = 'influx_intro_owner' and (r.rolbypassrls or r.rolsuper)) then
-    raise exception '0422: influx_intro_owner holds BYPASSRLS or SUPERUSER';
+    raise exception '0424: influx_intro_owner holds BYPASSRLS or SUPERUSER';
   end if;
 end
 $$;

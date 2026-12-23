@@ -1303,7 +1303,7 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
     const result = await scenario(async (tx) => {
       const { intro, session } = await readyToReveal(tx);
       const revealed = firstOf(await approve(tx, agentA, intro, true, session));
-      // 0422 (L4CS-1; D50): the owner or an admin alone; agentB took it for himself before
+      // 0424 (L4CS-1; D50): the owner or an admin alone; agentB took it for himself before
       const answer = firstOf(
         await reassign(tx, agentA, intro, agentB, "expertise"),
       );
@@ -1497,7 +1497,7 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
     expect(result.events).toEqual([]);
   });
 
-  it("L4A-T10 0422 (L4CS-1; D50, 14 RG39): an agent neither owner nor masked reassigns nothing, to himself or to a third, before and after the reveal, nor lists its candidates (42501 before any check of the reason or the new owner); the owner and the admin still list them; nothing written", async () => {
+  it("L4A-T10 0424 (L4CS-1; D50, 14 RG39): an agent neither owner nor masked reassigns nothing, to himself or to a third, before and after the reveal, nor lists its candidates (42501 before any check of the reason or the new owner); the owner and the admin still list them; nothing written", async () => {
     const result = await scenario(async (tx) => {
       const { intro: revealed, session } = await readyToReveal(tx);
       firstOf(await approve(tx, agentA, revealed, true, session));

@@ -22,11 +22,16 @@ import type {
   ProviderResult,
   SocialProvider,
 } from "./contracts.ts";
+import {
+  computeAvgCommentsLast12FromBatch,
+  computePostsLast30DaysFromBatch,
+} from "./derived-metrics.ts";
 import { classifyProviderError, ProviderError } from "./errors.ts";
 import { dedupeScopes } from "./oauth-service.ts";
 import type { SocialProviderRegistry } from "./registry.ts";
 import type { RevocationPurgeOutcome } from "./retention-worker.ts";
 import {
+  applyOfficialProjection,
   claimSyncJobs,
   completeSyncJob,
   persistSyncSnapshots,
@@ -1017,6 +1022,26 @@ export function createSocialSyncWorker(
         }
       } else {
         collectedAt ??= res.value.collectedAt;
+        // RG-SA35: the foundation derives the D61 figures a provider left `NULL` from the contents of
+        // this very sync, at the snapshot instant. A provider value is kept; failed contents (branch
+        // above) leave both fields untouched, never 0. A truncated batch (older uploads dropped) derives
+        // posts only if its oldest item predates the 30-day window, comments only from 12 public
+        // scored items; otherwise null (SAC-fix-2, EC-SAC-R-1).
+        if (accountSnapshot !== null && collectedAt !== null) {
+          const snapshotMs = Date.parse(collectedAt);
+          if (Number.isFinite(snapshotMs)) {
+            const { postsLast30Days, avgCommentsLast12 } = accountSnapshot;
+            accountSnapshot = {
+              ...accountSnapshot,
+              postsLast30Days:
+                postsLast30Days ??
+                computePostsLast30DaysFromBatch(res.value, snapshotMs),
+              avgCommentsLast12:
+                avgCommentsLast12 ??
+                computeAvgCommentsLast12FromBatch(res.value),
+            };
+          }
+        }
         contentItems = res.value.items.map((item) => ({
           externalContentId: item.externalContentId,
           contentFormat: item.contentFormat,
@@ -1156,6 +1181,16 @@ export function createSocialSyncWorker(
         counts,
         newConnectionStatus,
       });
+
+      // SAC-07 (0423, sac/modele.md §2): D61 projection and automatic badges, same transaction and
+      // after the job wrote the connection status, so the door reads the final status. No HTTP here;
+      // the door never raises on a business condition and writes no figure into the logs.
+      if (persistRes !== null && persistRes.accountSnapshotId !== null) {
+        await applyOfficialProjection(tx, {
+          connectionId: job.connectionId,
+          accountSnapshotId: persistRes.accountSnapshotId,
+        });
+      }
 
       return {
         value: { persisted: true, quota: recordedQuota },

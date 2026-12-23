@@ -74,7 +74,7 @@ par le fondateur** ; « avant production » et « plus tard » au reliquat de `2
   dans la même milliseconde couvertes par la course de L4A (`matching-intro-claims.test.ts:742`) ; échéance franchie
   pendant la lecture sans objet (`now()` stable, `asOf` de la même transaction) ; les autres, L4CT-3, -7, -8.
 - `expert-cybersecurite` (lecture fichier par fichier, rien de lancé) : `main` et `staging` non bloqués (D71) ;
-  **veto explicite sur `production` tant que L4CS-1 n'est ni corrigé (`0422`, test rouge d'abord) ni arbitré par le
+  **veto explicite sur `production` tant que L4CS-1 n'est ni corrigé (`0424`, test rouge d'abord) ni arbitré par le
   fondateur** ; L4CS-6 à lever aussi avant `production`. Sans écart : invariants 1 à 7 et 12 ; T15 (liste et ouverture
   à 60 et 30 par minute et par adresse, 120 et 60 par compte et 15 min, 429 de compte journalisé et commité) ; T16 ;
   erreurs sans texte SQL ; textes bruts sans `dangerouslySetInnerHTML` ; garde anti-production du script `--decide`.
@@ -119,11 +119,11 @@ par le fondateur** ; « avant production » et « plus tard » au reliquat de `2
   tiers). Impact : B devient responsable de l'affaire (montant et commission au Lot 5, intéressement, `14` RG81) et lit
   la conversation aux deux identités révélées ; contraire à D50 et `14` RG39 (un autre agent *demande* la
   réattribution) et à `14` l. 85 (réattribution du responsable réservée à l'administrateur). Probabilité faible (abus
-  interne), décelable après coup seulement (journal, annonce RG48). Correctif (~0,5 j) : `0422` (`0421` est poussée)
+  interne), décelable après coup seulement (journal, annonce RG48). Correctif (~0,5 j) : `0424` (`0421` est poussée)
   recrée les deux fonctions à signature égale, appelant `owner_agent_id` ou `admin`, sinon 42501, donc le 404 unique ;
   test rouge d'abord ; le volet disparaît de lui-même ; `03` l. 501 aligné (✔ à tout agent aujourd'hui). Repli si
   `architecte` ou le fondateur maintient `03` l. 501 : interdire au moins `newOwnerId` = appelant hors admin (partiel,
-  la collusion de deux agents reste). La `0422` porte son propre marqueur `security-reviewed:` après relecture.
+  la collusion de deux agents reste). La `0424` porte son propre marqueur `security-reviewed:` après relecture.
 
 - L4CT-4 — avant production — aucun cas navigateur de valider et révéler (‹v›, dialogue irréversible, `ReauthForm`) ni
   de la réattribution, l'e2e ne couvre que le refus ; case « script `--decide` sur `staging` » ouverte, le fondateur

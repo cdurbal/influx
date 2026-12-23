@@ -60,7 +60,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
   "db-tests/matching-intro-claims.test.ts": 13,
   // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
-  // L4C-fix-7 (L4CS-1): +1, the owner or an admin alone reassigns and lists the candidates, 0422
+  // L4C-fix-7 (L4CS-1): +1, the owner or an admin alone reassigns and lists the candidates, 0424
   "db-tests/matching-intro-decisions.test.ts": 20,
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
   "db-tests/introductions-privacy.test.ts": 13,
@@ -147,16 +147,21 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-volume-alert.test.ts": 13,
   // SAA-02: 0413 + 0414 social core schema, vault, queue, snapshots, E-7/E-9 and RLS
   // SAB-01: +8, 0415 13 SECURITY DEFINER OAuth/worker doors and 7 audit event types
-  "db-tests/social-schema.test.ts": 25,
+  // SAC-06: +6 official provenance cases (0423, SAC-T5)
+  // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
+  // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
+  "db-tests/social-schema.test.ts": 37,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
+  // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
+  "db-tests/social-youtube-connector.test.ts": 21,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65
   "db-tests/team-selection-queue-route.test.ts": 13,
   "db-tests/introduction-queue-route.test.ts": 15,
   // L4C-03 (L4C-R1, L4C-R2, TM3.6, RG109.4, RG35, T16): approve, reject, reassign, candidates, reasons
-  // L4C-fix-7 (L4CS-1): +1, a colleague neither owner nor masked gets the 404 on both routes, 0422
+  // L4C-fix-7 (L4CS-1): +1, a colleague neither owner nor masked gets the 404 on both routes, 0424
   "db-tests/introduction-queue-decision-route.test.ts": 11,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)

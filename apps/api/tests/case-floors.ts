@@ -89,9 +89,9 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-04 (SAB-T4): /v1/me/social/* OAuth start & complete 3-step orchestration, anti-usurpation & circuit breaker
   "tests/social-oauth-routes.test.ts": 14,
   // SAB-05 (SAB-T5): /v1/me/social/connections list, bodiless 204 disconnect & 6h cooldown 202/429 on-demand sync
-  "tests/social-connections-routes.test.ts": 13,
+  "tests/social-connections-routes.test.ts": 16,
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
-  "tests/social-sync-worker.test.ts": 20,
+  "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
@@ -117,4 +117,14 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/verification-email.test.ts": 73,
   "tests/verification-opening-refusals.test.ts": 6,
   "tests/worker-monitor.test.ts": 2,
+  // SAC-01 (SAC-T1): YouTube OAuth endpoints, read-only scopes, token lifecycle & channel identity
+  "tests/youtube-auth.test.ts": 20,
+  // SAC-02 (SAC-T2): YouTube Data API v3 channel counters and recent uploads fetcher
+  "tests/youtube-data-client.test.ts": 21,
+  // SAC-03 (SAC-T3): YouTube Analytics API v2 performance, format split and Data merge
+  "tests/youtube-analytics-client.test.ts": 19,
+  // SAC-04 (SAC-T4): YouTube Analytics demographics, D15 minor filter, thresholds
+  "tests/youtube-demographics-client.test.ts": 12,
+  // SAC-07 (SAC-T6): assembled YouTube provider, registry wiring, kill-switch, closed errors
+  "tests/youtube-provider.test.ts": 9,
 };

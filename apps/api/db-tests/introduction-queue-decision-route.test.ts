@@ -10,7 +10,7 @@
 //     reads nothing through read_own_introductions;
 //   - L4C-R2: a reassignment by a typed reason, `other` with a comment, the history of two lines;
 //   - the candidates of a reassignment, the reasons by origin;
-//   - L4C-fix-7 (0422, L4CS-1; D50): reassign and its candidates belong to the owner or an admin, any other
+//   - L4C-fix-7 (0424, L4CS-1; D50): reassign and its candidates belong to the owner or an admin, any other
 //     agent gets the 404 of an unknown entry;
 //   - 13 RG35: the agent who holds a party's account gets the 404 of an unknown entry on every route;
 //   - T16: no key of a schema names an amount, a price, a rate or a budget.
@@ -805,7 +805,7 @@ describe("L4C-03 L4C-R2 a reassignment by a typed reason, the history kept (13 R
     await localSuperuser()`
       update identity.accounts set owner_agent_id = ${revealer.accountId}
        where id = ${entry.pair.creator}`;
-    // 0422 (L4CS-1; D50): the colleague, neither owner nor masked, was served the list, himself in it
+    // 0424 (L4CS-1; D50): the colleague, neither owner nor masked, was served the list, himself in it
     const colleagueList = await call(
       "GET",
       `${PATH}/${entry.id}/reassign-candidates`,

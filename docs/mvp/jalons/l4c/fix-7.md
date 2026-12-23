@@ -1,4 +1,4 @@
-# L4C-fix-7 — `fix(db): 0422 an introduction is reassigned by its owner or an admin alone`
+# L4C-fix-7 — `fix(db): 0424 an introduction is reassigned by its owner or an admin alone`
 Grilles `expert-database`, `expert-cybersecurite`. **Signalé I-4.** L4CS-1 (veto `production`, annexe § Revue) ;
 invariant 8 ; D50, `14` RG39.
 **Tranches :** `supabase/migrations/0410_matching_introduction_decisions.sql:463-625` · `supabase/migrations/0421_matching_introduction_queue_reads.sql:745-800` · `apps/api/src/domains/backoffice/introduction-queue-decision-routes.ts:175-240` · `apps/api/db-tests/introduction-queue-decision-route.test.ts:760-810` · `apps/api/db-tests/matching-intro-decisions.test.ts:1395-1440` · `03:499-502` · `14:84-85` · `D50`
@@ -7,7 +7,7 @@ invariant 8 ; D50, `14` RG39.
 **Livrer :**
 - d'abord le test rouge : un agent ni responsable ni masqué appelle `reassign` (vers lui, vers un tiers) et
   `reassign-candidates` : 404 unique, rien d'écrit ; en base, 42501 aux deux portes ;
-- `0422` recrée à signature égale, depuis leur dernière version, `reassign_introduction` et
+- `0424` recrée à signature égale, depuis leur dernière version, `reassign_introduction` et
   `introduction_reassign_candidates` : appelant `owner_agent_id` ou `admin`, sinon 42501 ; motifs, historique C(22),
   affaire, conversation, journal, propriétaire et `GRANT` inchangés ;
 - `introduction-queue-decision-route.test.ts:770-795` inversé (`colleague` : 404), cité au corps ; L4A-T10 (`:1192`,

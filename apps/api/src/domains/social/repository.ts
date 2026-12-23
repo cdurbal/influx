@@ -505,6 +505,21 @@ export async function listSocialProviders(
   }));
 }
 
+/**
+ * Encrypted token material erased by `social.disconnect_own_connection` (0422), handed back once for
+ * the best-effort remote revocation after commit (03 RG-SA15). Never logged, audited or returned.
+ */
+export type WipedSocialTokens = {
+  readonly socialAccountId: string;
+  readonly keyVersion: number;
+  readonly accessTokenIv: Uint8Array;
+  readonly accessTokenCiphertext: Uint8Array;
+  readonly accessTokenTag: Uint8Array;
+  readonly refreshTokenIv: Uint8Array | null;
+  readonly refreshTokenCiphertext: Uint8Array | null;
+  readonly refreshTokenTag: Uint8Array | null;
+};
+
 export type DisconnectedSocialConnectionRow = {
   readonly connectionId: string;
   readonly networkCode: SocialNetworkCode;
@@ -512,12 +527,15 @@ export type DisconnectedSocialConnectionRow = {
   readonly disconnectedAt: string;
   readonly tokensWiped: boolean;
   readonly cleanupJobId: string | null;
+  /** `null` when no token row was deleted (already disconnected, never stored). */
+  readonly wipedTokens: WipedSocialTokens | null;
 };
 
 /**
- * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection` (0415).
- * Wipes `oauth_tokens`, marks `disconnected`, cancels pending jobs, enqueues `revocation_cleanup`
- * P0, logs history + audit, and preserves `profiles.creator_social_accounts`.
+ * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection`
+ * (0415, result extended by 0422). Wipes `oauth_tokens` and returns the erased encrypted material,
+ * marks `disconnected`, cancels pending jobs, enqueues `revocation_cleanup` P0, logs history +
+ * audit, and preserves `profiles.creator_social_accounts`.
  */
 export async function disconnectOwnSocialConnection(
   tx: Transaction,
@@ -530,19 +548,52 @@ export async function disconnectOwnSocialConnection(
     disconnected_at: string;
     tokens_wiped: boolean;
     cleanup_job_id: string | null;
+    social_account_id: string | null;
+    key_version: number | null;
+    access_token_iv: Uint8Array | null;
+    access_token_ciphertext: Uint8Array | null;
+    access_token_tag: Uint8Array | null;
+    refresh_token_iv: Uint8Array | null;
+    refresh_token_ciphertext: Uint8Array | null;
+    refresh_token_tag: Uint8Array | null;
   }>(
     sql`select connection_id::text as connection_id,
                network_code::text as network_code,
                previous_status::text as previous_status,
                to_char(disconnected_at at time zone 'UTC', ${ISO_UTC}) as disconnected_at,
                tokens_wiped,
-               cleanup_job_id::text as cleanup_job_id
+               cleanup_job_id::text as cleanup_job_id,
+               social_account_id::text as social_account_id,
+               key_version,
+               access_token_iv,
+               access_token_ciphertext,
+               access_token_tag,
+               refresh_token_iv,
+               refresh_token_ciphertext,
+               refresh_token_tag
           from social.disconnect_own_connection(${connectionId}::uuid)`,
   );
   const row = rows[0];
   if (row === undefined) {
     throw new Error("social.disconnect_own_connection returned no row");
   }
+  const wipedTokens: WipedSocialTokens | null =
+    row.social_account_id !== null &&
+    row.key_version !== null &&
+    row.access_token_iv !== null &&
+    row.access_token_ciphertext !== null &&
+    row.access_token_tag !== null
+      ? {
+          socialAccountId: row.social_account_id,
+          keyVersion: row.key_version,
+          accessTokenIv: row.access_token_iv,
+          accessTokenCiphertext: row.access_token_ciphertext,
+          accessTokenTag: row.access_token_tag,
+          refreshTokenIv: row.refresh_token_iv,
+          refreshTokenCiphertext: row.refresh_token_ciphertext,
+          refreshTokenTag: row.refresh_token_tag,
+        }
+      : null;
   return {
     connectionId: row.connection_id,
     networkCode: row.network_code as SocialNetworkCode,
@@ -550,6 +601,7 @@ export async function disconnectOwnSocialConnection(
     disconnectedAt: row.disconnected_at,
     tokensWiped: row.tokens_wiped,
     cleanupJobId: row.cleanup_job_id,
+    wipedTokens,
   };
 }
 
