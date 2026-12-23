@@ -4,7 +4,7 @@
 // `introduction.reviewed`), reads the five blocks in the order of RG32, the texts the brand wrote exactly as written
 // (markup shown as text, a hidden bidirectional control kept), the contact written in them pointed at by type and
 // position and never repeated; a second agent reads the same introduction, the first one named, with nothing to act
-// on; the first gives the hand back. The brand and the creator are written by the base (their screens are not under
+// on; the first gives the hand back, then takes it again and refuses it with a typed reason (line 06): it leaves the list. The brand and the creator are written by the base (their screens are not under
 // test); the words are the locale file's, never copies. No amount, no tariff, no commission anywhere (D48, D78).
 import { randomInt, randomUUID } from "node:crypto";
 import { messages as bo } from "../../backoffice/src/messages/fr";
@@ -36,7 +36,7 @@ test.afterAll(async () => {
 const PITCH =
   "Bonjour <b>équipe</b> & merci\nÉcrivez-moi : jean.dupont@exemple.fr\n‮fin‬";
 
-test("L4C-E1, L4C-05, E16.1-T06: an agent opens an introduction, reads its five blocks and the texts as written, a second agent reads it with the first one named, the first gives the hand back (11 RG32; 15 C1; 17b §2.5)", async ({
+test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads its five blocks and the texts as written, a second agent reads it with the first one named, the first gives the hand back, then refuses it with a typed reason and it leaves the list (11 RG32; 13 RG83; 15 C1; 17b §2.5, §3.1)", async ({
   page,
   browser,
 }) => {
@@ -212,4 +212,57 @@ test("L4C-E1, L4C-05, E16.1-T06: an agent opens an introduction, reads its five 
     .click();
   await expect(page).toHaveURL(/\/files\/mises-en-relation$/);
   expect(calls.actions()).toEqual(["open", "release"]);
+
+  // L4C-06: she takes it again and refuses it with a typed reason; the message goes to the brand alone, the column
+  // says « Valider n'est pas révéler », nothing opens the next entry but her click, and the entry leaves the list.
+  const reason = bo.introductionMeasures.reasons.contact_details_in_text ?? "";
+  await page
+    .getByRole("link", { name: Q.openEntryOf(brandName, reference) })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    reference,
+  );
+  await expect(page.locator("main")).toContainText(
+    R.decision.validateNotReveal,
+  );
+  await expect(
+    page.getByRole("button", { name: R.decision.approve, exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: R.decision.reject, exact: true })
+    .click();
+  await page.getByRole("radio", { name: reason, exact: true }).check();
+  await expect(page.locator("[data-member-sentence]")).toContainText(
+    R.decision.messageTo.brand,
+  );
+  await expect(page.locator("[data-member-sentence]")).toContainText(
+    R.decision.correctable.brand,
+  );
+  await page
+    .getByRole("button", { name: R.decision.reasonConfirm, exact: true })
+    .click();
+  await expect(page.locator("[data-decision-done]")).toContainText(
+    R.decision.done.rejected(reason),
+  );
+  await expect(page).toHaveURL(
+    new RegExp(`/files/mises-en-relation/${introductionId}$`),
+  );
+  const decided = await withSql(async (sql) => {
+    const [row] = await sql<{ status: string; reason: string | null }[]>`
+      select status, rejection_reason_code as reason from matching.introductions
+       where id = ${introductionId}`;
+    return row;
+  });
+  expect(decided).toEqual({
+    status: "rejected",
+    reason: "contact_details_in_text",
+  });
+  await page.getByRole("link", { name: bo.claimedReview.done.back }).click();
+  await expect(page).toHaveURL(/\/files\/mises-en-relation$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    bo.queue.introductions,
+  );
+  await expect(
+    page.getByRole("link", { name: Q.openEntryOf(brandName, reference) }),
+  ).toHaveCount(0);
 });

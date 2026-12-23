@@ -7,7 +7,7 @@
 | 03 | 03.md | commit | opus | xhigh | dev-react-node | fait | reveal only with confirmReveal + fresh R of the session (409/403, nothing written); holder only; reasons of the origin list, never to a party; RG35 404 first |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | File 8 au rail, liste écran 16, hors délai en tête, mesures RG107 servies par l'API ; aucun montant, aucun nom réel |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Five RG32 sections, texts raw, alerts by type/position only, no amount or contact; opening claims and writes introduction.reviewed |
-| 06 | 06.md | commit | opus | high | dev-react-node | à faire | Valider n'est pas révéler ; dialogue irréversible puis R ; motif de l'origine, « autre » commenté |
+| 06 | 06.md | commit | opus | high | dev-react-node | fait | A reveal needs v, then the irreversible dialog, then fresh R if asked; refusal needs a reason of the origin (comment for other); next entry opens on click only |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | Écrans 5, 16, 4 et 17b §3.1 ; AA, clavier ; aucun motif n'attribue la décision à l'autre partie |
 | 07 | 07.md | commit | sonnet | high | testeur | à faire | L4C-E1 ≤ 20 s ; --decide joué sur staging à la clôture seulement |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

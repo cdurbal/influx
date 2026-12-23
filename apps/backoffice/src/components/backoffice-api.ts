@@ -250,15 +250,28 @@ import {
   type VerificationRegistrySourcesResponse,
 } from "@influx/contracts/verification";
 import {
+  approveIntroductionResponseSchema,
   introductionQueueCountersResponseSchema,
   introductionQueueMeasuresResponseSchema,
   introductionQueueResponseSchema,
+  introductionReasonsResponseSchema,
+  introductionReassignCandidatesResponseSchema,
   openIntroductionResponseSchema,
+  reassignIntroductionResponseSchema,
+  rejectIntroductionResponseSchema,
+  type ApproveIntroductionResponse,
+  type IntroductionOrigin,
   type IntroductionQueueCountersResponse,
   type IntroductionQueueMeasuresResponse,
   type IntroductionQueueResponse,
   type IntroductionQueueSearch,
+  type IntroductionReasonsResponse,
+  type IntroductionReassignCandidatesResponse,
   type OpenIntroductionResponse,
+  type ReassignIntroductionRequest,
+  type ReassignIntroductionResponse,
+  type RejectIntroductionRequest,
+  type RejectIntroductionResponse,
 } from "@influx/contracts/backoffice-introductions";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 import {
@@ -1823,6 +1836,72 @@ export function forceReleaseIntroductionClaim(
     `${INTRODUCTIONS}/${idSegment(id)}/force-release`,
     forceReleaseResponseSchema,
     body,
+  );
+}
+
+/**
+ * 13 RG39 to RG44: the holder approves. Both acceptances there, the API refuses without `confirmReveal` (409
+ * `reveal_confirmation_required`, nothing written); with it, a stale R answers 403 `reauthentication_required`.
+ */
+export function approveIntroductionEntry(
+  id: string,
+  confirmReveal: boolean,
+): Promise<RelayResult<ApproveIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/approve`,
+    approveIntroductionResponseSchema,
+    confirmReveal ? { confirmReveal: true } : {},
+  );
+}
+
+/** 13 RG45: a reason of the list of the entry's origin, the internal comment where the reason asks one. */
+export function rejectIntroductionEntry(
+  id: string,
+  body: RejectIntroductionRequest,
+): Promise<RelayResult<RejectIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/reject`,
+    rejectIntroductionResponseSchema,
+    body,
+  );
+}
+
+/** 13 RG47: an approved introduction to another agent, a typed reason (no second factor, D84). */
+export function reassignIntroductionEntry(
+  id: string,
+  body: ReassignIntroductionRequest,
+): Promise<RelayResult<ReassignIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/reassign`,
+    reassignIntroductionResponseSchema,
+    body,
+  );
+}
+
+/** The agents an approved introduction may go to (409 `entry_closed` for any other state). */
+export function readIntroductionReassignCandidates(
+  id: string,
+): Promise<RelayResult<IntroductionReassignCandidatesResponse>> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/${idSegment(id)}/reassign-candidates`,
+    introductionReassignCandidatesResponseSchema,
+  );
+}
+
+/** The active refusal reasons of one origin, each with the sentence its initiator reads (13 RG83). */
+export function readIntroductionReasons(
+  origin: IntroductionOrigin,
+): Promise<RelayResult<IntroductionReasonsResponse>> {
+  return callRelay(
+    "GET",
+    `${INTRODUCTIONS}/reasons`,
+    introductionReasonsResponseSchema,
+    undefined,
+    { origin },
   );
 }
 

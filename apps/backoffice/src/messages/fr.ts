@@ -5973,7 +5973,123 @@ export const messages = {
       closed: (status: string) =>
         `Cette mise en relation est déjà décidée (${status}) : rien ne se décide plus ici.`,
       shortcuts: {
-        keys: "‹l› rend la main · ‹?› raccourcis",
+        keys: "‹v› valide · ‹r› refuse · ‹l› rend la main · ‹?› raccourcis",
+        approve: "Valider (ouvre la confirmation si la validation révèle)",
+        reject: "Refuser avec motif (ouvre la liste des motifs)",
+      },
+      // L4C-06 (13 RG41 to RG47, RG83; 11 RG92; 17b §3.1): the column, the reveal, the refusal, the reassignment
+      approve: "Valider",
+      approveReveal: "Valider et révéler",
+      reject: "Refuser avec motif",
+      bothSought:
+        "Les deux parties se sont cherchées — la marque a demandé ce créateur et le créateur a candidaté à cette campagne. Valider révélera immédiatement les deux identités.",
+      comment: "Commentaire interne (facultatif, invisible des membres)",
+      commentHelp:
+        "Il accompagne un refus et n’est jamais montré aux membres ; une validation ne l’enregistre pas.",
+      busy: "Enregistrement…",
+      reveal: {
+        title: "Confirmer une révélation d’identité",
+        irreversible:
+          "Cette action est irréversible : les deux parties verront l’identité l’une de l’autre.",
+        brand: "Marque",
+        brandLine: (name: string, contact: string | null) =>
+          `${name} — ${contact === null ? "son interlocuteur" : `l’interlocuteur ${contact}`} sera présenté au créateur, sans e-mail ni téléphone.`,
+        creator: "Créateur",
+        creatorLine: (name: string, alias: string) =>
+          `${name} / ${alias} — ses pseudos, identifiants, liens et chiffres exacts seront communiqués à la marque.`,
+        campaign: "Campagne",
+        campaignLine: (title: string, reference: string | null) =>
+          `« ${title} »${reference === null ? "" : ` (${reference})`}`,
+        noCampaign: "Sans campagne",
+        effects: "Effets",
+        effectLines: [
+          "Une conversation à trois s’ouvre avec vous comme intermédiaire nommé.",
+          "Une affaire est créée à l’état « ouverte ».",
+          "Deux e-mails de confirmation partent, un par partie.",
+        ],
+        undo: "Annuler ?",
+        undoLine: "Non. Une révélation ne s’annule jamais.",
+        back: "Revenir",
+        confirm: "Je confirme la révélation",
+        busy: "Révélation…",
+      },
+      rejectTitle: "Refuser avec motif",
+      rejectLead:
+        "Le message du motif part au seul initiateur ; votre commentaire interne ne part jamais.",
+      reasonLegend: "Motif du refus",
+      reasonConfirm: "Refuser",
+      messageTo: {
+        brand: "Message envoyé à la marque :",
+        creator: "Message envoyé au créateur :",
+        none: "Message enregistré avec le refus :",
+      },
+      correctable: {
+        brand: "Corrigible : oui — la marque pourra corriger et redemander.",
+        creator:
+          "Corrigible : oui — le créateur pourra corriger et candidater de nouveau.",
+        none: "Corrigible : oui.",
+        no: "Corrigible : non.",
+      },
+      noReason: "Aucun motif de refus n’est ouvert pour cette origine.",
+      reasonsUnavailable:
+        "Les motifs de refus n’ont pas pu être chargés. Rouvrez l’entrée pour réessayer.",
+      reasonRequired: "Choisissez un motif.",
+      ownComment: "Commentaire interne",
+      ownCommentHelp:
+        "Obligatoire pour ce motif, 1 000 caractères au plus. Il n’est jamais montré aux membres.",
+      commentCount: (count: number) => `${count} / 1 000 caractères`,
+      commentRequired: "Ce motif demande un commentaire interne.",
+      commentTooLong: "Le commentaire dépasse 1 000 caractères.",
+      refusals: {
+        partyUnavailable:
+          "Une des deux parties n’est plus disponible : la mise en relation ne peut plus être validée. Vous pouvez la refuser.",
+        reasonInvalid:
+          "Ce motif n’est pas accepté pour cette mise en relation : choisissez-en un autre.",
+      },
+      done: {
+        approved:
+          "Mise en relation validée : les deux parties reçoivent une invitation. Rien n’est révélé tant que les deux n’ont pas accepté.",
+        revealed:
+          "Mise en relation validée et révélée : les identités sont communiquées et la conversation à trois est ouverte.",
+        rejected: (reason: string) =>
+          `Mise en relation refusée — motif : ${reason}. Seul l’initiateur reçoit le message du motif.`,
+      },
+      reassign: {
+        open: "Réattribuer",
+        title: "Réattribuer la mise en relation",
+        lead: "Elle passe à un autre agent ; après une révélation, l’affaire et la conversation le suivent.",
+        agent: "Agent",
+        agentHelp:
+          "Ni le responsable actuel, ni une partie, ni le responsable d’un des comptes.",
+        agentPlaceholder: "Choisir un agent",
+        unnamed: "Agent sans prénom",
+        noCandidate: "Aucun agent ne peut reprendre cette mise en relation.",
+        legend: "Motif de la réattribution",
+        reasons: {
+          absence: "Absence",
+          workload: "Charge de travail",
+          conflict_of_interest: "Conflit d’intérêts",
+          expertise: "Expertise d’un collègue",
+          portfolio_transfer: "Changement de portefeuille",
+          departure: "Départ de l’entreprise",
+          other: "Autre",
+        } as Readonly<Record<string, string>>,
+        comment: "Commentaire interne",
+        commentHelp:
+          "Obligatoire pour « Autre », 1 000 caractères au plus. Il n’est jamais montré aux membres.",
+        confirm: "Réattribuer",
+        busy: "Réattribution…",
+        agentRequired: "Choisissez un agent.",
+        reasonRequired: "Choisissez un motif.",
+        commentRequired: "Le motif « Autre » demande un commentaire.",
+        done: (name: string) => `Mise en relation réattribuée à ${name}.`,
+        refusals: {
+          unchanged: "Cet agent en est déjà responsable.",
+          conflict:
+            "Cet agent ne peut pas la reprendre : il est partie ou responsable d’un des comptes.",
+          unavailable: "Cet agent n’est plus disponible.",
+          closed: "Cette mise en relation ne peut plus être réattribuée.",
+        },
       },
     },
   },

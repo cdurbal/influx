@@ -106,6 +106,7 @@ export function DecisionColumn({
   field,
   secondary = null,
   blocked = false,
+  positiveAction,
   onPanel,
   onClose,
   onComment,
@@ -136,6 +137,11 @@ export function DecisionColumn({
   secondary?: { label: string; pane: ReactNode; onOpen: () => void } | null;
   /** The first issue cannot be taken: it stays drawn and said so; the screen says why. */
   blocked?: boolean;
+  /**
+   * The first issue's own gesture, in place of the recap (L4C-06, queue 8): an approval that reveals nothing is
+   * sent at once (13 RG44, no confirmation), one that reveals opens its screen's irreversible dialog.
+   */
+  positiveAction?: () => void;
   /** Opens a pane, or comes back to rest, by a gesture: the sentence of a former try goes. */
   onPanel: (next: DecisionPanel) => void;
   /** Comes back to rest and keeps the sentence: a refused comment is told where it is typed. */
@@ -316,11 +322,18 @@ export function DecisionColumn({
         <Button
           ref={positiveButton}
           aria-keyshortcuts="v"
-          aria-expanded={false}
+          aria-expanded={positiveAction === undefined ? false : undefined}
           aria-disabled={blocked || undefined}
+          busy={positiveAction !== undefined && busy === "decision"}
+          busyLabel={words.busy}
           onClick={() => {
-            if (!blocked) {
+            if (blocked) {
+              return;
+            }
+            if (positiveAction === undefined) {
               onPanel("publish");
+            } else if (busy === null) {
+              positiveAction();
             }
           }}
         >
