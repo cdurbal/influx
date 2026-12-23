@@ -213,6 +213,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // RUH-11: a new file (rolled-back transactions, 13 cases, about 2 s locally), in shard 2, the one
     // with fewer files
     "db-tests/ruh-grouped-submission.test.ts",
+    // D129 (11 RG32): the filters and the journal of the creator campaign feed door (rolled-back
+    // transactions, 16 cases, about 2 s locally), in shard 2 with its sibling file
+    "db-tests/campaigns-creator-feed-filters.test.ts",
     "db-tests/campaigns-creator-feed.test.ts",
     "db-tests/campaigns-creator-view-route.test.ts",
     "db-tests/campaigns-lifecycle.test.ts",
