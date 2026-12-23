@@ -39,7 +39,7 @@ test.afterAll(async () => {
 
 /** What a brand wrote: markup and a hidden control stay text, a contact stays in it (RG84: it is shown as written). */
 const PITCH =
-  "Bonjour <b>équipe</b> & merci\nÉcrivez-moi : jean.dupont@exemple.fr\n‮fin‬";
+  "Bonjour <b>équipe</b> & merci, nous préparons un lancement de produit cet automne et cherchons une voix crédible pour le présenter.\nÉcrivez-moi : jean.dupont@exemple.fr\n‮fin‬";
 
 test("L4C-E1, L4C-05, L4C-06, L4C-07, E16.1-T06: two agents open one entry, the first takes it and the second reads « déjà prise en charge par » with the delay, the first refuses with a typed reason, the brand reads the refusal and its neutral message, the creator has nothing (11 RG32; 13 RG29, RG45; 15 C1; 17b §2.5, §3.1; 18 TM3.1, TM3.6)", async ({
   page,
