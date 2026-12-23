@@ -6,9 +6,9 @@
       "motive_insufficient": "Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur.",
       "contact_details_in_text": "Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte.",
       "campaign_closed": "La campagne rattachée n'est plus ouverte.",
-      "creator_unavailable": "Ce créateur n'est pas disponible pour cette demande.",
+      "creator_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
       "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
-      "account_unavailable": "Ce créateur n'est pas disponible.",
+      "account_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
       "generic": "Elle ne peut pas être transmise en l'état."
     }
   },

@@ -82,6 +82,22 @@ describe("L4C-03 the reasons of a refusal read as the initiator reads them (TM3.
     }
   });
 
+  it("speaks for INFLUXX, never of the creator, when the creator or the account is unavailable (13 RG84, RG85)", () => {
+    const words = {
+      fr: "INFLUXX n'a pas transmis cette demande. INFLUXX ne peut pas donner suite à cette demande pour le moment.",
+      en: "INFLUXX did not forward this request. INFLUXX cannot follow up on this request at the moment.",
+    };
+    for (const code of ["creator_unavailable", "account_unavailable"]) {
+      const served = refusalMessageOf("brand_contact_request", code);
+      for (const language of ["fr", "en"] as const) {
+        expect(served[language], `${code} ${language}`).toBe(words[language]);
+        expect(served[language], `${code} ${language}`).not.toMatch(
+          /cr[ée]ateur|creator/i,
+        );
+      }
+    }
+  });
+
   it("never names a figure, a price, a rate nor a budget (D48, D78)", () => {
     const codes = [
       ...Object.keys(WEB.fr.requests.reason),

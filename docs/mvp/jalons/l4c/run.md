@@ -10,7 +10,7 @@
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | A reveal needs v, then the irreversible dialog, then fresh R if asked; refusal needs a reason of the origin (comment for other); next entry opens on click only |
 | U | U.md | ux | sonnet | high | expert-ux | fait | L4CU-1 à 6 : fix-1 (1), fix-2 (2, RG85), fix-3 (3, 4, 6) ; L4CU-5 plus tard ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
 | fix-1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | 20 active refusal codes each have a distinct FR label; floor 17->18 |
-| fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | à faire | L4CU-2 (RG85, avis product-owner) ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
+| fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | fait | creator_unavailable/account_unavailable speak for INFLUXX in 4 files; RG83, CA23 amended; case + floor 5 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | L4CU-3, 4, 6 ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
 | 07 | 07.md | commit | sonnet | high | testeur | à faire | L4C-E1 ≤ 20 s ; --decide joué sur staging à la clôture seulement |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

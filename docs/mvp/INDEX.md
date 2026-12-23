@@ -437,12 +437,12 @@
 | 880 | 53 | ↳ J — Alertes et supervision du commercial | RG8–RG110 |
 | 933 | 78 | ↳ K — Notifications, e-mails, leads et accessibilité | RG78–RG119 |
 | 1011 | 108 | Cas limites | RG1–RG114 |
-| 1119 | 280 | Critères d'acceptation | RG100–RG119 |
-| 1399 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
-| 1420 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
-| 1460 | 104 | Impacts | RG2–RG114 |
-| 1564 | 19 | Hors périmètre | RG11–RG61 |
-| 1583 | 23 | Questions ouvertes | RG26–RG103 |
+| 1119 | 279 | Critères d'acceptation | RG100–RG119 |
+| 1398 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
+| 1419 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
+| 1459 | 104 | Impacts | RG2–RG114 |
+| 1563 | 19 | Hors périmètre | RG11–RG61 |
+| 1582 | 23 | Questions ouvertes | RG26–RG103 |
 
 ## 14-pipeline-commercial.md (~28k tokens)
 

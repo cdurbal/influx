@@ -705,9 +705,9 @@ envoyé à la marque** et son caractère **corrigible** :
 | `motive_insufficient` | « Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur. » | Oui |
 | `contact_details_in_text` | « Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
 | `campaign_closed` | « La campagne rattachée n'est plus ouverte. » | Oui |
-| `creator_unavailable` | « Ce créateur n'est pas disponible pour cette demande. » | Non |
+| `creator_unavailable` | « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)* | Non |
 | `duplicate` | « Une mise en relation est déjà en cours avec ce créateur. » | Non |
-| `account_unavailable` | « Ce créateur n'est pas disponible. » | Non |
+| `account_unavailable` | « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)* | Non |
 | `suspected_circumvention` | Message neutre + **escalade administrateur obligatoire** | Non |
 | `other` | Message rédigé par l'agent, **en complément** d'une explication typée | Selon le cas |
 
@@ -1207,8 +1207,7 @@ au motif, **dans sa langue**.
 *alors* **rien n'y apparaît** : ni la demande, ni son existence, ni un compteur.
 
 **CA23** — *Étant donné* un créateur ayant refusé le secteur de la marque, *quand* la demande est
-refusée, *alors* le message reçu par la marque est « ce créateur n'est pas disponible pour cette
-demande », et **la liste des secteurs refusés n'est ni citée, ni déductible**.
+refusée, *alors* le message reçu par la marque est « INFLUXX ne peut pas donner suite à cette demande pour le moment. » *(amendé le 2026-12-23, L4CU-2)*, et **la liste des secteurs refusés n'est ni citée, ni déductible**.
 
 **CA24** — *Étant donné* un refus enregistré par erreur, *quand* le commercial tente de l'annuler,
 *alors* **aucun chemin ne le lui permet** ; il peut ajouter une correction motivée, journalisée.
