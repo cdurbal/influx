@@ -18,14 +18,17 @@
 | fix-5 | fix-5.md | fix | sonnet | medium | testeur | fait | caseAlertsOf edge by edge: 90 d exact vs +1 s, sides, status, fixed order; 3 mutations red |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | TM3.2: claim = minutes read in table (7), bords now()+1s/now()/now()-1s, claim_expired une fois |
 | fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0424: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
-| C | cloture.md | cloture | sonnet | medium | — | à valider | VPS de dev: e2e, CI, staging impossibles; non clos |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | valider tout: accord du fondateur |
 
 ## Mesures de clôture (C, 2026-12-23, VPS de développement)
 - `pnpm check` : format:check rouge sur `CLAUDE.local.md` seul (fichier local non versionné) ; typecheck, lint, build,
   `test:artifacts` verts ; `pnpm test` : api 4499 verts, 2 rouges dans `t1-anonymisation` (marqueur aléatoire
   « creator 0 exact posts », vert seul : 45/45, donc collision de données sous charge) et 8 fichiers `t8-*`/`t14-*`
-  sans Supabase Auth locale (environnement).
+  sans Supabase Auth locale (environnement). **Rejoué sur la base locale réparée (2026-12-23) : `t8-*`, `t14-*`,
+  `t1-anonymisation`, 34 fichiers, 803/803 verts ; ces rouges sont remplacés.**
 - `pnpm test:e2e` : non jouable (Playwright et Chromium absents du VPS). CI : non poussée (push réservé à l'orchestrateur).
 - Script `--decide` sur `staging` : case ouverte, `CLAUDE.local.md` interdit `staging` sur ce VPS.
-- Restent : fix-7 à relire par `expert-cybersecurite` (attestation I-4 non écrite), points 2 à 8 du prompt (CI, captures,
-  `lot4-plan.md`, `21` §8, `conso.md`, archivage).
+- fix-7 relu par `expert-cybersecurite` : veto L4CS-1 levé ; attestation I-4 proposée dans l'annexe, **commit non fait** (accord
+  du fondateur à obtenir). `conso.md` écrit, `lot4-plan.md` et `21` §8 à jour.
+- **Cases ouvertes** : push et CI du dernier commit, « Migrate staging » vert et `0421` à `0424` appliquées, script `--decide`
+  sur `staging`, `pnpm test:e2e` et captures, archivage vers `archives/jalons/` (après les cases). Ligne C : `à valider`.
