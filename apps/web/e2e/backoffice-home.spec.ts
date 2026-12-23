@@ -240,6 +240,7 @@ test("E04.1-T06, E04.1-CA13, E04.1-CA14, E04.1-CA16, E04.1-CA19: in the morning,
     names.identifierChanges,
     names.campaignReviewQueue,
     names.teamSelectionQueue,
+    names.introductionQueue,
     names.syncFailures,
   ]);
   await expect(files).toContainText(

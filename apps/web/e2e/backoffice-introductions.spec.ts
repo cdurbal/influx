@@ -79,7 +79,9 @@ test("L4C-E1, L4C-05, L4C-06, L4C-07, E16.1-T06: two agents open one entry, the 
       insert into matching.interest_submissions
         (introduction_id, submitted_by_account_id, submitted_by_role, kind, pitch, terms_version_id)
       select ${introductionId}, ${brandId}, 'advertiser', 'brand_contact_request', ${PITCH}, t.id
-        from identity.terms_in_force('terms_of_service', 'fr') t`;
+        from identity.terms_versions t
+       where t.document_kind = 'terms_of_service' and t.locale = 'fr'
+         and t.effective_to is null and t.effective_from <= now()`;
   });
 
   const brandName = await withSql(async (sql) => {
