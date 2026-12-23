@@ -510,7 +510,8 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
       "search.read_open_campaign_brand_logo(uuid)",
       // 0341 (RUG fix-9, D99): a photo of the current snapshot, the fifth door of the creator
       "search.read_open_campaign_photo(uuid,uuid)",
-      "search.read_open_campaigns(text,integer)",
+      // 0425 (D129): the filters of the feed, a third argument
+      "search.read_open_campaigns(text,integer,jsonb)",
       // 0337 (RUD-07, S-3): the brand page under an open campaign, the fourth door of the creator
       "search.read_open_campaigns_of_brand(uuid)",
     ]);
@@ -569,6 +570,8 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
        order by 1`;
     expect(writes.map((row) => row.name)).toEqual([
       "search.creator_campaign_reads INSERT",
+      // 0425 (D129, 11 RG32): its line of the journal of searches, never read back
+      "search.search_queries INSERT",
     ]);
   });
 

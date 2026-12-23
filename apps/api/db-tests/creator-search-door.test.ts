@@ -2361,7 +2361,7 @@ describe("L3E-T6 the order and the identified view (10 RG4, RG5; D11; TM12.5)", 
                unnest(array['influx_advertiser', 'influx_creator', 'influx_agent']) r
          where p.pronamespace = 'search'::regnamespace
            and has_function_privilege(r, p.oid, 'EXECUTE')
-           and p.oid not in ('search.read_open_campaigns(text, integer)'::regprocedure,
+           and p.oid not in ('search.read_open_campaigns(text, integer, jsonb)'::regprocedure,
                              'search.read_open_campaign(uuid)'::regprocedure,
                              'search.read_open_campaign_brand_logo(uuid)'::regprocedure)`;
       // `order by 1` in an aggregate orders by a constant: the names sorted here (CI 44701258993)
