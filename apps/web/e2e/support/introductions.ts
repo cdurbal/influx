@@ -76,6 +76,9 @@ export async function removeIntroductionsOf(accounts: readonly string[]) {
             or creator_account_id = any(${accounts}::uuid[])`;
       const ids = found.map((row) => row.id);
       await tx`delete from identity.terms_acceptances where introduction_id = any(${ids}::uuid[])`;
+      // The e-mails a decision queued hold the outbox events of their brand: they leave first, or the removal of
+      // those events (support/campaign-cleanup.ts) meets their foreign key.
+      await tx`delete from matching.introduction_emails where introduction_id = any(${ids}::uuid[])`;
       await tx`
         delete from matching.interest_submission_formats
          where submission_id in (select id from matching.interest_submissions
