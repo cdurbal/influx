@@ -47,6 +47,21 @@ export type IntroductionReviewView = ClaimedView & {
   hasDeadline: boolean;
 };
 
+/**
+ * Which of the two parties starts folded under 1 280 px (17b §3.1, variant 1 024 to 1 280): the one the agent does not
+ * examine first. A candidature examines the creator, so the brand folds; a contact request examines the brand, so the
+ * creator folds; a proposal of INFLUXX (L4E) folds neither. A pure function of the origin: no width is read.
+ */
+export function foldedPartiesOf(origin: string): {
+  brand: boolean;
+  creator: boolean;
+} {
+  return {
+    brand: origin === "creator_application",
+    creator: origin === "brand_contact_request",
+  };
+}
+
 /** The statuses an introduction can still be decided in. */
 const OPEN_STATUSES: ReadonlySet<string> = new Set([
   "pending_review",

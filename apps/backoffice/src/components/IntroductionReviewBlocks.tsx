@@ -20,6 +20,7 @@ import {
   creatorHandleWords,
   creatorLines,
   creatorNetworkLine,
+  foldedPartiesOf,
   historyLines,
   situationLines,
   writtenOf,
@@ -51,19 +52,22 @@ const ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
 // --- The accordion of the two parties -------------------------------------------------------------------------
 
 /**
- * A block that folds under 1 280 px (`xl`, the variant of the workstation, 17b §3.1): open by default; the toggle
+ * A block that folds under 1 280 px (`xl`, the variant of the workstation, 17b §3.1): folded or open at first as the
+ * view says (`foldedPartiesOf`, by origin); from 1 280 px everything is open whatever the state; the toggle
  * exists only where it folds, and the folding is drawn by the stylesheet alone (no width is read in JavaScript, G-10).
  */
 function FoldingSection({
   title,
   block,
+  initiallyFolded,
   children,
 }: {
   title: string;
   block: string;
+  initiallyFolded: boolean;
   children: ReactNode;
 }) {
-  const [folded, setFolded] = useState(false);
+  const [folded, setFolded] = useState(initiallyFolded);
   const bodyId = useId();
   return (
     <Section
@@ -179,7 +183,11 @@ export function SituationSection({ view }: { view: IntroductionReviewView }) {
 export function BrandSection({ file }: { file: IntroductionCase }) {
   const { advertiser } = file;
   return (
-    <FoldingSection title={t.sections.brand} block="brand">
+    <FoldingSection
+      title={t.sections.brand}
+      block="brand"
+      initiallyFolded={foldedPartiesOf(file.origin).brand}
+    >
       <Properties lines={brandLines(advertiser)} />
       <BadgeList badges={brandBadges(advertiser)} />
       <History history={advertiser.history} />
@@ -192,7 +200,11 @@ export function BrandSection({ file }: { file: IntroductionCase }) {
 export function CreatorSection({ file }: { file: IntroductionCase }) {
   const { creator } = file;
   return (
-    <FoldingSection title={t.sections.creator} block="creator">
+    <FoldingSection
+      title={t.sections.creator}
+      block="creator"
+      initiallyFolded={foldedPartiesOf(file.origin).creator}
+    >
       <IdentifiedView
         variant="block"
         label={t.creator.identifiedLabel}

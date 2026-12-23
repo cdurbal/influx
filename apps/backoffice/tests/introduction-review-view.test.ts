@@ -17,6 +17,7 @@ import {
   creatorLines,
   creatorNetworkLine,
   entryTitle,
+  foldedPartiesOf,
   historyLines,
   introductionFacts,
   introductionViewOf,
@@ -189,6 +190,29 @@ describe("the opening, read into the shape of the claimed queues", () => {
     expect(
       situationLines(view).find((line) => line.label === "Échéance")?.value,
     ).toContain("Sans échéance");
+  });
+});
+
+describe("the party that starts folded under 1 280 px (17b §3.1)", () => {
+  it("folds the brand for a candidature: it is the creator who is examined", () => {
+    expect(foldedPartiesOf("creator_application")).toEqual({
+      brand: true,
+      creator: false,
+    });
+  });
+
+  it("folds the creator for a contact request: it is the brand who is examined", () => {
+    expect(foldedPartiesOf("brand_contact_request")).toEqual({
+      brand: false,
+      creator: true,
+    });
+  });
+
+  it("folds neither for a proposal of INFLUXX", () => {
+    expect(foldedPartiesOf("influx_proposal")).toEqual({
+      brand: false,
+      creator: false,
+    });
   });
 });
 

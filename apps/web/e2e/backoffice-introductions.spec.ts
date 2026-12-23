@@ -89,6 +89,17 @@ test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads i
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     bo.queue.introductions,
   );
+  // The measures of the queue stand after the table, not over it.
+  const tableTop =
+    (await page.getByRole("table").first().boundingBox())?.y ?? -1;
+  const measuresTop =
+    (
+      await page
+        .getByRole("region", { name: bo.introductionMeasures.title })
+        .boundingBox()
+    )?.y ?? -1;
+  expect(tableTop).toBeGreaterThan(0);
+  expect(measuresTop).toBeGreaterThan(tableTop);
   await page
     .getByRole("link", { name: Q.openEntryOf(brandName, reference) })
     .click();
@@ -178,10 +189,26 @@ test("L4C-E1, L4C-05, L4C-06, E16.1-T06: an agent opens an introduction, reads i
       .getByRole("region", { name: R.sections.brand, exact: true })
       .locator("[data-fold-body]"),
   ).toBeHidden();
+  // A contact request examines the brand: the creator starts folded; from 1 280 px, nothing is folded.
+  await expect(
+    page.getByRole("button", {
+      name: `${R.accordion.open} ${R.sections.creator}`,
+    }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page
+      .getByRole("region", { name: R.sections.creator, exact: true })
+      .locator("[data-fold-body]"),
+  ).toBeHidden();
   await expectNoAxeViolation(page, "introduction decision, 1 024", {
     wcag22: true,
   });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page
+      .getByRole("region", { name: R.sections.creator, exact: true })
+      .locator("[data-fold-body]"),
+  ).toBeVisible();
 
   // A second agent: the whole file to read, the first one named, nothing to act on.
   const context = await browser.newContext({

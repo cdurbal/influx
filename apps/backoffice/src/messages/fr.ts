@@ -5687,7 +5687,7 @@ export const messages = {
    * amount (D48, D78); the measures are served by apps/api, written here without any rate.
    */
   introductionQueue: {
-    lead: "Demandes de contact des marques et candidatures des créateurs, dans une seule file. Ouvrez une entrée pour la prendre en charge, puis validez-la, refusez-la ou réattribuez-la. Aucun montant n’est affiché.",
+    lead: "Demandes de contact des marques et candidatures des créateurs, dans une seule file. Ouvrez une entrée pour la prendre en charge, puis validez-la, refusez-la ou réattribuez-la.",
     tableLabel: "Mises en relation à valider",
     columns: {
       brand: "Marque",

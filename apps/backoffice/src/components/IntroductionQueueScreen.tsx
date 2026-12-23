@@ -5,8 +5,8 @@
 // trading name of the brand, the origin, the alias of the creator, the campaign, the deadline in words (the entries
 // past it first, in red and written, as the server orders them) and the lock; never a registered name, a pseudonym,
 // an amount, a checkbox nor an action of mass (RG50). An entry opens the screen of decision, which takes it in charge:
-// the link is plain, the claim is the opening's. The counters ride on the page; the alerts A1 to A3 and the
-// dashboard of the queue stand over the filters. The queue has no responsible commercial nor alert to filter by:
+// the link is plain, the claim is the opening's. The counters ride on the page; the alerts A1 to A3 stand over the
+// filters and the dashboard of the queue under the table and its foot. The queue has no responsible commercial nor alert to filter by:
 // the search of the base offers none (modele §1).
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { useCallback, useState } from "react";
@@ -114,19 +114,17 @@ export function IntroductionQueueScreen() {
       })}
       loadEntries={loadEntries}
       aside={
-        <div className="flex flex-col gap-4">
-          {alerts.length === 0 ? null : (
-            <ul aria-label={t.alertsLabel} className="flex flex-col gap-1">
-              {alerts.map((words) => (
-                <li key={words}>
-                  <QueueNote words={words} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <IntroductionMeasures />
-        </div>
+        alerts.length === 0 ? null : (
+          <ul aria-label={t.alertsLabel} className="flex flex-col gap-1">
+            {alerts.map((words) => (
+              <li key={words}>
+                <QueueNote words={words} />
+              </li>
+            ))}
+          </ul>
+        )
       }
+      below={<IntroductionMeasures />}
     />
   );
 }
