@@ -1,8 +1,9 @@
 # Exécution du jalon L4D
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | modele.md: invitation, acceptance door over 0408, reveal by DEFINER door on a reveal policy, delays in settings, AL6/AL10 state alerts; F before 01 |
 | 00 | 00.md | commit | sonnet | medium | integrateur | à faire | dette L4CT-5 : 4e éclat e2e, l'éclat 2/3 n'a que 61 s de marge pour 70 s |
+| F | F.md | fondateur | — | — | — | à faire | motif lu par l'autre partie : reformulation du commercial (colonne, dialogue L4C) ou texte de l'initiateur (recommandé) |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | |

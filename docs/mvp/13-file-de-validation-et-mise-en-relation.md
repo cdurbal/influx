@@ -583,6 +583,10 @@ tous les jours, et le délai de la file est d'un jour ouvré. *(Hypothèse conse
 | 10 | Le **lien vers les CGU** dans leur **version en vigueur**, avec un **résumé en langage courant** de la clause de non-contournement | La clause vit dans les CGU ; le résumé évite qu'on la découvre plus tard |
 | 11 | Un **bouton de refus** aussi visible que le bouton d'acceptation | Un refus difficile à trouver est un consentement extorqué |
 
+> Écart L4D (D78, D128) : n° 3 sans rémunération ni devise, « Précisée par {commercial}, commission incluse » (`jalons/l4d/modele.md` §1).
+
+> Écart L4D (D128) : n° 5, motif reformulé par le commercial (maquette), arbitrage du fondateur en attente (`jalons/l4d/modele.md` §1, ligne `F`).
+
 **RG70** — **Libellé de la case, imposé** — formulation à faire valider par un juriste (§Checklist
 CGU) :
 

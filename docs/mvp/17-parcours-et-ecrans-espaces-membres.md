@@ -2442,6 +2442,10 @@ La numérotation du schéma le rend vérifiable en revue.
 | Le net créateur en tranche n'apparaît **que côté créateur** | `13` RG69 #3, `09` RG61 |
 | Ré-acceptation si la version de CGU a changé | `13` RG68 : l'initiateur revoit le même écran, avant toute révélation |
 
+> Écart L4D (D78, D128) : bloc ④ sans montant, taux ni net, « Précisée par {commercial}, commission incluse » (`jalons/l4d/modele.md` §1).
+
+> Écart L4D (D128) : motif reformulé par le commercial (maquette) au lieu du texte cité tel quel, arbitrage du fondateur en attente (`jalons/l4d/modele.md` §1).
+
 **Les quatre états de cet écran, et le cinquième qui n'existe pas**
 
 | État | Écran |

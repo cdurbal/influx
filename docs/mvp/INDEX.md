@@ -424,25 +424,25 @@
 | 53 | 28 | Besoin |  |
 | 81 | 18 | Acteurs |  |
 | 99 | 56 | User stories |  |
-| 155 | 856 | Règles de gestion | RG1–RG119 |
+| 155 | 860 | Règles de gestion | RG1–RG119 |
 | 157 | 69 | ↳ A — Périmètre, vocabulaire et principes | RG1–RG71 |
 | 226 | 78 | ↳ B — L'entrée dans la file | RG9–RG88 |
 | 304 | 72 | ↳ C — L'écran de décision et la prise en charge | RG27–RG92 |
 | 376 | 72 | ↳ D — Les trois actions du commercial | RG5–RG97 |
 | 448 | 101 | ↳ E — La proposition INFLUXX | RG2–RG73 |
-| 549 | 132 | ↳ F — L'écran d'acceptation et la révélation d'identité | RG13–RG81 |
-| 681 | 78 | ↳ G — Les deux refus, qu'il ne faut jamais confondre | RG42–RG94 |
-| 759 | 58 | ↳ H — Relances, délais et expiration | RG26–RG99 |
-| 817 | 63 | ↳ I — Le cycle de vie complet d'une mise en relation | RG33–RG104 |
-| 880 | 53 | ↳ J — Alertes et supervision du commercial | RG8–RG110 |
-| 933 | 78 | ↳ K — Notifications, e-mails, leads et accessibilité | RG78–RG119 |
-| 1011 | 108 | Cas limites | RG1–RG114 |
-| 1119 | 279 | Critères d'acceptation | RG100–RG119 |
-| 1398 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
-| 1419 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
-| 1459 | 104 | Impacts | RG2–RG114 |
-| 1563 | 19 | Hors périmètre | RG11–RG61 |
-| 1582 | 23 | Questions ouvertes | RG26–RG103 |
+| 549 | 136 | ↳ F — L'écran d'acceptation et la révélation d'identité | RG13–RG81 |
+| 685 | 78 | ↳ G — Les deux refus, qu'il ne faut jamais confondre | RG42–RG94 |
+| 763 | 58 | ↳ H — Relances, délais et expiration | RG26–RG99 |
+| 821 | 63 | ↳ I — Le cycle de vie complet d'une mise en relation | RG33–RG104 |
+| 884 | 53 | ↳ J — Alertes et supervision du commercial | RG8–RG110 |
+| 937 | 78 | ↳ K — Notifications, e-mails, leads et accessibilité | RG78–RG119 |
+| 1015 | 108 | Cas limites | RG1–RG114 |
+| 1123 | 279 | Critères d'acceptation | RG100–RG119 |
+| 1402 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
+| 1423 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
+| 1463 | 104 | Impacts | RG2–RG114 |
+| 1567 | 19 | Hors périmètre | RG11–RG61 |
+| 1586 | 23 | Questions ouvertes | RG26–RG103 |
 
 ## 14-pipeline-commercial.md (~28k tokens)
 
@@ -579,11 +579,11 @@
 | 1965 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
 | 2021 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
 | 2044 | 186 | 6. Écrans transverses | RG14–RG143 |
-| 2230 | 273 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2503 | 105 | 8. Tokens |  |
-| 2608 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2644 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2690 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 2230 | 277 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2507 | 105 | 8. Tokens |  |
+| 2612 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2648 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2694 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~69k tokens)
 
