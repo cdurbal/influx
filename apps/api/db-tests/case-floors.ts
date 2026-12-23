@@ -74,7 +74,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/introductions-own-reads-feed.test.ts": 18,
   // L4C-01 (list 5 with TM3.1 and TM3.2, counters 2 with TM3.5, L4C-M1 1, L4C-M2 1, context 1,
   // candidates 1, rate 1, refusals and T4 2): queue 8 for the agents, 0421
-  "db-tests/matching-intro-queue.test.ts": 14,
+  "db-tests/matching-intro-queue.test.ts": 15,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -153,7 +153,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/team-selection-queue.test.ts": 14,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65
   "db-tests/team-selection-queue-route.test.ts": 13,
-  "db-tests/introduction-queue-route.test.ts": 13,
+  "db-tests/introduction-queue-route.test.ts": 15,
   // L4C-03 (L4C-R1, L4C-R2, TM3.6, RG109.4, RG35, T16): approve, reject, reassign, candidates, reasons
   "db-tests/introduction-queue-decision-route.test.ts": 10,
   "db-tests/search-settings-route.test.ts": 9,

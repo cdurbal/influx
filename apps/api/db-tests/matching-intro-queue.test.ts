@@ -1105,6 +1105,54 @@ describe("L4C-01 the rate of the reads (modele §6; 18 T15.4, T15.5)", () => {
   });
 });
 
+describe("L4C-fix-4 the rate of the list, pushed to the refusal (modele §6; 18 T15.5)", () => {
+  it("T15.5: 120 lists per account and 15 minutes, the 121st refused and journaled on the account with action list; the openings keep their own 60", async () => {
+    const result = await scenario(async (tx) => {
+      const hundredTwenty = firstOf(
+        await asInternal<{ allowed: number }>(
+          tx,
+          agentA,
+          "select count(*) filter (where matching.reserve_introduction_queue_read('list'))::integer as allowed from generate_series(1, 120)",
+        ),
+      );
+      const refused = firstOf(
+        await asInternal<{ allowed: boolean }>(tx, agentA, RESERVE, ["list"]),
+      );
+      const sixty = firstOf(
+        await asInternal<{ allowed: number }>(
+          tx,
+          agentA,
+          "select count(*) filter (where matching.reserve_introduction_queue_read('open'))::integer as allowed from generate_series(1, 60)",
+        ),
+      );
+      const other = firstOf(
+        await asInternal<{ allowed: boolean }>(tx, agentB, RESERVE, ["list"]),
+      );
+      return {
+        hundredTwenty: hundredTwenty.allowed,
+        refused: refused.allowed,
+        sixty: sixty.allowed,
+        other: other.allowed,
+        events: (await eventsOf(tx, agentA)).filter(
+          (event) => event.event_type === "introductions.queue_rate_limited",
+        ),
+      };
+    });
+    expect(result.hundredTwenty).toBe(120);
+    expect(result.refused).toBe(false);
+    expect(result.sixty).toBe(60);
+    expect(result.other).toBe(true);
+    expect(result.events).toEqual([
+      {
+        event_type: "introductions.queue_rate_limited",
+        subject_type: "account",
+        actor_account_id: agentA,
+        payload: { action: "list" },
+      },
+    ]);
+  });
+});
+
 // the refusals and T4 -----------------------------------------------------------------------------
 
 const DOORS: [string, readonly Parameter[]][] = [

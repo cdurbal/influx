@@ -767,6 +767,119 @@ describe("L4C-02 T15: the rate of the list and of the opening, a member kept out
   });
 });
 
+describe("L4C-fix-4 T15: the list of queue 8 is bounded to the 429, by address and by account (L4CT-1; fiche invariants 4, 12)", () => {
+  const LISTS: [
+    string,
+    (
+      session: string,
+      address: string,
+      target: Server,
+    ) => Promise<LightMyRequestResponse>,
+  ][] = [
+    [
+      "GET /v1/bo/introductions",
+      (session, address, target) =>
+        call("GET", query(), session, undefined, { address, target }),
+    ],
+    [
+      "POST /v1/bo/introductions/search",
+      (session, address, target) =>
+        call(
+          "POST",
+          `${PATH}/search`,
+          session,
+          { ...window },
+          { address, target },
+        ),
+    ],
+  ];
+
+  it("T15.4: past the bound of an address, each list route is refused before the session while another address passes", async () => {
+    const fixed = new Date(Math.floor(Date.now() / 60_000) * 60_000 + 1_000);
+    const bounded = kit.fx.server({ now: () => fixed });
+    for (const [index, [route, listOf]] of LISTS.entries()) {
+      const limit =
+        MEMBER_ROUTE_ADDRESS_RATES[
+          route as keyof typeof MEMBER_ROUTE_ADDRESS_RATES
+        ];
+      expect(limit, route).toBe(60);
+      const bounder = await kit.newInternal("agent", `Lister${index}`);
+      const bystander = await kit.newInternal("agent", `Bystander${index}`);
+      const crowded = `203.0.113.${20 + index}`;
+      for (let count = 0; count < limit; count += 1) {
+        const served = await listOf(bounder.session, crowded, bounded);
+        expect(served.statusCode, `${route} call ${count}`).toBe(200);
+      }
+      const refused = await listOf(bystander.session, crowded, bounded);
+      expect(refused.statusCode, route).toBe(429);
+      const retryAfter = Number(refused.headers["retry-after"]);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(60);
+      const other = await listOf(
+        bounder.session,
+        `203.0.113.${30 + index}`,
+        bounded,
+      );
+      expect(other.statusCode, other.body).toBe(200);
+      // refused before the session: nothing journaled for the second agent
+      expect(
+        (
+          await kit.register(
+            bystander.accountId,
+            "introductions.queue_rate_limited",
+          )
+        ).length,
+      ).toBe(0);
+    }
+  });
+
+  it("T15.2, T15.5: past the 120 lists of the account, every address and both list routes get 429 and the refusal is journaled with the account", async () => {
+    const reader = await kit.newInternal("agent", "Gilles");
+    const fresh = (): string => nextAddress();
+    // 60 on the GET and 60 on the search share the bucket of the account, 120 in all
+    for (let index = 0; index < 60; index += 1) {
+      const [, listOf] = LISTS[0] as (typeof LISTS)[number];
+      const served = await listOf(reader.session, fresh(), kit.server);
+      expect(served.statusCode, `GET ${index}`).toBe(200);
+      const [, search] = LISTS[1] as (typeof LISTS)[number];
+      const found = await search(reader.session, fresh(), kit.server);
+      expect(found.statusCode, `search ${index}`).toBe(200);
+    }
+    for (const [route, listOf] of LISTS) {
+      const refused = await listOf(reader.session, fresh(), kit.server);
+      expect(refused.statusCode, route).toBe(429);
+      expect(refused.headers["cache-control"]).toBe("no-store");
+      const retryAfter = Number(refused.headers["retry-after"]);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(900);
+      expect(refused.body).not.toContain(rated.pair.tradingName);
+    }
+    const lines = await kit.register(
+      reader.accountId,
+      "introductions.queue_rate_limited",
+    );
+    expect(lines).toEqual([
+      {
+        event: "introductions.queue_rate_limited",
+        actor: reader.accountId,
+        payload: { action: "list" },
+      },
+      {
+        event: "introductions.queue_rate_limited",
+        actor: reader.accountId,
+        payload: { action: "list" },
+      },
+    ]);
+    // the opening keeps its own bucket
+    const opened = await call(
+      "POST",
+      `${PATH}/${rated.id}/open`,
+      reader.session,
+    );
+    expect(opened.statusCode, opened.body).toBe(200);
+  });
+});
+
 describe("L4C-02 T16: no schema of queue 8 names an amount, a price, a rate or a budget (D48, D78)", () => {
   it("holds no such key in the JSON Schema of any request or answer", () => {
     for (const schema of [
