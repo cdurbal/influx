@@ -21,15 +21,17 @@ aucun attendu antérieur affaibli (`matching-intro-claims`, `matching-intro-deci
 **Budget e2e : 20 s pour le jalon** (05 et 06 : un cas chacun ; 07 : le parcours à deux agents), mesuré par 07.
 
 ## Critère de fin
-- [ ] Deux agents, une entrée : un seul décide — TM3.1 vert en base (803/803 sur 34 fichiers, 2026-12-23, base locale réparée) ;
-      **ouverte : L4C-E1 non joué** (Playwright et Chromium absents du VPS de développement).
-- [ ] Délai affiché — TM3.5 vert en base ; **ouverte : captures** (pas de Chromium) ; EN : écart D36 (L4CT-6).
-- [ ] Refus motivé reçu par son seul auteur — TM3.6 vert en base ; **ouverte : L4C-E1** (e2e) ; e-mail : rendu en L4D (EC-L4B-1).
-- [ ] Tableau de bord mesuré — L4C-M2 vert en base ; **ouverte : capture** (pas de Chromium).
-- [ ] Script `staging` `--decide` : **ouverte** — `staging` interdit sur ce VPS (`CLAUDE.local.md`) ; vert en local,
+- [x] Deux agents, une entrée : un seul décide — TM3.1 vert en base (803/803 sur 34 fichiers, 2026-12-23) ; L4C-E1 joué dans
+      la suite e2e locale : 385/385 en 12,4 min, planchers de cas atteints (HEAD `91a2571a`, `run.md` modifié).
+- [ ] Délai affiché — TM3.5 vert en base ; **ouverte : captures** (non prises) ; EN : écart D36 (L4CT-6).
+- [x] Refus motivé reçu par son seul auteur — TM3.6 vert en base ; L4C-E1 vert (suite e2e locale, 385/385) ; e-mail : rendu en L4D (EC-L4B-1).
+- [ ] Tableau de bord mesuré — L4C-M2 vert en base ; **ouverte : capture** (non prise).
+- [ ] Script `staging` `--decide` : **ouverte** — aucun accès direct à `staging` depuis ce VPS (`CLAUDE.local.md`) ; vert en local,
       transaction annulée (L4CT-4).
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, éclats sous 7 min 30 — **ouverte** :
-      check sauf `format:check` de `CLAUDE.local.md` (local) verts, e2e non jouable, aucun push donc aucune CI ni « Migrate staging » (`0421` à `0424` non appliquées sur `staging`).
+- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, éclats sous 7 min 30 — check sauf
+      `format:check` de `CLAUDE.local.md` (local) verts ; e2e locale 385/385 avec Google Chrome 159, **non le Chromium 156 de la CI**
+      (CDN refusé ici). CI : run `51381651927` sur `58aee6a1` vert, « Migrate staging » success, « Migrate production » skipped
+      (`0421` à `0424` appliquées sur `staging`) ; **ouverte : CI du commit de clôture**, relevée après le push de clôture.
 
 ## Écarts, décisions ouvertes, risques
 - **D78 contre `17b` §3.1 et `13` RG32, RG33 :** blocs « tarifs exacts », « tarif proposé », alerte « écart
@@ -154,12 +156,12 @@ par le fondateur** ; « avant production » et « plus tard » au reliquat de `2
   portées (`0421:924`) : wrapper identity limité à `backoffice_introduction_queue`.
 - L4CS-6 — avant production, hors plage — le correctif `0420` (`fba71a07`) n'est couvert par aucun marqueur
   `security-reviewed:` (note de `9bfcbfd5`) : relecture propre avant `production`.
-- **I-4** — une seule validation de la plage touche les surfaces de `check-security-review.ts` : 01,
-  `f8ea665f8fb3f63e8c94e86fb76bdbdf1fd50dea` (`0421`, `expected-rights.ts`). Ligne prête pour le commit à part de la
-  clôture (non créé ici) : `security-reviewed: 2026-12-23 covers f8ea665f8fb3f63e8c94e86fb76bdbdf1fd50dea`. Elle ne
-  lève pas le veto L4CS-1 ; le commit de `fix-7` aura sa propre relecture.
+- **I-4** — commits de code de L4C relus par `expert-cybersecurite` : `f8ea665f8fb3f63e8c94e86fb76bdbdf1fd50dea` (`0421`,
+  `expected-rights.ts`, revue R) et `5bbc6b8cd848740e8e6aa7834f44f305277b8f3f` (fix-7, `0424`, ex-`0422`). `58aee6a1` est une
+  fusion, ignorée par `--no-merges`. Non couverts, hors périmètre de cette relecture : `fba71a07` (`0420`, L4CS-6, avant
+  production) et les commits sociaux du Lot 6.1 (jalon SAC).
 - **Relecture de fix-7 (`0424`), `expert-cybersecurite`, 2026-12-23** : veto L4CS-1 levé, aucun constat bloquant. Risques
   acceptés : pas de masque RG35 en base dans `reassign_introduction`, écart de `14` l.85, aucun test sur l'ancien
-  responsable. Marqueur I-4 de clôture (commit à part, vide, **non créé : accord du fondateur non acquis**) :
-  `security-reviewed: 2026-12-23 covers 5bbc6b8cd848740e8e6aa7834f44f305277b8f3f 58aee6a1fc17eb14bf7e7bebfbba672ec0e403c6`
-  (remplace la ligne à `f8ea665f` seule ci-dessus ; à compléter des SHA de code ajoutés d'ici là).
+  responsable. Attestation : commit `chore(security): attest the end-of-L4C review`.
+- **L4CS-7 (corrigé)** : l'annexe affirmait « aucun push, donc aucune CI ». Faux : `58aee6a1` a été poussé, CI `51381651927`
+  verte, « Migrate staging » success. L4CS-8 : l'en-tête de `0424` porte encore le nom `0422` (migration appliquée, immuable).

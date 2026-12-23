@@ -28,6 +28,9 @@
 | C | sonnet-5-5 · medium | 16 | 15 | 42 | 5 | 164 |
 | C | sonnet-5-5 · medium | 3 | 15 | 22 | 1 | 37 |
 | fix-7 security review | opus-5-5 · xhigh | 23 | 17 | 73 | 17 | 284 |
-| C | sonnet-5-5 · medium | 4 | 17 | 33 | 1 | 52 |
+| C | sonnet-5-5 · medium | 7 | 17 | 39 | 4 | 87 |
+| C | sonnet-5-5 · medium | 2 | 16 | 20 | 1 | 24 |
+| C | sonnet-5-5 · medium | 2 | 16 | 21 | 1 | 31 |
+| fix-7 0424 review | opus-5-5 · xhigh | 26 | 17 | 79 | 25 | 349 |
 
-**Total sous-agents** : 25 agents pour 18 lignes, 1176 tours, 20.5 M éq., soit 821k par agent et 17k par tour.
+**Total sous-agents** : 28 agents pour 18 lignes, 1209 tours, 21.0 M éq., soit 749k par agent et 17k par tour.

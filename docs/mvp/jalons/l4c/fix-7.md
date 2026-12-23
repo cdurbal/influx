@@ -2,7 +2,7 @@
 Grilles `expert-database`, `expert-cybersecurite`. **Signalé I-4.** L4CS-1 (veto `production`, annexe § Revue) ;
 invariant 8 ; D50, `14` RG39.
 **Tranches :** `supabase/migrations/0410_matching_introduction_decisions.sql:463-625` · `supabase/migrations/0421_matching_introduction_queue_reads.sql:745-800` · `apps/api/src/domains/backoffice/introduction-queue-decision-routes.ts:175-240` · `apps/api/db-tests/introduction-queue-decision-route.test.ts:760-810` · `apps/api/db-tests/matching-intro-decisions.test.ts:1395-1440` · `03:499-502` · `14:84-85` · `D50`
-**Code :** `supabase/migrations/0422_matching_introduction_reassign_owner_or_admin.sql` ; ces deux tests ;
+**Code :** `supabase/migrations/0424_matching_introduction_reassign_owner_or_admin.sql` ; ces deux tests ;
 `apps/api/db-tests/case-floors.ts:63`, `:158` ; `docs/mvp/03-matrice-des-droits-et-rls.md:501`.
 **Livrer :**
 - d'abord le test rouge : un agent ni responsable ni masqué appelle `reassign` (vers lui, vers un tiers) et
