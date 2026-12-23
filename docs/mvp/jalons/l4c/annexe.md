@@ -46,3 +46,16 @@ aucun attendu antérieur affaibli (`matching-intro-claims`, `matching-intro-deci
 
 ## Revue
 (rempli par `/jalon-run` : L4CT-n, L4CS-n, L4CU-n, une ligne chacun)
+
+**Passe U (`expert-ux`, 2026-12-23).** Rapport rendu sans fichier : cette section fait foi. Fondateur, 2026-12-23,
+mot pour mot : « je reprends avec tous les fix ». Jalon 3 (L4CU-1 à -3) · non bloquants pris par fix-3 : 2 (L4CU-4,
+-6) · plus tard 1 (L4CU-5). `BC` = `apps/backoffice/src/components/`.
+
+| Id | Écran · fichier:ligne | Défaut | Correctif | Gravité · ligne |
+|---|---|---|---|---|
+| L4CU-1 | 16 (refus par motif) et 5 (sélecteur du refus) · `BC/introduction-queue-view.ts:193`, `apps/backoffice/src/messages/fr.ts:5770-5787`, `apps/backoffice/tests/introduction-queue-view.test.ts:404` | `reasonWords` replie sur le code : `suspected_circumvention` et `application_other` s'affichent en code brut ; le test :404 fige ce repli. Relevé en écrivant fix-1 : `not_retained` et `application_not_retained` (`0412:43-47`), offerts à l'agent, ont le même défaut | libellés FR « Soupçon de contournement », « Autre (candidature) » (et « Non retenue », « Non retenue (candidature) », proposés) ; test unitaire : aucun code actif de `matching.rejection_reasons` ne tombe dans le repli | jalon · fix-1 |
+| L4CU-2 | message à l'initiateur (`13` RG83) · `apps/api/src/locales/{fr,en}/introduction-reasons.json`, jumeaux `apps/web/src/locales/{fr,en}/introductions.json:360-362` | `creator_unavailable` et `account_unavailable` désignent le créateur : la marque lit la décision comme celle de l'autre partie (`13` RG85, RG84) | FR « INFLUXX ne peut pas donner suite à cette demande pour le moment. », EN « INFLUXX cannot follow up on this request at the moment. » ; avis `product-owner` (RG85) consigné ; `13` RG83 et CA23 amendés | jalon · fix-2 |
+| L4CU-3 | 16 · `BC/QueueTemplate.tsx:479` (`aside`), `BC/IntroductionQueueScreen.tsx:116-129` | les mesures de la file, rendues entre l'en-tête et les filtres, repoussent la liste | alertes A1 à A3 en tête ; mesures sous le tableau, ou repliées par défaut | jalon · fix-3 |
+| L4CU-4 | 5, de 1 024 à 1 280 px · `BC/IntroductionReviewBlocks.tsx:55-104` (`FoldingSection`) | les deux parties s'ouvrent dépliées ; `17b` §3.1 : marque repliée pour une candidature, créateur replié pour une demande de contact | repli initial selon `origin`, CSS `max-xl` seul, aucune largeur lue en JS | non bloquant · fix-3 |
+| L4CU-5 | 5, dialogue de révélation · `BC/ui/Dialog.tsx` | pas d'`aria-describedby` vers le récapitulatif ; manque du `Dialog` commun, transverse | `aria-describedby` porté par le `Dialog` commun, hors L4C | plus tard · reliquat `21` §8 (`cloture.md` point 5) |
+| L4CU-6 | 16 · `apps/backoffice/src/messages/fr.ts:5690` (`introductionQueue.lead`) | « Aucun montant n'est affiché. » en tête de la liste | phrase retirée | non bloquant · fix-3 |

@@ -8,7 +8,10 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | File 8 au rail, liste écran 16, hors délai en tête, mesures RG107 servies par l'API ; aucun montant, aucun nom réel |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Five RG32 sections, texts raw, alerts by type/position only, no amount or contact; opening claims and writes introduction.reviewed |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | A reveal needs v, then the irreversible dialog, then fresh R if asked; refusal needs a reason of the origin (comment for other); next entry opens on click only |
-| U | U.md | ux | sonnet | high | expert-ux | à faire | Écrans 5, 16, 4 et 17b §3.1 ; AA, clavier ; aucun motif n'attribue la décision à l'autre partie |
+| U | U.md | ux | sonnet | high | expert-ux | fait | L4CU-1 à 6 : fix-1 (1), fix-2 (2, RG85), fix-3 (3, 4, 6) ; L4CU-5 plus tard ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
+| fix-1 | fix-1.md | fix | sonnet | medium | dev-react-node | à faire | L4CU-1 ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
+| fix-2 | fix-2.md | fix | sonnet | high | product-owner + dev-react-node | à faire | L4CU-2 (RG85, avis product-owner) ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | L4CU-3, 4, 6 ; fondateur, 2026-12-23 : « je reprends avec tous les fix » |
 | 07 | 07.md | commit | sonnet | high | testeur | à faire | L4C-E1 ≤ 20 s ; --decide joué sur staging à la clôture seulement |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
