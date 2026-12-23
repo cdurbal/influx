@@ -386,6 +386,8 @@ const REJECT =
 const REASSIGN =
   "select r.* from matching.reassign_introduction($1::uuid, $2::uuid, $3::text, $4::text) r";
 const READ = "select r.* from matching.read_own_introductions($1::uuid) r";
+const CANDIDATES =
+  "select c.* from matching.introduction_reassign_candidates($1::uuid) c";
 
 type Approved = { outcome: string; conversation_id: string | null };
 type Reassigned = {
@@ -1297,12 +1299,13 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
     ]);
   });
 
-  it("L4A-T10 after the reveal, the deal and its line move in the same transaction, the new owner joins the conversation, the old one stays, agent.owner_changed in the three channels", async () => {
+  it("L4A-T10 after the reveal, the owner hands it over: the deal and its line move in the same transaction, the new owner joins the conversation, the old one stays, agent.owner_changed in the three channels", async () => {
     const result = await scenario(async (tx) => {
       const { intro, session } = await readyToReveal(tx);
       const revealed = firstOf(await approve(tx, agentA, intro, true, session));
+      // 0422 (L4CS-1; D50): the owner or an admin alone; agentB took it for himself before
       const answer = firstOf(
-        await reassign(tx, agentB, intro, agentB, "expertise"),
+        await reassign(tx, agentA, intro, agentB, "expertise"),
       );
       const [deal] = await tx<{ id: string; owner: string }[]>`
         select id::text, owner_agent_id::text as owner from billing.deals
@@ -1352,7 +1355,7 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
       },
       {
         agent_account_id: agentB,
-        assigned_by_account_id: agentB,
+        assigned_by_account_id: agentA,
         reason_code: "expertise",
         reason_comment: null,
         open: true,
@@ -1369,7 +1372,7 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
     ).toEqual(
       [
         { account_id: agentA, participant_role: "agent", added_by: null },
-        { account_id: agentB, participant_role: "agent", added_by: agentB },
+        { account_id: agentB, participant_role: "agent", added_by: agentA },
       ].sort((a, b) => a.account_id.localeCompare(b.account_id)),
     );
     expect(result.changes).toEqual(
@@ -1492,6 +1495,86 @@ describe("L4A-T10 reassigning the owner of an introduction (13 RG47, RG48; 03 C(
     expect(result.owners).toEqual([agentA, agentA]);
     expect(result.ownership).toEqual([]);
     expect(result.events).toEqual([]);
+  });
+
+  it("L4A-T10 0422 (L4CS-1; D50, 14 RG39): an agent neither owner nor masked reassigns nothing, to himself or to a third, before and after the reveal, nor lists its candidates (42501 before any check of the reason or the new owner); the owner and the admin still list them; nothing written", async () => {
+    const result = await scenario(async (tx) => {
+      const { intro: revealed, session } = await readyToReveal(tx);
+      firstOf(await approve(tx, agentA, revealed, true, session));
+      const unrevealed = await approvedIntro(tx, await newPair(tx));
+      const snapshot = async () => ({
+        traces: [await tracesOf(tx, revealed), await tracesOf(tx, unrevealed)],
+        events: [
+          ...(await eventTypesOf(tx, revealed)),
+          ...(await eventTypesOf(tx, unrevealed)),
+        ],
+        owners: [
+          (await stateOf(tx, revealed)).owner_agent_id,
+          (await stateOf(tx, unrevealed)).owner_agent_id,
+        ],
+        deals: await tx<{ owner: string }[]>`
+          select owner_agent_id::text as owner from billing.deals
+           where introduction_id = ${revealed}`,
+      });
+      const before = await snapshot();
+      const refusals: Record<string, string> = {};
+      for (const [name, intro] of [
+        ["revealed", revealed],
+        ["unrevealed", unrevealed],
+      ] as const) {
+        refusals[`${name} to himself`] = detailOf(
+          await reassign(tx, agentB, intro, agentB, "workload"),
+        );
+        refusals[`${name} to a third`] = detailOf(
+          await reassign(tx, agentB, intro, adminA, "workload"),
+        );
+        refusals[`${name} without a reason`] = detailOf(
+          await reassign(tx, agentB, intro, agentB, "nope"),
+        );
+        refusals[`${name} candidates`] = detailOf(
+          await asInternal(tx, agentB, CANDIDATES, [intro]),
+        );
+      }
+      const listedBy = async (account: string) => {
+        const outcome = await asInternal<{ account_id: string }>(
+          tx,
+          account,
+          CANDIDATES,
+          [revealed],
+        );
+        return outcome.outcome === "rows"
+          ? outcome.rows.map((row) => row.account_id)
+          : [detailOf(outcome)];
+      };
+      return {
+        before,
+        after: await snapshot(),
+        refusals,
+        byOwner: await listedBy(agentA),
+        byAdmin: await listedBy(adminA),
+      };
+    });
+    expect(result.refusals).toEqual({
+      "revealed to himself": INSUFFICIENT_PRIVILEGE,
+      "revealed to a third": INSUFFICIENT_PRIVILEGE,
+      "revealed without a reason": INSUFFICIENT_PRIVILEGE,
+      "revealed candidates": INSUFFICIENT_PRIVILEGE,
+      "unrevealed to himself": INSUFFICIENT_PRIVILEGE,
+      "unrevealed to a third": INSUFFICIENT_PRIVILEGE,
+      "unrevealed without a reason": INSUFFICIENT_PRIVILEGE,
+      "unrevealed candidates": INSUFFICIENT_PRIVILEGE,
+    });
+    expect(result.after).toEqual(result.before);
+    expect(result.before.owners).toEqual([agentA, agentA]);
+    expect(result.before.deals).toEqual([{ owner: agentA }]);
+    expect(result.before.traces[0]).toMatchObject({
+      revealed: true,
+      conversations: 1,
+    });
+    for (const listed of [result.byOwner, result.byAdmin]) {
+      expect(listed).not.toContain(agentA);
+      expect(listed).toEqual(expect.arrayContaining([agentB, adminA]));
+    }
   });
 });
 

@@ -854,6 +854,9 @@ describe("L4C-01 RG35: the owner agent of a party's account (L4C-M1)", () => {
         candidatesB: codeOf(
           await asInternal(tx, agentB, CANDIDATES, [approved]),
         ),
+        candidatesAdmin: codeOf(
+          await asInternal(tx, adminA, CANDIDATES, [approved]),
+        ),
       };
     });
     expect(result.listA).toBe(false);
@@ -866,8 +869,11 @@ describe("L4C-01 RG35: the owner agent of a party's account (L4C-M1)", () => {
     expect(result.contextA).toBe("42501");
     expect(result.contextUnknown).toBe("42501");
     expect(result.contextB).toBe("ok");
+    // agentA owns the approved entry: the mask refuses him all the same
     expect(result.candidatesA).toBe("42501");
-    expect(result.candidatesB).toBe("ok");
+    // 0422 (L4CS-1; D50): agentB, neither owner nor masked, is refused too; the unmasked admin is served
+    expect(result.candidatesB).toBe("42501");
+    expect(result.candidatesAdmin).toBe("ok");
   });
 });
 

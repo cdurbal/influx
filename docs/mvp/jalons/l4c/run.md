@@ -17,5 +17,5 @@
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | list of queue 8 bounded to the 429: 120 per account (journaled action list), 60 per address on GET and search |
 | fix-5 | fix-5.md | fix | sonnet | medium | testeur | fait | caseAlertsOf edge by edge: 90 d exact vs +1 s, sides, status, fixed order; 3 mutations red |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | TM3.2: claim = minutes read in table (7), bords now()+1s/now()/now()-1s, claim_expired une fois |
-| fix-7 | fix-7.md | fix | opus | xhigh | expert-database | à faire | fondateur: valider tout |
+| fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0422: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

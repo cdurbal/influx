@@ -60,7 +60,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-09 (L4A-T9): the claim of an introduction in queue 8, its race, its six functions, 0409
   "db-tests/matching-intro-claims.test.ts": 13,
   // L4A-10 (L4A-T10): approve (RG43 reveal branch), reject, reassign an introduction, 0410
-  "db-tests/matching-intro-decisions.test.ts": 19,
+  // L4C-fix-7 (L4CS-1): +1, the owner or an admin alone reassigns and lists the candidates, 0422
+  "db-tests/matching-intro-decisions.test.ts": 20,
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
   "db-tests/introductions-privacy.test.ts": 13,
   // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
@@ -155,7 +156,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/team-selection-queue-route.test.ts": 13,
   "db-tests/introduction-queue-route.test.ts": 15,
   // L4C-03 (L4C-R1, L4C-R2, TM3.6, RG109.4, RG35, T16): approve, reject, reassign, candidates, reasons
-  "db-tests/introduction-queue-decision-route.test.ts": 10,
+  // L4C-fix-7 (L4CS-1): +1, a colleague neither owner nor masked gets the 404 on both routes, 0422
+  "db-tests/introduction-queue-decision-route.test.ts": 11,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes

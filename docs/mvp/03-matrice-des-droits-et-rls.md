@@ -498,7 +498,7 @@ create policy creator_identity_read_after_reveal
 | Mise en relation (`introductions`) — lire *(L4A-01)* | S par `read_own_introductions()` (`0408`) seule, **aucun `SELECT` de table** C(21c) | S par `read_own_introductions()` seule, **aucun `SELECT` de table** C(21c) | L : 26 colonnes de file en `aal2` ; identités et textes par la prise (`0409`) · J | L : idem · J | L |
 | Mise en relation — **poser `identity_revealed_at`** | **⛔** | **⛔** | **⛔** | **⛔** | **⛔ C(21d)** |
 | Mise en relation — **modifier `identity_revealed_at`** | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
-| Mise en relation — réattribuer le commercial | — | — | ✔ · J C(22) | ✔ · J | — |
+| Mise en relation — réattribuer le commercial | — | — | **responsable de l'entrée seul** · J C(22) (D50, `14` RG39 ; un autre agent **demande** la réattribution ; `0422`, L4CS-1) | ✔ · J | — |
 | **Conversation — lire** | C(23) | C(23) | **C(24) · J** | **C(24) · J** | — |
 | Conversation — lire **l'aparté de l'autre partie** (D47) | **⛔** | **⛔** | C(24) · J | C(24) · J | — |
 | Conversation — écrire un message | C(23) | C(23) | C(24) | C(24) | — |

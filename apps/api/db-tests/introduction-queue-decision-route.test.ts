@@ -10,6 +10,8 @@
 //     reads nothing through read_own_introductions;
 //   - L4C-R2: a reassignment by a typed reason, `other` with a comment, the history of two lines;
 //   - the candidates of a reassignment, the reasons by origin;
+//   - L4C-fix-7 (0422, L4CS-1; D50): reassign and its candidates belong to the owner or an admin, any other
+//     agent gets the 404 of an unknown entry;
 //   - 13 RG35: the agent who holds a party's account gets the 404 of an unknown entry on every route;
 //   - T16: no key of a schema names an amount, a price, a rate or a budget.
 // Accounts and entries COMMITTED by the local superuser, removed when the file ends with what the doors wrote.
@@ -767,15 +769,54 @@ describe("L4C-03 L4C-R2 a reassignment by a typed reason, the history kept (13 R
     expect((await stateOf(entry.id)).owner).toBe(colleague.accountId);
   });
 
-  it("lists the agents it may be handed to, never its owner nor a party's owner; a pending entry is closed to it", async () => {
+  it("L4C-fix-7 (L4CS-1; D50, 14 RG39) an agent neither owner nor masked gets the 404 of an unknown entry on the reassignment, to himself or to a third, and on its candidates; nothing written", async () => {
+    const entry = await newEntry({ approvedFor: agent.accountId });
+    const before = await stateOf(entry.id);
+    for (const id of [entry.id, NIL]) {
+      for (const [method, route, body] of [
+        [
+          "POST",
+          "reassign",
+          { newOwnerId: colleague.accountId, reasonCode: "workload" },
+        ],
+        [
+          "POST",
+          "reassign",
+          { newOwnerId: revealer.accountId, reasonCode: "workload" },
+        ],
+        ["GET", "reassign-candidates", undefined],
+      ] as const) {
+        const refused = await call(
+          method,
+          `${PATH}/${id}/${route}`,
+          colleague.session,
+          body,
+        );
+        expect(refused.statusCode, `${route} ${id} ${refused.body}`).toBe(404);
+        expect(codeOf(refused)).toBe("not_found");
+      }
+    }
+    expect(before).toMatchObject({ owner: agent.accountId, owners: 0 });
+    expect(await stateOf(entry.id)).toEqual(before);
+  });
+
+  it("lists the agents it may be handed to for its owner, never its owner nor a party's owner; a colleague gets the 404 (L4C-fix-7); a pending entry is closed to it", async () => {
     const entry = await newEntry({ approvedFor: agent.accountId });
     await localSuperuser()`
       update identity.accounts set owner_agent_id = ${revealer.accountId}
        where id = ${entry.pair.creator}`;
-    const listed = await call(
+    // 0422 (L4CS-1; D50): the colleague, neither owner nor masked, was served the list, himself in it
+    const colleagueList = await call(
       "GET",
       `${PATH}/${entry.id}/reassign-candidates`,
       colleague.session,
+    );
+    expect(colleagueList.statusCode, colleagueList.body).toBe(404);
+    expect(codeOf(colleagueList)).toBe("not_found");
+    const listed = await call(
+      "GET",
+      `${PATH}/${entry.id}/reassign-candidates`,
+      agent.session,
     );
     expect(listed.statusCode, listed.body).toBe(200);
     expect(listed.headers["cache-control"]).toBe("no-store");
