@@ -120,6 +120,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L3G-10: two new files (about 4 s locally each), in shard 1, 09 having put its two files in shard 2
     "db-tests/team-selection-queue-route.test.ts",
     "db-tests/introduction-queue-route.test.ts",
+    // L4C-03: the decisions of queue 8, next to its routes (about 5 s locally)
+    "db-tests/introduction-queue-decision-route.test.ts",
     "db-tests/search-settings-route.test.ts",
     // L3F-07: three new files (about 14, 8 and 10 s locally), in the shorter shard in CI (4:32 + 3 s
     // against 5:07 at 65d99b7)

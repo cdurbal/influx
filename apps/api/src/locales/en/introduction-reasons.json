@@ -1,0 +1,29 @@
+{
+  "brand_contact_request": {
+    "sentence": "INFLUXX did not forward this request. {reason}",
+    "reason": {
+      "off_brief": "This creator does not match what you describe.",
+      "motive_insufficient": "Your reason does not let us prepare the introduction. Tell us what you expect from this creator.",
+      "contact_details_in_text": "Your message contains an address, a number or a link. Exchanges with the creator take place in INFLUXX, once the introduction is open.",
+      "campaign_closed": "The campaign attached is no longer open.",
+      "creator_unavailable": "This creator is not available for this request.",
+      "duplicate": "An introduction is already under way with this creator.",
+      "account_unavailable": "This creator is not available.",
+      "generic": "It cannot be forwarded as it stands."
+    }
+  },
+  "creator_application": {
+    "sentence": "INFLUXX did not forward this application: {reason}.",
+    "reason": {
+      "application_off_brief": "it does not match the campaign brief",
+      "application_contact_details": "it contains contact details, while everything happens in INFLUXX",
+      "application_motive_insufficient": "your motivation is not developed enough",
+      "application_formats_mismatch": "the proposed formats do not match the campaign",
+      "application_profile_outdated": "your profile is not up to date",
+      "application_audience_mismatch": "the audience of your profile does not match this campaign",
+      "application_already_in_progress": "a process is already under way for this campaign",
+      "application_unlawful_content": "its content does not comply with the terms of use",
+      "generic": "it cannot be forwarded as it stands"
+    }
+  }
+}

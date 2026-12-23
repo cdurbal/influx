@@ -1,0 +1,29 @@
+{
+  "brand_contact_request": {
+    "sentence": "INFLUXX n'a pas transmis cette demande. {reason}",
+    "reason": {
+      "off_brief": "Ce créateur ne correspond pas à ce que vous décrivez.",
+      "motive_insufficient": "Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur.",
+      "contact_details_in_text": "Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte.",
+      "campaign_closed": "La campagne rattachée n'est plus ouverte.",
+      "creator_unavailable": "Ce créateur n'est pas disponible pour cette demande.",
+      "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
+      "account_unavailable": "Ce créateur n'est pas disponible.",
+      "generic": "Elle ne peut pas être transmise en l'état."
+    }
+  },
+  "creator_application": {
+    "sentence": "INFLUXX n'a pas transmis cette candidature : {reason}.",
+    "reason": {
+      "application_off_brief": "elle ne correspond pas au brief de la campagne",
+      "application_contact_details": "elle contient des coordonnées, alors que tout se passe dans INFLUXX",
+      "application_motive_insufficient": "votre motivation n'est pas assez développée",
+      "application_formats_mismatch": "les formats proposés ne correspondent pas à la campagne",
+      "application_profile_outdated": "votre profil n'est pas à jour",
+      "application_audience_mismatch": "l'audience de votre profil ne correspond pas à cette campagne",
+      "application_already_in_progress": "une démarche est déjà en cours pour cette campagne",
+      "application_unlawful_content": "son contenu ne respecte pas les conditions d'utilisation",
+      "generic": "elle ne peut pas être transmise en l'état"
+    }
+  }
+}

@@ -436,3 +436,137 @@ export const releaseIntroductionRequestSchema = z
 export type ReleaseIntroductionRequest = z.infer<
   typeof releaseIntroductionRequestSchema
 >;
+
+// ---------------------------------------------------------------------------------------------
+// POST /v1/bo/introductions/:id/approve | reject | reassign, GET …/:id/reassign-candidates and
+// GET /v1/bo/introductions/reasons (modele §6, §7; 13 RG41 to RG47, RG83; 11 RG92; 15 RG36)
+// ---------------------------------------------------------------------------------------------
+
+/** The comment of a refusal and of a reassignment, as the base bounds it (0410). */
+export const INTRODUCTION_DECISION_COMMENT_MAX_LENGTH = 1000;
+
+const decisionCommentSchema = z
+  .string()
+  .trim()
+  .max(INTRODUCTION_DECISION_COMMENT_MAX_LENGTH)
+  .refine((text) => !text.includes(String.fromCharCode(0)), {
+    message: "nul_character",
+  });
+
+/**
+ * Approve: the holder of the live claim. When both parties accepted under the CGU in force, the base
+ * refuses an approval without `confirmReveal` (409 `reveal` / `reveal_confirmation_required`, nothing
+ * written: the screen asks the confirmation); with it, the second factor of THIS session must be fresh
+ * (else 403 `reauthentication_required`). The session is the request's, never a field of the body.
+ */
+export const approveIntroductionRequestSchema = z
+  .strictObject({ confirmReveal: z.boolean().optional() })
+  // a POST without a body reaches the validator as null
+  .nullish();
+export type ApproveIntroductionRequest = z.infer<
+  typeof approveIntroductionRequestSchema
+>;
+
+export const approveIntroductionResponseSchema = z.strictObject({
+  /** `revealed`: the two acceptances were there, the identities are revealed and the conversation open. */
+  outcome: z.enum(["approved", "revealed"]),
+  conversationId: z.uuid().nullable(),
+});
+export type ApproveIntroductionResponse = z.infer<
+  typeof approveIntroductionResponseSchema
+>;
+
+/** Reject: a reason of the list of the entry's origin (13 RG83, 11 RG92); a comment where it asks one. */
+export const rejectIntroductionRequestSchema = z.strictObject({
+  reasonCode: reasonCodeSchema,
+  comment: decisionCommentSchema.optional(),
+});
+export type RejectIntroductionRequest = z.infer<
+  typeof rejectIntroductionRequestSchema
+>;
+
+export const rejectIntroductionResponseSchema = z.strictObject({
+  outcome: z.literal("rejected"),
+  reasonCode: reasonCodeSchema,
+});
+export type RejectIntroductionResponse = z.infer<
+  typeof rejectIntroductionResponseSchema
+>;
+
+/** The reasons of a reassignment (13 RG47, EC-L4A-10-2), the closed list of 0410. */
+export const INTRODUCTION_REASSIGN_REASONS = [
+  "absence",
+  "workload",
+  "conflict_of_interest",
+  "expertise",
+  "portfolio_transfer",
+  "departure",
+  "other",
+] as const;
+export const introductionReassignReasonSchema = z.enum(
+  INTRODUCTION_REASSIGN_REASONS,
+);
+export type IntroductionReassignReason = z.infer<
+  typeof introductionReassignReasonSchema
+>;
+
+/** Reassign an approved introduction (no second factor, no peer: D84); `other` asks a comment. */
+export const reassignIntroductionRequestSchema = z.strictObject({
+  newOwnerId: z.uuid(),
+  reasonCode: introductionReassignReasonSchema,
+  comment: decisionCommentSchema.optional(),
+});
+export type ReassignIntroductionRequest = z.infer<
+  typeof reassignIntroductionRequestSchema
+>;
+
+export const reassignIntroductionResponseSchema = z.strictObject({
+  owner: accountOwnerSchema,
+  dealId: z.uuid().nullable(),
+  conversationId: z.uuid().nullable(),
+});
+export type ReassignIntroductionResponse = z.infer<
+  typeof reassignIntroductionResponseSchema
+>;
+
+/** The agents an approved introduction may be handed to: never its owner, a party nor a party's owner. */
+export const introductionReassignCandidatesResponseSchema = z.strictObject({
+  candidates: z
+    .array(
+      z.strictObject({
+        accountId: z.uuid(),
+        firstName: z.string().nullable(),
+      }),
+    )
+    .max(200),
+});
+export type IntroductionReassignCandidatesResponse = z.infer<
+  typeof introductionReassignCandidatesResponseSchema
+>;
+
+/** GET …/reasons: the active reasons of one origin, or of both without one (`influx_proposal`: none). */
+export const introductionReasonsQuerySchema = z.strictObject({
+  origin: introductionOriginSchema.optional(),
+});
+export type IntroductionReasonsQuery = z.infer<
+  typeof introductionReasonsQuerySchema
+>;
+
+export const introductionReasonSchema = z.strictObject({
+  origin: introductionOriginSchema,
+  code: reasonCodeSchema,
+  position: z.int(),
+  /** The initiator may correct and send again (13 RG46). */
+  correctable: z.boolean(),
+  requiresComment: z.boolean(),
+  /** The neutral sentence the initiator reads, in both languages (never the comment). */
+  message: z.strictObject({ fr: z.string(), en: z.string() }),
+});
+export type IntroductionReason = z.infer<typeof introductionReasonSchema>;
+
+export const introductionReasonsResponseSchema = z.strictObject({
+  reasons: z.array(introductionReasonSchema),
+});
+export type IntroductionReasonsResponse = z.infer<
+  typeof introductionReasonsResponseSchema
+>;

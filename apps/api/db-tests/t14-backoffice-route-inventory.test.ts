@@ -195,6 +195,14 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/introductions/:id/force-release": {
     body: { reasonCode: "holder_absent" },
   },
+  // L4C 03: the decisions of queue 8, the agents of a reassignment and the reasons of a refusal
+  "POST /v1/bo/introductions/:id/approve": { body: {} },
+  "POST /v1/bo/introductions/:id/reject": { body: { reasonCode: "off_brief" } },
+  "POST /v1/bo/introductions/:id/reassign": {
+    body: { newOwnerId: NIL, reasonCode: "absence" },
+  },
+  "GET /v1/bo/introductions/:id/reassign-candidates": {},
+  "GET /v1/bo/introductions/reasons": {},
   "GET /v1/bo/settings/search": {},
   "GET /v1/bo/queues/verification-creators/entries": {},
   "POST /v1/bo/queues/verification-creators/entries/search": { body: {} },
@@ -817,6 +825,11 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/introductions/:id/release",
         "POST /v1/bo/introductions/:id/extend",
         "POST /v1/bo/introductions/:id/force-release",
+        // L4C 03: the decisions answer the same 404 before any door (0410 reassign does not read the mask)
+        "POST /v1/bo/introductions/:id/approve",
+        "POST /v1/bo/introductions/:id/reject",
+        "POST /v1/bo/introductions/:id/reassign",
+        "GET /v1/bo/introductions/:id/reassign-candidates",
       ].map((route) => [
         route,
         async () => [{ who: agent, id: await heldIntroduction() }],

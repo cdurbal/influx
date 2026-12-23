@@ -16,7 +16,8 @@
 // refusals are mapped by introduction-queue/refusals.ts: 42501 is the one 404 of an address that does not exist
 // (unknown, a party, 13 RG35). The list and the opening are bounded per address (member-rate.ts, before the
 // session) and per account (in base, 0421): the 429 of the account is journaled with it, the line COMMITTED
-// before the refusal. Approve, reject and reassign are line 03. No amount, rate nor tariff (D48, D78).
+// before the refusal. Approve, reject and reassign: introduction-queue-decision-routes.ts (L4C 03). No amount,
+// rate nor tariff (D48, D78).
 // Every answer is `Cache-Control: no-store`.
 import {
   entryParamsSchema,

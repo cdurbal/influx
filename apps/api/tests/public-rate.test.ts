@@ -188,6 +188,12 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/introductions/:id/release",
   "POST /v1/bo/introductions/:id/extend",
   "POST /v1/bo/introductions/:id/force-release",
+  // L4C 03: its decisions, the agents of a reassignment and the reasons of a refusal
+  "POST /v1/bo/introductions/:id/approve",
+  "POST /v1/bo/introductions/:id/reject",
+  "POST /v1/bo/introductions/:id/reassign",
+  "GET /v1/bo/introductions/:id/reassign-candidates",
+  "GET /v1/bo/introductions/reasons",
   "GET /v1/bo/verification/registry-sources",
   "POST /v1/bo/verification/registry-sources",
   "PUT /v1/bo/verification/registry-sources/:id",

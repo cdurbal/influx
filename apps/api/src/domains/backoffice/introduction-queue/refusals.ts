@@ -5,8 +5,10 @@
 //         address that does not exist: no oracle
 //   55P03 (no live claim of the caller) -> 409 `claim` / `held_by_other`, the holder's name and the end of his
 //         claim when the DETAIL is the account of the live holder (RG29), else `claim_not_held`
-//   55000 `entry_closed` -> 409 on `entry`; any other 55000 is a setting the base lacks: 503
-//   22023 `holder` / `after` / `reason` -> 400 on the path of the request
+//   55000 `entry_closed`, `party_unavailable` -> 409 on `entry`; `reveal_confirmation_required` -> 409 on
+//         `reveal` (0410, nothing written); any other 55000 is a setting the base lacks: 503
+//   22023 `holder` / `after` / `reason` and the reasons, comments and new owner of the decisions (0410) ->
+//         400 on the path of the request
 // Anything else is returned unchanged (a 500, whose log carries no value).
 import type { Transaction } from "../../../db/index.ts";
 import { sqlDetailOf, sqlStateOf } from "../../../db/sql-state.ts";
@@ -22,6 +24,23 @@ const PATH_OF_DETAIL: Readonly<Record<string, [string, string]>> = {
   holder: ["holder", "invalid_holder"],
   after: ["cursor", "invalid_cursor"],
   reason: ["reasonCode", "invalid_reason"],
+  // the decisions (0410): the reason, the comment and the new owner, each on the path of the body
+  rejection_reason_invalid: ["reasonCode", "rejection_reason_invalid"],
+  rejection_comment_required: ["comment", "rejection_comment_required"],
+  rejection_comment_too_long: ["comment", "rejection_comment_too_long"],
+  reassignment_reason_invalid: ["reasonCode", "reassignment_reason_invalid"],
+  reassignment_comment_required: ["comment", "reassignment_comment_required"],
+  reassignment_comment_too_long: ["comment", "reassignment_comment_too_long"],
+  new_owner_unchanged: ["newOwnerId", "new_owner_unchanged"],
+  new_owner_conflict: ["newOwnerId", "new_owner_conflict"],
+  new_owner_unavailable: ["newOwnerId", "new_owner_unavailable"],
+};
+
+/** The 55000 of a state the caller can read and act upon (0410), each on its path; any other is a 503. */
+const CONFLICT_OF_DETAIL: Readonly<Record<string, [string, string]>> = {
+  entry_closed: ["entry", "entry_closed"],
+  party_unavailable: ["entry", "party_unavailable"],
+  reveal_confirmation_required: ["reveal", "reveal_confirmation_required"],
 };
 
 /** The end of the live claim of an entry, read through the review context door (0421), or null. */
@@ -67,10 +86,12 @@ export async function introductionRefusalOf(
         { path: "claim", issue: "claim_not_held" },
       ]);
     }
-    case "55000":
-      return detail === "entry_closed"
-        ? new ApiError("conflict", [{ path: "entry", issue: "entry_closed" }])
-        : new ApiError("service_unavailable");
+    case "55000": {
+      const conflict = detail === null ? undefined : CONFLICT_OF_DETAIL[detail];
+      return conflict === undefined
+        ? new ApiError("service_unavailable")
+        : new ApiError("conflict", [{ path: conflict[0], issue: conflict[1] }]);
+    }
     case "22023": {
       const mapped = detail === null ? undefined : PATH_OF_DETAIL[detail];
       return mapped === undefined
