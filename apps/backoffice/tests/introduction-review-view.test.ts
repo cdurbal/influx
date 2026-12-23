@@ -1,4 +1,4 @@
-// L4C-05 (docs/mvp/11 RG32, RG33; 13 RG32; 17b §2.5, §3.1, I10; jalons/l4c/modele.md §2, §3): the pure parts of the
+// L4C-05 (docs/mvp/11 RG32, RG33; 13 RG32; 17b §2.5, §3.1, I10; archives/jalons/l4c/modele.md §2, §3): the pure parts of the
 // decision screen of an introduction, without a browser. The opening is read into the shape the claimed queues share
 // (the claim, the deadline of a proposal of INFLUXX that has none, a decided entry that serves no file), the line of
 // facts says the claim in the words of the line, the alerts are written from the answer (a contact by type and

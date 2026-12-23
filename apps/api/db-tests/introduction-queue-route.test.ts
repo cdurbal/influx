@@ -1,4 +1,4 @@
-// L4C-02 (jalons/l4c/02.md; l4c/modele.md §1, §2, §5, §6; 13 RG32, RG33, RG35; 15 RG26 to RG29, RG36, A1 to
+// L4C-02 (archives/jalons/l4c/02.md; l4c/modele.md §1, §2, §5, §6; 13 RG32, RG33, RG35; 15 RG26 to RG29, RG36, A1 to
 // A3; 18 TM3.1, T15.2 to T15.5, T16, L4C-L1): queue 8 of the backoffice through fastify.inject(), straight to
 // apps/api, the doors of 0409 and 0421 behind it, as two agents, an agent who holds a party's account and an
 // administrator of a backoffice session in aal2:

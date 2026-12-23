@@ -1,5 +1,5 @@
 // Queue 8, « mises en relation », in words (docs/mvp/11 RG88; 13 RG27 to RG37, RG107; 15 RG28, RG33, RG34; 17b §1.6,
-// §2.2, §2.3; jalons/l4c/modele.md §1, §4, §5; l4c-fiche invariants 4, 5, 9, 11, 12; L4C-04). Pure functions, outside
+// §2.2, §2.3; archives/jalons/l4c/modele.md §1, §4, §5; l4c-fiche invariants 4, 5, 9, 11, 12; L4C-04). Pure functions, outside
 // the components. No rule is decided here: apps/api and the database say what is overdue, who holds what and which
 // entries the caller may see (RG35). This module words the list, adapts a line to the shape the template of the
 // queues reads, keeps from the address only what the search accepts and writes the measures as the API served them

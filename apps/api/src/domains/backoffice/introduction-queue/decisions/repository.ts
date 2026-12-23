@@ -1,6 +1,6 @@
 // Database access of the decisions of queue 8 of the backoffice: approve, reject, reassign, the agents an
 // approved introduction may be handed to, and the reasons of a refusal (docs/mvp/13 RG39 to RG47, RG83; 11 RG92;
-// 15 RG36; jalons/l4c/modele.md §6, §7; migrations 0401, 0410, 0412, 0421), under influx_agent or influx_admin
+// 15 RG36; archives/jalons/l4c/modele.md §6, §7; migrations 0401, 0410, 0412, 0421), under influx_agent or influx_admin
 // in aal2. Parameterised queries only (S-1).
 // - Every write goes through a door of 0410: the holder of the live claim, the mask of 13 RG35, the reveal
 //   gesture and its fresh second factor are judged by the base, never here. The session given to the approval

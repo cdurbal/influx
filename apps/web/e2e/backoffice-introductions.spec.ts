@@ -1,5 +1,5 @@
 // Queue 8 in the backoffice, the decision screen of one introduction (docs/mvp/11 RG27 to RG37; 13 RG29, RG32, RG33,
-// RG45; 15 C1, C2; 17b §2.5, §3.1, I10; 18 TM3.1, TM3.6; jalons/l4c, lines 05 to 07, budget L4C-E1), in French only
+// RG45; 15 C1, C2; 17b §2.5, §3.1, I10; 18 TM3.1, TM3.6; archives/jalons/l4c, lines 05 to 07, budget L4C-E1), in French only
 // (the backoffice has no English before D36): the brand files a contact request; an agent opens it from the list
 // (which takes it in charge and writes ONE line `introduction.reviewed`), reads the five blocks in the order of RG32,
 // the texts the brand wrote exactly as written (markup shown as text, a hidden bidirectional control kept), the contact

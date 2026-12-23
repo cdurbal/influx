@@ -1,4 +1,4 @@
-// L4C-04 (docs/mvp/11 RG88; 13 RG27, RG35, RG50, RG107; 17b §2.2, §2.3; jalons/l4c/modele.md §1, §4, §5): the pure parts
+// L4C-04 (docs/mvp/11 RG88; 13 RG27, RG35, RG50, RG107; 17b §2.2, §2.3; archives/jalons/l4c/modele.md §1, §4, §5): the pure parts
 // of queue 8, without a browser. The list is worded with the labels of S-7 alone and keeps the order the server served
 // (the entries past their deadline first, written in words), the search keeps from the address only what the base
 // accepts, the empty states are the template's two (nothing waiting, nothing matches), the alerts and the measures

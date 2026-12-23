@@ -1,6 +1,6 @@
 "use client";
 
-// The dashboard of queue 8 (docs/mvp/13 RG107; 15 RG17; 17b §1.6; jalons/l4c/modele.md §4; L4C-04): the measures of the
+// The dashboard of queue 8 (docs/mvp/13 RG107; 15 RG17; 17b §1.6; archives/jalons/l4c/modele.md §4; L4C-04): the measures of the
 // caller, and the team's for an administrator, read once when the screen opens and « arrêtées à » an instant of the
 // database (no refresh by itself, 15 RG17). Read only, figures to the right, never a button of action. Nothing is
 // computed here: `introduction-queue-view.ts` words what the API served.

@@ -1,5 +1,5 @@
 // Contract of queue 8 of the backoffice, « mises en relation à valider » (docs/mvp/15 RG26 to RG36, RG107,
-// A1 to A3; 11 RG32, RG33, RG98; 13 RG107; 18 TM3.1, T15, T16; jalons/l4c/modele.md §1 to §6; l4c-fiche
+// A1 to A3; 11 RG32, RG33, RG98; 13 RG107; 18 TM3.1, T15, T16; archives/jalons/l4c/modele.md §1 to §6; l4c-fiche
 // invariants 1 to 5, 9 to 12). Shared by apps/api and apps/backoffice.
 // - The list carries the labels the base already serves (trading name, alias, campaign title and reference),
 //   never an account id, a registered name, a pseudonym nor a contact detail (S-7).

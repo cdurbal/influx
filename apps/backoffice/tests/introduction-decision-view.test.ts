@@ -1,4 +1,4 @@
-// L4C-06 (docs/mvp/13 RG41 to RG47, RG83, RG85; 11 RG92; 15 RG114, RG115; 17b §3.1; jalons/l4c/modele.md §6, §7):
+// L4C-06 (docs/mvp/13 RG41 to RG47, RG83, RG85; 11 RG92; 15 RG114, RG115; 17b §3.1; archives/jalons/l4c/modele.md §6, §7):
 // the pure parts of the decisions of an introduction, without a browser. An approval reveals only where the base
 // announced both acceptances, and the API's confirmation and R are steps, never a refusal; a refusal needs a reason of
 // the origin and a comment where the reason asks one; a reassignment needs an agent of the list, a typed reason and a

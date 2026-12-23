@@ -292,7 +292,7 @@ export function teamSelectionDeadlineAlerts(overdue: {
 }
 
 /**
- * AL1 to AL3 of queue 8 (15 §F A1 to A3; jalons/l4c/modele.md §5; 0421), as the counters door counted them
+ * AL1 to AL3 of queue 8 (15 §F A1 to A3; archives/jalons/l4c/modele.md §5; 0421), as the counters door counted them
  * under the mask of 13 RG35: AL1 entries never claimed past their claim target; AL2 entries past their
  * escalation point (the door counts them for the admins only); AL3 claims expired without a release nor a
  * decision: the caller's own for an agent (`lock_holder`), the whole team's for an administrator once past

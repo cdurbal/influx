@@ -1,4 +1,4 @@
-// L4C-03 (jalons/l4c/03.md; 13 RG45, RG83; 11 RG92; 18 TM3.6): the sentence the agent reads before refusing is
+// L4C-03 (archives/jalons/l4c/03.md; 13 RG45, RG83; 11 RG92; 18 TM3.6): the sentence the agent reads before refusing is
 // the one the initiator reads on the member's screen (apps/web/src/locales/<language>/introductions.json), word
 // for word, the generic sentence for a code without its own words, and never a figure nor a tariff (D48, D78).
 import { readFileSync } from "node:fs";

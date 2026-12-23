@@ -1,5 +1,5 @@
 // Queue 8, the decisions of an introduction in words (docs/mvp/13 RG41 to RG47, RG83, RG85; 11 RG92; 15 RG114,
-// RG115; 17b §3.1; jalons/l4c/modele.md §6, §7; L4C-06). Pure functions, outside the components. No rule is decided
+// RG115; 17b §3.1; archives/jalons/l4c/modele.md §6, §7; L4C-06). Pure functions, outside the components. No rule is decided
 // here: apps/api and the database say whether an approval reveals, which reasons stand for an origin, who may take
 // the introduction over; this module checks what is typed before it is sent, words the answers and picks the entry
 // offered next (opened by the agent's click only, D109). No amount, no rate, no contact detail anywhere (D46, D48).

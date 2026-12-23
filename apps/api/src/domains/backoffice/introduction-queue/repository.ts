@@ -1,6 +1,6 @@
 // Database access of queue 8 of the backoffice, « mises en relation à valider » (`introductions`): the list, the
 // counters, the measures, the case file and the four doors of the claim (docs/mvp/15 RG26 to RG36, A1 to A3;
-// 11 RG32, RG33; jalons/l4c/modele.md §1 to §6; migrations 0409, 0421), under influx_agent or influx_admin in
+// 11 RG32, RG33; archives/jalons/l4c/modele.md §1 to §6; migrations 0409, 0421), under influx_agent or influx_admin in
 // aal2. Parameterised queries only (S-1).
 // - No `matching` table is read here: every read of the queue goes through a door of 0421 (list, counters,
 //   measures, review context) and every write through a door of 0409 (open, release, extend, force-release).

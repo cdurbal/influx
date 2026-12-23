@@ -1,5 +1,5 @@
 // Queue 8, « mises en relation à valider », the decision screen in words (docs/mvp/11 RG27 to RG37; 13 RG32, RG33;
-// 15 C1, C2; 17b §2.5, §3.1; jalons/l4c/modele.md §2, §3; L4C-05). Pure functions, outside the components. No rule is
+// 15 C1, C2; 17b §2.5, §3.1; archives/jalons/l4c/modele.md §2, §3; L4C-05). Pure functions, outside the components. No rule is
 // decided here (apps/api says who holds the entry, what the file holds and which alerts stand; the database refuses
 // what is not allowed): this module adapts the opening to the frame the claimed queues share and words what the five
 // blocks say. The texts the members wrote are not passed through here at all: they are served raw and drawn raw

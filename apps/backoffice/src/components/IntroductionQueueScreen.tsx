@@ -1,7 +1,7 @@
 "use client";
 
 // Queue 8, « mises en relation » (docs/mvp/11 RG88; 13 RG27 to RG37, RG50, RG107; 15 RG28, RG33, RG34; 17b §2.2, §2.3;
-// jalons/l4c/modele.md §1, §4, §5; L4C-04): the columns of the queue on the template of the lists. A line says the
+// archives/jalons/l4c/modele.md §1, §4, §5; L4C-04): the columns of the queue on the template of the lists. A line says the
 // trading name of the brand, the origin, the alias of the creator, the campaign, the deadline in words (the entries
 // past it first, in red and written, as the server orders them) and the lock; never a registered name, a pseudonym,
 // an amount, a checkbox nor an action of mass (RG50). An entry opens the screen of decision, which takes it in charge:

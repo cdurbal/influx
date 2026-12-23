@@ -1,5 +1,5 @@
 // The refusals of the doors of queue 8 (0409, 0421), as the API answers them (docs/mvp/15 C2, RG27, RG29;
-// 13 RG35; jalons/l4c/modele.md §3, §6; l4c-fiche invariants 1, 2, 12). The database says each refusal by its
+// 13 RG35; archives/jalons/l4c/modele.md §3, §6; l4c-fiche invariants 1, 2, 12). The database says each refusal by its
 // SQLSTATE and its DETAIL; this file reads them and never a value:
 //   42501 `forbidden` (unknown, a party, an entry masked by 13 RG35, a role) -> the one 404 `not_found` of an
 //         address that does not exist: no oracle

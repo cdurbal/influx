@@ -1,4 +1,4 @@
-// L4C-01 (jalons/l4c/01.md; l4c/modele.md §1, §2, §4, §5, §6, §7; 13 RG35, RG107; 15 RG35, RG36, §F A1
+// L4C-01 (archives/jalons/l4c/01.md; l4c/modele.md §1, §2, §4, §5, §6, §7; 13 RG35, RG107; 15 RG35, RG36, §F A1
 // to A3; 18 TM3.1, TM3.2, TM3.5, L4C-M1, L4C-M2): queue 8 listed, counted, measured and opened for
 // the agents (0421).
 // - The list: the open entries, overdue first, one page of 50 and a cursor, the S-7 labels and never

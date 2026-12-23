@@ -1,4 +1,4 @@
-// L4C-03 (jalons/l4c/03.md; l4c/modele.md §6, §7; 13 RG35, RG39 to RG47, RG83, RG109.4; 11 RG92; 15 RG36; 18
+// L4C-03 (archives/jalons/l4c/03.md; l4c/modele.md §6, §7; 13 RG35, RG39 to RG47, RG83, RG109.4; 11 RG92; 15 RG36; 18
 // TM3.6, T16, L4C-R1, L4C-R2): the decisions of queue 8 through fastify.inject(), straight to apps/api, the doors
 // of 0410 and 0421 behind it, as agents of a backoffice session in aal2:
 //   - L4C-R1: both acceptances there, an approval without the gesture is 409 `reveal` and writes nothing; with

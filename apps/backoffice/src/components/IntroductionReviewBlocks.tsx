@@ -1,7 +1,7 @@
 "use client";
 
 // The five blocks of the decision screen of an introduction (docs/mvp/11 RG32, RG33; 13 RG32; 17b §2.5, §3.1, I10;
-// jalons/l4c/modele.md §2, §3; l4c-fiche invariants 8, 10; L4C-05), in the order of RG32: ① the introduction, ② the
+// archives/jalons/l4c/modele.md §2, §3; l4c-fiche invariants 8, 10; L4C-05), in the order of RG32: ① the introduction, ② the
 // brand, ③ the creator (the identified view: real name, exact figures), ④ what the members wrote, ⑤ the alerts
 // (the decision is the column of the frame, beside it). Each block is a `section` named by its heading. From
 // 1 024 to 1 280 px the two parties fold into an accordion (a button that says what it does, `aria-expanded`), so

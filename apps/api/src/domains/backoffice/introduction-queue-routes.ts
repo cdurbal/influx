@@ -1,5 +1,5 @@
 // Routes of queue 8 of the backoffice, « mises en relation à valider » (docs/mvp/15 RG26 to RG36, A1 to A3;
-// 11 RG32, RG33; 13 RG35, RG107; 18 TM3.1, T15, T16; jalons/l4c/modele.md §1 to §6; l4c-fiche invariants 1 to
+// 11 RG32, RG33; 13 RG35, RG107; 18 TM3.1, T15, T16; archives/jalons/l4c/modele.md §1 to §6; l4c-fiche invariants 1 to
 // 5, 9 to 12). Backoffice surface; the aal2 guard of server.ts runs first, then each handler reads and writes
 // through withBackofficeSession() (agent and admin alike); a member never reaches these routes.
 //   GET  /v1/bo/introductions              the list, 50 a page, overdue first, its filters (origin, overdue,

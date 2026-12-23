@@ -51,7 +51,7 @@ export function memberMessageSignals(message: string): ContactSignal[] {
 }
 
 /**
- * Queue 8 (jalons/l4c/modele.md §2; 11 RG32): where a member's submission text holds a direct contact, by
+ * Queue 8 (archives/jalons/l4c/modele.md §2; 11 RG32): where a member's submission text holds a direct contact, by
  * type and position in the text as it was typed, never the text itself. The text is served raw beside it
  * (l4c-fiche invariant 10): the agent sees the signal, the member's words are not altered.
  */

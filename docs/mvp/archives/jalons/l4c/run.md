@@ -18,7 +18,7 @@
 | fix-5 | fix-5.md | fix | sonnet | medium | testeur | fait | caseAlertsOf edge by edge: 90 d exact vs +1 s, sides, status, fixed order; 3 mutations red |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | TM3.2: claim = minutes read in table (7), bords now()+1s/now()/now()-1s, claim_expired une fois |
 | fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0424: reassign_introduction and its candidates for the owner_agent_id or an admin alone (42501 -> 404), after entry_closed, before any reason check |
-| C | cloture.md | cloture | sonnet | medium | — | à valider | docs de clôture, attestation I-4 et push faits; ouvertes: --decide sur staging, captures (délai, tableau de bord); pas d'archivage |
+| C | cloture.md | cloture | sonnet | medium | — | fait | closed on founder approval; --decide staging and captures open in reliquat; archived |
 
 ## Mesures de clôture (C, 2026-12-23, VPS de développement)
 - `pnpm check` : format:check rouge sur `CLAUDE.local.md` seul (fichier local non versionné) ; typecheck, lint, build,

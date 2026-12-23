@@ -1,7 +1,7 @@
 "use client";
 
 // The decision screen of an introduction of queue 8 (docs/mvp/11 RG27 to RG37; 13 RG32, RG33, RG41 to RG47, RG83;
-// 15 RG27 C1, C2, RG114 to RG116; 17b §2.5, §2.6, §3.1, I10; jalons/l4c/modele.md §2, §3, §6, §7; l4c-fiche
+// 15 RG27 C1, C2, RG114 to RG116; 17b §2.5, §2.6, §3.1, I10; archives/jalons/l4c/modele.md §2, §3, §6, §7; l4c-fiche
 // invariants 8, 10; L4C-05, L4C-06). Opening is claiming (C1): the page calls POST …/open when it appears; the
 // journal of apps/api keeps the opening (`introduction.reviewed`) and serves the whole file to the holder of the live
 // claim. Three modes, as the other claimed queues: it decides (the claim is the caller's), it reads (a colleague holds

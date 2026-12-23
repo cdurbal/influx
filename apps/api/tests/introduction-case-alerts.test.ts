@@ -1,4 +1,4 @@
-// L4C-fix-5 (L4CT-2; jalons/l4c/modele.md §2): the alerts of an introduction's case file, edge by edge. They
+// L4C-fix-5 (L4CT-2; archives/jalons/l4c/modele.md §2): the alerts of an introduction's case file, edge by edge. They
 // inform, never refuse; the order is fixed; the stale limit is read from the contract, never written as 90.
 import { INTRODUCTION_STALE_FIGURES_DAYS } from "@influx/contracts/backoffice-introductions";
 import type { IntroductionSubmission } from "@influx/contracts/backoffice-introductions";

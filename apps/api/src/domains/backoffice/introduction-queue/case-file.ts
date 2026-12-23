@@ -1,5 +1,5 @@
 // The case file of an introduction of queue 8, assembled from what the doors and the agent's reads returned
-// (jalons/l4c/modele.md §2; 11 RG32, RG33; l4c-fiche invariants 5, 10, 11). Pure: no read, no write.
+// (archives/jalons/l4c/modele.md §2; 11 RG32, RG33; l4c-fiche invariants 5, 10, 11). Pure: no read, no write.
 // - Block 1: the review context door (0421) and the queue columns; block 2: the brand (brandRecordOf, the
 //   contact by first name and role only, never an e-mail, a phone number nor a link, D46); block 3: the creator
 //   (creatorRecordOf with its exact figures, badges, availability; neither city nor link, RUD-03); block 4: the

@@ -1,5 +1,5 @@
 // The decisions of queue 8 of the backoffice, « mises en relation à valider » (docs/mvp/13 RG39 to RG47, RG83,
-// RG109.4; 11 RG92; 15 RG36; 18 TM3.6, T16; jalons/l4c/modele.md §6, §7; l4c-fiche invariants 1 to 4, 6 to 8).
+// RG109.4; 11 RG92; 15 RG36; 18 TM3.6, T16; archives/jalons/l4c/modele.md §6, §7; l4c-fiche invariants 1 to 4, 6 to 8).
 // Backoffice surface; the aal2 guard of server.ts runs first, then each handler reads and writes through the
 // session of the request (agent and admin alike); a member never reaches these routes.
 //   POST …/:id/approve                  the holder of the live claim. Both acceptances there (RG43): without

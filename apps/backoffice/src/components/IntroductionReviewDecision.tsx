@@ -1,7 +1,7 @@
 "use client";
 
 // The decisions of an introduction of queue 8 (docs/mvp/13 RG41 to RG47, RG83, RG85; 11 RG92; 15 RG114 to RG116; 17b
-// §3.1, §4.3; jalons/l4c/modele.md §6, §7; L4C-06). Column ⑤: the internal comment, « Valider » ‹v› (« Valider et
+// §3.1, §4.3; archives/jalons/l4c/modele.md §6, §7; L4C-06). Column ⑤: the internal comment, « Valider » ‹v› (« Valider et
 // révéler » when the parties sought each other), « Refuser avec motif » ‹r› and the sentence « Valider n'est pas
 // révéler ». An approval that reveals nothing is sent at once (RG44: no confirmation); one that reveals never goes in
 // one gesture: the irreversible dialog first (focus held, ‹Échap› = Revenir), then a fresh R when the API asks it. The
