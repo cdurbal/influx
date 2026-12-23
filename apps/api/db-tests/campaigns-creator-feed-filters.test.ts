@@ -5,7 +5,8 @@
 //               unfiltered, its answer gains pageCount; nothing else changes.
 //   D129-DB-T2  each criterion on the current snapshot (topics, a deliverable's network or format,
 //               audience countries, the nature of the consideration), OR inside, AND between.
-//   D129-DB-T3  C7 « campaigns I can apply to »: neither greyed nor with an active application.
+//   D129-DB-T3  C7 « campaigns I can apply to »: neither greyed nor with an active application;
+//               productSent, the pill « Produit envoyé »: the product sent, whatever the nature.
 //   D129-DB-T4  the closed entry: an unknown key, code or shape refused (22023), nothing journaled.
 //   D129-DB-T5  the filtered count, the order and the pages; page_cap and rate_limited.
 //   D129-DB-T6  RG32: one line of search.search_queries per served page and page_cap (creator,
@@ -234,6 +235,8 @@ type CampaignOptions = {
   deliverables?: [string, string][];
   countries?: string[];
   kind?: "cash" | "cash_and_gift" | "gift_only" | "affiliate";
+  /** Whether the brand sends a product (true by default); a cash kind only when false (0303). */
+  productSent?: boolean;
   /** Days from today to the application deadline (10 by default). */
   closeIn?: number;
   publishedAt?: string;
@@ -249,6 +252,7 @@ async function newCampaign(
   const closeOn = civilDateIn(options.closeIn ?? 10);
   const endsOn = civilDateIn(60);
   const band = kind === "gift_only" ? null : "500_1000";
+  const sent = options.productSent ?? true;
   const [row] = await tx<{ id: string }[]>`
     insert into campaigns.campaigns
       (advertiser_account_id, status, title, campaign_type_code, public_summary, brief,
@@ -261,7 +265,8 @@ async function newCampaign(
     values (${brand}, 'pending_review', 'D129 campaign title', 'product_placement',
             ${`D129 summary ${"s".repeat(120)}`}, ${`D129 brief ${"b".repeat(300)}`},
             'D129-REF', ${`D129 product ${"p".repeat(20)}`}, 'sports_leisure',
-            'D129 restrictions', true, 'under_100', true, 'brand', 'organic_repost', '3m',
+            'D129 restrictions', ${sent}, ${sent ? "under_100" : null}, ${sent ? true : null},
+            ${sent ? "brand" : null}, 'organic_repost', '3m',
             'worldwide', 'none', '5bd', 'mixed', 'EUR', ${kind}::campaigns.remuneration_kind,
             ${band}, 3, 3000000, ${closeOn}, ${closeOn}, ${closeOn}, ${endsOn}, 50, now())
     returning id::text`;
@@ -494,6 +499,75 @@ describe("D129-DB-T2 each criterion on the current snapshot, OR inside, AND betw
   });
 });
 
+// D129-DB-T3 productSent ----------------------------------------------------------------------------
+
+describe("D129-DB-T3 productSent, the pill « Produit envoyé » (D129; EC-D129-DB-1)", () => {
+  it("keeps the campaigns whose snapshot sends a product, paid ones included; alone and with other criteria; false is no criterion; normalised in the journal", async () => {
+    const outcome = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      const c = await catalogue(tx);
+      const cashNoProduct = await newCampaign(tx, c.brand, {
+        kind: "cash",
+        productSent: false,
+        publishedAt: "2026-11-05T10:00:00Z",
+      });
+      const page = async (filters: Row) =>
+        idsOf(await feed(tx, creator, filters));
+      const alone = await page({ productSent: true });
+      const withKind = await page({
+        productSent: true,
+        remunerationKinds: ["cash"],
+      });
+      const kindOnly = await page({ remunerationKinds: ["cash"] });
+      const withCanApply = await page({
+        productSent: true,
+        canApply: true,
+        audienceCountries: ["FR"],
+      });
+      const off = await page({ productSent: false });
+      return {
+        c,
+        cashNoProduct,
+        alone,
+        withKind,
+        kindOnly,
+        withCanApply,
+        off,
+        lines: (await linesOf(tx, creator)).map((line) => line.filters),
+      };
+    });
+    const { c } = outcome;
+    // the four of the catalogue send a product, whatever their nature (cash, affiliate included)
+    expect(outcome.alone).toEqual([
+      c.beautyInstaFr,
+      c.foodTiktokBe,
+      c.travelYoutubeCh,
+      c.gamingTiktokDe,
+    ]);
+    expect(outcome.withKind).toEqual([c.beautyInstaFr]);
+    expect(outcome.kindOnly).toEqual([outcome.cashNoProduct, c.beautyInstaFr]);
+    expect(outcome.withCanApply).toEqual([c.beautyInstaFr, c.travelYoutubeCh]);
+    expect(outcome.off).toEqual([
+      outcome.cashNoProduct,
+      c.beautyInstaFr,
+      c.foodTiktokBe,
+      c.travelYoutubeCh,
+      c.gamingTiktokDe,
+    ]);
+    // the journal: productSent only when true, like canApply (EC-D129-DB-6)
+    expect(outcome.lines).toEqual(
+      expect.arrayContaining([
+        { productSent: true },
+        { productSent: true, remunerationKinds: ["cash"] },
+        { remunerationKinds: ["cash"] },
+        { productSent: true, canApply: true, audienceCountries: ["FR"] },
+        {},
+      ]),
+    );
+    expect(outcome.lines).toHaveLength(5);
+  });
+});
+
 // D129-DB-T3 C7 --------------------------------------------------------------------------------------
 
 describe("D129-DB-T3 C7 campaigns I can apply to (RG27, RG26, RG65; EC-D129-DB-4)", () => {
@@ -565,6 +639,8 @@ describe("D129-DB-T4 the closed entry of the filters (RG7): refused, never ignor
         ["non-string", JSON.stringify({ formats: [1] })],
         ["a string, not a list", JSON.stringify({ topics: "beauty" })],
         ["non-boolean", JSON.stringify({ canApply: "yes" })],
+        ["productSent not a boolean", JSON.stringify({ productSent: 1 })],
+        ["productSent null", JSON.stringify({ productSent: null })],
         ["an array", JSON.stringify(["beauty"])],
         ["null", null],
       ];
@@ -593,6 +669,8 @@ describe("D129-DB-T4 the closed entry of the filters (RG7): refused, never ignor
       "non-string": `${INVALID_PARAMETER} formats`,
       "a string, not a list": `${INVALID_PARAMETER} topics`,
       "non-boolean": `${INVALID_PARAMETER} canApply`,
+      "productSent not a boolean": `${INVALID_PARAMETER} productSent`,
+      "productSent null": `${INVALID_PARAMETER} productSent`,
       "an array": `${INVALID_PARAMETER} filters`,
       null: `${INVALID_PARAMETER} filters`,
     });

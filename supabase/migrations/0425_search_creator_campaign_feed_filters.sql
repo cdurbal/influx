@@ -33,6 +33,9 @@
 --                                                              or at its cap, RG26, RG65) and no
 --                                                              active application of the caller
 --                                                              (matching.own_application_campaign_ids)
+--      productSent        boolean                              true: payload.productIsSent is true,
+--                                                              whatever the nature (the pill « Produit
+--                                                              envoyé » of the mockup, D129)
 --    total is the count of the FILTERED set (greyed included, RG35); same two sorts and the same
 --    tie-break (RG33, RG34); the answer gains pageCount (additive, D129 « Page n sur N »).
 -- 4. RG32: every served page and every page_cap writes one line of search.search_queries (creator,
@@ -55,9 +58,10 @@
 -- right; nothing on billing.*; no amount (D78).
 --
 -- EC-D129-DB (micro-gaps, the safest choice):
---   EC-D129-DB-1  « Produit envoyé » (the pill of the mockup) is C6 = [cash_and_gift, gift_only], the
---                 two natures whose consideration is the product (0303: product_is_sent is not false
---                 for them); a cash campaign sending a product to return is not « produit envoyé ».
+--   EC-D129-DB-1  « Produit envoyé » (the pill of the mockup, which prevails: it marks paid campaigns
+--                 « produit envoyé » too) is productSent, the product_is_sent of the published
+--                 snapshot whatever the nature; C6 remunerationKinds stays the nature alone (the
+--                 « Filtres » dialog). productSent and canApply: booleans, false is no criterion.
 --   EC-D129-DB-2  a known code is one of its referential, retired or not (a retired code still
 --                 matches the snapshots that hold it, never an unknown one); an empty list, a
 --                 duplicate, a non-string or more than 20 codes are refused like an unknown code.
@@ -68,8 +72,8 @@
 --                 triplet of 0401: a refused or withdrawn one may be written again, so it stays).
 --   EC-D129-DB-5  pageCount = greatest(1, least(campaign_feed_max_pages, ceil(total / page_size))):
 --                 a served page is page n of at least 1, even empty (RG30 speaks for it).
---   EC-D129-DB-6  the journal line holds the normalised filters (each list sorted, canApply only when
---                 true): two equal searches read equal in the journal.
+--   EC-D129-DB-6  the journal line holds the normalised filters (each list sorted, canApply and
+--                 productSent only when true): two equal searches read equal in the journal.
 --
 -- DEPLOYMENT: the API of the day calls the two-argument form and parses the answer strictly; its
 -- door schema gains pageCount in the same commit (open-campaigns.ts), the contract and the screens
@@ -213,6 +217,7 @@ declare
   v_countries  text[];
   v_kinds      text[];
   v_can_apply  boolean := false;
+  v_product    boolean := false;
   v_filters    jsonb;
 begin
   v_caller := search.require_campaign_reader();
@@ -232,15 +237,19 @@ begin
   end if;
   for v_key, v_value in select e.key, e.value from pg_catalog.jsonb_each(p_filters) e loop
     if v_key not in ('topics', 'networks', 'formats', 'audienceCountries', 'remunerationKinds',
-                     'canApply') then
+                     'canApply', 'productSent') then
       raise exception 'invalid_parameter' using errcode = 'invalid_parameter_value', detail = 'filters';
     end if;
-    if v_key = 'canApply' then
-      -- C7: a boolean, false is no criterion
+    if v_key in ('canApply', 'productSent') then
+      -- C7 and « Produit envoyé »: a boolean, false is no criterion (EC-D129-DB-1)
       if pg_catalog.jsonb_typeof(v_value) is distinct from 'boolean' then
         raise exception 'invalid_parameter' using errcode = 'invalid_parameter_value', detail = v_key;
       end if;
-      v_can_apply := v_value = 'true'::jsonb;
+      if v_key = 'canApply' then
+        v_can_apply := v_value = 'true'::jsonb;
+      else
+        v_product := v_value = 'true'::jsonb;
+      end if;
       continue;
     end if;
     -- C1 to C4, C6: 1 to 20 strings, without duplicate (OR inside the criterion, RG29)
@@ -289,7 +298,8 @@ begin
                  'formats',           pg_catalog.to_jsonb(v_formats),
                  'audienceCountries', pg_catalog.to_jsonb(v_countries),
                  'remunerationKinds', pg_catalog.to_jsonb(v_kinds),
-                 'canApply',          case when v_can_apply then true end));
+                 'canApply',          case when v_can_apply then true end,
+                 'productSent',       case when v_product then true end));
 
   select (s.value)::integer into v_page_size
     from backoffice.operational_settings s
@@ -345,6 +355,8 @@ begin
                         where (d ->> 'formatCode') = any (v_formats)))
        and (v_countries is null or (s.payload -> 'audienceCountries') ?| v_countries)
        and (v_kinds is null or (s.payload ->> 'remunerationKind') = any (v_kinds))
+       -- « Produit envoyé » (EC-D129-DB-1): the product sent, whatever the nature
+       and (not v_product or (s.payload -> 'productIsSent') = 'true'::jsonb)
        -- C7 (EC-D129-DB-4): open to applications, and none of the caller's active
        and (not v_can_apply
             or (not v.applications_closed
@@ -405,11 +417,13 @@ comment on function search.read_open_campaigns(text, integer, jsonb) is
   'p_page 1 to 50 (22023 otherwise, DETAIL sort or page, nothing journaled). p_filters (default {}), '
   'an object of 2 000 bytes at most whose keys are among topics, networks, formats, '
   'audienceCountries (1 to 20 codes, without duplicate, of reference.topics, networks, formats, '
-  'countries), remunerationKinds (of campaigns.remuneration_kind) and canApply (boolean): an unknown '
+  'countries), remunerationKinds (of campaigns.remuneration_kind), canApply and productSent (booleans, false '
+  'is no criterion): an unknown '
   'key or another shape 22023 DETAIL filters, a refused criterion 22023 DETAIL its key, nothing '
   'journaled. AND between criteria, OR inside one, on the current snapshot: audienceTopics, the '
   'networkCode or formatCode of a deliverable, audienceCountries, remunerationKind; canApply true '
-  'keeps the campaigns not greyed and without an active application of the caller. Under the bucket '
+  'keeps the campaigns not greyed and without an active application of the caller; productSent '
+  'true those whose snapshot has productIsSent true. Under the bucket '
   'of the account (search.campaign_read_retry_after): {outcome: rate_limited, retryAfterSeconds}, its '
   'line of search.creator_campaign_reads written once per account in the window that refuses '
   '(L3DS-1); beyond campaign_feed_max_pages: {outcome: page_cap, maxPages}; otherwise {outcome: '
