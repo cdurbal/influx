@@ -256,7 +256,10 @@ function SubmissionBlock({
       data-submission={submission.side}
       className="flex flex-col gap-2"
     >
-      <h3 id={headingId} className="text-sm font-bold text-text-primary">
+      <h3
+        id={headingId}
+        className="font-display text-sm font-bold text-text-primary"
+      >
         {written.heading}
         {written.attempt === null ? null : ` · ${written.attempt}`}
       </h3>
