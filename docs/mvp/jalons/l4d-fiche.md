@@ -1,5 +1,5 @@
 # Jalon L4D — Les deux parties acceptent, l'identité est révélée, la preuve part par e-mail
-> `jalons/lot4-plan.md@L4D` · 2026-12-23 · Statut : à valider · Annexe : `l4d/annexe.md`
+> `jalons/lot4-plan.md@L4D` · 2026-12-23 · Statut : validé par le fondateur le 2026-12-23 (« je valide les taches 13 et 15 »), à ouvrir par `/jalon-run` · Annexe : `l4d/annexe.md`
 
 ## Objectif et périmètre
 Une mise en relation validée (état 3, `13` RG100) devient une invitation que chaque partie lit sur **un seul écran
