@@ -5786,6 +5786,197 @@ export const messages = {
       other: "Autre",
     } as Readonly<Record<string, string>>,
   },
+  /**
+   * L4C-05 (13 RG27 to RG37; 11 RG32, RG33; 17b §2.5, §3.1; l4c/modele.md §2, §3): the decision screen of an
+   * introduction of queue 8, five blocks in the order of RG32. French alone (D36). The members' texts are shown
+   * as written (invariant 10); no amount, tariff, range nor budget band anywhere (D48, D78). The actions of the
+   * column are L4C-06's.
+   */
+  introductionReview: {
+    heading: "Mise en relation",
+    loading: "Ouverture de la mise en relation…",
+    notProvided: "Non renseigné",
+    sections: {
+      situation: "La mise en relation",
+      brand: "La marque",
+      creator: "Le créateur",
+      written: "Ce qui a été écrit",
+      alerts: "Alertes et décision",
+    },
+    noDossier:
+      "Cette mise en relation est déjà décidée : le dossier des deux parties n’est plus servi.",
+    facts: {
+      what: (origin: string, createdAt: string) =>
+        `${origin} · créée le ${createdAt}`,
+      byMe: (time: string) =>
+        `· Vous avez pris cette entrée en charge à ${time}.`,
+      byOther: (name: string, time: string) =>
+        `· Déjà prise en charge par ${name} depuis ${time}.`,
+      byOtherUnknown: "· Déjà prise en charge par un collègue.",
+      noDeadline: "· Sans échéance : proposition INFLUXX",
+    },
+    situation: {
+      reference: "Référence",
+      origin: "Origine",
+      createdAt: "Créée le",
+      deadline: "Échéance",
+      overdue: "hors délai",
+      noDeadline: "Sans échéance (proposition INFLUXX)",
+      campaign: "Campagne",
+      noCampaign: "Sans campagne",
+      untitledCampaign: "Campagne sans titre",
+      campaignLine: (title: string, reference: string | null, state: string) =>
+        `${title}${reference === null ? "" : ` · ${reference}`} — ${state}`,
+      holder: "Verrou",
+      holderFree: "Libre",
+      holderMe: (time: string) => `Vous, depuis ${time}`,
+      holderOther: (name: string, time: string) => `${name}, depuis ${time}`,
+      holderUnknown: "Un collègue",
+      owner: "Comptes suivis par",
+      status: "État",
+      statuses: {
+        pending_review: "À examiner",
+        in_review: "En cours d’examen",
+        approved: "Validée",
+        rejected: "Refusée",
+        withdrawn: "Retirée",
+        expired: "Expirée",
+      } as Readonly<Record<string, string>>,
+      campaignStates: {
+        draft: "brouillon",
+        pending_review: "en validation",
+        published: "publiée",
+        paused: "en pause",
+        closed: "close",
+        rejected: "refusée",
+      } as Readonly<Record<string, string>>,
+    },
+    accordion: {
+      open: "Déplier",
+      close: "Replier",
+    },
+    brand: {
+      name: "Marque",
+      unknownName: "Marque sans nom",
+      sector: "Secteur principal",
+      contact: "Interlocuteur",
+      contactLine: (name: string | null, role: string | null) =>
+        [name, role].filter((part) => part !== null && part !== "").join(", "),
+      account: "Compte",
+      active: "Actif",
+      suspended: "Suspendu",
+      verified: "Marque vérifiée",
+      terms: "CGU acceptées",
+      noTerms: "Aucune version des CGU enregistrée",
+      profile: "Profil",
+      profileLine: (status: string, percent: number | null) =>
+        percent === null ? status : `${status}, complet à ${percent} %`,
+    },
+    creator: {
+      identifiedLabel: "Vue identifiée du créateur",
+      hat: "Vue identifiée",
+      lead: "Nom réel et chiffres exacts : l’ouverture de cette entrée est journalisée.",
+      realName: "Nom réel",
+      handlePrefix: (handle: string) => `${handle} · `,
+      alias: "Alias public",
+      noName: "Nom non renseigné",
+      noAlias: "Sans alias",
+      topics: "Thématiques",
+      noTopic: "Aucune thématique",
+      availability: "Disponibilité",
+      availabilityLine: (band: string, declaredAt: string | null) =>
+        declaredAt === null ? band : `${band} — déclaré le ${declaredAt}`,
+      notDeclared: "Non déclarée",
+      badges: "Badges",
+      noBadge: "Aucun badge",
+      badgeLine: (name: string, since: string, refresh: boolean) =>
+        `${name} — ${since}${refresh ? " (à réexaminer)" : ""}`,
+      networks: "Réseaux et chiffres exacts",
+      noNetwork: "Aucun réseau renseigné.",
+      primary: "Réseau principal",
+      followers: "abonnés",
+      posts: "publications sur 30 jours",
+      comments: "commentaires en moyenne",
+      engagement: "engagement",
+      measured: (date: string) => `mesuré le ${date}`,
+      account: "Compte",
+      active: "Actif",
+      suspended: "Suspendu",
+    },
+    history: {
+      title: "Historique",
+      open: "Mises en relation ouvertes",
+      revealed: "Identités révélées",
+      rejected: "Demandes refusées",
+      withdrawn: "Retirées",
+      expired: "Expirées",
+      invited: "Invitations reçues",
+      accepted: "Invitations acceptées",
+      declined: "Invitations déclinées",
+      since: "Depuis l’ouverture du compte, en nombres.",
+      rejectedBy: "Refus par motif",
+      declinedBy: "Déclinées par motif",
+      none: "Aucun",
+    },
+    written: {
+      advertiser: (date: string) => `Motif de la marque — ${date}`,
+      creator: (date: string) => `Candidature du créateur — ${date}`,
+      attempt: (no: number) => `tentative ${no}`,
+      terms: (label: string) => `CGU ${label} acceptée`,
+      pitch: "Motif",
+      concept: "Proposition de concept",
+      formats: "Formats proposés",
+      noFormat: "Aucun format",
+      gift: "Accepte un envoi de produit",
+      period: "Disponible sur la période",
+      yes: "Oui",
+      no: "Non",
+      sides: { advertiser: "marque", creator: "créateur" } as Readonly<
+        Record<string, string>
+      >,
+      none: "Aucun texte n’a été déposé.",
+      help: "Textes tels qu’écrits par les membres : jamais abrégés, aucun lien ni aucune mise en forme n’est interprété.",
+    },
+    alerts: {
+      none: "Aucune alerte sur cette mise en relation.",
+      intro: "Les alertes informent : aucune ne bloque la décision.",
+      bothSought:
+        "Les deux parties se sont cherchées — la marque a demandé ce créateur et le créateur a candidaté à cette campagne. Valider révélera immédiatement les deux identités.",
+      contact: (signals: string, location: string) =>
+        `Coordonnée détectée — type : ${signals} · position : ${location}.`,
+      location: (where: string, places: string) =>
+        `${where}, caractères ${places}`,
+      fields: {
+        pitch: "motif",
+        concept: "concept",
+      } as Readonly<Record<string, string>>,
+      signals: {
+        email: "adresse e-mail",
+        url: "lien",
+        domain: "nom de domaine",
+        phone: "numéro de téléphone",
+        handle: "pseudo",
+        messenger: "messagerie",
+      } as Readonly<Record<string, string>>,
+      suspended: (side: "advertiser" | "creator") =>
+        side === "advertiser"
+          ? "Compte suspendu : le compte de la marque n’est plus actif."
+          : "Compte suspendu : le compte du créateur n’est plus actif.",
+      stale: (network: string, date: string | null, days: number | null) =>
+        `Chiffres périmés — ${network}${date === null ? "" : ` : mesure du ${date}`}${days === null ? "" : `, ${days} jours`}.`,
+      campaign: (state: string) =>
+        `Campagne ${state} : la décision reste possible.`,
+    },
+    decision: {
+      validateNotReveal:
+        "Valider n’est pas révéler : les deux parties recevront une invitation. Rien ne sera montré tant que les deux n’ont pas accepté.",
+      closed: (status: string) =>
+        `Cette mise en relation est déjà décidée (${status}) : rien ne se décide plus ici.`,
+      shortcuts: {
+        keys: "‹l› rend la main · ‹?› raccourcis",
+      },
+    },
+  },
   teamSelectionReview: {
     subtitle: (campaign: string | null, language: string, createdAt: string) =>
       `${campaign === null ? "Sans campagne d’origine" : `Campagne « ${campaign} »`} · langue de la marque : ${language} · déposée le ${createdAt}`,

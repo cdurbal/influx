@@ -253,10 +253,12 @@ import {
   introductionQueueCountersResponseSchema,
   introductionQueueMeasuresResponseSchema,
   introductionQueueResponseSchema,
+  openIntroductionResponseSchema,
   type IntroductionQueueCountersResponse,
   type IntroductionQueueMeasuresResponse,
   type IntroductionQueueResponse,
   type IntroductionQueueSearch,
+  type OpenIntroductionResponse,
 } from "@influx/contracts/backoffice-introductions";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 import {
@@ -1773,6 +1775,54 @@ export function readIntroductionMeasures(): Promise<
     "GET",
     `${INTRODUCTIONS}/measures`,
     introductionQueueMeasuresResponseSchema,
+  );
+}
+
+/**
+ * Opening is claiming (13 RG27; l4c/modele.md §2, §3): the case file once `introduction.reviewed` is written, and
+ * the claim; a colleague's entry comes `read_only`, a decided one `closed` without a case file.
+ */
+export function openIntroductionEntry(
+  id: string,
+): Promise<RelayResult<OpenIntroductionResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/open`,
+    openIntroductionResponseSchema,
+  );
+}
+
+/** « Je rends la main » (13 RG30): the holder gives the entry back; no comment is sent from the screen. */
+export function releaseIntroductionEntry(
+  id: string,
+): Promise<RelayResult<ReleaseEntryResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/release`,
+    releaseEntryResponseSchema,
+  );
+}
+
+export function extendIntroductionEntryClaim(
+  id: string,
+): Promise<RelayResult<ExtendEntryResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/extend`,
+    extendEntryResponseSchema,
+  );
+}
+
+/** 13 RG31: an administrator lifts a live claim, with a typed reason. */
+export function forceReleaseIntroductionClaim(
+  id: string,
+  body: ForceReleaseRequest,
+): Promise<RelayResult<ForceReleaseResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(id)}/force-release`,
+    forceReleaseResponseSchema,
+    body,
   );
 }
 

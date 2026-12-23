@@ -15,6 +15,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/backoffice-home.spec.ts": 4,
   "e2e/backoffice-identified-search.spec.ts": 3,
   "e2e/backoffice-ops-screens.spec.ts": 3,
+  "e2e/backoffice-introductions.spec.ts": 1,
   "e2e/backoffice-team-selection.spec.ts": 1,
   "e2e/backoffice-queue.spec.ts": 15,
   "e2e/backoffice-state-board.spec.ts": 1,

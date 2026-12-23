@@ -284,7 +284,8 @@ const ISSUE_TEXT: Readonly<Record<string, string>> = {
  * 2 (the creator profiles to validate: a publication, or a refusal with a typed reason) and, since L2G-16,
  * 3 (one visual of a portfolio: an approval, or a refusal with a reason of the grid of 07 RG79) and, since
  * L3C-08, 7 (a campaign: a publication, the opinion of an enhanced review's first examination, or a refusal)
- * and, since L3G-13, 9 (a request for a selection by the team: its closure with a reason of the closed list).
+ * and, since L3G-13, 9 (a request for a selection by the team: its closure with a reason of the closed list)
+ * and, since L4C-05, 8 (an introduction: its decisions are L4C-06's).
  */
 export type ClaimedQueue =
   | "dispute"
@@ -292,7 +293,8 @@ export type ClaimedQueue =
   | "creator"
   | "portfolio"
   | "campaign"
-  | "teamSelection";
+  | "teamSelection"
+  | "introduction";
 
 /**
  * What a refused call of these queues means: a lost claim, a stale version or a closed entry read the
