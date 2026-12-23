@@ -97,9 +97,11 @@ test("L4C-E1, L4C-05, L4C-06, L4C-07, E16.1-T06: two agents open one entry, the 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     bo.queue.introductions,
   );
-  // The measures of the queue stand after the table, not over it.
+  // The measures of the queue stand after its table, not over it (the measures hold tables of their own: the
+  // entries' table is named, or the first one found may be a table of the measures, read before the list arrives).
   const tableTop =
-    (await page.getByRole("table").first().boundingBox())?.y ?? -1;
+    (await page.getByRole("table", { name: Q.tableLabel }).boundingBox())?.y ??
+    -1;
   const measuresTop =
     (
       await page
