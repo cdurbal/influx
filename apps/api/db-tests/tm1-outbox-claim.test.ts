@@ -1872,6 +1872,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "ops.run_ops_retention(uuid,smallint)",
       "ops.save_alert_states(text,jsonb)",
       "ops.technical_alert_snapshot(timestamp with time zone)",
+      // 0423 (SAC-06, sac/modele.md §2): the projection of a synced snapshot on the official badges
+      "social.apply_official_projection(uuid,bigint)",
       // 0414 (SAA-02, DG-5) & 0415 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
       "social.claim_sync_jobs(text,integer,jsonb)",
       "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
