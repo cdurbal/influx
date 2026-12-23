@@ -1,0 +1,17 @@
+# Exécution du jalon L4D
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| 00 | 00.md | commit | sonnet | medium | integrateur | à faire | dette L4CT-5 : 4e éclat e2e, l'éclat 2/3 n'a que 61 s de marge pour 70 s |
+| 01 | 01.md | commit | opus | xhigh | expert-database | à faire | |
+| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | |
+| 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | opus | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| 09 | 09.md | commit | sonnet | high | testeur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
