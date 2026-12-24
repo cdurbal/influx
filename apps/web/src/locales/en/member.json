@@ -14,7 +14,8 @@
       "sub": {
         "advertiserCreators": "Search",
         "advertiserShortlists": "My selections",
-        "advertiserRequests": "Requests"
+        "advertiserRequests": "Requests",
+        "introductionInvitations": "Invitations"
       }
     },
     "space": {

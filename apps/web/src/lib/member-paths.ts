@@ -20,6 +20,7 @@ export type MemberPage =
   | "creatorApplications"
   | "advertiserRelations"
   | "advertiserRequests"
+  | "introductionInvitations"
   | "introductionInvitation"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
@@ -107,9 +108,15 @@ export const MEMBER_PAGE_SLUGS: Readonly<
     fr: "mises-en-relation/demandes",
     en: "introductions/requests",
   },
+  // "Invitations" (17 §5.8, §7.2; 13 RG66, RG100; jalons/l4d line 08): the introductions at state 3 a member was invited
+  // to, common to both roles (a brand's page of the rubric, a creator's "Mes relations"), so in no space.
+  introductionInvitations: {
+    fr: "mises-en-relation/invitations",
+    en: "introductions/invitations",
+  },
   // "Invitation" (17 §7.2; 13 RG66 to RG73; jalons/l4d line 07): the acceptance screen of one introduction, common to
   // both roles (the screen follows the side the API serves), so in no space; the one dynamic segment is the
-  // INTRODUCTION's identifier. Its entry point and parent are line 08's.
+  // INTRODUCTION's identifier; a child of "Invitations", reached from it, from "Demandes" and from "Mes candidatures".
   introductionInvitation: {
     fr: "mises-en-relation/invitations/[id]",
     en: "introductions/invitations/[id]",
@@ -180,10 +187,12 @@ export const CREATORS_PAGES = [
 
 /**
  * The pages of "Mises en relation" a brand reaches, in the order of the column and of its page-menu (D74): the requests
- * (L4B, M6); "Conversations" joins them with the messaging (L4F).
+ * (L4B, M6), then the invitations (L4D, line 08); "Conversations" joins them with the messaging (L4F). A creator's
+ * "Mes relations" is the invitations alone.
  */
 export const RELATIONS_PAGES = [
   "advertiserRequests",
+  "introductionInvitations",
 ] as const satisfies readonly MemberPage[];
 
 /**
@@ -220,6 +229,7 @@ export type AccountSubPage =
  * profile for its preview and the verification of a brand. They are not entries of their own.
  */
 export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
+  introductionInvitation: "introductionInvitations",
   advertiserCampaign: "advertiserCampaigns",
   advertiserCampaignPreview: "advertiserCampaigns",
   creatorBrandPage: CAMPAIGNS_PAGE,

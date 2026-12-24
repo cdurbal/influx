@@ -38,7 +38,7 @@ export const SPACE_ENTRIES: Readonly<
     { entry: "home", page: "creatorHome" },
     { entry: "campaigns", page: CAMPAIGNS_PAGE }, // Lot 3 (L3D), the feed of open campaigns, same page as the brand's
     { entry: "applications", page: "creatorApplications" }, // Lot 4 (L4B), "Mes candidatures"
-    { entry: "relations", page: null }, // Lot 4, "Mes relations"
+    { entry: "relations", page: "introductionInvitations" }, // Lot 4 (L4D), "Mes relations": its invitations
     { entry: "account", page: "accountHub" },
   ],
 };
@@ -74,7 +74,7 @@ const SUB_PAGES: Readonly<Partial<Record<NavEntry, readonly MemberPage[]>>> = {
   account: ACCOUNT_PAGES,
   // "Créateurs" (L3F, commit 11): the search, then the brand's private lists
   creators: CREATORS_PAGES,
-  // "Mises en relation" (L4B, line 08): "Demandes" now, "Conversations" with the messaging (L4F)
+  // "Mises en relation" (L4B line 08, L4D line 08): "Demandes" and "Invitations", "Conversations" with the messaging (L4F)
   relations: RELATIONS_PAGES,
 };
 
@@ -87,6 +87,10 @@ export function subEntriesOf(
   entry: NavEntry,
   role?: SignupDoor,
 ): readonly MemberPage[] {
+  // A creator's "Mes relations" is one page, the invitations: nothing to unfold (L4D line 08).
+  if (entry === "relations" && role === "creator") {
+    return [];
+  }
   const pages =
     entry === "account" && role !== undefined
       ? accountPagesOf(role)

@@ -89,7 +89,7 @@ describe("TD2.1: five entries at most per role, in a fixed order (17 §2.1)", ()
     }
   });
 
-  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F), Relations (L4B) and Compte for a brand, Accueil, Campagnes (L3D), Candidature (L4B) and Compte for a creator", () => {
+  it("shows the entries whose screen exists only: Accueil, Campagnes (L3B), Créateurs (L3F), Relations (L4B) and Compte for a brand, Accueil, Campagnes (L3D), Candidature (L4B), Relations (L4D) and Compte for a creator", () => {
     expect(navItemsOf("advertiser")).toEqual([
       { entry: "home", page: "advertiserHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
@@ -101,6 +101,7 @@ describe("TD2.1: five entries at most per role, in a fixed order (17 §2.1)", ()
       { entry: "home", page: "creatorHome" },
       { entry: "campaigns", page: "advertiserCampaigns" },
       { entry: "applications", page: "creatorApplications" },
+      { entry: "relations", page: "introductionInvitations" },
       { entry: "account", page: "accountHub" },
     ]);
   });
@@ -176,8 +177,9 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserSelectionRequest: "creators",
     advertiserRelations: "relations",
     advertiserRequests: "relations",
-    // both roles, no rubric of its own until line 08 gives it an entry point
-    introductionInvitation: null,
+    // both roles: the invitations are a brand's page of the rubric and a creator's "Mes relations"; the detail hangs below
+    introductionInvitations: "relations",
+    introductionInvitation: "relations",
     accountHub: "account",
     accountDetails: "account",
     accountProfile: "account",
@@ -417,8 +419,17 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
     for (const entry of ["home", "campaigns", "applications"] as const) {
       expect(subEntriesOf(entry), entry).toEqual([]);
     }
-    // "Relations" shows its one sub-entry alone since L4B-08, "Conversations" waits for L4F (D74)
-    expect(subEntriesOf("relations")).toEqual(["advertiserRequests"]);
+    // "Relations" shows "Demandes" then "Invitations" since L4D-08, "Conversations" waits for L4F (D74); a creator's
+    // "Mes relations" is the invitations alone, nothing to unfold
+    expect(subEntriesOf("relations")).toEqual([
+      "advertiserRequests",
+      "introductionInvitations",
+    ]);
+    expect(subEntriesOf("relations", "advertiser")).toEqual([
+      "advertiserRequests",
+      "introductionInvitations",
+    ]);
+    expect(subEntriesOf("relations", "creator")).toEqual([]);
     // "Créateurs" has its sub-menu since L3F, commit 11: the search, then "Mes sélections" (D74)
     expect(subEntriesOf("creators")).toEqual([
       "advertiserCreators",
@@ -446,6 +457,30 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
       sub: null,
     });
     expect(activePlaceOf("creatorHome")).toEqual({ entry: "home", sub: null });
+  });
+
+  it("places the invitations and the detail of an introduction under « Mises en relation », for both roles (L4D-08)", () => {
+    expect(activePlaceOf("introductionInvitations")).toEqual({
+      entry: "relations",
+      sub: "introductionInvitations",
+    });
+    // the detail hangs below the invitations whichever page led to it
+    expect(activePlaceOf("introductionInvitation")).toEqual({
+      entry: "relations",
+      sub: "introductionInvitations",
+    });
+    expect(memberPageHref("introductionInvitations", "fr")).toBe(
+      "/mises-en-relation/invitations",
+    );
+    expect(memberPageHref("introductionInvitations", "en")).toBe(
+      "/introductions/invitations",
+    );
+    expect(memberPageHref("introductionInvitation", "en", "abc")).toBe(
+      "/introductions/invitations/abc",
+    );
+    // neither is a space's: a creator and a brand both reach them
+    expect(spaceOf("introductionInvitations")).toBeNull();
+    expect(spaceOf("introductionInvitation")).toBeNull();
   });
 
   it("places neither the journey nor an unknown path", () => {
@@ -530,6 +565,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       memberPageOfPath("/account/profile/verification/ownership", "fr"),
     ).toBeNull();
     expect(PARENT_PAGES).toEqual({
+      introductionInvitation: "introductionInvitations",
       advertiserCampaign: "advertiserCampaigns",
       advertiserCampaignPreview: "advertiserCampaigns",
       creatorBrandPage: "advertiserCampaigns",

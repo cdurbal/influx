@@ -11,7 +11,7 @@
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Hourly task: reminders then expiry by bounded batches, delays and clock in the doors of 0428; nothing computed in Node |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | Four member routes via doors only; 404 for any non-party, 409 past state or stale terms; reveal only via accept_introduction; no contact, no amount |
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | acceptance screen: 11 points in 17 §7.2 order, box required, reveal shows first name and networks only; no contact (D46), no amount (D48, D78) |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Invitations (état 3) et détail depuis demandes/candidatures vers l'écran de 07; motif neutre via introductions_of, rien de l'autre partie |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

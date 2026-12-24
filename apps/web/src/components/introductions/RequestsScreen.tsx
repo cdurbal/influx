@@ -408,8 +408,18 @@ function RequestCard({
           {t("notCorrectable")}
         </p>
       ) : null}
-      {row.withdrawable || row.correctable ? (
+      {row.withdrawable || row.correctable || row.detail ? (
         <div className={APPLICATION_ACTIONS_ROW_CLASSES}>
+          {row.detail ? (
+            <Link
+              href={memberPageHref("introductionInvitation", locale, row.id)}
+              aria-label={t("detailLabel", { subject })}
+              className={buttonClasses("secondary")}
+              data-request-detail=""
+            >
+              {t("detail")}
+            </Link>
+          ) : null}
           {row.correctable ? (
             <Link
               href={retryHref}

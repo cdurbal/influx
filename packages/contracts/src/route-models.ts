@@ -297,6 +297,7 @@ export const WEB_PAGE_MODELS: readonly string[] = [
   "/en/creators/selections",
   "/en/creators/selections/:id",
   "/en/introductions",
+  "/en/introductions/invitations",
   "/en/introductions/invitations/:id",
   "/en/introductions/requests",
   "/en/privacy",
@@ -340,6 +341,7 @@ export const WEB_PAGE_MODELS: readonly string[] = [
   "/fr/marque",
   "/fr/mises-en-relation",
   "/fr/mises-en-relation/demandes",
+  "/fr/mises-en-relation/invitations",
   "/fr/mises-en-relation/invitations/:id",
 ];
 

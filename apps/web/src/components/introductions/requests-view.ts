@@ -127,9 +127,16 @@ export type RequestRow = {
   /** A refusal the brand may fix and ask again after. */
   correctable: boolean;
   withdrawable: boolean;
+  /** The request has a detail to read, the acceptance screen (L4D line 07): validated, or open (RG100 states 3 and 4). */
+  detail: boolean;
   /** The day of a withdrawal made in this visit; the projection serves none for the others (EC-L4B-07-3). */
   withdrawnAt: string | null;
 };
+
+/** The states that lead to the detail of the introduction: the invitation at state 3, the open introduction at state 4. */
+export function hasDetail(state: RequestState): boolean {
+  return state === "validated" || state === "open";
+}
 
 export function rowOf(
   card: IntroductionCard,
@@ -156,6 +163,7 @@ export function rowOf(
     refusal: state === "refused" ? refusalReasonOf(card.reasonCode) : null,
     correctable: state === "refused" && isCorrectable(card.reasonCode),
     withdrawable: isWithdrawable(state),
+    detail: hasDetail(state),
     withdrawnAt: state === "withdrawn" ? withdrawnAt : null,
   };
 }

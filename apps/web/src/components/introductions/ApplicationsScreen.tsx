@@ -358,8 +358,18 @@ function ApplicationCard({
           {t("sentOn", { date: words.day(row.submittedAt) })}
         </p>
       ) : null}
-      {row.withdrawable || row.correctable ? (
+      {row.withdrawable || row.correctable || row.detail ? (
         <div className={APPLICATION_ACTIONS_ROW_CLASSES}>
+          {row.detail ? (
+            <Link
+              href={memberPageHref("introductionInvitation", locale, row.id)}
+              aria-label={t("detailLabel", { title })}
+              className={buttonClasses("secondary")}
+              data-application-detail=""
+            >
+              {t("detail")}
+            </Link>
+          ) : null}
           {row.correctable && row.campaignId !== null ? (
             <Link
               href={memberPageHref(

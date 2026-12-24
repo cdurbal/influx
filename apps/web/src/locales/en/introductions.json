@@ -3,7 +3,8 @@
     "applications": "My applications",
     "relations": "Introductions",
     "requests": "Requests",
-    "invitation": "Introduction invitation"
+    "invitation": "Introduction invitation",
+    "invitations": "Invitations"
   },
   "applications": {
     "title": "My applications",
@@ -42,7 +43,8 @@
       "rejected": "INFLUXX did not forward this application: {reason}.",
       "withdrawn": "You withdrew this application.",
       "withdrawnOn": "You withdrew this application on {date}.",
-      "closed": "This application is closed: {cause}."
+      "closed": "This application is closed: {cause}.",
+      "declined": "INFLUXX could not open this introduction."
     },
     "sentOn": "Sent on {date}.",
     "reason": {
@@ -83,7 +85,9 @@
       "title": "You have not applied yet",
       "body": "Browse the open campaigns and apply to the ones that suit you.",
       "action": "See the campaigns"
-    }
+    },
+    "detail": "View the introduction",
+    "detailLabel": "View the introduction: {title}"
   },
   "action": {
     "title": "Introduction",
@@ -296,9 +300,14 @@
       "advertiserRequests": {
         "title": "Requests",
         "sub": "The requests you made to creators, and where they stand."
+      },
+      "introductionInvitations": {
+        "title": "Invitations",
+        "sub": "The introductions INFLUXX approved that wait for your answer."
       }
     },
-    "waiting": "{count, plural, one {# request pending} other {# requests pending}}"
+    "waiting": "{count, plural, one {# request pending} other {# requests pending}}",
+    "waitingInvitations": "{count, plural, one {# invitation to review} other {# invitations to review}}"
   },
   "requests": {
     "title": "Requests",
@@ -385,6 +394,34 @@
       "title": "No request yet",
       "body": "Search for a creator, open the anonymous profile and ask for an introduction.",
       "action": "Search for creators"
+    },
+    "detail": "View the introduction",
+    "detailLabel": "View the introduction with {subject}"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "titleCreator": "My connections",
+    "back": "Introductions",
+    "backPrefix": "Back to",
+    "lead": "The introductions INFLUXX approved that wait for your answer. Nothing is revealed until both parties have accepted.",
+    "listLabel": "Your invitations",
+    "loading": "Reading your invitations",
+    "failed": "Could not load the list of your invitations. They are not lost.",
+    "retry": "Try again",
+    "creator": "Profile {alias}",
+    "creatorErased": "Deleted profile",
+    "brandErased": "Deleted brand",
+    "untitled": "Untitled campaign",
+    "noCampaign": "Outside a campaign",
+    "badge": "To review",
+    "examine": "Review",
+    "examineLabel": "Review the invitation: {subject}",
+    "empty": {
+      "title": "No invitation waiting",
+      "bodyBrand": "When INFLUXX approves an application or suggests a creator, the invitation arrives here.",
+      "bodyCreator": "When INFLUXX approves a brand's request or suggests a campaign, the invitation arrives here.",
+      "actionBrand": "Search creators",
+      "actionCreator": "See campaigns"
     }
   },
   "acceptance": {

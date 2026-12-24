@@ -9,6 +9,7 @@
 // locale files', never copies. No amount anywhere (D48, D78). Budget 20 s (jalons/l4b annexe).
 import type { APIResponse, Page } from "@playwright/test";
 import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
+import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { removeOwnCampaigns } from "./support/campaign-cleanup";
 import { seedCampaignInState } from "./support/campaign-states";
@@ -21,7 +22,11 @@ import {
   withSearchSwitch,
 } from "./support/creator-search";
 import { expect, open, test } from "./support/journey";
-import { filedFactsOf, removeIntroductionsOf } from "./support/introductions";
+import {
+  filedFactsOf,
+  removeIntroductionsOf,
+  seedApprovedRequest,
+} from "./support/introductions";
 import { expectNoPrice } from "./support/no-price";
 import { WEB_ORIGIN } from "./support/servers";
 
@@ -221,5 +226,74 @@ test("L4B-E1: a brand files a request and a creator an application through their
     });
   } finally {
     await creatorContext.close();
+  }
+});
+
+test("L4D-08: a validated introduction reaches its detail from the creator's invitations and from the brand's requests, in French at 375 px, with nothing of the other party (13 RG73, RG100; 17 §4.6, §5.8; D48)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(40_000);
+  const fr = frIntroductions;
+  await page.setViewportSize({ width: 375, height: 800 });
+  const brandContext = await browser.newContext({
+    baseURL: WEB_ORIGIN,
+    viewport: { width: 375, height: 800 },
+  });
+  try {
+    const brandPage = await brandContext.newPage();
+    const brand = await seedMember(brandPage, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    const creator = await seedMember(page, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId, creator.accountId);
+    const agent = await seedColleague("agent", "Lina");
+    const id = await seedApprovedRequest(
+      brand.accountId,
+      creator.accountId,
+      agent.accountId,
+      PITCH,
+    );
+
+    // the creator: « Mes relations » holds the invitation, one card, one action
+    await open(page, "/fr/mises-en-relation/invitations");
+    const card = page.locator("[data-invitation-id]");
+    await expect(card).toHaveCount(1);
+    await expect(card).toHaveAttribute("data-invitation-id", id);
+    await expect(card.locator("[data-invitation-text]")).toHaveText(
+      fr.acceptance.banner.creatorContactNoCampaign,
+    );
+    expectNoPrice(await page.locator("main").innerText(), "invitations, fr");
+    await card.locator("[data-invitation-examine]").click();
+    await expect(page.locator("[data-acceptance-page]")).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(
+      `/fr/mises-en-relation/invitations/${id}`,
+    );
+
+    // the brand: its validated request is told as RG100 states it, and leads to the same screen
+    await open(brandPage, "/fr/mises-en-relation/demandes");
+    const request = brandPage.locator("[data-request-id]");
+    await expect(request).toHaveAttribute("data-request", "validated");
+    await expect(request.locator("[data-request-state]")).toHaveText(
+      fr.requests.state.validated,
+    );
+    await request.locator("[data-request-detail]").click();
+    await expect(brandPage.locator("[data-acceptance-page]")).toBeVisible();
+    expect(new URL(brandPage.url()).pathname).toBe(
+      `/fr/mises-en-relation/invitations/${id}`,
+    );
+    // the brand started it: nothing of its own to answer in « Invitations »
+    await open(brandPage, "/fr/mises-en-relation/invitations");
+    await expect(brandPage.locator("[data-invitation-id]")).toHaveCount(0);
+  } finally {
+    await brandContext.close();
   }
 });

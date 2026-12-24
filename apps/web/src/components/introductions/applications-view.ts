@@ -191,7 +191,11 @@ export type ApplicationRow = {
   /** A refused application the creator may fix and send again. */
   correctable: boolean;
   closure: ClosureCause | null;
+  /** A party refused the introduction: the neutral sentence of RG88 stands for the cause, the reason is never read (RG100 state 6). */
+  declinedByParty: boolean;
   withdrawable: boolean;
+  /** The application has a detail to read, the acceptance screen (L4D line 07): forwarded, or open (RG100 states 3 and 4). */
+  detail: boolean;
   /** The day of a withdrawal made in this visit; the projection serves none for the others (EC-L4B-07-3). */
   withdrawnAt: string | null;
 };
@@ -226,7 +230,9 @@ export function rowOf(
       card.campaignId !== null &&
       isCorrectable(card.reasonCode),
     closure: state === "closed" ? closureCauseOf(card.reasonCode) : null,
+    declinedByParty: card.state === "not_opened",
     withdrawable: isWithdrawable(state),
+    detail: state === "forwarded" || state === "open",
     withdrawnAt: state === "withdrawn" ? withdrawnAt : null,
   };
 }
@@ -343,6 +349,10 @@ export function stateTextOf(
         ? translate("state.withdrawn")
         : translate("state.withdrawnOn", { date: day(row.withdrawnAt) });
     case "closed":
+      // a refusal of a party reads as on the other side, RG88's sentence and nothing else (RG100 state 6)
+      if (row.declinedByParty) {
+        return translate("state.declined");
+      }
       return translate("state.closed", {
         cause: translate(`cause.${row.closure ?? "no_follow_up"}`),
       });

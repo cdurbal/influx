@@ -3,7 +3,8 @@
     "applications": "Mes candidatures",
     "relations": "Mises en relation",
     "requests": "Demandes",
-    "invitation": "Invitation à une mise en relation"
+    "invitation": "Invitation à une mise en relation",
+    "invitations": "Invitations"
   },
   "applications": {
     "title": "Mes candidatures",
@@ -42,7 +43,8 @@
       "rejected": "INFLUXX n'a pas transmis cette candidature : {reason}.",
       "withdrawn": "Vous avez retiré cette candidature.",
       "withdrawnOn": "Vous avez retiré cette candidature le {date}.",
-      "closed": "Cette candidature est clôturée : {cause}."
+      "closed": "Cette candidature est clôturée : {cause}.",
+      "declined": "INFLUXX n'a pas pu ouvrir cette mise en relation."
     },
     "sentOn": "Envoyée le {date}.",
     "reason": {
@@ -83,7 +85,9 @@
       "title": "Vous n'avez pas encore candidaté",
       "body": "Parcourez les campagnes ouvertes et candidatez à celles qui vous correspondent.",
       "action": "Voir les campagnes"
-    }
+    },
+    "detail": "Voir la mise en relation",
+    "detailLabel": "Voir la mise en relation : {title}"
   },
   "action": {
     "title": "Mise en relation",
@@ -296,9 +300,14 @@
       "advertiserRequests": {
         "title": "Demandes",
         "sub": "Les demandes que vous avez faites à des créateurs, et où elles en sont."
+      },
+      "introductionInvitations": {
+        "title": "Invitations",
+        "sub": "Les mises en relation validées par INFLUXX qui attendent votre réponse."
       }
     },
-    "waiting": "{count, plural, one {# demande en cours} other {# demandes en cours}}"
+    "waiting": "{count, plural, one {# demande en cours} other {# demandes en cours}}",
+    "waitingInvitations": "{count, plural, one {# invitation à examiner} other {# invitations à examiner}}"
   },
   "requests": {
     "title": "Demandes",
@@ -385,6 +394,34 @@
       "title": "Aucune demande en cours",
       "body": "Cherchez un créateur, ouvrez son profil anonymisé et demandez une mise en relation.",
       "action": "Rechercher des créateurs"
+    },
+    "detail": "Voir la mise en relation",
+    "detailLabel": "Voir la mise en relation avec {subject}"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "titleCreator": "Mes relations",
+    "back": "Mises en relation",
+    "backPrefix": "Retour à",
+    "lead": "Les mises en relation validées par INFLUXX qui attendent votre réponse. Rien n'est révélé tant que les deux parties n'ont pas accepté.",
+    "listLabel": "Vos invitations",
+    "loading": "Lecture de vos invitations",
+    "failed": "Impossible de charger la liste de vos invitations. Elles ne sont pas perdues.",
+    "retry": "Réessayer",
+    "creator": "Profil {alias}",
+    "creatorErased": "Profil supprimé",
+    "brandErased": "Marque supprimée",
+    "untitled": "Campagne sans titre",
+    "noCampaign": "Hors campagne",
+    "badge": "À examiner",
+    "examine": "Examiner",
+    "examineLabel": "Examiner l'invitation : {subject}",
+    "empty": {
+      "title": "Aucune invitation en attente",
+      "bodyBrand": "Quand INFLUXX valide une candidature ou vous propose un créateur, l'invitation arrive ici.",
+      "bodyCreator": "Quand INFLUXX valide une demande de marque ou vous propose une campagne, l'invitation arrive ici.",
+      "actionBrand": "Rechercher des créateurs",
+      "actionCreator": "Voir les campagnes"
     }
   },
   "acceptance": {
