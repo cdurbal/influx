@@ -17,7 +17,9 @@
 | fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | Back link: own request/application to its list, any other case to Invitations (Mes relations for a creator) |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Refus de partie et clôture : une seule phrase RG88, FR et EN, écran, Demandes et Candidatures; causes objectives gardées |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | L4D-E1 e2e (5 s), replay --accept (staging at close) and --clock (local, J+3/J+6 silent party only, J+7 closes), rolled back |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue : 14 constats, L4DT 7 et L4DS 7 ; L4DT-1 bloquant -> fix-4 ; L4DS-1 jalon + L4DS-2 -> fix-5 (veto prod) ; 4 avant production, 6 plus tard, 1 au push |
+| fix-4 | fix-4.md | fix | sonnet | medium | testeur | à valider | L4DT-1 (bloquant): invitation route tests in shard 1, check-db-shards green before the closing push |
+| fix-5 | fix-5.md | fix | opus | xhigh | expert-database | à valider | L4DS-1 + L4DS-2 (veto production): 0430, refusal e-mail from the recipient's projection; members lose direct EXECUTE on record_introduction_acceptance |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
 
 ## L4D-09 : mesures et rejeu
