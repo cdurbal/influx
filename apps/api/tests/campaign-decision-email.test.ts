@@ -596,6 +596,7 @@ function connector(
       readBadgeEmail: () => Promise.resolve(null),
       readVerifiedBadge: () => Promise.resolve(null),
       readCampaignAttributes: () => Promise.resolve(null),
+      readIntroductionEmail: () => Promise.resolve(null),
       readCampaignDecision: (claimed) => {
         reads.push(`decision:${claimed.id}`);
         return Promise.resolve(decision);

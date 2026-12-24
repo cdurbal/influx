@@ -47,6 +47,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4C-fix-5: the alerts of a case file, edge by edge
   "tests/introduction-case-alerts.test.ts": 8,
   "tests/introduction-reason-messages.test.ts": 5,
+  // L4D-04: the seven introduction e-mails, RG78, the connector (L4D-W1, TM2.2)
+  "tests/introduction-emails.test.ts": 25,
   "tests/erasure-completed-email.test.ts": 5,
   "tests/images.test.ts": 29,
   "tests/inbound-recording.test.ts": 31,

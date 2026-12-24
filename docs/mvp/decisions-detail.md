@@ -1889,3 +1889,19 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 **Échéance** : aucune.
 
+## D130 — E-mails de mise en relation : un seul lien, la page de détail ; noms lus par le worker après révélation
+
+**Sujet** : **ce que le worker lit et écrit dans les e-mails `intro.*`** (L4D ligne 04 : `13` RG78 exige les deux noms, le commercial, une adresse INFLUXX pour lui répondre et un lien ; D69 (2) refusait tout lien, et hors session de membre aucune politique ne laissait lire le nom de la marque)
+
+**Arbitre** : **Fondateur** (2026-12-24, réponse aux deux questions de l'arrêt de la ligne L4D-04)
+
+**Statut** : **Tranchée 2026-12-24 (Fondateur)**
+
+**Retenue :**
+1. **D69 (2) amendée** : « aucun lien » vaut pour tous les e-mails de la file **hors `intro.*`**. Les e-mails `intro.invitation`, `intro.reminder` et `intro.reveal_confirmation` portent **un seul lien**, la page de détail de la mise en relation sur le site public (`INFLUX_PUBLIC_SITE_URL`, `/{fr: mises-en-relation | en: introductions}/invitations/{id}`) ; c'est aussi « l'adresse INFLUXX pour répondre au commercial » de RG78, aucune adresse e-mail n'étant donnée. Le contrôle de sortie écarte ce lien sous sa forme exacte (ni requête, ni fragment, jamais dans l'objet) et refuse tout autre lien, adresse ou domaine ; `agent_instruction`, `decline_neutral`, `expiry_neutral` et `rejection_motivated` restent sans lien. Origine absente : échec visible `public_site_url_missing`.
+2. **Politique I-4** : `influx_intro_owner` lit, **hors session de membre seulement**, la ligne `profiles.advertiser_profiles` (raison sociale) et le prénom de `identity.agent_profiles` des parties et du commercial d'une mise en relation **révélée** ; la lecture passe par `matching.introduction_email_context(bigint, text)`, `SECURITY DEFINER`, exécutable par `influx_worker` seul (`0429`). Le nom du créateur est son alias public (`07` RG23) ; aucun droit sur une coordonnée.
+
+**Conséquences** : `0429`, `connectors/brevo/{index,mapping}.ts`, `domains/introductions/introduction-email.ts`, `locales/{fr,en}/email.json` (section `introduction`). Textes à relire par le fondateur avant la production (D48).
+
+**Échéance** : aucune.
+

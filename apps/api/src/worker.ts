@@ -50,6 +50,7 @@ import {
   readBrevoBadgeEmailOf,
   readBrevoVerificationEmailOf,
   readVerifiedBadgeOf,
+  readIntroductionEmailOf,
   readBrevoErasureSubjectOf,
   readBrevoProfileDecisionOf,
   readBrevoSubjectOf,
@@ -121,6 +122,9 @@ function connectorsOf(
       mode: config.brevo.mode,
       testRecipients: config.brevo.testRecipients,
       ...config.brevoTransport,
+      // D130: the origin of the only link of an introduction e-mail; required in a deployed
+      // environment with the other targets of the probe (schema.ts), absent locally without them.
+      publicSiteUrl: config.probe?.web ?? null,
     },
     {
       readSubject: (line) =>
@@ -149,6 +153,8 @@ function connectorsOf(
         readBrevoCampaignDecisionOf(database, randomUUID(), line, worker),
       readCampaignAttributes: (line) =>
         readCampaignAttributesOf(database, randomUUID(), line, worker),
+      readIntroductionEmail: (line) =>
+        readIntroductionEmailOf(database, randomUUID(), line, worker),
       logger,
     },
   );

@@ -609,6 +609,101 @@
         }
       }
     },
+    "introduction": {
+      "reference": "Reference: {reference}",
+      "invitation": {
+        "subject": "An introduction is offered to you on INFLUXX — {reference}",
+        "preheader": "An INFLUXX salesperson invites you to an introduction.",
+        "title": "An introduction is waiting for you",
+        "body": "An INFLUXX salesperson invites you to an introduction. Read the invitation in your INFLUXX space, then accept or decline it.",
+        "next": "Without an answer from you within the time shown on the invitation, the introduction will be closed.",
+        "linkLead": "Your invitation, in your INFLUXX space:",
+        "why": "you received an invitation to an introduction on INFLUXX"
+      },
+      "reminder": {
+        "subject": "Reminder: an introduction is waiting for your answer — {reference}",
+        "preheader": "An introduction invitation is still waiting for your answer.",
+        "title": "An invitation is waiting for your answer",
+        "body": "You have not answered an introduction invitation yet. Accept or decline it from your INFLUXX space.",
+        "next": "Without an answer from you within the time shown on the invitation, the introduction will be closed.",
+        "linkLead": "Your invitation, in your INFLUXX space:",
+        "why": "you received an invitation to an introduction on INFLUXX"
+      },
+      "revealConfirmation": {
+        "subject": "Introduction open — {reference}",
+        "preheader": "Your introduction {reference} is open.",
+        "title": "Your introduction is open",
+        "agent": "Your INFLUXX salesperson, who follows this introduction: {agent}.",
+        "terms": "You accepted version {version} of the INFLUXX terms of use on {acceptedAt, date, long} at {acceptedAt, time, short} ({timeZone}).",
+        "check": "If any of this information looks wrong to you, tell your salesperson from your INFLUXX space.",
+        "next": "All your exchanges with the other party and with your salesperson take place in INFLUXX.",
+        "linkLead": "To answer {agent} and follow this introduction, use your INFLUXX space:",
+        "why": "you accepted an introduction on INFLUXX"
+      },
+      "agentInstruction": {
+        "subject": "Introduction open: enter the thread — {reference}",
+        "preheader": "The introduction {reference} is open.",
+        "title": "An introduction you follow is open",
+        "instruction": "Enter the conversation thread from the INFLUXX back office to welcome both parties.",
+        "why": "you follow this introduction for INFLUXX"
+      },
+      "revealed": "Both parties accepted the introduction {reference} on {revealedAt, date, long} at {revealedAt, time, short} ({timeZone}).",
+      "parties": "Between the brand {brand} and the creator {creator}.",
+      "campaign": "Campaign: {campaign}.",
+      "campaignWithReference": "Campaign: {campaign} (reference {campaignReference}).",
+      "noCampaign": "Campaign: no campaign attached.",
+      "declineNeutral": {
+        "subject": "Introduction {reference}",
+        "preheader": "INFLUXX could not open this introduction.",
+        "title": "Introduction {reference}",
+        "body": "INFLUXX could not open this introduction.",
+        "why": "you received an invitation to an introduction on INFLUXX"
+      },
+      "expiryNeutral": {
+        "subject": "Introduction {reference}",
+        "preheader": "This introduction is closed.",
+        "title": "Introduction {reference}",
+        "body": "This introduction is closed.",
+        "why": "you received an invitation to an introduction on INFLUXX"
+      },
+      "rejectionMotivated": {
+        "request": {
+          "subject": "Your introduction request was not forwarded",
+          "preheader": "INFLUXX did not forward your request.",
+          "title": "Your request was not forwarded",
+          "body": "INFLUXX did not forward this request. {reason}",
+          "why": "you sent an introduction request to INFLUXX",
+          "reason": {
+            "off_brief": "This creator does not match what you describe.",
+            "motive_insufficient": "Your reason does not let us prepare the introduction. Tell us what you expect from this creator.",
+            "contact_details_in_text": "Your message contains an address, a number or a link. Exchanges with the creator take place in INFLUXX, once the introduction is open.",
+            "campaign_closed": "The campaign attached is no longer open.",
+            "creator_unavailable": "INFLUXX cannot follow up on this request at the moment.",
+            "duplicate": "An introduction is already under way with this creator.",
+            "account_unavailable": "INFLUXX cannot follow up on this request at the moment.",
+            "generic": "It cannot be forwarded as it stands."
+          }
+        },
+        "application": {
+          "subject": "Your application was not forwarded",
+          "preheader": "INFLUXX did not forward your application.",
+          "title": "Your application was not forwarded",
+          "body": "INFLUXX did not forward this application: {reason}.",
+          "why": "you applied to a campaign on INFLUXX",
+          "reason": {
+            "application_off_brief": "it does not match the campaign brief",
+            "application_contact_details": "it contains contact details, while everything happens in INFLUXX",
+            "application_motive_insufficient": "your motivation is not developed enough",
+            "application_formats_mismatch": "the proposed formats do not match the campaign",
+            "application_profile_outdated": "your profile is not up to date",
+            "application_audience_mismatch": "the audience of your profile does not match this campaign",
+            "application_already_in_progress": "a process is already under way for this campaign",
+            "application_unlawful_content": "its content does not comply with the terms of use",
+            "generic": "it cannot be forwarded as it stands"
+          }
+        }
+      }
+    },
     "transactional": {
       "why": "You are receiving this email because {reason}. This is not a marketing email."
     },

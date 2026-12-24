@@ -108,6 +108,13 @@ const RENDERED_TRANSACTIONAL_BODY_FIELDS = new Set([
  */
 const LINK_PATTERN =
   /<a[\s>]|href\s*=|[a-z][a-z0-9+.-]*:\/\/|mailto:|www\.|@|[a-z0-9-]\.[a-z]{2,}/i;
+/**
+ * D130: the only link an e-mail may carry, the detail page of an introduction on the public site: an
+ * http(s) origin, a language and a path of letters, hyphens, slashes and a uuid; nothing that needs
+ * escaping, no query, no fragment, no credentials.
+ */
+const ALLOWED_LINK_PATTERN =
+  /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?\/(fr|en)\/[a-z/-]+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type BrevoContactBody = {
   email: string;
@@ -283,10 +290,26 @@ export function checkTransactionalOutput(
  */
 export function checkRenderedTransactionalOutput(
   body: Record<string, unknown>,
+  allowedLink: string | null = null,
 ): string[] {
+  // D130 (amending D69 point 2): an introduction e-mail may carry ONE link, the detail page on the
+  // public site, exactly as its renderer writes it (the anchor in the html, the address in the text);
+  // only those exact forms are set aside, never in the subject, and anything else is still refused.
+  const allowed =
+    allowedLink !== null && ALLOWED_LINK_PATTERN.test(allowedLink)
+      ? allowedLink
+      : null;
+  const stripped = (name: string, value: string): string =>
+    allowed === null || name === "subject"
+      ? value
+      : value
+          .replaceAll(`<a href="${allowed}">${allowed}</a>`, "")
+          .replaceAll(allowed, "");
   const linked = ["subject", "htmlContent", "textContent"].filter((name) => {
     const value = body[name];
-    return typeof value === "string" && LINK_PATTERN.test(value);
+    return (
+      typeof value === "string" && LINK_PATTERN.test(stripped(name, value))
+    );
   });
   return [
     ...outside(Object.keys(body), RENDERED_TRANSACTIONAL_BODY_FIELDS),

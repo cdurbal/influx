@@ -6,6 +6,7 @@
 // worker (taken back, or by another instance).
 import { sql } from "drizzle-orm";
 import type { BusinessRole, Transaction } from "../../db/index.ts";
+import type { IntroductionEmailFacts } from "../introductions/introduction-email.ts";
 
 export type OutboxDestination =
   "brevo_contact" | "apollo_contact" | "brevo_transactional";
@@ -1048,6 +1049,71 @@ export async function readBrevoCampaignDecision(
         memberMessage: row.member_message,
         fieldCode: row.field_code,
         preferredLanguage: row.preferred_language,
+      };
+}
+
+/**
+ * The facts of an introduction e-mail line in processing for this worker (0429,
+ * matching.introduction_email_context): kind, side, stage and language of its journal line, the
+ * recipient's time zone, reference and origin, and the names of a revealed introduction only. null:
+ * the line has no journal line. Never an address, an amount nor a text of a party.
+ */
+export async function readIntroductionEmailFacts(
+  tx: Transaction,
+  lineId: string,
+  worker: string,
+): Promise<IntroductionEmailFacts | null> {
+  const rows = await tx.execute<{
+    introduction_id: string;
+    email_kind: string;
+    recipient_side: string;
+    reminder_stage: number | null;
+    locale: string;
+    time_zone: string | null;
+    reference: string;
+    origin: string;
+    campaign_title: string | null;
+    campaign_reference: string | null;
+    rejection_reason_code: string | null;
+    revealed_at: string | null;
+    brand_name: string | null;
+    creator_alias: string | null;
+    agent_first_name: string | null;
+    terms_version_label: string | null;
+    terms_accepted_at: string | null;
+  }>(
+    sql`select introduction_id::text as introduction_id, email_kind, recipient_side,
+               reminder_stage, locale, time_zone, reference, origin, campaign_title,
+               campaign_reference, rejection_reason_code,
+               to_char(revealed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                 as revealed_at,
+               brand_name, creator_alias, agent_first_name, terms_version_label,
+               to_char(terms_accepted_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                 as terms_accepted_at
+          from matching.introduction_email_context(${lineId}::bigint, ${worker}::text)`,
+  );
+  const row = rows[0];
+  return row === undefined
+    ? null
+    : {
+        introductionId: row.introduction_id,
+        emailKind: row.email_kind,
+        recipientSide: row.recipient_side,
+        reminderStage:
+          row.reminder_stage === null ? null : Number(row.reminder_stage),
+        locale: row.locale,
+        timeZone: row.time_zone,
+        reference: row.reference,
+        origin: row.origin,
+        campaignTitle: row.campaign_title,
+        campaignReference: row.campaign_reference,
+        rejectionReasonCode: row.rejection_reason_code,
+        revealedAt: row.revealed_at,
+        brandName: row.brand_name,
+        creatorAlias: row.creator_alias,
+        agentFirstName: row.agent_first_name,
+        termsVersionLabel: row.terms_version_label,
+        termsAcceptedAt: row.terms_accepted_at,
       };
 }
 

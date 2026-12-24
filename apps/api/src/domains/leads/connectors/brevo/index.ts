@@ -76,6 +76,13 @@
 // (leads.read_campaign_attributes, 0310), read on every rewrite of the contact; campaign.published
 // is skipped no_consent without marketing consent, as lead.created is, never counted as a failure
 // (CA71).
+// introduction.* (16 §K, RG93; 13 RG78, RG81, RG88, RG94, RG111; L4D line 04): the seven e-mails of an
+// introduction, written from the facts read at consumption (matching.introduction_email_context, 0429)
+// in the language recorded with the send (16 RG101), never from the payload: a fact required and absent
+// (a name, the agent, the recipient's CGU, the public site origin) is a visible failure, and so is a
+// line without its journal line. They carry ONE link, the detail page on the public site (D130), set
+// aside by the output check in its exact form; the drain reports status and messageId to
+// matching.introduction_emails (0428), and a final failure of reveal_confirmation raises AL10.
 // What leaves for the drain is names and verdicts; the values stay in the closure of `send`.
 import {
   UNIDENTIFIED_USER_AGENT,
@@ -90,6 +97,13 @@ import { renderWelcomeEmail } from "../../../identity/welcome-email.ts";
 import { renderErasureCompletedEmail } from "../../../privacy/erasure-completed-email.ts";
 import type { ErasureNotificationSubject } from "../../../privacy/erasure-notification-subject.ts";
 import { renderExportReadyEmail } from "../../../privacy/export-ready-email.ts";
+import {
+  INTRODUCTION_EMAIL_CODES,
+  introductionEmailInputOf,
+  renderIntroductionEmail,
+  type IntroductionEmailCode,
+  type IntroductionEmailFacts,
+} from "../../../introductions/introduction-email.ts";
 import {
   campaignDecisionEmailCodeOf,
   campaignFieldOf,
@@ -204,6 +218,7 @@ export const WORKER_RENDERED_EMAILS = [
   "verification.reconfirm_required",
   "verification.agent_opened_notice",
   "campaign.decision",
+  ...INTRODUCTION_EMAIL_CODES,
 ] as const;
 
 type RenderedEmailCode = (typeof WORKER_RENDERED_EMAILS)[number];
@@ -215,7 +230,7 @@ type RenderedEmailCode = (typeof WORKER_RENDERED_EMAILS)[number];
  */
 type AccountEmailCode = Exclude<
   RenderedEmailCode,
-  "privacy.erasure_completed" | "campaign.decision"
+  "privacy.erasure_completed" | "campaign.decision" | IntroductionEmailCode
 >;
 
 /** Sender name of the transactional flow (16 RG156). */
@@ -231,6 +246,11 @@ export type BrevoConnectorSettings = {
   senderTransactional: string | null;
   /** BREVO_SUPPRESSION_LIST_ID: the marketing exclusion list (16 RG45), or none. */
   suppressionListId: number | null;
+  /**
+   * INFLUX_PUBLIC_SITE_URL: the origin of the only link of an introduction e-mail (D130); absent, those
+   * that carry it fail public_site_url_missing, visibly.
+   */
+  publicSiteUrl?: string | null;
 };
 
 export type BrevoSubjectReader = (
@@ -291,6 +311,14 @@ export type BrevoCampaignDecisionReader = (
 ) => Promise<BrevoCampaignDecision | null>;
 
 /**
+ * The facts of an introduction e-mail line (0429): kind, side, language, reference, and the names of a
+ * revealed introduction only; never an address, an amount nor a text of a party.
+ */
+export type IntroductionEmailReader = (
+  line: ClaimedLine,
+) => Promise<IntroductionEmailFacts | null>;
+
+/**
  * The campaigns of the brand of a contact line (0310; 09 RG104): read only for an advertiser, in its
  * own short transaction; null when the account holds no brand profile.
  */
@@ -335,6 +363,8 @@ export type BrevoConnectorDependencies = {
   readCampaignDecision: BrevoCampaignDecisionReader;
   /** Reads the campaigns of the brand of a contact line (0310), its own transaction. */
   readCampaignAttributes: CampaignAttributesReader;
+  /** Reads the facts of an introduction e-mail line (0429), its own transaction. */
+  readIntroductionEmail: IntroductionEmailReader;
   /** Reads the contact of an erased account on an account.deleted line (0136), its own transaction. */
   readErasureSubject: BrevoErasureSubjectReader;
   /** Reads the live brand profile of a contact line (0212), its own transaction. */
@@ -561,6 +591,7 @@ export function createBrevoConnectors(
     recipient: string,
     email: RenderedEmail,
     locale: ReturnType<typeof languageOf>,
+    allowedLink: string | null = null,
   ): Preparation {
     const body = {
       sender: { name: SENDER_NAME, email: settings.senderTransactional },
@@ -570,7 +601,7 @@ export function createBrevoConnectors(
       textContent: email.text,
       tags: [code],
     };
-    const rejected = checkRenderedTransactionalOutput(body);
+    const rejected = checkRenderedTransactionalOutput(body, allowedLink);
     if (rejected.length === 0 && redirected(recipient)) {
       return { kind: "skip", reason: "skipped_non_production" };
     }
@@ -1478,6 +1509,41 @@ export function createBrevoConnectors(
     },
   };
 
+  /**
+   * introduction.* (L4D line 04): the facts of the line's journal line, never the payload; the code of
+   * the payload must be its kind's, the language is the one recorded with the send (16 RG101).
+   */
+  async function introductionEmail(
+    line: ClaimedLine,
+    code: IntroductionEmailCode,
+    subject: BrevoSubject,
+  ): Promise<Preparation> {
+    const facts = await dependencies.readIntroductionEmail(line);
+    if (facts === null) {
+      // No journal line behind the queue line: nothing to write, visible, never guessed.
+      return { kind: "fail", errorCode: "introduction_email_not_found" };
+    }
+    if (`introduction.${facts.emailKind}` !== code) {
+      return { kind: "fail", errorCode: "introduction_email_mismatch" };
+    }
+    const prepared = introductionEmailInputOf(
+      facts,
+      settings.publicSiteUrl ?? null,
+    );
+    if ("errorCode" in prepared) {
+      return { kind: "fail", errorCode: prepared.errorCode };
+    }
+    const { input } = prepared;
+    return rendered(
+      line,
+      code,
+      subject.email,
+      renderIntroductionEmail(input),
+      input.locale,
+      "link" in input ? input.link : null,
+    );
+  }
+
   const transactional: Connector = {
     destination: "brevo_transactional",
     hasCredentials: hasCredentials && settings.senderTransactional !== null,
@@ -1485,6 +1551,25 @@ export function createBrevoConnectors(
       if (line.payload.email_code === "privacy.erasure_completed") {
         // Before the account step: the account is erased by construction.
         return erasureCompleted(line);
+      }
+      if (line.payload.email_code === "introduction.agent_instruction") {
+        // RG81: its recipient is the owner agent, an account without a business role, bound by the
+        // journal line (introduction_emails_agent_instruction_side, 0406); active only.
+        if (state.account === null) {
+          return { kind: "skip", reason: "account_absent" };
+        }
+        if (state.account.status !== "active") {
+          return { kind: "skip", reason: "account_not_active" };
+        }
+        const agentSubject = await dependencies.readSubject(line);
+        if (agentSubject === null) {
+          return { kind: "skip", reason: "account_absent" };
+        }
+        return introductionEmail(
+          line,
+          "introduction.agent_instruction",
+          agentSubject,
+        );
       }
       const skipped = accountSkip(state.account);
       if (skipped !== null || state.account === null) {
@@ -1511,6 +1596,9 @@ export function createBrevoConnectors(
       const subject = await dependencies.readSubject(line);
       if (subject === null) {
         return { kind: "skip", reason: "account_absent" };
+      }
+      if ((INTRODUCTION_EMAIL_CODES as readonly string[]).includes(code)) {
+        return introductionEmail(line, code as IntroductionEmailCode, subject);
       }
       return RENDERERS[code as AccountEmailCode](line, account, subject);
     },

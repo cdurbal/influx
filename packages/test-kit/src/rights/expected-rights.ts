@@ -9101,10 +9101,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ...["influx_agent", "influx_admin"].map(
     (role) => `${role}|table|matching.introduction_emails|SELECT`,
   ),
-  ...["id", "locale"].map(
-    (column) =>
-      `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT`,
-  ),
+  "influx_intro_owner|column|matching.introduction_emails.id|INSERT",
+  // 0429 adds SELECT (the language recorded with the send, read by the e-mail context, 16 RG101)
+  "influx_intro_owner|column|matching.introduction_emails.locale|INSERT,SELECT",
   // 0428 adds SELECT to the three below (the stage reached, the line held by a queue event)
   ...["recipient_side", "reminder_stage", "outbox_event_id"].map(
     (column) =>
@@ -9771,6 +9770,18 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introduction_emails.status|SELECT,UPDATE",
     "matching.introduction_emails.provider_message_id|UPDATE",
     "matching.introduction_emails.failure_code|UPDATE",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0429 (L4D line 04, l4d/modele.md §6, D130): the worker reads the facts of an introduction e-mail
+  // through one door owned by influx_intro_owner, which reads the recipient's time zone and the state
+  // and holder of its own kind of queue line (the names: policies carrying the reveal, rows only)
+  ...["influx_worker", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.introduction_email_context(bigint,text)|EXECUTE`,
+  ),
+  ...[
+    "identity.accounts.timezone|SELECT",
+    "leads.outbox_events.status|SELECT",
+    "leads.outbox_events.locked_by|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
@@ -10562,4 +10573,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.introduction_acceptance_alerts()": "influx_intro_owner",
   "matching.record_introduction_email_outcome(bigint,leads.email_send_status,text,text)":
     "influx_intro_owner",
+  // 0429 (L4D line 04): the facts of an introduction e-mail, for the worker
+  "matching.introduction_email_context(bigint,text)": "influx_intro_owner",
 };

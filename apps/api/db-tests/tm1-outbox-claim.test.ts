@@ -1840,6 +1840,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "leads.recover_stale_outbox_lines(integer)",
       // 0428 (L4D line 03): E-4, the closure at the deadline and the reminders of a silent party
       "matching.expire_unanswered_introductions(uuid,smallint)",
+      // 0429 (L4D line 04): the facts of an introduction e-mail
+      "matching.introduction_email_context(bigint,text)",
       "matching.send_acceptance_reminders(uuid,smallint)",
       // 0147 (J9 commit 8, D60): the admin recipients of the technical alerts, the round of the scope worker
       "ops.admin_alert_recipients()",

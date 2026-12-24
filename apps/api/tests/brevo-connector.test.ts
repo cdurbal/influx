@@ -263,6 +263,7 @@ function connectors(setup: Setup = {}): {
         return Promise.resolve(setup.badge === undefined ? null : setup.badge);
       },
       readCampaignDecision: () => Promise.resolve(null),
+      readIntroductionEmail: () => Promise.resolve(null),
       readCampaignAttributes: () => Promise.resolve(null),
       ...(setup.mapContact === undefined
         ? {}

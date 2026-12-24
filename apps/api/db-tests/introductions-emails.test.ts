@@ -909,7 +909,7 @@ describe("L4A-T6 the journal itself (04 §5.6, §10.4; 13 RG79, RG80)", () => {
     expect(outcome.foreignKey).toEqual({ action: "a" });
   });
 
-  it("L4A-T6 leaves the seven codes unrendered by the worker before L4D (template_not_supported, no call) and declares the journal with exactly its columns (TM11)", async () => {
+  it("L4A-T6 the seven codes are rendered by the worker since L4D line 04 (they were template_not_supported before) and the journal declares exactly its columns (TM11)", async () => {
     const catalogue = await scenario(
       (tx) => tx<{ columns: string[] }[]>`
         select array_agg(a.attname::text order by a.attname) as columns
@@ -920,7 +920,10 @@ describe("L4A-T6 the journal itself (04 §5.6, §10.4; 13 RG79, RG80)", () => {
     const rendered = KINDS.map((kind) => `introduction.${kind}`).filter(
       (code) => (WORKER_RENDERED_EMAILS as readonly string[]).includes(code),
     );
-    expect(rendered).toEqual([]);
+    // L4D line 04: every code of the catalogue is written by the worker (it was none before L4D)
+    expect([...rendered].sort()).toEqual(
+      KINDS.map((kind) => `introduction.${kind}`).sort(),
+    );
     const columns = catalogue[0]?.columns ?? [];
     expect([...(matchingColumns().introduction_emails ?? [])].sort()).toEqual(
       [...columns].sort(),

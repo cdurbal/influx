@@ -609,6 +609,101 @@
         }
       }
     },
+    "introduction": {
+      "reference": "Référence : {reference}",
+      "invitation": {
+        "subject": "Une mise en relation vous est proposée sur INFLUXX — {reference}",
+        "preheader": "Un commercial INFLUXX vous invite à une mise en relation.",
+        "title": "Une mise en relation vous attend",
+        "body": "Un commercial INFLUXX vous invite à une mise en relation. Prenez connaissance de l'invitation dans votre espace INFLUXX, puis acceptez-la ou déclinez-la.",
+        "next": "Sans réponse de votre part dans le délai indiqué sur l'invitation, la mise en relation sera clôturée.",
+        "linkLead": "Votre invitation, dans votre espace INFLUXX :",
+        "why": "une invitation à une mise en relation vous a été adressée sur INFLUXX"
+      },
+      "reminder": {
+        "subject": "Rappel : une mise en relation attend votre réponse — {reference}",
+        "preheader": "Une invitation de mise en relation attend toujours votre réponse.",
+        "title": "Une invitation attend votre réponse",
+        "body": "Vous n'avez pas encore répondu à une invitation de mise en relation. Acceptez-la ou déclinez-la depuis votre espace INFLUXX.",
+        "next": "Sans réponse de votre part dans le délai indiqué sur l'invitation, la mise en relation sera clôturée.",
+        "linkLead": "Votre invitation, dans votre espace INFLUXX :",
+        "why": "une invitation à une mise en relation vous a été adressée sur INFLUXX"
+      },
+      "revealConfirmation": {
+        "subject": "Mise en relation ouverte — {reference}",
+        "preheader": "Votre mise en relation {reference} est ouverte.",
+        "title": "Votre mise en relation est ouverte",
+        "agent": "Votre commercial INFLUXX, qui suit cette mise en relation : {agent}.",
+        "terms": "Vous avez accepté la version {version} des conditions générales d'utilisation d'INFLUXX le {acceptedAt, date, long} à {acceptedAt, time, short} ({timeZone}).",
+        "check": "Si l'une de ces informations vous paraît inexacte, dites-le à votre commercial depuis votre espace INFLUXX.",
+        "next": "Tous vos échanges avec l'autre partie et avec votre commercial se font dans INFLUXX.",
+        "linkLead": "Pour répondre à {agent} et suivre cette mise en relation, utilisez votre espace INFLUXX :",
+        "why": "vous avez accepté une mise en relation sur INFLUXX"
+      },
+      "agentInstruction": {
+        "subject": "Mise en relation ouverte : entrez dans le fil — {reference}",
+        "preheader": "La mise en relation {reference} est ouverte.",
+        "title": "Une mise en relation que vous suivez est ouverte",
+        "instruction": "Entrez dans le fil de la conversation depuis le backoffice INFLUXX pour accueillir les deux parties.",
+        "why": "vous suivez cette mise en relation pour INFLUXX"
+      },
+      "revealed": "Les deux parties ont accepté la mise en relation {reference} le {revealedAt, date, long} à {revealedAt, time, short} ({timeZone}).",
+      "parties": "Entre la marque {brand} et le créateur {creator}.",
+      "campaign": "Campagne : {campaign}.",
+      "campaignWithReference": "Campagne : {campaign} (référence {campaignReference}).",
+      "noCampaign": "Campagne : aucune campagne rattachée.",
+      "declineNeutral": {
+        "subject": "Mise en relation {reference}",
+        "preheader": "INFLUXX n'a pas pu ouvrir cette mise en relation.",
+        "title": "Mise en relation {reference}",
+        "body": "INFLUXX n'a pas pu ouvrir cette mise en relation.",
+        "why": "une invitation à une mise en relation vous a été adressée sur INFLUXX"
+      },
+      "expiryNeutral": {
+        "subject": "Mise en relation {reference}",
+        "preheader": "Cette mise en relation est clôturée.",
+        "title": "Mise en relation {reference}",
+        "body": "Cette mise en relation est clôturée.",
+        "why": "une invitation à une mise en relation vous a été adressée sur INFLUXX"
+      },
+      "rejectionMotivated": {
+        "request": {
+          "subject": "Votre demande de mise en relation n'a pas été transmise",
+          "preheader": "INFLUXX n'a pas transmis votre demande.",
+          "title": "Votre demande n'a pas été transmise",
+          "body": "INFLUXX n'a pas transmis cette demande. {reason}",
+          "why": "vous avez adressé une demande de mise en relation à INFLUXX",
+          "reason": {
+            "off_brief": "Ce créateur ne correspond pas à ce que vous décrivez.",
+            "motive_insufficient": "Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur.",
+            "contact_details_in_text": "Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte.",
+            "campaign_closed": "La campagne rattachée n'est plus ouverte.",
+            "creator_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
+            "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
+            "account_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
+            "generic": "Elle ne peut pas être transmise en l'état."
+          }
+        },
+        "application": {
+          "subject": "Votre candidature n'a pas été transmise",
+          "preheader": "INFLUXX n'a pas transmis votre candidature.",
+          "title": "Votre candidature n'a pas été transmise",
+          "body": "INFLUXX n'a pas transmis cette candidature : {reason}.",
+          "why": "vous avez candidaté à une campagne sur INFLUXX",
+          "reason": {
+            "application_off_brief": "elle ne correspond pas au brief de la campagne",
+            "application_contact_details": "elle contient des coordonnées, alors que tout se passe dans INFLUXX",
+            "application_motive_insufficient": "votre motivation n'est pas assez développée",
+            "application_formats_mismatch": "les formats proposés ne correspondent pas à la campagne",
+            "application_profile_outdated": "votre profil n'est pas à jour",
+            "application_audience_mismatch": "l'audience de votre profil ne correspond pas à cette campagne",
+            "application_already_in_progress": "une démarche est déjà en cours pour cette campagne",
+            "application_unlawful_content": "son contenu ne respecte pas les conditions d'utilisation",
+            "generic": "elle ne peut pas être transmise en l'état"
+          }
+        }
+      }
+    },
     "transactional": {
       "why": "Vous recevez cet e-mail parce que {reason}. Il ne s'agit pas d'un e-mail commercial."
     },

@@ -232,6 +232,7 @@ async function turn(): Promise<number> {
       readBadgeEmail: () => Promise.resolve(null),
       readVerifiedBadge: () => Promise.resolve(null),
       readCampaignDecision: () => Promise.resolve(null),
+      readIntroductionEmail: () => Promise.resolve(null),
       readCampaignAttributes: () => Promise.resolve(null),
       logger,
     },
