@@ -85,6 +85,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-02 (T1.3 before 1, T1.3 after 1, T1.6 after 1, another account 1, erased party 1, T4 1): the
   // revealed party of both sides, 0427
   "db-tests/matching-intro-revealed-reads.test.ts": 6,
+  // L4D-03 (X1 reminders 6, X1 closure 3, doors 2, X2 AL6 1, AL10 1, inactive 1, drain 1, outcome door 1): the
+  // reminders, the closure at the deadline, AL6 and AL10, 0428
+  "db-tests/matching-intro-expiry.test.ts": 16,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

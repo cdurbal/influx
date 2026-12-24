@@ -756,6 +756,10 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // 0421 (L4C-01): AL3, an orphaned claim, for its former holder and the admins past 30 min
       ["AL3", "etat", ["lock_holder", "admin"]],
       ["AL5", "etat", ["agent", "admin"]],
+      // 0428 (L4D line 03, l4d/modele.md §5): AL6 (A4), a silent party past a reminder stage, for
+      // the owner agent; AL10 (A8), a reveal confirmation failed, for the owner agent and the admins
+      ["AL6", "etat", ["owner_agent"]],
+      ["AL10", "etat", ["owner_agent", "admin"]],
       // 0321 (L3E-10): the volume of the creator search (I-9), a state alert for the admins
       ["AL21", "etat", ["admin"]],
       // 0331 (L3G-07): AL22, the brand searches blocked by k (10 RG86)

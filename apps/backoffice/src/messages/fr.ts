@@ -2034,6 +2034,8 @@ export const messages = {
           campaign_closure: "Clôture automatique des campagnes",
           supply_counters: "Compteurs de masse critique",
           application_draft_purge: "Purge des brouillons de candidature",
+          introduction_acceptance_deadlines:
+            "Relances et expiration des mises en relation",
         },
         outcomes: {
           succeeded: "réussie",

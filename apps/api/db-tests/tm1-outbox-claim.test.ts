@@ -1770,7 +1770,7 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
     expect(create).toEqual({ leads: false, identity: false });
   });
 
-  it("influx_worker holds no table right: USAGE on audit, leads, ops and social (0414), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
+  it("influx_worker holds no table right: USAGE on audit, leads, matching (0428), ops and social (0414), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
     const schemas = OUR_SCHEMAS as unknown as string[];
     const relations = await migration<{ name: string }[]>`
       select c.oid::regclass::text as name
@@ -1793,6 +1793,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
     expect(usage.map((row) => row.name)).toEqual([
       "audit",
       "leads",
+      // 0428 (L4D line 03): the two doors of the acceptance deadlines, nothing on a table
+      "matching",
       "ops",
       "social",
     ]);
@@ -1836,6 +1838,9 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "leads.read_verified_badge(bigint,text)",
       "leads.record_brevo_reconciliation_event(text,timestamp with time zone,text,text,uuid,bigint,bigint,text)",
       "leads.recover_stale_outbox_lines(integer)",
+      // 0428 (L4D line 03): E-4, the closure at the deadline and the reminders of a silent party
+      "matching.expire_unanswered_introductions(uuid,smallint)",
+      "matching.send_acceptance_reminders(uuid,smallint)",
       // 0147 (J9 commit 8, D60): the admin recipients of the technical alerts, the round of the scope worker
       "ops.admin_alert_recipients()",
       "ops.begin_alert_round(text)",

@@ -9101,15 +9101,14 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ...["influx_agent", "influx_admin"].map(
     (role) => `${role}|table|matching.introduction_emails|SELECT`,
   ),
-  ...[
-    "id",
-    "recipient_side",
-    "reminder_stage",
-    "locale",
-    "outbox_event_id",
-  ].map(
+  ...["id", "locale"].map(
     (column) =>
       `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT`,
+  ),
+  // 0428 adds SELECT to the three below (the stage reached, the line held by a queue event)
+  ...["recipient_side", "reminder_stage", "outbox_event_id"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT,SELECT`,
   ),
   // 0426 adds SELECT to the three below (the instant of the session's own invitation line)
   ...["introduction_id", "recipient_account_id", "email_kind"].map(
@@ -9250,7 +9249,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.declined_at|SELECT,UPDATE",
     "matching.introductions.declined_by_account_id|SELECT,UPDATE",
     "matching.introductions.declining_side|SELECT,UPDATE",
-    "matching.introductions.expiry_reason|SELECT",
+    // 0428 adds UPDATE (the closure at the deadline writes its sub-reason)
+    "matching.introductions.expiry_reason|SELECT,UPDATE",
     "matching.introductions.id|INSERT,SELECT",
     // 0426 adds SELECT (the motif of a proposal, quoted in the invitation)
     "matching.introductions.origin_reason|INSERT,SELECT",
@@ -9739,6 +9739,39 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_intro_owner|column|profiles.advertiser_contact_details.${column}|SELECT`,
   ),
+  // 0428 (L4D line 03, l4d/modele.md §4, §5): the worker calls the two doors of the deadlines
+  // (USAGE on matching, nothing on a table); agents and admins read the counters of AL6 and AL10;
+  // the leads definer records the outcome of an introduction e-mail from the drain; influx_intro_owner
+  // owns the five, reads the open run of its task, writes the sub-reason and the outcome of a line
+  "influx_worker|schema|matching|USAGE",
+  "influx_leads_definer|schema|matching|USAGE",
+  ...[
+    "matching.send_acceptance_reminders(uuid,smallint)",
+    "matching.expire_unanswered_introductions(uuid,smallint)",
+  ].flatMap((name) =>
+    ["influx_worker", "influx_intro_owner"].map(
+      (role) => `${role}|function|${name}|EXECUTE`,
+    ),
+  ),
+  ...["influx_agent", "influx_admin", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.introduction_acceptance_alerts()|EXECUTE`,
+  ),
+  ...["influx_leads_definer", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.record_introduction_email_outcome(bigint,leads.email_send_status,text,text)|EXECUTE`,
+  ),
+  "influx_intro_owner|function|matching.acceptance_parties(uuid)|EXECUTE",
+  "influx_intro_owner|schema|ops|USAGE",
+  ...["id", "attempt", "finished_at", "task_code"].map(
+    (column) => `influx_intro_owner|column|ops.periodic_runs.${column}|SELECT`,
+  ),
+  ...[
+    "matching.introduction_emails.failed_at|SELECT",
+    "matching.introduction_emails.status|SELECT,UPDATE",
+    "matching.introduction_emails.provider_message_id|UPDATE",
+    "matching.introduction_emails.failure_code|UPDATE",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10522,4 +10555,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",
   // 0427 (L4D line 02): the other party of a revealed introduction
   "matching.read_revealed_party(uuid)": "influx_intro_owner",
+  // 0428 (L4D line 03): the reminders, the closure at the deadline, AL6 and AL10, the outcome of a send
+  "matching.send_acceptance_reminders(uuid,smallint)": "influx_intro_owner",
+  "matching.expire_unanswered_introductions(uuid,smallint)":
+    "influx_intro_owner",
+  "matching.introduction_acceptance_alerts()": "influx_intro_owner",
+  "matching.record_introduction_email_outcome(bigint,leads.email_send_status,text,text)":
+    "influx_intro_owner",
 };

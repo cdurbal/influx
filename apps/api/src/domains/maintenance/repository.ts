@@ -10,7 +10,8 @@ import { STORAGE_BUCKETS, type StorageBucket } from "../../platform/storage.ts";
  * The closed list of ops.periodic_task (0117; data_export_purge: 0136, J8 commit 8; ops_retention:
  * 0147, J9 commit 8; storage_purge: 0205, L2B commit 09; verification_expiry: 0223, L2E commit 07;
  * badge_lifecycle: 0230, L2F commit 05; campaign_closure: 0309, L3C commit 04, its runner L3C
- * commit 06; supply_counters: 0331, L3G commit 07; application_draft_purge: 0418, L4B line 01).
+ * commit 06; supply_counters: 0331, L3G commit 07; application_draft_purge: 0418, L4B line 01;
+ * introduction_acceptance_deadlines: 0428, L4D line 03, its runner L4D line 05).
  */
 export const PERIODIC_TASKS = [
   "brevo_reconciliation",
@@ -24,6 +25,7 @@ export const PERIODIC_TASKS = [
   "campaign_closure",
   "supply_counters",
   "application_draft_purge",
+  "introduction_acceptance_deadlines",
 ] as const;
 export type PeriodicTask = (typeof PERIODIC_TASKS)[number];
 
