@@ -298,6 +298,75 @@ test("L3D-E1: a creator reaches the feed by the column in English at 1 440 px: t
   });
 });
 
+test("D129 (3), tester review F4: a filtered search goes through the real relay to the API, accepted, and its results follow the seed: « Produit envoyé » keeps the four campaigns, a topic they lack removes them (11 RG27, RG29, RG35)", async ({
+  page,
+}) => {
+  const fr = frCampaign.feed;
+  const { tag, titles } = await seedFeed(page);
+  await signInAsCreator(page, "fr");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // No route is simulated: each search is read as the browser sent it to the Next relay and as the API answered it.
+  const searched = () =>
+    page.waitForResponse(
+      (response) =>
+        FEED_PATH.test(new URL(response.url()).pathname) &&
+        response.request().method() === "POST",
+    );
+  const read = async (answer: Promise<Response>) => {
+    const response = await answer;
+    expect(response.url().startsWith(WEB_ORIGIN), response.url()).toBe(true);
+    expect(response.request().headers()["content-type"]).toContain(
+      "application/json",
+    );
+    expect(response.status(), await response.text()).toBe(200);
+    return {
+      body: response.request().postDataJSON() as FeedBody,
+      total: ((await response.json()) as { total: number }).total,
+    };
+  };
+  const all = [titles.greyed, titles.charlie, titles.bravo, titles.alpha];
+
+  const arrival = searched();
+  await open(page, "/fr/campagnes");
+  const unfiltered = await read(arrival);
+  expect(unfiltered.body.filters).toEqual({});
+  await expect.poll(() => ownTitles(page, tag)).toEqual(all);
+
+  // « Produit envoyé »: every campaign of the seed sends its product, so the four stay, among fewer or as many.
+  const bar = page.getByRole("group", { name: fr.filters.title });
+  const productSent = bar.getByRole("button", {
+    name: fr.filters.productSent,
+  });
+  const sentAnswer = searched();
+  await productSent.click();
+  const sent = await read(sentAnswer);
+  expect(sent.body.filters).toEqual({ productSent: true });
+  await expect(productSent).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/fr\/campagnes\?product=1$/);
+  expect(sent.total).toBeLessThanOrEqual(unfiltered.total);
+  await expect.poll(() => ownTitles(page, tag)).toEqual(all);
+  await expect(page.locator("[data-feed-count]")).toHaveAttribute(
+    "data-feed-count",
+    String(sent.total),
+  );
+
+  // A topic the seed lacks (« Cuisine et gastronomie », the campaigns are « Beauté »), from the dialog: the four leave,
+  // so the count loses them at least.
+  await bar.getByRole("button", { name: new RegExp(fr.filters.open) }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("group", { name: fr.filters.topics })
+    .getByRole("checkbox", { name: frBrandProfile.reference.topic.food })
+    .check();
+  const topicAnswer = searched();
+  await dialog.getByRole("button", { name: fr.filters.apply }).click();
+  const topic = await read(topicAnswer);
+  await expect(dialog).toHaveCount(0);
+  expect(topic.body.filters).toEqual({ topics: ["food"], productSent: true });
+  expect(topic.total).toBeLessThanOrEqual(sent.total - all.length);
+  await expect.poll(() => ownTitles(page, tag)).toEqual([]);
+});
+
 /** A card of the feed as the API serves it, numbered; the first one closes tomorrow. */
 function mockCard(n: number, tomorrow: string) {
   return {
