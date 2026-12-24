@@ -83,6 +83,7 @@ import {
   PHOTO_EFFECT_READERS,
   PHOTO_SCRIM,
   PHOTO_SCRIM_PAIRS,
+  PHOTO_SCRIM_SOFT,
   PHOTO_SCRIM_STRONG,
   PHOTO_WORST,
   ROLE_COLOR_COMPONENTS,
@@ -412,12 +413,12 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
       findKeoTrapViolations(
         tokens.replace(
           "--effect-photo-scrim-soft: transparent;",
-          "--effect-photo-scrim-soft: color-mix(in srgb, var(--color-surface-page) 45%, transparent);",
+          "--effect-photo-scrim-soft: color-mix(in srgb, var(--color-surface-page) 50%, transparent);",
         ),
         KEO_COLOR_MIX,
       ),
     ).toEqual([
-      '--effect-photo-scrim-soft: "color-mix(in srgb, var(--color-surface-page) 45%, transparent)" outside the tokens of RK-A (not in the KEO block)',
+      '--effect-photo-scrim-soft: "color-mix(in srgb, var(--color-surface-page) 50%, transparent)" outside the tokens of RK-A (not in the KEO block)',
     ]);
     expect(
       findKeoTrapViolations(
@@ -499,40 +500,55 @@ describe("G3d: contrasts and success hue, per charter (20 §11.3, §11.4)", () =
   });
 
   // RUA-T2 (RU-04, D88): the text of a badge or a counter on the scrims of 82 and 75 %, over the
-  // lightest photo. The 45 % scrim is a decor without text: no pair, but it must stay under it.
-  it("holds the primary text on the scrims of 82 and 75 % laid over a white photo (RU-04)", () => {
-    const keo = effectiveTokens(tokens, "keo");
-    const both = withMixOver(
+  // lightest photo. Changed for the tester review F3 of D129: the glyph of a network chip, on the soft
+  // scrim, carries information, so the soft scrim (raised from 45 to 50 %) is held at 3:1 too.
+  it("holds the primary text on the scrims of 82 and 75 % and a glyph on the one of 50 %, laid over a white photo (RU-04)", () => {
+    const scrimsOver = (css: string) =>
       withMixOver(
-        keo,
-        "--effect-photo-scrim-strong",
+        withMixOver(
+          withMixOver(
+            effectiveTokens(css, "keo"),
+            "--effect-photo-scrim-strong",
+            PHOTO_WORST,
+            PHOTO_SCRIM_STRONG,
+          ),
+          "--effect-photo-scrim",
+          PHOTO_WORST,
+          PHOTO_SCRIM,
+        ),
+        "--effect-photo-scrim-soft",
         PHOTO_WORST,
-        PHOTO_SCRIM_STRONG,
-      ),
-      "--effect-photo-scrim",
-      PHOTO_WORST,
-      PHOTO_SCRIM,
-    );
-    expect(findTokenPairFailures(both, PHOTO_SCRIM_PAIRS)).toEqual([]);
+        PHOTO_SCRIM_SOFT,
+      );
+    expect(
+      findTokenPairFailures(scrimsOver(tokens), PHOTO_SCRIM_PAIRS),
+    ).toEqual([]);
     // A scrim down to 45 % no longer carries the text: the pairs see it (negative case).
-    const light = withMixOver(
-      withMixOver(
-        effectiveTokens(
+    expect(
+      findTokenPairFailures(
+        scrimsOver(
           withKeoDeclaration(
             tokens,
             "--effect-photo-scrim-strong: color-mix(in srgb, var(--color-surface-page) 45%, transparent);",
           ),
-          "keo",
         ),
-        "--effect-photo-scrim-strong",
-        PHOTO_WORST,
-        PHOTO_SCRIM_STRONG,
+        PHOTO_SCRIM_PAIRS,
       ),
-      "--effect-photo-scrim",
-      PHOTO_WORST,
-      PHOTO_SCRIM,
-    );
-    expect(findTokenPairFailures(light, PHOTO_SCRIM_PAIRS)).not.toEqual([]);
+    ).not.toEqual([]);
+    // The soft scrim back at 45 % leaves the glyph at 2.90:1, under 3:1 (negative case).
+    expect(
+      findTokenPairFailures(
+        scrimsOver(
+          withKeoDeclaration(
+            tokens,
+            "--effect-photo-scrim-soft: color-mix(in srgb, var(--color-surface-page) 45%, transparent);",
+          ),
+        ),
+        PHOTO_SCRIM_PAIRS,
+      ),
+    ).toEqual([
+      "--color-text-primary (#f4f6f5) / --derived-photo-scrim-soft (#919191): contrast 2.90 under 3",
+    ]);
   });
 
   it("gives the success its own color per charter, 20 degrees or more from the action", () => {

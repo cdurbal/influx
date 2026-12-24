@@ -30,6 +30,7 @@ import {
   PHOTO_EFFECT_READERS,
   PHOTO_SCRIM,
   PHOTO_SCRIM_PAIRS,
+  PHOTO_SCRIM_SOFT,
   PHOTO_SCRIM_STRONG,
   PHOTO_WORST,
 } from "../src/charter-data.ts";
@@ -168,7 +169,8 @@ describe("TK7.1 G3i (a): no KEO token in a namespace that Tailwind inscribes, co
       {
         name: "--effect-photo-scrim-soft",
         base: "var(--color-surface-page)",
-        percent: 45,
+        // Raised from 45 to 50 % for the tester review F3 of D129 (a glyph at 3:1, WCAG 1.4.11).
+        percent: 50,
       },
       { name: "--effect-photo-shadow", base: "#000000", percent: 50 },
     ]);
@@ -185,7 +187,7 @@ const PHOTO_ALLOWANCES: readonly ColorMixAllowance[] = [
   {
     name: "--effect-photo-scrim-soft",
     base: "var(--color-surface-page)",
-    percent: 45,
+    percent: 50,
   },
   { name: "--effect-photo-shadow", base: "#000000", percent: 50 },
 ];
@@ -226,7 +228,7 @@ describe("TK7.1 G3i (a) extended (RU-04, D88): the effects on a photo, exact bas
       expect(findKeoTrapViolations(sheet, PHOTO_ALLOWANCES), shape).toEqual([
         '--effect-photo-scrim: "color-mix(in srgb, var(--color-brand-primary) 75%, transparent)" is not the page surface mixed with transparency',
         "--effect-photo-shadow: 40% instead of the 50% allowed",
-        "--effect-photo-scrim-soft: 80% instead of the 45% allowed",
+        "--effect-photo-scrim-soft: 80% instead of the 50% allowed",
         '--effect-action-glow: "color-mix(in srgb, var(--color-surface-page) 25%, transparent)" is not the brand green mixed with transparency',
         `--effect-photo-scrim-strong: "${SCRIM_75}" outside the tokens of RK-A (not in the KEO block)`,
       ]);
@@ -257,7 +259,11 @@ describe("TK7.1 G3i (a) extended (RU-04, D88): the effects on a photo, exact bas
 });
 
 describe("TK7.1 G3d and G8 (RU-04, D88): a scrim read over the lightest photo, the text held on it, the four tokens confined", () => {
-  const scrims = (strong: number, scrim: number): Map<string, string> =>
+  const scrims = (
+    strong: number,
+    scrim: number,
+    soft = 50,
+  ): Map<string, string> =>
     new Map([
       ["--color-text-primary", "#f4f6f5"],
       ["--color-surface-page", "#0a0b0a"],
@@ -269,18 +275,27 @@ describe("TK7.1 G3d and G8 (RU-04, D88): a scrim read over the lightest photo, t
         "--effect-photo-scrim",
         `color-mix(in srgb, #0a0b0a ${scrim}%, transparent)`,
       ],
+      [
+        "--effect-photo-scrim-soft",
+        `color-mix(in srgb, #0a0b0a ${soft}%, transparent)`,
+      ],
     ]);
   const derived = (tokens: ReadonlyMap<string, string>) =>
     withMixOver(
       withMixOver(
-        tokens,
-        "--effect-photo-scrim-strong",
+        withMixOver(
+          tokens,
+          "--effect-photo-scrim-strong",
+          PHOTO_WORST,
+          PHOTO_SCRIM_STRONG,
+        ),
+        "--effect-photo-scrim",
         PHOTO_WORST,
-        PHOTO_SCRIM_STRONG,
+        PHOTO_SCRIM,
       ),
-      "--effect-photo-scrim",
+      "--effect-photo-scrim-soft",
       PHOTO_WORST,
-      PHOTO_SCRIM,
+      PHOTO_SCRIM_SOFT,
     );
 
   it("lays the mix over a hex or over a token, and throws on a token without a mix or a ground it cannot read", () => {
@@ -301,13 +316,20 @@ describe("TK7.1 G3d and G8 (RU-04, D88): a scrim read over the lightest photo, t
     ).toThrow("--missing: not a 6-digit hex color nor a token holding one");
   });
 
-  it("holds the primary text on the scrims of 82 and 75 % over white at 4.5:1, and fails on a scrim read at 45 %", () => {
+  // Changed for the tester review F3 of D129: the glyph of a network chip on the soft scrim, raised from
+  // 45 to 50 %, is held at 3:1 (WCAG 1.4.11); at 45 % it fails (2.90:1).
+  it("holds the primary text on the scrims of 82 and 75 % over white at 4.5:1 and a glyph on the one of 50 % at 3:1, and fails on a scrim read at 45 %", () => {
     expect(
       findTokenPairFailures(derived(scrims(82, 75)), PHOTO_SCRIM_PAIRS),
     ).toEqual([]);
     expect(
       findTokenPairFailures(derived(scrims(82, 45)), PHOTO_SCRIM_PAIRS),
     ).toHaveLength(1);
+    expect(
+      findTokenPairFailures(derived(scrims(82, 75, 45)), PHOTO_SCRIM_PAIRS),
+    ).toEqual([
+      "--color-text-primary (#f4f6f5) / --derived-photo-scrim-soft (#919191): contrast 2.90 under 3",
+    ]);
   });
 
   // Changed in RUB-09a (invariant 8, TD1): the list, empty in RUA, is now one per front, the classes of the photo

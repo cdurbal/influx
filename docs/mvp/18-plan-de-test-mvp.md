@@ -1957,7 +1957,7 @@ motivée et prouvée par son cas négatif) :
 | Garde | Amendement | Cas négatifs |
 |---|---|---|
 | **G3c**, **G3f** | Nouveaux rôles (`logo-plate`, `skeleton-*`, `network-primary`) ; `-bo-` dans `tokens-backoffice.css` seul, aucun dans `apps/web` | Alias non redéclaré ; `-bo-` dans `apps/web` |
-| **G3d** | `withMixOver` ; `PHOTO_SCRIM_PAIRS` (`text-primary` sur voiles de 82 et 75 %) ; paires de `20` §11.4 (Lot 3bis) | Voile trop clair |
+| **G3d** | `withMixOver` ; `PHOTO_SCRIM_PAIRS` (`text-primary` sur voiles de 82 et 75 % à 4,5:1, sur le voile de 50 % à 3:1) ; paires de `20` §11.4 (Lot 3bis) | Voile trop clair |
 | **G3i** | `ColorMixAllowance` avec `base` et `percent` exact ; quatre `--effect-photo-*` dans le bloc KEO seulement ; `rgba(`, `hsla(`, `#rrggbbaa` refusés dans un `--effect-*` (`02` §21.3) | Voile en vert ; 80 % ; valorisé dans `@theme` ; `surface-page` dans le halo ; `--color-*` listé |
 | **G8** | `PHOTO_EFFECT_READERS` ; planche d'états : aucun module ordinaire n'importe un `*.board.*`, aucun n'importe `@influx/web-platform`, le client d'API ni `useMember` | Lecteur hors liste ; import de la planche |
 | **Variantes `bo-*`** | Exactement deux `@custom-variant`, dans `tokens-backoffice.css`, `bo-wide` avant `bo-small` ; ni `innerWidth` ni `innerHeight` ; `matchMedia` dans `small-window.ts` seul (RUC-08) ; `--query-bo-small` égale à `bo-small` | Troisième variante ; ordre inversé ; seuil changé d'un côté |

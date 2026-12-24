@@ -96,7 +96,7 @@ export const KEO_RETARGETED: readonly string[] = [
 /**
  * The tokens of the KEO block that may hold `color-mix(in srgb, <base> N%, transparent)`. RK-A: the
  * brand green, in the glow of the primary button at rest and on hover, and in the header glow, at 15 %
- * at most. RU-04 (D88, 20 §11.5): the page surface at 82, 75 and 45 % for the three scrims, black at
+ * at most. RU-04 (D88, 20 §11.5): the page surface at 82, 75 and 50 % for the three scrims, black at
  * 50 % for the shadow, of an element laid on a photo, the share exact. Never a `--color-*`, a text,
  * the ground of a card nor a border.
  */
@@ -124,7 +124,7 @@ export const KEO_COLOR_MIX: readonly ColorMixAllowance[] = [
   {
     name: "--effect-photo-scrim-soft",
     base: "var(--color-surface-page)",
-    percent: 45,
+    percent: 50,
   },
   { name: "--effect-photo-shadow", base: "#000000", percent: 50 },
 ];
@@ -444,21 +444,27 @@ export const GLOW_PEAK_PAIRS: readonly TokenPair[] = [
 /** The lightest photo: the worst ground of a light text under a scrim (RU-04; `withMixOver`). */
 export const PHOTO_WORST = "#ffffff";
 
-/** The derived colors of the scrims of 82 and 75 % laid over PHOTO_WORST (`withMixOver`). */
+/** The derived colors of the scrims of 82, 75 and 50 % laid over PHOTO_WORST (`withMixOver`). */
 export const PHOTO_SCRIM_STRONG = "--derived-photo-scrim-strong";
 export const PHOTO_SCRIM = "--derived-photo-scrim";
+export const PHOTO_SCRIM_SOFT = "--derived-photo-scrim-soft";
 
 /**
- * The text that may sit on the scrims of 82 and 75 % (20 §11.4, "voile"): the primary text on the
- * composite of the scrim over a white photo, the worst case. Kept apart from CONTRAST_MATRIX, whose
- * pairs are all declared tokens, as GLOW_PEAK_PAIRS. The scrim of 45 % carries no text (decor, the edge
- * of its element holds by `--effect-photo-shadow`): no pair.
+ * What may sit on the scrims (20 §11.4, "voile"), on the composite of the scrim over a white photo, the
+ * worst case. Kept apart from CONTRAST_MATRIX, whose pairs are all declared tokens, as GLOW_PEAK_PAIRS.
+ * The primary text on the scrims of 82 and 75 % at 4.5:1. The scrim of 50 % carries no text, but the
+ * glyph of a network chip carries information (D129 (2)): the primary text on it at 3:1 (WCAG 1.4.11,
+ * tester review F3), without counting `--effect-photo-shadow`; the heart and the round checkbox, on
+ * the same scrim, are held with it.
  */
-export const PHOTO_SCRIM_PAIRS: readonly TokenPair[] = contrasts(
-  ["--color-text-primary"],
-  [PHOTO_SCRIM_STRONG, PHOTO_SCRIM],
-  TEXT_MIN,
-);
+export const PHOTO_SCRIM_PAIRS: readonly TokenPair[] = [
+  ...contrasts(
+    ["--color-text-primary"],
+    [PHOTO_SCRIM_STRONG, PHOTO_SCRIM],
+    TEXT_MIN,
+  ),
+  ...contrasts(["--color-text-primary"], [PHOTO_SCRIM_SOFT], NON_TEXT_MIN),
+];
 
 // ---------------------------------------------------------------------------------------------
 // G3g and G3h: where the role colors live, which pairs of classes never go together (20 §11.3, §11.4)

@@ -704,7 +704,7 @@ fond) ; (6) un **surtitre ou un badge en vert** ; (7) un **halo d'en-tête au-de
 | `text-inverse` sur `logo-plate` / `surface-inverse` | 17,46 | 4,5 ✅ |
 | `text-inverse` sur `action-primary-bg` (case cochée) | 9,96 | 3 ✅ |
 | `text-primary` sur le voile de 82 % / de 75 % posé sur blanc (pire cas d'une photo) | 11,01 / 8,46 (EC-RUA-00-2, calculé par `withMixOver` : `#363736`, `#474847`) | 4,5 ✅ |
-| Voile de 45 % : décor sans texte, aucune paire (2,90) ; le bord de l'élément tient par `effect-photo-shadow` | — | — |
+| `text-primary` sur le voile de 50 % posé sur blanc : glyphe porteur d'information (pastille de réseau, D129 (2) ; cœur et case ronde sur le même voile), sans texte | 3,40 (revue testeur F3, calculé par `withMixOver` : `#858585` ; 2,90 à 45 %), ombre `effect-photo-shadow` non comptée | 3 ✅ |
 | `text-*` sur `surface-active`, `border-strong` sur `surface-raised` | déjà au tableau | — |
 
 ### 11.5 Typographie, formes, élévation, mouvement
@@ -863,11 +863,12 @@ emploi** : jamais sur une carte, un fond de page ni une surface.
 
 | Token | `@theme static` (vitrine) | Bloc KEO |
 |---|---|---|
-| `--effect-photo-scrim-strong` · `-scrim` · `-scrim-soft` | `transparent` | `color-mix(in srgb, var(--color-surface-page) N%, transparent)`, N = 82 · 75 · 45 |
+| `--effect-photo-scrim-strong` · `-scrim` · `-scrim-soft` | `transparent` | `color-mix(in srgb, var(--color-surface-page) N%, transparent)`, N = 82 · 75 · 50 |
 | `--effect-photo-shadow` | `none` | `drop-shadow(0 1px 2px color-mix(in srgb, #000000 50%, transparent))` |
 
-Emploi : le voile de 82 % porte le badge sombre (2, 13), celui de 75 % le compteur (2b, 15), celui de 45 % le
-cœur et la case ronde (2, 13), décor sans texte ; l'ombre portée, le bord d'un élément posé sur une photo
+Emploi : le voile de 82 % porte le badge sombre (2, 13), celui de 75 % le compteur (2b, 15), celui de 50 % le
+cœur, la case ronde (2, 13) et les pastilles de réseau (D129 (2)), sans texte ; le glyphe d'une pastille de réseau
+porte une information, gardé à 3:1 (G3d, WCAG 1.4.11 ; relevé de 45 à 50 % le 2026-12-24) ; l'ombre portée, le bord d'un élément posé sur une photo
 (2, 9, 13). Le contraste d'un texte sur un voile se garantit sur la photo la plus claire (blanc, §11.4). **Borne
 élargie** (en plus de la borne de RK-A) : `color-mix` admis dans ces quatre tokens du bloc KEO seulement, avec la
 base et le pourcentage exacts du tableau ; jamais `rgba(…)`, `hsla(…)` ni `#rrggbbaa` dans un `--effect-*`. Aucun

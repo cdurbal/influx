@@ -100,17 +100,17 @@
 | 2348 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
 | 2357 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
 | 2370 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
-| 2377 | 410 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
+| 2377 | 411 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
 | 2390 | 7 | ↳ 21.1 Vocabulaire |  |
 | 2397 | 33 | ↳ 21.2 Frontière |  |
-| 2430 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
-| 2555 | 44 | ↳ 21.4 Polices |  |
-| 2599 | 121 | ↳ 21.5 Gabarits de page | RG28–RG107 |
-| 2720 | 23 | ↳ 21.6 Gardes et tests |  |
-| 2743 | 7 | ↳ 21.7 Découpage |  |
-| 2750 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
-| 2770 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
-| 2781 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
+| 2430 | 126 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
+| 2556 | 44 | ↳ 21.4 Polices |  |
+| 2600 | 121 | ↳ 21.5 Gabarits de page | RG28–RG107 |
+| 2721 | 23 | ↳ 21.6 Gardes et tests |  |
+| 2744 | 7 | ↳ 21.7 Découpage |  |
+| 2751 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
+| 2771 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
+| 2782 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
 ## 03-matrice-des-droits-et-rls.md (~72k tokens)
 
@@ -679,16 +679,16 @@
 | 338 | 17 | 8. Angles morts du dark theme |  |
 | 355 | 13 | 9. Questions ouvertes | RG116–RG130 |
 | 368 | 24 | 10. Tokens proposés |  |
-| 392 | 706 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
+| 392 | 707 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
 | 405 | 40 | ↳ 11.1 Périmètre et frontière |  |
 | 445 | 14 | ↳ 11.2 Ce qui ne change pas |  |
 | 459 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUXX | RG1–RG10 |
 | 630 | 80 | ↳ 11.4 Contrastes calculés |  |
-| 710 | 193 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
-| 903 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
-| 936 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
-| 968 | 117 | ↳ 11.8 Gabarits et composants |  |
-| 1085 | 13 | ↳ 11.9 Points soumis au fondateur |  |
+| 710 | 194 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
+| 904 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
+| 937 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
+| 969 | 117 | ↳ 11.8 Gabarits et composants |  |
+| 1086 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
 ## 21-plan-de-developpement.md (~29k tokens)
 
