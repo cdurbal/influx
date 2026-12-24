@@ -122,6 +122,7 @@ couple ont bien été adaptées (`/search`, `pageCount`) ; **les écarts ne l'on
 quand l'environnement le permet (hors période d'admins L4D), puis inscrire les écarts sous la bannière
 « D129, fondateur » (consentement donné par la décision, règle F1 de R05 §3) plutôt que de les corriger vers la
 maquette. Le couple `E08.1:vide` est probablement inchangé (la barre se masque, comme la maquette).
+*Traité (2026-12-24, commit `test(web): declare the D129 differences of the creator campaign feed couples`) : `E08.1:fil` et `E08.1:vide` relancés et verts ; écarts inscrits sous « D129, fondateur » (`creatorFeedD129`, `app-deviations-ruk.ts`), lignes disparues retirées (RUK) ou remplacées (RUG accordées) ; `E08.1:vide` change aussi (région « Campagnes »).*
 
 **F7. RG30 et CA11 écrits autrement que livrés : à trancher par `product-owner`.** *Traité (2026-12-24) : RG30 amendée, CA11 et CA14 réécrits dans `11` ; (c) reste ouvert pour le fondateur.*
 - RG30 : « propose de retirer **le plus restrictif** ». L'écran propose « retirer tous les filtres » et nomme le
