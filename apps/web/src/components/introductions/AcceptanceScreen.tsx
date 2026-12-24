@@ -1,7 +1,7 @@
 "use client";
 
 // The acceptance screen of an introduction (docs/mvp/13 RG66 to RG73, RG76, RG88, RG89; 17 §7.2; D45, D46, D48, D78,
-// D128; jalons/l4d line 07; maquette mise-en-relation.js « accepter »): one full page, never a modal, for both roles.
+// D128; archives/jalons/l4d line 07; maquette mise-en-relation.js « accepter »): one full page, never a modal, for both roles.
 // The banner of RG66, the eleven points of RG69 in their order (the reference in the title, who proposes, the campaign
 // and its remuneration « précisée par {commercial} », the other party in its state of visibility, the initiator's text
 // quoted and attributed, the three outcomes as three sections, the supervision announced, the box never ticked

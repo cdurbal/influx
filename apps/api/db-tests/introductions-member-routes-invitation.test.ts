@@ -1,7 +1,7 @@
 // L4D line 06 — the invitation of an introduction, its acceptance, its decline and the revealed reads,
 // through fastify.inject(), straight to apps/api, the doors of 0408, 0426 and 0427 behind it (docs/mvp/13
 // RG61, RG68 to RG70, RG73, RG76, RG77, RG88, RG89; 18 T16, T18 d to g; D46, D48, D78, D128;
-// jalons/l4d/modele.md §1 to §3, §7):
+// archives/jalons/l4d/modele.md §1 to §3, §7):
 //   - T18 d: the first acceptance waits (nothing revealed, the invitation now hidden from it, RG73); the
 //     second reveals: one conversation, the reference, both parties' revealed reads;
 //   - T18 e: a third party, the owner agent, an administrator and an unknown id get the 404 of an address

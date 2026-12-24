@@ -50,7 +50,7 @@ export function requestStateOf(card: IntroductionCard): RequestState | null {
       return "refused";
     case "withdrawn":
       return "withdrawn";
-    // a refusal of a party and a closure are one state, told with one sentence (RG88; jalons/l4d line fix-3)
+    // a refusal of a party and a closure are one state, told with one sentence (RG88; archives/jalons/l4d line fix-3)
     case "not_opened":
     case "withdrawn_by_influx":
     case "closed":

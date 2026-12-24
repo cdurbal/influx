@@ -242,7 +242,7 @@ export async function readOwnOfferedFormats(
 }
 
 // L4D-06. SQL of the invitation, its acceptance, its decline and the revealed reads (0408, 0426, 0427;
-// jalons/l4d/modele.md §1 to §3, §7). Each statement runs in the member's transaction, as
+// archives/jalons/l4d/modele.md §1 to §3, §7). Each statement runs in the member's transaction, as
 // influx_advertiser or influx_creator, through four doors of influx_intro_owner and nothing else:
 // matching.read_invitation(), matching.accept_introduction() (which alone calls
 // record_introduction_acceptance and its reveal), matching.record_introduction_decline() and

@@ -132,7 +132,7 @@ const LAYER_A_LINE_NAMES = [
 
 /**
  * The layer I of a network line (07 RG41 to RG47), which the brand reads of ITS creator once the
- * identities are revealed, and only then (13 RG76, RG77; 11 CA47; jalons/l4d/modele.md §3): the door
+ * identities are revealed, and only then (13 RG76, RG77; 11 CA47; archives/jalons/l4d/modele.md §3): the door
  * matching.read_revealed_party() (0427) refuses before the reveal (T1.6 « before » and « after »,
  * db-tests/t1-anonymisation). Held in a module of its own (`introduction-reveal`) and a route of its own,
  * so that no other contract nor answer a brand reads may declare these names.

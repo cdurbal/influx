@@ -353,7 +353,7 @@ export function stateTextOf(
         : translate("state.withdrawnOn", { date: day(row.withdrawnAt) });
     case "closed":
       // a refusal of a party and a silence read RG88's sentence and nothing else; only a cause that is objective and
-      // public (the campaign, the deadline: RG95) says why, for it tells nothing of the other party (jalons/l4d line fix-3)
+      // public (the campaign, the deadline: RG95) says why, for it tells nothing of the other party (archives/jalons/l4d line fix-3)
       if (
         row.closure === "campaign_closed" ||
         row.closure === "deadline_passed"

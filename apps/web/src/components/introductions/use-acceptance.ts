@@ -1,6 +1,6 @@
 "use client";
 
-// The memory of the acceptance screen (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; jalons/l4d line 07), outside the
+// The memory of the acceptance screen (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; archives/jalons/l4d line 07), outside the
 // components (CLAUDE.md §5): the member's own card read at the mount, then the invitation while it may answer or the
 // other party once revealed; the box (never ticked beforehand, RG70), the acceptance and its refusals, the decline and
 // its reason of list B. Nothing is decided here: the base says the stage, the CGU version in force and the reveal.

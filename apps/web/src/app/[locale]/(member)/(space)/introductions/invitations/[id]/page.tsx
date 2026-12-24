@@ -7,7 +7,7 @@ import { AcceptanceScreen } from "@/components/introductions/AcceptanceScreen";
 
 const PAGE = "introductionInvitation";
 
-// The English path of "Invitation" (jalons/l4d line 07), the same screen.
+// The English path of "Invitation" (archives/jalons/l4d line 07), the same screen.
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/introductions/invitations/[id]">): Promise<Metadata> {

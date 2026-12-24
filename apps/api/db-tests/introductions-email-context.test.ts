@@ -1,4 +1,4 @@
-// L4D line 04 (jalons/l4d/modele.md §6; 13 RG78, RG88, RG94, RG111; 16 RG101; 0429; founder 2026-12-24):
+// L4D line 04 (archives/jalons/l4d/modele.md §6; 13 RG78, RG88, RG94, RG111; 16 RG101; 0429; founder 2026-12-24):
 // what the worker reads to write an introduction e-mail, matching.introduction_email_context().
 // - TM2.2 the reveal confirmation of each party: reference, instant of the reveal, the brand's legal
 //   name, the creator's public alias, the owner agent's first name, the campaign (its internal

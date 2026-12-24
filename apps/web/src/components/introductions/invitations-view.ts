@@ -1,5 +1,5 @@
 // The view of « Invitations » (docs/mvp/13 RG66, RG73, RG100, RG101; 17 §5.8, §7.2; 03 C(18); D45, D46, D48, D78;
-// jalons/l4d line 08): pure functions, outside the components (CLAUDE.md §5). The invitations of a member are its own
+// archives/jalons/l4d line 08): pure functions, outside the components (CLAUDE.md §5). The invitations of a member are its own
 // introductions at state 3 of RG100 (`approved`, identities not revealed) whose acceptance is not current: the other
 // party's invitation to answer, or the initiator's own request asked again after a change of the CGU (RG68). Nothing is
 // decided here: the state and the acceptance are the base's. The card names the other party only as the API serves it

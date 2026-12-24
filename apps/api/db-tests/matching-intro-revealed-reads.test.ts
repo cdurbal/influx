@@ -1,4 +1,4 @@
-// L4D-02 (jalons/l4d/02.md; jalons/l4d/modele.md §3; 13 RG76, RG77; 10 RG79; 18 T1.3, T1.6; D46): what
+// L4D-02 (archives/jalons/l4d/02.md; archives/jalons/l4d/modele.md §3; 13 RG76, RG77; 10 RG79; 18 T1.3, T1.6; D46): what
 // each party of a REVEALED introduction reads of the other, through matching.read_revealed_party()
 // (0427), and of that introduction alone.
 // - Before the reveal (approved, one side accepted, pending, refused, withdrawn, expired): one 42501

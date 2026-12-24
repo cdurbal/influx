@@ -7,7 +7,7 @@ import { AcceptanceScreen } from "@/components/introductions/AcceptanceScreen";
 
 const PAGE = "introductionInvitation";
 
-// "Invitation" (17 §7.2; 13 RG66 to RG73; jalons/l4d line 07): the acceptance screen of one introduction, French path,
+// "Invitation" (17 §7.2; 13 RG66 to RG73; archives/jalons/l4d line 07): the acceptance screen of one introduction, French path,
 // behind the session, for both roles. The identifier is the introduction's; no call of the API on the server.
 export async function generateMetadata({
   params,

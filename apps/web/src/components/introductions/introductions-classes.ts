@@ -115,7 +115,7 @@ export const REQUESTS_FILTERS_CLASSES = "flex flex-col gap-3";
 /** The note under a refused request: what the brand may do, or that the decision stays. */
 export const REQUEST_NOTE_CLASSES = "text-sm text-text-secondary";
 
-// Classes of the acceptance screen (jalons/l4d line 07; docs/mvp/17 §7.2, 20 §11, KEO Emerald): tokens only.
+// Classes of the acceptance screen (archives/jalons/l4d line 07; docs/mvp/17 §7.2, 20 §11, KEO Emerald): tokens only.
 
 /** The column of the screen: the banner, the facts, the outcomes, the box and the buttons. */
 export const ACCEPTANCE_MAIN_CLASSES = "flex flex-col gap-6";

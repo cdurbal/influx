@@ -108,13 +108,13 @@ export const MEMBER_PAGE_SLUGS: Readonly<
     fr: "mises-en-relation/demandes",
     en: "introductions/requests",
   },
-  // "Invitations" (17 §5.8, §7.2; 13 RG66, RG100; jalons/l4d line 08): the introductions at state 3 a member was invited
+  // "Invitations" (17 §5.8, §7.2; 13 RG66, RG100; archives/jalons/l4d line 08): the introductions at state 3 a member was invited
   // to, common to both roles (a brand's page of the rubric, a creator's "Mes relations"), so in no space.
   introductionInvitations: {
     fr: "mises-en-relation/invitations",
     en: "introductions/invitations",
   },
-  // "Invitation" (17 §7.2; 13 RG66 to RG73; jalons/l4d line 07): the acceptance screen of one introduction, common to
+  // "Invitation" (17 §7.2; 13 RG66 to RG73; archives/jalons/l4d line 07): the acceptance screen of one introduction, common to
   // both roles (the screen follows the side the API serves), so in no space; the one dynamic segment is the
   // INTRODUCTION's identifier; a child of "Invitations", reached from it, from "Demandes" and from "Mes candidatures".
   introductionInvitation: {

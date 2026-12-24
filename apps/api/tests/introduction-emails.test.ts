@@ -1,4 +1,4 @@
-// L4D line 04 (jalons/l4d/modele.md §6; 13 RG78 to RG81, RG88, RG94, RG111; 16 §K, RG93, RG100, RG101;
+// L4D line 04 (archives/jalons/l4d/modele.md §6; 13 RG78 to RG81, RG88, RG94, RG111; 16 §K, RG93, RG100, RG101;
 // D130): the seven introduction e-mails, written by INFLUXX from its translation files in the language
 // recorded with the send, from the facts of matching.introduction_email_context (0429), never from the
 // payload; then the Brevo connector that writes them, against the Brevo double on the loopback.

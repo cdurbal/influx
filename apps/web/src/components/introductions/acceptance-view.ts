@@ -1,5 +1,5 @@
 // The acceptance screen of an introduction, in pure functions (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; D45, D46,
-// D48, D78, D128; jalons/l4d line 07): which stage the member's own card puts the screen in, which banner of RG66 heads
+// D48, D78, D128; archives/jalons/l4d line 07): which stage the member's own card puts the screen in, which banner of RG66 heads
 // the invitation, the facts of RG69 in their order, the three outcomes, the reveal, and how a refusal of the door is told.
 // Nothing is decided here: the base says whether the member may still answer, and what the other party is shown.
 // No amount, rate nor net estimate (D48, D78: « précisée par {commercial}, commission incluse »), no contact detail of
@@ -45,7 +45,7 @@ export function stageOf(card: IntroductionCard): AcceptanceStage {
     case "withdrawn":
     case "withdrawn_by_influx":
       return "withdrawn";
-    // a refusal of a party, a silence and an expiry read the one sentence of RG88 (jalons/l4d line fix-3, L4DU-3)
+    // a refusal of a party, a silence and an expiry read the one sentence of RG88 (archives/jalons/l4d line fix-3, L4DU-3)
     case "not_opened":
     case "rejected":
     case "closed":
@@ -56,7 +56,7 @@ export function stageOf(card: IntroductionCard): AcceptanceStage {
 }
 
 /**
- * Where the back link of the screen leads (jalons/l4d line fix-2, L4DU-2): the member's own request or application
+ * Where the back link of the screen leads (archives/jalons/l4d line fix-2, L4DU-2): the member's own request or application
  * goes back to the list that holds it, any other case (invitation, INFLUXX's proposal, no origin), the card still
  * missing or failed included, to "Invitations", the parent page of the screen, labelled by the member's role.
  */

@@ -431,7 +431,7 @@ export type PairStateResponse = z.infer<typeof pairStateResponseSchema>;
 
 // ---------------------------------------------------------------------------------------------------
 // L4D line 06: the invitation, its acceptance and its decline (docs/mvp/13 RG61, RG68 to RG70, RG73,
-// RG88, RG89; 17 §7.2; D128; jalons/l4d/modele.md §1, §2, §7). A party of an approved introduction not
+// RG88, RG89; 17 §7.2; D128; archives/jalons/l4d/modele.md §1, §2, §7). A party of an approved introduction not
 // revealed reads its invitation, accepts it (box ticked and CGU version in force, both checked again by
 // the base) or declines it with a reason of list B (`other` = « I'd rather not say », no comment). No
 // amount, price, rate nor contact detail anywhere (D46, D48, D78).

@@ -1,6 +1,6 @@
 // The invitation of an introduction, its acceptance, its decline and the revealed reads, from the answers
 // of the doors to the strict contract (docs/mvp/13 RG61, RG68 to RG70, RG73, RG76, RG77, RG88, RG89; 17
-// §7.2; D46, D78, D128; jalons/l4d/modele.md §1 to §3, §7). Each row of a door is checked WHOLE and
+// §7.2; D46, D78, D128; archives/jalons/l4d/modele.md §1 to §3, §7). Each row of a door is checked WHOLE and
 // strict before it is mapped: a door's answer of another shape fails here (a 500) rather than reach a
 // member. Nothing is filtered out of an answer: the doors serve no contact detail and no amount, the
 // contract declares none. The reveal (identity_revealed_at, the conversation, the e-mails) is the

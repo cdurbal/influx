@@ -1,6 +1,6 @@
 "use client";
 
-// The memory of « Invitations » (docs/mvp/13 RG66, RG73, RG100; 17 §5.8; jalons/l4d line 08), outside the components
+// The memory of « Invitations » (docs/mvp/13 RG66, RG73, RG100; 17 §5.8; archives/jalons/l4d line 08), outside the components
 // (CLAUDE.md §5): the member's own introductions read once at the mount, the invitations among them. Nothing is decided
 // here: which introduction is an invitation is the base's state and acceptance, read by invitations-view.ts.
 import { useCallback, useEffect, useMemo, useState } from "react";

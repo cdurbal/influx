@@ -1,4 +1,4 @@
-// L4D-07 (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; D45, D46, D48, D78, D128; jalons/l4d line 07): the acceptance
+// L4D-07 (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; D45, D46, D48, D78, D128; archives/jalons/l4d line 07): the acceptance
 // screen in pure functions. The stage follows the member's own card (the invitation returns once the CGU changed,
 // RG68), the banner of RG66 by origin and side, the points of RG69 in their order, the remuneration « précisée par
 // {commercial}, commission incluse » and never an amount (D78), the initiator's text quoted and attributed (line F,

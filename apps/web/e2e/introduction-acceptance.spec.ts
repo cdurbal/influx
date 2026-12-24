@@ -1,4 +1,4 @@
-// L4D-07 (docs/mvp/13 RG61, RG68 to RG70, RG73; 17 §7.2; 18 T18 d; D46, D48, D78; jalons/l4d, commit 07): the
+// L4D-07 (docs/mvp/13 RG61, RG68 to RG70, RG73; 17 §7.2; 18 T18 d; D46, D48, D78; archives/jalons/l4d, commit 07): the
 // creator a brand asked to meet opens its invitation at 1 280 px, in French. The banner says who wants what, the points
 // of the invitation come in the order of 17 §7.2 (who proposes, the campaign, the remuneration, the other party, the
 // brand's own text quoted and attributed, the three outcomes, the box, the CGU, the refusal); « Accepter » stays

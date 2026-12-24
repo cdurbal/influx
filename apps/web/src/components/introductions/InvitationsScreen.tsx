@@ -1,7 +1,7 @@
 "use client";
 
 // « Invitations », the page of the introductions a member is invited to answer (docs/mvp/13 RG66, RG73, RG100; 17 §5.8,
-// §7.2; 03 C(18); D45, D46, D48, D74, D78; jalons/l4d line 08): for a brand a page of « Mises en relation », for a
+// §7.2; 03 C(18); D45, D46, D48, D74, D78; archives/jalons/l4d line 08): for a brand a page of « Mises en relation », for a
 // creator « Mes relations ». One card per invitation, one action, « Examiner », to the acceptance screen of line 07.
 // The card names the other party as the API serves it (a brand reads the alias, a creator the brand's name), never an
 // e-mail, a phone, an amount, nor a word about what the other party did (RG73). The state is use-invitations.ts;

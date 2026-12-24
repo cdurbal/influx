@@ -20,7 +20,7 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue : 14 constats, L4DT 7 et L4DS 7 ; L4DT-1 bloquant -> fix-4 ; L4DS-1 jalon + L4DS-2 -> fix-5 (veto prod) ; 4 avant production, 6 plus tard, 1 au push |
 | fix-4 | fix-4.md | fix | sonnet | medium | testeur | fait | invitation route tests in shard 1 |
 | fix-5 | fix-5.md | fix | opus | xhigh | expert-database | fait | 0430: refusal e-mail origin and reason read from introductions_of(recipient), null without a rejected row; members accept through accept_introduction alone |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à valider | tests locaux verts (390/390 e2e) ; --accept sur staging et CI du push restent ouverts (poste sans staging) |
 
 ## L4D-09 : mesures et rejeu
 - Budget e2e (local, Chrome système) : `introduction-acceptance.spec.ts` 2 cas, 3,7 s (L4D-07) + 4,0 s (L4D-E1) mesurés en suite, 5,1 s seuls ; avec `introductions.spec.ts` (L4D-08, 2,2 s) le jalon L4D pèse environ 10 s pour un budget de 20 s.
@@ -41,3 +41,12 @@ clock replayed: 10 steps, 2 reminders to the silent party, 1 closure at J+7
 ```
 - EC-L4D-09-1 : `ci-production-job.test.ts` (rouge depuis la ligne 00, quatre éclats) aligné sur `ci.yml` (`[1, 2, 3, 4]`, `/4`) pour que `check:fast` passe.
 - EC-L4D-09-2 : L4D-E1 part d'une demande de marque validée (la marque a accepté en la déposant), non d'une proposition INFLUXX : l'attente de la marque est lue sur son écran puis le créateur accepte ; la proposition à deux acceptations est jouée par `--accept`.
+
+## Mesures de clôture (2026-12-24, poste de développement, pile locale)
+- `pnpm check` : `format:check` et `lint` ne signalent que `CLAUDE.local.md` et `playwright.local.config.ts` (fichiers locaux hors CI, déjà notés L4DT-2) ; `typecheck` vert ; `pnpm test` : unitaires et base 4 713 / 4 715, les deux rouges `RUD-T06` de `t14-verification-queue-route` venant d'une ligne `identifier_change_reviews` ouverte et orpheline d'un run antérieur (note de fix-5) ; base locale remise à zéro par la commande autorisée du poste, CGU republiées, le fichier repasse 40/40 ; `build` vert, `test:artifacts` web 56/56.
+- `pnpm test:e2e` (Chrome système, `playwright.local.config.ts`) : première passe 385 verts, 2 rouges (`member-shell` TN6, 375 et 768 px : la barre du créateur compte cinq entrées depuis « Relations », L4D-08, l'attendu disait quatre) ; attendu aligné (`f4b47d08`, `test(e2e): the creator bar has five entries since the invitations entry`) ; passe complète rejouée : **390 verts sur 390, 12,4 min**.
+- Budget e2e du jalon : voir § L4D-09 (environ 10 s pour 20 s).
+- CI : **non constatée ici** (le push est fait par l'orchestrateur) ; durée des quatre éclats navigateur (sous 7 min 30) et « Migrate staging » à lire au run du push de clôture.
+- `--accept` sur `staging` : **non joué**, le poste de développement n'a aucun accès à `staging` (`CLAUDE.local.md`) ; rejeu local `--accept` vert (§ L4D-09), L4D-W1 et TM2.2 verts ; la case reste ouverte et la ligne passe `à valider`.
+- Horloge simulée (J+3, J+6, J+7) : sortie collée au § L4D-09 (étapes K1 à K8 : une relance à la seule partie silencieuse à J+3 et J+6, clôture `expired` à J+7, rien après).
+- Attestation I-4 : commit vide à part, `security-reviewed: 2026-12-24` sur les sept SHA de la revue ; `0430` (fix-5) hors attestation, relecture `expert-cybersecurite` due avant `production`.

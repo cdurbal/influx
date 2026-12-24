@@ -1,4 +1,4 @@
-// L4D-08 (docs/mvp/13 RG66, RG73, RG100, RG101; 17 §5.8, §7.2; 03 C(18); D45, D46, D48, D78; jalons/l4d line 08):
+// L4D-08 (docs/mvp/13 RG66, RG73, RG100, RG101; 17 §5.8, §7.2; 03 C(18); D45, D46, D48, D78; archives/jalons/l4d line 08):
 // « Invitations » and the entry points to the detail of an introduction. The invitations are the member's own
 // introductions at state 3 whose acceptance is not current; a request or an application is never one for the party that
 // filed it (but for a change of the CGU), a refusal of a party and a closure are read from the card's projection and

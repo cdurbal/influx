@@ -24,13 +24,10 @@ Planchers : T18 d) et e), T1.3, T1.6 nommés dans un titre ; aucun attendu anté
 **Budget e2e : 20 s pour le jalon** (07 : un cas, 6 s ; 08 : un cas, 4 s ; 09 : le parcours à deux, 10 s), mesuré par 09.
 
 ## Critère de fin
-- [ ] Révélation de bout en bout — L4D-E1 vert dans la suite e2e ; T18 d) à g), T1.3, T1.6 verts en base.
-- [ ] Deux e-mails reçus — script `--accept` joué sur `staging` à la clôture, deux réceptions constatées. Depuis le VPS de
-      développement (`CLAUDE.local.md` : aucun accès direct à `staging`), la case reste ouverte avec son motif, comme le
-      `--decide` de L4C ; en local : L4D-W1 et TM2.2 verts.
-- [ ] Relances et clôture à 7 jours constatées — L4D-X1, L4D-W2 verts ; script local à horloge simulée (J+3, J+6, J+7),
-      sortie collée dans `run.md`.
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, quatre éclats sous 7 min 30.
+- [x] Révélation de bout en bout — L4D-E1 vert dans la suite e2e (390/390, 2026-12-24, `run.md` § Mesures de clôture) ; T18 d) à g), T1.3, T1.6 verts en base (`pnpm test`, 4 715 cas, deux `RUD-T06` orphelins levés par la remise à zéro de la base locale).
+- [ ] Deux e-mails reçus — **ouvert** : script `--accept` non joué sur `staging`, le poste de développement n'y a aucun accès (`CLAUDE.local.md`), comme le `--decide` de L4C. Preuve locale : rejeu `--accept` vert (`run.md` § L4D-09), L4D-W1 et TM2.2 verts. À jouer par l'orchestrateur ou le fondateur : `pnpm --filter @influx/api db:staging-introduction-acceptance`.
+- [x] Relances et clôture à 7 jours constatées — L4D-X1, L4D-W2 verts ; sortie du script à horloge simulée (K3 à K8) collée dans `run.md` § L4D-09.
+- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, quatre éclats sous 7 min 30 — **local vert** (`run.md` § Mesures de clôture) ; **CI à constater** au push de clôture (run et durée des éclats à reporter ici). Captures de `l4d/captures/` : jamais produites (agent sans shell en U ; L4DU-6 les renvoie à la recette).
 
 ## Écarts, décisions ouvertes, risques
 - **D48, D78, D128 contre `17` §7.2 et `13` RG69 n° 3 :** bloc « La marque paie au total », commission et net estimé

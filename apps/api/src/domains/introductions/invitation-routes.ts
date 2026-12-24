@@ -1,6 +1,6 @@
 // Routes of the invitation of an introduction, its acceptance, its decline and the revealed reads
 // (docs/mvp/13 RG61, RG68 to RG70, RG73, RG76, RG77, RG88, RG89; 17 §7.2; 18 T16, T18 d to g; D46, D48,
-// D78, D128; jalons/l4d/modele.md §1 to §3, §7). Web surface only, member session required, both roles:
+// D78, D128; archives/jalons/l4d/modele.md §1 to §3, §7). Web surface only, member session required, both roles:
 // - GET  /v1/me/introductions/:id/invitation  a party of an approved introduction not revealed, whose
 //                                             own acceptance is not valid (RG73);
 // - POST /v1/me/introductions/:id/acceptance  {confirmed: true, termsVersionId}: the box and the CGU

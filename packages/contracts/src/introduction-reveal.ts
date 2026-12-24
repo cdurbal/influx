@@ -1,5 +1,5 @@
 // Contract of the revealed reads of an introduction (docs/mvp/13 RG76, RG77; 11 CA47; 10 RG79; 03 C(9);
-// D46; jalons/l4d/modele.md §3, §7). Shared by apps/api and apps/web. One route, a member session, the
+// D46; archives/jalons/l4d/modele.md §3, §7). Shared by apps/api and apps/web. One route, a member session, the
 // door matching.read_revealed_party() (0427) behind, served only once the identities are revealed:
 // - GET /v1/me/introductions/:id/revealed  the brand reads the creator's network lines, layer I by
 //   design (handle, pseudonym, profile URL, exact figures, their source and date; 07 RG41 to RG47); the

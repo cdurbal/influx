@@ -1,5 +1,5 @@
 // The introduction e-mails `intro.*` (docs/mvp/16 §K, RG93, RG100, RG101; 13 RG78 to RG81, RG88, RG94,
-// RG111; jalons/l4d/modele.md §6, line 04): queued by matching.queue_introduction_email (payload code
+// RG111; archives/jalons/l4d/modele.md §6, line 04): queued by matching.queue_introduction_email (payload code
 // `introduction.<kind>`, one journal line in matching.introduction_emails) and written by the worker at
 // consumption from INFLUXX's translation files (src/locales/<language>/email.json, `introduction`), in
 // the language recorded with the send (RG101), from the facts of matching.introduction_email_context

@@ -12,7 +12,7 @@
 | **P3.** `13` Q5 et `11` Q1 : écrites comme ouvertes, réglées par `03` C(21a) à C(21d) (2026-09-19). À clore dans les textes | `architecte` | L4A | ✅ Closes 2026-12-21 (`archives/jalons/l4a/modele.md` §5 ; `13` Q5, `11` Q1) |
 | **P4.** `11` Q9 : candidature sur un triplet déjà en file ; `04:3184-3245` propose le support | `expert-database`, `product-owner` | L4A | ✅ Close 2026-12-21 (`archives/jalons/l4a/modele.md` §4 ; `11` Q9 ; `0407`) |
 | **P5.** Plafond de demandes actives par marque (`13` Q9) | `chef-de-projet`, `product-owner` | L4B | ✅ Close 2026-12-22 (fondateur : 10, en table ; `archives/jalons/l4b/modele.md` §1 ; `0418`) |
-| **P6.** `13` Q3 (CGU modifiées entre-temps), Q4 (retrait d'une acceptation), Q11 (conservation) | Veto `expert-conformite-rgpd` ; juriste | L4D ; `production` | Hypothèses codées ; revue au Lot 6 |
+| **P6.** `13` Q3 (CGU modifiées entre-temps), Q4 (retrait d'une acceptation), Q11 (conservation) | Veto `expert-conformite-rgpd` ; juriste | L4D ; `production` | Hypothèses codées (L4D : ré-acceptation si la version de CGU change, aucun retrait d'acceptation, conservation inchangée) ; revue au Lot 6 |
 | **P7. Arrivée des messages à l'écran** : aucun document ne fixe le transport. Proposé : relecture périodique par l'API, sans connexion permanente, jamais Supabase depuis le front | `architecte` | L4F | À trancher |
 | **P8.** Lecture hors journal par un administrateur Supabase (`12` Q9) | `expert-cybersecurite` (veto) | L4G | Acceptée par le fondateur (D113) ; veto à recueillir |
 | **P9.** Réouverture d'un fil clos `affaire_signee` (`12` Q7) | `product-owner`, `expert-paiement-facturation` | L4G | Hypothèse : agent, avec motif |
@@ -20,7 +20,7 @@
 | **P11.** Documents sans antivirus (`12` Q5) ; 10 Mo demandés contre 8 Mio relayés (`04` §5.7.2) | `expert-cybersecurite` (veto) ; `architecte` | L4I | Ouvert |
 | **P12.** Échange direct : un seul non clos, signalement à 12 mois (`12` Q16) | `product-owner`, `expert-conformite-rgpd` | L4J | Hypothèses de RG148, RG152 |
 | **P13.** Session du backoffice sur téléphone (D58), annoncée « avant le Lot 4 » | `architecte`, `expert-cybersecurite` | L4K | Ouvert |
-| **P14.** Maquettes des écrans de demande, de candidatures, de suivi et d'acceptation | `expert-ux` ; fondateur | L4B, L4D | ✅ Part L4B close 2026-12-22 (écran 23, validé en F ; `archives/jalons/l4b/`) ; part acceptation : L4D |
+| **P14.** Maquettes des écrans de demande, de candidatures, de suivi et d'acceptation | `expert-ux` ; fondateur | L4B, L4D | ✅ Part L4B close 2026-12-22 (écran 23, validé en F ; `archives/jalons/l4b/`) ; part acceptation close 2026-12-24 (L4D, `archives/jalons/l4d/`) |
 
 D30, D39, D45 à D49, D112 : tranchées. Portée du récapitulatif (`12` Q18) : juriste, avant `production`.
 
@@ -31,7 +31,7 @@ D30, D39, D45 à D49, D112 : tranchées. Portée du récapitulatif (`12` Q18) : 
 | **L4A** ✅ clos 2026-12-21 (`0401` à `0412`) | Le cycle complet existe en base : création, décision, deux acceptations, révélation tout ou rien | `04:2494-3314`, `04:3423-3658`, `04:3969-4465`, `04:4956-5295` ; `03:481-717`, `03:1065-1263` | `0401` introductions · `0402` soumissions, brouillons, plafonds · `0403` affaires · `0404` conversations (`kind`) · `0405` messages par canal · `0406` e-mails · `0407` ouverture · `0408` révélation · `0409` verrou · `0410` décisions · `0411` export et effacement (`archives/jalons/l4a/modele.md` §1) | Aucun | **T18**, TM2, T19 a) à c), T2, TB4 | P1 à P4 | 9 | Migrations appliquées sur `staging` ; le cycle y est rejoué par script jusqu'à la révélation |
 | **L4B** ✅ clos 2026-12-23 (`0418` à `0420`) | Une marque demande un contact, un créateur candidate ; chacun suit sa demande | `11:422-666`, `13:226-303`, `09@RG8`, `17:1112-1224`, `17:1846-2020` | — | Profil anonyme (action), fiche de campagne (« Candidater »), Mes candidatures, Mes demandes | TM3.3, T14, `11` CA plafonds | L4A, P5, P14 | 9 | Une demande et une candidature déposées sur `staging`, en file, rien chez l'autre partie |
 | **L4C** ✅ 2026-12-23 (`0421` à `0424`, e2e 385/385, CI verte ; `--decide` sur `staging` et captures au reliquat : `archives/jalons/l4c/annexe.md` § Critère de fin) | Le commercial prend en charge, valide, refuse ou réattribue, dans le délai D39 | `13:304-441`, `13:874-926`, `11:667-746`, `17b:652-774` | — | File 8, décision, tableau de bord (délai mesuré) | **TM3**, T15 | L4B | 8 | Deux agents, une entrée : un seul décide ; délai affiché ; refus motivé reçu par son seul auteur |
-| **L4D** | Les deux parties acceptent, l'identité est révélée, la preuve part par e-mail | `13:543-873`, `17:2334-2468`, `16:771-953` | — | Acceptation, attente, refus, détail d'une mise en relation | **T1** (T1.3, T1.6), TM2, T18 d) à g) | L4C, P6, P14 | 9 | Révélation de bout en bout ; deux e-mails reçus ; relances et clôture à 7 jours constatées |
+| **L4D** ✅ 2026-12-24 (`0426` à `0430` ; `--accept` sur `staging` et CI au reliquat : `archives/jalons/l4d/annexe.md` § Critère de fin) | Les deux parties acceptent, l'identité est révélée, la preuve part par e-mail | `13:543-873`, `17:2334-2468`, `16:771-953` | — | Acceptation, attente, refus, détail d'une mise en relation | **T1** (T1.3, T1.6), TM2, T18 d) à g) | L4C, P6, P14 | 9 | Révélation de bout en bout ; deux e-mails reçus ; relances et clôture à 7 jours constatées |
 | **L4E** | Le commercial propose une campagne à plusieurs créateurs en trois clics | `13:442-542`, `17b:775-1017`, `10:300-315` | — | Recherche identifiée (sélection, « Proposer »), compte rendu d'envoi, clôture de la file 9 | TM3.4, `13` CA27 à CA37 | L4D | 7 | Cinq propositions envoyées en moins de temps qu'un appel, chronométrées par le fondateur |
 | **L4F** | Marque et créateur lisent et écrivent dans le fil commun et dans leur aparté | `12:163-515`, `12:641-737`, `12:1208-1437`, `17:1225-1326`, `20:159-337` | — | Conversations (liste), fil, information préalable, préférences de notification | **T19** d) e), TA1 à TA8, T14 | L4D, P7 | 10 | Un message d'aparté ne change pas un octet des réponses servies à l'autre partie |
 | **L4G** | Le commercial tient la conversation ; toute lecture d'agent est journalisée | `12:244-310`, `12:439-515`, `03:1374-1513`, `17b:1018-1175`, `12:1652-1667` | Supervision, `0412`+ pris à l'écriture (aucun `SELECT` d'agent avant elle) | Conversations, fil à trois espaces, motif de lecture, ajout d'un agent, journal des lectures | **T5**, X1 à X4, T19 | L4F, P8, P9 | 9 | Conversation à trois tenue sur `staging` ; T5.1 vert ; lecture hors participant motivée et visible au journal |
@@ -51,16 +51,16 @@ Si un jalon doit sortir du lot : L4J d'abord, puis L4I.
 
 | # | Jalon qui le traite |
 |---|---|
-| L2GT-3 (T1.3, T1.6 « après » la révélation) | L4D. Les deux traces « avant production » restent au §8 |
+| L2GT-3 (T1.3, T1.6 « après » la révélation) | ✅ L4D 2026-12-24 (T1.3 et T1.6 nommés en base et à la route). Les deux traces « avant production » restent au §8 |
 | L3GU-A4 (clôture de la file 9 qui pousse hors plateforme) | L4E |
-| EC-L4B-1 : accusé par e-mail d'une demande ou d'une candidature (`11` CA56), rendu des e-mails de mise en relation (L4B : accusé à l'écran seulement) | L4D |
+| EC-L4B-1 : accusé par e-mail d'une demande ou d'une candidature (`11` CA56), rendu des e-mails de mise en relation (L4B : accusé à l'écran seulement) | ✅ L4D 2026-12-24 (rendu des sept codes `intro.*` ; `acknowledgement` : valeur d'énumération ajoutée, `archives/jalons/l4d/modele.md`) |
 | EC-L4B-2 : « depuis la sélection » livré tel quel par L4B ; reste RG54 (`source_search_query_id`), qui n'entre pas par la porte | L4K |
 | RUCS-4 (bandeaux obligatoires sur une vue téléphone qui agit) | L4K |
 | Hors §8, dus au Lot 4 : `09` RG7, RG8, Q12 (campagne corrigée, lecture « en pause ») | L4K ; lecture « en pause » par les candidats : L4B |
 | Hors §8 : I-3 · I-11 (`03` §9) | L4H · L4G |
 | Hors §8 : filtres G4 à G7 de la recherche identifiée (`10`) | L4E pour G4 à G6 ; G7 attend des données |
 | Remises de L4A (`archives/jalons/l4a/annexe.md` § Écarts) : purge des brouillons, campagne « candidatures closes » retirée du fil (`11` RG65), plafond de `brand_contact_request` (L4AS-8, P5) | L4B |
-| Remises de L4A : relances, expiration à 7 jours, deux politiques de lecture du profil révélé, rendu des e-mails (`template_not_supported` jusqu’alors), rendu du motif neutre depuis `introductions_of()` (jamais `rejection_reason_code`) | L4D |
+| Remises de L4A : relances, expiration à 7 jours, deux politiques de lecture du profil révélé, rendu des e-mails (`template_not_supported` jusqu’alors), rendu du motif neutre depuis `introductions_of()` (jamais `rejection_reason_code`) |✅ L4D 2026-12-24 |
 
 L3GU-A1 à A3, A5, A7 : échéance « avant production », non repris.
 

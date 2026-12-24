@@ -1,4 +1,4 @@
-// L4D-03 (jalons/l4d/03.md; jalons/l4d/modele.md §4, §5, §6; 13 RG92, RG95, RG111; 15 §F A4, A8;
+// L4D-03 (archives/jalons/l4d/03.md; archives/jalons/l4d/modele.md §4, §5, §6; 13 RG92, RG95, RG111; 15 §F A4, A8;
 // annexe L4D-X1, L4D-X2): the seven days of an acceptance, its reminders and its closure (0428).
 // - L4D-X1: the clock is now() of the transaction, the start of a party written in the past: each
 //   edge is judged one second before and one second after; the delays are data, modified in a case.

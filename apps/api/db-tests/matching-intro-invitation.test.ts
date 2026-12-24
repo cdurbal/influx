@@ -1,4 +1,4 @@
-// L4D-01 (jalons/l4d/01.md; jalons/l4d/modele.md §1, §2, §4; line F decided b; 13 RG61, RG68, RG69,
+// L4D-01 (archives/jalons/l4d/01.md; archives/jalons/l4d/modele.md §1, §2, §4; line F decided b; 13 RG61, RG68, RG69,
 // RG70, RG73; 17 §7.2; 18 T18; annexe L4D-C1): the invitation of an approved introduction and the
 // one door of an acceptance (0426).
 // - read_invitation(): a closed list of columns, the same for both readers; the other party per RG61

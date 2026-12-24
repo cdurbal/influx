@@ -1,4 +1,4 @@
-// Calls of the acceptance screen (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; jalons/l4d lines 06 and 07). Each one
+// Calls of the acceptance screen (docs/mvp/13 RG66 to RG73, RG88, RG89; 17 §7.2; archives/jalons/l4d lines 06 and 07). Each one
 // goes through the same-origin relay (@influx/web-platform/relay-client) and reads the answer with the schema of
 // packages/contracts. No rule lives here: apps/api and the base say whether the member is a party, whether it may still
 // answer, which CGU version is in force and what the reveal shows. The account is always the session's.
