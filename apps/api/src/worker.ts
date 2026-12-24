@@ -70,6 +70,7 @@ import { createBrevoReads } from "./domains/maintenance/brevo-reads.ts";
 import { createBrevoReconciliation } from "./domains/maintenance/brevo-reconciliation.ts";
 import {
   createApplicationDraftPurge,
+  createIntroductionAcceptanceDeadlines,
   createBrevoInboundPurge,
   createDataExportPurge,
   createOpsRetention,
@@ -206,6 +207,9 @@ function periodicSchedulerOf(
     supply_counters: createSupplyCounters(store),
     // 0418: the drafts of a closed, rejected or erased campaign, or inactive (l4b/modele.md §3)
     application_draft_purge: createApplicationDraftPurge(store),
+    // 0428: the reminders of J+3 and J+6, the closure of J+7 (13 RG92 to RG95; l4d/modele.md §4)
+    introduction_acceptance_deadlines:
+      createIntroductionAcceptanceDeadlines(store),
   };
   if (config.brevoTransport.apiKey !== null) {
     runners.brevo_reconciliation = createBrevoReconciliation({

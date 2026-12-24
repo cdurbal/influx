@@ -8,7 +8,7 @@
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | Reveal-gated reads via influx_intro_owner policies: brand gets network lines, creator the contact first name; never e-mail, phone, page, layer N |
 | 03 | 03.md | commit | opus | high | expert-database | fait | Only the silent party is reminded, once per stage (J+3, J+6, in table); J+7 expires with sub-reason; revealed never touched; worker holds doors only |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | intro.* rendered FR/EN from 0429 facts after reveal only; one link (detail page, D130); RG78 exact; no contact, amount or excerpt; messageId kept, AL10 |
-| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Hourly task: reminders then expiry by bounded batches, delays and clock in the doors of 0428; nothing computed in Node |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |

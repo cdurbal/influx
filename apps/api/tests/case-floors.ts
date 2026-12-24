@@ -67,7 +67,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/ops-scrub.test.ts": 40,
   // L3G-07 (L3G-T7): supply_counters, its period, its claim, its failure and its stop
   // L4B-01 (L4B-T3): +2, application_draft_purge, its period and its batches
-  "tests/periodic-scheduler.test.ts": 49,
+  // L4D-05 (L4D-W2): +6, introduction_acceptance_deadlines, its hour, idempotence, bounds, failure, stop
+  "tests/periodic-scheduler.test.ts": 55,
   "tests/postgres-unsafe.test.ts": 12,
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,

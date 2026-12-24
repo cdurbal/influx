@@ -31,7 +31,10 @@ import {
   createCampaignClosure,
   createSupplyCounters,
   createApplicationDraftPurge,
+  createIntroductionAcceptanceDeadlines,
   createVerificationExpiry,
+  INTRODUCTION_ACCEPTANCE_BATCH,
+  INTRODUCTION_ACCEPTANCE_MAX_BATCHES,
   APPLICATION_DRAFT_PURGE_BATCH,
   APPLICATION_DRAFT_PURGE_MAX_BATCHES,
   BADGE_LIFECYCLE_BATCH,
@@ -123,6 +126,12 @@ function memoryStore(options: { claimedElsewhere?: boolean } = {}) {
       return 0;
     },
     async purgeApplicationDrafts() {
+      return 0;
+    },
+    async sendAcceptanceReminders() {
+      return 0;
+    },
+    async expireUnansweredIntroductions() {
       return 0;
     },
   };
@@ -1211,5 +1220,185 @@ describe("L4B-T3: application_draft_purge (0418; l4b/modele.md §3; L4B line 01)
       signal(),
     );
     expect(calls).toBe(APPLICATION_DRAFT_PURGE_MAX_BATCHES);
+  });
+});
+
+describe("L4D-W2: introduction_acceptance_deadlines (0428; l4d/modele.md §4; L4D line 05)", () => {
+  const TASK = "introduction_acceptance_deadlines";
+  const AT_HOUR_10 = Date.parse("2026-12-24T10:15:00.000Z");
+
+  it("is an hourly task keyed by UTC hour and in the list of the health screen", () => {
+    expect(periodKeyOf(TASK, AT_HOUR_10)).toBe("2026-12-24T10");
+    expect(periodKeyOf(TASK, AT_HOUR_10 + 3_600_000)).toBe("2026-12-24T11");
+    expect(PERIODIC_TASKS).toContain(TASK);
+    expect(OPS_PERIODIC_TASKS).toContain(TASK);
+    expect(INTRODUCTION_ACCEPTANCE_BATCH).toBe(200);
+  });
+
+  it("reminds, then expires, counting both, and calls again while a batch is full", async () => {
+    const { store, finishes } = memoryStore();
+    const order: string[] = [];
+    const reminders = [INTRODUCTION_ACCEPTANCE_BATCH, 3];
+    const expiries = [2];
+    store.sendAcceptanceReminders = async () => {
+      order.push("remind");
+      return reminders.shift() ?? 0;
+    };
+    store.expireUnansweredIntroductions = async () => {
+      order.push("expire");
+      return expiries.shift() ?? 0;
+    };
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { [TASK]: createIntroductionAcceptanceDeadlines(store) },
+      logger: silentLogger().logger,
+      now: () => AT_HOUR_10,
+    });
+    await scheduler.tick(signal());
+    expect(order).toEqual(["remind", "remind", "expire"]);
+    expect(finishes.map((finish) => [finish.outcome, finish.counts])).toEqual([
+      [
+        "succeeded",
+        { reminded: INTRODUCTION_ACCEPTANCE_BATCH + 3, expired: 2 },
+      ],
+    ]);
+  });
+
+  it("is idempotent: a second tick of the hour claims nothing, the next hour finds nothing to do", async () => {
+    const { store, claims, finishes } = memoryStore();
+    // the doors are the database's: a reminder is unique by its stage key, a closed introduction
+    // leaves the candidates; the first pass does the work, the next ones find none
+    let pending = 1;
+    let reminderCalls = 0;
+    let expiryCalls = 0;
+    store.sendAcceptanceReminders = async () => {
+      reminderCalls += 1;
+      const done = pending;
+      pending = 0;
+      return done;
+    };
+    store.expireUnansweredIntroductions = async () => {
+      expiryCalls += 1;
+      return 0;
+    };
+    let now = AT_HOUR_10;
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { [TASK]: createIntroductionAcceptanceDeadlines(store) },
+      logger: silentLogger().logger,
+      now: () => now,
+    });
+    await scheduler.tick(signal());
+    await scheduler.tick(signal());
+    expect(claims).toHaveLength(1);
+    expect(reminderCalls).toBe(1);
+    expect(expiryCalls).toBe(1);
+    now += 3_600_000;
+    await scheduler.tick(signal());
+    expect(claims).toHaveLength(2);
+    expect(finishes.map((finish) => finish.counts)).toEqual([
+      { reminded: 1, expired: 0 },
+      { reminded: 0, expired: 0 },
+    ]);
+  });
+
+  it("is bounded: each door is called at most INTRODUCTION_ACCEPTANCE_MAX_BATCHES times per run", async () => {
+    const { store } = memoryStore();
+    let reminders = 0;
+    let expiries = 0;
+    store.sendAcceptanceReminders = async () => {
+      reminders += 1;
+      return INTRODUCTION_ACCEPTANCE_BATCH;
+    };
+    store.expireUnansweredIntroductions = async () => {
+      expiries += 1;
+      return INTRODUCTION_ACCEPTANCE_BATCH;
+    };
+    const counts: PeriodicCounts = {};
+    await createIntroductionAcceptanceDeadlines(store)(
+      { runId: "run-1", attempt: 1 },
+      counts,
+      signal(),
+    );
+    expect(reminders).toBe(INTRODUCTION_ACCEPTANCE_MAX_BATCHES);
+    expect(expiries).toBe(INTRODUCTION_ACCEPTANCE_MAX_BATCHES);
+    expect(counts).toEqual({
+      reminded:
+        INTRODUCTION_ACCEPTANCE_BATCH * INTRODUCTION_ACCEPTANCE_MAX_BATCHES,
+      expired:
+        INTRODUCTION_ACCEPTANCE_BATCH * INTRODUCTION_ACCEPTANCE_MAX_BATCHES,
+    });
+  });
+
+  it("a failure closes the run failed with the counts reached, journaled by its code, and the next hour runs again", async () => {
+    const { store, finishes } = memoryStore();
+    let fail = true;
+    store.sendAcceptanceReminders = async () => 2;
+    store.expireUnansweredIntroductions = async () => {
+      if (fail) {
+        throw new PeriodicTaskError("deadlines.refused");
+      }
+      return 1;
+    };
+    const { logger, lines } = silentLogger();
+    let now = AT_HOUR_10;
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { [TASK]: createIntroductionAcceptanceDeadlines(store) },
+      logger,
+      now: () => now,
+    });
+    await scheduler.tick(signal());
+    expect(finishes.at(-1)).toMatchObject({
+      outcome: "failed",
+      counts: { reminded: 2, expired: 0 },
+    });
+    expect(
+      lines.some((line) => line.message === "maintenance.periodic.failed"),
+    ).toBe(true);
+    now += 3_600_000;
+    fail = false;
+    await scheduler.tick(signal());
+    expect(finishes.at(-1)).toMatchObject({
+      outcome: "succeeded",
+      counts: { reminded: 2, expired: 1 },
+    });
+  });
+
+  it("stops before any call when asked, and between the two doors, leaving the run open", async () => {
+    const { store } = memoryStore();
+    let calls = 0;
+    store.sendAcceptanceReminders = async () => {
+      calls += 1;
+      return 0;
+    };
+    store.expireUnansweredIntroductions = async () => {
+      calls += 1;
+      return 0;
+    };
+    const stopped = new AbortController();
+    stopped.abort();
+    await expect(
+      createIntroductionAcceptanceDeadlines(store)(
+        { runId: "run-1", attempt: 1 },
+        {},
+        stopped.signal,
+      ),
+    ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
+    expect(calls).toBe(0);
+    const later = new AbortController();
+    store.sendAcceptanceReminders = async () => {
+      calls += 1;
+      later.abort();
+      return 0;
+    };
+    await expect(
+      createIntroductionAcceptanceDeadlines(store)(
+        { runId: "run-2", attempt: 1 },
+        {},
+        later.signal,
+      ),
+    ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
+    expect(calls).toBe(1);
   });
 });

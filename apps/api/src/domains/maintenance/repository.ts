@@ -334,6 +334,41 @@ export async function purgeApplicationDrafts(
   return Number(rows[0]?.count ?? 0);
 }
 
+/** 0428: parties reminded, and introductions expired, per call of the two doors at most. */
+export const INTRODUCTION_ACCEPTANCE_BATCH = 200;
+
+/**
+ * 0428 (13 RG92, RG95; l4d/modele.md §4): the silent party of an approved introduction reminded at
+ * its stage (J+3, J+6), once per stage; the count (at most INTRODUCTION_ACCEPTANCE_BATCH: call
+ * again). The delays and the clock are the database's. Only inside the open
+ * introduction_acceptance_deadlines run of this attempt (55000 otherwise).
+ */
+export async function sendAcceptanceReminders(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<number> {
+  const rows = await tx.execute<{ count: number }>(
+    sql`select matching.send_acceptance_reminders(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+/**
+ * 0428 (13 RG94, RG95, RG111; l4d/modele.md §4): the approved introductions whose silent party
+ * reached the deadline closed `expired`, with their sub-reason; the count (at most
+ * INTRODUCTION_ACCEPTANCE_BATCH: call again). Only inside the open
+ * introduction_acceptance_deadlines run of this attempt (55000 otherwise).
+ */
+export async function expireUnansweredIntroductions(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<number> {
+  const rows = await tx.execute<{ count: number }>(
+    sql`select matching.expire_unanswered_introductions(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
 /** 0205: the daily usage of the buckets older than 7 days, deleted. */
 export async function purgeStorageUsage(
   tx: Transaction,

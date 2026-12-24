@@ -23,6 +23,8 @@
 //                          D38; 0331, L3G commit 07); they propose the opening, never flip it
 //   application_draft_purge daily: the application drafts of a closed, rejected or erased campaign,
 //                          or inactive for application_draft_retention_days (0418, l4b/modele.md §3)
+//   introduction_acceptance_deadlines hourly: the reminders of J+3 and J+6 to the silent party, then
+//                          the closure `expired` at J+7 (13 RG92 to RG95; 0428, l4d/modele.md §4)
 //
 // A task without its key in this process (no Brevo key, no GoTrue key) is never claimed. A task
 // that fails closes its run `failed` with the counts reached and a closed code in pino (D60): the
@@ -51,7 +53,9 @@ import {
   BADGE_LIFECYCLE_BATCH,
   claimStoragePurges,
   completeStoragePurges,
+  expireUnansweredIntroductions,
   expireVerificationRequests,
+  INTRODUCTION_ACCEPTANCE_BATCH,
   purgeApplicationDrafts,
   purgeBrevoInboundEvents,
   purgeDataExports,
@@ -61,6 +65,7 @@ import {
   runBadgeLifecycle,
   runOpsRetention,
   recordReconciliationEvent,
+  sendAcceptanceReminders,
   type PeriodicCounts,
   type PeriodicRun,
   type PeriodicTask,
@@ -74,6 +79,7 @@ export {
   APPLICATION_DRAFT_PURGE_BATCH,
   BADGE_LIFECYCLE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
+  INTRODUCTION_ACCEPTANCE_BATCH,
   PERIODIC_TASKS,
   type PeriodicCounts,
   type PeriodicRun,
@@ -108,6 +114,8 @@ export const BADGE_LIFECYCLE_MAX_BATCHES = 20;
 export const CAMPAIGN_CLOSURE_MAX_BATCHES = 20;
 /** Calls of ops.purge_application_drafts() per run at most; beyond, the next day goes on. */
 export const APPLICATION_DRAFT_PURGE_MAX_BATCHES = 20;
+/** Calls of each door of the acceptance deadlines per run at most; beyond, the next hour goes on. */
+export const INTRODUCTION_ACCEPTANCE_MAX_BATCHES = 20;
 
 const INVALID_PARAMETER_VALUE = "22023";
 
@@ -162,6 +170,10 @@ export type PeriodicStore = {
   computeSupplyCounters(run: PeriodicRun): Promise<number>;
   /** 0418: one call of ops.purge_application_drafts() (at most APPLICATION_DRAFT_PURGE_BATCH drafts); the count. */
   purgeApplicationDrafts(run: PeriodicRun): Promise<number>;
+  /** 0428: one call of matching.send_acceptance_reminders() (at most INTRODUCTION_ACCEPTANCE_BATCH parties); the count. */
+  sendAcceptanceReminders(run: PeriodicRun): Promise<number>;
+  /** 0428: one call of matching.expire_unanswered_introductions() (at most INTRODUCTION_ACCEPTANCE_BATCH); the count. */
+  expireUnansweredIntroductions(run: PeriodicRun): Promise<number>;
 };
 
 export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
@@ -325,6 +337,20 @@ export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
         const count = await purgeApplicationDrafts(tx, run);
         return { value: count, auditSubject: count > 0 ? run.runId : null };
       }),
+
+    // l4d/modele.md §4: the database queues the e-mails and journals each reminder itself
+    sendAcceptanceReminders: (run) =>
+      elevated(async (tx) => {
+        const count = await sendAcceptanceReminders(tx, run);
+        return { value: count, auditSubject: count > 0 ? run.runId : null };
+      }),
+
+    // l4d/modele.md §4: the database expires, queues the neutral e-mails and journals each closure
+    expireUnansweredIntroductions: (run) =>
+      elevated(async (tx) => {
+        const count = await expireUnansweredIntroductions(tx, run);
+        return { value: count, auditSubject: count > 0 ? run.runId : null };
+      }),
   };
 }
 
@@ -373,6 +399,7 @@ const HOURLY_TASKS: ReadonlySet<PeriodicTask> = new Set([
   "data_export_purge",
   "storage_purge",
   "verification_expiry",
+  "introduction_acceptance_deadlines",
 ]);
 
 /** The UTC period of a task at `now`: YYYY-MM-DD, or YYYY-MM-DDTHH for an hourly purge (0117). */
@@ -679,6 +706,47 @@ export function createApplicationDraftPurge(
       const purged = await store.purgeApplicationDrafts(run);
       counts.purged += purged;
       if (purged < APPLICATION_DRAFT_PURGE_BATCH) {
+        return;
+      }
+    }
+  };
+}
+
+/**
+ * 0428 (13 RG92 to RG95, RG111; l4d/modele.md §4): the reminders of J+3 and J+6 to the silent party
+ * of an approved introduction, then the closure `expired` of those that reached J+7, each door by
+ * bounded calls, each in its own transaction (a full batch: call again). A second pass finds nothing
+ * more to do: a reminder is unique by its stage key and a closed introduction leaves the candidates.
+ * The days and the clock are the database's: nothing here reads a clock or a delay. A stop requested
+ * leaves the run open for another instance to take back.
+ */
+export function createIntroductionAcceptanceDeadlines(
+  store: PeriodicStore,
+): PeriodicTaskRunner {
+  return async (run, counts, signal) => {
+    counts.reminded = 0;
+    for (
+      let batch = 0;
+      batch < INTRODUCTION_ACCEPTANCE_MAX_BATCHES;
+      batch += 1
+    ) {
+      checkNotStopped(signal);
+      const reminded = await store.sendAcceptanceReminders(run);
+      counts.reminded += reminded;
+      if (reminded < INTRODUCTION_ACCEPTANCE_BATCH) {
+        break;
+      }
+    }
+    counts.expired = 0;
+    for (
+      let batch = 0;
+      batch < INTRODUCTION_ACCEPTANCE_MAX_BATCHES;
+      batch += 1
+    ) {
+      checkNotStopped(signal);
+      const expired = await store.expireUnansweredIntroductions(run);
+      counts.expired += expired;
+      if (expired < INTRODUCTION_ACCEPTANCE_BATCH) {
         return;
       }
     }
