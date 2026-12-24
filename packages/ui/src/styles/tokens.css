@@ -990,7 +990,8 @@
     );
     /* Effects on a photo (D88, RU-04; 20 §11.5): the page surface mixed with transparency for the three
      * scrims, black at 50 % for the shadow, and nothing else (G3i a). Valued here, where `surface-page`
-     * is redefined; the scrim of 82 % and the one of 75 % carry a text (G3d, PHOTO_SCRIM_PAIRS). */
+     * is redefined; the scrim of 82 % and the one of 75 % carry a text, the one of 50 % a glyph that carries
+     * information, a network (G3d, PHOTO_SCRIM_PAIRS: 3:1 over a white photo, WCAG 1.4.11). */
     --effect-photo-scrim-strong: color-mix(
       in srgb,
       var(--color-surface-page) 82%,
@@ -1003,7 +1004,7 @@
     );
     --effect-photo-scrim-soft: color-mix(
       in srgb,
-      var(--color-surface-page) 45%,
+      var(--color-surface-page) 50%,
       transparent
     );
     --effect-photo-shadow: drop-shadow(

@@ -274,7 +274,7 @@ const KEO: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     "--effect-photo-scrim-soft",
-    "color-mix(in srgb, var(--color-surface-page) 45%, transparent)",
+    "color-mix(in srgb, var(--color-surface-page) 50%, transparent)",
   ],
   [
     "--effect-photo-shadow",

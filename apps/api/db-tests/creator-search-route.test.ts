@@ -500,6 +500,8 @@ describe("L3E-T8 the entry closed, the cap and the journal (10 RG63, RG66; CA41,
       // RUG fix-9 (D99, 0341): a photo of the current snapshot, neither an export nor a size of page
       "GET /v1/open-campaigns/:id/photos/:photoId",
       "POST /v1/creator-search",
+      // D129 (3): a page of the feed under filters, in the body; the page is bounded, neither an export nor a size
+      "POST /v1/open-campaigns/search",
     ]);
     // no route of the whole server exports a search, in any format (C(17))
     expect(

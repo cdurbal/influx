@@ -172,9 +172,9 @@ export const PHOTO_CARD_CORNER_CLASSES =
 export const PHOTO_NETWORKS_CLASSES = "flex items-center gap-1";
 
 /**
- * One network on a photo: a chip of 28 px with 8 px corners, on the soft scrim of 45 % so that the photo shows through
- * (D129 (2)), its glyph in primary text. The soft scrim carries no text (PHOTO_SCRIM_PAIRS): the glyph keeps the shadow
- * of a glyph on a photo, which holds it on the lightest one; its name is read by a screen reader only.
+ * One network on a photo: a chip of 28 px with 8 px corners, on the soft scrim of 50 % so that the photo shows through
+ * (D129 (2)), its glyph in primary text. The glyph carries information: held at 3:1 on the soft scrim over the lightest
+ * photo (PHOTO_SCRIM_PAIRS, WCAG 1.4.11), plus the shadow of a glyph on a photo; its name is read by a screen reader only.
  */
 export const PHOTO_NETWORK_CLASSES =
   "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-soft) text-text-primary";

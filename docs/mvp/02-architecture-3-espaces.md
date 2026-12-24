@@ -2490,7 +2490,7 @@ l'écran la retire. Un écran non migré ne change que de mesures, de messages d
    - **Effets sur photo (RU-04, F0 Q2).** Quatre tokens `--effect-photo-scrim-strong`, `-scrim`, `-scrim-soft` et
      `--effect-photo-shadow` : `transparent` et `none` dans `@theme static` (neutres, comme `--effect-action-glow` ; un
      `:root` non classé battrait le bloc KEO du backoffice), valorisés dans le bloc KEO
-     (`color-mix(in srgb, var(--color-surface-page) N%, transparent)`, N = 82, 75, 45 ; `drop-shadow(0 1px 2px
+     (`color-mix(in srgb, var(--color-surface-page) N%, transparent)`, N = 82, 75, 50 ; `drop-shadow(0 1px 2px
      color-mix(in srgb, #000000 50%, transparent))`). *Motif :* le bloc KEO n'admet que l'opaque ou cette borne
      (points 2 et 3) et `rgba(…, 0.5)` est refusé ; valorisés **dans le bloc**, où `surface-page` est redéfinie
      (piège des alias). Lecture : `bg-(--effect-photo-scrim…)` et `filter-(--effect-photo-shadow)` ; `none` neutre ne
@@ -2506,8 +2506,9 @@ l'écran la retire. Un écran non migré ne change que de mesures, de messages d
      sont dans `@theme`. G8 : un lecteur hors `PHOTO_EFFECT_READERS` échoue. **G3d** : `withGlowPeak` devient
      `withMixOver(tokens, token, ground, name)`, une fonction pour deux usages (halo sur `surface-page`, voile sur
      `PHOTO_WORST` = `#ffffff`, pourcentage lu dans la feuille) ; `PHOTO_SCRIM_PAIRS`, à part comme `GLOW_PEAK_PAIRS` :
-     `text-primary` sur les voiles de 82 et de 75 % ≥ 4,5:1 (environ 11,0 et 8,5 ; valeurs : `20` §11.4) ; le voile de 45 % est un décor sans
-     texte, sans paire. Valeurs et emplois : `20` §11.5.
+     `text-primary` sur les voiles de 82 et de 75 % ≥ 4,5:1 (environ 11,0 et 8,5 ; valeurs : `20` §11.4) ; le voile de 50 % ne porte aucun
+     texte, mais le glyphe d'une pastille de réseau (D129 (2)) y est gardé à 3:1 (`text-primary`, 3,40 ; relevé de 45 à
+     50 %, revue testeur F3 de D129). Valeurs et emplois : `20` §11.5.
 4. **Activation, à deux endroits seulement** (G8). `apps/web` : un conteneur `<div data-theme="keo">`
    posé par `app/[locale]/(member)/layout.tsx`, avec les classes de police et
    `min-h-dvh bg-surface-page font-base text-text-primary` ; `<html>` et `<body>` restent vitrine

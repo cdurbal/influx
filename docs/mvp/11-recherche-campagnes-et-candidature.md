@@ -61,7 +61,8 @@
 > CA11 à CA14) sont livrés avant le Lot 6bis, au style de la recherche de profils (barre de pilules, boîte « Filtres »,
 > pied « Page n sur N »). Pilules de la maquette : « Mes thématiques », « Mes réseaux » (tirées du profil, désactivées à
 > l'arrivée, RG31), « Pays », « Produit envoyé » (la marque envoie un produit, `productIsSent`, quelle que soit C6). C5 reste
-> suspendu (D78). Journal RG32 : `view_mode = creator_campaign_feed` (`0425`).
+> suspendu (D78). Journal RG32 : `view_mode = creator_campaign_feed` (`0425`). RG30 (résultat vide : nombre de
+> filtres et « Retirer les filtres », qui les retire tous), CA11 et CA14 sont réécrits en conséquence (revue testeur D129, F7).
 
 ---
 
@@ -346,9 +347,20 @@ devise », avec un message expliquant qu'INFLUXX ne convertit pas (**D27**, voir
 **RG29** — Les filtres sont **cumulatifs** (un « et » entre critères, un « ou » à l'intérieur d'un
 critère), et l'ensemble des critères actifs est affiché en permanence, chacun retirable d'un geste.
 
-**RG30** — **Un filtre ne ment jamais par omission.** Lorsqu'un résultat est vide, l'écran nomme les
-critères actifs, propose de retirer le plus restrictif, et ne prétend jamais qu'« aucune campagne
-n'existe » (`matching-spec`, cas froid).
+**RG30** — *(Amendée par D129 : le retrait « du plus restrictif » devient le retrait de tous les filtres, aucune
+donnée ne désignant un critère plus restrictif qu'un autre.)* **Un filtre ne ment jamais par omission.** Lorsqu'un
+résultat est vide sous des filtres, l'écran :
+- **nomme le nombre de filtres actifs** (« 1 filtre », « 3 filtres », accordé selon la langue) : chaque valeur
+  cochée d'un critère à liste (C1 à C4 — « Pays » est C4 —, C6) compte pour un, chaque critère oui/non (C7,
+  « Produit envoyé ») aussi ; « Mes thématiques » activée sur deux thématiques compte donc pour deux ;
+- **laisse visibles les filtres actifs**, chacun retirable d'un geste (RG29) ;
+- **propose un bouton « Retirer les filtres »** (« Remove the filters »), qui les retire tous d'un coup et rend le fil
+  sans aucun filtre ;
+- **ne prétend jamais qu'« aucune campagne n'existe »** (`matching-spec`, cas froid).
+
+Aucun critère n'est désigné comme « le plus restrictif » : la base ne calcule aucun décompte par critère.
+*Texte d'origine, remplacé : « Lorsqu'un résultat est vide, l'écran nomme les critères actifs, propose de retirer le
+plus restrictif, et ne prétend jamais qu'"aucune campagne n'existe". »*
 
 **RG31** — **Aucun filtre n'est pré-rempli à partir du profil sans le dire.** Si le fil applique par
 défaut les thématiques et les réseaux déclarés du créateur, cette pré-sélection est **visible,
@@ -1008,8 +1020,18 @@ elle apparaît en grisé sans bouton ; *quand* 8 jours se sont écoulés, *alors
 
 ### Filtres et tri
 
-**CA11** — *Étant donné* des filtres pré-remplis depuis le profil, *quand* le créateur ouvre le fil,
-*alors* les filtres actifs sont visibles, nommés, et retirables en un clic.
+**CA11** — *(Réécrit par D129 ; e2e : `apps/web/e2e/creator-campaigns.spec.ts`, parcours « D129 (3) ».)*
+*Étant donné* un créateur dont le profil déclare des thématiques, *quand* il ouvre le fil, *alors* aucun filtre
+n'est appliqué (la recherche part sans filtre), la pilule « Mes thématiques » est affichée désactivée et aucune
+pilule « Mes réseaux » n'est dessinée si le profil ne déclare aucun réseau ; *quand* il active « Mes thématiques »,
+*alors* la pilule nomme les thématiques de son profil (par exemple « Mes thématiques : Cuisine, Voyage »), apparaît
+activée, et le fil est filtré sur ces seules thématiques ; *quand* il appuie une seconde fois sur la pilule, *alors*
+le filtre est retiré en un seul appui. Le même comportement vaut pour « Mes réseaux » avec les réseaux du profil.
+Couverture : l'e2e vérifie l'arrivée sans filtre, l'absence de « Mes réseaux » et « Mes thématiques » activée et
+nommée ; le second appui et « Mes réseaux » activée sont couverts en test unitaire seulement (`toggledOwn`,
+`ownPillOn`, `feedOwnValuesOf` ; revue `jalons/d129/revue-testeur.md` F12).
+*Texte d'origine, remplacé : « Étant donné des filtres pré-remplis depuis le profil, quand le créateur ouvre le fil,
+alors les filtres actifs sont visibles, nommés, et retirables en un clic. »*
 
 **CA12** — *Suspendu avec C5 (D78).* *Étant donné* un filtre de rémunération minimale, *quand* le créateur ne choisit pas de
 devise, *alors* le filtre n'est pas applicable et le message le dit.
@@ -1018,8 +1040,12 @@ devise, *alors* le filtre n'est pas applicable et le message le dit.
 existent, *alors* elles sont regroupées à part avec le message de RG28, **jamais converties, jamais
 supprimées silencieusement**.
 
-**CA14** — *Étant donné* une combinaison de filtres sans résultat, *quand* la liste s'affiche, *alors*
-les critères actifs sont nommés et le retrait du plus restrictif est proposé.
+**CA14** — *(Aligné sur RG30 amendée par D129.)* *Étant donné* une combinaison de filtres sans résultat (par
+exemple « Mes thématiques » sur deux thématiques et « Produit envoyé »), *quand* la liste s'affiche, *alors* l'écran
+dit « 3 filtres », jamais « aucune campagne n'existe », les filtres actifs restent visibles et retirables un à un, et
+le bouton « Retirer les filtres » rend le fil sans aucun filtre (e2e : `apps/web/e2e/creator-campaigns.spec.ts`, parcours
+« D129 (3) »). *Texte d'origine, remplacé : « … les critères actifs sont nommés et le retrait du plus restrictif est
+proposé. »*
 
 **CA15** — *Étant donné* le tri par défaut, *quand* le fil s'affiche, *alors* les campagnes sont
 classées par date de publication décroissante, **et aucun classement de pertinence n'existe**.

@@ -118,6 +118,16 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   const aliases = card.getByText(/^Profil [0-9A-Z]+$/);
   await expect(aliases).toHaveCount(2);
   await expect(aliases.first()).toBeVisible();
+  // D129 (1), tester review F5: the logos of the declared networks follow the alias under the title, a list named
+  // once; beside the pastille they are repeated, hidden from the reading (as on the brand's record).
+  const logos = card.getByRole("list", {
+    name: frCreatorSearch.profile.networks,
+  });
+  await expect(logos).toHaveCount(1);
+  await expect(logos.getByRole("listitem").first()).toBeVisible();
+  await expect(
+    card.locator('[data-network-logos="decorative"][aria-hidden="true"]'),
+  ).toHaveCount(1);
   await expect(card.locator("[data-preview-mode=before]")).toHaveText(
     fr.preview.mode.before,
   );

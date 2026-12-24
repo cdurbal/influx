@@ -2117,6 +2117,8 @@ describe("L3D-T6: L3D (commit 03): the open campaigns join the sweeps", () => {
         `GET ${OPEN_CAMPAIGNS}/:id/brand-campaigns`,
         // RUG fix-9 (D99, 0341): a photo of the current snapshot of a visible campaign
         `GET ${OPEN_CAMPAIGNS}/:id/photos/:photoId`,
+        // D129 (3): a page of the feed under filters, in the body
+        `POST ${OPEN_CAMPAIGNS}/search`,
       ].sort(),
     );
   });
@@ -3980,6 +3982,10 @@ describe("T1.6 before the reveal: no contact of the other party, no data of anot
         `GET ${OPEN_CAMPAIGNS} (200): L3D campaign title`,
         `GET ${OPEN_CAMPAIGNS}/:id (200): L3D campaign title`,
         `GET ${OPEN_CAMPAIGNS}/:id (200): L3D campaign brief`,
+        // D129 (3): the filtered page serves the same card, the title alone; the sweep sends it three bodies
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
+        `POST ${OPEN_CAMPAIGNS}/search (200): L3D campaign title`,
       ].sort(),
     );
     const statuses = statusesOf(result);
@@ -4429,7 +4435,17 @@ describe("D110 (0350): the audience of every line, its rights (matching-audience
         bands: [],
       });
       expect(after.answer.body).not.toContain(handle);
-      expect(after.answer.body).not.toMatch(/(?<!\d)88(?!\d)/);
+      // Replaced assertion (tester review F2 of D129): the exact share is searched on the leaves of the whole answer, a
+      // number or a text with its unit, never in the raw body, where a visual's UUID may hold « a88b ».
+      const leaves = leavesOf(after.answer.json());
+      expect(leaves).not.toContain(88);
+      expect(
+        leaves.filter(
+          (leaf) =>
+            typeof leaf === "string" &&
+            /(?<!\d)88(?:[.,]\d+)?\s?(?:%|percent|pour)/i.test(leaf),
+        ),
+      ).toEqual([]);
     } finally {
       await migration`
         delete from profiles.creator_social_accounts where id = any(${ids}::uuid[])`;
