@@ -4275,7 +4275,17 @@ describe("D110 (0350): the audience of every line, its rights (matching-audience
         bands: [],
       });
       expect(after.answer.body).not.toContain(handle);
-      expect(after.answer.body).not.toMatch(/(?<!\d)88(?!\d)/);
+      // Replaced assertion (tester review F2 of D129): the exact share is searched on the leaves of the answer, a
+      // number or a text with its unit, never in the raw body, where a visual's UUID may hold « a88b ».
+      const leaves = leavesOf(after.creator);
+      expect(leaves).not.toContain(88);
+      expect(
+        leaves.filter(
+          (leaf) =>
+            typeof leaf === "string" &&
+            /(?<!\d)88(?:[.,]\d+)?\s?(?:%|percent|pour)/i.test(leaf),
+        ),
+      ).toEqual([]);
     } finally {
       await migration`
         delete from profiles.creator_social_accounts where id = any(${ids}::uuid[])`;
