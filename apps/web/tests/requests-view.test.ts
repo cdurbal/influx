@@ -91,13 +91,13 @@ const textOf = (locale: LocaleKey, request: RequestRow) =>
   stateTextOf(request, translatorOf(locale), day);
 
 describe("the requests the brand opened, and no other row (03 C(18))", () => {
-  it("maps the eight states of RG100 onto the seven the brand reads", () => {
+  it("maps the eight states of RG100 onto the six the brand reads", () => {
     const states = {
       pending: "review",
       approved: "validated",
       open: "open",
       rejected: "refused",
-      not_opened: "declined",
+      not_opened: "closed",
       withdrawn: "withdrawn",
       withdrawn_by_influx: "closed",
       closed: "closed",
@@ -107,7 +107,7 @@ describe("the requests the brand opened, and no other row (03 C(18))", () => {
         expected,
       );
     }
-    expect(REQUEST_STATES).toHaveLength(7);
+    expect(REQUEST_STATES).toHaveLength(6);
   });
 
   it("never draws a card the brand did not initiate", () => {
@@ -180,8 +180,8 @@ describe.each(["fr", "en"] as const)(
       );
       expect(textOf(locale, row({ state: "closed" }))).toBe(
         locale === "fr"
-          ? "Cette mise en relation est clôturée."
-          : "This introduction is closed.",
+          ? "INFLUXX n'a pas pu ouvrir cette mise en relation."
+          : "INFLUXX could not open this introduction.",
       );
       expect(textOf(locale, row({ state: "withdrawn" }))).toBe(
         locale === "fr"
@@ -240,6 +240,16 @@ describe.each(["fr", "en"] as const)(
           String(code),
         ).toContain(generic);
       }
+    });
+
+    it("reads a refusal of a party and a closure with the same state, badge and sentence (L4DU-3, RG88)", () => {
+      const declined = row({ state: "not_opened" });
+      const closed = row({ state: "closed" });
+      expect(declined.state).toBe("closed");
+      expect(declined.state).toBe(closed.state);
+      expect(textOf(locale, declined)).toBe(textOf(locale, closed));
+      expect(LOCALES[locale].requests.badge).not.toHaveProperty("declined");
+      expect(LOCALES[locale].requests.state).not.toHaveProperty("declined");
     });
 
     it("puts no decision on the creator, no amount and no percentage (RG85, D48, D78)", () => {

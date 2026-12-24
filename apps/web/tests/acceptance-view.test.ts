@@ -160,7 +160,7 @@ describe("L4D-07: the stage of the screen follows the member's own card (RG68, R
         card({ state: "not_opened", declinedAt: "2026-12-20T10:00:00.000Z" }),
       ),
     ).toBe("declined");
-    expect(stageOf(card({ state: "not_opened" }))).toBe("notOpened");
+    expect(stageOf(card({ state: "not_opened" }))).toBe("closed");
     expect(stageOf(card({ state: "closed" }))).toBe("closed");
     expect(stageOf(card({ state: "rejected" }))).toBe("closed");
     expect(stageOf(card({ state: "withdrawn" }))).toBe("withdrawn");
@@ -185,9 +185,32 @@ describe("L4D-07: the stage of the screen follows the member's own card (RG68, R
       text: "C'est noté. L'autre partie n'apprendra pas votre motif.",
       note: null,
     });
-    expect(stageTextOf("notOpened", { acceptedAt: null }, t, WORDS).text).toBe(
+    expect(stageTextOf("closed", { acceptedAt: null }, t, WORDS).text).toBe(
       "INFLUXX n'a pas pu ouvrir cette mise en relation.",
     );
+  });
+
+  it("tells a refusal of a party and a closure with one title and one sentence, in French and in English (L4DU-3, RG88)", () => {
+    const sentences = {
+      fr: "INFLUXX n'a pas pu ouvrir cette mise en relation.",
+      en: "INFLUXX could not open this introduction.",
+    } as const;
+    for (const locale of ["fr", "en"] as const) {
+      const t = translate(locale);
+      const told = (state: "not_opened" | "closed" | "rejected") => {
+        const stage = stageOf(card({ state }));
+        expect(stage).toBe("closed");
+        return stageTextOf(
+          stage as "closed",
+          { acceptedAt: "2026-12-20T10:00:00.000Z" },
+          t,
+          WORDS,
+        );
+      };
+      expect(told("not_opened")).toEqual(told("closed"));
+      expect(told("rejected")).toEqual(told("closed"));
+      expect(told("closed").text).toBe(sentences[locale]);
+    }
   });
 });
 

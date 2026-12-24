@@ -210,15 +210,33 @@ describe.each(["fr", "en"] as const)(
           ? "Cette candidature est clôturée : la date limite de candidature est passée."
           : "This application is closed: the application deadline has passed.",
       );
+      // a silence reads RG88's sentence, like a refusal of a party (L4DU-3)
       expect(closed(null)).toBe(
         locale === "fr"
-          ? "Cette candidature est clôturée : INFLUXX a clôturé cette candidature, sans suite."
-          : "This application is closed: INFLUXX closed this application, without follow-up.",
+          ? "INFLUXX n'a pas pu ouvrir cette mise en relation."
+          : "INFLUXX could not open this introduction.",
       );
+      expect(
+        textOf(
+          locale,
+          row({ state: "not_opened", reasonCode: "campaign_closed" }),
+        ),
+      ).toBe(closed(null));
       // « non ouverte » and « retirée par INFLUXX » are closures too
       expect(applicationStateOf(card({ state: "not_opened" }))).toBe("closed");
       expect(applicationStateOf(card({ state: "withdrawn_by_influx" }))).toBe(
         "closed",
+      );
+    });
+
+    it("reads a refusal of a party and a silence with the same badge, tab and sentence (L4DU-3, RG88)", () => {
+      const declined = row({ state: "not_opened" });
+      const silent = row({ state: "closed", reasonCode: null });
+      expect(declined.state).toBe("closed");
+      expect(declined.tab).toBe(silent.tab);
+      expect(textOf(locale, declined)).toBe(textOf(locale, silent));
+      expect(LOCALES[locale].applications.cause).not.toHaveProperty(
+        "no_follow_up",
       );
     });
 
@@ -242,6 +260,7 @@ describe.each(["fr", "en"] as const)(
           ),
         ),
         textOf(locale, row({ state: "rejected", reasonCode: "unknown_code" })),
+        textOf(locale, row({ state: "not_opened" })),
       ];
       expect(texts.length).toBeGreaterThanOrEqual(13);
       for (const text of texts) {

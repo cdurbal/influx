@@ -56,11 +56,14 @@ function card(overrides: Partial<IntroductionCard> = {}): IntroductionCard {
   });
 }
 
-function translatorOf(locale: keyof typeof LOCALES) {
+function translatorOf(
+  locale: keyof typeof LOCALES,
+  namespace: "applications" | "requests" = "applications",
+) {
   const translate = createTranslator({
     locale,
     messages: { introductions: LOCALES[locale] },
-    namespace: "introductions.applications",
+    namespace: `introductions.${namespace}`,
   });
   return (key: string, values?: Record<string, string | number>) =>
     (translate as (k: string, v?: Record<string, string | number>) => string)(
@@ -219,7 +222,7 @@ describe("the entry points to the detail (RG100 states 3 and 4)", () => {
 describe("a refusal of a party and a closure, told to the requester (RG88, RG100 states 6 and 8)", () => {
   it("tells a refusal of a party with the neutral sentence, whatever reason code the card carries", () => {
     for (const locale of ["fr", "en"] as const) {
-      const neutral = LOCALES[locale].requests.state.declined;
+      const neutral = LOCALES[locale].requests.state.closed;
       for (const reasonCode of [
         null,
         "off_brief",
@@ -239,10 +242,10 @@ describe("a refusal of a party and a closure, told to the requester (RG88, RG100
         expect(
           requestTextOf(
             request as NonNullable<typeof request>,
-            translatorOf(locale) as never,
+            translatorOf(locale, "requests"),
             (iso) => iso,
           ),
-        ).toBe(locale === "fr" ? neutral : neutral);
+        ).toBe(neutral);
         const application = applicationRowOf(
           card({
             side: "creator",
@@ -252,18 +255,18 @@ describe("a refusal of a party and a closure, told to the requester (RG88, RG100
           }),
           NOW,
         );
-        expect(application?.declinedByParty).toBe(true);
+        expect(application?.closure).toBe("no_follow_up");
         expect(
           applicationTextOf(
             application as NonNullable<typeof application>,
             translatorOf(locale),
             (iso) => iso,
           ),
-        ).toBe(LOCALES[locale].applications.state.declined);
+        ).toBe(neutral);
       }
     }
-    expect(fr.applications.state.declined).toBe(fr.requests.state.declined);
-    expect(en.applications.state.declined).toBe(en.requests.state.declined);
+    expect(fr.applications.state.closedNeutral).toBe(fr.requests.state.closed);
+    expect(en.applications.state.closedNeutral).toBe(en.requests.state.closed);
     expect(
       applicationStateOf(
         card({
@@ -275,7 +278,43 @@ describe("a refusal of a party and a closure, told to the requester (RG88, RG100
     ).toBe("closed");
   });
 
-  it("keeps the closure's own sentence, never one that names a refusal", () => {
+  it("tells a closure, a silence and a refusal of a party with the same sentence on both lists, in French and in English (L4DU-3)", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const neutral = LOCALES[locale].requests.state.closed;
+      for (const state of [
+        "not_opened",
+        "closed",
+        "withdrawn_by_influx",
+      ] as const) {
+        const request = requestRowOf(
+          card({ side: "advertiser", origin: "brand_contact_request", state }),
+          NOW,
+        );
+        const application = applicationRowOf(
+          card({ side: "creator", origin: "creator_application", state }),
+          NOW,
+        );
+        expect(
+          requestTextOf(
+            request as NonNullable<typeof request>,
+            translatorOf(locale, "requests"),
+            (iso) => iso,
+          ),
+          `request ${state}`,
+        ).toBe(neutral);
+        expect(
+          applicationTextOf(
+            application as NonNullable<typeof application>,
+            translatorOf(locale),
+            (iso) => iso,
+          ),
+          `application ${state}`,
+        ).toBe(neutral);
+      }
+    }
+  });
+
+  it("keeps the objective and public causes of a closure, which say nothing of the other party (RG95)", () => {
     const closed = applicationRowOf(
       card({
         side: "creator",
@@ -285,13 +324,28 @@ describe("a refusal of a party and a closure, told to the requester (RG88, RG100
       }),
       NOW,
     );
-    expect(closed?.declinedByParty).toBe(false);
-    expect(
-      applicationTextOf(
-        closed as NonNullable<typeof closed>,
+    expect(closed?.closure).toBe("no_follow_up");
+    for (const [reasonCode, cause] of [
+      ["campaign_closed", "campaign_closed"],
+      ["application_deadline_passed", "deadline_passed"],
+    ] as const) {
+      const row = applicationRowOf(
+        card({
+          side: "creator",
+          origin: "creator_application",
+          state: "closed",
+          reasonCode,
+        }),
+        NOW,
+      );
+      expect(row?.closure).toBe(cause);
+      const text = applicationTextOf(
+        row as NonNullable<typeof row>,
         translatorOf("fr"),
         (iso) => iso,
-      ),
-    ).not.toContain(fr.applications.state.declined);
+      );
+      expect(text).toContain(fr.applications.cause[cause]);
+      expect(text).not.toContain(fr.applications.state.closedNeutral);
+    }
   });
 });

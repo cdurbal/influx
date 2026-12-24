@@ -96,7 +96,6 @@ const BADGES: Readonly<
   validated: { tone: "success", icon: CircleCheckIcon },
   open: { tone: "success", icon: HandshakeIcon },
   refused: { tone: "neutral", icon: CircleAlertIcon },
-  declined: { tone: "neutral", icon: CircleAlertIcon },
   withdrawn: { tone: "neutral", icon: CloseIcon },
   closed: { tone: "neutral", icon: LockIcon },
 };

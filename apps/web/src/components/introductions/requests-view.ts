@@ -25,7 +25,6 @@ export const REQUEST_STATES = [
   "validated",
   "open",
   "refused",
-  "declined",
   "withdrawn",
   "closed",
 ] as const;
@@ -49,10 +48,10 @@ export function requestStateOf(card: IntroductionCard): RequestState | null {
       return "open";
     case "rejected":
       return "refused";
-    case "not_opened":
-      return "declined";
     case "withdrawn":
       return "withdrawn";
+    // a refusal of a party and a closure are one state, told with one sentence (RG88; jalons/l4d line fix-3)
+    case "not_opened":
     case "withdrawn_by_influx":
     case "closed":
       return "closed";
@@ -246,12 +245,7 @@ function matchesStatus(state: RequestState, filter: StatusFilter): boolean {
     case "open":
       return state === "open";
     case "over":
-      return (
-        state === "refused" ||
-        state === "declined" ||
-        state === "withdrawn" ||
-        state === "closed"
-      );
+      return state === "refused" || state === "withdrawn" || state === "closed";
   }
 }
 
@@ -315,8 +309,6 @@ export function stateTextOf(
       return translate("state.refused", {
         reason: translate(`reason.${row.refusal ?? "generic"}`),
       });
-    case "declined":
-      return translate("state.declined");
     case "withdrawn":
       return row.withdrawnAt === null
         ? translate("state.withdrawn")

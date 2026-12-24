@@ -28,7 +28,6 @@ export type AcceptanceStage =
   | "waiting"
   | "revealed"
   | "declined"
-  | "notOpened"
   | "closed"
   | "withdrawn"
   | "pending";
@@ -43,11 +42,11 @@ export function stageOf(card: IntroductionCard): AcceptanceStage {
       return card.acceptanceCurrent ? "waiting" : "invitation";
     case "open":
       return "revealed";
-    case "not_opened":
-      return "notOpened";
     case "withdrawn":
     case "withdrawn_by_influx":
       return "withdrawn";
+    // a refusal of a party, a silence and an expiry read the one sentence of RG88 (jalons/l4d line fix-3, L4DU-3)
+    case "not_opened":
     case "rejected":
     case "closed":
       return "closed";

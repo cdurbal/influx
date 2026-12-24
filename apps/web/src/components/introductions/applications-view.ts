@@ -191,8 +191,6 @@ export type ApplicationRow = {
   /** A refused application the creator may fix and send again. */
   correctable: boolean;
   closure: ClosureCause | null;
-  /** A party refused the introduction: the neutral sentence of RG88 stands for the cause, the reason is never read (RG100 state 6). */
-  declinedByParty: boolean;
   withdrawable: boolean;
   /** The application has a detail to read, the acceptance screen (L4D line 07): forwarded, or open (RG100 states 3 and 4). */
   detail: boolean;
@@ -229,8 +227,13 @@ export function rowOf(
       state === "rejected" &&
       card.campaignId !== null &&
       isCorrectable(card.reasonCode),
-    closure: state === "closed" ? closureCauseOf(card.reasonCode) : null,
-    declinedByParty: card.state === "not_opened",
+    // a refusal of a party never reads its reason (RG88, RG100 state 6): it is a closure without a follow-up
+    closure:
+      state === "closed"
+        ? card.state === "not_opened"
+          ? "no_follow_up"
+          : closureCauseOf(card.reasonCode)
+        : null,
     withdrawable: isWithdrawable(state),
     detail: state === "forwarded" || state === "open",
     withdrawnAt: state === "withdrawn" ? withdrawnAt : null,
@@ -349,12 +352,16 @@ export function stateTextOf(
         ? translate("state.withdrawn")
         : translate("state.withdrawnOn", { date: day(row.withdrawnAt) });
     case "closed":
-      // a refusal of a party reads as on the other side, RG88's sentence and nothing else (RG100 state 6)
-      if (row.declinedByParty) {
-        return translate("state.declined");
+      // a refusal of a party and a silence read RG88's sentence and nothing else; only a cause that is objective and
+      // public (the campaign, the deadline: RG95) says why, for it tells nothing of the other party (jalons/l4d line fix-3)
+      if (
+        row.closure === "campaign_closed" ||
+        row.closure === "deadline_passed"
+      ) {
+        return translate("state.closed", {
+          cause: translate(`cause.${row.closure}`),
+        });
       }
-      return translate("state.closed", {
-        cause: translate(`cause.${row.closure ?? "no_follow_up"}`),
-      });
+      return translate("state.closedNeutral");
   }
 }
