@@ -123,7 +123,7 @@ quand l'environnement le permet (hors période d'admins L4D), puis inscrire les 
 « D129, fondateur » (consentement donné par la décision, règle F1 de R05 §3) plutôt que de les corriger vers la
 maquette. Le couple `E08.1:vide` est probablement inchangé (la barre se masque, comme la maquette).
 
-**F7. RG30 et CA11 écrits autrement que livrés : à trancher par `product-owner`.**
+**F7. RG30 et CA11 écrits autrement que livrés : à trancher par `product-owner`.** *Traité (2026-12-24) : RG30 amendée, CA11 et CA14 réécrits dans `11` ; (c) reste ouvert pour le fondateur.*
 - RG30 : « propose de retirer **le plus restrictif** ». L'écran propose « retirer tous les filtres » et nomme le
   **nombre** de critères (« 3 filtres »), les puces restant visibles ; il n'y a pas de notion de « plus restrictif »
   (la base ne calcule pas de décompte par critère). Test e2e : le compteur et le bouton, pas un critère désigné.

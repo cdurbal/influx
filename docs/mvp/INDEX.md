@@ -365,26 +365,26 @@
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
-| 68 | 24 | Besoin |  |
-| 92 | 18 | Acteurs |  |
-| 110 | 56 | User stories |  |
-| 166 | 695 | Règles de gestion | RG1–RG116 |
-| 168 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
-| 227 | 99 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
-| 326 | 55 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
-| 381 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
-| 428 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
-| 528 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
-| 577 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
-| 648 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
-| 673 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
-| 753 | 45 | ↳ J — Notifications | RG40–RG108 |
-| 798 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
-| 861 | 111 | Cas limites | RG2–RG110 |
-| 972 | 240 | Critères d'acceptation | RG15–RG113 |
-| 1212 | 76 | Impacts | RG15–RG98 |
-| 1288 | 19 | Hors périmètre | RG17 |
-| 1307 | 19 | Questions ouvertes | RG15–RG110 |
+| 69 | 24 | Besoin |  |
+| 93 | 18 | Acteurs |  |
+| 111 | 56 | User stories |  |
+| 167 | 706 | Règles de gestion | RG1–RG116 |
+| 169 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
+| 228 | 99 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
+| 327 | 66 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
+| 393 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
+| 440 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
+| 540 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
+| 589 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
+| 660 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
+| 685 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
+| 765 | 45 | ↳ J — Notifications | RG40–RG108 |
+| 810 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
+| 873 | 111 | Cas limites | RG2–RG110 |
+| 984 | 254 | Critères d'acceptation | RG15–RG113 |
+| 1238 | 76 | Impacts | RG15–RG98 |
+| 1314 | 19 | Hors périmètre | RG17 |
+| 1333 | 19 | Questions ouvertes | RG15–RG110 |
 
 ## 12-messagerie-a-trois.md (~36k tokens)
 
