@@ -50,6 +50,7 @@ import { legalDocumentPath } from "@/lib/legal-documents";
 import { memberPageHref } from "@/lib/member-paths";
 import {
   agentOf,
+  backOf,
   bannerKeyOf,
   declineOptionsOf,
   invitationFactsOf,
@@ -143,18 +144,18 @@ export function AcceptanceScreen({ id }: { id: string }) {
     }
   }, [screen]);
 
-  const side = screen.phase === "ready" ? screen.card.side : me.role;
+  const backTo = backOf(
+    screen.phase === "ready" ? screen.card : null,
+    me.role === "advertiser" ? "advertiser" : "creator",
+  );
   const back = (
     <Link
-      href={memberPageHref(
-        side === "advertiser" ? "advertiserRequests" : "creatorApplications",
-        locale,
-      )}
+      href={memberPageHref(backTo.page, locale)}
       className={BACK_LINK_CLASSES}
     >
       <span className="sr-only">{t("back.prefix")} </span>
       <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
-      {side === "advertiser" ? t("back.advertiser") : t("back.creator")}
+      {t(`back.${backTo.labelKey}`)}
     </Link>
   );
 

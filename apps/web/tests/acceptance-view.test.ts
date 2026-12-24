@@ -20,6 +20,7 @@ import {
   INVITATION_POINTS,
   acceptanceFailureOf,
   agentOf,
+  backOf,
   bannerKeyOf,
   declineFailureOf,
   declineOptionsOf,
@@ -505,5 +506,51 @@ describe("L4D-07: the decline, the refusals of the door and the reveal", () => {
       interlocutor: "Your contact: Camille",
       lines: [],
     });
+  });
+
+  it("sends a brand's own request back to Demandes", () => {
+    expect(
+      backOf(
+        card({ origin: "brand_contact_request", side: "advertiser" }),
+        "advertiser",
+      ),
+    ).toEqual({ page: "advertiserRequests", labelKey: "advertiser" });
+  });
+
+  it("sends a creator's own application back to Mes candidatures", () => {
+    expect(
+      backOf(
+        card({ origin: "creator_application", side: "creator" }),
+        "creator",
+      ),
+    ).toEqual({ page: "creatorApplications", labelKey: "creator" });
+  });
+
+  it("sends an invited creator, who has no application, to Mes relations, as long as the card is missing too", () => {
+    expect(
+      backOf(
+        card({ origin: "brand_contact_request", side: "creator" }),
+        "creator",
+      ),
+    ).toEqual({
+      page: "introductionInvitations",
+      labelKey: "invitationsCreator",
+    });
+    expect(backOf(null, "creator").labelKey).toBe("invitationsCreator");
+  });
+
+  it("sends a brand solicited by INFLUXX, who made no request, to Invitations", () => {
+    expect(
+      backOf(
+        card({ origin: "influx_proposal", side: "advertiser" }),
+        "advertiser",
+      ),
+    ).toEqual({
+      page: "introductionInvitations",
+      labelKey: "invitationsAdvertiser",
+    });
+    expect(
+      backOf(card({ origin: null, side: "advertiser" }), "advertiser").page,
+    ).toBe("introductionInvitations");
   });
 });

@@ -57,6 +57,37 @@ export function stageOf(card: IntroductionCard): AcceptanceStage {
 }
 
 /**
+ * Where the back link of the screen leads (jalons/l4d line fix-2, L4DU-2): the member's own request or application
+ * goes back to the list that holds it, any other case (invitation, INFLUXX's proposal, no origin), the card still
+ * missing or failed included, to "Invitations", the parent page of the screen, labelled by the member's role.
+ */
+export type AcceptanceBack = {
+  page:
+    "advertiserRequests" | "creatorApplications" | "introductionInvitations";
+  labelKey:
+    "advertiser" | "creator" | "invitationsAdvertiser" | "invitationsCreator";
+};
+
+export function backOf(
+  card: IntroductionCard | null,
+  role: "advertiser" | "creator",
+): AcceptanceBack {
+  if (card?.origin === "brand_contact_request" && card.side === "advertiser") {
+    return { page: "advertiserRequests", labelKey: "advertiser" };
+  }
+  if (card?.origin === "creator_application" && card.side === "creator") {
+    return { page: "creatorApplications", labelKey: "creator" };
+  }
+  return {
+    page: "introductionInvitations",
+    labelKey:
+      (card?.side ?? role) === "advertiser"
+        ? "invitationsAdvertiser"
+        : "invitationsCreator",
+  };
+}
+
+/**
  * The points of RG69, in their order on the screen: the reference (the title), who proposes, the campaign (with the
  * remuneration line of D128), the other party, the written reason, the three outcomes, the box, the CGU and their
  * plain summary, the refusal beside the acceptance.

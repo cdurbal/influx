@@ -14,7 +14,7 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Invitations (état 3) et détail depuis demandes/candidatures vers l'écran de 07; motif neutre via introductions_of, rien de l'autre partie |
 | U | U.md | ux | sonnet | high | expert-ux | fait | UX : 11 constats (3 jalon -> fix-1 a fix-3, valides ; 3 avant production ; 5 plus tard) ; captures et clavier non faits (agent sans shell) |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Decline form title takes focus on open; Annuler returns it to Refuser; e2e asserts both |
-| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | à faire | Fondateur : valide L4DU-1 à 3 |
+| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | Back link: own request/application to its list, any other case to Invitations (Mes relations for a creator) |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | Fondateur : valide L4DU-1 à 3 |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

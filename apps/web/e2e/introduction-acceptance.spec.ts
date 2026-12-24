@@ -177,6 +177,10 @@ test("L4D-07: the creator reads its invitation in the order of 17 §7.2, cannot 
       "terms",
       "refuse",
     ]);
+    // L4DU-2: an invited creator has no application, the back link leads to « Mes relations »
+    await expect(
+      page.getByRole("link", { name: /Retour à Mes relations/ }),
+    ).toHaveAttribute("href", "/fr/mises-en-relation/invitations");
     // line F, option b: the brand's own text, quoted
     await expect(
       main.locator('blockquote[data-invitation-point="reason"]'),
