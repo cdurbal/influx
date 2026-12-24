@@ -240,3 +240,124 @@ export async function readOwnOfferedFormats(
     formatCode: row.format_code,
   }));
 }
+
+// L4D-06. SQL of the invitation, its acceptance, its decline and the revealed reads (0408, 0426, 0427;
+// jalons/l4d/modele.md §1 to §3, §7). Each statement runs in the member's transaction, as
+// influx_advertiser or influx_creator, through four doors of influx_intro_owner and nothing else:
+// matching.read_invitation(), matching.accept_introduction() (which alone calls
+// record_introduction_acceptance and its reveal), matching.record_introduction_decline() and
+// matching.read_revealed_party(). The account and the role are the session's, read by the doors; no
+// table of `matching` nor of `profiles` is read here, and nothing is filtered in Node: what a door does
+// not serve never reaches this process (D46).
+
+/** A calendar day, as `to_char` renders it. */
+const ISO_DATE = "YYYY-MM-DD";
+
+/** The row of matching.read_invitation() (0426), its instants and days rendered as text. */
+export type InvitationRow = {
+  introduction_id: string;
+  reference: string | null;
+  origin: string;
+  side: string;
+  owner_first_name: string | null;
+  campaign_title: string | null;
+  campaign_deliverables: unknown;
+  campaign_starts_on: string | null;
+  campaign_ends_on: string | null;
+  creator_alias: string | null;
+  creator_headline: string | null;
+  brand_name: string | null;
+  brand_sector_code: string | null;
+  brand_size_band: string | null;
+  reason_text: string | null;
+  reason_author: string | null;
+  expires_at: string | null;
+  terms_version_id: string | null;
+  terms_version_label: string | null;
+  terms_effective_from: string | null;
+};
+
+/** matching.read_invitation(): its one row (the door raises for anything refused). */
+export async function readInvitationRows(
+  tx: Transaction,
+  introductionId: string,
+): Promise<InvitationRow[]> {
+  const rows = await tx.execute<InvitationRow>(
+    sql`select r.introduction_id::text as introduction_id, r.reference, r.origin::text as origin,
+               r.side::text as side, r.owner_first_name, r.campaign_title, r.campaign_deliverables,
+               to_char(r.campaign_starts_on, ${ISO_DATE}) as campaign_starts_on,
+               to_char(r.campaign_ends_on, ${ISO_DATE}) as campaign_ends_on,
+               r.creator_alias, r.creator_headline, r.brand_name, r.brand_sector_code,
+               r.brand_size_band, r.reason_text, r.reason_author,
+               to_char(r.expires_at at time zone 'UTC', ${ISO_UTC}) as expires_at,
+               r.terms_version_id::text as terms_version_id, r.terms_version_label,
+               to_char(r.terms_effective_from at time zone 'UTC', ${ISO_UTC}) as terms_effective_from
+          from matching.read_invitation(${introductionId}::uuid) r`,
+  );
+  return [...rows];
+}
+
+/** matching.accept_introduction(): the JSON answer of the door, as it is. */
+export async function callAcceptIntroduction(
+  tx: Transaction,
+  introductionId: string,
+  confirmed: boolean,
+  termsVersionId: string,
+): Promise<unknown> {
+  const rows = await tx.execute<{ answer: unknown }>(
+    sql`select matching.accept_introduction(${introductionId}::uuid, ${confirmed}::boolean,
+                                            ${termsVersionId}::uuid) as answer`,
+  );
+  return rows[0]?.answer ?? null;
+}
+
+/** matching.record_introduction_decline(): a reason of list B, never a comment (RG89, D128.3). */
+export async function callDeclineIntroduction(
+  tx: Transaction,
+  introductionId: string,
+  reasonCode: string,
+): Promise<unknown> {
+  const rows = await tx.execute<{ answer: unknown }>(
+    sql`select matching.record_introduction_decline(${introductionId}::uuid, ${reasonCode}::text,
+                                                    null::text) as answer`,
+  );
+  return rows[0]?.answer ?? null;
+}
+
+/** A row of matching.read_revealed_party() (0427), its counts as numbers and its instant as text. */
+export type RevealedPartyRow = {
+  introduction_id: string;
+  side: string;
+  interlocutor_first_name: string | null;
+  network_code: string | null;
+  is_primary: boolean | null;
+  handle: string | null;
+  pseudonym: string | null;
+  profile_url: string | null;
+  followers_count: number | null;
+  posts_last_30_days: number | null;
+  avg_comments_per_post: number | null;
+  avg_reach_per_post: number | null;
+  engagement_rate_bp: number | null;
+  figures_source: string | null;
+  figures_measured_at: string | null;
+};
+
+/** matching.read_revealed_party(): its rows in the door's order (the door raises before the reveal). */
+export async function readRevealedPartyRows(
+  tx: Transaction,
+  introductionId: string,
+): Promise<RevealedPartyRow[]> {
+  const rows = await tx.execute<RevealedPartyRow>(
+    sql`select r.introduction_id::text as introduction_id, r.side::text as side,
+               r.interlocutor_first_name, r.network_code, r.is_primary, r.handle, r.pseudonym,
+               r.profile_url, r.followers_count::float8 as followers_count, r.posts_last_30_days,
+               r.avg_comments_per_post::float8 as avg_comments_per_post,
+               r.avg_reach_per_post::float8 as avg_reach_per_post, r.engagement_rate_bp,
+               r.figures_source,
+               to_char(r.figures_measured_at at time zone 'UTC', ${ISO_UTC}) as figures_measured_at
+          from matching.read_revealed_party(${introductionId}::uuid) with ordinality as r
+         order by r.ordinality`,
+  );
+  return [...rows];
+}

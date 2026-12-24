@@ -58,6 +58,12 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "DELETE /v1/me/application-drafts/:campaignId": 30,
   "GET /v1/me/application-eligibility/:campaignId": 30,
   "GET /v1/me/contact-requests/pair/:alias": 120,
+  // L4D 06 (l4d/modele.md §7): the invitation and the revealed reads, which a screen asks for once per
+  // view, and the two acts of a party (accept, decline), each the door of a reveal or a refusal
+  "GET /v1/me/introductions/:id/invitation": 60,
+  "POST /v1/me/introductions/:id/acceptance": 10,
+  "POST /v1/me/introductions/:id/decline": 10,
+  "GET /v1/me/introductions/:id/revealed": 60,
   // L3G 09 (l3g/modele.md §8): the prefill of « Compatible creators » of an agent, a backoffice route
   // counted here like the others, before the session
   "POST /v1/bo/campaigns/:id/creator-prefill": 60,

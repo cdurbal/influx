@@ -37,6 +37,7 @@ import { registerCreatorSearchRoutes } from "./domains/search/creator-search/rou
 import { registerIdentifiedSearchRoutes } from "./domains/search/identified-search/routes.ts";
 import { registerCreatorSearchProfileRoutes } from "./domains/search/creator-search-profile/routes.ts";
 import { registerSelectionRequestRoutes } from "./domains/search/selection-requests/routes.ts";
+import { registerInvitationRoutes } from "./domains/introductions/invitation-routes.ts";
 import { registerIntroductionRoutes } from "./domains/introductions/routes.ts";
 import { registerShortlistRoutes } from "./domains/search/shortlists/routes.ts";
 import { registerOpenCampaignRoutes } from "./domains/search/open-campaigns/routes.ts";
@@ -685,6 +686,14 @@ export function buildServer(
   // and the reads of their own (docs/mvp/13, 11; jalon L4B commit 03), through the doors of the schema
   // matching (0407, 0418, 0419): a queue entry and nothing else, nothing to the other party.
   registerIntroductionRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+  });
+
+  // The invitation of an approved introduction, its acceptance, its decline and the revealed reads
+  // (docs/mvp/13 RG68 to RG70, RG76, RG88, RG89; jalon L4D line 06), through the doors of 0408, 0426 and
+  // 0427: the reveal is the base's alone.
+  registerInvitationRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
   });

@@ -70,8 +70,9 @@
 //         team », never served to a creator nor another brand (RU-23); counter-test, each brand reads
 //         its own domain on GET /v1/me/brand-profile.
 // Deferred: the agent's identified view (the queue routes of L2G 11 serve layer I to an agent, by
-// design); T1.3 and the "after" of T1.6 (a revealed introduction) at the door of 0427 since L4D-02,
-// in a rolled-back transaction, their route at L4D-06. The rights side of the
+// design). T1.3 and the "after" of T1.6 (a revealed introduction): at the door of 0427 since L4D-02,
+// in a rolled-back transaction, and at the route since L4D-06, on an introduction committed and
+// removed within its case. The rights side of the
 // same rule (influx_advertiser reaches no `creator_%` object, non reversible) is T1-R, in
 // profiles-creator-identity.test.ts.
 // Fixtures are COMMITTED by the migration role or through the routes (random identifiers,
@@ -4028,7 +4029,7 @@ describe("T1.6 before the reveal: no contact of the other party, no data of anot
 });
 
 // L4D-02 (0427, l4d/modele.md §3): T1.3 and the "after" of T1.6 at the door of the revealed party,
-// for creator A and brand M; their route (GET …/:id/revealed) joins the sweeps at L4D-06. Each case
+// for creator A and brand M; their route (GET …/:id/revealed) is in the sweeps since L4D-06. Each case
 // runs in a rolled-back transaction of the local superuser: the introduction never outlives it.
 const REVEALED_READ =
   "select to_jsonb(r) as party from matching.read_revealed_party($1::uuid) r";
@@ -4107,7 +4108,7 @@ async function introductionMA(
   };
 }
 
-describe("T1.3, T1.6 after the reveal (L4D-02, 0427): at the door; the route joins the sweeps at L4D-06", () => {
+describe("T1.3, T1.6 after the reveal (L4D-02, 0427): at the door; the route below (L4D-06)", () => {
   it("T1.3: before the reveal brand M reads nothing of creator A (42501, no marker); after it, A's handle, link, pseudonym and exact follower count appear, never its legal names, contact e-mail, phone, account identifier, sign-in e-mail nor line identifier", async () => {
     const outcome = await inRolledBackTransaction(
       localSuperuser(),
@@ -4177,6 +4178,137 @@ describe("T1.3, T1.6 after the reveal (L4D-02, 0427): at the door; the route joi
     ).toEqual(["Camille"]);
     expect(markersIn(outcome.after.text, brand.markers)).toEqual([]);
     expect(markersIn(outcome.after.text, creator.markers)).toEqual([]);
+  });
+});
+
+// L4D-06: the same two cases at the route, on an introduction COMMITTED between brand M and creator A
+// (the server reads through its own connections), revealed by A's acceptance through the route and
+// removed, with what the doors wrote, before the case ends: no other case of the file sees M and A
+// revealed.
+const INVITATION_ROUTES = [
+  "GET /v1/me/introductions/:id/invitation",
+  "POST /v1/me/introductions/:id/acceptance",
+  "POST /v1/me/introductions/:id/decline",
+  "GET /v1/me/introductions/:id/revealed",
+] as const;
+
+/** Removes an introduction of this file and what its reveal wrote (conversation, deal, e-mails). */
+async function removeIntroduction(id: string): Promise<void> {
+  await localSuperuser().begin(async (tx) => {
+    await tx`set local session_replication_role = replica`;
+    const conversations = await tx<{ id: string }[]>`
+      select id::text from messaging.conversations where introduction_id = ${id}`;
+    const conversationIds = conversations.map((row) => row.id);
+    await tx`delete from messaging.messages where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_channel_activity
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_reads where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_participants
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`delete from messaging.conversations where id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from backoffice.ownership_assignments
+       where introduction_id = ${id}
+          or deal_id in (select d.id from billing.deals d where d.introduction_id = ${id})`;
+    await tx`delete from billing.deals where introduction_id = ${id}`;
+    const outbox = await tx<{ id: string }[]>`
+      select outbox_event_id::text as id from matching.introduction_emails
+       where introduction_id = ${id} and outbox_event_id is not null`;
+    await tx`delete from matching.introduction_emails where introduction_id = ${id}`;
+    await tx`delete from leads.outbox_events where id = any(${outbox.map((row) => row.id)}::bigint[])`;
+    await tx`delete from identity.terms_acceptances where introduction_id = ${id}`;
+    await tx`delete from matching.interest_submissions where introduction_id = ${id}`;
+    await tx`delete from matching.introductions where id = ${id}`;
+  });
+}
+
+describe("T1.3, T1.6 after the reveal at the route (L4D-06): GET /v1/me/introductions/:id/revealed", () => {
+  it("joins the inventory the sweeps walk, with the invitation and the two acts", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of INVITATION_ROUTES) {
+      expect(swept).toContain(route);
+    }
+  });
+
+  it("T1.3, T1.6: before the reveal M reads nothing of A (404, no marker) and A's invitation no contact of M; A accepts through the route; then M reads A's handle, link, pseudonym and exact follower count, A the first name of M's contact alone, never a legal name, contact e-mail, phone, page nor identifier", async () => {
+    const server = app();
+    const [row] = await migration<{ id: string }[]>`
+      insert into matching.introductions
+        (reference, origin, advertiser_account_id, creator_account_id, owner_agent_id,
+         advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, decided_at,
+         advertiser_accepted_at, advertiser_terms_version_id)
+      values (${`MER-2094-${String(randomInt(0, 999_999)).padStart(6, "0")}`},
+              'brand_contact_request', ${brand.accountId}, ${creator.accountId}, ${agentA}, 'FR',
+              'FR', 'approved', '2099-01-01T00:00:00Z', now(), now(), ${termsInForce})
+      returning id::text`;
+    if (row === undefined) throw new Error("no introduction between M and A");
+    const intro = row.id;
+    const revealedUrl = `/v1/me/introductions/${intro}/revealed`;
+    try {
+      const before = await call(
+        server,
+        "GET",
+        revealedUrl,
+        await newSession(brand.accountId),
+      );
+      expect(before.statusCode).toBe(404);
+      expect(markersIn(before.body, creator.markers)).toEqual([]);
+      const invitation = await call(
+        server,
+        "GET",
+        `/v1/me/introductions/${intro}/invitation`,
+        await newSession(creator.accountId),
+      );
+      expect(invitation.statusCode, invitation.body).toBe(200);
+      expect(invitation.body).not.toContain("Camille");
+      expect(markersIn(invitation.body, brand.markers)).toEqual([]);
+      expect(markersIn(invitation.body, creator.markers)).toEqual([]);
+
+      const acceptance = (await through(
+        server,
+        creator,
+        "POST",
+        `/v1/me/introductions/${intro}/acceptance`,
+        { confirmed: true, termsVersionId: termsInForce },
+      )) as { introduction: { state: string } };
+      expect(acceptance.introduction.state).toBe("open");
+
+      const forBrand = await call(
+        server,
+        "GET",
+        revealedUrl,
+        await newSession(brand.accountId),
+      );
+      expect(forBrand.statusCode, forBrand.body).toBe(200);
+      expect(markersIn(forBrand.body, creator.markers).sort()).toEqual(
+        [
+          "pseudo (handle)",
+          "network URL",
+          "pseudonym",
+          "exact follower count",
+        ].sort(),
+      );
+      expect(markersIn(forBrand.body, brand.markers)).toEqual([]);
+
+      const forCreator = await call(
+        server,
+        "GET",
+        revealedUrl,
+        await newSession(creator.accountId),
+      );
+      expect(forCreator.statusCode, forCreator.body).toBe(200);
+      expect(
+        (forCreator.json() as { revealed: { interlocutorFirstName: unknown } })
+          .revealed.interlocutorFirstName,
+      ).toBe("Camille");
+      expect(markersIn(forCreator.body, brand.markers)).toEqual([]);
+      expect(markersIn(forCreator.body, creator.markers)).toEqual([]);
+    } finally {
+      await removeIntroduction(intro);
+    }
   });
 });
 

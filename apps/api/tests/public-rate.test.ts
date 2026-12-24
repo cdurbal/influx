@@ -108,6 +108,11 @@ const SESSION_ROUTES: readonly string[] = [
   "DELETE /v1/me/application-drafts/:campaignId",
   "GET /v1/me/application-eligibility/:campaignId",
   "GET /v1/me/contact-requests/pair/:alias",
+  // L4D 06: the invitation, its acceptance, its decline and the revealed reads
+  "GET /v1/me/introductions/:id/invitation",
+  "POST /v1/me/introductions/:id/acceptance",
+  "POST /v1/me/introductions/:id/decline",
+  "GET /v1/me/introductions/:id/revealed",
   "GET /v1/me/creator-profile",
   "PATCH /v1/me/creator-profile",
   "GET /v1/me/creator-profile/networks",

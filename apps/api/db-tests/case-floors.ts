@@ -76,6 +76,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4B-03 (TM3.3 2, signals 1, refusals 4, T14.1 to T14.5 5, CA48 2): the members' introduction routes
   "db-tests/introductions-member-routes.test.ts": 16,
   "db-tests/introductions-member-reads.test.ts": 25,
+  // L4D-06 (T18 d to g, L4D-C1, L4D-D1 2, invitation 1, 409 1, T16 rate 1): acceptance, decline, revealed
+  "db-tests/introductions-member-routes-invitation.test.ts": 10,
   // L4B-02 (L4B-T4 8, L4B-T5 6, the pair's state 4): the member's cards, RG65 and RG8, RG53, 0419
   "db-tests/introductions-own-reads-feed.test.ts": 18,
   // L4C-01 (list 5 with TM3.1 and TM3.2, counters 2 with TM3.5, L4C-M1 1, L4C-M2 1, context 1,
@@ -183,7 +185,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 47,
+  "db-tests/t1-anonymisation.test.ts": 49,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

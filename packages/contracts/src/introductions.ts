@@ -428,3 +428,109 @@ export const pairStateResponseSchema = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("available") }),
 ]);
 export type PairStateResponse = z.infer<typeof pairStateResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// L4D line 06: the invitation, its acceptance and its decline (docs/mvp/13 RG61, RG68 to RG70, RG73,
+// RG88, RG89; 17 §7.2; D128; jalons/l4d/modele.md §1, §2, §7). A party of an approved introduction not
+// revealed reads its invitation, accepts it (box ticked and CGU version in force, both checked again by
+// the base) or declines it with a reason of list B (`other` = « I'd rather not say », no comment). No
+// amount, price, rate nor contact detail anywhere (D46, D48, D78).
+
+/** The issue of `id` when the introduction no longer permits the act (its state moved on): 409. */
+export const INTRODUCTION_UNAVAILABLE_ISSUE = "introduction_unavailable";
+
+/** The issue of `confirmed` when the box was not ticked (RG70): the base checks it again. */
+export const ACCEPTANCE_NOT_CONFIRMED_ISSUE = "acceptance_not_confirmed";
+
+/** The issue of `reasonCode` when the base refuses the reason (unknown, or not of the caller's side). */
+export const DECLINE_REASON_INVALID_ISSUE = "decline_reason_invalid";
+
+/** The authors of the reason of an invitation: the initiator's own text, quoted (line F, option b). */
+export const INVITATION_REASON_AUTHORS = [
+  "advertiser",
+  "creator",
+  "influx",
+] as const;
+
+/** List B of matching.decline_reasons (0401): every code of either side, `other` without a comment. */
+export const DECLINE_REASON_CODES = [
+  "not_available",
+  "not_relevant",
+  "terms_not_suitable",
+  "pre_existing_relationship",
+  "no_longer_interested",
+  "other",
+] as const;
+export type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number];
+
+/** A deliverable of the invitation's campaign: its three keys alone (no amount, D78). */
+export const invitationDeliverableSchema = z.strictObject({
+  networkCode: z.string(),
+  formatCode: z.string(),
+  quantity: z.number().int().positive(),
+});
+
+/** The CGU version in force in the caller's language, the one its acceptance must name (RG68). */
+export const invitationTermsSchema = z.strictObject({
+  versionId: z.uuid(),
+  label: z.string(),
+  effectiveFrom: z.iso.datetime(),
+});
+
+/**
+ * The invitation of matching.read_invitation() (0426; l4d/modele.md §1): the reference, the owner agent's
+ * first name, the campaign (title, deliverables, period; no amount), the other party in its state of
+ * visibility (the brand reads the creator's alias and public line, the creator the brand's name, sector
+ * and size), the initiator's text quoted and attributed, the deadline, the CGU version in force. Never
+ * an account of the other party nor a contact field, even null. Each label is null once erased.
+ */
+export const invitationSchema = z.strictObject({
+  introductionId: z.uuid(),
+  reference: z.string().nullable(),
+  origin: z.enum(INTRODUCTION_ORIGINS),
+  side: z.enum(["advertiser", "creator"]),
+  ownerFirstName: z.string().nullable(),
+  campaignTitle: z.string().nullable(),
+  campaignDeliverables: z.array(invitationDeliverableSchema),
+  campaignStartsOn: z.iso.date().nullable(),
+  campaignEndsOn: z.iso.date().nullable(),
+  creatorAlias: z.string().nullable(),
+  creatorHeadline: z.string().nullable(),
+  brandName: z.string().nullable(),
+  brandSectorCode: z.string().nullable(),
+  brandSizeBand: z.string().nullable(),
+  reasonText: z.string().nullable(),
+  reasonAuthor: z.enum(INVITATION_REASON_AUTHORS).nullable(),
+  expiresAt: z.iso.datetime().nullable(),
+  terms: invitationTermsSchema.nullable(),
+});
+export type Invitation = z.infer<typeof invitationSchema>;
+
+/** GET /v1/me/introductions/:id/invitation, 200. */
+export const invitationResponseSchema = z.strictObject({
+  invitation: invitationSchema,
+});
+export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
+
+/**
+ * POST /v1/me/introductions/:id/acceptance: the box ticked (RG70, never by default) and the CGU version
+ * the screen showed (RG68); a version no longer in force is a 409 on `termsVersionId`. 200: the
+ * introduction as it now stands (`introductionResponseSchema`), `open` once both parties accepted.
+ */
+export const acceptanceBodySchema = z.strictObject({
+  confirmed: z.literal(true),
+  termsVersionId: z.uuid(),
+});
+export type AcceptanceBody = z.input<typeof acceptanceBodySchema>;
+export type AcceptancePayload = z.output<typeof acceptanceBodySchema>;
+
+/**
+ * POST /v1/me/introductions/:id/decline: a reason of list B, mandatory (RG89, D128.3), no comment.
+ * 200: the introduction as it now stands (`introductionResponseSchema`); the other party learns of it
+ * only by a neutral notice, and only if it had accepted (RG88).
+ */
+export const declineBodySchema = z.strictObject({
+  reasonCode: z.enum(DECLINE_REASON_CODES),
+});
+export type DeclineBody = z.input<typeof declineBodySchema>;
+export type DeclinePayload = z.output<typeof declineBodySchema>;

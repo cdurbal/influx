@@ -130,6 +130,25 @@ const LAYER_A_LINE_NAMES = [
   "networkCode",
 ] as const;
 
+/**
+ * The layer I of a network line (07 RG41 to RG47), which the brand reads of ITS creator once the
+ * identities are revealed, and only then (13 RG76, RG77; 11 CA47; jalons/l4d/modele.md §3): the door
+ * matching.read_revealed_party() (0427) refuses before the reveal (T1.6 « before » and « after »,
+ * db-tests/t1-anonymisation). Held in a module of its own (`introduction-reveal`) and a route of its own,
+ * so that no other contract nor answer a brand reads may declare these names.
+ */
+const REVEALED_LINE_NAMES = [
+  ...LAYER_A_LINE_NAMES,
+  "avgCommentsPerPost",
+  "avgReachPerPost",
+  "engagementRateBp",
+  "followersCount",
+  "handle",
+  "postsLast30Days",
+  "profileUrl",
+  "pseudonym",
+] as const;
+
 /** Contact details a member's own contract may carry, by module (name of the export). */
 const OWN_CONTACT_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   auth: ["email"],
@@ -153,7 +172,11 @@ const OWN_CONTACT_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   shortlists: LAYER_A_LINE_NAMES,
   // L4B 03: the members' own introductions, the network of a format of their own submission (a closed
   // reference code, 11 RG47); the brand reads the creator's alias alone, never an identity (D45, D46)
-  introductions: ["networkCode"],
+  // L4D 06: `confirmed` is the box of the acceptance (RG70), a body field the identifying table of the
+  // metric history shares by name only; the deliverables of the invitation are reference codes
+  introductions: ["networkCode", "confirmed"],
+  // L4D 06: the revealed creator's lines, to its brand after the reveal alone (see REVEALED_LINE_NAMES)
+  "introduction-reveal": REVEALED_LINE_NAMES,
   signup: ["companyName"],
   // SAA-05: creator's own OAuth connection contracts served on /v1/me/social/* only (T14 keeps
   // advertisers off; never declares handle, followersCount, legalName or token fields).
@@ -200,6 +223,12 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   // L4B 03: the member's own introductions, the formats of its own submission (reference codes)
   "/v1/me/introductions": ["networkCode"],
   "/v1/me/introductions/:id": ["networkCode"],
+  // L4D 06: the invitation (its campaign's deliverables), the two acts (the card above) and the revealed
+  // read, the layer I of the brand's creator after the reveal alone (REVEALED_LINE_NAMES)
+  "/v1/me/introductions/:id/invitation": ["networkCode"],
+  "/v1/me/introductions/:id/acceptance": ["networkCode"],
+  "/v1/me/introductions/:id/decline": ["networkCode"],
+  "/v1/me/introductions/:id/revealed": REVEALED_LINE_NAMES,
   // L4B 04: the formats of its own draft and the ground of its eligibility (reference codes)
   "/v1/me/application-drafts/:campaignId": ["networkCode"],
   "/v1/me/application-eligibility/:campaignId": ["networkCode"],
