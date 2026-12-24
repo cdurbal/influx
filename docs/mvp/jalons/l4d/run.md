@@ -7,7 +7,7 @@
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | read_invitation, accept_introduction: one 42501 for every refusal, box and CGU checked before 0408, no account id, contact or amount of the other party |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | Reveal-gated reads via influx_intro_owner policies: brand gets network lines, creator the contact first name; never e-mail, phone, page, layer N |
 | 03 | 03.md | commit | opus | high | expert-database | fait | Only the silent party is reminded, once per stage (J+3, J+6, in table); J+7 expires with sub-reason; revealed never touched; worker holds doors only |
-| 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | opus | high | dev-react-node | arrêt | Nom de marque lisible par le worker : nouvelle politique advertiser_profiles (I-4) ; D69(2) contredit RG78 (lien, adresse). Confirmer les 2 recommandations |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | |
