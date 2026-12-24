@@ -9103,16 +9103,18 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ),
   ...[
     "id",
-    "introduction_id",
-    "recipient_account_id",
     "recipient_side",
-    "email_kind",
     "reminder_stage",
     "locale",
     "outbox_event_id",
   ].map(
     (column) =>
       `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT`,
+  ),
+  // 0426 adds SELECT to the three below (the instant of the session's own invitation line)
+  ...["introduction_id", "recipient_account_id", "email_kind"].map(
+    (column) =>
+      `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT,SELECT`,
   ),
   "influx_intro_owner|schema|leads|USAGE",
   ...[
@@ -9250,7 +9252,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.declining_side|SELECT,UPDATE",
     "matching.introductions.expiry_reason|SELECT",
     "matching.introductions.id|INSERT,SELECT",
-    "matching.introductions.origin_reason|INSERT",
+    // 0426 adds SELECT (the motif of a proposal, quoted in the invitation)
+    "matching.introductions.origin_reason|INSERT,SELECT",
     "matching.introductions.origin|INSERT,SELECT",
     "matching.introductions.owner_agent_id|INSERT,SELECT,UPDATE",
     "matching.introductions.proposal_batch_id|INSERT",
@@ -9688,6 +9691,24 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_campaign_feed_definer|column|search.search_queries.${column}|INSERT`,
   ),
+  // 0426 (L4D line 01, l4d/modele.md §1, §2, §4): both members read their invitation and accept
+  // through its door; influx_intro_owner reads the creator's public line, the brand's sector and size,
+  // the first name of the owner agent of the session's introductions and the instant of the session's
+  // own invitation line (the origin_reason and the three columns above: INSERT,SELECT)
+  ...["influx_advertiser", "influx_creator", "influx_intro_owner"].flatMap(
+    (role) =>
+      [
+        "matching.read_invitation(uuid)",
+        "matching.accept_introduction(uuid,boolean,uuid)",
+      ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  ...[
+    "profiles.creator_public_profiles.headline|SELECT",
+    "profiles.advertiser_profiles.primary_sector_code|SELECT",
+    "profiles.advertiser_profiles.company_size_band|SELECT",
+    "identity.agent_profiles.first_name|SELECT",
+    "matching.introduction_emails.created_at|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10466,4 +10487,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_verification_definer",
   "social.apply_official_projection(uuid,bigint)": "influx_social_definer",
   "social.on_connection_status_change()": "influx_social_definer",
+  // 0426 (L4D line 01): the invitation and the one door of an acceptance
+  "matching.read_invitation(uuid)": "influx_intro_owner",
+  "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",
 };

@@ -166,6 +166,13 @@ const OWN_READ_DOORS = [
   "matching.read_pair_state(text)",
 ] as const;
 
+/**
+ * The invitation of an approved introduction (0426, L4D-01, l4d/modele.md §1; 13 RG61): the brand reads
+ * the alias and the public line of the creator of its own introduction, the storefront alone, never
+ * another creator field.
+ */
+const INVITATION_DOOR = "matching.read_invitation(uuid)";
+
 /** D110 (0350): the read of the audience in share bands of the served lines, the profile door's alone. */
 const PROFILE_LINE_AUDIENCES = "profiles.creator_line_audiences(uuid)";
 
@@ -208,7 +215,8 @@ const CARD_RELATIONS = [
  * (D110, B3): the door of the profile also reaches profiles.creator_line_audiences, layer A alone.
  * From 0407 (L4A-07): the door that opens an introduction reaches the storefront (the alias and its
  * status) and the refused sectors (a predicate of the campaign feed), layer A alone. From 0419
- * (L4B-02): the member's cards and the brand's pair state reach the storefront alone, layer A.
+ * (L4B-02): the member's cards and the brand's pair state reach the storefront alone, layer A. From
+ * 0426 (L4D-01): the invitation reaches the storefront alone (the alias and the public line), layer A.
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -250,6 +258,7 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
     object,
     relation: "profiles.creator_public_profiles",
   })),
+  { object: INVITATION_DOOR, relation: "profiles.creator_public_profiles" },
 ]);
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */

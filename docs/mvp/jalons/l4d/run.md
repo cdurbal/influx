@@ -4,7 +4,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele.md: invitation, acceptance door over 0408, reveal by DEFINER door on a reveal policy, delays in settings, AL6/AL10 state alerts; F before 01 |
 | 00 | 00.md | commit | sonnet | medium | integrateur | fait | e2e a 4 eclats (/4), e2e-merge par motif; duree reelle a lire au premier push |
 | F | F.md | fondateur | — | — | — | fait | Fondateur : « pour la tache 18 je valide la recommandation » = b (texte de l'initiateur, reformulation au Lot 5) |
-| 01 | 01.md | commit | opus | xhigh | expert-database | à faire | |
+| 01 | 01.md | commit | opus | xhigh | expert-database | fait | read_invitation, accept_introduction: one 42501 for every refusal, box and CGU checked before 0408, no account id, contact or amount of the other party |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
