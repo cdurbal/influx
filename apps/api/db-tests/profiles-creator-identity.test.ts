@@ -8,7 +8,8 @@
 // exact audience, the history and the shapes the base holds. Rights per table and role are probed
 // by T2 (t2-rls-matrix). Each case runs in a rolled-back transaction. L3E-06 (0319): the first
 // exceptions of T1-R, by couple, for the creator search door; NEVER_EXCEPTED reduced to layer I
-// (l3e/modele.md §1, EC-L3E-A-1), the refused sectors and the blocks never an object.
+// (l3e/modele.md §1, EC-L3E-A-1), the refused sectors and the blocks never an object. L4D-02 (0427):
+// the reveal, the one couple of layer I accepted, guarded apart from the exceptions (EC-L4D-02-1).
 import {
   accountIdOf,
   CREATOR_SOCIAL_ACCOUNT_IDS,
@@ -260,6 +261,20 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   })),
   { object: INVITATION_DOOR, relation: "profiles.creator_public_profiles" },
 ]);
+
+/**
+ * The reveal (0427, L4D-02, l4d/modele.md §3; 13 RG76, RG77; the header of 0217): the ONE couple of layer
+ * I T1-R accepts, kept apart from the exceptions, which refuse it (checkedExceptions): the door of the
+ * revealed party reaches the creator's network lines alone, under the one policy of its owner carrying
+ * the reveal between the session's brand and the creator read (revealGuardProblems, EC-L4D-02-1). It
+ * hides this couple only: the same door reaching any other creator relation stays red.
+ */
+const REVEAL_DOOR = "matching.read_revealed_party(uuid)";
+const REVEAL_COUPLE: Couple = {
+  object: REVEAL_DOOR,
+  relation: "profiles.creator_social_accounts",
+};
+const REVEAL_POLICY = "creator_social_accounts_intro_owner_revealed_select";
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */
 const REPRISE_SQL = (() => {
@@ -528,21 +543,93 @@ const ADVERTISER_COUPLES = String.raw`
      and roles && array['influx_advertiser', 'public']::name[]
    order by 1, 2`;
 
-/** Every T1-R couple the exceptions do not cover. */
+/** Every T1-R couple found in the base, none hidden. */
+async function rawAdvertiserCouples(sql: Sql): Promise<Couple[]> {
+  const rows = await sql.unsafe<Couple[]>(ADVERTISER_COUPLES);
+  return rows.map((row) => ({ object: row.object, relation: row.relation }));
+}
+
+/** Every T1-R couple the exceptions and the guarded couple of the reveal do not cover. */
 async function advertiserCouples(
   sql: Sql,
   exceptions: readonly Couple[] = ADVERTISER_EXCEPTIONS,
 ): Promise<Couple[]> {
-  const rows = await sql.unsafe<Couple[]>(ADVERTISER_COUPLES);
-  return rows
-    .map((row) => ({ object: row.object, relation: row.relation }))
-    .filter(
-      (row) =>
-        !exceptions.some(
-          (couple) =>
-            couple.object === row.object && couple.relation === row.relation,
-        ),
-    );
+  const hidden = [...exceptions, REVEAL_COUPLE];
+  return (await rawAdvertiserCouples(sql)).filter(
+    (row) =>
+      !hidden.some(
+        (couple) =>
+          couple.object === row.object && couple.relation === row.relation,
+      ),
+  );
+}
+
+/**
+ * EC-L4D-02-1: what keeps the couple of the reveal acceptable. The door reaches the network lines and
+ * no other creator relation; it is the static definer of influx_intro_owner; its owner reads the lines
+ * under ONE policy, for SELECT, whose predicate carries the reveal between the creator read and the
+ * session's account; its owner holds nothing on the rest of layer I.
+ */
+async function revealGuardProblems(sql: Sql): Promise<string[]> {
+  const reached = (await rawAdvertiserCouples(sql))
+    .filter((couple) => couple.object === REVEAL_DOOR)
+    .map((couple) => couple.relation)
+    .sort();
+  const [door] = await sql<
+    { owner: string; definer: boolean; config: string[] | null }[]
+  >`
+    select pg_catalog.pg_get_userbyid(p.proowner)::text as owner, p.prosecdef as definer,
+           p.proconfig as config
+      from pg_catalog.pg_proc p
+     where p.oid = ${REVEAL_DOOR}::regprocedure`;
+  const owner = door?.owner ?? "";
+  const policies = await sql<{ name: string; cmd: string; qual: string }[]>`
+    select p.policyname::text as name, p.cmd, coalesce(p.qual, '') as qual
+      from pg_catalog.pg_policies p
+     where p.schemaname = 'profiles' and p.tablename = 'creator_social_accounts'
+       and (${owner}::name = any (p.roles) or 'public'::name = any (p.roles))
+     order by 1`;
+  const layerN = await sql<{ name: string }[]>`
+    select t.name
+      from unnest(${NEVER_EXCEPTED.filter((name) => name !== REVEAL_COUPLE.relation)}::text[])
+             as t (name)
+     where pg_catalog.has_table_privilege(${owner}, t.name,
+             'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+        or pg_catalog.has_any_column_privilege(${owner}, t.name, 'SELECT, INSERT, UPDATE, REFERENCES')
+     order by 1`;
+  const policy = policies[0];
+  return [
+    ...(reached.length === 1 && reached[0] === REVEAL_COUPLE.relation
+      ? []
+      : [`the door reaches ${reached.join(", ") || "nothing"}`]),
+    ...(owner === "influx_intro_owner" &&
+    door?.definer === true &&
+    door.config?.length === 1 &&
+    door.config[0] === 'search_path=""'
+      ? []
+      : [
+          `the door is not the static definer of influx_intro_owner (${owner})`,
+        ]),
+    ...(policies.length === 1 &&
+    policy?.name === REVEAL_POLICY &&
+    policy.cmd === "SELECT" &&
+    /identity_revealed_at IS NOT NULL/.test(policy.qual) &&
+    /creator_account_id = creator_social_accounts\.account_id/.test(
+      policy.qual,
+    ) &&
+    /advertiser_account_id = \( SELECT influx\.current_account_id\(\)/.test(
+      policy.qual,
+    )
+      ? []
+      : [
+          `the owner reads the lines under ${
+            policies
+              .map((row) => `${row.name} ${row.cmd} ${row.qual}`)
+              .join(" | ") || "no policy"
+          }`,
+        ]),
+    ...layerN.map((row) => `the owner holds a right on ${row.name}`),
+  ];
 }
 
 /** T1-R findings: the objects of the couples left once the exceptions are out, one name each. */
@@ -596,6 +683,47 @@ describe("T1-R: influx_advertiser reaches no creator object, examined by name (0
 
   it("gives influx_advertiser no right on any of them (table, column, sequence, function, policy)", async () => {
     expect(await advertiserFindings(migration)).toEqual([]);
+  });
+
+  // L4D-02 (0427, EC-L4D-02-1): the reveal, the one couple of layer I, guarded apart
+  it("accepts the door of the revealed party on the network lines alone, under the reveal of its owner", async () => {
+    expect(() => checkedExceptions([REVEAL_COUPLE])).toThrow(/layer I refused/);
+    expect(await rawAdvertiserCouples(migration)).toEqual(
+      expect.arrayContaining([REVEAL_COUPLE]),
+    );
+    expect(
+      (await rawAdvertiserCouples(migration)).filter((couple) =>
+        (NEVER_EXCEPTED as readonly string[]).includes(couple.relation),
+      ),
+    ).toEqual([REVEAL_COUPLE]);
+    expect(await revealGuardProblems(migration)).toEqual([]);
+  });
+
+  it("sees red when the reveal leaves the predicate or the owner gains layer N (mutation, rolled back)", async () => {
+    const [opened, widened] = await inRolledBackTransaction(
+      migration,
+      async (tx) => {
+        await tx.unsafe(
+          `alter policy ${REVEAL_POLICY} on profiles.creator_social_accounts using (true)`,
+        );
+        const first = await revealGuardProblems(tx);
+        await tx.unsafe(
+          `alter policy ${REVEAL_POLICY} on profiles.creator_social_accounts
+             using (exists (select 1 from matching.introductions i
+                             where i.creator_account_id = creator_social_accounts.account_id
+                               and i.advertiser_account_id = (select influx.current_account_id())
+                               and i.identity_revealed_at is not null))`,
+        );
+        await tx`grant select (city) on profiles.creator_identities to influx_intro_owner`;
+        return [first, await revealGuardProblems(tx)];
+      },
+    );
+    expect(opened).toEqual([
+      expect.stringMatching(/^the owner reads the lines under /),
+    ]);
+    expect(widened).toEqual([
+      "the owner holds a right on profiles.creator_identities",
+    ]);
   });
 
   it("answers 42501 to every SELECT of influx_advertiser on each relation found by name", async () => {

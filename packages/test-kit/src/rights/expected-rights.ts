@@ -9709,6 +9709,36 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "identity.agent_profiles.first_name|SELECT",
     "matching.introduction_emails.created_at|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0427 (L4D line 02, l4d/modele.md §3): both members read the other party of a revealed
+  // introduction through one door; influx_intro_owner reads the creator's network lines and the
+  // brand's contact first name, each under a policy carrying the reveal (never an e-mail, a phone,
+  // a contact page nor layer N; nothing to influx_advertiser on profiles.creator_%)
+  ...["influx_advertiser", "influx_creator", "influx_intro_owner"].map(
+    (role) => `${role}|function|matching.read_revealed_party(uuid)|EXECUTE`,
+  ),
+  ...[
+    "account_id",
+    "network_code",
+    "is_primary",
+    "handle",
+    "pseudonym",
+    "profile_url",
+    "followers_count",
+    "posts_last_30_days",
+    "avg_comments_per_post",
+    "avg_reach_per_post",
+    "engagement_rate_bp",
+    "figures_source",
+    "figures_measured_at",
+    "created_at",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|profiles.creator_social_accounts.${column}|SELECT`,
+  ),
+  ...["account_id", "contact_first_name"].map(
+    (column) =>
+      `influx_intro_owner|column|profiles.advertiser_contact_details.${column}|SELECT`,
+  ),
 ];
 
 /**
@@ -10490,4 +10520,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",
+  // 0427 (L4D line 02): the other party of a revealed introduction
+  "matching.read_revealed_party(uuid)": "influx_intro_owner",
 };

@@ -5,7 +5,7 @@
 | 00 | 00.md | commit | sonnet | medium | integrateur | fait | e2e a 4 eclats (/4), e2e-merge par motif; duree reelle a lire au premier push |
 | F | F.md | fondateur | — | — | — | fait | Fondateur : « pour la tache 18 je valide la recommandation » = b (texte de l'initiateur, reformulation au Lot 5) |
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | read_invitation, accept_introduction: one 42501 for every refusal, box and CGU checked before 0408, no account id, contact or amount of the other party |
-| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | |
+| 02 | 02.md | commit | opus | xhigh | expert-database | fait | Reveal-gated reads via influx_intro_owner policies: brand gets network lines, creator the contact first name; never e-mail, phone, page, layer N |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |

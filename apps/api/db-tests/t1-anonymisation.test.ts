@@ -70,14 +70,20 @@
 //         team », never served to a creator nor another brand (RU-23); counter-test, each brand reads
 //         its own domain on GET /v1/me/brand-profile.
 // Deferred: the agent's identified view (the queue routes of L2G 11 serve layer I to an agent, by
-// design); T1.3 and the "after" of T1.6 (a revealed introduction) at Lot 4. The rights side of the
+// design); T1.3 and the "after" of T1.6 (a revealed introduction) at the door of 0427 since L4D-02,
+// in a rolled-back transaction, their route at L4D-06. The rights side of the
 // same rule (influx_advertiser reaches no `creator_%` object, non reversible) is T1-R, in
 // profiles-creator-identity.test.ts.
 // Fixtures are COMMITTED by the migration role or through the routes (random identifiers,
 // disposable local stack, like the profile routes' files); the brands leave the queue after the
 // file, creator G's visuals and entries too. GoTrue and Brevo are doubles that answer "unavailable",
 // Storage a double that keeps what is written: nothing leaves the process.
-import { accountIdOf, localRoleUrl, type LoginRole } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  inRolledBackTransaction,
+  localRoleUrl,
+  type LoginRole,
+} from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import type { LightMyRequestResponse } from "fastify";
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
@@ -112,6 +118,7 @@ import {
 } from "../tests/helpers.ts";
 import {
   actAsInternal,
+  actAsMember,
   letterName,
   localSuperuser,
   retireBrandFixtures,
@@ -4011,6 +4018,159 @@ describe("T1.6 before the reveal: no contact of the other party, no data of anot
       "pending",
       "pending",
     ]);
+  });
+});
+
+// L4D-02 (0427, l4d/modele.md §3): T1.3 and the "after" of T1.6 at the door of the revealed party,
+// for creator A and brand M; their route (GET …/:id/revealed) joins the sweeps at L4D-06. Each case
+// runs in a rolled-back transaction of the local superuser: the introduction never outlives it.
+const REVEALED_READ =
+  "select to_jsonb(r) as party from matching.read_revealed_party($1::uuid) r";
+
+/** The door of the revealed party, as apps/api calls it: its code and its serialised answer. */
+async function revealedRead(
+  tx: postgres.TransactionSql,
+  side: "advertiser" | "creator",
+  accountId: string,
+  intro: string,
+): Promise<{ code: string; text: string }> {
+  return actAsMember(
+    tx,
+    side === "advertiser" ? "influx_advertiser" : "influx_creator",
+    { accountId, role: side, aal: "aal1" },
+    async () => {
+      try {
+        const rows = await tx.savepoint((savepoint) =>
+          savepoint.unsafe(REVEALED_READ, [intro]),
+        );
+        return {
+          code: "ok",
+          text: JSON.stringify(rows.map((row) => row.party as unknown)),
+        };
+      } catch (error) {
+        const found = error as {
+          code?: string;
+          message?: string;
+          detail?: string;
+        };
+        if (found.code === undefined) throw error;
+        return {
+          code: found.code,
+          text: JSON.stringify({
+            message: found.message,
+            detail: found.detail,
+          }),
+        };
+      }
+    },
+  );
+}
+
+/** Brand M and creator A, approved and accepted by M; `reveal` lets A accept through 0408. */
+async function introductionMA(
+  tx: postgres.TransactionSql,
+): Promise<{ intro: string; reveal: () => Promise<boolean> }> {
+  await tx`
+    update profiles.creator_public_profiles set status = 'published', published_at = now()
+     where account_id = ${creator.accountId} and status <> 'published'`;
+  const [row] = await tx<{ id: string }[]>`
+    insert into matching.introductions
+      (reference, origin, advertiser_account_id, creator_account_id, owner_agent_id,
+       advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, decided_at,
+       advertiser_accepted_at, advertiser_terms_version_id)
+    values (${`MER-2094-${String(randomInt(0, 999_999)).padStart(6, "0")}`},
+            'brand_contact_request', ${brand.accountId}, ${creator.accountId}, ${agentA}, 'FR',
+            'FR', 'approved', '2099-01-01T00:00:00Z', now(), now(), ${termsInForce})
+    returning id::text`;
+  if (row === undefined) throw new Error("no introduction between M and A");
+  return {
+    intro: row.id,
+    reveal: async () => {
+      await actAsMember(
+        tx,
+        "influx_creator",
+        { accountId: creator.accountId, role: "creator", aal: "aal1" },
+        () =>
+          tx`select matching.record_introduction_acceptance(${row.id}::uuid) as answer`,
+      );
+      const [state] = await tx<{ revealed: boolean }[]>`
+        select identity_revealed_at is not null as revealed
+          from matching.introductions where id = ${row.id}`;
+      return state?.revealed === true;
+    },
+  };
+}
+
+describe("T1.3, T1.6 after the reveal (L4D-02, 0427): at the door; the route joins the sweeps at L4D-06", () => {
+  it("T1.3: before the reveal brand M reads nothing of creator A (42501, no marker); after it, A's handle, link, pseudonym and exact follower count appear, never its legal names, contact e-mail, phone, account identifier, sign-in e-mail nor line identifier", async () => {
+    const outcome = await inRolledBackTransaction(
+      localSuperuser(),
+      async (tx) => {
+        const { intro, reveal } = await introductionMA(tx);
+        const before = await revealedRead(
+          tx,
+          "advertiser",
+          brand.accountId,
+          intro,
+        );
+        const revealed = await reveal();
+        const after = await revealedRead(
+          tx,
+          "advertiser",
+          brand.accountId,
+          intro,
+        );
+        return { before, revealed, after };
+      },
+    );
+    expect(outcome.before.code).toBe("42501");
+    expect(markersIn(outcome.before.text, creator.markers)).toEqual([]);
+    expect(outcome.revealed).toBe(true);
+    expect(outcome.after.code).toBe("ok");
+    expect(markersIn(outcome.after.text, creator.markers).sort()).toEqual(
+      [
+        "pseudo (handle)",
+        "network URL",
+        "pseudonym",
+        "exact follower count",
+      ].sort(),
+    );
+    expect(markersIn(outcome.after.text, brand.markers)).toEqual([]);
+  });
+
+  it("T1.6 after: creator A reads the first name of brand M's contact person alone, never its contact e-mail, phone or page, sign-in e-mail nor account identifier; before the reveal, nothing (42501)", async () => {
+    const outcome = await inRolledBackTransaction(
+      localSuperuser(),
+      async (tx) => {
+        const { intro, reveal } = await introductionMA(tx);
+        const before = await revealedRead(
+          tx,
+          "creator",
+          creator.accountId,
+          intro,
+        );
+        const revealed = await reveal();
+        const after = await revealedRead(
+          tx,
+          "creator",
+          creator.accountId,
+          intro,
+        );
+        return { before, revealed, after };
+      },
+    );
+    expect(outcome.before.code).toBe("42501");
+    expect(outcome.before.text).not.toContain("Camille");
+    expect(markersIn(outcome.before.text, brand.markers)).toEqual([]);
+    expect(outcome.revealed).toBe(true);
+    expect(outcome.after.code).toBe("ok");
+    expect(
+      (
+        JSON.parse(outcome.after.text) as { interlocutor_first_name: unknown }[]
+      ).map((row) => row.interlocutor_first_name),
+    ).toEqual(["Camille"]);
+    expect(markersIn(outcome.after.text, brand.markers)).toEqual([]);
+    expect(markersIn(outcome.after.text, creator.markers)).toEqual([]);
   });
 });
 

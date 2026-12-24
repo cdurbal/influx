@@ -82,6 +82,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-01 (keys 1, RG61 and the campaign 3, deadline 1, erased 1, RG73 1, RG68 1, T18 d) 1, L4D-C1 1,
   // T18 e) 1, T4 1): the invitation and the one door of an acceptance, 0426
   "db-tests/matching-intro-invitation.test.ts": 12,
+  // L4D-02 (T1.3 before 1, T1.3 after 1, T1.6 after 1, another account 1, erased party 1, T4 1): the
+  // revealed party of both sides, 0427
+  "db-tests/matching-intro-revealed-reads.test.ts": 6,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -91,7 +94,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/profiles-brand-submission.test.ts": 65,
   "db-tests/profiles-brand.test.ts": 179,
   "db-tests/profiles-creator-bands.test.ts": 61,
-  "db-tests/profiles-creator-identity.test.ts": 91,
+  // L4D-02: the guarded couple of the reveal and its mutation (2)
+  "db-tests/profiles-creator-identity.test.ts": 93,
   "db-tests/profiles-creator-networks.test.ts": 25,
   "db-tests/profiles-creator-preview-route.test.ts": 11,
   "db-tests/profiles-creator-privacy.test.ts": 13,
@@ -173,7 +177,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
-  "db-tests/t1-anonymisation.test.ts": 45,
+  // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
+  "db-tests/t1-anonymisation.test.ts": 47,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,
