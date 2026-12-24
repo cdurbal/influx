@@ -4275,9 +4275,9 @@ describe("D110 (0350): the audience of every line, its rights (matching-audience
         bands: [],
       });
       expect(after.answer.body).not.toContain(handle);
-      // Replaced assertion (tester review F2 of D129): the exact share is searched on the leaves of the answer, a
+      // Replaced assertion (tester review F2 of D129): the exact share is searched on the leaves of the whole answer, a
       // number or a text with its unit, never in the raw body, where a visual's UUID may hold « a88b ».
-      const leaves = leavesOf(after.creator);
+      const leaves = leavesOf(after.answer.json());
       expect(leaves).not.toContain(88);
       expect(
         leaves.filter(
