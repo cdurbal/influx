@@ -2,7 +2,8 @@
   "meta": {
     "applications": "Mes candidatures",
     "relations": "Mises en relation",
-    "requests": "Demandes"
+    "requests": "Demandes",
+    "invitation": "Invitation à une mise en relation"
   },
   "applications": {
     "title": "Mes candidatures",
@@ -384,6 +385,148 @@
       "title": "Aucune demande en cours",
       "body": "Cherchez un créateur, ouvrez son profil anonymisé et demandez une mise en relation.",
       "action": "Rechercher des créateurs"
+    }
+  },
+  "acceptance": {
+    "back": {
+      "advertiser": "Demandes",
+      "creator": "Mes candidatures",
+      "prefix": "Retour à"
+    },
+    "loading": "Lecture de la mise en relation",
+    "failed": "Impossible de charger cette mise en relation.",
+    "retry": "Réessayer",
+    "notFound": {
+      "title": "Mise en relation introuvable",
+      "text": "Cette mise en relation n'existe pas ou n'est pas accessible."
+    },
+    "title": "Mise en relation {reference}",
+    "titleNoReference": "Mise en relation",
+    "banner": {
+      "brandApplication": "Un créateur a candidaté à votre campagne — INFLUXX a validé sa candidature.",
+      "brandProposal": "INFLUXX vous propose un créateur pour cette campagne.",
+      "brandProposalNoCampaign": "INFLUXX vous propose un créateur.",
+      "creatorContact": "Une marque souhaite vous rencontrer sur cette campagne.",
+      "creatorContactNoCampaign": "Une marque souhaite vous rencontrer.",
+      "creatorProposal": "INFLUXX vous propose cette campagne.",
+      "creatorProposalNoCampaign": "INFLUXX vous propose une marque.",
+      "renewal": "Les conditions générales d'utilisation ont changé depuis votre demande : acceptez à nouveau pour la maintenir."
+    },
+    "facts": {
+      "label": "Ce qui vous est proposé",
+      "proposer": "Qui propose",
+      "proposerNamed": "{agent}, commercial INFLUXX",
+      "proposerUnnamed": "Un commercial INFLUXX",
+      "campaign": "Campagne",
+      "noCampaign": "Hors campagne précise",
+      "untitled": "Campagne sans titre",
+      "period": "du {start} au {end}",
+      "remuneration": "Rémunération",
+      "remunerationValue": "Précisée par {agent}, commission incluse.",
+      "creator": "Le créateur",
+      "brand": "La marque",
+      "creatorAlias": "Profil {alias}",
+      "creatorErased": "Profil supprimé",
+      "creatorNote": "Identité révélée si vous acceptez tous les deux.",
+      "brandErased": "Marque supprimée",
+      "brandNote": "Marque. Aucune coordonnée n'est communiquée.",
+      "reason": "Motif",
+      "reasonBy": {
+        "advertiser": "Écrit par la marque",
+        "creator": "Écrit par le créateur",
+        "influx": "Écrit par INFLUXX"
+      },
+      "noReason": "Aucun motif écrit.",
+      "agentFallback": "votre commercial INFLUXX"
+    },
+    "outcomes": {
+      "accept": {
+        "title": "Si j'accepte",
+        "text": "Mon identité et les informations révélables de mon profil — jamais mon e-mail ni mon téléphone — seront montrées à l'autre partie au même instant que les siennes me seront montrées. Une conversation s'ouvrira avec {agent}. Un e-mail de confirmation nous sera envoyé à tous les deux."
+      },
+      "decline": {
+        "title": "Si je refuse",
+        "text": "Rien n'est révélé. L'autre partie n'apprend pas mon motif. Je peux être {side, select, creator {sollicité(e)} other {sollicité}} sur une autre campagne."
+      },
+      "silent": {
+        "title": "Si je ne réponds pas",
+        "text": "Une relance, puis clôture au bout de 7 jours (le {date}), sans révélation.",
+        "textNoDate": "Une relance, puis clôture au bout de 7 jours, sans révélation."
+      }
+    },
+    "supervision": "Cette conversation sera suivie par INFLUXX : un commercial y participe en permanence, un autre agent peut la lire, et chaque lecture est horodatée et attribuée.",
+    "consentRequired": "Cochez la case ci-dessus pour accepter.",
+    "consentError": "Cochez la case pour accepter.",
+    "termsMissing": "Les conditions générales d'utilisation en vigueur n'ont pas pu être lues : vous ne pouvez pas accepter pour le moment.",
+    "termsSummary": "En clair : les échanges et le contrat passent par INFLUXX ; conclure en dehors avec {side, select, advertiser {cette personne} other {cette marque}} est contraire aux CGU.",
+    "accept": "Accepter",
+    "accepting": "Acceptation en cours",
+    "decline": "Refuser",
+    "error": {
+      "failed": "Votre acceptation n'a pas été enregistrée. Réessayez.",
+      "staleTerms": "Les conditions générales d'utilisation ont changé. Lisez la nouvelle version, puis cochez à nouveau la case.",
+      "unavailable": "Cette mise en relation n'attend plus votre réponse.",
+      "declineFailed": "Votre refus n'a pas été enregistré. Réessayez."
+    },
+    "declineForm": {
+      "title": "Refuser cette mise en relation",
+      "legend": "Pourquoi ?",
+      "required": "Obligatoire",
+      "help": "Ce motif n'est jamais communiqué à l'autre partie.",
+      "error": "Choisissez un motif.",
+      "cancel": "Annuler",
+      "submit": "Refuser",
+      "sending": "Refus en cours",
+      "reasons": {
+        "not_available": "Je ne suis pas disponible",
+        "not_relevant": "Cela ne correspond pas à ce que je cherche",
+        "terms_not_suitable": "Les conditions annoncées ne me conviennent pas",
+        "pre_existing_relationship": "Nous travaillons déjà ensemble",
+        "no_longer_interested": "Je ne suis plus intéressé(e)",
+        "other": "Je préfère ne pas dire"
+      }
+    },
+    "waiting": {
+      "title": "Réponse enregistrée",
+      "text": "Vous avez accepté le {date}. Nous attendons la réponse de l'autre partie.",
+      "textNoDate": "Vous avez accepté. Nous attendons la réponse de l'autre partie.",
+      "note": "Sans réponse de l'autre partie dans le délai, la mise en relation est clôturée sans que rien ne soit révélé."
+    },
+    "declined": {
+      "title": "Mise en relation clôturée",
+      "text": "C'est noté. L'autre partie n'apprendra pas votre motif."
+    },
+    "notOpened": {
+      "title": "Mise en relation clôturée",
+      "text": "INFLUXX n'a pas pu ouvrir cette mise en relation."
+    },
+    "closed": {
+      "title": "Mise en relation clôturée",
+      "text": "Cette mise en relation est clôturée."
+    },
+    "withdrawn": {
+      "title": "Mise en relation clôturée",
+      "text": "Cette mise en relation a été retirée."
+    },
+    "pending": {
+      "title": "Mise en relation",
+      "text": "Un commercial INFLUXX examine cette demande. Réponse sous 1 jour ouvré."
+    },
+    "revealed": {
+      "title": "Mise en relation ouverte",
+      "lead": "Référence {reference}.",
+      "success": "Vous avez tous les deux accepté. Les identités sont révélées.",
+      "creator": "Le créateur",
+      "brand": "La marque",
+      "brandErased": "Marque supprimée",
+      "creatorErased": "Profil supprimé",
+      "interlocutor": "Votre interlocuteur : {name}",
+      "networks": "Ses réseaux",
+      "handle": "{network} · {handle}",
+      "followers": "{count, plural, one {# abonné} other {# abonnés}}",
+      "noContact": "Aucune adresse e-mail ni numéro de téléphone n'est communiqué : tout se passe dans la conversation.",
+      "conversation": "Une conversation à trois est ouverte avec {agent}. Un e-mail de confirmation vous est envoyé, ainsi qu'à l'autre partie.",
+      "announce": "Mise en relation ouverte. Les identités sont révélées."
     }
   }
 }

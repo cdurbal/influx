@@ -37,6 +37,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/creator-preview.spec.ts": 1,
   "e2e/creator-profile.spec.ts": 2,
   "e2e/global-net.spec.ts": 4,
+  "e2e/introduction-acceptance.spec.ts": 1,
   "e2e/introductions.spec.ts": 1,
   "e2e/journey-resume.spec.ts": 7,
   "e2e/journey-screens.spec.ts": 16,

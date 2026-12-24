@@ -5,6 +5,7 @@
 // floor is done in a commit whose message says which cases disappear and why (18 §3 rule 2).
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-view.test.ts": 23,
+  "tests/acceptance-view.test.ts": 17,
   "tests/application-form.test.ts": 23,
   "tests/applications-view.test.ts": 35,
   "tests/auth-steps.test.ts": 16,

@@ -114,3 +114,23 @@ export const REQUESTS_FILTERS_CLASSES = "flex flex-col gap-3";
 
 /** The note under a refused request: what the brand may do, or that the decision stays. */
 export const REQUEST_NOTE_CLASSES = "text-sm text-text-secondary";
+
+// Classes of the acceptance screen (jalons/l4d line 07; docs/mvp/17 §7.2, 20 §11, KEO Emerald): tokens only.
+
+/** The column of the screen: the banner, the facts, the outcomes, the box and the buttons. */
+export const ACCEPTANCE_MAIN_CLASSES = "flex flex-col gap-6";
+
+/** The initiator's text, quoted (line F, option b): a rule at its start, its own line breaks kept. */
+export const ACCEPTANCE_QUOTE_CLASSES = cn(
+  "border-l-(length:--border-width-thick) border-border-default pl-4",
+  "whitespace-pre-line text-text-primary",
+);
+
+/** The three outcomes, one under the other on a phone, side by side from 768 px. */
+export const ACCEPTANCE_OUTCOMES_CLASSES = "grid gap-4 md:grid-cols-3";
+
+/** The inline decline: its list of reasons, its message, its two buttons. */
+export const ACCEPTANCE_DECLINE_CLASSES = "flex flex-col gap-4";
+
+/** The networks of the revealed creator, one per line. */
+export const ACCEPTANCE_NETWORKS_CLASSES = "flex flex-col gap-1 text-sm";

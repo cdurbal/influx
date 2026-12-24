@@ -2,7 +2,8 @@
   "meta": {
     "applications": "My applications",
     "relations": "Introductions",
-    "requests": "Requests"
+    "requests": "Requests",
+    "invitation": "Introduction invitation"
   },
   "applications": {
     "title": "My applications",
@@ -384,6 +385,148 @@
       "title": "No request yet",
       "body": "Search for a creator, open the anonymous profile and ask for an introduction.",
       "action": "Search for creators"
+    }
+  },
+  "acceptance": {
+    "back": {
+      "advertiser": "Requests",
+      "creator": "My applications",
+      "prefix": "Back to"
+    },
+    "loading": "Loading the introduction",
+    "failed": "This introduction could not be loaded.",
+    "retry": "Try again",
+    "notFound": {
+      "title": "Introduction not found",
+      "text": "This introduction does not exist or is not accessible."
+    },
+    "title": "Introduction {reference}",
+    "titleNoReference": "Introduction",
+    "banner": {
+      "brandApplication": "A creator applied to your campaign — INFLUXX approved the application.",
+      "brandProposal": "INFLUXX suggests a creator for this campaign.",
+      "brandProposalNoCampaign": "INFLUXX suggests a creator.",
+      "creatorContact": "A brand would like to meet you about this campaign.",
+      "creatorContactNoCampaign": "A brand would like to meet you.",
+      "creatorProposal": "INFLUXX suggests this campaign to you.",
+      "creatorProposalNoCampaign": "INFLUXX suggests a brand to you.",
+      "renewal": "The terms of use changed since your request: accept again to keep it."
+    },
+    "facts": {
+      "label": "What is proposed",
+      "proposer": "Proposed by",
+      "proposerNamed": "{agent}, INFLUXX sales agent",
+      "proposerUnnamed": "An INFLUXX sales agent",
+      "campaign": "Campaign",
+      "noCampaign": "No specific campaign",
+      "untitled": "Untitled campaign",
+      "period": "from {start} to {end}",
+      "remuneration": "Remuneration",
+      "remunerationValue": "Set out by {agent}, commission included.",
+      "creator": "The creator",
+      "brand": "The brand",
+      "creatorAlias": "Profile {alias}",
+      "creatorErased": "Deleted profile",
+      "creatorNote": "Identity revealed if you both accept.",
+      "brandErased": "Deleted brand",
+      "brandNote": "Brand. No contact details are shared.",
+      "reason": "Reason",
+      "reasonBy": {
+        "advertiser": "Written by the brand",
+        "creator": "Written by the creator",
+        "influx": "Written by INFLUXX"
+      },
+      "noReason": "No written reason.",
+      "agentFallback": "your INFLUXX sales agent"
+    },
+    "outcomes": {
+      "accept": {
+        "title": "If I accept",
+        "text": "My identity and the revealable information of my profile — never my e-mail or my phone number — will be shown to the other party at the same moment theirs is shown to me. A conversation will open with {agent}. A confirmation e-mail will be sent to both of us."
+      },
+      "decline": {
+        "title": "If I decline",
+        "text": "Nothing is revealed. The other party does not learn my reason. I may be approached about another campaign."
+      },
+      "silent": {
+        "title": "If I do not answer",
+        "text": "One reminder, then closure after 7 days (on {date}), with nothing revealed.",
+        "textNoDate": "One reminder, then closure after 7 days, with nothing revealed."
+      }
+    },
+    "supervision": "This conversation will be followed by INFLUXX: a sales agent takes part in it at all times, another agent may read it, and every reading is time-stamped and attributed.",
+    "consentRequired": "Tick the box above to accept.",
+    "consentError": "Tick the box to accept.",
+    "termsMissing": "The terms of use in force could not be read: you cannot accept for now.",
+    "termsSummary": "In plain words: exchanges and the contract go through INFLUXX; concluding outside it with {side, select, advertiser {this person} other {this brand}} breaches the terms of use.",
+    "accept": "Accept",
+    "accepting": "Accepting",
+    "decline": "Decline",
+    "error": {
+      "failed": "Your acceptance was not recorded. Try again.",
+      "staleTerms": "The terms of use changed. Read the new version, then tick the box again.",
+      "unavailable": "This introduction no longer awaits your answer.",
+      "declineFailed": "Your decline was not recorded. Try again."
+    },
+    "declineForm": {
+      "title": "Decline this introduction",
+      "legend": "Why?",
+      "required": "Required",
+      "help": "This reason is never shared with the other party.",
+      "error": "Choose a reason.",
+      "cancel": "Cancel",
+      "submit": "Decline",
+      "sending": "Declining",
+      "reasons": {
+        "not_available": "I am not available",
+        "not_relevant": "It does not match what I am looking for",
+        "terms_not_suitable": "The announced terms do not suit me",
+        "pre_existing_relationship": "We already work together",
+        "no_longer_interested": "I am no longer interested",
+        "other": "I would rather not say"
+      }
+    },
+    "waiting": {
+      "title": "Answer recorded",
+      "text": "You accepted on {date}. We are waiting for the other party's answer.",
+      "textNoDate": "You accepted. We are waiting for the other party's answer.",
+      "note": "Without an answer from the other party in time, the introduction is closed with nothing revealed."
+    },
+    "declined": {
+      "title": "Introduction closed",
+      "text": "Noted. The other party will not learn your reason."
+    },
+    "notOpened": {
+      "title": "Introduction closed",
+      "text": "INFLUXX could not open this introduction."
+    },
+    "closed": {
+      "title": "Introduction closed",
+      "text": "This introduction is closed."
+    },
+    "withdrawn": {
+      "title": "Introduction closed",
+      "text": "This introduction was withdrawn."
+    },
+    "pending": {
+      "title": "Introduction",
+      "text": "An INFLUXX sales agent is reviewing this request. Answer within 1 business day."
+    },
+    "revealed": {
+      "title": "Introduction open",
+      "lead": "Reference {reference}.",
+      "success": "You both accepted. Identities are revealed.",
+      "creator": "The creator",
+      "brand": "The brand",
+      "brandErased": "Deleted brand",
+      "creatorErased": "Deleted profile",
+      "interlocutor": "Your contact: {name}",
+      "networks": "Their networks",
+      "handle": "{network} · {handle}",
+      "followers": "{count, plural, one {# follower} other {# followers}}",
+      "noContact": "No e-mail address or phone number is shared: everything happens in the conversation.",
+      "conversation": "A three-way conversation is open with {agent}. A confirmation e-mail is sent to you and to the other party.",
+      "announce": "Introduction open. Identities are revealed."
     }
   }
 }

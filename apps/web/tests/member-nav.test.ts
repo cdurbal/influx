@@ -176,6 +176,8 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserSelectionRequest: "creators",
     advertiserRelations: "relations",
     advertiserRequests: "relations",
+    // both roles, no rubric of its own until line 08 gives it an entry point
+    introductionInvitation: null,
     accountHub: "account",
     accountDetails: "account",
     accountProfile: "account",

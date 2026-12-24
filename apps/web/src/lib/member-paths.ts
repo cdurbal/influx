@@ -20,6 +20,7 @@ export type MemberPage =
   | "creatorApplications"
   | "advertiserRelations"
   | "advertiserRequests"
+  | "introductionInvitation"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -105,6 +106,13 @@ export const MEMBER_PAGE_SLUGS: Readonly<
   advertiserRequests: {
     fr: "mises-en-relation/demandes",
     en: "introductions/requests",
+  },
+  // "Invitation" (17 §7.2; 13 RG66 to RG73; jalons/l4d line 07): the acceptance screen of one introduction, common to
+  // both roles (the screen follows the side the API serves), so in no space; the one dynamic segment is the
+  // INTRODUCTION's identifier. Its entry point and parent are line 08's.
+  introductionInvitation: {
+    fr: "mises-en-relation/invitations/[id]",
+    en: "introductions/invitations/[id]",
   },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.

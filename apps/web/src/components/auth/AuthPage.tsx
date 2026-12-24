@@ -32,6 +32,7 @@ const PAGE_TITLES = {
   creatorApplications: "introductions.meta.applications",
   advertiserRelations: "introductions.meta.relations",
   advertiserRequests: "introductions.meta.requests",
+  introductionInvitation: "introductions.meta.invitation",
   advertiserCreators: "creatorSearch.meta.search",
   advertiserCreatorProfile: "creatorSearch.meta.profile",
   advertiserShortlists: "creatorSearch.meta.shortlists",
