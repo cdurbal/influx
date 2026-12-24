@@ -17,6 +17,7 @@ import {
   useMemo,
   useRef,
   type ReactNode,
+  type RefObject,
 } from "react";
 import type { Invitation } from "@influx/contracts/introductions";
 import {
@@ -302,6 +303,23 @@ function InvitationBody({
   const requiredId = useId();
   const reasonId = useId();
   const consentRef = useRef<HTMLInputElement>(null);
+  // 17 §7.2, WCAG 2.4.3: the decline form replaces the buttons inline, so the focus follows it
+  // (its title when it opens, « Refuser » when it is cancelled).
+  const declineTitleRef = useRef<HTMLHeadingElement>(null);
+  const declineButtonRef = useRef<HTMLButtonElement>(null);
+  const wasDeclining = useRef(false);
+  useEffect(() => {
+    const before = wasDeclining.current;
+    wasDeclining.current = memory.declining;
+    if (before === memory.declining) {
+      return;
+    }
+    if (memory.declining) {
+      declineTitleRef.current?.focus();
+    } else {
+      declineButtonRef.current?.focus();
+    }
+  }, [memory.declining]);
   const facts = invitationFactsOf(invitation, tr, words);
   const reason = reasonOf(invitation, tr);
   const outcomes = outcomesOf(invitation, tr, words);
@@ -437,7 +455,12 @@ function InvitationBody({
         </ErrorNotice>
       ) : null}
       {memory.declining ? (
-        <DeclineForm memory={memory} reasonId={reasonId} onSubmit={onDecline} />
+        <DeclineForm
+          memory={memory}
+          reasonId={reasonId}
+          onSubmit={onDecline}
+          titleRef={declineTitleRef}
+        />
       ) : (
         <div className={APPLICATION_ACTIONS_CLASSES}>
           {terms === null ? null : (
@@ -454,6 +477,7 @@ function InvitationBody({
             </Button>
           )}
           <Button
+            ref={declineButtonRef}
             variant="secondary"
             size="lg"
             onClick={memory.openDecline}
@@ -478,16 +502,19 @@ function DeclineForm({
   memory,
   reasonId,
   onSubmit,
+  titleRef,
 }: {
   memory: AcceptanceMemory;
   reasonId: string;
   onSubmit: () => Promise<void>;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("introductions.acceptance");
   const options = declineOptionsOf(useAcceptanceTranslate());
   return (
     <Section
       title={t("declineForm.title")}
+      titleRef={titleRef}
       variant="account"
       divider={false}
       className={ACCEPTANCE_DECLINE_CLASSES}

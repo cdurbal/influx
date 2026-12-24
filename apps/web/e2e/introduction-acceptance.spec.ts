@@ -195,6 +195,19 @@ test("L4D-07: the creator reads its invitation in the order of 17 §7.2, cannot 
     await expect(consent).toBeFocused();
     expect((await filedFactsOf(id)).accepted).toBe("brand");
 
+    // L4DU-1 (WCAG 2.4.3), nothing sent: the form takes the focus when it opens, « Refuser » gets it back on « Annuler »
+    const decline = main.locator("[data-acceptance-decline]");
+    await decline.focus();
+    await page.keyboard.press("Enter");
+    const form = main.locator("[data-acceptance-decline-form]");
+    await expect(form).toBeVisible();
+    await expect(form.getByRole("heading", { level: 2 })).toBeFocused();
+    await form.getByRole("button").last().focus();
+    await page.keyboard.press("Enter");
+    await expect(form).toHaveCount(0);
+    await expect(decline).toBeFocused();
+    expect((await filedFactsOf(id)).accepted).toBe("brand");
+
     // ticked: the second acceptance reveals
     await consent.check();
     await expect(accept).not.toHaveAttribute("aria-disabled", "true");

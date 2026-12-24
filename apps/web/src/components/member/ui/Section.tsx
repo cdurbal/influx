@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { cn } from "@/components/ui/class-names";
 import {
   SECTION_COUNT_CLASSES,
@@ -12,6 +12,8 @@ import { passThroughOf, type PassThroughProps } from "./pass-through";
 
 export type SectionProps = {
   title: ReactNode;
+  /** When given, the heading takes the ref and becomes focusable by script (`tabIndex={-1}`), to receive the focus. */
+  titleRef?: RefObject<HTMLHeadingElement | null>;
   /** The heading level: `h2` by default, `h3` inside a section that has an `h2` (never an `h1`). */
   as?: "h2" | "h3";
   variant: SectionVariant;
@@ -33,6 +35,7 @@ export type SectionProps = {
  */
 export function Section({
   title,
+  titleRef,
   as: Heading = "h2",
   variant,
   count,
@@ -53,7 +56,12 @@ export function Section({
       className={cn(sectionClasses(variant, divider), className)}
     >
       <div className={SECTION_HEAD_CLASSES}>
-        <Heading id={headingId} className={sectionTitleClasses(variant)}>
+        <Heading
+          id={headingId}
+          ref={titleRef}
+          tabIndex={titleRef === undefined ? undefined : -1}
+          className={sectionTitleClasses(variant)}
+        >
           {title}
           {count === undefined ? null : (
             <>
