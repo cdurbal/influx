@@ -255,8 +255,9 @@ function asParty<T = Row>(
   );
 }
 
+// 0430 (L4DS-2): the members' one door of an acceptance, the box ticked, the CGU version shown
 const ACCEPT =
-  "select matching.record_introduction_acceptance($1::uuid) as answer";
+  "select matching.accept_introduction($1::uuid, true, $2::uuid) as answer";
 const DECLINE =
   "select matching.record_introduction_decline($1::uuid, $2::text, $3::text) as answer";
 const READ =
@@ -268,7 +269,12 @@ async function revealed(
   pair: Pair,
 ): Promise<{ intro: string; conversation: string }> {
   const intro = await newIntro(tx, pair, { brandAccepted: true });
-  rowsOf(await asParty(tx, "creator", pair.creator, ACCEPT, [intro]));
+  rowsOf(
+    await asParty(tx, "creator", pair.creator, ACCEPT, [
+      intro,
+      await termsInForce(tx),
+    ]),
+  );
   const [row] = await tx<{ id: string }[]>`
     select id::text from messaging.conversations where introduction_id = ${intro}`;
   if (row === undefined) throw new Error("no conversation at the reveal");

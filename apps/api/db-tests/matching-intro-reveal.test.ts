@@ -306,7 +306,11 @@ async function suspend(tx: Db, account: string): Promise<void> {
 
 // the acts, as apps/api calls them ----------------------------------------------------------------
 
+// 0430 (L4DS-2): the members accept through accept_introduction alone, the box ticked and the CGU
+// version in force shown; record_introduction_acceptance (0408) is reached through it, or by its owner
 const ACCEPT =
+  "select matching.accept_introduction($1::uuid, true, $2::uuid) as answer";
+const RECORD =
   "select matching.record_introduction_acceptance($1::uuid) as answer";
 const DECLINE =
   "select matching.record_introduction_decline($1::uuid, $2::text, $3::text) as answer";
@@ -331,13 +335,39 @@ function asParty<T = Row>(
   );
 }
 
-function accept(
+/** The acceptance as apps/api calls it: every account of this file is French. */
+async function accept(
   tx: Tx,
   side: Side,
   account: string,
   intro: string,
 ): Promise<Outcome<{ answer: View }>> {
-  return asParty(tx, side, account, ACCEPT, [intro]);
+  return asParty(tx, side, account, ACCEPT, [intro, await termsInForce(tx)]);
+}
+
+/**
+ * 0430 (L4DS-2): the body of 0408, executed by no member any more, called by its owner under the
+ * member's session, for an expectation proper to it (accept_introduction refuses a revealed
+ * introduction before reaching it).
+ */
+async function recordAsOwner(
+  tx: Tx,
+  side: Side,
+  account: string,
+  intro: string,
+): Promise<Outcome<{ answer: View }>> {
+  await tx`select
+    pg_catalog.set_config('influx.account', ${account}, true),
+    pg_catalog.set_config('influx.role', ${side}, true),
+    pg_catalog.set_config('influx.aal', 'aal1', true)`;
+  await tx.unsafe("set local role influx_intro_owner");
+  const outcome = await run<{ answer: View }>(tx, RECORD, [intro]);
+  await tx.unsafe("reset role");
+  await tx`select
+    pg_catalog.set_config('influx.account', '', true),
+    pg_catalog.set_config('influx.role', '', true),
+    pg_catalog.set_config('influx.aal', '', true)`;
+  return outcome;
 }
 
 function decline(
@@ -536,7 +566,9 @@ describe("L4A-T8 a party accepts, the second valid acceptance reveals (13 RG68, 
       const intro = await newIntro(tx, pair, { brandAccepted: true });
       const answer = answerOf(await accept(tx, "creator", pair.creator, intro));
       const marker = await markerOf(tx);
-      const again = answerOf(await accept(tx, "creator", pair.creator, intro));
+      const again = answerOf(
+        await recordAsOwner(tx, "creator", pair.creator, intro),
+      );
       const brand = rowsOf(await readOwn(tx, "advertiser", pair.brand, intro));
       const conversations = await tx<{ id: string; kind: string }[]>`
         select id::text, kind::text from messaging.conversations where introduction_id = ${intro}`;
@@ -940,6 +972,7 @@ describe("L4A-T8 nobody reaches reveal_identity() but its two callers (T18 a, e;
     const outcome = await scenario(async (tx) => {
       const pair = await newPair(tx);
       const intro = await newIntro(tx, pair);
+      const terms = await termsInForce(tx);
       const planted = await actAsMember(
         tx,
         "influx_creator",
@@ -950,7 +983,7 @@ describe("L4A-T8 nobody reaches reveal_identity() but its two callers (T18 a, e;
               intro,
             ]),
           );
-          const answer = answerOf(await run(tx, ACCEPT, [intro]));
+          const answer = answerOf(await run(tx, ACCEPT, [intro, terms]));
           return { answer, marker: await markerOf(tx) };
         },
       );
@@ -972,6 +1005,7 @@ describe("L4A-T8 nobody reaches reveal_identity() but its two callers (T18 a, e;
   it("L4A-T8 T18 e) a third party, an agent, an admin, an unknown id, a pending or refused introduction: 42501 for the acceptance, the refusal and the read", async () => {
     const outcome = await scenario(async (tx) => {
       const pair = await newPair(tx);
+      const terms = await termsInForce(tx);
       const intro = await newIntro(tx, pair, { brandAccepted: true });
       const pending = await newIntro(tx, await newPair(tx), {
         status: "pending_review",
@@ -1007,7 +1041,7 @@ describe("L4A-T8 nobody reaches reveal_identity() but its two callers (T18 a, e;
           role === "agent" ? "influx_agent" : "influx_admin",
           { accountId, role, aal: "aal2" },
           async () => [
-            codeOf(await run(tx, ACCEPT, [intro])),
+            codeOf(await run(tx, ACCEPT, [intro, terms])),
             codeOf(await run(tx, DECLINE, [intro, "not_relevant", null])),
             codeOf(await run(tx, READ, [intro])),
           ],
@@ -1687,7 +1721,7 @@ describe("L4A-T8 two acceptances at once under committed connections (modele §5
 // T4 ----------------------------------------------------------------------------------------------
 
 describe("L4A-T8 the four functions (T4)", () => {
-  it("L4A-T8 T4: reveal_identity, read_own_introductions and the two acts are SECURITY DEFINER of influx_intro_owner, empty search_path, executed by the two members alone (nobody for the reveal)", async () => {
+  it("L4A-T8 T4: reveal_identity, read_own_introductions and the two acts are SECURITY DEFINER of influx_intro_owner, empty search_path, executed by the two members alone (nobody for the reveal, nor since 0430 for the acceptance, reached through accept_introduction, L4DS-2)", async () => {
     const functions = await scenario(
       (tx) => tx<Row[]>`
         select p.oid::regprocedure::text as signature, pg_get_userbyid(p.proowner) as owner,
@@ -1719,7 +1753,7 @@ describe("L4A-T8 the four functions (T4)", () => {
         owner,
         definer: true,
         config,
-        grantees: members,
+        grantees: [],
       },
       {
         signature: "matching.record_introduction_decline(uuid,text,text)",

@@ -57,7 +57,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-06 (L4A-T6): introduction e-mails, journal and queueing, 0406
   "db-tests/introductions-emails.test.ts": 12,
   // L4D-04: what the worker reads to write an introduction e-mail, 0429
-  "db-tests/introductions-email-context.test.ts": 4,
+  "db-tests/introductions-email-context.test.ts": 7,
   // L4A-07 (L4A-T7): the door that opens an introduction, and the withdrawal, 0407
   "db-tests/matching-intro-open.test.ts": 21,
   // L4A-08 (L4A-T8): acceptance, refusal B and the identity reveal, all or nothing, 0408
@@ -85,7 +85,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-queue.test.ts": 16,
   // L4D-01 (keys 1, RG61 and the campaign 3, deadline 1, erased 1, RG73 1, RG68 1, T18 d) 1, L4D-C1 1,
   // T18 e) 1, T4 1): the invitation and the one door of an acceptance, 0426
-  "db-tests/matching-intro-invitation.test.ts": 12,
+  "db-tests/matching-intro-invitation.test.ts": 13,
   // L4D-02 (T1.3 before 1, T1.3 after 1, T1.6 after 1, another account 1, erased party 1, T4 1): the
   // revealed party of both sides, 0427
   "db-tests/matching-intro-revealed-reads.test.ts": 6,

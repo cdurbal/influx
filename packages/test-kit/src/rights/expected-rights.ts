@@ -9173,9 +9173,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // 0408 (L4A line 08, l4a/modele.md §3, §5, §7, §8, §12): the two members call the acceptance, the
   // refusal B and their projection; nobody executes the reveal; influx_intro_owner owns the four,
   // writes the reveal and the refusal B by column, reads the reasons of list B and the caller's own
-  // submission (the column grants of 0407 below widened accordingly)
+  // submission (the column grants of 0407 below widened accordingly). 0430 (L4DS-2) revokes the
+  // acceptance from the two members: they accept through matching.accept_introduction (0426) alone
   ...["influx_advertiser", "influx_creator"].flatMap((role) => [
-    `${role}|function|matching.record_introduction_acceptance(uuid)|EXECUTE`,
     `${role}|function|matching.record_introduction_decline(uuid,text,text)|EXECUTE`,
     `${role}|function|matching.read_own_introductions(uuid)|EXECUTE`,
   ]),

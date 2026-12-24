@@ -48,7 +48,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/introduction-case-alerts.test.ts": 8,
   "tests/introduction-reason-messages.test.ts": 5,
   // L4D-04: the seven introduction e-mails, RG78, the connector (L4D-W1, TM2.2)
-  "tests/introduction-emails.test.ts": 25,
+  "tests/introduction-emails.test.ts": 26,
   "tests/erasure-completed-email.test.ts": 5,
   "tests/images.test.ts": 29,
   "tests/inbound-recording.test.ts": 31,

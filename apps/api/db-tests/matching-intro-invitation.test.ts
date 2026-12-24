@@ -949,12 +949,13 @@ describe("L4D-01 the acceptance through its door (modele §2; 13 RG68, RG70)", (
         [declined.id, "not_relevant", null],
       );
       const revealed = await add({ brandAccepted: true });
-      const reveal = await asParty(
+      const reveal = await accept(
         tx,
         "creator",
         revealed.other.creator,
-        RECORD,
-        [revealed.id],
+        revealed.id,
+        true,
+        terms,
       );
       const thirdCreator = await newAccount(tx, "creator");
       const thirdBrand = await newAccount(tx, "advertiser");
@@ -1023,7 +1024,7 @@ describe("L4D-01 the acceptance through its door (modele §2; 13 RG68, RG70)", (
 // T4 ----------------------------------------------------------------------------------------------
 
 describe("L4D-01 the two doors (T4)", () => {
-  it("L4D-01 T4: read_invitation and accept_introduction are SECURITY DEFINER of influx_intro_owner, empty search_path, executed by the two members alone; record_introduction_acceptance keeps its owner and grantees", async () => {
+  it("L4D-01 T4: read_invitation and accept_introduction are SECURITY DEFINER of influx_intro_owner, empty search_path, executed by the two members alone; record_introduction_acceptance keeps its owner, executed by nobody since 0430 (L4DS-2)", async () => {
     const functions = await scenario(
       (tx) => tx<Row[]>`
         select p.oid::regprocedure::text as signature, pg_get_userbyid(p.proowner) as owner,
@@ -1060,7 +1061,47 @@ describe("L4D-01 the two doors (T4)", () => {
         signature: "matching.record_introduction_acceptance(uuid)",
         volatility: "v",
         ...shape,
+        grantees: [],
       },
     ]);
+  });
+
+  it("L4D fix-5 L4DS-2 (13 RG68, RG70): a party calling record_introduction_acceptance directly, without the box nor the CGU version shown, is refused 42501 and nothing is written; accept_introduction remains its one door", async () => {
+    const outcome = await scenario(async (tx) => {
+      const terms = await termsInForce(tx);
+      const pair = await newPair(tx);
+      const intro = await newIntro(tx, pair, { brandAccepted: true });
+      const direct = await asParty(tx, "creator", pair.creator, RECORD, [
+        intro,
+      ]);
+      const before = await writtenOf(tx, intro);
+      const door = await accept(
+        tx,
+        "creator",
+        pair.creator,
+        intro,
+        true,
+        terms,
+      );
+      return {
+        direct: codeOf(direct),
+        before,
+        door: codeOf(door),
+        after: await writtenOf(tx, intro),
+      };
+    });
+    expect(outcome.direct).toBe("42501");
+    expect(outcome.before).toMatchObject({
+      creator_accepted: false,
+      revealed: false,
+      terms_acceptances: 0,
+      conversations: 0,
+    });
+    expect(outcome.door).toBe("ok");
+    expect(outcome.after).toMatchObject({
+      creator_accepted: true,
+      revealed: true,
+      conversations: 1,
+    });
   });
 });

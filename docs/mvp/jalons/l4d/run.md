@@ -19,7 +19,7 @@
 | 09 | 09.md | commit | sonnet | high | testeur | fait | L4D-E1 e2e (5 s), replay --accept (staging at close) and --clock (local, J+3/J+6 silent party only, J+7 closes), rolled back |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue : 14 constats, L4DT 7 et L4DS 7 ; L4DT-1 bloquant -> fix-4 ; L4DS-1 jalon + L4DS-2 -> fix-5 (veto prod) ; 4 avant production, 6 plus tard, 1 au push |
 | fix-4 | fix-4.md | fix | sonnet | medium | testeur | fait | invitation route tests in shard 1 |
-| fix-5 | fix-5.md | fix | opus | xhigh | expert-database | à faire | valider tout (fondateur) |
+| fix-5 | fix-5.md | fix | opus | xhigh | expert-database | fait | 0430: refusal e-mail origin and reason read from introductions_of(recipient), null without a rejected row; members accept through accept_introduction alone |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
 
 ## L4D-09 : mesures et rejeu

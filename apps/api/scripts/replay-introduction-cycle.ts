@@ -429,8 +429,9 @@ async function cycle(
     "select r.outcome from matching.open_introduction_review($1::text::uuid) r";
   const APPROVE =
     "select r.outcome, r.conversation_id::text from matching.approve_introduction($1::text::uuid, $2::text::uuid, $3::text::boolean) r";
+  // 0430 (L4DS-2): the members' one door of an acceptance, the box ticked, the CGU version shown
   const ACCEPT =
-    "select matching.record_introduction_acceptance($1::text::uuid) as r";
+    "select matching.accept_introduction($1::text::uuid, $2::text::boolean, $3::text::uuid) as r";
   const READ =
     "select r.reference, r.state from matching.read_own_introductions($1::text::uuid) r";
 
@@ -556,7 +557,13 @@ async function cycle(
   });
   line(format("A3", "the commercial approves, nothing revealed", observed));
 
-  await door(tx, creatorA, ACCEPT, [introA], "A4");
+  await door(
+    tx,
+    creatorA,
+    ACCEPT,
+    [introA, true, await termsOf(tx, creatorA.account)],
+    "A4",
+  );
   await reveal("A4", introA, 1);
   await seeReference("A4", introA, creatorA);
 
@@ -632,7 +639,13 @@ async function cycle(
   });
   line(format("B3", "the commercial approves, nothing revealed", observed));
 
-  await door(tx, brand, ACCEPT, [introB], "B4");
+  await door(
+    tx,
+    brand,
+    ACCEPT,
+    [introB, true, await termsOf(tx, brand.account)],
+    "B4",
+  );
   await reveal("B4", introB, 1);
   await seeReference("B4", introB, creatorB);
 
@@ -676,7 +689,13 @@ async function cycle(
   });
   line(format("C1", "the commercial proposes, born approved", observed));
 
-  await door(tx, creatorC, ACCEPT, [introC], "C2");
+  await door(
+    tx,
+    creatorC,
+    ACCEPT,
+    [introC, true, await termsOf(tx, creatorC.account)],
+    "C2",
+  );
   observed = await observe(tx, introC);
   judge("C2", observed, {
     emails: 2,
@@ -688,7 +707,13 @@ async function cycle(
   });
   line(format("C2", "the creator accepts, nothing revealed", observed));
 
-  await door(tx, brand, ACCEPT, [introC], "C3");
+  await door(
+    tx,
+    brand,
+    ACCEPT,
+    [introC, true, await termsOf(tx, brand.account)],
+    "C3",
+  );
   await reveal("C3", introC, 2);
   await seeReference("C3", introC, creatorC);
 }

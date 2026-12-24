@@ -56,8 +56,9 @@ const REVEALED_KEYS = [
 
 const READ =
   "select to_jsonb(r) as party from matching.read_revealed_party($1::uuid) r";
-const RECORD =
-  "select matching.record_introduction_acceptance($1::uuid) as answer";
+// 0430 (L4DS-2): the members' one door of an acceptance, the box ticked, the CGU version shown
+const ACCEPT =
+  "select matching.accept_introduction($1::uuid, true, $2::uuid) as answer";
 
 type Outcome<T> =
   | { outcome: "rows"; rows: T[] }
@@ -336,14 +337,17 @@ function readParty(
   return asParty(tx, side, account, READ, [intro]);
 }
 
-/** A revealed contact request: the brand accepted (fixture), then the creator through 0408. */
+/** A revealed contact request: the brand accepted (fixture), then the creator through its door. */
 async function revealed(
   tx: Tx,
   brand: string,
   creator: string,
 ): Promise<string> {
   const intro = await newIntro(tx, brand, creator, { brandAccepted: true });
-  const answer = await asParty(tx, "creator", creator, RECORD, [intro]);
+  const answer = await asParty(tx, "creator", creator, ACCEPT, [
+    intro,
+    await termsInForce(tx),
+  ]);
   if (answer.outcome !== "rows") {
     throw new Error(`no reveal: ${detailOf(answer)}`);
   }

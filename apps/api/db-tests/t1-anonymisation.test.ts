@@ -4073,7 +4073,7 @@ async function revealedRead(
   );
 }
 
-/** Brand M and creator A, approved and accepted by M; `reveal` lets A accept through 0408. */
+/** Brand M and creator A, approved and accepted by M; `reveal` lets A accept through its door. */
 async function introductionMA(
   tx: postgres.TransactionSql,
 ): Promise<{ intro: string; reveal: () => Promise<boolean> }> {
@@ -4098,7 +4098,7 @@ async function introductionMA(
         "influx_creator",
         { accountId: creator.accountId, role: "creator", aal: "aal1" },
         () =>
-          tx`select matching.record_introduction_acceptance(${row.id}::uuid) as answer`,
+          tx`select matching.accept_introduction(${row.id}::uuid, true, ${termsInForce}::uuid) as answer`,
       );
       const [state] = await tx<{ revealed: boolean }[]>`
         select identity_revealed_at is not null as revealed

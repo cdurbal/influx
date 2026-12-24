@@ -8,10 +8,15 @@
 //   EXECUTE influx_worker alone (42501 for a member or an agent).
 // - The two policies of influx_intro_owner outside a member session (I-4): the brand's profile and the
 //   agent's first name of a REVEALED introduction only; nothing of a contact.
+// - 0430 (L4DS-1; 13 RG45, RG111; 03 C(18)): a refusal by INFLUXX, sent by reject_introduction, is
+//   told as the recipient's own projection tells it: the initiator its origin and typed reason, the
+//   party attached in the queue (0412 b) the origin of its own submission and the neutral reason of its
+//   list; a recipient the projection does not show as rejected reads both NULL.
 // Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures
 // outside the guards and acts as the worker does.
 import {
   accountIdOf,
+  CAMPAIGN_IDS,
   inRolledBackTransaction,
   type UserContext,
 } from "@influx/test-kit/db";
@@ -188,6 +193,17 @@ async function queued(
     "select matching.queue_introduction_email($1, $2::matching.introduction_email_kind, $3, gen_random_uuid())",
     [intro, kind, account],
   );
+  return inProcessing(tx, intro, kind, account, worker);
+}
+
+/** Puts the `kind` e-mail line of `intro` to `account`, already queued, in processing for `worker`. */
+async function inProcessing(
+  tx: Tx,
+  intro: string,
+  kind: string,
+  account: string,
+  worker = WORKER,
+): Promise<string> {
   const [row] = await tx<{ id: string }[]>`
     select outbox_event_id::text as id from matching.introduction_emails
      where introduction_id = ${intro} and email_kind = ${kind}::matching.introduction_email_kind
@@ -216,6 +232,97 @@ function member(
   role: "advertiser" | "creator",
 ): UserContext {
   return { accountId, role, aal: "aal1" };
+}
+
+type Origin = "brand_contact_request" | "creator_application";
+
+/**
+ * An entry of queue 8 of `origin` on campaign a, claimed by agent a: the initiator's submission and
+ * acceptance and, when `attached`, the other party's submission of the other kind written while it
+ * waited (0412 b, its acceptance written by the attachment).
+ */
+async function claimedEntry(
+  tx: Tx,
+  pair: Pair,
+  origin: Origin,
+  attached: boolean,
+): Promise<string> {
+  const terms = await termsInForce(tx);
+  const brandAccepted = attached || origin === "brand_contact_request";
+  const creatorAccepted = attached || origin === "creator_application";
+  const [row] = await tx<{ id: string }[]>`
+    insert into matching.introductions
+      (reference, origin, advertiser_account_id, creator_account_id, campaign_id,
+       advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at,
+       advertiser_accepted_at, advertiser_terms_version_id, creator_accepted_at,
+       creator_terms_version_id)
+    values (${nextReference()}, ${origin}, ${pair.brand}, ${pair.creator}, ${CAMPAIGN_IDS.a},
+            'FR', 'FR', 'pending_review', '2099-01-01T00:00:00Z',
+            case when ${brandAccepted}::boolean then now() end,
+            case when ${brandAccepted}::boolean then ${terms.id}::uuid end,
+            case when ${creatorAccepted}::boolean then now() end,
+            case when ${creatorAccepted}::boolean then ${terms.id}::uuid end)
+    returning id::text`;
+  if (row === undefined) throw new Error("no introduction");
+  const kinds: Origin[] = attached
+    ? ["brand_contact_request", "creator_application"]
+    : [origin];
+  for (const kind of kinds) {
+    const application = kind === "creator_application";
+    await tx`
+      insert into matching.interest_submissions
+        (introduction_id, submitted_by_account_id, submitted_by_role, kind, campaign_id,
+         attempt_no, pitch, concept, accepts_gift, available_on_period, terms_version_id)
+      values (${row.id}, ${application ? pair.creator : pair.brand},
+              ${application ? "creator" : "advertiser"}, ${kind},
+              ${application ? CAMPAIGN_IDS.a : null}, ${application ? 1 : null},
+              ${`L4D fix-5 ${kind} ${"p".repeat(130)}`},
+              ${application ? "L4D fix-5 concept" : null}, ${application ? true : null},
+              ${application ? true : null}, ${terms.id}::uuid)`;
+  }
+  await tx`
+    update matching.introductions
+       set status = 'in_review', claimed_by_agent_id = ${agentA},
+           claimed_at = now() - interval '2 hours', claim_expires_at = now() + interval '1 hour'
+     where id = ${row.id}`;
+  return row.id;
+}
+
+/** Agent a refuses `intro` with `reason` through matching.reject_introduction (13 RG45). */
+async function rejectAsAgent(
+  tx: Tx,
+  intro: string,
+  reason: string,
+): Promise<void> {
+  rowsOf(
+    await actAsInternal(
+      tx,
+      "influx_agent",
+      { accountId: agentA, role: "agent", aal: "aal2" },
+      () =>
+        run(
+          tx,
+          "select true as done from matching.reject_introduction($1::uuid, $2::text, null::text)",
+          [intro, reason],
+        ),
+    ),
+  );
+}
+
+/** What the worker reads of the rejection_motivated e-mail of `intro` to `account`. */
+async function refusalRead(
+  tx: Tx,
+  intro: string,
+  account: string,
+): Promise<Row> {
+  const line = await inProcessing(tx, intro, "rejection_motivated", account);
+  const [row] = rowsOf(await asWorker(tx, CONTEXT, [line, WORKER]));
+  if (row === undefined) throw new Error("no context row");
+  return {
+    recipient_side: row.recipient_side,
+    origin: row.origin,
+    rejection_reason_code: row.rejection_reason_code,
+  };
 }
 
 // the cases ---------------------------------------------------------------------------------------
@@ -344,6 +451,97 @@ describe("TM2.2 the facts of a reveal confirmation (0429; 13 RG78)", () => {
       }),
     ]);
     expect(outcome.orphan).toEqual([]);
+  });
+});
+
+describe("L4D fix-5 a refusal by INFLUXX told as the recipient's projection tells it (0430; L4DS-1; 13 RG45, RG111; 03 C(18))", () => {
+  it("L4D fix-5 a creator attached to a brand's request: the brand reads its origin and off_brief; the creator the origin of its application and application_not_retained, never the brand's request nor the agent's judgement", async () => {
+    const outcome = await scenario(async (tx) => {
+      const pair = await newPair(tx);
+      const intro = await claimedEntry(tx, pair, "brand_contact_request", true);
+      await rejectAsAgent(tx, intro, "off_brief");
+      return {
+        brand: await refusalRead(tx, intro, pair.brand),
+        creator: await refusalRead(tx, intro, pair.creator),
+      };
+    });
+    expect(outcome).toEqual({
+      brand: {
+        recipient_side: "advertiser",
+        origin: "brand_contact_request",
+        rejection_reason_code: "off_brief",
+      },
+      creator: {
+        recipient_side: "creator",
+        origin: "creator_application",
+        rejection_reason_code: "application_not_retained",
+      },
+    });
+  });
+
+  it("L4D fix-5 a brand attached to a creator's application: the creator reads its origin and application_off_brief; the brand the origin of its request and not_retained, never the creator's application nor the agent's judgement", async () => {
+    const outcome = await scenario(async (tx) => {
+      const pair = await newPair(tx);
+      const intro = await claimedEntry(tx, pair, "creator_application", true);
+      await rejectAsAgent(tx, intro, "application_off_brief");
+      return {
+        creator: await refusalRead(tx, intro, pair.creator),
+        brand: await refusalRead(tx, intro, pair.brand),
+      };
+    });
+    expect(outcome).toEqual({
+      creator: {
+        recipient_side: "creator",
+        origin: "creator_application",
+        rejection_reason_code: "application_off_brief",
+      },
+      brand: {
+        recipient_side: "advertiser",
+        origin: "brand_contact_request",
+        rejection_reason_code: "not_retained",
+      },
+    });
+  });
+
+  it("L4D fix-5 EC-L4D-fix-5-1: a line to a party its projection does not show as rejected (the target, which never acted, C(18)) reads origin and reason NULL, the worker failing it visibly", async () => {
+    const outcome = await scenario(async (tx) => {
+      const pair = await newPair(tx);
+      const intro = await claimedEntry(
+        tx,
+        pair,
+        "brand_contact_request",
+        false,
+      );
+      await rejectAsAgent(tx, intro, "off_brief");
+      const [sent] = await tx<{ n: number }[]>`
+        select count(*)::int as n from matching.introduction_emails
+         where introduction_id = ${intro} and email_kind = 'rejection_motivated'`;
+      // a line queued by hand to the target: reject_introduction never writes it
+      const line = await queued(tx, intro, "rejection_motivated", pair.creator);
+      const [row] = rowsOf(await asWorker(tx, CONTEXT, [line, WORKER]));
+      return {
+        sent: sent?.n,
+        brand: await refusalRead(tx, intro, pair.brand),
+        target: {
+          email_kind: row?.email_kind,
+          origin: row?.origin,
+          rejection_reason_code: row?.rejection_reason_code,
+        },
+      };
+    });
+    expect(outcome).toEqual({
+      sent: 1,
+      brand: {
+        recipient_side: "advertiser",
+        origin: "brand_contact_request",
+        rejection_reason_code: "off_brief",
+      },
+      target: {
+        email_kind: "rejection_motivated",
+        origin: null,
+        rejection_reason_code: null,
+      },
+    });
   });
 });
 

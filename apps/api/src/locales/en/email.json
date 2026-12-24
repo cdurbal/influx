@@ -681,6 +681,7 @@
             "creator_unavailable": "INFLUXX cannot follow up on this request at the moment.",
             "duplicate": "An introduction is already under way with this creator.",
             "account_unavailable": "INFLUXX cannot follow up on this request at the moment.",
+            "not_retained": "It was not taken forward.",
             "generic": "It cannot be forwarded as it stands."
           }
         },
@@ -699,6 +700,7 @@
             "application_audience_mismatch": "the audience of your profile does not match this campaign",
             "application_already_in_progress": "a process is already under way for this campaign",
             "application_unlawful_content": "its content does not comply with the terms of use",
+            "application_not_retained": "it was not taken forward",
             "generic": "it cannot be forwarded as it stands"
           }
         }

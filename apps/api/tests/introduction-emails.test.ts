@@ -13,6 +13,8 @@ import {
 } from "@influx/test-kit/brevo-double";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { timeZoneName } from "../src/domains/identity/login-code-email.ts";
+import english from "../src/locales/en/email.json" with { type: "json" };
+import french from "../src/locales/fr/email.json" with { type: "json" };
 import {
   INTRODUCTION_EMAIL_CODES,
   introductionDetailLink,
@@ -214,6 +216,51 @@ describe("L4D-W1: each introduction e-mail is written in both languages, without
       "elle ne peut pas être transmise en l'état",
     );
     expect(application.email.text).not.toContain("internal_only_code");
+  });
+
+  it("L4D fix-5 (0430, L4DS-1): a party attached in the queue reads the neutral reason of its own list, in both languages, and no text of the other list (C(18))", () => {
+    const TEXTS = { fr: french, en: english } as const;
+    for (const locale of LOCALES) {
+      const sections = TEXTS[locale].email.introduction.rejectionMotivated;
+      const textsOf = (section: { subject: string; reason: object }) => [
+        section.subject,
+        ...Object.values(section.reason as Record<string, string>),
+      ];
+      // the creator attached to a brand's request: its application, application_not_retained
+      const creator = render({
+        ...UNNAMED,
+        emailKind: "rejection_motivated",
+        recipientSide: "creator",
+        locale,
+        origin: "creator_application",
+        rejectionReasonCode: "application_not_retained",
+      });
+      expect(creator.email.text).toContain(
+        sections.application.reason.application_not_retained,
+      );
+      expect(creator.email.text).not.toContain(
+        sections.application.reason.generic,
+      );
+      // the brand attached to a creator's application: its request, not_retained
+      const brand = render({
+        ...UNNAMED,
+        emailKind: "rejection_motivated",
+        recipientSide: "advertiser",
+        locale,
+        origin: "brand_contact_request",
+        rejectionReasonCode: "not_retained",
+      });
+      expect(brand.email.text).toContain(sections.request.reason.not_retained);
+      expect(brand.email.text).not.toContain(sections.request.reason.generic);
+      for (const text of textsOf(sections.request)) {
+        expect(creator.email.subject).not.toContain(text);
+        expect(creator.email.text).not.toContain(text);
+      }
+      for (const text of textsOf(sections.application)) {
+        expect(brand.email.subject).not.toContain(text);
+        expect(brand.email.text).not.toContain(text);
+      }
+    }
   });
 
   it("the output check sets aside the exact link alone: another link, the link in the subject or a malformed one is refused", () => {

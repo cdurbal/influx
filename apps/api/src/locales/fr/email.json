@@ -681,6 +681,7 @@
             "creator_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
             "duplicate": "Une mise en relation est déjà en cours avec ce créateur.",
             "account_unavailable": "INFLUXX ne peut pas donner suite à cette demande pour le moment.",
+            "not_retained": "Elle n'a pas été retenue.",
             "generic": "Elle ne peut pas être transmise en l'état."
           }
         },
@@ -699,6 +700,7 @@
             "application_audience_mismatch": "l'audience de votre profil ne correspond pas à cette campagne",
             "application_already_in_progress": "une démarche est déjà en cours pour cette campagne",
             "application_unlawful_content": "son contenu ne respecte pas les conditions d'utilisation",
+            "application_not_retained": "elle n'a pas été retenue",
             "generic": "elle ne peut pas être transmise en l'état"
           }
         }
