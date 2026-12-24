@@ -35,6 +35,18 @@
 // transaction and never outlive it; staging gains and keeps nothing. Run on the local stack by the test of the script,
 // on `staging` at the close of the milestone only.
 //
+// ACCEPTANCE MODE (L4D-09, `--accept`): the acceptance of the two parties, replayed through the doors alone, ROLLED BACK
+// like the cycle: the commercial proposes (born approved), both parties read their invitation (no contact field, no
+// amount), the creator is refused without the box and on a stale CGU version, accepts, nothing is revealed to either
+// party, the brand accepts: the second acceptance reveals, both read what the reveal opens (the brand the networks, the
+// creator a first name). Run on the local stack by the test of the script, on `staging` at the close of the milestone only.
+//
+// CLOCK MODE (L4D-09, `--clock`, LOCAL STACK ONLY): the seven days of an invitation. The clock of the doors is now() of the
+// transaction, so the start of the invitation is written in the past (never on a base that is not the local stack: it
+// needs the replica role of the local superuser): J+2 nothing is due, J+3 and J+6 remind the silent party alone, once
+// per stage, J+7 closes with the sub-reason and the neutral e-mail of both parties. The delays are read from the table.
+// Always rolled back, the worker runs the doors it holds and nothing else.
+//
 // Guards: refused in production (INFLUX_ENV, NODE_ENV); with --local, the loopback only; otherwise
 // the database must carry the staging marker (influx_staging.environment_marker). The people are
 // the fake profiles of staging (signup_utm_source = 'seed-fake-profiles', @cadaero.ovh) — written
@@ -1003,6 +1015,600 @@ async function decideCycle(
   await readBothWays(tx, "D6", intro, brand, creator, line, "rejected");
 }
 
+// acceptance mode (L4D-09) -------------------------------------------------------------------------------
+
+/** The words the people and the campaign of an acceptance run carry. */
+const ACCEPT_TAG = "L4D 09";
+const INVITATION_STATEMENT =
+  "select to_jsonb(r) as r from matching.read_invitation($1::text::uuid) r";
+const ACCEPTANCE_STATEMENT =
+  "select matching.accept_introduction($1::text::uuid, $2::text::boolean, $3::text::uuid) as r";
+const REVEALED_STATEMENT =
+  "select to_jsonb(r) as r from matching.read_revealed_party($1::text::uuid) r";
+/** A key of an answer that could carry a way to reach the other party or a price (D46, D48, D78). */
+const FORBIDDEN_KEY =
+  /mail|phone|contact|amount|price|budget|tarif|(^|_)fees?($|_)/i;
+const PROPOSAL_REASON = "L4D replay: a proposal of the commercial";
+
+function stepLine(step: string, label: string, detail: string): string {
+  return `${step.padEnd(3)} ${label.padEnd(44)} ok  ${detail}`;
+}
+
+/** The commercial of the cast, with a backoffice session (the doors of an agent ask for one). */
+async function commercialOf(tx: Tx, account: string): Promise<Actor> {
+  const [session] = await tx<{ id: string }[]>`
+    insert into identity.sessions (token_hash, account_id, surface, mfa_method, user_agent_summary)
+    values (sha256(gen_random_uuid()::text::bytea), ${account}, 'backoffice', 'totp', 'firefox.linux')
+    returning id::text`;
+  if (session === undefined) {
+    throw new Deviation("0", "no session", "one", "none");
+  }
+  return {
+    role: await roleOf(tx, account),
+    account,
+    aal: "aal2",
+    session: session.id,
+  };
+}
+
+/** What one party reads of its invitation: one line, its own side, no field that names a way to reach or a price. */
+async function readInvitation(
+  tx: Tx,
+  step: string,
+  who: Actor,
+  intro: string,
+): Promise<{ terms: string; fields: number }> {
+  const rows = await door(tx, who, INVITATION_STATEMENT, [intro], step);
+  const read = rows[0]?.r as Row | undefined;
+  if (rows.length !== 1 || read === undefined) {
+    throw new Deviation(
+      step,
+      `${who.role} reads its invitation`,
+      "one line",
+      `${rows.length} lines`,
+    );
+  }
+  if (read.side !== who.role) {
+    throw new Deviation(step, "side of the invitation", who.role, read.side);
+  }
+  const forbidden = Object.keys(read).filter((key) => FORBIDDEN_KEY.test(key));
+  if (forbidden.length !== 0) {
+    throw new Deviation(step, "fields of the invitation", 0, forbidden.length);
+  }
+  if (typeof read.terms_version_id !== "string") {
+    throw new Deviation(step, "the CGU version", "an identifier", "none");
+  }
+  return { terms: read.terms_version_id, fields: Object.keys(read).length };
+}
+
+/** The refusal of a door, by its SQLSTATE: anything else, or an answer, is a deviation. */
+async function refused(
+  tx: Tx,
+  step: string,
+  who: Actor,
+  statement: string,
+  parameters: readonly Parameter[],
+  code: string,
+): Promise<void> {
+  const outcome = await doorOutcome(tx, who, statement, parameters);
+  if (outcome.ok || outcome.code !== code) {
+    throw new Deviation(
+      step,
+      `the door of ${who.role}`,
+      code,
+      outcome.ok ? "ok" : outcome.code,
+    );
+  }
+}
+
+async function acceptCycle(
+  tx: Tx,
+  allowSynthetic: boolean,
+  line: (text: string) => void,
+  introductionIds: string[],
+  ids: ProofIds,
+): Promise<void> {
+  const cast: Cast = await chooseCast(tx, allowSynthetic, ACCEPT_TAG);
+  if (cast.source === "synthetic") {
+    ids.accounts.push(cast.brand, ...cast.creators);
+  }
+  const campaign = await publishedCampaign(
+    tx,
+    cast.brand,
+    cast.agent,
+    ACCEPT_TAG,
+  );
+  ids.campaign = campaign;
+  line(format("0", `cast and published campaign (${cast.source} accounts)`));
+
+  const agent = await commercialOf(tx, cast.agent);
+  const brand: Actor = { role: "advertiser", account: cast.brand, aal: "aal1" };
+  const creator: Actor = {
+    role: "creator",
+    account: cast.creators[0],
+    aal: "aal1",
+  };
+
+  // E1. the commercial proposes: born approved, one invitation to each party
+  await door(
+    tx,
+    agent,
+    OPEN_STATEMENT,
+    [
+      "influx_proposal",
+      null,
+      campaign,
+      null,
+      `{${creator.account}}`,
+      PROPOSAL_REASON,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "E1",
+  );
+  const intro = await introductionOf(
+    tx,
+    brand.account,
+    creator.account,
+    campaign,
+  );
+  introductionIds.push(intro);
+  let observed = await observe(tx, intro);
+  judge("E1", observed, {
+    status: "approved",
+    accepted: "none",
+    revealed: false,
+    owned: true,
+    emails: 2,
+    conversations: 0,
+    deals: 0,
+  });
+  line(format("E1", "the commercial proposes, born approved", observed));
+
+  // E2. both read their invitation
+  const brandRead = await readInvitation(tx, "E2", brand, intro);
+  const creatorRead = await readInvitation(tx, "E2", creator, intro);
+  line(
+    stepLine(
+      "E2",
+      "both parties read their invitation",
+      `1 line each, ${creatorRead.fields} fields, no contact field, no amount`,
+    ),
+  );
+
+  // E3. no box, or a stale version: refused, nothing written
+  await refused(
+    tx,
+    "E3",
+    creator,
+    ACCEPTANCE_STATEMENT,
+    [intro, false, creatorRead.terms],
+    "22023",
+  );
+  await refused(
+    tx,
+    "E3",
+    creator,
+    ACCEPTANCE_STATEMENT,
+    [intro, true, randomUUID()],
+    "55000",
+  );
+  observed = await observe(tx, intro);
+  judge("E3", observed, { status: "approved", accepted: "none", emails: 2 });
+  line(format("E3", "no box and stale CGU refused (22023, 55000)", observed));
+
+  // E4. the creator accepts: one acceptance, nothing revealed
+  await door(
+    tx,
+    creator,
+    ACCEPTANCE_STATEMENT,
+    [intro, true, creatorRead.terms],
+    "E4",
+  );
+  observed = await observe(tx, intro);
+  judge("E4", observed, {
+    status: "approved",
+    accepted: "creator",
+    revealed: false,
+    emails: 2,
+    conversations: 0,
+    participants: 0,
+    messages: 0,
+    deals: 0,
+  });
+  line(format("E4", "the creator accepts, nothing revealed", observed));
+
+  // E5. the one who accepted reads nothing of the other, and the other reads nothing either (T18 d)
+  await refused(tx, "E5", creator, REVEALED_STATEMENT, [intro], "42501");
+  await refused(tx, "E5", brand, REVEALED_STATEMENT, [intro], "42501");
+  line(
+    stepLine(
+      "E5",
+      "nothing to read of the other party",
+      "refused 42501 for both parties",
+    ),
+  );
+
+  // E6. the brand accepts: the second acceptance reveals, in one transaction
+  await door(
+    tx,
+    brand,
+    ACCEPTANCE_STATEMENT,
+    [intro, true, brandRead.terms],
+    "E6",
+  );
+  observed = await observe(tx, intro);
+  judge("E6", observed, {
+    status: "approved",
+    accepted: "both",
+    revealed: true,
+    owned: true,
+    conversations: 1,
+    participants: 3,
+    messages: 1,
+    deals: 1,
+    revealEmails: 2,
+    instructionEmails: 1,
+    emails: 5,
+  });
+  if (observed.outbox !== observed.emails) {
+    throw new Deviation("E6", "outbox lines", observed.emails, observed.outbox);
+  }
+  line(format("E6", "the brand accepts, identities revealed", observed));
+
+  // E7. what the reveal opens: the brand the networks of the creator, the creator a first name, nothing to reach
+  const seen = await door(tx, brand, REVEALED_STATEMENT, [intro], "E7");
+  const own = await door(tx, creator, REVEALED_STATEMENT, [intro], "E7");
+  const creatorLine = own[0]?.r as Row | undefined;
+  if (own.length !== 1 || creatorLine === undefined) {
+    throw new Deviation(
+      "E7",
+      "the creator reads the interlocutor",
+      "one line",
+      `${own.length} lines`,
+    );
+  }
+  for (const row of [...seen, ...own]) {
+    const keys = Object.keys(row.r as Row).filter((key) =>
+      FORBIDDEN_KEY.test(key),
+    );
+    if (keys.length !== 0) {
+      throw new Deviation("E7", "fields of the reveal", 0, keys.length);
+    }
+  }
+  if (creatorLine.profile_url !== null || creatorLine.handle !== null) {
+    throw new Deviation(
+      "E7",
+      "the creator reads a network line",
+      "first name only",
+      "a network line",
+    );
+  }
+  line(
+    stepLine(
+      "E7",
+      "both read what the reveal opens",
+      `brand=${seen.length} network lines, creator=1 line (first name only), no e-mail, no phone, no contact page`,
+    ),
+  );
+}
+
+// clock mode (L4D-09) --------------------------------------------------------------------------------------
+
+const DAY_SECONDS = 86_400;
+const RUN_TASK = "introduction_acceptance_deadlines";
+const REMIND_STATEMENT =
+  "select matching.send_acceptance_reminders($1::text::uuid, $2::text::smallint) as n";
+const EXPIRE_STATEMENT =
+  "select matching.expire_unanswered_introductions($1::text::uuid, $2::text::smallint) as n";
+
+/** A door of the worker: it holds the doors of the periodic task and no claim of a member. */
+async function workerDoor(
+  tx: Tx,
+  step: string,
+  statement: string,
+  parameters: readonly Parameter[],
+): Promise<number> {
+  await tx.unsafe("set local role influx_app");
+  await tx.unsafe("set local role influx_worker");
+  const outcome = await attempt(
+    tx,
+    statement,
+    parameters.map((value) => (value === null ? null : String(value))),
+  );
+  await tx.unsafe("reset role");
+  if (!outcome.ok) {
+    throw new Deviation(
+      step,
+      "the door of the worker refused",
+      "rows",
+      `${outcome.code} ${outcome.detail}`.trim(),
+    );
+  }
+  return Number(outcome.rows[0]?.n);
+}
+
+/** The start of the invitation written `days` days (and a minute) in the past: the clock of the doors is now(). */
+async function startedDaysAgo(
+  tx: Tx,
+  intro: string,
+  days: number,
+): Promise<void> {
+  const seconds = days * DAY_SECONDS + 60;
+  await tx.unsafe("set local session_replication_role = replica");
+  await tx`
+    update matching.introductions
+       set created_at = now() - make_interval(secs => ${seconds}),
+           decided_at = now() - make_interval(secs => ${seconds})
+     where id = ${intro}`;
+  await tx`
+    update matching.introduction_emails
+       set created_at = now() - make_interval(secs => ${seconds})
+     where introduction_id = ${intro} and email_kind = 'invitation'`;
+  await tx.unsafe("set local session_replication_role = origin");
+}
+
+/** An open run of the task for today, as ops.claim_periodic_run() leaves it (the local base only). */
+async function openRun(tx: Tx): Promise<string> {
+  await tx.unsafe("set local session_replication_role = replica");
+  await tx`
+    delete from ops.periodic_runs
+     where task_code::text = ${RUN_TASK}
+       and period_key = to_char(now() at time zone 'UTC', 'YYYY-MM-DD')`;
+  await tx.unsafe("set local session_replication_role = origin");
+  const [opened] = await tx<{ id: string }[]>`
+    insert into ops.periodic_runs (task_code, period_key)
+    values (${RUN_TASK}, to_char(now() at time zone 'UTC', 'YYYY-MM-DD'))
+    returning id::text`;
+  if (opened === undefined) {
+    throw new Deviation("0", "no run", "one", "none");
+  }
+  return opened.id;
+}
+
+type MailCount = {
+  reminderBrand: number;
+  reminderCreator: number;
+  neutral: number;
+  stages: string;
+  reason: string;
+};
+
+async function mailOf(
+  tx: Tx,
+  intro: string,
+  brand: string,
+  creator: string,
+): Promise<MailCount> {
+  const [row] = await tx<MailCount[]>`
+    select (select count(*)::int from matching.introduction_emails e
+             where e.introduction_id = ${intro} and e.email_kind::text = 'reminder'
+               and e.recipient_account_id = ${brand}) as "reminderBrand",
+           (select count(*)::int from matching.introduction_emails e
+             where e.introduction_id = ${intro} and e.email_kind::text = 'reminder'
+               and e.recipient_account_id = ${creator}) as "reminderCreator",
+           (select count(*)::int from matching.introduction_emails e
+             where e.introduction_id = ${intro} and e.email_kind::text = 'expiry_neutral') as neutral,
+           coalesce((select string_agg(e.reminder_stage::text, '+' order by e.reminder_stage)
+                       from matching.introduction_emails e
+                      where e.introduction_id = ${intro} and e.email_kind::text = 'reminder'),
+                    '-') as stages,
+           coalesce((select i.expiry_reason::text from matching.introductions i
+                      where i.id = ${intro}), '-') as reason`;
+  if (row === undefined) {
+    throw new Deviation("mail", "no introduction", "a row", "none");
+  }
+  return row;
+}
+
+async function clockCycle(
+  tx: Tx,
+  allowSynthetic: boolean,
+  line: (text: string) => void,
+  introductionIds: string[],
+  ids: ProofIds,
+): Promise<void> {
+  const cast: Cast = await chooseCast(tx, allowSynthetic, ACCEPT_TAG);
+  if (cast.source === "synthetic") {
+    ids.accounts.push(cast.brand, ...cast.creators);
+  }
+  const campaign = await publishedCampaign(
+    tx,
+    cast.brand,
+    cast.agent,
+    ACCEPT_TAG,
+  );
+  ids.campaign = campaign;
+  line(format("0", `cast and published campaign (${cast.source} accounts)`));
+
+  // the delays are data: the replay reads them and judges them (RG91, RG95)
+  const [delays] = await tx<{ days: string; reminders: string }[]>`
+    select (select value #>> '{}' from backoffice.operational_settings
+             where key = 'introduction_acceptance_days') as days,
+           (select value::text from backoffice.operational_settings
+             where key = 'introduction_reminder_days') as reminders`;
+  if (delays?.days !== "7" || delays.reminders.replace(/\s/g, "") !== "[3,6]") {
+    throw new Deviation(
+      "0",
+      "the delays of the table",
+      "reminders [3,6], closure 7",
+      `${delays?.reminders ?? "none"}, ${delays?.days ?? "none"}`,
+    );
+  }
+  line(stepLine("0", "delays read from the table", "J+3, J+6, closure J+7"));
+  // the worker is not a role of the business doors: its SET option is taken inside the transaction, as influx_app's
+  await tx.unsafe(
+    `do $$ begin execute format('grant %I to %I with set true', 'influx_worker', current_user); end $$`,
+  );
+  const run = await openRun(tx);
+
+  const agent = await commercialOf(tx, cast.agent);
+  const brand: Actor = { role: "advertiser", account: cast.brand, aal: "aal1" };
+  const creator: Actor = {
+    role: "creator",
+    account: cast.creators[0],
+    aal: "aal1",
+  };
+
+  await door(
+    tx,
+    agent,
+    OPEN_STATEMENT,
+    [
+      "influx_proposal",
+      null,
+      campaign,
+      null,
+      `{${creator.account}}`,
+      PROPOSAL_REASON,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "K1",
+  );
+  const intro = await introductionOf(
+    tx,
+    brand.account,
+    creator.account,
+    campaign,
+  );
+  introductionIds.push(intro);
+  let observed = await observe(tx, intro);
+  judge("K1", observed, {
+    status: "approved",
+    accepted: "none",
+    emails: 2,
+  });
+  line(format("K1", "the commercial proposes, born approved", observed));
+
+  const creatorRead = await readInvitation(tx, "K2", creator, intro);
+  await door(
+    tx,
+    creator,
+    ACCEPTANCE_STATEMENT,
+    [intro, true, creatorRead.terms],
+    "K2",
+  );
+  observed = await observe(tx, intro);
+  judge("K2", observed, {
+    status: "approved",
+    accepted: "creator",
+    revealed: false,
+    emails: 2,
+  });
+  line(format("K2", "the creator accepts, the brand stays silent", observed));
+
+  /** One pass of the periodic task at the day `days` of the invitation: the two doors, in the order of the task. */
+  const pass = async (
+    step: string,
+    label: string,
+    days: number,
+    expected: {
+      reminders: number;
+      closures: number;
+      reminderBrand: number;
+      stages: string;
+      status: string;
+      emails: number;
+    },
+  ): Promise<void> => {
+    await startedDaysAgo(tx, intro, days);
+    const reminders = await workerDoor(tx, step, REMIND_STATEMENT, [run, 1]);
+    const closures = await workerDoor(tx, step, EXPIRE_STATEMENT, [run, 1]);
+    const seen = await observe(tx, intro);
+    const mail = await mailOf(tx, intro, brand.account, creator.account);
+    judge(step, seen, {
+      status: expected.status,
+      emails: expected.emails,
+      revealed: false,
+      conversations: 0,
+    });
+    const deviations: [string, unknown, unknown][] = [
+      ["reminders sent", expected.reminders, reminders],
+      ["closures", expected.closures, closures],
+      [
+        "reminders to the silent brand",
+        expected.reminderBrand,
+        mail.reminderBrand,
+      ],
+      ["reminders to the creator who accepted", 0, mail.reminderCreator],
+      ["reminder stages", expected.stages, mail.stages],
+    ];
+    for (const [what, want, got] of deviations) {
+      if (want !== got) throw new Deviation(step, what, want, got);
+    }
+    line(
+      `${step.padEnd(3)} ${label.padEnd(44)} ok  status=${seen.status} reminders=${reminders} closures=${closures} ` +
+        `silent=${mail.reminderBrand} accepted=${mail.reminderCreator} stages=${mail.stages} ` +
+        `neutral=${mail.neutral} reason=${mail.reason} emails=${seen.emails}`,
+    );
+  };
+
+  await pass("K3", "J+2: nothing is due", 2, {
+    reminders: 0,
+    closures: 0,
+    reminderBrand: 0,
+    stages: "-",
+    status: "approved",
+    emails: 2,
+  });
+  await pass("K4", "J+3: the silent party is reminded", 3, {
+    reminders: 1,
+    closures: 0,
+    reminderBrand: 1,
+    stages: "3",
+    status: "approved",
+    emails: 3,
+  });
+  await pass("K5", "J+3 again: once per stage", 3, {
+    reminders: 0,
+    closures: 0,
+    reminderBrand: 1,
+    stages: "3",
+    status: "approved",
+    emails: 3,
+  });
+  await pass("K6", "J+6: the second reminder", 6, {
+    reminders: 1,
+    closures: 0,
+    reminderBrand: 2,
+    stages: "3+6",
+    status: "approved",
+    emails: 4,
+  });
+  await pass("K7", "J+7: closed, the neutral e-mail to both", 7, {
+    reminders: 0,
+    closures: 1,
+    reminderBrand: 2,
+    stages: "3+6",
+    status: "expired",
+    emails: 6,
+  });
+  const closed = await mailOf(tx, intro, brand.account, creator.account);
+  if (closed.neutral !== 2 || closed.reason !== "no_advertiser_answer") {
+    throw new Deviation(
+      "K7",
+      "the closure",
+      "2 neutral e-mails, no_advertiser_answer",
+      `${closed.neutral}, ${closed.reason}`,
+    );
+  }
+  await pass("K8", "J+8: a closed invitation is left alone", 8, {
+    reminders: 0,
+    closures: 0,
+    reminderBrand: 2,
+    stages: "3+6",
+    status: "expired",
+    emails: 6,
+  });
+}
+
 /** The SET option the migration role took on influx_app, given back (REVOKE SET OPTION, PostgreSQL 16). */
 async function giveBackTheRoles(tx: Tx): Promise<void> {
   await tx.unsafe(
@@ -1145,10 +1751,17 @@ async function proofOfRollback(
   return row ?? {};
 }
 
+const CYCLE_OF = {
+  cycle,
+  decide: decideCycle,
+  accept: acceptCycle,
+  clock: clockCycle,
+} as const;
+
 async function replay(
   sql: postgres.Sql,
   local: boolean,
-  mode: "cycle" | "decide" = "cycle",
+  mode: "cycle" | "decide" | "accept" | "clock" = "cycle",
 ): Promise<number> {
   const before = await canSet(sql);
   const lines: string[] = [];
@@ -1163,13 +1776,7 @@ async function replay(
     await sql.begin(async (tx) => {
       await takeTheRoles(tx);
       try {
-        await (mode === "decide" ? decideCycle : cycle)(
-          tx,
-          local,
-          say,
-          introductionIds,
-          ids,
-        );
+        await CYCLE_OF[mode](tx, local, say, introductionIds, ids);
       } catch (error) {
         if (!(error instanceof Deviation)) throw error;
         deviation = error;
@@ -1199,11 +1806,13 @@ async function replay(
     );
     return 1;
   }
-  process.stdout.write(
-    mode === "decide"
-      ? `decision replayed: ${lines.length} steps, 1 refusal read by its author alone\n`
-      : `cycle replayed: ${lines.length} steps, 3 journeys revealed\n`,
-  );
+  const done = {
+    cycle: `cycle replayed: ${lines.length} steps, 3 journeys revealed`,
+    decide: `decision replayed: ${lines.length} steps, 1 refusal read by its author alone`,
+    accept: `acceptance replayed: ${lines.length} steps, 2 acceptances by the doors, identities revealed`,
+    clock: `clock replayed: ${lines.length} steps, 2 reminders to the silent party, 1 closure at J+7`,
+  } as const;
+  process.stdout.write(`${done[mode]}\n`);
   return 0;
 }
 
@@ -1217,10 +1826,22 @@ const { values } = parseArgs({
     local: { type: "boolean", default: false },
     file: { type: "boolean", default: false },
     decide: { type: "boolean", default: false },
+    accept: { type: "boolean", default: false },
+    clock: { type: "boolean", default: false },
   },
 });
-if (values.file && values.decide) {
-  process.stdout.write("FAILED: --file and --decide are two modes\n");
+if (
+  [values.file, values.decide, values.accept, values.clock].filter(Boolean)
+    .length > 1
+) {
+  process.stdout.write(
+    "FAILED: --file, --decide, --accept and --clock are four modes\n",
+  );
+  process.exit(1);
+}
+if (values.clock && !values.local) {
+  // the clock is moved by writing the start of the invitation in the past: never on staging
+  process.stdout.write("FAILED: --clock is a mode of the local stack only\n");
   process.exit(1);
 }
 
@@ -1236,7 +1857,17 @@ try {
   if (!values.local) await assertStagingMarker(sql);
   process.exitCode = values.file
     ? await deposit(sql, values.local)
-    : await replay(sql, values.local, values.decide ? "decide" : "cycle");
+    : await replay(
+        sql,
+        values.local,
+        values.decide
+          ? "decide"
+          : values.accept
+            ? "accept"
+            : values.clock
+              ? "clock"
+              : "cycle",
+      );
 } catch (error) {
   process.stdout.write(
     `FAILED: ${error instanceof Error ? error.message : "unknown error"}\n`,

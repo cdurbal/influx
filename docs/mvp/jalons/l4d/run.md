@@ -16,6 +16,26 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Decline form title takes focus on open; Annuler returns it to Refuser; e2e asserts both |
 | fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | Back link: own request/application to its list, any other case to Invitations (Mes relations for a creator) |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Refus de partie et clôture : une seule phrase RG88, FR et EN, écran, Demandes et Candidatures; causes objectives gardées |
-| 09 | 09.md | commit | sonnet | high | testeur | à faire | |
+| 09 | 09.md | commit | sonnet | high | testeur | fait | L4D-E1 e2e (5 s), replay --accept (staging at close) and --clock (local, J+3/J+6 silent party only, J+7 closes), rolled back |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
+
+## L4D-09 : mesures et rejeu
+- Budget e2e (local, Chrome système) : `introduction-acceptance.spec.ts` 2 cas, 3,7 s (L4D-07) + 4,0 s (L4D-E1) mesurés en suite, 5,1 s seuls ; avec `introductions.spec.ts` (L4D-08, 2,2 s) le jalon L4D pèse environ 10 s pour un budget de 20 s.
+- `--accept` (deux acceptations par les portes) : à jouer sur `staging` à la clôture seulement (`pnpm --filter @influx/api db:staging-introduction-acceptance`) ; rejeu local `node scripts/replay-introduction-cycle.ts --local --accept` vert (E1 à E7, 8 lignes).
+- `--clock` (base locale seulement ; refusé sans `--local`), sortie d'une ligne par étape :
+```
+0   delays read from the table                   ok  J+3, J+6, closure J+7
+K1  the commercial proposes, born approved       ok  status=approved accepted=none revealed=no owner=yes conversations=0 participants=0 messages=0 deals=0 emails=2 outbox=2
+K2  the creator accepts, the brand stays silent  ok  status=approved accepted=creator revealed=no owner=yes conversations=0 participants=0 messages=0 deals=0 emails=2 outbox=2
+K3  J+2: nothing is due                          ok  status=approved reminders=0 closures=0 silent=0 accepted=0 stages=- neutral=0 reason=- emails=2
+K4  J+3: the silent party is reminded            ok  status=approved reminders=1 closures=0 silent=1 accepted=0 stages=3 neutral=0 reason=- emails=3
+K5  J+3 again: once per stage                    ok  status=approved reminders=0 closures=0 silent=1 accepted=0 stages=3 neutral=0 reason=- emails=3
+K6  J+6: the second reminder                     ok  status=approved reminders=1 closures=0 silent=2 accepted=0 stages=3+6 neutral=0 reason=- emails=4
+K7  J+7: closed, the neutral e-mail to both      ok  status=expired reminders=0 closures=1 silent=2 accepted=0 stages=3+6 neutral=2 reason=no_advertiser_answer emails=6
+K8  J+8: a closed invitation is left alone       ok  status=expired reminders=0 closures=0 silent=2 accepted=0 stages=3+6 neutral=2 reason=no_advertiser_answer emails=6
+proof: transaction rolled back, nothing remains (...)
+clock replayed: 10 steps, 2 reminders to the silent party, 1 closure at J+7
+```
+- EC-L4D-09-1 : `ci-production-job.test.ts` (rouge depuis la ligne 00, quatre éclats) aligné sur `ci.yml` (`[1, 2, 3, 4]`, `/4`) pour que `check:fast` passe.
+- EC-L4D-09-2 : L4D-E1 part d'une demande de marque validée (la marque a accepté en la déposant), non d'une proposition INFLUXX : l'attente de la marque est lue sur son écran puis le créateur accepte ; la proposition à deux acceptations est jouée par `--accept`.

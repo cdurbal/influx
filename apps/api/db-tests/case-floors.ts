@@ -70,7 +70,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4A-11 (L4A-T11): introductions and messages in the export and the erasure, 0411
   "db-tests/introductions-privacy.test.ts": 13,
   // L4A-12 (L4A-T12): the script that replays the whole cycle, as a process, in a transaction rolled back
-  "db-tests/introduction-cycle-script.test.ts": 10,
+  "db-tests/introduction-cycle-script.test.ts": 16,
   // L4B-01 (L4B-T1 10 and its race, L4B-T2 6, L4B-T3 6): the brand's cap, the counters, the drafts, 0418
   "db-tests/introductions-brand-cap-counters-drafts.test.ts": 25,
   // L4B-03 (TM3.3 2, signals 1, refusals 4, T14.1 to T14.5 5, CA48 2): the members' introduction routes

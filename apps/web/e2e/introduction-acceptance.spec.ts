@@ -5,16 +5,24 @@
 // unavailable while the box is not ticked, and says so when pressed. Ticked, the second acceptance reveals: the
 // screen turns to the open introduction, names the brand and its contact person's first name, and never shows an
 // e-mail, a phone, a contact page nor an amount. The base is read for the rest: both accepted, one conversation.
+// L4D-E1 (L4D-09): the whole of it by both parties. The agent has validated the brand's request (state 3), the brand
+// accepted it when filing it and reads, on its own screen, that it is waiting, without a clue of the other party; the
+// creator opens its invitation, ticks the box and accepts; both then read the revelation (the brand the creator by its
+// alias, the creator the brand and the first name of its contact), and neither the pages nor any response the browsers
+// received holds a way to reach the other party, nor an amount (D46, D48, D78). The spec as a whole is budgeted: 10 s.
 // The brand, the creator, the agent and the introduction are written by the base (their own screens are not under
 // test); the texts are the locale files', never copies.
 import { randomInt, randomUUID } from "node:crypto";
 import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
+import type { Page } from "@playwright/test";
 import { connectAsLocalSuperuser } from "@influx/test-kit/db";
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
-import { expect, open, test } from "./support/journey";
+import { expect, open, reload, test } from "./support/journey";
 import { filedFactsOf, removeIntroductionsOf } from "./support/introductions";
 import { expectNoPrice } from "./support/no-price";
+import { WEB_ORIGIN } from "./support/servers";
+import { withSql } from "./support/verification-cycle";
 
 const accounts: string[] = [];
 const introductions: string[] = [];
@@ -238,6 +246,182 @@ test("L4D-07: the creator reads its invitation in the order of 17 §7.2, cannot 
     // the queue's status stays `approved`; the reveal is its conversation (the card reads « open »)
     expect(facts.status).toBe("approved");
     expect(facts.conversations).toBe(1);
+  } finally {
+    await brandContext.close();
+  }
+});
+
+/** Everything the browser of one page was served by the front (documents and data fetches), read when asked. */
+function watchServed(page: Page): {
+  read: () => Promise<{ bodies: string[]; keys: string[] }>;
+} {
+  const pending: Promise<{ body: string; json: boolean }>[] = [];
+  page.on("response", (response) => {
+    const kind = response.request().resourceType();
+    if (
+      !response.url().startsWith(WEB_ORIGIN) ||
+      (kind !== "document" && kind !== "fetch" && kind !== "xhr")
+    ) {
+      return;
+    }
+    // the keys are read in the answers about introductions: a member's own profile holds its own contact details
+    const json =
+      (response.headers()["content-type"] ?? "").includes("json") &&
+      /\/me\/introductions\//.test(response.url());
+    pending.push(
+      response.text().then(
+        (body) => ({ body, json }),
+        () => ({ body: "", json }),
+      ),
+    );
+  });
+  return {
+    read: async () => {
+      const served = await Promise.all(pending);
+      return {
+        bodies: served.map((one) => one.body),
+        keys: served.flatMap((one) =>
+          one.json ? keysOf(JSON.parse(one.body) as unknown) : [],
+        ),
+      };
+    },
+  };
+}
+
+/** Every key of a JSON answer, at any depth. */
+function keysOf(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(keysOf);
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.entries(value).flatMap(([key, inner]) => [
+      key,
+      ...keysOf(inner),
+    ]);
+  }
+  return [];
+}
+
+/** A key that would name a way to reach the other party or a price, in a JSON answer the front served (D46, D48, D78). */
+const FORBIDDEN_SERVED_KEY =
+  /contact_?(?:email|phone|url|page)|phone|telephone|amount|price|tarif|budget|commission/i;
+
+test("L4D-E1: a validated request, the brand waits without a clue, the creator accepts, both read the revelation, no way to reach the other party in the pages nor in the responses (13 RG73, RG76; 18 T18 d, f; D46, D48)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const brandContext = await browser.newContext();
+  try {
+    const brandPage = await brandContext.newPage();
+    await brandPage.setViewportSize({ width: 1280, height: 900 });
+    const brand = await seedMember(brandPage, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId);
+    const creator = await seedMember(page, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(creator.accountId);
+    const agent = await seedColleague("agent", "Lina");
+    const { id, reference, secrets } = await seedInvitation(
+      brand.accountId,
+      creator.accountId,
+      agent.accountId,
+    );
+    const alias = await withSql(async (sql) => {
+      const [row] = await sql<{ alias: string }[]>`
+        select alias from profiles.creator_public_profiles
+         where account_id = ${creator.accountId}::uuid`;
+      return row?.alias ?? "";
+    });
+    expect(alias).not.toBe("");
+    const brandServed = watchServed(brandPage);
+    const creatorServed = watchServed(page);
+
+    // the brand accepted when it filed: it waits, and reads nothing of the creator (RG73, CA42)
+    await open(brandPage, `/fr/mises-en-relation/invitations/${id}`);
+    const brandMain = brandPage.locator("[data-acceptance-page]");
+    const waiting = brandMain.locator('[data-acceptance-stage="waiting"]');
+    await expect(waiting).toBeVisible();
+    await expect(waiting).toContainText(
+      "Nous attendons la réponse de l'autre partie.",
+    );
+    const waitingText = await brandMain.innerText();
+    for (const clue of [alias, creator.email, "a ouvert", "hésite"]) {
+      expect(waitingText, `no clue of the other party: ${clue}`).not.toContain(
+        clue,
+      );
+    }
+    expect((await filedFactsOf(id)).accepted).toBe("brand");
+
+    // the creator opens its invitation, ticks the box and accepts: the second acceptance reveals
+    await open(page, `/fr/mises-en-relation/invitations/${id}`);
+    const main = page.locator("[data-acceptance-page]");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      reference,
+    );
+    await main.locator("[data-acceptance-consent]").check();
+    await main.locator("[data-acceptance-accept]").click();
+    await expect(
+      main.locator('[data-acceptance-stage="revealed"]'),
+    ).toBeVisible();
+    await expect(main.locator("[data-revealed-name]")).toHaveText("Maison E2E");
+    await expect(main.locator("[data-revealed-interlocutor]")).toContainText(
+      CONTACT_FIRST_NAME,
+    );
+    const creatorText = await main.innerText();
+
+    // the brand reads the revelation: the creator, and no first name of a contact (it is the brand's own)
+    await reload(brandPage);
+    const revealedBrand = brandMain.locator(
+      '[data-acceptance-stage="revealed"]',
+    );
+    await expect(revealedBrand).toBeVisible();
+    await expect(revealedBrand.locator("[data-revealed-name]")).toHaveText(
+      alias,
+    );
+    await expect(
+      revealedBrand.locator("[data-revealed-interlocutor]"),
+    ).toHaveCount(0);
+    const brandText = await brandMain.innerText();
+
+    const facts = await filedFactsOf(id);
+    expect(facts.accepted).toBe("both");
+    expect(facts.conversations).toBe(1);
+    expect(facts.participants).toBe(3);
+
+    // no way to reach the other party, no amount: in the pages and in every response the browsers received
+    expectNoPrice(creatorText, "the revealed introduction, creator side");
+    expectNoPrice(brandText, "the revealed introduction, brand side");
+    for (const text of [creatorText, brandText]) {
+      expect(text).not.toContain("@");
+    }
+    const toCreator = await creatorServed.read();
+    const toBrand = await brandServed.read();
+    const served = [...toCreator.bodies, await page.content()].join("\n");
+    const servedToBrand = [...toBrand.bodies, await brandPage.content()].join(
+      "\n",
+    );
+    for (const secret of [...secrets, brand.email]) {
+      expect(served, "D46: served to the creator").not.toContain(secret);
+    }
+    expect(servedToBrand, "D46: served to the brand").not.toContain(
+      creator.email,
+    );
+    for (const key of [...toCreator.keys, ...toBrand.keys]) {
+      expect(
+        key,
+        "D46, D48: no such key in an answer about an introduction",
+      ).not.toMatch(FORBIDDEN_SERVED_KEY);
+    }
   } finally {
     await brandContext.close();
   }

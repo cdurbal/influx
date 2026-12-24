@@ -344,3 +344,153 @@ describe("L4C-07 the decision mode: one entry, two agents, one refusal read by i
     expect(both.stdout).not.toContain("D1 ");
   });
 });
+
+// L4D-09: the acceptance mode (also played on staging at the close of the milestone) and the clock mode (the local stack
+// only). Both are always rolled back: the people, the campaign and the run of the periodic task never outlive the
+// transaction, so nothing is removed afterwards.
+const NO_TRACE =
+  /@|example\.test|cadaero|L4D 09|postgres:\/\/|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
+
+describe("L4D-09 the acceptance mode: two acceptances by the doors, one line per step (13 RG70, RG73, RG74, RG76; 18 T18 d)", () => {
+  it("proposes, reads the invitations, refuses a missing box and a stale CGU, accepts twice and reveals, and exits 0", async () => {
+    const result = await play(["--local", "--accept"]);
+    expect(result.stdout).not.toMatch(/DEVIATION|FAILED/);
+    expect(result.code).toBe(0);
+    const lines = result.stdout.split("\n");
+    const stepOf = (id: string) =>
+      lines.find((line) => line.startsWith(`${id} `));
+    expect(stepOf("E1")).toMatch(
+      / ok {2}status=approved accepted=none revealed=no owner=yes conversations=0 .*emails=2 /,
+    );
+    expect(stepOf("E2")).toContain(
+      "1 line each, 20 fields, no contact field, no amount",
+    );
+    expect(stepOf("E3")).toMatch(
+      / ok {2}status=approved accepted=none .*emails=2 /,
+    );
+    expect(stepOf("E3")).toContain("(22023, 55000)");
+    expect(stepOf("E4")).toMatch(
+      / ok {2}status=approved accepted=creator revealed=no .*conversations=0 /,
+    );
+    expect(stepOf("E5")).toContain("refused 42501 for both parties");
+    expect(stepOf("E6")).toMatch(
+      /accepted=both revealed=yes owner=yes conversations=1 participants=3 messages=1 deals=1 emails=5 outbox=5/,
+    );
+    expect(stepOf("E7")).toContain("creator=1 line (first name only)");
+    expect(lines.at(-2)).toBe(
+      "acceptance replayed: 8 steps, 2 acceptances by the doors, identities revealed",
+    );
+  });
+
+  it("prints no name, no address, no identifier and no secret, and writes nothing", async () => {
+    const sql = sharedMigrationRole();
+    const result = await play(["--local", "--accept"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain(
+      "proof: transaction rolled back, nothing remains",
+    );
+    const everything = `${result.stdout}\n${result.stderr}`;
+    expect(everything).not.toMatch(NO_TRACE);
+    expect(everything).not.toMatch(/password|secret|token|key/i);
+    const [left] = await sql<Record<string, number>[]>`
+      select (select count(*)::int from identity.accounts
+               where display_name = 'L4D 09 Person') as accounts,
+             (select count(*)::int from campaigns.campaigns
+               where title = 'L4D 09 campaign title') as campaigns`;
+    expect(left).toEqual({ accounts: 0, campaigns: 0 });
+  });
+
+  it("refuses production, a base that is neither the local stack nor staging, the staging base without its marker, and two modes together", async () => {
+    const production = await play(["--local", "--accept"], {
+      INFLUX_ENV: "production",
+    });
+    expect(production.code).not.toBe(0);
+    expect(production.stdout).not.toContain("E1 ");
+    const outside = await play(["--local", "--accept"], {
+      SUPABASE_URL: "https://abcdefghijklmnop.supabase.co",
+    });
+    expect(outside.code).not.toBe(0);
+    expect(outside.stdout).not.toContain("E1 ");
+    const unmarked = await play(["--accept"]);
+    expect(unmarked.code).not.toBe(0);
+    expect(`${unmarked.stdout}${unmarked.stderr}`).not.toContain(
+      "acceptance replayed",
+    );
+    const both = await play(["--local", "--accept", "--decide"]);
+    expect(both.code).not.toBe(0);
+    expect(both.stdout).not.toContain("E1 ");
+  });
+});
+
+describe("L4D-09 the clock mode: J+3 and J+6 remind the silent party alone, J+7 closes (13 RG91 to RG95, RG111; 15 §F A4)", () => {
+  it("reminds the silent brand once per stage, never the creator who accepted, closes at J+7 with the neutral e-mail to both, and leaves a closed one alone", async () => {
+    const result = await play(["--local", "--clock"]);
+    expect(result.stdout).not.toMatch(/DEVIATION|FAILED/);
+    expect(result.code).toBe(0);
+    const lines = result.stdout.split("\n");
+    const stepOf = (id: string) =>
+      lines.find((line) => line.startsWith(`${id} `));
+    expect(stepOf("K2")).toMatch(/accepted=creator revealed=no /);
+    expect(stepOf("K3")).toMatch(
+      /status=approved reminders=0 closures=0 silent=0 accepted=0 stages=- /,
+    );
+    expect(stepOf("K4")).toMatch(
+      /reminders=1 closures=0 silent=1 accepted=0 stages=3 .*emails=3$/,
+    );
+    expect(stepOf("K5")).toMatch(
+      /reminders=0 closures=0 silent=1 accepted=0 stages=3 .*emails=3$/,
+    );
+    expect(stepOf("K6")).toMatch(
+      /reminders=1 closures=0 silent=2 accepted=0 stages=3\+6 .*emails=4$/,
+    );
+    expect(stepOf("K7")).toMatch(
+      /status=expired reminders=0 closures=1 silent=2 accepted=0 stages=3\+6 neutral=2 reason=no_advertiser_answer emails=6$/,
+    );
+    expect(stepOf("K8")).toMatch(/status=expired reminders=0 closures=0 /);
+    expect(lines.at(-2)).toBe(
+      "clock replayed: 10 steps, 2 reminders to the silent party, 1 closure at J+7",
+    );
+  });
+
+  it("prints no name nor identifier, writes nothing, and leaves the role grants as they were", async () => {
+    const sql = sharedMigrationRole();
+    const grants = async () => {
+      const [row] = await sql<{ app: boolean; worker: boolean }[]>`
+        select pg_has_role(current_user, 'influx_app', 'SET') as app,
+               pg_has_role(current_user, 'influx_worker', 'SET') as worker`;
+      return row;
+    };
+    const before = await grants();
+    const result = await play(["--local", "--clock"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain(
+      "proof: transaction rolled back, nothing remains",
+    );
+    expect(`${result.stdout}\n${result.stderr}`).not.toMatch(NO_TRACE);
+    const [left] = await sql<Record<string, number>[]>`
+      select (select count(*)::int from identity.accounts
+               where display_name = 'L4D 09 Person') as accounts`;
+    expect(left).toEqual({ accounts: 0 });
+    expect(await grants()).toEqual(before);
+  });
+
+  it("is a mode of the local stack: refused without --local, in production, outside the stack, and beside another mode", async () => {
+    const staging = await play(["--clock"]);
+    expect(staging.code).not.toBe(0);
+    expect(`${staging.stdout}${staging.stderr}`).toContain("local stack only");
+    expect(staging.stdout).not.toContain("K1 ");
+    const production = await play(["--local", "--clock"], {
+      INFLUX_ENV: "production",
+    });
+    expect(production.code).not.toBe(0);
+    expect(production.stdout).not.toContain("K1 ");
+    const outside = await play(["--local", "--clock"], {
+      SUPABASE_URL: "https://abcdefghijklmnop.supabase.co",
+    });
+    expect(outside.code).not.toBe(0);
+    expect(outside.stdout).not.toContain("K1 ");
+    const both = await play(["--local", "--clock", "--accept"]);
+    expect(both.code).not.toBe(0);
+    expect(both.stdout).not.toContain("K1 ");
+  });
+});
