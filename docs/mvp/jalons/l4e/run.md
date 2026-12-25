@@ -18,5 +18,5 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; 3 jalon (L4ET-1, L4ET-2, L4ES-1 : fix-4, fix-5) ; 12 au reliquat ; I-4 de 0431-0432 conforme, attestation à la clôture |
 | fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | fait | reasonHint et personalWarning(alias): lu tel quel par la marque et le créateur, quatre interdits |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | L4E-R1/R2/U1 en tête des titres ; S1 prouve J4 (Échap/✕/Annuler inertes en vol) et J1 pied collant à 500 px ; panneau reste ouvert |
-| F2 | F2.md | fondateur | — | — | — | à faire | cinq propositions chronométrées sur staging, ou reliquat |
+| F2 | F2.md | fondateur | — | — | — | ignoré | reliquat (fondateur : approuvé sans durée mesurée) |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
