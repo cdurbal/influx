@@ -1,0 +1,17 @@
+# Exécution du jalon L4E
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | modele.md : retrait motivé, RG64, motifs personnalisés et modèles, G4-G6, file 9 par lot, routes, écrans, renvois D78 |
+| F | F.md | fondateur | — | — | — | à faire | questions produit ouvertes par A ; ignoré si aucune |
+| 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; retrait avant révélation seulement, motif jamais à un membre ; renouvellement par un admin aal2, consommé une fois |
+| 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; G4-G6 en vue identifiée seule ; file 9 close par un lot de l'appelant sur sa campagne |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | envoi par la porte ; compte rendu fermé par cause RG60 ; aucun montant ni motif de blocage |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | retrait, autorisation (admin seul), filtres G4-G6, lien file 9 ; 404 unique hors droits |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | trois clics depuis une sélection ; ≤ 20 ; panneau non modal, saisie gardée ; sans tarif (D78) ; e2e 6 s |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | bouton désactivé avec motif hors publication ; file 9 proposée puis close ; L3GU-A4 soldé ; e2e 4 s |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | retrait motivé ; renouvellement : ligne motivée, « Autoriser » admin seul ; e2e 4 s |
+| 08 | 08.md | commit | sonnet | high | testeur | à faire | L4E-E1 : 5 propositions dont 1 écartée, CA34, CA35 selon D78 ; budget 20 s mesuré |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | constats du panneau, des entrées et du retrait ; gabarit E21 (aucune maquette) |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| F2 | F2.md | fondateur | — | — | — | à faire | cinq propositions chronométrées sur staging, ou reliquat |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
