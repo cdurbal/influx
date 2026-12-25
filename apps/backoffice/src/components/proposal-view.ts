@@ -117,6 +117,11 @@ function statusWords(status: string): string {
   return p.bar.statuses[status] ?? status;
 }
 
+/** The sentence of a campaign that is not published, with its state in words (RG52): the gesture stays, off, and says why. */
+export function notPublishedWords(status: string): string {
+  return p.bar.notPublished(statusWords(status));
+}
+
 /** The sentence of a context that closes the gesture (RG52, CA32): the reason is written, never only a grey button. */
 export function disabledWords(context: ProposalContextResponse): string | null {
   switch (context.disabledReason) {

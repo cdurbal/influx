@@ -33,6 +33,7 @@ import {
 } from "./CampaignRecordBlocks";
 import { ErrorNotice } from "./ErrorNotice";
 import { compatibleHref, isCompatibleOffered } from "./identified-search-view";
+import { notPublishedWords } from "./proposal-view";
 import { usePageCrumb } from "./Shell";
 import { ActionLink } from "./ui/ActionLink";
 import { Button } from "./ui/Button";
@@ -65,6 +66,8 @@ const BADGE_ICONS: Readonly<
   rejected: CircleXIcon,
   none: undefined,
 };
+
+const PROPOSE_REASON_ID = "campaign-propose-reason";
 
 const HEADING_CLASSES =
   "font-display text-title-page font-extrabold tracking-heading text-text-primary";
@@ -152,6 +155,12 @@ function headerOf(record: CampaignRecordResponse, logoUrl: string | undefined) {
   const compatible = isCompatibleOffered(record.cycle.status);
   const c = messages.identifiedSearch.compatible;
   const facts = metaOf(record).map((part) => `· ${part}`);
+  // « Proposer des créateurs » (RG51, RG52): the search of the campaign when it is published; otherwise the gesture
+  // stays, off, with its reason written beside it (never absent without a word).
+  const publishedNow = record.cycle.status === "published";
+  const proposeReason = publishedNow
+    ? null
+    : notPublishedWords(record.cycle.status);
   return {
     logo: <LogoPlate name={brand} src={logoUrl} size={56} shape="plate" />,
     title: (
@@ -175,39 +184,55 @@ function headerOf(record: CampaignRecordResponse, logoUrl: string | undefined) {
         ))}
       </>
     ),
-    actions:
-      compatible || record.creatorView !== null ? (
-        <>
-          {compatible ? (
-            <Link
-              href={compatibleHref(record.id)}
-              className={buttonClasses("primary")}
-            >
-              <SearchIcon
-                aria-hidden="true"
-                className="size-(--size-icon-sm)"
-              />
-              {c.title}
-            </Link>
-          ) : null}
-          {record.creatorView === null ? null : (
-            <ActionLink
-              variant="go"
-              dense
-              href={creatorViewHref(record.id)}
-              external={messages.accountRecord.newTab}
-            >
-              {t.creatorViewLink}
-            </ActionLink>
-          )}
-        </>
-      ) : undefined,
+    actions: (
+      <>
+        {publishedNow ? (
+          <Link
+            href={compatibleHref(record.id)}
+            data-campaign-propose=""
+            className={buttonClasses("primary")}
+          >
+            <SearchIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+            {t.propose}
+          </Link>
+        ) : (
+          <Button data-campaign-propose="" disabledReason={PROPOSE_REASON_ID}>
+            <SearchIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+            {t.propose}
+          </Button>
+        )}
+        {compatible && !publishedNow ? (
+          <Link
+            href={compatibleHref(record.id)}
+            className={buttonClasses("secondary")}
+          >
+            <SearchIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+            {c.title}
+          </Link>
+        ) : null}
+        {record.creatorView === null ? null : (
+          <ActionLink
+            variant="go"
+            dense
+            href={creatorViewHref(record.id)}
+            external={messages.accountRecord.newTab}
+          >
+            {t.creatorViewLink}
+          </ActionLink>
+        )}
+      </>
+    ),
     logged: (
       <span className="flex flex-col gap-1">
         <span role="status" className="flex items-center gap-1">
           <EyeIcon aria-hidden="true" className="size-(--size-icon-sm)" />
           {t.journaled(sentenceInstant(record.asOf, new Date(record.asOf)))}
         </span>
+        {proposeReason === null ? null : (
+          <span id={PROPOSE_REASON_ID} data-campaign-propose-reason="">
+            {proposeReason}
+          </span>
+        )}
         {compatible ? <span>{c.lead}</span> : null}
       </span>
     ),

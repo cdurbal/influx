@@ -53,7 +53,11 @@ import {
   wideningCriteriaOf,
   wideningOf,
   withCountry,
+  withNeverProposed,
+  withOpenLimit,
   withOwner,
+  withProposedChoice,
+  proposedChoiceOf,
   withShareBand,
   withoutCriterion,
   withTopic,
@@ -724,6 +728,9 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
       "G1",
       "G9",
       "G10",
+      "G4",
+      "G5",
+      "G6",
     ]);
     const [common = "", internal = ""] = dialog.split(
       'data-identified-frame="block"',
@@ -763,5 +770,85 @@ describe("L4E-05: the box of a card", () => {
     const renewed = cardViewOf(declined(true));
     expect(renewed.selectable).toBe(true);
     expect(renewed.proposalNote?.kind).toBe("renewal");
+  });
+});
+
+describe("L4E-06: G4 to G6, the load, the proposals of the campaign and the filter of equity (10 RG16)", () => {
+  it("G4 is a whole number from 0 to 50, 0 kept, empty or not a number takes it away", () => {
+    expect(withOpenLimit({}, "3")).toEqual({ G4: 3 });
+    expect(withOpenLimit({}, "0")).toEqual({ G4: 0 });
+    expect(withOpenLimit({ G4: 3 }, "")).toEqual({});
+    expect(withOpenLimit({ G4: 3 }, "abc")).toEqual({});
+    expect(withOpenLimit({}, "999")).toEqual({ G4: 50 });
+    expect(withOpenLimit({ F1: "beauty" }, "7")).toEqual({
+      F1: "beauty",
+      G4: 7,
+    });
+  });
+
+  it("G5 is one of three choices, G6 a box that is only ever true", () => {
+    expect(proposedChoiceOf({})).toBe("any");
+    expect(withProposedChoice({}, "yes")).toEqual({ G5: true });
+    expect(withProposedChoice({}, "no")).toEqual({ G5: false });
+    expect(proposedChoiceOf({ G5: false })).toBe("no");
+    expect(proposedChoiceOf({ G5: true })).toBe("yes");
+    expect(withProposedChoice({ G5: true }, "any")).toEqual({});
+    expect(withNeverProposed({}, true)).toEqual({ G6: true });
+    expect(withNeverProposed({ G6: true }, false)).toEqual({});
+  });
+
+  it("each facet applied has a chip in words, taken away whole, and is counted among the filters", () => {
+    const filters = { G4: 0, G5: false, G6: true } as const;
+    expect(facetCriteriaOf(filters).map((chip) => chip.text)).toEqual([
+      t.criteria.openIntroductions(0),
+      t.criteria.proposedToCampaign(false),
+      t.criteria.neverProposed,
+    ]);
+    expect(appliedCountOf(filters)).toBe(3);
+    expect(t.criteria.openIntroductions(1)).toBe(
+      "Charge en cours : 1 mise en relation ouverte au plus",
+    );
+    for (const chip of facetCriteriaOf(filters)) {
+      expect(
+        withoutCriterion(filters, chip)[chip.facet as "G4"],
+      ).toBeUndefined();
+    }
+    // the filters the base takes: the contract itself accepts them, with a campaign for G5
+    expect(
+      identifiedCreatorSearchBodySchema.safeParse({
+        filters,
+        sort: "default",
+        page: 1,
+        campaignId: CAMPAIGN,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("the dialog offers G4 and G6, and G5 only once the search is linked to a campaign", () => {
+    const html = (campaignLinked: boolean) =>
+      renderToStaticMarkup(
+        createElement(IdentifiedFacets, {
+          applied: {},
+          onApply: () => undefined,
+          onRemove: () => undefined,
+          campaignLinked,
+        }),
+      );
+    const linked = html(true).split("<dialog")[1] ?? "";
+    const free = html(false).split("<dialog")[1] ?? "";
+    const internal = linked.split('data-identified-frame="block"')[1] ?? "";
+    for (const name of ["G4", "G5", "G6"]) {
+      expect(internal, name).toContain(` name="${name}"`);
+    }
+    // G5 reads « cette campagne »: without one, the control is off and the sentence says how to have it
+    expect(linked).not.toContain(t.facets.proposedNeedsCampaign);
+    expect(linked).not.toMatch(/name="G5"[^>]*disabled/);
+    expect(free).toContain(t.facets.proposedNeedsCampaign);
+    expect(free).toMatch(
+      /<select[^>]*name="G5"[^>]*disabled|<select[^>]*disabled[^>]*name="G5"/,
+    );
+    expect(t.facets.later).not.toMatch(
+      /charge en cours|déjà proposé|jamais proposé/i,
+    );
   });
 });

@@ -10,7 +10,14 @@
 import { randomUUID } from "node:crypto";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
+import { publishAsAgent, submittedCampaign } from "./support/campaign-review";
 import { watchClaimCalls } from "./support/claim-calls";
+import {
+  retireSearchCreators,
+  seedSearchableCreators,
+} from "./support/creator-search";
+import { removeIntroductionsOf } from "./support/introductions";
 import {
   retireInternals,
   runTag,
@@ -27,6 +34,12 @@ const Q = bo.teamSelectionQueue;
 const R = bo.teamSelectionReview;
 
 const brands: string[] = [];
+/** L4E-S2: what the proposal journey leaves: the agents who searched, the campaigns, the creators proposed. */
+const agents: string[] = [];
+const campaigns: string[] = [];
+const proposed: string[] = [];
+/** The audience country of that journey alone: FO, AX, GL, SJ and BV belong to other files' searches. */
+const COUNTRY = "HM";
 
 test.afterAll(async () => {
   await withSql(async (sql) => {
@@ -35,7 +48,18 @@ test.afterAll(async () => {
         delete from search.selection_requests
          where advertiser_account_id = any(${brands}::uuid[])`;
     }
+    if (agents.length > 0) {
+      await sql`
+        delete from search.search_queries where account_id = any(${agents}::uuid[])`;
+    }
+    if (campaigns.length > 0) {
+      await sql`
+        delete from search.campaign_prefills where campaign_id = any(${campaigns}::uuid[])`;
+    }
   });
+  await removeIntroductionsOf([...brands, ...proposed]);
+  await removeOwnCampaigns();
+  await retireSearchCreators();
   await retireInternals();
 });
 
@@ -223,4 +247,128 @@ test("E05.9-T01, L3G-E2, RUJ-T3, E16.1-T06, E16.1-CA01: an agent opens a request
     R.joinedEmpty,
   );
   await expect(page.locator("[data-selection-joined]")).toHaveCount(0);
+});
+
+test("L4E-S2, CA32, L3GU-A4: a campaign that is not published keeps « Proposer des créateurs » off with its reason written; from a request of queue 9 the proposal is made on the campaign's search and the request is closed by the batch that was sent (13 RG51, RG52; l4e/modele.md §5, §7)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const tag = runTag("tp");
+  const [creator] = await seedSearchableCreators(
+    [{ topic: "beauty" }],
+    COUNTRY,
+  );
+  if (creator === undefined) {
+    throw new Error("the creator was not seeded");
+  }
+  proposed.push(creator.accountId);
+  const agent = await seedInternal(page, "agent", "Lou");
+  agents.push(agent.accountId);
+  const owner = await seedColleague("agent", "Alice");
+  const title = `Gamme ${tag}`;
+  const campaign = await submittedCampaign(page, {
+    title,
+    ownerAgentId: owner.accountId,
+  });
+  ownBrand(campaign.accountId);
+  brands.push(campaign.accountId);
+  campaigns.push(campaign.campaignId);
+  await withSql(async (sql) => {
+    await sql`
+      update campaigns.campaign_audience_countries set country_code = ${COUNTRY}
+       where campaign_id = ${campaign.campaignId}`;
+  });
+  await publishAsAgent(page, campaign.entryId, owner.accountId);
+  const P = bo.identifiedSearch.proposal;
+  const record = `${BACKOFFICE_ORIGIN}/inscrits/campagnes/${campaign.campaignId}`;
+  const search = `/createurs/recherche?campagne=${campaign.campaignId}`;
+
+  // Published: the gesture is a link to the search of the campaign. Paused: it stays, off, and says why in words.
+  await page.goto(record);
+  const head = page.locator("[data-record-layout] > header");
+  await expect(
+    head.getByRole("link", { name: bo.campaignRecord.propose }),
+  ).toHaveAttribute("href", search);
+  await withSql(async (sql) => {
+    await sql`update campaigns.campaigns set status = 'paused' where id = ${campaign.campaignId}::uuid`;
+  });
+  await page.reload();
+  const off = head.getByRole("button", { name: bo.campaignRecord.propose });
+  await expect(off).toHaveAttribute("aria-disabled", "true");
+  await expect(off).toHaveAccessibleDescription(
+    P.bar.notPublished(P.bar.statuses.paused ?? ""),
+  );
+  await expect(
+    head.getByRole("link", { name: bo.campaignRecord.propose }),
+  ).toHaveCount(0);
+  await withSql(async (sql) => {
+    await sql`update campaigns.campaigns set status = 'published' where id = ${campaign.campaignId}::uuid`;
+  });
+
+  // Queue 9: a request of the brand on that campaign. The way to the proposal is offered, and no sentence of the
+  // old closure remains (« traitée hors de l'outil », « la marque n'est pas prévenue »).
+  const requestId = randomUUID();
+  await withSql(async (sql) => {
+    await sql`
+      insert into search.selection_requests
+        (id, advertiser_account_id, campaign_id, filters, language, sla_due_at)
+      values (${requestId}, ${campaign.accountId}, ${campaign.campaignId}, '{}'::jsonb, 'fr',
+              now() + interval '1 day')`;
+  });
+  await page.goto(`${BACKOFFICE_ORIGIN}/files/selections-equipe/${requestId}`);
+  const propose = page.getByRole("link", { name: R.decision.propose });
+  await expect(propose).toHaveAttribute(
+    "href",
+    `${search}&demande=${requestId}`,
+  );
+  const shown = await page.locator("main").innerText();
+  expect(shown).not.toMatch(/hors de l[’']outil|n[’']est pas prévenue/);
+
+  // The search of the campaign, opened with the request: one creator, one proposal, the report says the request is closed.
+  await propose.click();
+  await expect(page).toHaveURL(
+    `${BACKOFFICE_ORIGIN}${search}&demande=${requestId}`,
+  );
+  const results = page.getByRole("region", {
+    name: bo.identifiedSearch.results.label,
+  });
+  await results
+    .getByRole("checkbox", { name: P.card.select(creator.alias) })
+    .check();
+  await page
+    .getByRole("region", { name: P.bar.label })
+    .getByRole("button", { name: P.bar.launch(title, 1) })
+    .click();
+  const panel = page.getByRole("dialog", { name: P.panel.title });
+  await expect(panel).toContainText(P.panel.willCloseRequest);
+  await panel
+    .getByRole("textbox", { name: new RegExp(P.panel.reasonLabel) })
+    .fill("Le profil colle au brief de la campagne.");
+  await panel.getByRole("button", { name: P.panel.send(1) }).click();
+  const report = panel.getByRole("status");
+  await expect(report).toContainText(P.report.title(1, 0));
+  await expect(report).toContainText(P.report.requestClosed);
+
+  // The base: the request is closed by `proposed`, with the very batch of the introduction that was sent.
+  const rows = await withSql(async (sql) => {
+    const [closed] = await sql<
+      { state: string; reason: string | null; batch: string | null }[]
+    >`
+      select state::text as state, close_reason_code as reason, proposal_batch_id::text as batch
+        from search.selection_requests where id = ${requestId}`;
+    const [sent] = await sql<{ batch: string | null }[]>`
+      select proposal_batch_id::text as batch from matching.introductions
+       where creator_account_id = ${creator.accountId}`;
+    return { closed, sent };
+  });
+  expect(rows.closed?.state).toBe("closed");
+  expect(rows.closed?.reason).toBe("proposed");
+  expect(rows.closed?.batch).not.toBeNull();
+  expect(rows.closed?.batch).toBe(rows.sent?.batch);
+
+  // The closed request says how it ended.
+  await page.goto(`${BACKOFFICE_ORIGIN}/files/selections-equipe/${requestId}`);
+  await expect(page.locator("[data-selection-closure]")).toContainText(
+    R.decision.reasonsShort.proposed ?? "",
+  );
 });

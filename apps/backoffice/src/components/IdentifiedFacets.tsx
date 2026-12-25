@@ -10,7 +10,10 @@
 // own, E13-Q06): the cross, `Échap` and the backdrop give the draft up, « Tout effacer » empties it, and no count is
 // told before the search. The list of the team (G8) is read by the screen at the first opening of the dialog, then
 // kept. The base refuses a closed facet or a list out of its bounds; this dialog only offers the lists.
-import type { BackofficeAgent } from "@influx/contracts/identified-creator-search";
+import {
+  IDENTIFIED_OPEN_INTRODUCTIONS_MAX,
+  type BackofficeAgent,
+} from "@influx/contracts/identified-creator-search";
 import { useId, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import { FilterBar, type FilterPill } from "./ui/FilterBar";
@@ -36,16 +39,21 @@ import {
   ownerPillOf,
   profileStatePillOf,
   shareChoices,
+  proposedChoiceOf,
   toggledFilters,
   topicChoices,
   withCountry,
+  withNeverProposed,
+  withOpenLimit,
   withOwner,
+  withProposedChoice,
   withShareBand,
   withTopic,
   type Choice,
   type Criterion,
   type Filters,
   type ListFacet,
+  type ProposedChoice,
 } from "./identified-search-view";
 import { countryOptions } from "./view-model";
 
@@ -166,6 +174,7 @@ export function IdentifiedFacets({
   onRemove,
   agents = { kind: "idle" },
   onOpen,
+  campaignLinked = false,
 }: {
   /** The facets applied: the chips tell them and the draft starts from them. */
   applied: Filters;
@@ -176,6 +185,8 @@ export function IdentifiedFacets({
   agents?: AgentsState;
   /** The dialog opens: the screen reads the team the first time. */
   onOpen?: () => void;
+  /** G5 means « this campaign »: it is offered only when the search is linked to one (the base refuses it otherwise). */
+  campaignLinked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(applied);
@@ -359,6 +370,81 @@ export function IdentifiedFacets({
       </div>
       <div className={FILTERS_GROUP_CLASSES}>
         {list("G10", t.refusedSectors, t.refusedSectorsHelp)}
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        <FacetGroup
+          title={t.openIntroductions}
+          help={t.openIntroductionsHelp}
+          select
+        >
+          {(titleId) => (
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={IDENTIFIED_OPEN_INTRODUCTIONS_MAX}
+              step={1}
+              name="G4"
+              aria-labelledby={titleId}
+              value={draft.G4 ?? ""}
+              onChange={(event) =>
+                setDraft((previous) =>
+                  withOpenLimit(previous, event.target.value),
+                )
+              }
+              className={FACET_SELECT_CLASSES}
+            />
+          )}
+        </FacetGroup>
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        <FacetGroup
+          title={t.proposedToCampaign}
+          help={campaignLinked ? undefined : t.proposedNeedsCampaign}
+          select
+        >
+          {(titleId) => (
+            <select
+              aria-labelledby={titleId}
+              name="G5"
+              value={proposedChoiceOf(draft)}
+              disabled={!campaignLinked}
+              onChange={(event) =>
+                setDraft((previous) =>
+                  withProposedChoice(
+                    previous,
+                    event.target.value as ProposedChoice,
+                  ),
+                )
+              }
+              className={FACET_SELECT_CLASSES}
+            >
+              <option value="any">{t.proposedAny}</option>
+              <option value="yes">{t.proposedYes}</option>
+              <option value="no">{t.proposedNo}</option>
+            </select>
+          )}
+        </FacetGroup>
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        <FacetGroup title={t.neverProposed} help={t.neverProposedHelp}>
+          {() => (
+            <label className={FACET_CHOICE_CLASSES}>
+              <input
+                type="checkbox"
+                name="G6"
+                checked={draft.G6 === true}
+                onChange={(event) =>
+                  setDraft((previous) =>
+                    withNeverProposed(previous, event.target.checked),
+                  )
+                }
+                className={FACET_CHECK_CLASSES}
+              />
+              <span>{t.neverProposed}</span>
+            </label>
+          )}
+        </FacetGroup>
       </div>
       <p className={FACET_NOTE_CLASSES}>{t.note}</p>
       <p className={FACET_NOTE_CLASSES}>{t.later}</p>

@@ -1789,6 +1789,22 @@ export function closeTeamSelectionEntry(
   );
 }
 
+/**
+ * The closure of a request of queue 9 by the INFLUXX proposal that was sent for it (L4E, modele §5): the batch is the
+ * one of the answer of the send; the base checks that it is the caller's, on the campaign, created after the request.
+ */
+export function closeTeamSelectionWithProposal(
+  id: string,
+  proposalBatchId: string,
+): Promise<RelayResult<CloseTeamSelectionResponse>> {
+  return callRelay(
+    "POST",
+    `${TEAM_SELECTION_ENTRIES}/${idSegment(id)}/close-with-proposal`,
+    closeTeamSelectionResponseSchema,
+    { proposalBatchId },
+  );
+}
+
 // --- Queue 8, the introductions to review (13 RG27, RG107; l4c/modele.md §1, §4; L4C-04) ---
 
 const INTRODUCTIONS = "/v1/bo/introductions";

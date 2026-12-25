@@ -17,6 +17,7 @@ import {
   ceilingsWords,
   introductionHref,
   isBatchCap,
+  notPublishedWords,
   pageBoxState,
   reasonCounterWords,
   reasonProblemOf,
@@ -305,6 +306,17 @@ describe("L4E-05: the report and the refusals", () => {
     expect(sendFailureWords("boom", undefined, 20)).toBe(
       p.panel.failed.generic,
     );
+  });
+
+  it("L4E-06: a campaign that is not published says its state in words, beside the gesture it closes (RG52)", () => {
+    expect(notPublishedWords("paused")).toBe(
+      "Campagne en pause : la publication est requise avant toute proposition.",
+    );
+    expect(notPublishedWords("pending_review")).toContain(
+      "en attente de validation",
+    );
+    // a state the table does not know is said as the base wrote it, never dropped
+    expect(notPublishedWords("archived")).toContain("archived");
   });
 
   it("shows no amount, rate or tariff in any word of the screen", () => {

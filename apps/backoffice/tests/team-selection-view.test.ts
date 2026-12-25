@@ -25,6 +25,7 @@ import {
   joinedCreatorsOf,
   listRowOf,
   plainText,
+  proposeHrefOf,
   selectionBrandWords,
   teamSelectionViewOf,
 } from "../src/components/team-selection-view";
@@ -310,7 +311,45 @@ describe("L3G-fix-1: the microcopy of the queue 9 (J6)", () => {
     expect(words.line).toMatch(/^Clôturée le .+ — motif : Autre.$/);
     expect(words.line).not.toContain("obligatoire");
     expect(JSON.stringify(messages.identifiedSearch)).not.toMatch(/Lot d/);
-    expect(JSON.stringify(r.decision.noProposal)).not.toMatch(/lot d/i);
+    expect(JSON.stringify(r.decision.propose)).not.toMatch(/lot d/i);
+  });
+});
+
+describe("L4E-06: queue 9 proposes, then closes by the proposal (13 RG51; l4e/modele.md §5, §7; L3GU-A4)", () => {
+  const CAMPAIGN_ID = "9b0d3f4e-5a6c-4d7e-8f90-a1b2c3d4e5f6";
+
+  it("opens the search of the campaign of the request with the request, and none without a campaign", () => {
+    const withCampaign = teamSelectionViewOf(
+      opening({}, { campaign: { id: CAMPAIGN_ID, title: "Gamme" } }),
+    );
+    expect(proposeHrefOf(withCampaign.request)).toBe(
+      `/createurs/recherche?campagne=${CAMPAIGN_ID}&demande=${ID}`,
+    );
+    expect(proposeHrefOf(teamSelectionViewOf(opening()).request)).toBeNull();
+  });
+
+  it("words a request closed by a proposal, and no sentence says the request is handled outside the tool or that the brand is not told", () => {
+    expect(r.decision.reasonsShort.proposed).toBe(
+      "Proposition INFLUXX envoyée",
+    );
+    // the closed list of the refusal stays the six reasons of 0330: « proposed » is never offered
+    expect(Object.keys(r.decision.reasons)).toHaveLength(6);
+    expect(Object.keys(r.decision.reasons)).not.toContain("proposed");
+    const words = closureWords({
+      closedAt: NOW,
+      closedBy: null,
+      reasonCode: "proposed",
+      note: null,
+    });
+    expect(words.line).toMatch(
+      /^Clôturée le .+ — motif : Proposition INFLUXX envoyée.$/,
+    );
+    expect(words.note).toBeNull();
+    const all = JSON.stringify({
+      queue: messages.teamSelectionQueue,
+      review: r,
+    });
+    expect(all).not.toMatch(/hors de l’outil|n’est pas prévenue/);
   });
 });
 

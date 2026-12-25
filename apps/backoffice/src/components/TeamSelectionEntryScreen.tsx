@@ -8,9 +8,11 @@
 // … », never an error screen), or the request is closed. The frame, the claim and the calls are the nine queues'
 // (`ClaimedEntryFrame`, `useClaimedEntry`); since RUJ-07 it is the cadre of queue 1: the dossier in its order (E05c
 // §2), the decision in the column, the next request offered and opened by a click only (RUJ-T3). There is no forced
-// release here (modele §5). The one decision is the closure by a reason of the closed list; ‹r› opens it and never
-// decides. Nothing is written to the outbox, to
-// `matching.*` nor to a creator, and the brand is not told (D45, RG8). It only draws: the rules are the database's.
+// release here (modele §5). The decision is the closure by a reason of the closed list; ‹r› opens it and never
+// decides. Or the proposal (L4E-06): « Prendre en charge et proposer » opens the search of the request's campaign with
+// the request, and the send of its panel closes the request by the batch it opened (l4e/modele.md §5). The closure
+// by a reason writes nothing to the outbox, to `matching.*` nor to a creator (D45, RG8). It only draws: the rules
+// are the database's.
 import type { TeamSelectionCloseReason } from "@influx/contracts/backoffice-queues";
 import { useState } from "react";
 import { messages } from "@/messages/fr";
@@ -28,6 +30,7 @@ import {
   closeCheck,
   entrySubtitle,
   entryTitle,
+  proposeHrefOf,
   TEAM_SELECTION_LIST,
   teamSelectionViewOf,
   type TeamSelectionView,
@@ -129,6 +132,7 @@ export function TeamSelectionEntryScreen({ id }: { id: string }) {
             reasonCode={reasonCode}
             note={draft.internalComment}
             problem={problem}
+            proposeHref={proposeHrefOf(view.request)}
             busy={
               busy === "close"
                 ? "decision"

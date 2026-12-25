@@ -19,6 +19,7 @@ import { messages } from "@/messages/fr";
 import { accountHref } from "./campaign-record-view";
 import type { ClaimedView } from "./claimed-entry-view";
 import {
+  compatibleHref,
   criteriaOf,
   languageWords,
   type Filters,
@@ -186,6 +187,20 @@ export function joinedCreatorsOf(
         ? r.joinedNoAlias
         : plainText(creator.alias),
   }));
+}
+
+// --- The proposal (L4E-06; 13 RG51; jalons/l4e/modele.md §5, §7) ------------------------------------------------
+
+/**
+ * The search of the campaign of the request, opened with the request (`&demande=`): the send of the panel closes the
+ * request with the batch it opened. A request without a campaign has none: nothing can be proposed from it.
+ */
+export function proposeHrefOf(
+  request: Pick<TeamSelectionRequest, "id" | "campaign">,
+): string | null {
+  return request.campaign === null
+    ? null
+    : `${compatibleHref(request.campaign.id)}&demande=${request.id}`;
 }
 
 // --- The closure ---------------------------------------------------------------------------------------------

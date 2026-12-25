@@ -114,10 +114,25 @@ type Settled = {
 export function IdentifiedSearchScreen() {
   const parameters = useSearchParams();
   const wanted = campaignOfAddress(parameters.get("campagne"));
-  return <IdentifiedSearch key={wanted ?? "free"} wanted={wanted} />;
+  // L4E-06: the request of queue 9 the search was opened from (`&demande=`); it means nothing without a campaign.
+  const request =
+    wanted === null ? null : campaignOfAddress(parameters.get("demande"));
+  return (
+    <IdentifiedSearch
+      key={`${wanted ?? "free"}:${request ?? ""}`}
+      wanted={wanted}
+      request={request}
+    />
+  );
 }
 
-function IdentifiedSearch({ wanted }: { wanted: string | null }) {
+function IdentifiedSearch({
+  wanted,
+  request,
+}: {
+  wanted: string | null;
+  request: string | null;
+}) {
   const router = useRouter();
   const announce = useAnnouncer();
   const [originState, setOriginState] = useState<OriginState>(
@@ -358,6 +373,7 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
         onRemove={removeCriterion}
         agents={agents}
         onOpen={readTeam}
+        campaignLinked={drawn !== null}
       />
       <IdentifiedResults
         filters={current.filters}
@@ -424,6 +440,7 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
           selection={selection}
           open={panelOpen}
           opener={launch}
+          queueRequestId={request}
           onClose={() => setPanelOpen(false)}
           onRemove={(accountId) =>
             setSelection((current) => removedFromSelection(current, accountId))

@@ -4551,6 +4551,8 @@ export const messages = {
     loading: "Ouverture de la fiche…",
     retry: "Réessayer",
     creatorViewLink: "Voir ce que voit un créateur",
+    /** L4E-06 (13 RG51, RG52): the gesture of the proposal, from a published campaign. */
+    propose: "Proposer des créateurs",
     journaled: (at: string) =>
       `Consultation enregistrée à votre nom, le ${at}.`,
     notFound:
@@ -5386,8 +5388,21 @@ export const messages = {
       refusedSectors: "Secteurs refusés par le créateur",
       refusedSectorsHelp:
         "Pour comprendre pourquoi un profil n’apparaît pas. Jamais exposé à une marque.",
-      later:
-        "Plus tard : dernier contact INFLUXX, charge en cours, déjà proposé à cette campagne, jamais proposé, taux de réponse.",
+      later: "Plus tard : dernier contact INFLUXX, taux de réponse.",
+      /** L4E-06 (10 RG16 G4 to G6): the load, the proposals already made to the campaign, the filter of equity. */
+      openIntroductions: "Charge en cours",
+      openIntroductionsHelp:
+        "Au plus ce nombre de mises en relation ouvertes (en validation, ou approuvées et non révélées), de 0 à 50.",
+      proposedToCampaign: "Déjà proposé à cette campagne",
+      proposedAny: "Indifférent",
+      proposedYes: "Déjà proposés à cette campagne",
+      proposedNo: "Pas encore proposés à cette campagne",
+      proposedNeedsCampaign:
+        "Ouvrez la recherche depuis une campagne pour filtrer sur ses propositions.",
+      neverProposed: "Jamais proposé à personne",
+      neverProposedHelp:
+        "Filtre d’équité : les créateurs auxquels aucune proposition INFLUXX n’a encore été faite.",
+
       note: "Les facettes s’appliquent ensemble ; chaque recherche est journalisée.",
     },
     badges: {
@@ -5613,6 +5628,8 @@ export const messages = {
         willInvite:
           "Chaque partie recevra une invitation ; aucune identité ne sera révélée.",
         willOwner: "Vous en serez le commercial responsable.",
+        willCloseRequest:
+          "La demande de sélection de la marque sera close dès l’envoi : elle est traitée par cette proposition.",
         reversible:
           "Réversible : vous pouvez retirer une proposition tant qu’elle n’est pas révélée.",
         cancel: "Annuler",
@@ -5668,6 +5685,11 @@ export const messages = {
           alias === null ? reference : `${reference} · ${alias}`,
         opens: (reference: string) => `Ouvrir la fiche ${reference}`,
         noAlias: "Un créateur",
+        requestClosing: "Clôture de la demande de sélection…",
+        requestClosed: "La demande de sélection de la marque est close.",
+        requestFailed:
+          "La demande de sélection n’a pas pu être close : les propositions sont parties. Réessayez la clôture, ou rouvrez la demande dans la file.",
+        requestRetry: "Réessayer la clôture",
       },
     },
     row: {
@@ -5769,6 +5791,13 @@ export const messages = {
       profileState: (value: string) => `État du profil : ${value}`,
       residence: (value: string) => `Pays de résidence : ${value}`,
       refusedSectors: (value: string) => `Secteurs refusés : ${value}`,
+      openIntroductions: (count: number) =>
+        `Charge en cours : ${count} mise${count > 1 ? "s" : ""} en relation ouverte${count > 1 ? "s" : ""} au plus`,
+      proposedToCampaign: (proposed: boolean) =>
+        proposed
+          ? "Déjà proposé à cette campagne"
+          : "Pas encore proposé à cette campagne",
+      neverProposed: "Jamais proposé à personne",
     },
     empty: {
       title: "Aucun créateur ne correspond.",
@@ -5811,7 +5840,7 @@ export const messages = {
    * reason of the closed list; « Proposer » comes with the introductions (Lot 4).
    */
   teamSelectionQueue: {
-    lead: "Une marque a demandé que l’équipe lui sélectionne des créateurs : prenez la demande en charge, lisez ses critères et son message, puis clôturez-la avec un motif. La liste ne montre ni le message ni les critères : l’écran de la demande les montre à la personne qui l’a prise en charge. La marque n’est pas prévenue de la clôture.",
+    lead: "Une marque a demandé que l’équipe lui sélectionne des créateurs : prenez la demande en charge, lisez ses critères et son message, puis proposez des créateurs à sa campagne, ou clôturez-la avec un motif. La liste ne montre ni le message ni les critères : l’écran de la demande les montre à la personne qui l’a prise en charge. Proposer des créateurs à la campagne de la demande la clôt à l’envoi.",
     tableLabel: "Demandes de sélection par l’équipe INFLUXX",
     columns: {
       due: "Échéance",
@@ -6279,7 +6308,7 @@ export const messages = {
       open: "Clore la demande",
       panelTitle: "Clore la demande de sélection",
       panelLead:
-        "Choisissez le motif de la clôture. La marque n’est pas prévenue : son e-mail viendra avec les courriels du backoffice. Aucune mise en relation n’est créée.",
+        "Choisissez le motif de la clôture. Aucune mise en relation n’est créée : pour en proposer, ouvrez la recherche de la campagne.",
       reasonLegend: "Motif de la clôture",
       reasons: {
         off_brief: "Hors du brief de la marque",
@@ -6297,13 +6326,17 @@ export const messages = {
         campaign_closed: "Campagne close",
         duplicate: "Doublon d’une demande existante",
         other: "Autre",
+        proposed: "Proposition INFLUXX envoyée",
       } as Readonly<Record<string, string>>,
       noteLabel: (min: number, max: number) =>
         `Commentaire (${min} à ${max} caractères, obligatoire pour « Autre »)`,
       noteHelp:
         "Visible des seuls agents INFLUXX : jamais de la marque. Il n’existe que pour le motif « Autre ».",
-      noProposal:
-        "« Proposer à une campagne » n’est pas encore disponible. D’ici là, une demande traitée hors de l’outil se clôt avec « Autre » et un commentaire.",
+      propose: "Prendre en charge et proposer",
+      proposeHelp:
+        "Ouvre la recherche de la campagne de la demande. La demande se clôt d’elle-même dès qu’une proposition en part ; sinon, clôturez-la avec un motif.",
+      noCampaign:
+        "Cette demande ne vient d’aucune campagne : aucune proposition ne peut en partir. Clôturez-la avec un motif.",
       confirm: "Clore la demande",
       busy: "Clôture…",
       reasonRequired: "Choisissez le motif de la clôture.",

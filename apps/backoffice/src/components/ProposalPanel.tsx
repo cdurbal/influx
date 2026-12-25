@@ -24,7 +24,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "@/messages/fr";
-import { sendProposals } from "./backoffice-api";
+import {
+  closeTeamSelectionWithProposal,
+  sendProposals,
+} from "./backoffice-api";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
 import {
@@ -66,6 +69,13 @@ const t = messages.identifiedSearch.proposal;
 
 const NEVER = () => () => undefined;
 
+/** The closure of the request of queue 9 by the batch sent: what the report says of it (L4E-06). */
+type RequestClosure =
+  | { kind: "none" }
+  | { kind: "closing"; batchId: string }
+  | { kind: "closed" }
+  | { kind: "failed"; batchId: string };
+
 /** The phases of the panel: typing, the request in flight, the report, a send that did not leave. */
 type Phase =
   | { kind: "editing" }
@@ -78,6 +88,7 @@ export function ProposalPanel({
   selection,
   open,
   opener,
+  queueRequestId = null,
   onClose,
   onRemove,
   onClearSelection,
@@ -89,6 +100,8 @@ export function ProposalPanel({
   open: boolean;
   /** The button that opened the panel: the focus goes back to it when the panel closes. */
   opener: RefObject<HTMLButtonElement | null>;
+  /** The request of queue 9 this search was opened from: the send closes it with the batch it opened (L4E-06). */
+  queueRequestId?: string | null;
   onClose: () => void;
   onRemove: (accountId: string) => void;
   onClearSelection: () => void;
@@ -113,6 +126,11 @@ export function ProposalPanel({
   const [touched, setTouched] = useState(false);
   const [personal, setPersonal] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
+  // The closure of the request of queue 9 by the batch that was just sent: none asked, in flight, done, or refused.
+  const closureTurn = useRef(0);
+  const [requestClosure, setRequestClosure] = useState<RequestClosure>({
+    kind: "none",
+  });
 
   // The dialog follows `open` and is never unmounted: what was typed survives `Échap` (it only hides).
   useEffect(() => {
@@ -143,7 +161,34 @@ export function ProposalPanel({
   );
   const sendable = canSend(selection, reason, personal);
 
+  function closeRequest(batchId: string) {
+    if (queueRequestId === null) {
+      return;
+    }
+    const turn = closureTurn.current;
+    setRequestClosure({ kind: "closing", batchId });
+    void closeTeamSelectionWithProposal(queueRequestId, batchId).then(
+      (result) => {
+        // « Retour à la recherche » was pressed meanwhile: the answer belongs to a report no longer drawn
+        if (turn !== closureTurn.current) {
+          return;
+        }
+        if (result.kind === "unauthenticated") {
+          onUnauthenticated();
+          return;
+        }
+        setRequestClosure(
+          result.kind === "ok"
+            ? { kind: "closed" }
+            : { kind: "failed", batchId },
+        );
+      },
+    );
+  }
+
   function finish() {
+    closureTurn.current += 1;
+    setRequestClosure({ kind: "none" });
     setReason("");
     setTouched(false);
     setPersonal({});
@@ -182,6 +227,10 @@ export function ProposalPanel({
       }
       if (result.kind === "ok") {
         setPhase({ kind: "report", report: reportOf(result.data) });
+        // the batch of THIS send closes the request, and only when something left (modele §5)
+        if (result.data.created.length > 0) {
+          closeRequest(result.data.proposalBatchId);
+        }
         return;
       }
       setPhase({
@@ -201,7 +250,13 @@ export function ProposalPanel({
   const campaign = context.campaign;
   const body =
     phase.kind === "report" ? (
-      <Report report={phase.report} boxRef={reportBox} onBack={finish} />
+      <Report
+        report={phase.report}
+        boxRef={reportBox}
+        onBack={finish}
+        closure={requestClosure}
+        onRetryClosure={closeRequest}
+      />
     ) : (
       <>
         <div className={PANEL_SECTION_CLASSES}>
@@ -326,6 +381,11 @@ export function ProposalPanel({
             <li>{t.panel.willCreate(selection.length)}</li>
             <li>{t.panel.willInvite}</li>
             <li>{t.panel.willOwner}</li>
+            {queueRequestId === null ? null : (
+              <li data-proposal-closes-request="">
+                {t.panel.willCloseRequest}
+              </li>
+            )}
             <li>{t.panel.reversible}</li>
           </ul>
         </Notice>
@@ -436,10 +496,14 @@ function Report({
   report,
   boxRef,
   onBack,
+  closure,
+  onRetryClosure,
 }: {
   report: ReportView;
   boxRef: RefObject<HTMLDivElement | null>;
   onBack: () => void;
+  closure: RequestClosure;
+  onRetryClosure: (batchId: string) => void;
 }) {
   const r = t.report;
   return (
@@ -480,6 +544,25 @@ function Report({
       )}
       {report.kept === null ? null : (
         <p className={PANEL_MUTED_CLASSES}>{report.kept}</p>
+      )}
+      {closure.kind === "none" ? null : (
+        <div data-proposal-request-closure={closure.kind}>
+          {closure.kind === "failed" ? (
+            <ErrorNotice>{r.requestFailed}</ErrorNotice>
+          ) : (
+            <p className={PANEL_MUTED_CLASSES}>
+              {closure.kind === "closing" ? r.requestClosing : r.requestClosed}
+            </p>
+          )}
+          {closure.kind === "failed" ? (
+            <Button
+              variant="secondary"
+              onClick={() => onRetryClosure(closure.batchId)}
+            >
+              {r.requestRetry}
+            </Button>
+          ) : null}
+        </div>
       )}
       {report.sent.length === 0 ? null : (
         <Disclosure variant="fold" summary={r.see(report.sent.length)}>

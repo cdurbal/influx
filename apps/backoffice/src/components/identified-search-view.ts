@@ -18,6 +18,7 @@ import {
 } from "@influx/contracts/creator-search";
 import {
   IDENTIFIED_DECLARED_STATUSES,
+  IDENTIFIED_OPEN_INTRODUCTIONS_MAX,
   IDENTIFIED_PROFILE_STATES,
   IDENTIFIED_SEARCH_FILTERS_ISSUE,
   IDENTIFIED_SEARCH_PAGE_CAP_ISSUE,
@@ -545,6 +546,30 @@ export function facetCriteriaOf(filters: Filters): Criterion[] {
       });
     }
   }
+  if (filters.G4 !== undefined) {
+    criteria.push({
+      id: "G4",
+      facet: "G4",
+      value: null,
+      text: CHIPS.openIntroductions(filters.G4),
+    });
+  }
+  if (filters.G5 !== undefined) {
+    criteria.push({
+      id: "G5",
+      facet: "G5",
+      value: null,
+      text: CHIPS.proposedToCampaign(filters.G5),
+    });
+  }
+  if (filters.G6 !== undefined) {
+    criteria.push({
+      id: "G6",
+      facet: "G6",
+      value: null,
+      text: CHIPS.neverProposed,
+    });
+  }
   return criteria;
 }
 
@@ -581,6 +606,43 @@ export function withOwner(filters: Filters, agentId: string | null): Filters {
   const { G8: _left, ...rest } = filters;
   void _left;
   return agentId === null ? rest : { ...rest, G8: [agentId] };
+}
+
+/** G4 (L4E): the most open introductions a creator may carry, as typed; empty or not a number leaves the facet. */
+export function withOpenLimit(filters: Filters, typed: string): Filters {
+  const { G4: _left, ...rest } = filters;
+  void _left;
+  const trimmed = typed.trim();
+  if (!/^\d{1,3}$/.test(trimmed)) {
+    return rest;
+  }
+  return {
+    ...rest,
+    G4: Math.min(Number(trimmed), IDENTIFIED_OPEN_INTRODUCTIONS_MAX),
+  };
+}
+
+/** G5 (L4E): already proposed to the campaign of the search (`yes`), not yet (`no`) or either (`any`). */
+export type ProposedChoice = "any" | "yes" | "no";
+
+export function proposedChoiceOf(filters: Filters): ProposedChoice {
+  return filters.G5 === undefined ? "any" : filters.G5 ? "yes" : "no";
+}
+
+export function withProposedChoice(
+  filters: Filters,
+  choice: ProposedChoice,
+): Filters {
+  const { G5: _left, ...rest } = filters;
+  void _left;
+  return choice === "any" ? rest : { ...rest, G5: choice === "yes" };
+}
+
+/** G6 (L4E): never proposed to anyone, the filter of equity; unticked, the facet leaves. */
+export function withNeverProposed(filters: Filters, on: boolean): Filters {
+  const { G6: _left, ...rest } = filters;
+  void _left;
+  return on ? { ...rest, G6: true } : rest;
 }
 
 /** The filters without one chip: a share band alone, a value of a list, or the whole facet. */
