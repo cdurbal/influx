@@ -1905,3 +1905,22 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 **Échéance** : aucune.
 
+## D131 — Arrivée des messages à l'écran : sondage par l'API, sans connexion permanente
+
+**Sujet** : **transport des messages vers l'écran du membre** (`jalons/lot4-plan.md` P7 : aucun document ne le fixait ; L4F)
+
+**Arbitre** : **`architecte`** (2026-12-25, ligne L4F-A)
+
+**Statut** : **Tranchée 2026-12-25 (`architecte`)**
+
+**Retenue :**
+1. Le front relit par **sondage HTTP de `apps/api`**, sans SSE, WebSocket ni connexion permanente ; **jamais Supabase depuis le front** (règle non négociable 1 : aucune clé, Realtime exclu).
+2. Cadences, dans un seul module du front : onglet visible, messages du canal affiché toutes les 5 s (lecture `after` = dernier message reçu), conversation (en-tête, compteurs, accusé) toutes les 15 s, liste toutes les 30 s ; onglet masqué : arrêt, relecture au retour ; échec : délai doublé jusqu'à 60 s ; après un envoi : relecture immédiate.
+3. Débits par adresse (`member-rate.ts`) : lecture des messages et accusé 120 par minute, conversation et liste 60, envoi 30, en plus des plafonds par compte de RG40.
+4. Réversible : SSE pourra remplacer le sondage derrière la même lecture `after`, sans changer le contrat.
+
+**Options écartées** : SSE et WebSocket (connexions longues, diffusion entre instances Railway, reprise après coupure, dépendance) ; Supabase Realtime (règle 1).
+
+**Conséquences** : `jalons/l4f/modele.md` §1 ; L4F-03 (routes et débits), L4F-06 et 07 (module de sondage) ; P7 close dans `jalons/lot4-plan.md`.
+
+**Échéance** : aucune.

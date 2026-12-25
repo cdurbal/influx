@@ -13,7 +13,7 @@
 | **P4.** `11` Q9 : candidature sur un triplet déjà en file ; `04:3184-3245` propose le support | `expert-database`, `product-owner` | L4A | ✅ Close 2026-12-21 (`archives/jalons/l4a/modele.md` §4 ; `11` Q9 ; `0407`) |
 | **P5.** Plafond de demandes actives par marque (`13` Q9) | `chef-de-projet`, `product-owner` | L4B | ✅ Close 2026-12-22 (fondateur : 10, en table ; `archives/jalons/l4b/modele.md` §1 ; `0418`) |
 | **P6.** `13` Q3 (CGU modifiées entre-temps), Q4 (retrait d'une acceptation), Q11 (conservation) | Veto `expert-conformite-rgpd` ; juriste | L4D ; `production` | Hypothèses codées (L4D : ré-acceptation si la version de CGU change, aucun retrait d'acceptation, conservation inchangée) ; revue au Lot 6 |
-| **P7. Arrivée des messages à l'écran** : aucun document ne fixe le transport. Proposé : relecture périodique par l'API, sans connexion permanente, jamais Supabase depuis le front | `architecte` | L4F | À trancher |
+| **P7. Arrivée des messages à l'écran** : aucun document ne fixe le transport. Proposé : relecture périodique par l'API, sans connexion permanente, jamais Supabase depuis le front | `architecte` | L4F | ✅ Close 2026-12-25 (D131 : sondage par l'API ; `l4f/modele.md` §1) |
 | **P8.** Lecture hors journal par un administrateur Supabase (`12` Q9) | `expert-cybersecurite` (veto) | L4G | Acceptée par le fondateur (D113) ; veto à recueillir |
 | **P9.** Réouverture d'un fil clos `affaire_signee` (`12` Q7) | `product-owner`, `expert-paiement-facturation` | L4G | Hypothèse : agent, avec motif |
 | **P10.** Blocage entre parties : motifs, information, recours (`12` Q11) ; `block_reasons` est vide | `product-owner`, `expert-conformite-rgpd` | L4H | Ouvert |

@@ -1,7 +1,7 @@
 # Exécution du jalon L4F
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P7 tranché et écrit en décision ; aucun droit de lecture des messages aux agents ; dérivés sur canaux visibles seulement |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | D131 sondage de l'API, jamais Supabase au front ; portes sur canaux visibles seuls, aucun droit agent sur un message ; F pose Q1 à Q4 |
 | F | F.md | fondateur | — | — | — | à faire | ignorée si modele.md n'ouvre aucune question produit (CA52 contre 17 §6.5 attendue) |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | I-4 ; D46 et D47 : liste, fil, accusé, nom d'agent, envoi idempotent plafonné |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; notification par canal, jamais à l'autre partie ; supervision_notice versionnée |
