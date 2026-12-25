@@ -15,7 +15,7 @@
 | L4E-S2 | e2e | Campagne en pause : bouton désactivé avec motif ; file 9 proposée puis close (CA32, A4) | 06 |
 | L4E-S3 | e2e | Retrait motivé ; la marque qui avait accepté lit « INFLUXX a retiré cette proposition » (CA37) | 07 |
 | L4E-E1 | e2e | Bout en bout : 5 propositions dont 1 écartée, invitation marque anonyme (CA34), créateur sans montant ni coordonnée (CA35 amendé D78) | 08 |
-| L4E-U1 | unité | Constats UX J1 à J8 : fonctions pures de `proposal-view.ts` (manque du motif, plafond du jour, focus après retrait, écartés gardés), assertions clavier ajoutées à L4E-S1 sans cas neuf | fix-1 à fix-3 |
+| L4E-U1 | unité | Constats UX J1 à J8 : fonctions pures de `proposal-view.ts` (manque du motif, plafond du jour, focus après retrait, écartés gardés), assertions ajoutées à L4E-S1 sans cas neuf : focus à l'ouverture et dans le motif, `Échap`/✕/« Annuler » inertes pendant « Envoi… » (J4), pied collant sur fenêtre de 500 px (J1, `toBeInViewport`) ; J1 pied collant à 20 créateurs non prouvé, au reliquat | fix-1 à fix-3, fix-5 |
 | L4E-U2 | unité | Motif commun et motifs personnels disent « lu tel quel par la marque et le créateur », ni nom réel, ni pseudo, ni coordonnée, ni montant (L4ES-1) | fix-4 |
 
 Planchers : T1 (anonymisation) et T16 (aucun montant) restent verts ; `t1-anonymisation` reçoit l'inventaire des routes neuves.

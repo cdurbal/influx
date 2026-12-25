@@ -703,11 +703,20 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
   await expect(proposeButton).not.toHaveAttribute("aria-disabled", "true");
 
   // Click 2: « Proposer à la campagne … (3) » opens the panel, which lists the three aliases (never a name).
+  // J1: on the shortest window the backoffice serves (500 px) the panel overflows (checked, not assumed) and « Envoyer » stays in sight (sticky foot).
+  await page.setViewportSize({ width: 1440, height: 500 });
   await proposeButton.click();
   const panel = page.getByRole("dialog", { name: P.panel.title });
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(P.panel.selected(3));
   await expect(panel).toContainText(first.alias);
+  expect(
+    await panel.evaluate((node) => node.scrollHeight > node.clientHeight),
+  ).toBe(true);
+  await expect(
+    panel.getByRole("button", { name: P.panel.send(3) }),
+  ).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 });
   await expect(panel).toContainText(P.panel.willCreate(3));
   const box = panel.getByRole("textbox", {
     name: new RegExp(P.panel.reasonLabel),
@@ -762,8 +771,32 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
   await expect(panel).toContainText(P.panel.selected(3));
   await page.unroute("**/api/v1/bo/proposals");
 
-  // Click 3: « Envoyer » (« Réessayer »): the report, in a status, takes the focus and names each creator.
+  // J4: « Réessayer » leaves on an answer the test holds; while « Envoi… » shows, `Échap` changes nothing (the panel
+  // stays, the reason intact) and the cross and « Annuler » are off. Released, the request goes on to the real API.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/v1/bo/proposals", async (route) => {
+    await held;
+    await route.continue();
+  });
   await panel.getByRole("button", { name: P.panel.retry }).click();
+  await expect(
+    panel.getByRole("button", { name: P.panel.sending }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeVisible();
+  await expect(box).toHaveValue("Le profil colle au brief de la campagne.");
+  await expect(
+    panel.getByRole("button", { name: P.panel.close }),
+  ).toBeDisabled();
+  await expect(
+    panel.getByRole("button", { name: P.panel.cancel }),
+  ).toBeDisabled();
+  release();
+
+  // Click 3: « Envoyer » (« Réessayer »): the report, in a status, takes the focus and names each creator.
   const report = panel.getByRole("status");
   await expect(report).toContainText(P.report.title(2, 1));
   await expect(report).toBeFocused();

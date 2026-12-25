@@ -200,7 +200,7 @@ afterAll(async () => {
   await kit?.close();
 });
 
-describe("L4E-03 the context of the panel (13 RG52, RG53; CA32; D78)", () => {
+describe("L4E-R1 L4E-03 the context of the panel (13 RG52, RG53; CA32; D78)", () => {
   it("serves the campaign, the caps of the base and what is left today to an agent and to an admin, the gesture open, with no amount", async () => {
     const { campaignId } = await newCampaign();
     const held = await caps();
@@ -388,7 +388,7 @@ describe("L4E-03 L4E-R1 the batch (13 RG54 to RG61; CA27 to CA29)", () => {
   });
 });
 
-describe("L4E-03 CA31 the creators left out are named with their cause (13 RG60; 04 §5.6)", () => {
+describe("L4E-R1 L4E-03 CA31 the creators left out are named with their cause (13 RG60; 04 §5.6)", () => {
   it("creates what can be created and names each creator left out, with the cause, the words of RG60 in both languages and whether it can be tried again; a block is neither motivated nor attributed", async () => {
     const { campaignId, brand } = await newCampaign();
     const good = await Promise.all([newCreator(), newCreator()]);
@@ -514,7 +514,7 @@ describe("L4E-03 CA31 the creators left out are named with their cause (13 RG60;
   });
 });
 
-describe("L4E-03 CA33 the caps, the campaign and the brand (13 RG52, RG53, RG35)", () => {
+describe("L4E-R1 L4E-03 CA33 the caps, the campaign and the brand (13 RG52, RG53, RG35)", () => {
   it("applies the cap of the base to a selection of 45: nothing is created, the reach is journaled and the answer, after it, is a 400 on `creatorIds` naming the cap", async () => {
     const { campaignId } = await newCampaign();
     const { perBatch } = await caps();
@@ -641,7 +641,7 @@ async function declineAsCreator(id: string): Promise<void> {
   });
 }
 
-describe("L4E-04 the withdrawal of a proposal (13 RG63; CA37; modele §1)", () => {
+describe("L4E-R2 L4E-04 the withdrawal of a proposal (13 RG63; CA37; modele §1)", () => {
   it("lets the author withdraw an unrevealed proposal with a reason: kept for the case file, never in the register, in the answer, nor in the creator's reads", async () => {
     const one = await proposeOne();
     const short = await kit.bo(
@@ -772,7 +772,7 @@ describe("L4E-04 the withdrawal of a proposal (13 RG63; CA37; modele §1)", () =
   });
 });
 
-describe("L4E-07 the file of a decided proposal says what the screen needs to withdraw it (modele §1)", () => {
+describe("L4E-R2 L4E-07 the file of a decided proposal says what the screen needs to withdraw it (modele §1)", () => {
   it("serves, to the opening of a proposal approved and then withdrawn, its state, whether it is revealed and the staff's reason; nothing for a request of a brand", async () => {
     const one = await proposeOne();
     const open = async () => {
@@ -807,7 +807,7 @@ describe("L4E-07 the file of a decided proposal says what the screen needs to wi
   });
 });
 
-describe("L4E-04 the authorisation of a renewal (13 RG64; CA36; modele §2; D84)", () => {
+describe("L4E-R2 L4E-04 the authorisation of a renewal (13 RG64; CA36; modele §2; D84)", () => {
   it("is an administrator's alone (the agent gets a 404 like an unknown address), needs a reason, is given once per refusal and opens the way to the next batch", async () => {
     const one = await proposeOne();
     await declineAsCreator(one.introductionId);
@@ -914,7 +914,7 @@ describe("L4E-04 the authorisation of a renewal (13 RG64; CA36; modele §2; D84)
   });
 });
 
-describe("L4E-04 queue 9 closed by a batch (modele §5; 10 RG61; 17b I13)", () => {
+describe("L4E-R2 L4E-04 queue 9 closed by a batch (modele §5; 10 RG61; 17b I13)", () => {
   const ENTRIES = "/v1/bo/team-selection/entries";
   const closeUrl = (id: string) => `${ENTRIES}/${id}/close-with-proposal`;
 

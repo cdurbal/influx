@@ -212,7 +212,7 @@ describe("L4E-05: the reason and the request", () => {
     );
   });
 
-  it("writes what lacks to the minimum: six missing, one missing, none", () => {
+  it("L4E-U1 writes what lacks to the minimum: six missing, one missing, none", () => {
     expect(reasonMissingWords("abcd")).toBe(p.panel.reasonMissing(10, 6));
     expect(reasonMissingWords("   123456789   ")).toBe(
       p.panel.reasonMissing(10, 1),
@@ -227,7 +227,7 @@ describe("L4E-05: the reason and the request", () => {
     expect(reasonCounterView("x".repeat(1001), false).tone).toBe("error");
   });
 
-  it("folds the names beyond the fifth, keeping the order", () => {
+  it("L4E-U1 folds the names beyond the fifth, keeping the order", () => {
     const names = ["a", "b", "c", "d", "e", "f", "g"];
     expect(foldedNames(names)).toEqual({
       shown: ["a", "b", "c", "d", "e"],
@@ -237,7 +237,7 @@ describe("L4E-05: the reason and the request", () => {
     expect(foldedNames(names.slice(0, 3)).shown).toEqual(["a", "b", "c"]);
   });
 
-  it("words the label of the fold with the count of the others", () => {
+  it("L4E-U1 words the label of the fold with the count of the others", () => {
     expect(p.panel.seeOthers(15)).toBe("Voir les 15 autres");
     expect(p.panel.seeOthers(1)).toBe("Voir l’autre");
   });
@@ -379,7 +379,7 @@ describe("L4E-05: the report and the refusals", () => {
   });
 });
 
-describe("L4E-fix-2: the day's cap, the removal and the creators that stay ticked", () => {
+describe("L4E-U1 L4E-fix-2: the day's cap, the removal and the creators that stay ticked", () => {
   const trio = [pickable(0), pickable(1), pickable(2)].map(
     ({ accountId, alias }) => ({ accountId, alias }),
   );
