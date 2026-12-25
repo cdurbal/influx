@@ -338,6 +338,11 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
         role: "influx_admin",
         name: "search.close_team_selection_request(uuid,text,text)",
       },
+      // 0432 (L4E-02): queue 9 closed by a proposal batch
+      {
+        role: "influx_admin",
+        name: "search.close_team_selection_request_by_proposal(uuid,uuid)",
+      },
       // 0321 (L3E-10): AL21, the volume alert read by the admins, beside the two writers
       {
         role: "influx_admin",
@@ -426,6 +431,11 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
       {
         role: "influx_agent",
         name: "search.close_team_selection_request(uuid,text,text)",
+      },
+      // 0432 (L4E-02): queue 9 closed by a proposal batch
+      {
+        role: "influx_agent",
+        name: "search.close_team_selection_request_by_proposal(uuid,uuid)",
       },
       {
         role: "influx_agent",

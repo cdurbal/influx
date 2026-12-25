@@ -9269,7 +9269,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.introductions.origin_reason|INSERT,SELECT",
     "matching.introductions.origin|INSERT,SELECT",
     "matching.introductions.owner_agent_id|INSERT,SELECT,UPDATE",
-    "matching.introductions.proposal_batch_id|INSERT",
+    // 0432 adds SELECT (the batch that closes a request of queue 9)
+    "matching.introductions.proposal_batch_id|INSERT,SELECT",
     "matching.introductions.reference|INSERT,SELECT",
     "matching.introductions.rejection_comment|UPDATE",
     "matching.introductions.rejection_reason_code|SELECT,UPDATE",
@@ -9826,6 +9827,24 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "matching.proposal_renewals.consumed_by_introduction_id|SELECT,UPDATE",
     "matching.proposal_renewals.consumed_at|SELECT,UPDATE",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0432 (L4E line 02, l4e/modele.md §4, §5): the proposal facts of the identified view and the
+  // batch of a closure, owned by influx_intro_owner and executed by the identified door's owner
+  // alone; queue 9 closed by a proposal batch, the agents' door, which reads the campaign and the
+  // deposit date of a request and writes its batch
+  ...[
+    "matching.creator_proposal_facts(uuid[],uuid)",
+    "matching.proposal_batch_count(uuid,uuid,timestamp with time zone)",
+  ].flatMap((name) => [
+    `influx_intro_owner|function|${name}|EXECUTE`,
+    `influx_agent_search_definer|function|${name}|EXECUTE`,
+  ]),
+  ...["influx_admin", "influx_agent", "influx_agent_search_definer"].map(
+    (role) =>
+      `${role}|function|search.close_team_selection_request_by_proposal(uuid,uuid)|EXECUTE`,
+  ),
+  "influx_agent_search_definer|column|search.selection_requests.campaign_id|SELECT",
+  "influx_agent_search_definer|column|search.selection_requests.created_at|SELECT",
+  "influx_agent_search_definer|column|search.selection_requests.proposal_batch_id|UPDATE",
 ];
 
 /**
@@ -10623,4 +10642,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "matching.withdraw_proposal(uuid,text)": "influx_intro_owner",
   "matching.authorise_proposal_renewal(uuid,text)": "influx_intro_owner",
   "matching.proposal_context(uuid)": "influx_intro_owner",
+  // 0432 (L4E line 02): the proposal facts, the batch of a closure, queue 9 closed by a proposal
+  "matching.creator_proposal_facts(uuid[],uuid)": "influx_intro_owner",
+  "matching.proposal_batch_count(uuid,uuid,timestamp with time zone)":
+    "influx_intro_owner",
+  "search.close_team_selection_request_by_proposal(uuid,uuid)":
+    "influx_agent_search_definer",
 };

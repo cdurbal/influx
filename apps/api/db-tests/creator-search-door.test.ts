@@ -2391,6 +2391,8 @@ describe("L3E-T6 the order and the identified view (10 RG4, RG5; D11; TM12.5)", 
       "influx_advertiser search.update_shortlist(uuid,text,uuid)",
       // 0330 (L3G-06): the agents' four doors of queue 9, the same owner (TM12.5)
       "influx_agent search.close_team_selection_request(uuid,text,text)",
+      // 0432 (L4E-02): queue 9 closed by a proposal batch, the same owner (TM12.5)
+      "influx_agent search.close_team_selection_request_by_proposal(uuid,uuid)",
       "influx_agent search.extend_team_selection_claim(uuid)",
       "influx_agent search.open_team_selection_request(uuid)",
       // 0329 (L3G-05): the agents' prefill of « Compatible creators », the same owner (TM12.5)

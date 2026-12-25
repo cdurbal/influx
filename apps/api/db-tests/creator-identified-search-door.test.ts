@@ -637,6 +637,8 @@ describe("L3G-T4 the door, its owner and its helpers in the catalogue (TM12.5; f
     expect(outcome.functions).toEqual([
       helper("search.check_identified_search_filters(jsonb)"),
       queueDoor("search.close_team_selection_request(uuid,text,text)"),
+      // 0432 (L4E-02, l4e/modele §5): queue 9 closed by a proposal batch of the caller
+      queueDoor("search.close_team_selection_request_by_proposal(uuid,uuid)"),
       queueDoor("search.extend_team_selection_claim(uuid)"),
       helper("search.identified_creator_row(uuid,uuid)"),
       helper("search.lock_held_team_selection_request(uuid,uuid)"),
@@ -1696,6 +1698,400 @@ describe("RUH-R4b the identified view keeps one audience country (0348; D105; 10
       ["results", 2],
       ["results", 2],
       ["results", 0],
+    ]);
+  });
+});
+
+// L4E-02 — the proposal facets G4, G5, G6 of the identified view (0432; l4e/modele.md §4; 10 RG16,
+// RG64; D48, D78). The introductions are written by the superuser, outside the doors.
+
+type Proposal = {
+  openIntroductions: number;
+  proposedToCampaign: boolean | null;
+  neverProposed: boolean;
+  declinedOnCampaign: {
+    introductionId: string;
+    reference: string;
+    declinedAt: string | null;
+    renewalAuthorised: boolean;
+  } | null;
+};
+
+let referenceSeed = Math.floor(Math.random() * 900_000);
+
+function nextReference(): string {
+  referenceSeed = (referenceSeed + 1) % 1_000_000;
+  return `MER-2097-${String(referenceSeed).padStart(6, "0")}`;
+}
+
+type IntroductionSpec = {
+  origin: "brand_contact_request" | "influx_proposal";
+  brand: string;
+  creator: Creator;
+  campaign?: string | null;
+  state?: "open" | "revealed" | "declined";
+};
+
+/** An introduction of the pair: open (pending_review or approved), revealed, or declined by a party. */
+async function newIntroduction(
+  tx: Tx,
+  spec: IntroductionSpec,
+): Promise<string> {
+  const proposal = spec.origin === "influx_proposal";
+  const [row] = await tx<{ id: string }[]>`
+    insert into matching.introductions
+      (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
+       owner_agent_id, advertiser_country_at_intro, creator_country_at_intro, status, decided_at,
+       sla_due_at)
+    values (${nextReference()}, ${spec.origin},
+            ${proposal ? "A written reason of the agent" : null}, ${spec.brand}, ${spec.creator.id},
+            ${spec.campaign ?? null}, ${proposal ? agentA : null}, 'FR', 'FR',
+            ${proposal ? "approved" : "pending_review"},
+            ${proposal ? new Date() : null}, ${proposal ? null : "2099-01-01T00:00:00Z"})
+    returning id::text`;
+  if (row === undefined) throw new Error("no introduction");
+  if (spec.state === "revealed") {
+    await tx`
+      update matching.introductions
+         set advertiser_accepted_at = now(), creator_accepted_at = now(),
+             advertiser_terms_version_id = (select id from identity.terms_versions
+                                             where effective_to is null and effective_from <= now()
+                                             order by effective_from desc limit 1),
+             creator_terms_version_id = (select id from identity.terms_versions
+                                          where effective_to is null and effective_from <= now()
+                                          order by effective_from desc limit 1),
+             identity_revealed_at = now()
+       where id = ${row.id}`;
+  }
+  if (spec.state === "declined") {
+    await tx`
+      update matching.introductions
+         set status = 'rejected', rejection_reason_code = 'declined_by_party',
+             declining_side = 'creator', decline_reason_code = 'not_available',
+             declined_at = now() - interval '2 days', declined_by_account_id = ${spec.creator.id}
+       where id = ${row.id}`;
+  }
+  return row.id;
+}
+
+function proposalOf(answer: Answer, creator: Creator): Proposal | undefined {
+  const row = rowOf(answer, creator) as
+    (IdentifiedRow & { proposal?: Proposal }) | undefined;
+  return row?.proposal;
+}
+
+describe("L4E-T4 the proposal facets G4, G5, G6 of the identified view (0432; l4e/modele §4; 10 RG16, RG64)", () => {
+  it("L4E-T4 G4 the load, G5 already proposed on the campaign, G6 never proposed: exact values per row, filters applied before the count, the journal keeps the filters whole", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const other = await newBrand(tx);
+      const campaign = await newCampaign(
+        tx,
+        brand,
+        "sports_leisure",
+        "published",
+      );
+      const elsewhere = await newCampaign(
+        tx,
+        other,
+        "sports_leisure",
+        "published",
+      );
+      const [loaded, revealed, fresh] = await newCreators(tx, 3);
+      if (
+        loaded === undefined ||
+        revealed === undefined ||
+        fresh === undefined
+      ) {
+        throw new Error("no creators");
+      }
+      // loaded: a contact request still in the queue and an approved proposal not revealed (2 open)
+      await newIntroduction(tx, {
+        origin: "brand_contact_request",
+        brand: other,
+        creator: loaded,
+      });
+      await newIntroduction(tx, {
+        origin: "influx_proposal",
+        brand,
+        creator: loaded,
+        campaign,
+      });
+      // revealed: a proposal on another campaign, revealed (no longer open, proposed once)
+      await newIntroduction(tx, {
+        origin: "influx_proposal",
+        brand: other,
+        creator: revealed,
+        campaign: elsewhere,
+        state: "revealed",
+      });
+      const all = await identified(tx, HERE, { campaign });
+      const count = async (filters: Row, withCampaign = true) => {
+        const searched = await identified(
+          tx,
+          { ...HERE, ...filters },
+          {
+            campaign: withCampaign ? campaign : null,
+          },
+        );
+        return {
+          state: searched.answer.state,
+          total: searched.answer.total,
+          ids: (searched.answer.rows ?? []).map((row) => row.accountId).sort(),
+          journaled: searched.line?.filters,
+          resultCount: searched.line?.result_count,
+        };
+      };
+      return {
+        facts: [loaded, revealed, fresh].map((creator) =>
+          proposalOf(all.answer, creator),
+        ),
+        g4zero: await count({ G4: 0 }),
+        g4one: await count({ G4: 1 }),
+        g4two: await count({ G4: 2 }, false),
+        g5true: await count({ G5: true }),
+        g5false: await count({ G5: false }),
+        g6: await count({ G6: true }, false),
+        mixed: await count({ G4: 0, G6: true }),
+        ids: {
+          loaded: loaded.id,
+          revealed: revealed.id,
+          fresh: fresh.id,
+        },
+        withoutCampaign: proposalOf(
+          (await identified(tx, HERE)).answer,
+          loaded,
+        ),
+      };
+    });
+    const { ids } = outcome;
+    expect(outcome.facts).toEqual([
+      {
+        openIntroductions: 2,
+        proposedToCampaign: true,
+        neverProposed: false,
+        declinedOnCampaign: null,
+      },
+      {
+        openIntroductions: 0,
+        proposedToCampaign: false,
+        neverProposed: false,
+        declinedOnCampaign: null,
+      },
+      {
+        openIntroductions: 0,
+        proposedToCampaign: false,
+        neverProposed: true,
+        declinedOnCampaign: null,
+      },
+    ]);
+    // G5 is unknown without a campaign: null, never false
+    expect(outcome.withoutCampaign).toEqual({
+      openIntroductions: 2,
+      proposedToCampaign: null,
+      neverProposed: false,
+      declinedOnCampaign: null,
+    });
+    const sorted = (...list: string[]) => [...list].sort();
+    expect(outcome.g4zero).toMatchObject({
+      state: "results",
+      total: 2,
+      ids: sorted(ids.revealed, ids.fresh),
+      resultCount: 2,
+    });
+    expect(outcome.g4zero.journaled).toEqual({ ...HERE, G4: 0 });
+    expect(outcome.g4one).toMatchObject({
+      state: "results",
+      total: 2,
+      ids: sorted(ids.revealed, ids.fresh),
+    });
+    expect(outcome.g4two).toMatchObject({
+      state: "results",
+      total: 3,
+      ids: sorted(ids.loaded, ids.revealed, ids.fresh),
+    });
+    expect(outcome.g5true).toMatchObject({
+      state: "results",
+      total: 1,
+      ids: [ids.loaded],
+      resultCount: 1,
+    });
+    expect(outcome.g5true.journaled).toEqual({ ...HERE, G5: true });
+    expect(outcome.g5false).toMatchObject({
+      state: "results",
+      total: 2,
+      ids: sorted(ids.revealed, ids.fresh),
+    });
+    expect(outcome.g6).toMatchObject({
+      state: "results",
+      total: 1,
+      ids: [ids.fresh],
+    });
+    expect(outcome.g6.journaled).toEqual({ ...HERE, G6: true });
+    expect(outcome.mixed).toMatchObject({
+      state: "results",
+      total: 1,
+      ids: [ids.fresh],
+    });
+  });
+
+  it("L4E-T4 RG64: the latest refusal of a party on the campaign, its renewal authorised or not; masked from the agent in charge of a party (RG35), the counts unchanged", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const campaign = await newCampaign(
+        tx,
+        brand,
+        "sports_leisure",
+        "published",
+      );
+      const declined = await newCreator(tx);
+      const owned = await newCreator(tx, { owner: agentA });
+      const refusal = await newIntroduction(tx, {
+        origin: "influx_proposal",
+        brand,
+        creator: declined,
+        campaign,
+        state: "declined",
+      });
+      await newIntroduction(tx, {
+        origin: "influx_proposal",
+        brand,
+        creator: owned,
+        campaign,
+        state: "declined",
+      });
+      const [stored] = await tx<{ reference: string; declined_at: string }[]>`
+        select reference, to_char(declined_at at time zone 'UTC', ${ISO_UTC}) as declined_at
+          from matching.introductions where id = ${refusal}`;
+      const before = proposalOf(
+        (await identified(tx, HERE, { campaign })).answer,
+        declined,
+      );
+      await tx`
+        insert into matching.proposal_renewals
+          (declined_introduction_id, campaign_id, creator_account_id, reason, authorised_by_account_id)
+        values (${refusal}, ${campaign}, ${declined.id}, 'The creator is available again.', ${adminA})`;
+      const after = proposalOf(
+        (await identified(tx, HERE, { campaign })).answer,
+        declined,
+      );
+      const byAgent = proposalOf(
+        (await identified(tx, HERE, { campaign })).answer,
+        owned,
+      );
+      const byAdmin = proposalOf(
+        (await identified(tx, HERE, { campaign, as: ADMIN })).answer,
+        owned,
+      );
+      const noCampaign = proposalOf(
+        (await identified(tx, HERE)).answer,
+        declined,
+      );
+      return { refusal, stored, before, after, byAgent, byAdmin, noCampaign };
+    });
+    const declinedOnCampaign = {
+      introductionId: outcome.refusal,
+      reference: outcome.stored?.reference,
+      declinedAt: outcome.stored?.declined_at,
+      renewalAuthorised: false,
+    };
+    expect(outcome.before).toEqual({
+      openIntroductions: 0,
+      proposedToCampaign: true,
+      neverProposed: false,
+      declinedOnCampaign,
+    });
+    expect(outcome.after?.declinedOnCampaign).toEqual({
+      ...declinedOnCampaign,
+      renewalAuthorised: true,
+    });
+    expect(outcome.byAgent).toEqual({
+      openIntroductions: 0,
+      proposedToCampaign: true,
+      neverProposed: false,
+      declinedOnCampaign: null,
+    });
+    expect(outcome.byAdmin?.declinedOnCampaign).toMatchObject({
+      renewalAuthorised: false,
+    });
+    expect(outcome.noCampaign?.declinedOnCampaign).toBeNull();
+  });
+
+  it("L4E-T4 refuses G5 without a campaign and every malformed value (22023 filters, nothing journaled); the brand's view refuses G4 to G6 and serves no proposal (RG16)", async () => {
+    const outcome = await scenario(async (tx) => {
+      await newCreators(tx, 6);
+      await setting(tx, "is_open_to_advertisers", true);
+      const brandAccount = await newBrand(tx);
+      const refused = async (filters: Row) => {
+        const searched = await identified(tx, { ...HERE, ...filters });
+        return [errorOf(searched.outcome), searched.line === undefined];
+      };
+      const brand = async (filters: Row) =>
+        actAsMember(
+          tx,
+          "influx_advertiser",
+          { accountId: brandAccount, role: "advertiser", aal: "aal1" },
+          () =>
+            run<{ answer: Row }>(tx, BRAND_DOOR, [
+              JSON.stringify(filters),
+              "default",
+              1,
+              null,
+            ]),
+        );
+      const served = await brand(HERE);
+      const brandAnswer =
+        served.outcome === "rows" ? JSON.stringify(served.rows[0]?.answer) : "";
+      return {
+        g5: await refused({ G5: true }),
+        malformed: [
+          await refused({ G4: 51 }),
+          await refused({ G4: -1 }),
+          await refused({ G4: "2" }),
+          await refused({ G4: 1.5 }),
+          await refused({ G6: false }),
+          await refused({ G5: "true" }),
+        ],
+        brand: [
+          errorOf(await brand({ ...HERE, G4: 0 })),
+          errorOf(await brand({ ...HERE, G5: true })),
+          errorOf(await brand({ ...HERE, G6: true })),
+        ],
+        brandProposal: /proposal|openIntroductions/.test(brandAnswer),
+        brandCards: brandAnswer.includes('"cards"'),
+        brandServed: errorOf(served),
+      };
+    });
+    const refusal = [`${INVALID_PARAMETER} filters`, true];
+    expect(outcome.g5).toEqual(refusal);
+    expect(outcome.malformed).toEqual(Array(6).fill(refusal));
+    expect(outcome.brand).toEqual(
+      Array(3).fill(`${INVALID_PARAMETER} filters`),
+    );
+    expect(outcome.brandServed).toBe("ok");
+    expect(outcome.brandCards).toBe(true);
+    expect(outcome.brandProposal).toBe(false);
+  });
+
+  it("L4E-T4 the facts helpers belong to influx_intro_owner, executable by the identified door's owner alone: never by the brand's owner nor an execution role", async () => {
+    const rows = await inRolledBackTransaction(
+      localSuperuser(),
+      (tx) => tx<Row[]>`
+      select f.name, r.rolname as role,
+             pg_catalog.has_function_privilege(r.rolname, f.name, 'EXECUTE') as allowed
+        from (values ('matching.creator_proposal_facts(uuid[],uuid)'),
+                     ('matching.proposal_batch_count(uuid,uuid,timestamptz)')) f (name)
+       cross join (values ('influx_agent_search_definer'), ('influx_creator_search_definer'),
+                          ('influx_agent'), ('influx_admin'), ('influx_advertiser'),
+                          ('influx_creator'), ('influx_app')) r (rolname)
+       order by 1, 2`,
+    );
+    const allowed = rows
+      .filter((row) => row.allowed)
+      .map((row) => `${row.name} ${row.role}`);
+    expect(allowed).toEqual([
+      "matching.creator_proposal_facts(uuid[],uuid) influx_agent_search_definer",
+      "matching.proposal_batch_count(uuid,uuid,timestamptz) influx_agent_search_definer",
     ]);
   });
 });

@@ -9,7 +9,12 @@
 //           outbox, matching nor messaging (D45).
 // Each case runs in a rolled-back transaction of the local superuser, which writes its fixtures outside
 // the guards and acts as apps/api does (support.ts: actAsMember, actAsInternal).
-import { accountIdOf, inRolledBackTransaction } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  CAMPAIGN_IDS,
+  inRolledBackTransaction,
+} from "@influx/test-kit/db";
+import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -741,5 +746,281 @@ describe("L3G-T6 AL23, the held brand and the unknown request, nothing outside q
       ...outcome.before,
       audit: Number(outcome.before.audit) + 5,
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// L4E-T5: queue 9 closed by a proposal batch (0432; l4e/modele §5; 15 RG35; A4)
+// ---------------------------------------------------------------------------------------------
+
+const BY_PROPOSAL =
+  "select search.close_team_selection_request_by_proposal($1::uuid, $2::uuid) as closed_at";
+const CHECK_VIOLATION = "23514";
+
+let referenceSeed = Math.floor(Math.random() * 900_000);
+
+/** A creator account of its own, so that each introduction has its own triplet. */
+async function newCreatorAccount(tx: Tx): Promise<string> {
+  const id = randomUUID();
+  await tx`
+    insert into identity.accounts
+      (id, auth_user_id, email, email_verified_at, country_code, preferred_language, display_name,
+       is_adult_attested, adult_attested_at, declared_status)
+    values (${id}, ${randomUUID()}, ${`l4e-t5-${id}@example.test`}, now(), 'FR', 'fr',
+            'L4E T5 Creator', true, now(), 'individual')`;
+  await tx`insert into identity.account_roles (account_id, role) values (${id}, 'creator')`;
+  return id;
+}
+
+/** A request of brand A on `campaign` (none when null), deposited one hour ago. */
+async function newCampaignRequest(
+  tx: Tx,
+  campaign: string | null,
+): Promise<string> {
+  const [row] = await tx<{ id: string }[]>`
+    insert into search.selection_requests
+      (advertiser_account_id, campaign_id, filters, language, message, sla_due_at, created_at)
+    values (${brandA}, ${campaign}, '{"F1": "pets"}'::jsonb, 'fr',
+            'Des créateurs comme ceux-ci, merci.', now() + interval '1 day',
+            now() - interval '1 hour')
+    returning id::text`;
+  if (row === undefined) throw new Error("no request");
+  return row.id;
+}
+
+/** One proposal of a batch: owned by `owner`, on `campaign`, born `age` ago (now by default). */
+async function newBatch(
+  tx: Tx,
+  spec: {
+    owner?: string;
+    campaign?: string;
+    brand?: string;
+    age?: string;
+  } = {},
+): Promise<string> {
+  const batch = randomUUID();
+  referenceSeed = (referenceSeed + 1) % 1_000_000;
+  await tx`
+    insert into matching.introductions
+      (reference, origin, origin_reason, proposal_batch_id, advertiser_account_id,
+       creator_account_id, campaign_id, owner_agent_id, advertiser_country_at_intro,
+       creator_country_at_intro, status, decided_at, created_at, updated_at)
+    values (${`MER-2096-${String(referenceSeed).padStart(6, "0")}`}, 'influx_proposal',
+            'A written reason of the agent', ${batch}, ${spec.brand ?? brandA},
+            ${await newCreatorAccount(tx)}, ${spec.campaign ?? CAMPAIGN_IDS.a},
+            ${spec.owner ?? agentA}, 'FR', 'FR', 'approved', now(),
+            now() - ${spec.age ?? "0 seconds"}::interval, now() - ${spec.age ?? "0 seconds"}::interval)`;
+  return batch;
+}
+
+async function batchOf(tx: Tx, request: string): Promise<string | null> {
+  const [row] = await tx<{ batch: string | null }[]>`
+    select proposal_batch_id::text as batch from search.selection_requests where id = ${request}`;
+  return row?.batch ?? null;
+}
+
+describe("L4E-T5 queue 9 closed by a proposal batch of the caller (0432; l4e/modele §5; A4)", () => {
+  it("L4E-T5 the door is SECURITY DEFINER of influx_agent_search_definer, executable by influx_agent and influx_admin alone, static, reaching matching through proposal_batch_count only; the six reasons of the closure by reason unchanged", async () => {
+    const outcome = await scenario(async (tx) => {
+      const [door] = await tx<Row[]>`
+        select p.prosecdef as definer, p.proconfig as config,
+               pg_catalog.pg_get_userbyid(p.proowner) as owner,
+               array(select a.grantee::regrole::text
+                       from pg_catalog.aclexplode(coalesce(p.proacl,
+                              pg_catalog.acldefault('f', p.proowner))) a
+                      where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner
+                      order by 1) as callers,
+               p.prosrc ~* '\\mexecute\\M|leads\\s*\\.|outbox|notification' as reaches,
+               array(select distinct m[1]
+                       from regexp_matches(p.prosrc, 'matching\\s*\\.\\s*([a-z_]+)', 'g') m
+                      order by 1) as matching
+          from pg_catalog.pg_proc p
+         where p.oid = 'search.close_team_selection_request_by_proposal(uuid,uuid)'::regprocedure`;
+      const request = await newCampaignRequest(tx, CAMPAIGN_IDS.a);
+      await open(tx, AGENT_A, request);
+      const byReason = errorOf(
+        await call(tx, AGENT_A, CLOSE, [request, "proposed", null]),
+      );
+      return { door, byReason, state: await stateOf(tx, request) };
+    });
+    expect(outcome.door).toEqual({
+      definer: true,
+      config: ['search_path=""'],
+      owner: OWNER,
+      callers: ["influx_admin", "influx_agent"],
+      reaches: false,
+      matching: ["proposal_batch_count"],
+    });
+    expect(outcome.byReason).toBe(`${INVALID_PARAMETER} reason`);
+    expect(outcome.state).toMatchObject({
+      state: "open",
+      claimed_by_account_id: agentA,
+    });
+  });
+
+  it("L4E-T5 the holder closes the request with a batch of his own on its campaign: closed, reason proposed, the batch kept, the claim given back, {reason_code, proposal_batch_id} registered; then 55000 entry_closed", async () => {
+    const outcome = await scenario(async (tx) => {
+      const request = await newCampaignRequest(tx, CAMPAIGN_IDS.a);
+      await open(tx, AGENT_A, request);
+      const batch = await newBatch(tx);
+      const [closed] = rowsOf(
+        await call<{ closed_at: Date }>(tx, AGENT_A, BY_PROPOSAL, [
+          request,
+          batch,
+        ]),
+      );
+      const state = await stateOf(tx, request);
+      const kept = await batchOf(tx, request);
+      const again = [
+        errorOf(await call(tx, AGENT_A, BY_PROPOSAL, [request, batch])),
+        errorOf(await call(tx, AGENT_A, CLOSE, [request, "duplicate", null])),
+      ];
+      const closing = (await registerOf(tx, request)).filter(
+        (line) => line.event_type === "search.selection_request_closed",
+      );
+      return {
+        batch,
+        closedAt: closed?.closed_at,
+        state,
+        kept,
+        again,
+        closing,
+      };
+    });
+    expect(outcome.closedAt).toBeInstanceOf(Date);
+    expect(outcome.state).toEqual({
+      state: "closed",
+      claimed_by_account_id: null,
+      closed_by_account_id: agentA,
+      close_reason_code: "proposed",
+      close_note: null,
+      closed: true,
+    });
+    expect(outcome.kept).toBe(outcome.batch);
+    expect(outcome.again).toEqual(
+      Array(2).fill(`${NOT_IN_PREREQUISITE_STATE} entry_closed`),
+    );
+    expect(outcome.closing).toEqual([
+      {
+        event_type: "search.selection_request_closed",
+        subject_type: "selection_request",
+        actor_account_id: agentA,
+        payload: { reason_code: "proposed", proposal_batch_id: outcome.batch },
+      },
+    ]);
+  });
+
+  it("L4E-T5 A4: never by another agent's batch, a batch on another campaign, older than the request, unknown or missing (22023 batch); a request without a campaign (55000 no_campaign); without the claim (55P03); a member (42501); nothing written", async () => {
+    const outcome = await scenario(async (tx) => {
+      const request = await newCampaignRequest(tx, CAMPAIGN_IDS.a);
+      const own = await newBatch(tx);
+      const free = errorOf(
+        await call(tx, AGENT_A, BY_PROPOSAL, [request, own]),
+      );
+      await open(tx, AGENT_A, request);
+      const registered = (await registerOf(tx, request)).length;
+      const batches = [
+        await newBatch(tx, { owner: agentB }),
+        await newBatch(tx, { campaign: CAMPAIGN_IDS.b, brand: brandB }),
+        await newBatch(tx, { age: "2 hours" }),
+        randomUUID(),
+        null,
+      ];
+      const refused: string[] = [];
+      for (const batch of batches) {
+        refused.push(
+          errorOf(await call(tx, AGENT_A, BY_PROPOSAL, [request, batch])),
+        );
+      }
+      const otherHolder = errorOf(
+        await call(tx, AGENT_B, BY_PROPOSAL, [request, own]),
+      );
+      const ownedByB = await newBatch(tx, { owner: agentB });
+      const notHeld = errorOf(
+        await call(tx, AGENT_B, BY_PROPOSAL, [request, ownedByB]),
+      );
+      const member = errorOf(
+        await actAsMember(
+          tx,
+          "influx_advertiser",
+          { accountId: brandA, role: "advertiser", aal: "aal1" },
+          () => run(tx, BY_PROPOSAL, [request, own]),
+        ),
+      );
+      const bare = await newCampaignRequest(tx, null);
+      await open(tx, AGENT_A, bare);
+      const noCampaign = errorOf(
+        await call(tx, AGENT_A, BY_PROPOSAL, [bare, own]),
+      );
+      return {
+        free,
+        refused,
+        otherHolder,
+        notHeld,
+        member,
+        noCampaign,
+        state: await stateOf(tx, request),
+        bareState: await stateOf(tx, bare),
+        batch: await batchOf(tx, request),
+        registered: (await registerOf(tx, request)).length - registered,
+      };
+    });
+    expect(outcome.free).toBe(`${LOCK_NOT_AVAILABLE} none`);
+    expect(outcome.refused).toEqual(
+      Array(5).fill(`${INVALID_PARAMETER} batch`),
+    );
+    expect(outcome.otherHolder).toBe(`${LOCK_NOT_AVAILABLE} ${agentA}`);
+    expect(outcome.notHeld).toBe(`${LOCK_NOT_AVAILABLE} ${agentA}`);
+    expect(outcome.member).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(outcome.noCampaign).toBe(`${NOT_IN_PREREQUISITE_STATE} no_campaign`);
+    expect(outcome.state).toMatchObject({
+      state: "open",
+      claimed_by_account_id: agentA,
+      closed: false,
+    });
+    expect(outcome.bareState).toMatchObject({
+      state: "open",
+      claimed_by_account_id: agentA,
+    });
+    expect(outcome.batch).toBeNull();
+    expect(outcome.registered).toBe(0);
+  });
+
+  it("L4E-T5 the base keeps the batch iff the reason is proposed (23514), and no execution role holds a right on proposal_batch_id", async () => {
+    const outcome = await scenario(async (tx) => {
+      const request = await newCampaignRequest(tx, CAMPAIGN_IDS.a);
+      const batch = await newBatch(tx);
+      const close = (reason: string, kept: string | null) =>
+        run(
+          tx,
+          `update search.selection_requests
+              set state = 'closed', closed_at = now(), closed_by_account_id = $2::uuid,
+                  close_reason_code = $3::text, proposal_batch_id = $4::uuid
+            where id = $1::uuid`,
+          [request, agentA, reason, kept],
+        );
+      const [rights] = await tx<{ held: string[] }[]>`
+        select coalesce(array_agg(r order by r), '{}') as held
+          from unnest(array['influx_agent', 'influx_admin', 'influx_advertiser', 'influx_creator',
+                            'influx_app']) r
+         where pg_catalog.has_column_privilege(r, 'search.selection_requests', 'proposal_batch_id',
+                                               'SELECT, INSERT, UPDATE, REFERENCES')`;
+      const violated = (found: Outcome<Row>) =>
+        found.outcome === "error"
+          ? `${found.code} ${/constraint "([a-z_]+)"/.exec(found.message)?.[1] ?? ""}`
+          : "ok";
+      return {
+        withoutBatch: violated(await close("proposed", null)),
+        withOther: violated(await close("duplicate", batch)),
+        held: rights?.held,
+      };
+    });
+    expect(outcome.withoutBatch).toBe(
+      `${CHECK_VIOLATION} selection_requests_close_batch`,
+    );
+    expect(outcome.withOther).toBe(
+      `${CHECK_VIOLATION} selection_requests_close_batch`,
+    );
+    expect(outcome.held).toEqual([]);
   });
 });

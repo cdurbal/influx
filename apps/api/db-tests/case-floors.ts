@@ -33,7 +33,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
   "db-tests/creator-profile-door.test.ts": 23,
   // L3G-04 (L3G-T4): the agents' identified door, TM12.5, T1-R by couple, T14, the journal
-  "db-tests/creator-identified-search-door.test.ts": 26,
+  // L4E-02 (L4E-T4): the proposal facets G4, G5, G6, RG64, RG16
+  "db-tests/creator-identified-search-door.test.ts": 30,
   // L3G-09 (L3G-T9): the identified search and the prefill routes of the agents, T14, TM12.3, TM12.5, T15
   "db-tests/creator-identified-search-route.test.ts": 15,
   "db-tests/campaign-prefill-route.test.ts": 7,
@@ -176,7 +177,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
   "db-tests/social-youtube-connector.test.ts": 21,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
-  "db-tests/team-selection-queue.test.ts": 14,
+  // L4E-02 (L4E-T5): the closure by a proposal batch of the caller, A4
+  "db-tests/team-selection-queue.test.ts": 18,
   // L3G-10 (L3G-T10): the routes of queue 9, T14, TM12.5, AL23, D45; the settings read, the 2V of a key and of a facet, AL65
   "db-tests/team-selection-queue-route.test.ts": 13,
   "db-tests/introduction-queue-route.test.ts": 15,

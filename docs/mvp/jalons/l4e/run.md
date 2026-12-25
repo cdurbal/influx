@@ -4,7 +4,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | retrait motivé par porte agent distincte, motif jamais à un membre ; renouvellement autorisé par un admin seul, consommé une fois ; aucun montant |
 | F | F.md | fondateur | — | — | — | fait | Fondateur: « approuve ce que tu demandais » = recommandations de A: Q1 a (reportés), Q2 a (admin seul). modele.md inchangé |
 | 01 | 01.md | commit | opus | high | expert-database | fait | proposal withdrawn with a reason before reveal (author/admin, never to a member); renewal once per admin aal2 authorisation; own reason copied |
-| 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; G4-G6 en vue identifiée seule ; file 9 close par un lot de l'appelant sur sa campagne |
+| 02 | 02.md | commit | opus | high | expert-database | fait | G4-G6 counted in the identified door only (brand view untouched); queue 9 closed only by a batch owned by the caller on the request's campaign, since it |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | envoi par la porte ; compte rendu fermé par cause RG60 ; aucun montant ni motif de blocage |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | retrait, autorisation (admin seul), filtres G4-G6, lien file 9 ; 404 unique hors droits |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | trois clics depuis une sélection ; ≤ 20 ; panneau non modal, saisie gardée ; sans tarif (D78) ; e2e 6 s |

@@ -551,6 +551,8 @@ describe("L3F-T5 the door, its queue and the rights in the catalogue (03 P7; fic
       "id S",
       "language I",
       "message I",
+      // 0432 (L4E-02): the batch of a closure by a proposal, never this owner's
+      "proposal_batch_id ",
       // 0338 (RUD-08): the flag of a joined shortlist, written with the deposit
       "selection_joined I",
       "sla_due_at SI",
@@ -572,6 +574,8 @@ describe("L3F-T5 the door, its queue and the rights in the catalogue (03 P7; fic
       "id S",
       "language S",
       "message S",
+      // 0432 (L4E-02): the batch of a closure by a proposal, neither exported nor read by the erasure
+      "proposal_batch_id ",
       // 0338 (RUD-08): whether a shortlist was joined, for the number of its creators in the export
       "selection_joined S",
       "sla_due_at ",

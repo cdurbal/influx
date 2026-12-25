@@ -31,12 +31,32 @@ import {
 /** The refusal the base committed with its line: answered after the COMMIT (RG76). */
 export type IdentifiedSearchPageCap = { state: "page_cap" };
 
-/** The row as the door of 0328 builds it: the contract's, without what RUD-04 reads beside it. */
-const doorRowSchema = identifiedCreatorRowSchema.omit({
-  headline: true,
-  topics: true,
-  coverVisual: true,
+/**
+ * 0432 (l4e/modele.md §4): the proposal facts the door adds to a row (G4 to G6, the refusal on the
+ * campaign). Checked here, then dropped before the contract until L4E-04 serves them (EC-L4E-02-7).
+ */
+const doorProposalSchema = z.strictObject({
+  openIntroductions: z.number().int().nonnegative(),
+  proposedToCampaign: z.boolean().nullable(),
+  neverProposed: z.boolean(),
+  declinedOnCampaign: z
+    .strictObject({
+      introductionId: z.string(),
+      reference: z.string(),
+      declinedAt: z.string().nullable(),
+      renewalAuthorised: z.boolean(),
+    })
+    .nullable(),
 });
+
+/** The row as the door of 0328 builds it: the contract's, without what RUD-04 reads beside it. */
+const doorRowSchema = identifiedCreatorRowSchema
+  .omit({
+    headline: true,
+    topics: true,
+    coverVisual: true,
+  })
+  .extend({ proposal: doorProposalSchema });
 
 const doorAnswerSchema = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("page_cap") }),
@@ -76,10 +96,11 @@ export async function searchCreatorsIdentified(
   );
   return identifiedCreatorSearchResponseSchema.parse({
     ...answer,
-    rows: answer.rows.map((row) => ({
-      ...row,
-      ...(extras.get(row.accountId) ?? NO_EXTRAS),
-    })),
+    rows: answer.rows.map(({ proposal, ...row }) => {
+      // 0432: the proposal facts reach the API contract at line L4E-04 (EC-L4E-02-7)
+      void proposal;
+      return { ...row, ...(extras.get(row.accountId) ?? NO_EXTRAS) };
+    }),
   });
 }
 

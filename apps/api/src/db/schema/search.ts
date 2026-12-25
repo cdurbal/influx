@@ -200,6 +200,7 @@ export const shortlistItems = searchSchema.table(
  * 0325: the brand's requests for a selection by the INFLUXX team (l3f/modele.md §6; 10 RG61): every
  * criterion, the campaign, the language, the deadline of queue 9; the message read by agents alone.
  * 0330 (l3g/modele.md §5): the claim and the closure of queue 9 (reason, agent, date; note iff other).
+ * 0432 (l4e/modele.md §5): the closure by a proposal batch (reason proposed, its batch).
  */
 export const selectionRequests = searchSchema.table("selection_requests", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -220,6 +221,9 @@ export const selectionRequests = searchSchema.table("selection_requests", {
   closeNote: text("close_note"),
   // 0338 (RUD-08, RU-22): a shortlist joined to the request
   selectionJoined: boolean("selection_joined").notNull().default(false),
+  // 0432 (l4e/modele.md §5): the proposal batch that closed the request (iff reason proposed); no
+  // execution role reads it, the door of queue 9 writes it
+  proposalBatchId: uuid("proposal_batch_id"),
 });
 
 /**
