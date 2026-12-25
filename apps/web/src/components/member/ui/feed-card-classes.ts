@@ -80,10 +80,13 @@ export function feedCardBrandClasses(closed: boolean): string {
   );
 }
 
-/** The title: 14 px on two lines at most; in secondary text on a closed card. */
+/**
+ * The title: 14 px, regular weight, on two lines at most; in secondary text on a closed card. It is a heading (`h2`,
+ * `h3`) on the screens, so it is set in Manrope like every title (20 §11.2, TK3.1), at the weight of the mockup.
+ */
 export function feedCardTitleClasses(closed: boolean): string {
   return cn(
-    "line-clamp-2 wrap-anywhere text-sm",
+    "line-clamp-2 wrap-anywhere font-display text-sm",
     closed ? "text-text-secondary" : "text-text-primary",
   );
 }
