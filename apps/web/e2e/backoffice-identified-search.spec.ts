@@ -705,6 +705,13 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (Â
   const send = panel.getByRole("button", { name: P.panel.send(3) });
   await expect(send).toHaveAttribute("aria-disabled", "true");
   expect(Math.round((await panel.boundingBox())?.width ?? 0)).toBe(480);
+  // The panel opens on the reason; a send refused for a short reason says what lacks, in words, and returns to the field.
+  await expect(box).toBeFocused();
+  await box.fill("court");
+  await send.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toContainText(P.panel.reasonMissing(10, 5));
+  await expect(box).toBeFocused();
   await box.fill("Le profil colle au brief de la campagne.");
   await expect(send).not.toHaveAttribute("aria-disabled", "true");
 

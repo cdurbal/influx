@@ -5649,6 +5649,10 @@ export const messages = {
           `Minimum ${min} caractères · ${count} caractère${count > 1 ? "s" : ""} saisi${count > 1 ? "s" : ""}`,
         reasonTooLong: (max: number, count: number) =>
           `Maximum ${max} caractères · ${count} caractères saisis`,
+        reasonMissing: (min: number, missing: number) =>
+          `Minimum ${min} caractères : il en manque ${missing}.`,
+        seeOthers: (count: number) =>
+          count === 1 ? "Voir l’autre" : `Voir les ${count} autres`,
         reasonHint:
           "Ce motif sera lu par la marque et par chaque créateur, tel quel.",
         personalise: "Personnaliser le motif pour un créateur",

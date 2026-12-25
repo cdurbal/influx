@@ -12,7 +12,8 @@ import {
   PANEL_LABEL_CLASSES,
   PANEL_MUTED_CLASSES,
 } from "./proposal-classes";
-import { reasonCounterWords, reasonProblemOf } from "./proposal-view";
+import { reasonProblemOf } from "./proposal-view";
+import { ReasonCounter } from "./ReasonCounter";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import { memberTextAreaClasses } from "./ui/field-classes";
@@ -129,14 +130,7 @@ export function ProposalActDialog({
           onChange={(event) => setReason(event.currentTarget.value)}
           className={memberTextAreaClasses(shown)}
         />
-        <p
-          id={counterId}
-          className={
-            problem === "long" ? PANEL_ERROR_TEXT_CLASSES : PANEL_MUTED_CLASSES
-          }
-        >
-          {reasonCounterWords(reason)}
-        </p>
+        <ReasonCounter id={counterId} text={reason} attempted={touched} />
         {refusal === null ? null : (
           <p
             id={errorId}

@@ -35,6 +35,11 @@ export const PANEL_LIST_CLASSES = "flex flex-col gap-1";
 export const PANEL_ITEM_CLASSES = "flex items-center justify-between gap-2";
 export const PANEL_ACTIONS_CLASSES =
   "mt-auto flex flex-wrap items-center gap-2 pt-2";
+/** The foot of the form: raised and sticky at the bottom of the panel, a rule above, so that the send stays in reach. */
+export const PANEL_FOOT_CLASSES = cn(
+  "sticky bottom-0 z-(--z-raised) mt-auto -mx-5 -mb-5 flex flex-wrap items-center gap-2",
+  "border-t-(length:--border-width-thin) border-border-default bg-surface-raised px-5 py-3",
+);
 export const PANEL_ERROR_TEXT_CLASSES = "text-sm text-feedback-error-text";
 export const PANEL_LINK_CLASSES =
   "text-text-primary underline underline-offset-(--offset-link)";

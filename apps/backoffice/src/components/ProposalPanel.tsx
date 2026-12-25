@@ -30,10 +30,12 @@ import {
 } from "./backoffice-api";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import { ReasonCounter } from "./ReasonCounter";
 import {
   PANEL_ACTIONS_CLASSES,
   PANEL_DIALOG_CLASSES,
   PANEL_ERROR_TEXT_CLASSES,
+  PANEL_FOOT_CLASSES,
   PANEL_HEAD_CLASSES,
   PANEL_INNER_CLASSES,
   PANEL_ITEM_CLASSES,
@@ -49,9 +51,9 @@ import {
 import {
   canSend,
   ceilingsWords,
+  foldedNames,
   introductionHref,
   personalProblemOf,
-  reasonCounterWords,
   reasonProblemOf,
   reportOf,
   requestOf,
@@ -117,6 +119,7 @@ export function ProposalPanel({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const reportBox = useRef<HTMLDivElement>(null);
+  const reasonField = useRef<HTMLTextAreaElement>(null);
   const titleId = useId();
   const reasonId = useId();
   const counterId = useId();
@@ -140,7 +143,8 @@ export function ProposalPanel({
     }
     if (open && !element.open) {
       element.show();
-      (reportBox.current ?? heading.current)?.focus();
+      // the reason is the next gesture: the focus opens on it, the report (when there is one) keeps its own
+      (reportBox.current ?? reasonField.current ?? heading.current)?.focus();
     } else if (!open && element.open) {
       element.close();
       opener.current?.focus();
@@ -160,6 +164,7 @@ export function ProposalPanel({
     personalProblemOf(personal[picked.accountId] ?? ""),
   );
   const sendable = canSend(selection, reason, personal);
+  const names = foldedNames(selection);
 
   function closeRequest(batchId: string) {
     if (queueRequestId === null) {
@@ -197,6 +202,10 @@ export function ProposalPanel({
   }
 
   function close() {
+    // `Échap` and the cross are as inert as « Annuler » while the request is in flight: the report has to find the panel
+    if (sending) {
+      return;
+    }
     if (phase.kind === "report") {
       finish();
       return;
@@ -213,8 +222,15 @@ export function ProposalPanel({
   }
 
   function send() {
+    if (sending) {
+      return;
+    }
     setTouched(true);
-    if (sending || !sendable) {
+    if (!sendable) {
+      // the answer to a refused send: the counter says what lacks, in words, and the focus is where it is typed
+      if (reasonProblem !== null) {
+        reasonField.current?.focus();
+      }
       return;
     }
     setPhase({ kind: "sending" });
@@ -285,24 +301,32 @@ export function ProposalPanel({
             </button>
           </div>
           <ul className={PANEL_LIST_CLASSES}>
-            {selection.map((picked) => (
-              <li key={picked.accountId} className={PANEL_ITEM_CLASSES}>
-                <span>{picked.alias}</span>
-                <button
-                  type="button"
-                  disabled={sending}
-                  aria-label={t.panel.remove(picked.alias)}
-                  onClick={() => onRemove(picked.accountId)}
-                  className={SMALL_SECONDARY_CLASSES}
-                >
-                  <CloseIcon
-                    aria-hidden="true"
-                    className="size-(--size-icon-sm)"
-                  />
-                </button>
-              </li>
+            {names.shown.map((picked) => (
+              <PickedName
+                key={picked.accountId}
+                picked={picked}
+                disabled={sending}
+                onRemove={onRemove}
+              />
             ))}
           </ul>
+          {names.folded.length === 0 ? null : (
+            <Disclosure
+              variant="fold"
+              summary={t.panel.seeOthers(names.folded.length)}
+            >
+              <ul className={PANEL_LIST_CLASSES}>
+                {names.folded.map((picked) => (
+                  <PickedName
+                    key={picked.accountId}
+                    picked={picked}
+                    disabled={sending}
+                    onRemove={onRemove}
+                  />
+                ))}
+              </ul>
+            </Disclosure>
+          )}
           <p className={PANEL_MUTED_CLASSES}>
             {ceilingsWords(context, selection.length)}
           </p>
@@ -315,6 +339,7 @@ export function ProposalPanel({
             </span>
           </label>
           <textarea
+            ref={reasonField}
             id={reasonId}
             rows={5}
             value={reason}
@@ -334,16 +359,7 @@ export function ProposalPanel({
           <p id={hintId} className={PANEL_MUTED_CLASSES}>
             {t.panel.reasonHint}
           </p>
-          <p
-            id={counterId}
-            className={
-              reasonProblem === "long"
-                ? PANEL_ERROR_TEXT_CLASSES
-                : PANEL_MUTED_CLASSES
-            }
-          >
-            {reasonCounterWords(reason)}
-          </p>
+          <ReasonCounter id={counterId} text={reason} attempted={touched} />
         </div>
         <Disclosure
           variant="fold"
@@ -395,11 +411,12 @@ export function ProposalPanel({
             <p>{phase.words}</p>
           </ErrorNotice>
         ) : null}
-        <div className={PANEL_ACTIONS_CLASSES}>
+        <div className={PANEL_FOOT_CLASSES}>
           <Button
             busy={sending}
             busyLabel={t.panel.sending}
-            disabledReason={
+            aria-disabled={sendable ? undefined : true}
+            aria-describedby={
               sendable || sending
                 ? undefined
                 : reasonProblem !== null
@@ -446,6 +463,7 @@ export function ProposalPanel({
           <button
             type="button"
             aria-label={t.panel.close}
+            disabled={sending}
             onClick={close}
             className={SMALL_SECONDARY_CLASSES}
           >
@@ -456,6 +474,32 @@ export function ProposalPanel({
       </div>
     </dialog>,
     document.body,
+  );
+}
+
+/** A creator of the selection: the alias and its removal. */
+function PickedName({
+  picked,
+  disabled,
+  onRemove,
+}: {
+  picked: Picked;
+  disabled: boolean;
+  onRemove: (accountId: string) => void;
+}) {
+  return (
+    <li className={PANEL_ITEM_CLASSES}>
+      <span>{picked.alias}</span>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={t.panel.remove(picked.alias)}
+        onClick={() => onRemove(picked.accountId)}
+        className={SMALL_SECONDARY_CLASSES}
+      >
+        <CloseIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+      </button>
+    </li>
   );
 }
 

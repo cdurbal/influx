@@ -19,7 +19,10 @@ import {
   isBatchCap,
   notPublishedWords,
   pageBoxState,
+  foldedNames,
+  reasonCounterView,
   reasonCounterWords,
+  reasonMissingWords,
   reasonProblemOf,
   removedFromSelection,
   reportOf,
@@ -203,6 +206,36 @@ describe("L4E-05: the reason and the request", () => {
     expect(reasonCounterWords("x".repeat(1001))).toBe(
       p.panel.reasonTooLong(1000, 1001),
     );
+  });
+
+  it("writes what lacks to the minimum: six missing, one missing, none", () => {
+    expect(reasonMissingWords("abcd")).toBe(p.panel.reasonMissing(10, 6));
+    expect(reasonMissingWords("   123456789   ")).toBe(
+      p.panel.reasonMissing(10, 1),
+    );
+    expect(reasonMissingWords(GOOD_REASON)).toBeNull();
+    // in error only once a send was tried, or when too long; else the plain count
+    expect(reasonCounterView("abcd", false).tone).toBe("muted");
+    expect(reasonCounterView("abcd", true)).toEqual({
+      tone: "error",
+      words: p.panel.reasonMissing(10, 6),
+    });
+    expect(reasonCounterView("x".repeat(1001), false).tone).toBe("error");
+  });
+
+  it("folds the names beyond the fifth, keeping the order", () => {
+    const names = ["a", "b", "c", "d", "e", "f", "g"];
+    expect(foldedNames(names)).toEqual({
+      shown: ["a", "b", "c", "d", "e"],
+      folded: ["f", "g"],
+    });
+    expect(foldedNames(names.slice(0, 5)).folded).toEqual([]);
+    expect(foldedNames(names.slice(0, 3)).shown).toEqual(["a", "b", "c"]);
+  });
+
+  it("words the label of the fold with the count of the others", () => {
+    expect(p.panel.seeOthers(15)).toBe("Voir les 15 autres");
+    expect(p.panel.seeOthers(1)).toBe("Voir l’autre");
   });
 
   it("can send with a reason in bounds, an own reason empty or in bounds, and one creator", () => {

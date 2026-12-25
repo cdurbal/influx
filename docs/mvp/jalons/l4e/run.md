@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | Withdraw needs a reason, unrevealed only; Autoriser admin-only with reason (agent 404); 404/409 as sentences; no amount or rate |
 | 08 | 08.md | commit | sonnet | high | testeur | fait | E1: 4+1 in three clicks, CA34/CA35 no pseudo/amount/contact; e2e 25,2 s for 20 s accepted by founder (S3 10,8 s) |
 | U | U.md | ux | sonnet | high | expert-ux | fait | Fondateur: « approuve ce que tu demandais » = J1-J8 corrigés dans L4E (lignes fix ajoutées, J2/J7 arbitrés par product-owner) ; P1-P9 et plus tard au reliquat |
-| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Pied collant, repli >5 noms, compteur d'erreur écrit + focus, Échap/✕ inertes pendant l'envoi |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

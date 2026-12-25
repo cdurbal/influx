@@ -182,6 +182,42 @@ export function reasonCounterWords(text: string): string {
     : p.panel.reasonCount(PROPOSAL_REASON_MIN_LENGTH, length);
 }
 
+/** What the reason lacks to reach the minimum, written; null when nothing lacks. */
+export function reasonMissingWords(text: string): string | null {
+  const missing = PROPOSAL_REASON_MIN_LENGTH - reasonLength(text);
+  return missing > 0
+    ? p.panel.reasonMissing(PROPOSAL_REASON_MIN_LENGTH, missing)
+    : null;
+}
+
+/**
+ * The counter as it is drawn: in error (icon and sentence, never the colour alone) when the reason is too long, or
+ * too short once a send was tried; else the plain count (17b §3.2).
+ */
+export function reasonCounterView(
+  text: string,
+  attempted: boolean,
+): { tone: "error" | "muted"; words: string } {
+  if (reasonProblemOf(text) === "long") {
+    return { tone: "error", words: reasonCounterWords(text) };
+  }
+  const missing = attempted ? reasonMissingWords(text) : null;
+  return missing === null
+    ? { tone: "muted", words: reasonCounterWords(text) }
+    : { tone: "error", words: missing };
+}
+
+/** The names the panel lists before folding the rest: beyond it the reason and the send would leave the screen. */
+export const PROPOSAL_VISIBLE_NAMES = 5;
+
+/** The names shown, then those folded under « Voir les N autres » (the order of the selection kept). */
+export function foldedNames<Item>(
+  items: readonly Item[],
+  visible: number = PROPOSAL_VISIBLE_NAMES,
+): { shown: Item[]; folded: Item[] } {
+  return { shown: items.slice(0, visible), folded: items.slice(visible) };
+}
+
 /** A creator's own reason: empty keeps the common one; else the same bounds. */
 export function personalProblemOf(text: string): boolean {
   return text.trim() !== "" && reasonProblemOf(text) !== null;
