@@ -11,7 +11,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Queue 9 closes only with the batch just sent (proposalBatchId from the send response); unpublished campaign: button off with its reason; G4-G6 added; no amount |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | Withdraw needs a reason, unrevealed only; Autoriser admin-only with reason (agent 404); 404/409 as sentences; no amount or rate |
 | 08 | 08.md | commit | sonnet | high | testeur | fait | E1: 4+1 in three clicks, CA34/CA35 no pseudo/amount/contact; e2e 25,2 s for 20 s accepted by founder (S3 10,8 s) |
-| U | U.md | ux | sonnet | high | expert-ux | arrêt | ux.md: 8 constats jalon J1-J8 (J2, J7 à confirmer par product-owner), 9 avant production |
+| U | U.md | ux | sonnet | high | expert-ux | fait | Fondateur: « approuve ce que tu demandais » = J1-J8 corrigés dans L4E (lignes fix ajoutées, J2/J7 arbitrés par product-owner) ; P1-P9 et plus tard au reliquat |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | F2 | F2.md | fondateur | — | — | — | à faire | cinq propositions chronométrées sur staging, ou reliquat |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
