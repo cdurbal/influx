@@ -20,7 +20,7 @@ export const PICK_NOTE_CLASSES = "pt-2 text-sm text-text-secondary";
 
 /** The panel: a non-modal dialog fixed to the right, the layout living in the inner block (a closed dialog stays hidden). */
 export const PANEL_DIALOG_CLASSES = cn(
-  "fixed inset-y-0 right-0 m-0 h-full max-h-none w-(--container-dialog) max-w-full overflow-y-auto p-0",
+  "fixed inset-y-0 left-auto right-0 m-0 h-full max-h-none w-(--container-dialog) max-w-full overflow-y-auto p-0",
   "z-(--z-overlay) border-l-(length:--border-width-thin) border-border-default bg-surface-raised text-text-primary",
   "shadow-lg",
 );
