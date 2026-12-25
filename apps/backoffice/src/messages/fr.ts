@@ -5655,9 +5655,11 @@ export const messages = {
         seeOthers: (count: number) =>
           count === 1 ? "Voir l’autre" : `Voir les ${count} autres`,
         reasonHint:
-          "Ce motif sera lu par la marque et par chaque créateur, tel quel.",
+          "Ce motif est lu tel quel par la marque et par chaque créateur : n’y écrivez ni nom réel, ni pseudo de réseau, ni coordonnée, ni montant.",
         personalise: "Personnaliser le motif pour un créateur",
         personalFor: (alias: string) => `Motif pour ${alias}`,
+        personalWarning: (alias: string) =>
+          `Ce motif est lu tel quel par la marque et par ${alias} : ni nom réel, ni pseudo de réseau, ni coordonnée, ni montant.`,
         personalHelp:
           "Remplace le motif commun pour ce créateur seulement ; vide, il garde le motif commun. Même longueur : 10 à 1 000 caractères.",
         personalInvalid: (min: number, max: number) =>

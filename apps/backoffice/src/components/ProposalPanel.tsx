@@ -589,6 +589,7 @@ function PersonalReason({
   onChange: (value: string) => void;
 }) {
   const id = useId();
+  const warningId = useId();
   const invalid = personalProblemOf(value);
   return (
     <div className={PANEL_SECTION_CLASSES}>
@@ -601,9 +602,13 @@ function PersonalReason({
         value={value}
         readOnly={readOnly}
         aria-invalid={invalid ? true : undefined}
+        aria-describedby={warningId}
         onChange={(event) => onChange(event.currentTarget.value)}
         className={memberTextAreaClasses(invalid)}
       />
+      <p id={warningId} className={PANEL_MUTED_CLASSES}>
+        {t.panel.personalWarning(alias)}
+      </p>
     </div>
   );
 }

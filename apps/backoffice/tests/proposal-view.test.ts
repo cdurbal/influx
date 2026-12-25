@@ -356,6 +356,20 @@ describe("L4E-05: the report and the refusals", () => {
     expect(notPublishedWords("archived")).toContain("archived");
   });
 
+  describe("L4E-U2 L4ES-1: every reason warns it is read as written", () => {
+    it("names the brand, says tel quel and the four forbidden things", () => {
+      for (const words of [p.panel.reasonHint, p.panel.personalWarning("x")]) {
+        expect(words).toContain("la marque");
+        expect(words).toContain("tel quel");
+        expect(words).toContain("nom réel");
+        expect(words).toContain("pseudo");
+        expect(words).toContain("coordonnée");
+        expect(words).toContain("montant");
+      }
+      expect(p.panel.personalWarning("x")).toContain("par x");
+    });
+  });
+
   it("shows no amount, rate or tariff in any word of the screen", () => {
     const all = JSON.stringify({
       ...p,
