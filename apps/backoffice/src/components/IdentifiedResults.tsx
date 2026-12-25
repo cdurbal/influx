@@ -102,6 +102,7 @@ import {
 import { ProposalRenew } from "./ProposalRenew";
 import { useIdentifiedCovers, type CoverState } from "./use-identified-covers";
 import { useListKeys } from "./use-list-keys";
+import { useAnnouncer } from "./ui/Announcer";
 
 const t = messages.identifiedSearch;
 
@@ -420,6 +421,7 @@ export function IdentifiedResults({
   takeFocusRequest,
   pick = null,
   bar = null,
+  campaignLinked = false,
 }: {
   filters: Filters;
   load: SearchLoad;
@@ -436,7 +438,10 @@ export function IdentifiedResults({
   pick?: PickControls | null;
   /** The bar of the selection, at the foot of the results. */
   bar?: ReactNode;
+  /** True when the search is tied to a campaign, even one that is not open to proposals (J8). */
+  campaignLinked?: boolean;
 }) {
+  const announce = useAnnouncer();
   const answer = load.kind === "ok" ? load.response : null;
   const covers = useIdentifiedCovers(answer);
   const countRef = useRef<HTMLHeadingElement>(null);
@@ -447,6 +452,33 @@ export function IdentifiedResults({
     holder: CARD_HOLDER,
     move: t.keys.move,
     open: t.keys.open,
+    // ‹Espace› on a name ticks the card's box, the way the mouse does (J6); an off box says why instead.
+    ...(pick === null
+      ? {}
+      : {
+          toggle: (link: HTMLAnchorElement) => {
+            const box = link
+              .closest(CARD_HOLDER)
+              ?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+            if (box === null || box === undefined) {
+              return;
+            }
+            if (box.disabled) {
+              const note = box
+                .getAttribute("aria-describedby")
+                ?.split(" ")
+                .map((id) => document.getElementById(id)?.textContent ?? "")
+                .join(" ")
+                .trim();
+              if (note) {
+                announce(note);
+              }
+              return;
+            }
+            box.click();
+          },
+          toggleHelp: t.keys.toggle,
+        }),
   });
   // The count is told once per answer: the focus comes to it after a gesture, never on the first search.
   useEffect(() => {
@@ -520,7 +552,9 @@ export function IdentifiedResults({
       </div>
       {bar}
       {load.kind === "loading" ? null : (
-        <p className={FOOT_NOTE_CLASSES}>{t.results.noSelection}</p>
+        <p className={FOOT_NOTE_CLASSES}>
+          {campaignLinked ? t.results.noExport : t.results.noSelection}
+        </p>
       )}
     </section>
   );

@@ -684,6 +684,16 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
        where account_id = ${third.accountId}`;
   });
 
+  // J6, J8: ‹j› then ‹Espace› ticks the focused card and the bar counts it; a second ‹Espace› unticks; under a
+  // search tied to a campaign the foot says only « Aucun export. ».
+  await expect(results).toContainText(S.results.noExport);
+  await expect(results).not.toContainText(S.results.noSelection);
+  await page.keyboard.press("j");
+  await page.keyboard.press(" ");
+  await expect(bar).toContainText(P.bar.count(1));
+  await page.keyboard.press(" ");
+  await expect(bar).not.toContainText(P.bar.count(1));
+
   // Click 1: « Tout » ticks the page.
   await results.getByRole("checkbox", { name: P.bar.selectPage }).check();
   await expect(bar).toContainText(P.bar.count(3));

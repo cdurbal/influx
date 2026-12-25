@@ -5575,6 +5575,7 @@ export const messages = {
       next: "Page suivante",
       capReached:
         "Le plafond de pages est atteint : affinez la recherche pour voir les autres créateurs.",
+      noExport: "Aucun export.",
       noSelection:
         "Aucun export. Pour proposer des créateurs, ouvrez la recherche depuis une campagne puis cochez-les.",
     },
@@ -5883,6 +5884,7 @@ export const messages = {
     keys: {
       move: "Carte suivante, précédente",
       open: "Ouvrir la fiche",
+      toggle: "Cocher ou décocher",
     },
     compatible: {
       title: "Créateurs compatibles",

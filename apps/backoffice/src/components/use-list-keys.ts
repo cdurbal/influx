@@ -3,7 +3,7 @@
 // The keyboard of a list of the backoffice (17b §2.2; E16.1-S22, E16.2): ‹j› and ‹k› move the focus from link to link
 // of the table, never taken from a field nor from behind a dialog; ‹Entrée› is the link's own and ‹?› the shell's,
 // which holds the lines this hook declares to it.
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { messages } from "@/messages/fr";
 import { useScreenKeys } from "./BoShortcuts";
 import { shortcutOf, steppedIndex } from "./queue-view-model";
@@ -34,6 +34,12 @@ export type ListKeysOptions = {
    * of those controls, ‹j› and ‹k› start from that entry's link; without it, only a focused link is a starting point.
    */
   holder?: string;
+  /**
+   * ‹Espace› on the link of an entry does this to it (ticks its box); the list's own keys are unchanged without it.
+   * `toggleHelp` is the line the shell's dialog writes for it.
+   */
+  toggle?: (link: HTMLAnchorElement) => void;
+  toggleHelp?: string;
 };
 
 /** `container` holds the table: its links `a[data-entry-link]` are the rows the keys move between. */
@@ -41,7 +47,19 @@ export function useListKeys(
   container: RefObject<HTMLElement | null>,
   options: ListKeysOptions = {},
 ): void {
-  const { selector = "a[data-entry-link]", move, open, holder } = options;
+  const {
+    selector = "a[data-entry-link]",
+    move,
+    open,
+    holder,
+    toggle,
+    toggleHelp,
+  } = options;
+  const toggleRef = useRef(toggle);
+  useEffect(() => {
+    toggleRef.current = toggle;
+  });
+  const hasToggle = toggle !== undefined;
   useScreenKeys(
     move === undefined && open === undefined
       ? LIST_KEYS
@@ -49,6 +67,9 @@ export function useListKeys(
           rows: [
             [["j", "k"], move ?? t.keyRows.move],
             [["Entrée"], open ?? t.keyRows.open],
+            ...(toggleHelp === undefined
+              ? []
+              : [[["Espace"], toggleHelp] as const]),
             [["?"], t.keyRows.help],
           ],
         },
@@ -69,6 +90,21 @@ export function useListKeys(
                 isContentEditable: target.isContentEditable,
               },
       });
+      if (
+        event.key === " " &&
+        toggleRef.current !== undefined &&
+        target instanceof HTMLAnchorElement &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        document.querySelector("dialog[open]") === null &&
+        container.current?.contains(target) === true &&
+        target.matches(selector)
+      ) {
+        event.preventDefault();
+        toggleRef.current(target);
+        return;
+      }
       if (
         shortcut === null ||
         document.querySelector("dialog[open]") !== null
@@ -92,5 +128,5 @@ export function useListKeys(
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [container, selector, holder]);
+  }, [container, selector, holder, hasToggle]);
 }

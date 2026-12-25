@@ -417,6 +417,7 @@ function IdentifiedSearch({
         onPage={(page: number) => apply({ page })}
         onRetry={() => run({ ...current })}
         takeFocusRequest={takeFocusRequest}
+        campaignLinked={drawn !== null}
         pick={
           proposable === null
             ? null
