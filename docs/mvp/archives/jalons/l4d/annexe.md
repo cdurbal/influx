@@ -27,7 +27,7 @@ Planchers : T18 d) et e), T1.3, T1.6 nommés dans un titre ; aucun attendu anté
 - [x] Révélation de bout en bout — L4D-E1 vert dans la suite e2e (390/390, 2026-12-24, `run.md` § Mesures de clôture) ; T18 d) à g), T1.3, T1.6 verts en base (`pnpm test`, 4 715 cas, deux `RUD-T06` orphelins levés par la remise à zéro de la base locale).
 - [ ] Deux e-mails reçus — **ouvert** : script `--accept` non joué sur `staging`, le poste de développement n'y a aucun accès (`CLAUDE.local.md`), comme le `--decide` de L4C. Preuve locale : rejeu `--accept` vert (`run.md` § L4D-09), L4D-W1 et TM2.2 verts. À jouer par l'orchestrateur ou le fondateur : `pnpm --filter @influx/api db:staging-introduction-acceptance`.
 - [x] Relances et clôture à 7 jours constatées — L4D-X1, L4D-W2 verts ; sortie du script à horloge simulée (K3 à K8) collée dans `run.md` § L4D-09.
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, quatre éclats sous 7 min 30 — **local vert** (`run.md` § Mesures de clôture) ; **CI à constater** au push de clôture (run et durée des éclats à reporter ici). Captures de `l4d/captures/` : jamais produites (agent sans shell en U ; L4DU-6 les renvoie à la recette).
+- [x] `pnpm check` puis `pnpm test:e2e` verts ; CI du dernier commit de code verte, quatre éclats sous 7 min 30 — **local vert** (`run.md` § Mesures de clôture) ; **CI verte** au run 51668036212 (`947d561c`, 2026-12-24) : éclats navigateur 4 min 55, 3 min 48, 4 min 12 et 5 min 26 ; `staging` migré (`0430`). Captures de `l4d/captures/` : jamais produites (agent sans shell en U ; L4DU-6 les renvoie à la recette).
 
 ## Écarts, décisions ouvertes, risques
 - **D48, D78, D128 contre `17` §7.2 et `13` RG69 n° 3 :** bloc « La marque paie au total », commission et net estimé
