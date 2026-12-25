@@ -1,7 +1,7 @@
 # Exécution du jalon L4E
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | modele.md : retrait motivé, RG64, motifs personnalisés et modèles, G4-G6, file 9 par lot, routes, écrans, renvois D78 |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | retrait motivé par porte agent distincte, motif jamais à un membre ; renouvellement autorisé par un admin seul, consommé une fois ; aucun montant |
 | F | F.md | fondateur | — | — | — | à faire | questions produit ouvertes par A ; ignoré si aucune |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; retrait avant révélation seulement, motif jamais à un membre ; renouvellement par un admin aal2, consommé une fois |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; G4-G6 en vue identifiée seule ; file 9 close par un lot de l'appelant sur sa campagne |

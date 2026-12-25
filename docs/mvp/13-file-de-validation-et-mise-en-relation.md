@@ -526,6 +526,8 @@ produit 7 mises en relation, et un compte rendu qui **nomme les 3 créateurs éc
 | Le motif | **Le motif écrit par le commercial**, tel quel | Le même |
 | INFLUXX | Le **nom du commercial** qui suit l'affaire, visible et nommé | Le même |
 
+> Écart L4E (D78, `jalons/l4e/modele.md` §8) : la marque ne voit aucune fourchette tarifaire du créateur ; le créateur ne voit ni rémunération, ni devise, ni net ; l'invitation dit « Précisée par {commercial}, commission incluse » (L4D).
+
 **RG62** — L'invitation dit **ce qu'elle n'est pas** : ce n'est ni un engagement, ni une offre, ni une
 promesse de contrat. Elle dit **ce qui se passera si les deux acceptent** (§F) et **ce qui se passera
 si l'un refuse** : rien n'est révélé, rien n'est dû, l'autre partie n'apprend pas le motif.
@@ -1260,6 +1262,8 @@ exact — **pas même dans la réponse de l'API**.
 **CA35** — *Étant donné* la même proposition, *quand* le créateur ouvre son invitation, *alors* il
 voit la marque **identifiée sans aucune coordonnée directe**, la campagne, la rémunération annoncée
 avec sa devise, le **net créateur estimé en tranche** et sa mention fixe, et le motif du commercial.
+
+> Écart L4E (D78, `jalons/l4e/modele.md` §8) : ni rémunération, ni devise, ni net estimé ; le reste de CA35 tient.
 
 **CA36** — *Étant donné* une proposition refusée par le créateur, *quand* le commercial tente de la
 renouveler sur la **même** campagne, *alors* c'est refusé sauf autorisation d'un administrateur,

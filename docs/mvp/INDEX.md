@@ -424,25 +424,25 @@
 | 53 | 28 | Besoin |  |
 | 81 | 18 | Acteurs |  |
 | 99 | 56 | User stories |  |
-| 155 | 860 | Règles de gestion | RG1–RG119 |
+| 155 | 862 | Règles de gestion | RG1–RG119 |
 | 157 | 69 | ↳ A — Périmètre, vocabulaire et principes | RG1–RG71 |
 | 226 | 78 | ↳ B — L'entrée dans la file | RG9–RG88 |
 | 304 | 72 | ↳ C — L'écran de décision et la prise en charge | RG27–RG92 |
 | 376 | 72 | ↳ D — Les trois actions du commercial | RG5–RG97 |
-| 448 | 101 | ↳ E — La proposition INFLUXX | RG2–RG73 |
-| 549 | 136 | ↳ F — L'écran d'acceptation et la révélation d'identité | RG13–RG81 |
-| 685 | 78 | ↳ G — Les deux refus, qu'il ne faut jamais confondre | RG42–RG94 |
-| 763 | 58 | ↳ H — Relances, délais et expiration | RG26–RG99 |
-| 821 | 63 | ↳ I — Le cycle de vie complet d'une mise en relation | RG33–RG104 |
-| 884 | 53 | ↳ J — Alertes et supervision du commercial | RG8–RG110 |
-| 937 | 78 | ↳ K — Notifications, e-mails, leads et accessibilité | RG78–RG119 |
-| 1015 | 108 | Cas limites | RG1–RG114 |
-| 1123 | 279 | Critères d'acceptation | RG100–RG119 |
-| 1402 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
-| 1423 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
-| 1463 | 104 | Impacts | RG2–RG114 |
-| 1567 | 19 | Hors périmètre | RG11–RG61 |
-| 1586 | 23 | Questions ouvertes | RG26–RG103 |
+| 448 | 103 | ↳ E — La proposition INFLUXX | RG2–RG73 |
+| 551 | 136 | ↳ F — L'écran d'acceptation et la révélation d'identité | RG13–RG81 |
+| 687 | 78 | ↳ G — Les deux refus, qu'il ne faut jamais confondre | RG42–RG94 |
+| 765 | 58 | ↳ H — Relances, délais et expiration | RG26–RG99 |
+| 823 | 63 | ↳ I — Le cycle de vie complet d'une mise en relation | RG33–RG104 |
+| 886 | 53 | ↳ J — Alertes et supervision du commercial | RG8–RG110 |
+| 939 | 78 | ↳ K — Notifications, e-mails, leads et accessibilité | RG78–RG119 |
+| 1017 | 108 | Cas limites | RG1–RG114 |
+| 1125 | 281 | Critères d'acceptation | RG100–RG119 |
+| 1406 | 21 | Frontière avec le document `12` (messagerie à trois) | RG33–RG75 |
+| 1427 | 40 | La checklist CGU, pour le juriste | RG5–RG87 |
+| 1467 | 104 | Impacts | RG2–RG114 |
+| 1571 | 19 | Hors périmètre | RG11–RG61 |
+| 1590 | 23 | Questions ouvertes | RG26–RG103 |
 
 ## 14-pipeline-commercial.md (~28k tokens)
 
@@ -599,27 +599,27 @@
 | 230 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
 | 274 | 116 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
 | 390 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 650 | 1386 | 3. Écrans clés en détail | RG2–RG165 |
+| 650 | 1388 | 3. Écrans clés en détail | RG2–RG165 |
 | 652 | 129 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
-| 781 | 136 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
-| 917 | 107 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
-| 1024 | 158 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
-| 1182 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1268 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1328 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1391 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1452 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1541 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1620 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1664 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1712 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1818 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 1992 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 2036 | 216 | 4. Composants transverses | RG4–RG129 |
-| 2252 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2298 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2410 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
-| 2492 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
+| 781 | 138 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
+| 919 | 107 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
+| 1026 | 158 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
+| 1184 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
+| 1270 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1330 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1393 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1454 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1543 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1622 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1666 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1714 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1820 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 1994 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 2038 | 216 | 4. Composants transverses | RG4–RG129 |
+| 2254 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2300 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2412 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
+| 2494 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~70k tokens)
 

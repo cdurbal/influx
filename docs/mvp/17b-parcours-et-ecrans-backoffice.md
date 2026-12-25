@@ -843,6 +843,8 @@ visible derrière : le commercial voit encore qui il a coché.
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+> Écart L4E (D78, `jalons/l4e/modele.md` §8) : ni budget de campagne, ni tarif par créateur, ni « ⚑ » ; la ligne de campagne porte titre, marque, référence, état et échéance.
+
 **Pourquoi ce panneau satisfait les six exigences d'une action de masse sans écran supplémentaire**
 (`13` RG55, `15` RG88) :
 
