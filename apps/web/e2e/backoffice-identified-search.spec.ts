@@ -87,6 +87,42 @@ function owner(): ReturnType<typeof seedColleague> {
   return ownerOnce;
 }
 
+/**
+ * Under a campaign, the bar « Sélection » is sticky at the foot of the work area: until the area is scrolled to its end
+ * it lies over the cards, and axe measures `target-size` at the scroll position of the instant. A card's name a few
+ * pixels lower than here (the fonts of CI set it 4 px lower, run 51849919956) passes under « Proposer » and is read as
+ * a target obscured by the button. Scrolled to its end, the bar rests after the cards and covers none: the one position
+ * that does not depend on the fonts of the machine. Awaited until no card reaches into the bar.
+ */
+async function clearOfSelectionBar(
+  page: Parameters<typeof expectNoAxeViolation>[0],
+): Promise<void> {
+  const bar = page.getByRole("region", { name: S.proposal.bar.label });
+  await bar.evaluate((element) => {
+    let area = element.parentElement;
+    while (
+      area !== null &&
+      !(
+        area.scrollHeight > area.clientHeight &&
+        /auto|scroll/.test(getComputedStyle(area).overflowY)
+      )
+    ) {
+      area = area.parentElement;
+    }
+    area?.scrollTo(0, area.scrollHeight);
+  });
+  await expect
+    .poll(() =>
+      bar.evaluate((element) => {
+        const top = element.getBoundingClientRect().top;
+        return [...document.querySelectorAll("article[data-photo-card]")].every(
+          (card) => card.getBoundingClientRect().bottom <= top,
+        );
+      }),
+    )
+    .toBe(true);
+}
+
 /** A campaign waiting in queue 7 (admitted to the search), its audience country moved to the journeys' own. */
 async function campaignInCountry(
   page: Parameters<typeof submittedCampaign>[0],
@@ -495,6 +531,7 @@ test("L3G-E1, E13.1-CA01, E13.1-CA14: the marker stands while the search is read
   expect(screen).not.toContain(motive);
   expect(screen).not.toContain(author);
   expect(screen).not.toContain("lg_search_block");
+  await clearOfSelectionBar(page);
   await expectNoAxeViolation(page, "identified search blocked, 1 280", {
     wcag22: true,
   });
@@ -632,6 +669,7 @@ test("L3G-E1, E13.1-CA05: the compatible creators of a campaign open the search 
     .toEqual(["F6"]);
   const addedLine = await latestLine();
   expect(addedLine[0]?.prefill).toBe(cleared[0]?.prefill);
+  await clearOfSelectionBar(page);
   await expectNoAxeViolation(page, "identified search prefilled, 1 440", {
     wcag22: true,
   });
@@ -820,6 +858,7 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
   ]) {
     expect(text).not.toContain(word);
   }
+  await clearOfSelectionBar(page);
   await expectNoAxeViolation(
     page,
     "identified search, proposal report, 1 440",
