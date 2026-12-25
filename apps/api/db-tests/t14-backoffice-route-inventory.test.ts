@@ -212,6 +212,16 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
       reason: "L4E 03 the inventory proposes this creator for the brief",
     },
   },
+  // L4E 04: the withdrawal of a proposal, the authorisation of a renewal, the closure of queue 9 by a batch
+  "POST /v1/bo/introductions/:id/withdraw": {
+    body: { reason: "L4E 04 the inventory withdraws this proposal" },
+  },
+  "POST /v1/bo/introductions/:id/renewal": {
+    body: { reason: "L4E 04 the inventory authorises this renewal" },
+  },
+  "POST /v1/bo/team-selection/entries/:id/close-with-proposal": {
+    body: { proposalBatchId: NIL },
+  },
   "GET /v1/bo/settings/search": {},
   "GET /v1/bo/queues/verification-creators/entries": {},
   "POST /v1/bo/queues/verification-creators/entries/search": { body: {} },
@@ -821,6 +831,7 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/team-selection/entries/:id/release",
         "POST /v1/bo/team-selection/entries/:id/extend",
         "POST /v1/bo/team-selection/entries/:id/close",
+        "POST /v1/bo/team-selection/entries/:id/close-with-proposal",
       ].map((route) => [
         route,
         async () => [{ who: agent, id: await heldSelectionRequest() }],
@@ -839,6 +850,9 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/introductions/:id/reject",
         "POST /v1/bo/introductions/:id/reassign",
         "GET /v1/bo/introductions/:id/reassign-candidates",
+        // L4E 04: not a proposal of the caller's (and a held brand): one answer, the unknown one
+        "POST /v1/bo/introductions/:id/withdraw",
+        "POST /v1/bo/introductions/:id/renewal",
       ].map((route) => [
         route,
         async () => [{ who: agent, id: await heldIntroduction() }],

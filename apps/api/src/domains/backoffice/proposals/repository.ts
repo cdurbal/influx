@@ -1,7 +1,8 @@
 // Database access of the INFLUXX proposal of the backoffice (docs/mvp/13 RG51 to RG60; jalons/l4e/modele.md §3, §6;
 // migrations 0407, 0431), under influx_agent or influx_admin in aal2. Parameterised queries only (S-1).
-// - Two doors and nothing else: matching.proposal_context() (the panel's facts) and matching.open_introduction()
-//   with the origin `influx_proposal` (the batch). The caps, the causes and their order are the database's:
+// - Four doors and nothing else: matching.proposal_context() (the panel's facts), matching.open_introduction()
+//   with the origin `influx_proposal` (the batch), matching.withdraw_proposal() (RG63) and
+//   matching.authorise_proposal_renewal() (RG64, 0431). The caps, the causes and their order are the database's:
 //   nothing is counted nor decided here (fiche, « arrêt si »).
 // - The aliases of the creators named in the report are read with the agents' own rights (profiles
 //   creator_public_profiles, policy in aal2), AFTER the door: the door ends with the chain lock of the register
@@ -114,4 +115,39 @@ export async function readDailyProposalCap(
       from backoffice.operational_settings s
      where s.key = 'proposal_max_per_agent_day'`);
   return rows[0]?.cap ?? null;
+}
+
+const doorWithdrawalSchema = z.strictObject({
+  state: z.literal("withdrawn"),
+  introduction_id: z.uuid(),
+});
+
+/** matching.withdraw_proposal(): the author or an administrator, before the reveal, with a reason (RG63). */
+export async function withdrawProposal(
+  tx: Transaction,
+  introductionId: string,
+  reason: string,
+): Promise<z.infer<typeof doorWithdrawalSchema>> {
+  const rows = await tx.execute<{ answer: unknown }>(
+    sql`select matching.withdraw_proposal(${introductionId}::uuid, ${reason}::text) as answer`,
+  );
+  return doorWithdrawalSchema.parse(rows[0]?.answer);
+}
+
+const doorRenewalSchema = z.strictObject({
+  state: z.literal("authorised"),
+  renewal_id: z.uuid(),
+  introduction_id: z.uuid(),
+});
+
+/** matching.authorise_proposal_renewal(): an administrator in aal2, on a refusal of a party (RG64). */
+export async function authoriseProposalRenewal(
+  tx: Transaction,
+  introductionId: string,
+  reason: string,
+): Promise<z.infer<typeof doorRenewalSchema>> {
+  const rows = await tx.execute<{ answer: unknown }>(
+    sql`select matching.authorise_proposal_renewal(${introductionId}::uuid, ${reason}::text) as answer`,
+  );
+  return doorRenewalSchema.parse(rows[0]?.answer);
 }

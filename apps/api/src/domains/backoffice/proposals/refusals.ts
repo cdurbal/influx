@@ -48,3 +48,38 @@ export function proposalRefusalOf(error: unknown): unknown {
       return error;
   }
 }
+
+/**
+ * The refusals of the withdrawal and of the authorisation of a renewal (0431; modele §1, §2, §6):
+ *   42501 (a role, an agent at the administrator's door)       -> the 404 of an unknown address
+ *   P0002 `introduction_not_found` (unknown, not a proposal, masked, not the caller's, not refused)
+ *         -> 404, the same answer for each
+ *   55000 `introduction_state` (revealed or not approved; a renewal living or an introduction active)
+ *         -> 409 on `introduction`; any other 55000 is a fault
+ *   22023 `reason` (the reason the schema already judged) -> 400 on `reason`
+ */
+export function proposalActRefusalOf(error: unknown): unknown {
+  const detail = sqlDetailOf(error);
+  switch (sqlStateOf(error)) {
+    case "42501":
+      return new ApiError("not_found");
+    case "P0002":
+      return detail === "introduction_not_found"
+        ? new ApiError("not_found")
+        : error;
+    case "55000":
+      return detail === "introduction_state"
+        ? new ApiError("conflict", [
+            { path: "introduction", issue: "introduction_state" },
+          ])
+        : error;
+    case "22023":
+      return detail === "reason"
+        ? new RequestValidationError([
+            { path: "reason", issue: "invalid_reason" },
+          ])
+        : error;
+    default:
+      return error;
+  }
+}

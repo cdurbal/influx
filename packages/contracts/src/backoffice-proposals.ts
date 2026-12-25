@@ -143,3 +143,42 @@ export const createProposalResponseSchema = z.strictObject({
 export type CreateProposalResponse = z.infer<
   typeof createProposalResponseSchema
 >;
+
+// ---------------------------------------------------------------------------------------------
+// POST /v1/bo/introductions/:id/withdraw and …/:id/renewal (13 RG63, RG64; CA36, CA37; modele §1, §2)
+// ---------------------------------------------------------------------------------------------
+
+export const proposalIntroductionParamsSchema = z.strictObject({
+  id: z.uuid(),
+});
+export type ProposalIntroductionParams = z.infer<
+  typeof proposalIntroductionParamsSchema
+>;
+
+/**
+ * The reason of a withdrawal or of an authorisation: 10 to 1 000 characters, for the case file alone. It is
+ * never served to a member (the party that had accepted reads one neutral sentence, RG63) nor written in the
+ * register.
+ */
+export const proposalMotiveRequestSchema = z.strictObject({
+  reason: proposalReasonSchema,
+});
+export type ProposalMotiveRequest = z.infer<typeof proposalMotiveRequestSchema>;
+
+/** The author or an administrator withdraws a proposal not yet revealed (RG63). */
+export const withdrawProposalResponseSchema = z.strictObject({
+  introductionId: z.uuid(),
+  status: z.literal("withdrawn"),
+});
+export type WithdrawProposalResponse = z.infer<
+  typeof withdrawProposalResponseSchema
+>;
+
+/** An administrator authorises one new proposal of the creator on the campaign of a refusal (RG64). */
+export const authoriseRenewalResponseSchema = z.strictObject({
+  introductionId: z.uuid(),
+  renewalId: z.uuid(),
+});
+export type AuthoriseRenewalResponse = z.infer<
+  typeof authoriseRenewalResponseSchema
+>;

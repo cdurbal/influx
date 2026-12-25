@@ -103,6 +103,13 @@ function rowOf(
     headline: null,
     topics: { primary: "beauty", secondary: [] },
     coverVisual: null,
+    // L4E: the proposal facts of the row (no screen reads them yet)
+    proposal: {
+      openIntroductions: 0,
+      proposedToCampaign: null,
+      neverProposed: true,
+      declinedOnCampaign: null,
+    },
     ...overrides,
   });
 }

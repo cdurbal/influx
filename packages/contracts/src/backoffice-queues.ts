@@ -631,6 +631,19 @@ export type TeamSelectionCloseReason = z.infer<
   typeof teamSelectionCloseReasonSchema
 >;
 
+/**
+ * 0432 (l4e/modele.md §5): the reasons a closed request may CARRY: the six above, chosen by the agent at
+ * `…/close`, and `proposed`, written by `…/close-with-proposal` alone. The closure of a request already
+ * closed is read with this list; the body of `…/close` keeps the six.
+ */
+export const TEAM_SELECTION_RECORDED_CLOSE_REASONS = [
+  ...TEAM_SELECTION_CLOSE_REASONS,
+  "proposed",
+] as const;
+export const teamSelectionRecordedCloseReasonSchema = z.enum(
+  TEAM_SELECTION_RECORDED_CLOSE_REASONS,
+);
+
 /** The note of a closure `other`: 10 to 500 printable characters, once trimmed (0330). */
 export const TEAM_SELECTION_NOTE_MIN_LENGTH = 10;
 export const TEAM_SELECTION_NOTE_MAX_LENGTH = 500;
@@ -743,7 +756,7 @@ export const teamSelectionRequestSchema = z.strictObject({
     .strictObject({
       closedAt: instantSchema,
       closedBy: accountOwnerSchema.nullable(),
-      reasonCode: teamSelectionCloseReasonSchema,
+      reasonCode: teamSelectionRecordedCloseReasonSchema,
       note: z.string().nullable(),
     })
     .nullable(),
@@ -819,6 +832,17 @@ export const closeTeamSelectionRequestSchema = z
   });
 export type CloseTeamSelectionRequest = z.infer<
   typeof closeTeamSelectionRequestSchema
+>;
+
+/**
+ * POST …/entries/:id/close-with-proposal (L4E, l4e/modele.md §5, §6): the batch an INFLUXX proposal of the
+ * caller opened on the campaign of the request since the request was filed; no reason, no note (`proposed`).
+ */
+export const closeWithProposalRequestSchema = z.strictObject({
+  proposalBatchId: z.uuid(),
+});
+export type CloseWithProposalRequest = z.infer<
+  typeof closeWithProposalRequestSchema
 >;
 
 /** The closure answers with the request to open next (17b §2.6), never opened for the caller here. */

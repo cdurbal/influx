@@ -6,6 +6,9 @@
 import {
   closeTeamSelectionRequestSchema,
   TEAM_SELECTION_CLOSE_REASONS,
+  TEAM_SELECTION_RECORDED_CLOSE_REASONS,
+  closeWithProposalRequestSchema,
+  teamSelectionRequestSchema,
   teamSelectionEntriesQuerySchema,
 } from "@influx/contracts/backoffice-queues";
 import { describe, expect, it } from "vitest";
@@ -176,6 +179,32 @@ describe("L3G-10: the closure and the list of queue 9, as a closed contract (17b
         closeTeamSelectionRequestSchema.safeParse({ reasonCode }).success,
       ).toBe(false);
     }
+  });
+
+  it("L4E-04: a closed request may carry `proposed`, which the body of the closure still refuses; the closure by a batch takes a batch id and nothing else", () => {
+    expect([...TEAM_SELECTION_RECORDED_CLOSE_REASONS].sort()).toEqual(
+      [...TEAM_SELECTION_CLOSE_REASONS, "proposed"].sort(),
+    );
+    expect(
+      closeTeamSelectionRequestSchema.safeParse({ reasonCode: "proposed" })
+        .success,
+    ).toBe(false);
+    const batch = "00000000-0000-4000-8000-000000000001";
+    expect(
+      closeWithProposalRequestSchema.safeParse({ proposalBatchId: batch })
+        .success,
+    ).toBe(true);
+    for (const body of [
+      {},
+      { proposalBatchId: "not-an-id" },
+      { proposalBatchId: batch, reasonCode: "other" },
+      { proposalBatchId: batch, note: "a note of ten characters" },
+    ]) {
+      expect(closeWithProposalRequestSchema.safeParse(body).success).toBe(
+        false,
+      );
+    }
+    expect(teamSelectionRequestSchema.shape.closure).toBeDefined();
   });
 
   it("asks a note of 10 to 500 characters for `other` alone, trimmed, without a NUL character", () => {

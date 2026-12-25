@@ -14,19 +14,34 @@
 //        door journals the reach; the answer, after the COMMIT, is the 400 `proposal_batch_cap` on `creatorIds`
 //        (RG53, CA33). 409 on `campaign` (not published, RG52) or `brand` (unavailable, or held by the caller,
 //        13 RG35); 404 for a role the door refuses; 503 for a cap the base lacks.
+//   POST /v1/bo/introductions/:id/withdraw  {reason}: the author or an administrator withdraws a proposal not yet
+//        revealed, through matching.withdraw_proposal() (0431, RG63, CA37); the reason (10 to 1 000 characters)
+//        stays in the case file, never served to a member nor written in the register.
+//   POST /v1/bo/introductions/:id/renewal   {reason}: an administrator in aal2 authorises one new proposal of the
+//        creator on the campaign of a refusal, through matching.authorise_proposal_renewal() (0431, RG64, CA36).
+//        An agent gets the 404 of an address that does not exist (modele §6). For both: 404 for an unknown,
+//        masked or foreign introduction, 409 on `introduction` for a state that has passed, 400 on `reason`.
 // Nothing here counts a cap, orders a cause nor writes a table: the doors do (fiche, « arrêt si »). The answer
 // never carries an amount, a rate nor the reason of a block (04 §5.6). Every answer is `Cache-Control: no-store`.
 import {
+  authoriseRenewalResponseSchema,
   createProposalRequestSchema,
   createProposalResponseSchema,
   PROPOSAL_BATCH_CAP_ISSUE,
   proposalContextParamsSchema,
   proposalContextResponseSchema,
+  proposalIntroductionParamsSchema,
+  proposalMotiveRequestSchema,
+  withdrawProposalResponseSchema,
+  type AuthoriseRenewalResponse,
   type CreateProposalRequest,
   type CreateProposalResponse,
   type ProposalContextParams,
   type ProposalContextResponse,
   type ProposalDisabledReason,
+  type ProposalIntroductionParams,
+  type ProposalMotiveRequest,
+  type WithdrawProposalResponse,
 } from "@influx/contracts/backoffice-proposals";
 import type { ApiDatabase } from "../../db/index.ts";
 import { ApiError } from "../../platform/errors.ts";
@@ -37,18 +52,25 @@ import {
   replayableOf,
 } from "./proposals/failure-messages.ts";
 import {
+  authoriseProposalRenewal,
   openProposalBatch,
   readCreatorAliases,
   readDailyProposalCap,
   readProposalContext,
+  withdrawProposal,
   type ProposalContext,
 } from "./proposals/repository.ts";
-import { proposalRefusalOf } from "./proposals/refusals.ts";
+import {
+  proposalActRefusalOf,
+  proposalRefusalOf,
+} from "./proposals/refusals.ts";
 
 export type ProposalRoutesDependencies = { database: ApiDatabase };
 
 export const PROPOSAL_CONTEXT_ROUTE = "/v1/bo/campaigns/:id/proposal-context";
 export const PROPOSALS_ROUTE = "/v1/bo/proposals";
+export const PROPOSAL_WITHDRAW_ROUTE = "/v1/bo/introductions/:id/withdraw";
+export const PROPOSAL_RENEWAL_ROUTE = "/v1/bo/introductions/:id/renewal";
 
 /** RG52: the reason written next to the gesture when it is off; the facts are the base's. */
 function disabledReasonOf(
@@ -175,6 +197,62 @@ export function registerProposalRoutes(
         ]);
       }
       return answered;
+    },
+  );
+  app.post(
+    PROPOSAL_WITHDRAW_ROUTE,
+    {
+      schema: {
+        params: proposalIntroductionParamsSchema,
+        body: proposalMotiveRequestSchema,
+        response: { 200: withdrawProposalResponseSchema },
+      },
+    },
+    async (request, reply): Promise<WithdrawProposalResponse> => {
+      void reply.header("cache-control", "no-store");
+      const { id } = request.params as ProposalIntroductionParams;
+      const { reason } = request.body as ProposalMotiveRequest;
+      try {
+        const done = await withBackofficeSession(
+          database,
+          request,
+          reply,
+          (tx) => withdrawProposal(tx, id.toLowerCase(), reason),
+        );
+        return { introductionId: done.introduction_id, status: "withdrawn" };
+      } catch (error) {
+        throw proposalActRefusalOf(error);
+      }
+    },
+  );
+
+  app.post(
+    PROPOSAL_RENEWAL_ROUTE,
+    {
+      schema: {
+        params: proposalIntroductionParamsSchema,
+        body: proposalMotiveRequestSchema,
+        response: { 200: authoriseRenewalResponseSchema },
+      },
+    },
+    async (request, reply): Promise<AuthoriseRenewalResponse> => {
+      void reply.header("cache-control", "no-store");
+      const { id } = request.params as ProposalIntroductionParams;
+      const { reason } = request.body as ProposalMotiveRequest;
+      try {
+        const done = await withBackofficeSession(
+          database,
+          request,
+          reply,
+          (tx) => authoriseProposalRenewal(tx, id.toLowerCase(), reason),
+        );
+        return {
+          introductionId: done.introduction_id,
+          renewalId: done.renewal_id,
+        };
+      } catch (error) {
+        throw proposalActRefusalOf(error);
+      }
     },
   );
 }

@@ -535,3 +535,23 @@ export async function closeTeamSelectionRequest(
   }
   return closedAt;
 }
+
+/**
+ * search.close_team_selection_request_by_proposal() (0432, l4e/modele.md §5): the request closed by an INFLUXX
+ * proposal batch of the caller on its campaign since it was filed; reason `proposed`, no note. The refusals are
+ * the door's (team-selection-queue/refusals.ts).
+ */
+export async function closeTeamSelectionRequestByProposal(
+  tx: Transaction,
+  requestId: string,
+  proposalBatchId: string,
+): Promise<string> {
+  const rows = await tx.execute<{ closed_at: string }>(sql`
+    select to_char(search.close_team_selection_request_by_proposal(${requestId}::uuid, ${proposalBatchId}::uuid)
+                   at time zone 'UTC', ${ISO_UTC}) as closed_at`);
+  const closedAt = rows[0]?.closed_at;
+  if (closedAt === undefined) {
+    throw new Error("the closure of queue 9 by a proposal returned no instant");
+  }
+  return closedAt;
+}

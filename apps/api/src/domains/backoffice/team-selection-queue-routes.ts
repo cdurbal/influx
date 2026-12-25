@@ -15,7 +15,11 @@
 //   POST …/entries/:id/release | extend        the holder gives the request back (C3), or takes the delay again.
 //   POST …/entries/:id/close                   the closure by a reason of the closed list of 0330, the note for
 //        `other` alone (17b I13); the answer carries the request to open next (17b §2.6).
-// The rules are the database's (0330): the doors lock what they decide, check the live claim of the caller and
+//   POST …/entries/:id/close-with-proposal    (L4E, 0432) the closure by an INFLUXX proposal batch of the caller
+//        on the campaign of the request, created since it was filed (`proposalBatchId`): reason `proposed`, no
+//        note; 400 on `proposalBatchId` for any other batch, 409 on `entry` for a closed request or one without
+//        a campaign, 409 `claim` without a live claim; the answer is the one of `…/close`.
+// The rules are the database's (0330, 0432): the doors lock what they decide, check the live claim of the caller and
 // write the register in ONE transaction. This file maps their refusals to codes (team-selection-queue/
 // refusals.ts), never a trace. A request unknown, or open and of a brand the caller HOLDS (identity.accounts.
 // owner_agent_id, 15 RG36), answers the 404 of an address that does not exist (T14.3, T14.4), and is absent from
@@ -25,6 +29,7 @@
 import {
   closeTeamSelectionRequestSchema,
   closeTeamSelectionResponseSchema,
+  closeWithProposalRequestSchema,
   entryParamsSchema,
   extendEntryResponseSchema,
   openTeamSelectionResponseSchema,
@@ -35,6 +40,7 @@ import {
   teamSelectionEntriesSearchSchema,
   type CloseTeamSelectionRequest,
   type CloseTeamSelectionResponse,
+  type CloseWithProposalRequest,
   type EntryParams,
   type ExtendEntryResponse,
   type OpenTeamSelectionResponse,
@@ -62,6 +68,7 @@ import { plainTextOf } from "./team-selection-queue/plain-text.ts";
 import { teamSelectionRefusalOf } from "./team-selection-queue/refusals.ts";
 import {
   closeTeamSelectionRequest,
+  closeTeamSelectionRequestByProposal,
   extendTeamSelectionClaim,
   listTeamSelectionRequestsPage,
   nextTeamSelectionRequest,
@@ -370,6 +377,32 @@ export function registerTeamSelectionQueueRoutes(
           ),
         );
         // RUD-03 (E05-Q03): the request to open next, with its list label
+        const next = await nextTeamSelectionRequest(tx, context.accountId);
+        return { closedAt, next };
+      });
+    },
+  );
+
+  app.post(
+    `${TEAM_SELECTION_ENTRIES}/:id/close-with-proposal`,
+    {
+      schema: {
+        params: entryParamsSchema,
+        body: closeWithProposalRequestSchema,
+        response: { 200: closeTeamSelectionResponseSchema },
+      },
+    },
+    async (request, reply): Promise<CloseTeamSelectionResponse> => {
+      const requestId = (request.params as EntryParams).id.toLowerCase();
+      const body = request.body as CloseWithProposalRequest;
+      return inSession(request, reply, async (tx, context) => {
+        const closedAt = await act(tx, (savepoint) =>
+          closeTeamSelectionRequestByProposal(
+            savepoint,
+            requestId,
+            body.proposalBatchId.toLowerCase(),
+          ),
+        );
         const next = await nextTeamSelectionRequest(tx, context.accountId);
         return { closedAt, next };
       });

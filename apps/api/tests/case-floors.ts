@@ -77,7 +77,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
   // D129 (3): +1, POST /v1/open-campaigns/search
-  "tests/public-rate.test.ts": 283,
+  "tests/public-rate.test.ts": 286,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,
@@ -108,7 +108,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/tm11-identifying-fields.test.ts": 24,
   "tests/technical-alert-email.test.ts": 28,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings
-  "tests/team-selection-queue.test.ts": 11,
+  "tests/team-selection-queue.test.ts": 12,
   "tests/search-settings-reads.test.ts": 8,
   "tests/technical-alerts.test.ts": 34,
   "tests/terms-publication.test.ts": 13,

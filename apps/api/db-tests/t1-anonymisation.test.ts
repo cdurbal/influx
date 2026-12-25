@@ -3524,6 +3524,7 @@ describe("L3G-T11: L3G (commit 11): the identified view, queue 9 and the setting
     `POST ${ENTRIES}/:id/release`,
     `POST ${ENTRIES}/:id/extend`,
     `POST ${ENTRIES}/:id/close`,
+    `POST ${ENTRIES}/:id/close-with-proposal`,
     `GET ${SETTINGS}`,
   ].sort();
   /** What the identified view serves an agent of a creator, by design (D46: never the e-mail nor the references). */
@@ -3603,6 +3604,11 @@ describe("L3G-T11: L3G (commit 11): the identified view, queue 9 and the setting
           url: `${ENTRIES}/${id}/close`,
           body: { reasonCode: "duplicate" },
         },
+        {
+          method: "POST",
+          url: `${ENTRIES}/${id}/close-with-proposal`,
+          body: { proposalBatchId: randomUUID() },
+        },
       ]),
     ];
   }
@@ -3610,7 +3616,7 @@ describe("L3G-T11: L3G (commit 11): the identified view, queue 9 and the setting
   /** The route model of a request of the block: its identifier, whichever slot it fills, becomes `:id`. */
   function modelOf(request: SweepRequest): string {
     return `${request.method} ${request.url}`.replace(
-      /\/(?!v1\/|bo\/|campaigns\/entries)[^/]+\/(creator-prefill|open|release|extend|close)$/,
+      /\/(?!v1\/|bo\/|campaigns\/entries)[^/]+\/(creator-prefill|open|release|extend|close|close-with-proposal)$/,
       "/:id/$1",
     );
   }
@@ -3705,7 +3711,7 @@ describe("L3G-T11: L3G (commit 11): the identified view, queue 9 and the setting
     return raws.join("\n");
   }
 
-  it("T1.2: the nine routes of the view, queue 9 and the settings are in the inventory the sweeps walk, each with requests to send", async () => {
+  it("T1.2: the ten routes of the view, queue 9 and the settings are in the inventory the sweeps walk, each with requests to send", async () => {
     const server = app();
     const swept = await sweptRoutes(server);
     const view = swept
@@ -4225,12 +4231,16 @@ async function removeIntroduction(id: string): Promise<void> {
   });
 }
 
-describe("L4E 03: the proposal routes join the sweeps", () => {
-  it("T1.2: the panel and the batch routes of an INFLUXX proposal are in the inventory the sweeps walk, whose 401 for a member is held by proposal-routes", async () => {
+describe("L4E 03, 04: the proposal routes join the sweeps", () => {
+  it("T1.2: the panel, the batch, the withdrawal, the renewal and the closure of queue 9 by a batch are in the inventory the sweeps walk, whose 401 for a member is held by proposal-routes", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);
     for (const route of [
       "GET /v1/bo/campaigns/:id/proposal-context",
       "POST /v1/bo/proposals",
+      // L4E 04: the withdrawal, the renewal and the closure of queue 9 by a batch
+      "POST /v1/bo/introductions/:id/withdraw",
+      "POST /v1/bo/introductions/:id/renewal",
+      "POST /v1/bo/team-selection/entries/:id/close-with-proposal",
     ]) {
       expect(swept, route).toContain(route);
     }

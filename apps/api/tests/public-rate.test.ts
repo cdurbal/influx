@@ -252,6 +252,10 @@ const SESSION_ROUTES: readonly string[] = [
   // L4E 03: the panel and the batch of an INFLUXX proposal, behind the session
   "GET /v1/bo/campaigns/:id/proposal-context",
   "POST /v1/bo/proposals",
+  // L4E 04: the withdrawal, the renewal and the closure of queue 9 by a batch, behind the session
+  "POST /v1/bo/introductions/:id/withdraw",
+  "POST /v1/bo/introductions/:id/renewal",
+  "POST /v1/bo/team-selection/entries/:id/close-with-proposal",
   // RUD-04: the campaigns « Liée à » may name and the first names of the team, behind the session
   "POST /v1/bo/campaigns/linkable/search",
   "GET /v1/bo/agents",

@@ -219,6 +219,12 @@ function rowOf(creator: Creator, linked: boolean): IdentifiedCreatorRow {
       width: 1200,
       height: 900,
     },
+    proposal: {
+      openIntroductions: 0,
+      proposedToCampaign: null,
+      neverProposed: true,
+      declinedOnCampaign: null,
+    },
   };
 }
 

@@ -15,6 +15,7 @@
 //   - the journal is nominative (RG78): agent or admin, mode, campaign, filters, the exact count, one
 //     impression per row; nothing to the outbox, to `matching.*` nor to the creator (D45, RG8).
 // Accounts COMMITTED through campaign-review-kit.ts, creators through creator-search-kit.ts.
+import { creatorSearchBodySchema } from "@influx/contracts/creator-search";
 import { identifiedCreatorSearchBodySchema } from "@influx/contracts/identified-creator-search";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -72,6 +73,8 @@ const ROW_KEYS = [
   "mainAudience",
   "networks",
   "ownerAgent",
+  // L4E 04 (modele §4): the facts G4 to G6 and the refusal on the campaign, in this view alone
+  "proposal",
   "reasons",
   "refusedSectors",
   "residence",
@@ -133,6 +136,17 @@ type Row = {
   mainAudience: { country: string; sharePercent: number | null } | null;
   reasons: { code: string; params: Record<string, string> }[];
   vigilance: string | null;
+  proposal: {
+    openIntroductions: number;
+    proposedToCampaign: boolean | null;
+    neverProposed: boolean;
+    declinedOnCampaign: {
+      introductionId: string;
+      reference: string;
+      declinedAt: string | null;
+      renewalAuthorised: boolean;
+    } | null;
+  };
 };
 type Page = {
   state: string;
@@ -626,5 +640,172 @@ describe("L3G-T9 the entry closed, the cap and the journal (10 RG63, RG76, RG78;
     expect(Object.keys(identifiedCreatorSearchBodySchema.shape).sort()).toEqual(
       ["campaignId", "filters", "page", "prefillId", "sort"],
     );
+  });
+});
+
+describe("L4E-04 G4 to G6: the proposals of the creators, in the identified view alone (10 RG16, RG64; D48, D78)", () => {
+  const REASON = "L4E-04 these creators suit the brief of this campaign well";
+  const WHY = "L4E-04 the brand and the creator agreed on a second try";
+  const proposed: string[] = [];
+
+  afterAll(async () => {
+    await kit.fx.migration.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      const ids = proposed;
+      const outbox = await tx<{ id: string }[]>`
+        select outbox_event_id::text as id from matching.introduction_emails
+         where introduction_id = any(${ids}::uuid[]) and outbox_event_id is not null`;
+      await tx`delete from matching.proposal_renewals where declined_introduction_id = any(${ids}::uuid[])`;
+      await tx`delete from matching.introduction_emails where introduction_id = any(${ids}::uuid[])`;
+      await tx`delete from leads.outbox_events where id = any(${outbox.map((row) => row.id)}::bigint[])`;
+      await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
+      await tx`
+        delete from matching.proposal_quotas
+         where agent_account_id = any(${[agent.accountId, admin.accountId]}::uuid[])`;
+    });
+  });
+
+  it("filters by the load (G4), by a proposal on the campaign (G5) and by never proposed (G6), the count exact, the facts on each row; the brand's own entry refuses the three", async () => {
+    const campaign = await brandCampaign(kit.fx, kit.server, brand);
+    const [first, second] = creators;
+    if (first === undefined || second === undefined) {
+      throw new Error("no creators");
+    }
+    const sent = await kit.bo("POST", "/v1/bo/proposals", agent.session, {
+      campaignId: campaign.id,
+      creatorIds: [first.accountId, second.accountId],
+      reason: REASON,
+    });
+    expect(sent.statusCode, sent.body).toBe(200);
+    for (const line of sent.json<{ created: { introductionId: string }[] }>()
+      .created) {
+      proposed.push(line.introductionId);
+    }
+    const aliases = [first.alias, second.alias].sort();
+    const run = async (filters: object, withCampaign = true) => {
+      const response = await search(agent.session, {
+        filters: { ...HERE, ...filters },
+        ...(withCampaign ? { campaignId: campaign.id } : {}),
+      });
+      expect(response.statusCode, response.body).toBe(200);
+      return response.json() as Page;
+    };
+
+    const yes = await run({ G5: true });
+    expect(yes.total).toBe(2);
+    expect(yes.rows.map((row) => row.alias).sort()).toEqual(aliases);
+    for (const row of yes.rows) {
+      expect(row.proposal).toEqual({
+        openIntroductions: 1,
+        proposedToCampaign: true,
+        neverProposed: false,
+        declinedOnCampaign: null,
+      });
+    }
+    const no = await run({ G5: false });
+    expect(no.total).toBe(9);
+    expect(
+      no.rows.every((row) => row.proposal.proposedToCampaign === false),
+    ).toBe(true);
+    expect((await run({ G6: true })).total).toBe(9);
+    expect((await run({ G4: 0 })).total).toBe(9);
+    expect((await run({ G4: 1 })).total).toBe(11);
+    // the same filters without a campaign: the facts stay, G5 says nothing about a campaign
+    const bare = await run({ G6: true }, false);
+    expect(bare.total).toBe(9);
+    expect(bare.rows[0]?.proposal.proposedToCampaign).toBeNull();
+    // G5 and G6 together select nobody: a creator proposed to the campaign has been proposed
+    const none = await run({ G5: true, G6: true });
+    expect(none.total).toBe(0);
+
+    // the journal keeps the filters whole (RG78)
+    const lines = await journalOf(agent);
+    expect(lines.at(-1)?.filters).toMatchObject({ G5: true, G6: true });
+
+    // the entry is closed: G5 without a campaign, G4 out of 0 to 50, G6 false, a string
+    for (const [filters, withCampaign] of [
+      [{ G5: true }, false],
+      [{ G4: 51 }, true],
+      [{ G4: -1 }, true],
+      [{ G6: false }, true],
+      [{ G5: "true" }, true],
+    ] as const) {
+      const refused = await search(agent.session, {
+        filters: { ...HERE, ...filters },
+        ...(withCampaign ? { campaignId: campaign.id } : {}),
+      });
+      expect(refused.statusCode, JSON.stringify(filters)).toBe(400);
+    }
+
+    // never in the brand's entry (RG16): the strict schema refuses the three keys
+    for (const key of [{ G4: 1 }, { G5: true }, { G6: true }]) {
+      expect(
+        creatorSearchBodySchema.safeParse({ filters: { ...HERE, ...key } })
+          .success,
+        JSON.stringify(key),
+      ).toBe(false);
+    }
+    // nothing of an amount in the facts
+    expect(yes.rows.map((row) => Object.keys(row.proposal).sort())[0]).toEqual([
+      "declinedOnCampaign",
+      "neverProposed",
+      "openIntroductions",
+      "proposedToCampaign",
+    ]);
+  });
+
+  it("names the refusal of a party on the campaign by its reference, and tells when an administrator authorised a renewal", async () => {
+    const campaign = await brandCampaign(kit.fx, kit.server, brand);
+    const creator = creators[5];
+    if (creator === undefined) throw new Error("no creator");
+    const sent = await kit.bo("POST", "/v1/bo/proposals", agent.session, {
+      campaignId: campaign.id,
+      creatorIds: [creator.accountId],
+      reason: REASON,
+    });
+    expect(sent.statusCode, sent.body).toBe(200);
+    const [line] = sent.json<{
+      created: { introductionId: string; reference: string }[];
+    }>().created;
+    if (line === undefined) throw new Error("no introduction");
+    proposed.push(line.introductionId);
+    await kit.fx.migration.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        update matching.introductions
+           set status = 'rejected', rejection_reason_code = 'declined_by_party',
+               declining_side = 'creator', decline_reason_code = 'not_available',
+               declined_at = now(), declined_by_account_id = creator_account_id
+         where id = ${line.introductionId}`;
+    });
+    const rowOf = async () => {
+      const response = await search(agent.session, {
+        filters: { ...HERE, G5: true },
+        campaignId: campaign.id,
+      });
+      expect(response.statusCode, response.body).toBe(200);
+      return (response.json() as Page).rows.find(
+        (row) => row.alias === creator.alias,
+      );
+    };
+    expect((await rowOf())?.proposal).toMatchObject({
+      openIntroductions: 0,
+      proposedToCampaign: true,
+      declinedOnCampaign: {
+        introductionId: line.introductionId,
+        reference: line.reference,
+        renewalAuthorised: false,
+      },
+    });
+    const granted = await kit.bo(
+      "POST",
+      `/v1/bo/introductions/${line.introductionId}/renewal`,
+      admin.session,
+      { reason: WHY },
+    );
+    expect(granted.statusCode, granted.body).toBe(200);
+    expect(
+      (await rowOf())?.proposal.declinedOnCampaign?.renewalAuthorised,
+    ).toBe(true);
   });
 });

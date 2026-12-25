@@ -650,6 +650,11 @@ describe("L3G-T10 T14, TM12.5: the agents alone reach the queue, and an object t
       ["POST", `${ENTRIES}/${NIL}/release`, undefined],
       ["POST", `${ENTRIES}/${NIL}/extend`, undefined],
       ["POST", `${ENTRIES}/${NIL}/close`, { reasonCode: "duplicate" }],
+      [
+        "POST",
+        `${ENTRIES}/${NIL}/close-with-proposal`,
+        { proposalBatchId: NIL },
+      ],
     ] as const;
     const unknownWeb = answer(
       await kit.bo(
@@ -693,6 +698,7 @@ describe("L3G-T10 T14, TM12.5: the agents alone reach the queue, and an object t
         `POST ${ENTRIES}/:id/release`,
         `POST ${ENTRIES}/:id/extend`,
         `POST ${ENTRIES}/:id/close`,
+        `POST ${ENTRIES}/:id/close-with-proposal`,
       ].sort(),
     );
   });

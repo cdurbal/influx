@@ -5,9 +5,11 @@
 //         answer as an address that does not exist (T14.3, T14.4)
 //   55P03 (no live claim) -> 409 `claim` / `held_by_other` and the holder's name when the DETAIL is the
 //         account of the live holder (C2), else `claim_not_held`: expired, given back or never taken
-//   55000 `entry_closed` -> 409 on the path `entry`; any other 55000 is a setting the queue needs and the
+//   55000 `entry_closed` -> 409 on the path `entry`; `no_campaign` (closure by a proposal of a request without
+//         a campaign, 0432) -> 409 on `entry`; any other 55000 is a setting the queue needs and the
 //         base does not hold (claim_expiry_minutes): 503, nothing the caller can mend
-//   22023 `reason` or `note` -> 400 on `reasonCode` or `note`
+//   22023 `reason` or `note` -> 400 on `reasonCode` or `note`; `batch` (0432: not a batch of the caller on the
+//         campaign of the request since it was filed) -> 400 on `proposalBatchId`
 // Anything else is returned unchanged (a 500, whose log carries no value).
 import type { Transaction } from "../../../db/index.ts";
 import { sqlDetailOf, sqlStateOf } from "../../../db/sql-state.ts";
@@ -42,9 +44,10 @@ export async function teamSelectionRefusalOf(
       ]);
     }
     case "55000":
-      return detail === "entry_closed"
-        ? new ApiError("conflict", [{ path: "entry", issue: "entry_closed" }])
-        : new ApiError("service_unavailable");
+      if (detail === "entry_closed" || detail === "no_campaign") {
+        return new ApiError("conflict", [{ path: "entry", issue: detail }]);
+      }
+      return new ApiError("service_unavailable");
     case "22023":
       if (detail === "reason") {
         return new RequestValidationError([
@@ -54,6 +57,11 @@ export async function teamSelectionRefusalOf(
       if (detail === "note") {
         return new RequestValidationError([
           { path: "note", issue: "invalid_note" },
+        ]);
+      }
+      if (detail === "batch") {
+        return new RequestValidationError([
+          { path: "proposalBatchId", issue: "invalid_batch" },
         ]);
       }
       return error;

@@ -36,7 +36,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4E-02 (L4E-T4): the proposal facets G4, G5, G6, RG64, RG16
   "db-tests/creator-identified-search-door.test.ts": 30,
   // L3G-09 (L3G-T9): the identified search and the prefill routes of the agents, T14, TM12.3, TM12.5, T15
-  "db-tests/creator-identified-search-route.test.ts": 15,
+  "db-tests/creator-identified-search-route.test.ts": 17,
   "db-tests/campaign-prefill-route.test.ts": 7,
   "db-tests/creator-profile-parity.test.ts": 24,
   // L3F-07 (L3F-T7): the profile a brand opens and its visuals, T14, T15.2 to T15.5
@@ -186,7 +186,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4C-fix-7 (L4CS-1): +1, a colleague neither owner nor masked gets the 404 on both routes, 0424
   "db-tests/introduction-queue-decision-route.test.ts": 11,
   // L4E-03 (L4E-R1, CA30 to CA33, T1, T16): proposal panel and batch routes, causes, cap, reasons
-  "db-tests/proposal-routes.test.ts": 9,
+  "db-tests/proposal-routes.test.ts": 16,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes

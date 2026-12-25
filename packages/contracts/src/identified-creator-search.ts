@@ -64,6 +64,9 @@ export type IdentifiedProfileState = z.infer<
   typeof identifiedProfileStateSchema
 >;
 
+/** G4: the most open introductions a creator may carry for the filter to keep him (the base checks 0 to 50). */
+export const IDENTIFIED_OPEN_INTRODUCTIONS_MAX = 50;
+
 const codeSchema = z.string().regex(/^[A-Za-z0-9_]{1,64}$/);
 /** G8: the agents in charge, lowercase identifiers as the base checks them (EC-L3G-04-10). */
 const agentIdSchema = z
@@ -92,6 +95,17 @@ export const identifiedCreatorFiltersSchema =
   creatorSearchBaseFiltersSchema.extend({
     G1: list(identifiedDeclaredStatusSchema, 2).optional(),
     G2: list(identifiedProfileStateSchema, 5).optional(),
+    /** G4 (L4E, 10 RG16): at most that many open introductions, 0 to 50. Identified view only, never the brand's. */
+    G4: z
+      .number()
+      .int()
+      .min(0)
+      .max(IDENTIFIED_OPEN_INTRODUCTIONS_MAX)
+      .optional(),
+    /** G5: already proposed to the campaign of the search (true) or not (false); needs `campaignId` (400 without). */
+    G5: z.boolean().optional(),
+    /** G6: never proposed to anyone; `true` alone. */
+    G6: z.literal(true).optional(),
     G8: list(agentIdSchema, 20).optional(),
     G9: z
       .strictObject({
@@ -161,6 +175,32 @@ export const identifiedCoverVisualSchema = z.strictObject({
 });
 export type IdentifiedCoverVisual = z.infer<typeof identifiedCoverVisualSchema>;
 
+/**
+ * L4E (l4e/modele.md §4; 10 RG16, RG64): what the INFLUXX proposals say of a creator, for the cards of the
+ * identified view only. Counts, booleans and one refusal's reference: never a text, a motive nor an amount
+ * (D48, D78); the party that declined is not named (04 §5.6).
+ */
+export const identifiedProposalFactsSchema = z.strictObject({
+  /** G4: introductions open now (pending_review, in_review, approved and not yet revealed). */
+  openIntroductions: z.number().int().min(0),
+  /** G5: an INFLUXX proposal on the campaign of the search, any status; null without a campaign. */
+  proposedToCampaign: z.boolean().nullable(),
+  /** G6: no INFLUXX proposal anywhere, whatever its status. */
+  neverProposed: z.boolean(),
+  /** RG64: the latest refusal of a party on the campaign, and whether an administrator authorised a renewal. */
+  declinedOnCampaign: z
+    .strictObject({
+      introductionId: z.uuid(),
+      reference: z.string(),
+      declinedAt: z.iso.datetime().nullable(),
+      renewalAuthorised: z.boolean(),
+    })
+    .nullable(),
+});
+export type IdentifiedProposalFacts = z.infer<
+  typeof identifiedProposalFactsSchema
+>;
+
 /** A row of the identified view (modele §1): identities and exact values, the reasons of the card. */
 export const identifiedCreatorRowSchema = z.strictObject({
   accountId: z.uuid(),
@@ -202,6 +242,8 @@ export const identifiedCreatorRowSchema = z.strictObject({
   }),
   /** RUD-04 (E13-Q01): null for a storefront not published or without an approved visual. */
   coverVisual: identifiedCoverVisualSchema.nullable(),
+  /** L4E (modele §4): the facts G4 to G6 and the refusal on the campaign, served in this view alone. */
+  proposal: identifiedProposalFactsSchema,
 });
 export type IdentifiedCreatorRow = z.infer<typeof identifiedCreatorRowSchema>;
 
