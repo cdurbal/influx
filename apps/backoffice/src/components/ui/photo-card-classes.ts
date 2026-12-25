@@ -196,9 +196,11 @@ export const PHOTO_CARD_NETWORKS_CLASSES =
 
 /**
  * The alias: Manrope 700, the one link of the card, stretched over it by its `after`; the ring is drawn around the
- * whole card, under the controls laid on the photo.
+ * whole card, under the controls laid on the photo. Its box is as high as a control of the backoffice (28 px): a
+ * target of 24 px at least, whatever stands near it (WCAG 2.2 AA, 2.5.8).
  */
 export const PHOTO_CARD_LINK_CLASSES = cn(
+  "inline-flex min-h-(--size-bo-control) items-center",
   "font-display font-bold text-text-primary",
   "after:absolute after:inset-0 after:rounded-card",
   "focus-visible:outline-hidden focus-visible:after:outline-(length:--focus-ring-width)",
