@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype · Cartes du fil de campagnes au style des cartes de profils</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/keo.css">
+<script src="assets/icons.js" defer></script>
+<script src="assets/proto.js" defer></script>
+<style>
+  /* ===== Barre de filtres et bandeau (D129, déjà livrés, rappelés pour le contexte) ===== */
+  .fbar { display: flex; align-items: center; gap: var(--spacing-2); overflow-x: auto; padding-bottom: var(--spacing-1); scrollbar-width: none; }
+  .fbar::-webkit-scrollbar { display: none; }
+  .fbar__sep { flex-shrink: 0; width: var(--border-width-thin); height: 1.5rem; background: var(--color-border-default); margin: 0 var(--spacing-1); }
+  .pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: 2.5rem; border-radius: var(--radius-pill); border: var(--border-width-thin) solid var(--color-border-default); background: var(--color-surface-page); padding: 0 var(--spacing-4); font-size: var(--text-sm); white-space: nowrap; color: var(--color-text-primary); }
+  .pill .i { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+  .rhead__ctx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2) var(--spacing-4); font-size: var(--text-sm); color: var(--color-text-secondary); }
+  .inline-select { position: relative; display: inline-flex; align-items: center; }
+  .inline-select select { appearance: none; border: 0; background: transparent; color: var(--color-text-primary); font-weight: var(--font-weight-semibold); padding: var(--spacing-1) var(--spacing-6) var(--spacing-1) var(--spacing-1); border-radius: var(--radius-sm); }
+  .inline-select .i { position: absolute; right: var(--spacing-1); width: var(--size-icon-sm); height: var(--size-icon-sm); pointer-events: none; color: var(--color-text-secondary); }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+  /* ===== Grille : celle de la recherche de profils ===== */
+  .grid { display: grid; gap: var(--spacing-6) var(--spacing-5); grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+
+  /* ===== Carte photo (C31), reprise telle quelle pour la campagne ===== */
+  .pc { position: relative; display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+  .ph { position: relative; border-radius: var(--radius-card); overflow: hidden; background: var(--color-surface-raised); }
+  .ph__still { aspect-ratio: 4 / 3; width: 100%; border-radius: 0; }
+  .ph__still.visual { aspect-ratio: 4 / 3; }
+  .ph__badge { position: absolute; top: var(--spacing-3); left: var(--spacing-3); z-index: 2; display: inline-flex; align-items: center; gap: var(--spacing-2); border-radius: var(--radius-pill); background: var(--color-surface-inverse); color: var(--color-text-inverse); padding: var(--spacing-1) var(--spacing-3); font-family: var(--font-display); font-size: var(--text-xs); font-weight: var(--font-weight-bold); box-shadow: var(--shadow-sm); }
+  .ph__badge .i { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+  .ph__badge--dark { background: color-mix(in srgb, var(--color-surface-page) 82%, transparent); color: var(--color-text-primary); }
+  /* Pastilles des réseaux posées sur la photo (D129 (2) : voile de 50 %, ombre du glyphe) */
+  .ph__nets { position: absolute; right: var(--spacing-3); bottom: var(--spacing-3); z-index: 2; display: flex; gap: var(--spacing-1); }
+  .net { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-surface-page) 50%, transparent); color: var(--color-text-primary); }
+  .net svg { width: var(--size-icon-sm); height: var(--size-icon-sm); filter: drop-shadow(0 1px 2px color-mix(in srgb, #000 50%, transparent)); }
+  .pc__body { display: flex; flex-direction: column; gap: 0.125rem; }
+  .pc__l1 { display: flex; align-items: center; gap: var(--spacing-2); min-width: 0; }
+  .pc__l1 .logo-plate { width: 1.25rem; height: 1.25rem; padding: 0.125rem; border-radius: var(--radius-sm); font-size: 0.5rem; }
+  .pc__l1 .logo-plate svg { width: 100%; height: 100%; }
+  .pc__brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: var(--font-weight-bold); }
+  .pc__l1 .vf { margin-left: auto; flex-shrink: 0; width: var(--size-icon-sm); height: var(--size-icon-sm); color: var(--color-verified-text); }
+  .pc__t { font-size: var(--text-sm); color: var(--color-text-primary); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc__t::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+  .pc__t:focus-visible { outline: none; }
+  .pc:has(.pc__t:focus-visible) { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); border-radius: var(--radius-card); }
+  .pc__due { display: inline-flex; align-items: center; gap: var(--spacing-1); font-size: var(--text-sm); color: var(--color-text-primary); margin-top: var(--spacing-1); }
+  .pc__due .i { width: var(--size-icon-sm); height: var(--size-icon-sm); color: var(--color-text-secondary); }
+  .pc__due b { font-family: var(--font-display); }
+  .pc__due--soon, .pc__due--soon .i { color: var(--color-feedback-warning-text); }
+  .pc__l1 a { font-family: var(--font-display); font-weight: var(--font-weight-bold); text-decoration: none; }
+  .pc__l1 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+  .pc__aud { font-size: var(--text-sm); color: var(--color-text-primary); }
+  .pc__aud b { font-family: var(--font-display); }
+  .pc__why { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: var(--spacing-1); }
+  .pc__why b { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+  /* Carte grisée : candidatures closes (RG26), aucun lien */
+  .pc--closed .ph__still, .pc--closed .pc__body { opacity: 0.55; }
+  .pc--closed .ph__still { filter: grayscale(1); }
+
+  /* ===== Fond par défaut d'une campagne sans photo : trois propositions ===== */
+  .ph__def { position: relative; display: grid; place-items: center; overflow: hidden; background-color: var(--color-surface-raised); }
+  .ph__logo { position: relative; z-index: 1; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-card); padding: var(--spacing-2); font-size: var(--text-md); box-shadow: var(--shadow-md); }
+  .ph__logo svg { width: 100%; height: 100%; }
+  .ph__wm { display: none; }
+  /* A. Dégradé aux deux teintes de la carte + trame de points */
+  body[data-bg="a"] .ph__def {
+    background-image:
+      radial-gradient(circle, color-mix(in srgb, var(--color-text-primary) 10%, transparent) 1px, transparent 1.5px),
+      radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--v1) 50%, transparent), transparent 55%),
+      radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--v2) 40%, transparent), transparent 55%),
+      linear-gradient(160deg, var(--color-surface-hover), var(--color-surface-raised));
+    background-size: 0.875rem 0.875rem, auto, auto, auto;
+  }
+  /* B. Logo en filigrane : le logo agrandi, incliné et estompé derrière la plaque */
+  body[data-bg="b"] .ph__def { background-image: linear-gradient(160deg, var(--color-surface-hover), var(--color-surface-raised)); }
+  body[data-bg="b"] .ph__wm { display: grid; place-items: center; position: absolute; inset: -20%; rotate: -14deg; color: var(--v1); opacity: 0.18; font-family: var(--font-display); font-weight: var(--font-weight-extrabold); font-size: 7rem; letter-spacing: var(--tracking-heading); filter: blur(1px); }
+  body[data-bg="b"] .ph__wm svg { width: 62%; height: 62%; }
+  /* C. Bandes diagonales dans la teinte de la carte + halo sous la plaque */
+  body[data-bg="c"] .ph__def {
+    background-image:
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--v1) 35%, transparent), transparent 45%),
+      repeating-linear-gradient(135deg, color-mix(in srgb, var(--v1) 14%, transparent) 0 0.75rem, transparent 0.75rem 1.5rem),
+      linear-gradient(160deg, var(--color-surface-hover), var(--color-surface-raised));
+  }
+
+  /* ===== Comparaison ===== */
+  .cmp { display: grid; gap: var(--spacing-6) var(--spacing-5); grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+  .cmp__label { font-size: var(--text-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+  .note { border-radius: var(--radius-card); border: var(--border-width-thin) dashed var(--color-border-default); padding: var(--spacing-4) var(--spacing-5); font-size: var(--text-sm); color: var(--color-text-secondary); max-width: 52rem; }
+  .note ul { display: flex; flex-direction: column; gap: var(--spacing-1); margin-top: var(--spacing-2); padding-left: var(--spacing-4); list-style: disc; }
+  .note b { color: var(--color-text-primary); }
+</style>
+</head>
+<body data-default="fil" data-bg="a">
+<div class="demo" role="region" aria-label="Commandes du prototype">
+  <b>Prototype</b><span>pas un écran de production</span>
+  <label>État
+    <select id="demo-state">
+      <option value="fil">Fil des campagnes</option>
+      <option value="comparaison">Comparaison carte profil / carte campagne</option>
+    </select>
+  </label>
+  <label>Fond sans photo
+    <select id="demo-bg">
+      <option value="a">A · Dégradé et trame de points</option>
+      <option value="b">B · Logo en filigrane</option>
+      <option value="c">C · Bandes diagonales et halo</option>
+    </select>
+  </label>
+  <button id="demo-h" type="button" aria-pressed="false">Hiérarchie</button>
+</div>
+<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+
+<div class="m-shell">
+  <div class="m-col">
+    <header class="m-head"><a class="m-brand" href="#contenu">INFLUXX</a><span class="role role--creator">Espace créateur</span><button class="btn btn--secondary lg-hide" type="button">English</button></header>
+    <nav class="m-nav" aria-label="Navigation principale"><ul class="m-nav__list">
+      <li class="m-nav__cell"><a class="m-nav__link" href="proto-accueils.html#createur"><svg class="i"><use href="#i-house"/></svg><span>Accueil</span></a></li>
+      <li class="m-nav__cell"><a class="m-nav__link is-ancestor" href="#fil"><svg class="i"><use href="#i-megaphone"/></svg><span>Campagnes</span></a></li>
+      <li class="m-nav__cell"><a class="m-nav__link" href="proto-profil.html#profil"><svg class="i"><use href="#i-user-round"/></svg><span>Compte</span></a></li>
+    </ul></nav>
+    <div class="m-state"><b>Profil : Publié</b></div>
+    <footer class="m-foot"><button class="btn btn--secondary" type="button">English</button><p class="sm c2">Connecté avec lea.dumont@example.test</p></footer>
+  </div>
+
+  <main class="m-main" id="contenu">
+    <div class="m-page stack g5">
+
+      <!-- ===================== FIL ===================== -->
+      <h1 class="t-page" tabindex="-1" data-when="fil">Campagnes</h1>
+      <div class="fbar" role="group" aria-label="Filtres des campagnes" data-when="fil" data-h="1">
+        <button class="pill" type="button"><svg class="i"><use href="#i-sliders-horizontal"/></svg>Filtres</button>
+        <span class="fbar__sep" aria-hidden="true"></span>
+        <button class="pill" type="button" aria-pressed="false">Mes thématiques</button>
+        <button class="pill" type="button" aria-pressed="false">Mes réseaux</button>
+        <button class="pill" type="button">Pays<svg class="i"><use href="#i-chevron-down"/></svg></button>
+        <button class="pill" type="button" aria-pressed="false">Produit envoyé</button>
+      </div>
+      <div class="stack g1" data-when="fil" data-h="2">
+        <p class="t-card">8 campagnes ouvertes</p>
+        <div class="rhead__ctx"><label class="row g1">Tri <span class="inline-select"><select aria-label="Tri"><option>Plus récentes</option><option>Date limite proche</option></select><svg class="i"><use href="#i-chevron-down"/></svg></span></label></div>
+      </div>
+      <div class="grid" id="grid" data-when="fil" data-h="3"></div>
+      <nav class="pager" aria-label="Pages" data-when="fil"><span>Page 1 sur 3</span><span class="row g2"><button class="btn btn--secondary" type="button" disabled>Précédente</button><button class="btn btn--secondary" type="button">Suivante</button></span></nav>
+
+      <div class="note" data-when="fil">
+        <b>Ce que change la maquette</b>
+        <ul>
+          <li>Chaque campagne prend la <b>carte photo</b> de la recherche de profils : la photo en 4:3 aux coins arrondis, la pastille en haut à gauche, les réseaux en bas à droite, puis le texte <b>sous</b> la photo, sans cadre.</li>
+          <li><b>Ligne 1</b> : le logo de la marque en petit, son nom en gras et la coche « vérifiée » à droite, comme « Profil XXXX ». <b>Ligne 2</b> : le titre de la campagne, qui est le lien. <b>Lignes 3 et 4</b> : ce qui est demandé, puis le pays et la thématique. <b>Ligne 5</b> : le délai de candidature.</li>
+          <li><b>Pastille sur la photo</b> : « Plus que N jours » quand il reste 3 jours ou moins, « Nouvelle » les 3 premiers jours, « Candidatures closes » sur une carte grisée.</li>
+          <li><b>Sans photo</b> : un fond stylisé, aux teintes propres à chaque carte, et le logo de la marque au premier plan sur sa plaque claire ; sans logo, ses initiales. Trois fonds au choix dans le bandeau du prototype.</li>
+          <li>Pas de cœur : un créateur ne garde pas de campagne dans une sélection.</li>
+          <li><b>Retenu par le fondateur le 2026-12-25 (D131)</b> : cette carte, avec le fond <b>A</b>. Les fonds B et C restent visibles pour mémoire.</li>
+        </ul>
+      </div>
+
+      <!-- ===================== COMPARAISON ===================== -->
+      <h1 class="t-page" tabindex="-1" data-when="comparaison">Comparaison</h1>
+      <div class="cmp" data-when="comparaison" id="cmp"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Glyphes simplifiés des réseaux (le front a les siens, NetworkLogos) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="n-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></symbol>
+  <symbol id="n-tiktok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.5 5 5"/></symbol>
+  <symbol id="n-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></symbol>
+  <!-- Logos fictifs de marques -->
+  <symbol id="l-seve" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-3-7-7-6-12 4 0 8 2 9 6M12 21c4-2 6-6 6-11-2 0-4 1-5 3"/></symbol>
+  <symbol id="l-the" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/></symbol>
+  <symbol id="l-nord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h-6z"/><path d="M5 22l7-13 7 13"/><path d="M8.5 16h7"/></symbol>
+</svg>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var NET = { ig: ["instagram", "Instagram"], tt: ["tiktok", "TikTok"], yt: ["youtube", "YouTube"] };
+  var data = [
+    { b: "Les Fermes d'Ici", ini: "LF", v: true, photo: true, c: ["--color-data-3", "--color-data-1"], t: "Paniers de saison : 3 recettes de l'hiver", ask: "Instagram : 1 Reel, 2 stories · produit envoyé", where: "Belgique · Cuisine et gastronomie", due: 2, nets: ["ig"] },
+    { b: "Atelier Sève", logo: "l-seve", v: true, photo: false, c: ["--color-data-1", "--color-data-2"], t: "Routine éclat d'hiver : sérum à la vitamine C", ask: "Instagram : 2 Reels · produit envoyé", where: "France · Beauté", due: 9, nets: ["ig"], isNew: true },
+    { b: "Cuisine Brute", ini: "CB", photo: true, c: ["--color-role-advertiser", "--color-data-3"], t: "Série « batch cooking du dimanche »", ask: "YouTube : 1 vidéo dédiée", where: "France, Belgique · Cuisine et gastronomie", due: 14, nets: ["yt"] },
+    { b: "Maison Azur", ini: "MA", v: true, photo: false, c: ["--color-data-2", "--color-role-creator"], t: "Collection solaire 2027 : les essentiels de la plage", ask: "Instagram : 1 Reel, 3 stories · produit envoyé", where: "France, Belgique · Mode, voyage", due: 21, nets: ["ig", "tt"] },
+    { b: "Vélo Urbain", ini: "VU", v: true, photo: true, c: ["--color-data-1", "--color-data-3"], t: "À vélo pour aller au travail, tout l'hiver", ask: "TikTok : 2 vidéos courtes", where: "Belgique · Sport et loisirs", due: 26, nets: ["tt"], isNew: true },
+    { b: "Terre & Thé", logo: "l-the", photo: false, c: ["--color-data-3", "--color-role-advertiser"], t: "Infusions glacées : l'été au salon de thé", ask: "Instagram : 1 publication, 2 stories · produit envoyé", where: "Belgique · Cuisine et gastronomie", due: 34, nets: ["ig"] },
+    { b: "Brasserie du Nord", logo: "l-nord", v: true, photo: false, c: ["--color-role-creator", "--color-data-2"], t: "Bières de saison : la tournée des terrasses", ask: "Instagram : 1 Reel · TikTok : 1 vidéo courte", where: "Belgique · Gastronomie, sorties", due: 40, nets: ["ig", "tt"] },
+    { b: "Studio Lumen", ini: "SL", photo: true, c: ["--color-data-2", "--color-data-1"], t: "Lampes d'architecte : un intérieur en lumière", ask: "Instagram : 2 stories", where: "France · Maison et déco", closed: true, nets: ["ig"] }
+  ];
+  function plate(d, cls) {
+    return '<span class="logo-plate ' + (cls || "") + '" aria-hidden="true">' + (d.logo ? '<svg><use href="#' + d.logo + '"/></svg>' : d.ini) + "</span>";
+  }
+  function nets(d) {
+    return '<span class="ph__nets" aria-hidden="true">' + d.nets.map(function (n) { return '<span class="net"><svg><use href="#n-' + NET[n][0] + '"/></svg></span>'; }).join("") + "</span>";
+  }
+  function card(d, i) {
+    var style = "--v1: var(" + d.c[0] + "); --v2: var(" + d.c[1] + ")";
+    var still = d.photo
+      ? '<div class="ph__still visual" role="img" aria-label="Photo de la campagne" style="' + style + '"></div>'
+      : '<div class="ph__still ph__def" style="' + style + '"><span class="ph__wm" aria-hidden="true">' + (d.logo ? '<svg><use href="#' + d.logo + '"/></svg>' : d.ini) + "</span>" + plate(d, "ph__logo") + "</div>";
+    var badge = d.closed ? '<span class="ph__badge ph__badge--dark">Candidatures closes</span>'
+      : d.due <= 3 ? '<span class="ph__badge"><svg class="i"><use href="#i-clock"/></svg>Plus que ' + d.due + " jours</span>"
+      : d.isNew ? '<span class="ph__badge ph__badge--dark"><svg class="i"><use href="#i-sparkles"/></svg>Nouvelle</span>' : "";
+    var title = d.closed ? '<p class="pc__t" id="c' + i + '">' + d.t + "</p>" : '<a class="pc__t" id="c' + i + '" href="proto-campagnes-createur.html#fiche">' + d.t + "</a>";
+    var due = d.closed ? "" : '<p class="pc__due' + (d.due <= 3 ? " pc__due--soon" : "") + '"><svg class="i"><use href="#i-' + (d.due <= 3 ? "triangle-alert" : "clock") + '"/></svg>Candidatures : ' + (d.due <= 3 ? "plus que " : "") + "<b>" + d.due + " jours</b></p>";
+    return '<article class="pc' + (d.closed ? " pc--closed" : "") + '" aria-labelledby="c' + i + '"><div class="ph">' + badge + still + nets(d) + "</div>" +
+      '<div class="pc__body"><div class="pc__l1">' + plate(d) + '<span class="pc__brand">' + d.b + "</span>" + (d.v ? '<svg class="i vf" role="img" aria-label="Marque vérifiée"><use href="#i-badge-check"/></svg>' : "") + "</div>" +
+      title + '<p class="sm c2">' + d.ask + '</p><p class="sm c2">' + d.where + "</p>" + due + "</div></article>";
+  }
+  document.getElementById("grid").innerHTML = data.map(card).join("");
+
+  // Comparaison : la carte d'un profil (recherche des marques) à côté de deux cartes de campagne
+  var profile = '<article class="pc" aria-labelledby="pp"><div class="ph"><span class="ph__badge"><svg class="i"><use href="#i-badge-check"/></svg>Audience vérifiée</span>' +
+    '<div class="ph__still visual" role="img" aria-label="Visuel du portfolio" style="--v1: var(--color-data-1); --v2: var(--color-data-3)"></div>' + nets({ nets: ["ig", "tt"] }) + "</div>" +
+    '<div class="pc__body"><div class="pc__l1"><a id="pp" href="proto-profil-anonyme.html">Profil KC8MFQ</a><span class="row g1" aria-hidden="true" style="color: var(--color-text-secondary)"><svg class="i i--sm"><use href="#n-instagram"/></svg><svg class="i i--sm"><use href="#n-tiktok"/></svg></span><svg class="i vf" role="img" aria-label="Profil vérifié"><use href="#i-badge-check"/></svg></div>' +
+    '<p class="sm" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">Cuisine végétale de saison, recettes simples pour toute la famille</p><p class="sm c2">Cuisine · Famille · Belgique</p>' +
+    '<p class="pc__aud">Instagram · <b>10–50 k</b> abonnés</p><p class="pc__why"><b>Proposé car</b> thématique principale Cuisine</p></div></article>';
+  document.getElementById("cmp").innerHTML =
+    '<div class="stack g2"><p class="cmp__label">Recherche de profils (marque) — référence</p>' + profile + "</div>" +
+    '<div class="stack g2"><p class="cmp__label">Campagne avec photo</p>' + card(data[0], 90) + "</div>" +
+    '<div class="stack g2"><p class="cmp__label">Campagne sans photo, avec logo</p>' + card(data[1], 91) + "</div>" +
+    '<div class="stack g2"><p class="cmp__label">Campagne sans photo ni logo</p>' + card(data[3], 92) + "</div>";
+
+  var bg = document.getElementById("demo-bg");
+  bg.addEventListener("change", function () { document.body.setAttribute("data-bg", bg.value); });
+});
+</script>
+</body>
+</html>

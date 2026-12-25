@@ -141,6 +141,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D128 | Écran 23 (demande de mise en relation, candidature, suivi) : retrait avant validation, motif 1 à 1 000 caractères, motif de refus obligatoire, aucun délai de carence, signal de coordonnées, une seule validation commerciale | Tranchée 2026-12-22 (fondateur, délégation à Claude) ; texte des CGU reste à valider par le juriste, avant `production`. | § D128 |
 | D129 | Recette UI 2026-12-23 : logos réseaux près de « Profil XXXX », pastilles photo plus transparentes, recherche de campagnes créateur façon M4 | Tranchée 2026-12-23 (fondateur) : avance EC-L3D-2, RU-35 ; amende D87 (a). | § D129 |
 | D130 | E-mails `intro.*` : un seul lien, la page de détail sur le site public ; noms lus par le worker après révélation seulement | Tranchée 2026-12-24 (fondateur) : amende D69 (2) hors `intro.*` ; politique I-4 de `influx_intro_owner` hors session, contexte `0429` exécuté par le worker seul. | § D130 |
+| D131 | Cartes du fil de campagnes (C48) au style des cartes photo de profils ; sans photo, fond stylisé A et logo au premier plan | Tranchée 2026-12-25 (fondateur) : maquette `proto-cartes-campagnes.html` ; amende D99 (carte C48) | § D131 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

@@ -1889,6 +1889,25 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 **Échéance** : aucune.
 
+## D131 — Cartes du fil de campagnes au style des cartes photo de la recherche de profils
+
+**Sujet** : **la carte C48 du fil de campagnes du créateur (E08.1)**, demandée le 2026-12-25 : « identique en style » à la carte photo C31 de la recherche de profils ; sans photo, une image stylisée par défaut avec le logo de la marque au premier plan.
+
+**Arbitre** : **Fondateur** (2026-12-25, maquette validée)
+
+**Statut** : **Tranchée 2026-12-25 (Fondateur)**
+
+**Retenue** (la maquette `docs/audit-ux-ui/prototypes/proto-cartes-campagnes.html` fait foi, D109) :
+1. **Anatomie de C31** : photo en 4:3 aux coins de carte, sans cadre autour de la carte ; pastille en haut à gauche ; pastilles des réseaux demandés en bas à droite (voile de 50 %, D129 (2)) ; texte sous la photo. **Pas de cœur** : un créateur ne garde pas de campagne dans une sélection.
+2. **Lignes** : (1) petit logo de la marque (plaque de 20 px), nom de la marque en gras, coche « vérifiée » poussée à droite, comme « Profil XXXX » ; (2) titre de la campagne, seul lien de la carte, étiré sur la carte, deux lignes au plus ; (3) ce qui est demandé ; (4) pays et thématique ; (5) délai de candidature, en teinte d'avertissement à 3 jours ou moins.
+3. **Pastille sur la photo** : « Plus que N jours » (3 jours ou moins), sinon « Nouvelle » (publiée depuis 3 jours au plus, `publishedOn`), sinon aucune ; carte grisée (RG26) : « Candidatures closes », aucun lien.
+4. **Sans photo** : fond stylisé **A** (dégradé aux deux teintes propres à la carte et trame de points), le logo de la marque au premier plan sur sa plaque claire (72 px, coins de carte, ombre) ; sans logo, ses initiales. Teintes tirées des séries de données de la charte, choisies de façon stable par campagne. Variantes B et C de la maquette écartées.
+5. **Aucun montant** (D48, D78) ; aucune donnée nouvelle : la carte de l'API porte déjà la photo, le logo, le badge, les réseaux, le délai et `publishedOn`.
+
+**Conséquences** : front seul (`FeedCard` C48 et ses usages : fil créateur, aperçu de la marque), jetons du fond par défaut (KEO, `20` §11), comparaison visuelle `E08.1:fil`, `11` (carte du fil).
+
+**Échéance** : aucune.
+
 ## D130 — E-mails de mise en relation : un seul lien, la page de détail ; noms lus par le worker après révélation
 
 **Sujet** : **ce que le worker lit et écrit dans les e-mails `intro.*`** (L4D ligne 04 : `13` RG78 exige les deux noms, le commercial, une adresse INFLUXX pour lui répondre et un lien ; D69 (2) refusait tout lien, et hors session de membre aucune politique ne laissait lire le nom de la marque)
