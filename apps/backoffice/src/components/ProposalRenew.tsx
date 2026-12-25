@@ -1,7 +1,7 @@
 "use client";
 
 // « Autoriser » on the card of a creator whose proposal a party declined on this campaign (docs/mvp/13 RG64, CA36;
-// jalons/l4e/modele.md §2, §7; L4E-07): the administrator's alone (the base refuses an agent, the API answers him the
+// archives/jalons/l4e/modele.md §2, §7; L4E-07): the administrator's alone (the base refuses an agent, the API answers him the
 // 404 of an address that does not exist, D84: one administrator, no peer), with a compulsory reason that is journaled.
 // The sentence of the refusal stays under the card either way; once authorised, the search is read again and the box
 // can be ticked. A refusal of the API is a sentence; the focus returns to this button when the dialog closes.

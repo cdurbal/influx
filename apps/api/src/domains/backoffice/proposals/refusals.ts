@@ -1,5 +1,5 @@
 // The refusals of the doors of the INFLUXX proposal (0407, 0431), as the API answers them (docs/mvp/13 RG35,
-// RG52, RG53; jalons/l4e/modele.md §6; l4e fiche invariants 1, 2, 6). The database says each refusal by its
+// RG52, RG53; archives/jalons/l4e/modele.md §6; l4e fiche invariants 1, 2, 6). The database says each refusal by its
 // SQLSTATE, its MESSAGE and its DETAIL; this file reads them and never a value:
 //   42501 `conflict_of_interest` (the caller holds the brand's account, 13 RG35) -> 409 on `brand`
 //   42501 anything else (a role, `forbidden`, `introduction_forbidden`)            -> the 404 of an unknown address

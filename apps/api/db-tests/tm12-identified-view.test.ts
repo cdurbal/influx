@@ -74,6 +74,11 @@ const VIEW_ROUTES: readonly {
     url: `${ENTRIES}/:id/close`,
     body: { reasonCode: "duplicate" },
   },
+  {
+    method: "POST",
+    url: `${ENTRIES}/:id/close-with-proposal`,
+    body: { proposalBatchId: randomUUID() },
+  },
   { method: "GET", url: SETTINGS },
 ];
 
@@ -545,7 +550,7 @@ describe("L3G-T11 TM12.5 on the routes, TM12.3, T14 (fiche invariants 2, 7, 14)"
         ),
       ]);
     }
-    // queue 9: a request unknown, and one of a brand the caller holds, on the four routes of an entry
+    // queue 9: a request unknown, and one of a brand the caller holds, on the five routes of an entry
     for (const route of VIEW_ROUTES.filter((found) =>
       found.url.startsWith(`${ENTRIES}/:id/`),
     )) {
@@ -578,7 +583,7 @@ describe("L3G-T11 TM12.5 on the routes, TM12.3, T14 (fiche invariants 2, 7, 14)"
       expect(got.status, label).toBe(404);
       expect(got, label).toEqual(unknownBackoffice);
     }
-    expect(refusals).toHaveLength(8 + 2 + 8 + 4);
+    expect(refusals).toHaveLength(8 + 2 + 10 + 4);
     // a refusal wrote no journal line, no prefill, no claim nor closure, no request, nothing to the outbox
     expect(await writtenByTheView()).toEqual(before);
     // the same campaigns and requests, asked as a creator or a brand on the web surface: the same answer

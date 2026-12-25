@@ -1,4 +1,4 @@
-// The pure parts of the INFLUXX proposal screen (docs/mvp/13 RG52 to RG60; 17b §3.2; jalons/l4e/modele.md §6, §7;
+// The pure parts of the INFLUXX proposal screen (docs/mvp/13 RG52 to RG60; 17b §3.2; archives/jalons/l4e/modele.md §6, §7;
 // L4E-05): who is picked and how many (the cap is the base's, read in the context), the state of the bar, the words
 // of the reason's counter, the body of the one request, the report of what left and what did not (the words of the
 // causes are the API's, RG60), and the sentence of a refused send. No rule is decided here: the caps, the causes and

@@ -1,4 +1,4 @@
-// The words of the creators left out of an INFLUXX proposal (docs/mvp/13 RG60; jalons/l4e/modele.md §6), in both
+// The words of the creators left out of an INFLUXX proposal (docs/mvp/13 RG60; archives/jalons/l4e/modele.md §6), in both
 // languages, from INFLUXX's translation files (src/locales/<language>/proposal-failures.json). The cause is
 // the base's (0407, 0431); this file only words it. A block is never motivated nor attributed (04 §5.6): the
 // sentence of `party_block` carries neither the reason nor who placed it. Nothing here is an amount (D48, D78).

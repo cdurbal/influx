@@ -1,5 +1,5 @@
 // The INFLUXX proposal of the backoffice, « proposer à plusieurs créateurs » (docs/mvp/13 RG51 to RG61, CA27 to
-// CA33; 17b §3.2; 18 L4E-R1, T1, T16; jalons/l4e/modele.md §3, §6; l4e fiche invariants 1 to 8, 13). Backoffice
+// CA33; 17b §3.2; 18 L4E-R1, T1, T16; archives/jalons/l4e/modele.md §3, §6; l4e fiche invariants 1 to 8, 13). Backoffice
 // surface: the aal2 guard of server.ts runs first, then each handler reads and writes through the session of the
 // request (agent and admin alike); a member never reaches these routes.
 //   GET  /v1/bo/campaigns/:id/proposal-context  the panel's facts through matching.proposal_context() (0431): the

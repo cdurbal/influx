@@ -780,6 +780,8 @@ sont dans une `<ul>`, chacune avec un libellé écrit et un pictogramme `aria-hi
 
 ### 3.2 La proposition INFLUXX — l'écran le plus important du backoffice
 
+*Amendé par L4E (2026-12-25, D78, D48) : livré sans tarif ni « ⚑ » dans le panneau, ni rémunération ni net côté créateur ; motif lu tel quel par la marque et le créateur, avertissement dans le panneau ; aperçu borné par le plafond du jour.*
+
 > **C'est le geste métier central** (`13` §E, **A3bis**). Il doit être **au moins aussi rapide qu'un
 > coup de fil**. S'il est plus lent, le commercial reprendra son téléphone et la trace n'existera
 > pas — et sans trace, il n'y a ni preuve d'intermédiation, ni commission défendable.
@@ -843,7 +845,7 @@ visible derrière : le commercial voit encore qui il a coché.
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-> Écart L4E (D78, `jalons/l4e/modele.md` §8) : ni budget de campagne, ni tarif par créateur, ni « ⚑ » ; la ligne de campagne porte titre, marque, référence, état et échéance.
+> Écart L4E (D78, `archives/jalons/l4e/modele.md` §8) : ni budget de campagne, ni tarif par créateur, ni « ⚑ » ; la ligne de campagne porte titre, marque, référence, état et échéance.
 
 **Pourquoi ce panneau satisfait les six exigences d'une action de masse sans écran supplémentaire**
 (`13` RG55, `15` RG88) :
@@ -917,6 +919,8 @@ caractères est relié au champ par `aria-describedby`, jamais par la seule coul
 ---
 
 ### 3.3 La recherche de créateurs en vue identifiée
+
+*Amendé par L4E (2026-12-25) : cases de sélection (20 au plus), barre de sélection et facettes G4 à G6 (`10` RG16) livrées en vue identifiée seulement ; G7 non livré.*
 
 *(RUC-B §6.6, 2026-11-28, livré par `RUC-07` ; remplace la colonne de facettes du schéma.)* Une barre de filtres
 (pastille « Filtres » avec le compte des critères appliqués, une pastille retirable par critère) ouvre un dialogue qui

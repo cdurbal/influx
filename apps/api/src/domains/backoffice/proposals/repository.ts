@@ -1,4 +1,4 @@
-// Database access of the INFLUXX proposal of the backoffice (docs/mvp/13 RG51 to RG60; jalons/l4e/modele.md §3, §6;
+// Database access of the INFLUXX proposal of the backoffice (docs/mvp/13 RG51 to RG60; archives/jalons/l4e/modele.md §3, §6;
 // migrations 0407, 0431), under influx_agent or influx_admin in aal2. Parameterised queries only (S-1).
 // - Four doors and nothing else: matching.proposal_context() (the panel's facts), matching.open_introduction()
 //   with the origin `influx_proposal` (the batch), matching.withdraw_proposal() (RG63) and

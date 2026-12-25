@@ -189,7 +189,7 @@ export function joinedCreatorsOf(
   }));
 }
 
-// --- The proposal (L4E-06; 13 RG51; jalons/l4e/modele.md §5, §7) ------------------------------------------------
+// --- The proposal (L4E-06; 13 RG51; archives/jalons/l4e/modele.md §5, §7) ------------------------------------------------
 
 /**
  * The search of the campaign of the request, opened with the request (`&demande=`): the send of the panel closes the

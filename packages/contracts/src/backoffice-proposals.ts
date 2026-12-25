@@ -1,5 +1,5 @@
 // Contract of the INFLUXX proposal of the backoffice (docs/mvp/13 RG51 to RG61, CA27 to CA33; 17b §3.2;
-// jalons/l4e/modele.md §3, §6; l4e fiche invariants 1 to 8, 13). Shared by apps/api and apps/backoffice.
+// archives/jalons/l4e/modele.md §3, §6; l4e fiche invariants 1 to 8, 13). Shared by apps/api and apps/backoffice.
 // - GET /v1/bo/campaigns/:id/proposal-context: the panel's facts, read in base (the campaign, the caps, what is
 //   left today), never a budget, an amount, a rate nor a band (D48, D78).
 // - POST /v1/bo/proposals: N creators of one published campaign, one reason, a closed report by creator: what

@@ -299,7 +299,7 @@ géographique ouverte côté créateur est **F20 (pays + mobilité)**.
 > comptant au moins 5 profils publiés apparaissent dans la liste de choix**, les autres étant
 > absentes sans message ni compteur, faute de quoi la liste déroulante devient elle-même un oracle.
 
-**RG16 — FACETTES RÉSERVÉES À LA VUE COMMERCIALE** (inutiles ou dangereuses côté marque) :
+**RG16 — FACETTES RÉSERVÉES À LA VUE COMMERCIALE** (inutiles ou dangereuses côté marque) : *(L4E, `0432` : G4 à G6 livrés en vue identifiée seulement ; G7 non livré, il attend des données.)*
 
 | # | Facette commerciale | Source | Pourquoi elle ne sort jamais côté marque |
 |---|---|---|---|

@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/l4e-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -155,7 +152,7 @@
 | 2078 | 41 | 10. Ce qui sort de mon périmètre |  |
 | 2119 | 17 | 11. Mises à jour attendues dans les autres documents |  |
 
-## 04-modele-de-donnees-mvp.md (~170k tokens)
+## 04-modele-de-donnees-mvp.md (~171k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -167,27 +164,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 243 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 811 | 4990 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 811 | 4991 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 813 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1261 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1542 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1709 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
 | 2159 | 343 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
-| 2502 | 968 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3470 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4618 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4983 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5364 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5758 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5801 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 6008 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6290 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6328 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6464 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6629 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6841 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 7018 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7054 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 2502 | 969 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
+| 3471 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4619 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4984 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5365 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5759 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5802 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 6009 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6291 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6329 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6465 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6630 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6842 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7019 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7055 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -599,27 +596,27 @@
 | 230 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
 | 274 | 116 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
 | 390 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 650 | 1388 | 3. Écrans clés en détail | RG2–RG165 |
+| 650 | 1392 | 3. Écrans clés en détail | RG2–RG165 |
 | 652 | 129 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
-| 781 | 138 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
-| 919 | 107 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
-| 1026 | 158 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
-| 1184 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1270 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1330 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1393 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1454 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1543 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1622 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1666 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1714 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1820 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 1994 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 2038 | 216 | 4. Composants transverses | RG4–RG129 |
-| 2254 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2300 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2412 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
-| 2494 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
+| 781 | 140 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
+| 921 | 109 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
+| 1030 | 158 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
+| 1188 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
+| 1274 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1334 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1397 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1458 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1547 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1626 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1670 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1718 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1824 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 1998 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 2042 | 216 | 4. Composants transverses | RG4–RG129 |
+| 2258 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2304 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2416 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
+| 2498 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~70k tokens)
 
@@ -690,7 +687,7 @@
 | 969 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1086 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~30k tokens)
+## 21-plan-de-developpement.md (~31k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -702,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 187 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 192 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

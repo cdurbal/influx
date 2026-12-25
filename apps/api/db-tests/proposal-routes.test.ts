@@ -1,4 +1,4 @@
-// L4E-03 (jalons/l4e/03.md; l4e/modele.md §3, §6; 13 RG35, RG51 to RG61; CA27 to CA33; 18 L4E-R1, T16): the
+// L4E-03 (archives/jalons/l4e/03.md; l4e/modele.md §3, §6; 13 RG35, RG51 to RG61; CA27 to CA33; 18 L4E-R1, T16): the
 // INFLUXX proposal through fastify.inject(), straight to apps/api, the doors of 0407 and 0431 behind it, as
 // agents and admins of a backoffice session in aal2:
 //   - the context of the panel: the campaign, the caps and what is left today, read in base; the gesture off

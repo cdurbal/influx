@@ -1,4 +1,4 @@
-// L4E-07 (docs/mvp/13 RG63, RG64, CA36, CA37; jalons/l4e/modele.md §1, §2, §7): the pure parts of the two acts on an
+// L4E-07 (docs/mvp/13 RG63, RG64, CA36, CA37; archives/jalons/l4e/modele.md §1, §2, §7): the pure parts of the two acts on an
 // INFLUXX proposal, without a browser. « Retirer » is drawn for a validated proposal whose identities are not revealed,
 // the staff reads when and why once it is withdrawn, a revealed proposal says it is too late and the others draw
 // nothing; a 404 and a 409 are different sentences, a refused reason and a service that does not answer say their own

@@ -1,6 +1,6 @@
 "use client";
 
-// The panel of the proposal (17b §3.2; 13 RG52 to RG60; jalons/l4e/modele.md §6, §7): a non-modal `<dialog>` of 480 px
+// The panel of the proposal (17b §3.2; 13 RG52 to RG60; archives/jalons/l4e/modele.md §6, §7): a non-modal `<dialog>` of 480 px
 // on the right of the work area, so that the search stays readable and the selection editable behind it. Its content:
 // the campaign, the creators picked (aliases only, D45), the ceilings, the reason (counter tied by `aria-describedby`),
 // a folded « Personnaliser », the box « ce qui va se passer », and the send. `Échap` closes it and keeps everything typed

@@ -1,4 +1,4 @@
-// L4E-01 (L4E-T1 to L4E-T3, TM3.4; jalons/l4e/01.md; l4e/modele.md §1, §2, §3; 13 RG35, RG52 to RG64;
+// L4E-01 (L4E-T1 to L4E-T3, TM3.4; archives/jalons/l4e/01.md; l4e/modele.md §1, §2, §3; 13 RG35, RG52 to RG64;
 // CA36, CA37; D48, D78, D84): the proposal of INFLUXX after 0431.
 // - The withdrawal of a proposal with a reason, before its reveal, by its owner agent or an admin;
 //   one answer P0002 for anything foreign, 55000 once revealed or closed; the reason in the case file

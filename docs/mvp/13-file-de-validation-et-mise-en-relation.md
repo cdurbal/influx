@@ -466,7 +466,7 @@ table. Un **plafond journalier par commercial** existe également — **60 propo
 paramètre en table — pour que la proposition reste un rapprochement réfléchi et non un envoi de
 masse. Chaque atteinte de plafond est journalisée.
 
-**RG54** — **Le parcours d'envoi tient en trois clics, à partir d'une sélection faite** :
+**RG54** *(écrit par `0431` et `0432`, L4E ; D78 : ni tarif ni « ⚑ » dans le panneau, ni rémunération ni net côté créateur)* — **Le parcours d'envoi tient en trois clics, à partir d'une sélection faite** :
 
 | Clic | Geste | Ce qui s'affiche |
 |---|---|---|
@@ -526,18 +526,18 @@ produit 7 mises en relation, et un compte rendu qui **nomme les 3 créateurs éc
 | Le motif | **Le motif écrit par le commercial**, tel quel | Le même |
 | INFLUXX | Le **nom du commercial** qui suit l'affaire, visible et nommé | Le même |
 
-> Écart L4E (D78, `jalons/l4e/modele.md` §8) : la marque ne voit aucune fourchette tarifaire du créateur ; le créateur ne voit ni rémunération, ni devise, ni net ; l'invitation dit « Précisée par {commercial}, commission incluse » (L4D).
+> Écart L4E (D78, `archives/jalons/l4e/modele.md` §8) : la marque ne voit aucune fourchette tarifaire du créateur ; le créateur ne voit ni rémunération, ni devise, ni net ; l'invitation dit « Précisée par {commercial}, commission incluse » (L4D).
 
 **RG62** — L'invitation dit **ce qu'elle n'est pas** : ce n'est ni un engagement, ni une offre, ni une
 promesse de contrat. Elle dit **ce qui se passera si les deux acceptent** (§F) et **ce qui se passera
 si l'un refuse** : rien n'est révélé, rien n'est dû, l'autre partie n'apprend pas le motif.
 
-**RG63** — **Le commercial peut retirer une proposition tant qu'elle n'est pas révélée**, avec un
+**RG63** *(écrit par `0431`, L4E ; motif jamais lu par un membre)* — **Le commercial peut retirer une proposition tant qu'elle n'est pas révélée**, avec un
 motif. Elle passe en `withdrawn` ; les parties qui avaient déjà accepté sont informées d'une phrase
 neutre — « INFLUXX a retiré cette proposition » — sans autre détail. C'est la **réversibilité annoncée
 avant l'exécution** exigée au RG55.
 
-**RG64** — **Une proposition refusée par une partie ne peut pas être renouvelée sur la même
+**RG64** *(écrit par `0431`, L4E ; autorisation d'un administrateur seul, consommée une fois)* — **Une proposition refusée par une partie ne peut pas être renouvelée sur la même
 campagne**, sauf autorisation d'un administrateur, motivée et journalisée. Sur une **autre** campagne,
 une nouvelle proposition est libre. Sans cette règle, la proposition devient du harcèlement, et le
 créateur cesse de répondre — ce qui détruit le déclencheur le plus rentable des trois.
@@ -1263,7 +1263,7 @@ exact — **pas même dans la réponse de l'API**.
 voit la marque **identifiée sans aucune coordonnée directe**, la campagne, la rémunération annoncée
 avec sa devise, le **net créateur estimé en tranche** et sa mention fixe, et le motif du commercial.
 
-> Écart L4E (D78, `jalons/l4e/modele.md` §8) : ni rémunération, ni devise, ni net estimé ; le reste de CA35 tient.
+> Écart L4E (D78, `archives/jalons/l4e/modele.md` §8) : ni rémunération, ni devise, ni net estimé ; le reste de CA35 tient.
 
 **CA36** — *Étant donné* une proposition refusée par le créateur, *quand* le commercial tente de la
 renouveler sur la **même** campagne, *alors* c'est refusé sauf autorisation d'un administrateur,

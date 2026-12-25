@@ -1,4 +1,4 @@
-// L4E-05 (docs/mvp/13 RG52 to RG60; 17b §3.2; jalons/l4e/modele.md §6, §7): the pure parts of the proposal screen,
+// L4E-05 (docs/mvp/13 RG52 to RG60; 17b §3.2; archives/jalons/l4e/modele.md §6, §7): the pure parts of the proposal screen,
 // without a browser. The selection is counted against the cap the base gives (never one of the screen), « Tout » acts on
 // the page it is given and leaves the other pages alone, a pair that cannot be ticked is never added, the bar says why it
 // is off, the reason is judged on its trimmed length, the request is the closed body of the contract, and the report names

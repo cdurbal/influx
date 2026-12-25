@@ -1,6 +1,6 @@
 "use client";
 
-// The dialog of the two acts on an INFLUXX proposal that ask a reason (docs/mvp/13 RG63, RG64; jalons/l4e/modele.md §1,
+// The dialog of the two acts on an INFLUXX proposal that ask a reason (docs/mvp/13 RG63, RG64; archives/jalons/l4e/modele.md §1,
 // §2; L4E-07): the consequence is written before the gesture, the reason is compulsory (10 to 1 000 characters, counted
 // as the base counts them, the server having the last word), a refusal is a sentence under the field and the typed
 // reason stays. The dialog is the page's piece: it asks, the page acts (`onConfirm`), and the focus goes back to the

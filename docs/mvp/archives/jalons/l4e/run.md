@@ -19,4 +19,4 @@
 | fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | fait | reasonHint et personalWarning(alias): lu tel quel par la marque et le créateur, quatre interdits |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | L4E-R1/R2/U1 en tête des titres ; S1 prouve J4 (Échap/✕/Annuler inertes en vol) et J1 pied collant à 500 px ; panneau reste ouvert |
 | F2 | F2.md | fondateur | — | — | — | ignoré | reliquat (fondateur : approuvé sans durée mesurée) |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | pnpm check et e2e 394/394 verts ; TM12.3 +close-with-proposal ; reliquat 21 §8 ; attestation I-4 a part |

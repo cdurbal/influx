@@ -5579,7 +5579,7 @@ export const messages = {
       noSelection:
         "Aucun export. Pour proposer des créateurs, ouvrez la recherche depuis une campagne puis cochez-les.",
     },
-    /** L4E-05 (13 RG52 to RG60; 17b §3.2; jalons/l4e/modele.md §7): the selection, the panel of the proposal and its report. */
+    /** L4E-05 (13 RG52 to RG60; 17b §3.2; archives/jalons/l4e/modele.md §7): the selection, the panel of the proposal and its report. */
     proposal: {
       bar: {
         label: "Sélection",

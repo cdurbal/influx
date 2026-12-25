@@ -1,6 +1,6 @@
 "use client";
 
-// « Retirer la proposition » on the file of an INFLUXX proposal (docs/mvp/13 RG63, CA37; jalons/l4e/modele.md §1, §7;
+// « Retirer la proposition » on the file of an INFLUXX proposal (docs/mvp/13 RG63, CA37; archives/jalons/l4e/modele.md §1, §7;
 // L4E-07): drawn while the proposal stands approved and its identities are not revealed, with a dialog that asks the
 // reason and writes the consequence first. Withdrawn, the staff reads when and why (never a member). A refusal of the
 // API is a sentence (404: not the caller's; 409: too late), the focus returns to the button that opened the dialog.

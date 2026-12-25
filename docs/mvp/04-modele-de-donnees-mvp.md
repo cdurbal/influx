@@ -2513,6 +2513,7 @@ l'objet dont tout le modèle économique dépend.
 | `origin` | `matching.introduction_origin` | `not null`, **immuable** (déclencheur) | `brand_contact_request` · `creator_application` · `influx_proposal` |
 | `origin_reason` | `text` | `check ((origin = 'influx_proposal') = (origin_reason is not null))`, 10 à 1 000 caractères (L4A-01, EC-L4A-01-4) | **Motif écrit obligatoire** pour la proposition INFLUXX, nul ailleurs |
 | **`proposal_batch_id`** | `uuid` | `check (proposal_batch_id is null or origin = 'influx_proposal')` | **Le lot d'envoi d'une proposition INFLUXX** (`13` RG53 à RG59). Sans table associée, ci-dessous |
+| `withdrawn_at`, `withdrawn_by_account_id`, `withdrawal_reason` | `timestamptz`, `uuid` FK `identity.accounts`, `text` | nuls ensemble ; motif de 10 à 1 000 caractères | **Retrait motivé d'une proposition INFLUXX avant révélation** (`13` RG63). Posées par `0431` (L4E), écrites par la seule porte de retrait ; le motif ne sort jamais vers un membre. Table `matching.proposal_renewals` (autorisation d'un administrateur, consommée une fois : RG64), même migration |
 | `advertiser_account_id` | `uuid` | `not null` FK | — |
 | `creator_account_id` | `uuid` | `not null` FK, `check (<> advertiser_account_id)` | — |
 | `campaign_id` | `uuid` | FK, `check (origin = 'brand_contact_request' or campaign_id is not null)` | Obligatoire pour la candidature et la proposition |

@@ -1,4 +1,4 @@
-// L4E-07 (docs/mvp/13 RG63, RG64, CA36, CA37; jalons/l4e/modele.md §1, §2, §7; 17b §3.2; D48, D78, D84): the two acts an
+// L4E-07 (docs/mvp/13 RG63, RG64, CA36, CA37; archives/jalons/l4e/modele.md §1, §2, §7; 17b §3.2; D48, D78, D84): the two acts an
 // INFLUXX proposal can still undergo, in French only (the backoffice has no English before D36), at 1 440 px.
 // L4E-S3: the agent who proposed opens the file of a proposal the brand had accepted and withdraws it. The dialog writes
 // the consequence first and asks the reason (10 to 1 000 characters, the field and its counter named); a 409 and a 404

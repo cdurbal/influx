@@ -1,4 +1,4 @@
-// The pure parts of the two acts on an INFLUXX proposal (docs/mvp/13 RG63, RG64, CA36, CA37; jalons/l4e/modele.md §1,
+// The pure parts of the two acts on an INFLUXX proposal (docs/mvp/13 RG63, RG64, CA36, CA37; archives/jalons/l4e/modele.md §1,
 // §2, §7; L4E-07): when « Retirer la proposition » is drawn, how a withdrawn proposal is told to the staff, and the
 // sentence of a refusal (404 and 409 are different, never a bare error). No rule is decided here: the base says who
 // may withdraw and who may authorise, and the API answers 404 or 409; the screen only words what it is told.
