@@ -1,48 +1,94 @@
-// Classes of the card of the feed of campaigns (C48; docs/mvp/22-refonte-ux-ui/02b C48, R04 line 2): 16 px of padding,
-// 16 px corners, 8 px between its lines, the hairline `border-default` that lightens on hover with a lift of 2 px over
-// 120 ms on the curve `standard`, the lift under `motion-safe:` only (colours alone under reduced motion). The brand
-// with its plate of 32 px, the title in Manrope 700 as the stretched link, the deadline with its icon (the warning
-// colour and the alert icon when it is close: never the colour alone), the meta at 14 px. A closed card neither lifts
-// nor links. The first photo of the campaign, when it has one, heads the card (4 / 3, 8 px corners, cropped).
+// Classes of the card of the feed of campaigns (C48; D131, the mockup proto-cartes-campagnes.html): the anatomy of the
+// photo card C31, whose classes it takes from photo-card-classes.ts (the column, the photo of 4 / 3 with the corners of
+// a card, the badge top left, the corner bottom right, the lines 2 px apart, the verified mark pushed to the right), and
+// what is its own here: the ground of a campaign without a photo (ground A: the raised surfaces in a gradient, two glows
+// of the data series chosen per campaign, a grid of dots, the logo of the brand on its light plate of 72 px), the small
+// plate of 20 px before the brand, the title on two lines at most as the stretched link, the deadline with its icon (the
+// warning colour and the alert icon when it is close: never the colour alone), the meta at 14 px. A closed card has its
+// photo greyed and dimmed, its texts kept above AA (WCAG 1.4.3), and no link. Plain strings where a class holds `[`: the
+// lint forbids them inside `cn()` (CA22).
 import { cn } from "@/components/ui/class-names";
+import { photoBadgeClasses, type PhotoBadgeTone } from "./photo-card-classes";
 
-const FEED_CARD_SHAPE_CLASSES = cn(
-  "relative flex min-w-0 flex-col gap-2 rounded-card border-(length:--border-width-thin) border-border-default",
-  "bg-surface-card p-4",
-);
+/** The photo of a closed card (RG26): greyed and dimmed, as the mockup's `.pc--closed`; its badge stays whole. */
+export const FEED_CARD_CLOSED_PHOTO_CLASSES = "opacity-55 grayscale";
 
-/** An open card: the whole card is the zone of its one link, and lifts on hover. */
-export const FEED_CARD_CLASSES = cn(
-  FEED_CARD_SHAPE_CLASSES,
-  "transition-lift hover:border-border-hover motion-safe:hover:translate-y-(--translate-lift)",
-);
+/** The ground of a campaign without a photo: the gradient of the raised surfaces, the logo at its centre. */
+export const FEED_CARD_DEFAULT_GROUND_CLASSES =
+  "relative grid place-items-center bg-photo-default-ground";
 
-/** A closed card: flat, its state in words. */
-export const FEED_CARD_CLOSED_CLASSES = FEED_CARD_SHAPE_CLASSES;
+/** A layer of the ground, laid over the whole photo, under the logo. */
+const FEED_CARD_LAYER_CLASSES = "absolute inset-0";
 
-/** The first photo of the campaign, at the head of the card: 4 / 3, cropped, decorative (D99, C48). */
-export const FEED_CARD_PHOTO_CLASSES =
-  "aspect-photo w-full rounded-md bg-surface-raised object-cover";
+/** The glow from the top left, in the series the card draws (feedPhotoHuesOf). The keys are the series, bare (TK7.2). */
+const FEED_CARD_GLOW_START_CLASSES = {
+  1: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-start-1"),
+  2: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-start-2"),
+  3: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-start-3"),
+};
 
-/** The frame of the photo, so that the corner is laid on it (a flex box: the picture has no line under it). */
-export const FEED_CARD_PHOTO_FRAME_CLASSES = "relative flex";
+/** The glow from the bottom right, in the other series of the card. */
+const FEED_CARD_GLOW_END_CLASSES = {
+  1: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-end-1"),
+  2: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-end-2"),
+  3: cn(FEED_CARD_LAYER_CLASSES, "bg-photo-default-glow-end-3"),
+};
 
-/** The corner laid bottom right of the photo (the networks asked for): inert, the click goes to the stretched link. */
-export const FEED_CARD_CORNER_CLASSES =
-  "pointer-events-none absolute bottom-3 right-3";
+export type FeedPhotoSeries = keyof typeof FEED_CARD_GLOW_START_CLASSES;
 
-/** The corner of a card without a photo: at the end of the line of the brand. */
-export const FEED_CARD_BRAND_CORNER_CLASSES = "ml-auto shrink-0";
+export function feedCardGlowStartClasses(series: FeedPhotoSeries): string {
+  return FEED_CARD_GLOW_START_CLASSES[series];
+}
 
-/** The brand: its plate, its name at 14 px in secondary text. */
-export const FEED_CARD_BRAND_CLASSES =
-  "flex min-w-0 items-center gap-2 wrap-anywhere text-sm text-text-secondary";
+export function feedCardGlowEndClasses(series: FeedPhotoSeries): string {
+  return FEED_CARD_GLOW_END_CLASSES[series];
+}
 
-/** The title: Manrope 700 at 16 px. */
-export const FEED_CARD_TITLE_CLASSES =
-  "wrap-anywhere font-display text-md font-bold leading-snug text-text-primary";
+/** The grid of dots over the glows, one dot each `size-photo-dots` both ways (a single length would repeat one row). */
+export const FEED_CARD_DOTS_CLASSES = [
+  FEED_CARD_LAYER_CLASSES,
+  "bg-photo-default-dots bg-size-[var(--size-photo-dots)_var(--size-photo-dots)]",
+].join(" ");
 
-/** The link of the title, stretched over the card by its `after`: the ring is drawn around the card. */
+/**
+ * The logo on the ground: the plate of LogoPlate (its picture or its initials) brought to 72 px, the corners of a card,
+ * 8 px around the picture and the medium shadow, above the layers. The plate is resized from here, as the mockup's
+ * `.ph__logo` does, so that the shared LogoPlate keeps its sizes (G8b).
+ */
+export const FEED_CARD_PHOTO_LOGO_CLASSES =
+  "relative [&>span]:size-(--size-logo-photo) [&>span]:rounded-card [&>span]:p-2 [&>span]:shadow-md";
+
+/** The small plate before the brand: 20 px, small corners, 1 px around the picture (the mockup's `.pc__l1 .logo-plate`). */
+export const FEED_CARD_LINE_LOGO_CLASSES =
+  "inline-flex shrink-0 [&>span]:size-(--size-icon-md) [&>span]:rounded-sm [&>span]:p-(--size-nudge-hair)";
+
+/** The badge of the photo: the one of C31, with room for its icon. */
+export function feedCardBadgeClasses(tone: PhotoBadgeTone): string {
+  return cn(photoBadgeClasses(tone), "gap-2");
+}
+
+export const FEED_CARD_BADGE_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/**
+ * The brand: Manrope 700; in secondary text on a closed card. A name too long for its line wraps, whole, where the
+ * mockup cuts it by an ellipsis (RUG-fix-1, J1: no word of a brand is hidden).
+ */
+export function feedCardBrandClasses(closed: boolean): string {
+  return cn(
+    "min-w-0 wrap-anywhere font-display font-bold",
+    closed ? "text-text-secondary" : "text-text-primary",
+  );
+}
+
+/** The title: 14 px on two lines at most; in secondary text on a closed card. */
+export function feedCardTitleClasses(closed: boolean): string {
+  return cn(
+    "line-clamp-2 wrap-anywhere text-sm",
+    closed ? "text-text-secondary" : "text-text-primary",
+  );
+}
+
+/** The link of the title, stretched over the card by its `after`: the ring is drawn around the card (as C31). */
 export const FEED_CARD_LINK_CLASSES = cn(
   "after:absolute after:inset-0 after:rounded-card",
   "focus-visible:outline-hidden focus-visible:after:outline-(length:--focus-ring-width)",
@@ -50,15 +96,25 @@ export const FEED_CARD_LINK_CLASSES = cn(
   "focus-visible:after:outline-offset-(--focus-ring-offset)",
 );
 
-/** The deadline: 14 px, 600, its icon of 16 px; the warning colour when it is close. */
+/** The deadline: 14 px, its figure in Manrope 700; the warning colour when it is close, else primary text. */
+const FEED_CARD_DUE_BASE_CLASSES =
+  "mt-1 inline-flex items-center gap-1 text-sm [&_b]:font-display [&_b]:font-bold";
+
 export function feedCardDueClasses(soon: boolean): string {
-  return cn(
-    "inline-flex items-center gap-1 text-sm font-semibold",
+  return [
+    FEED_CARD_DUE_BASE_CLASSES,
     soon ? "text-feedback-warning-text" : "text-text-primary",
+  ].join(" ");
+}
+
+/** The icon of the deadline: 16 px, in secondary text, or in the warning colour when it is close. */
+export function feedCardDueIconClasses(soon: boolean): string {
+  return cn(
+    "size-(--size-icon-sm) shrink-0",
+    soon ? "text-feedback-warning-icon" : "text-text-secondary",
   );
 }
 
-export const FEED_CARD_DUE_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
-
-/** A line of meta: 14 px in secondary text. */
-export const FEED_CARD_META_CLASSES = "text-sm text-text-secondary";
+/** A line of meta: 14 px in secondary text, whole (the notice of D78 ends the first one). */
+export const FEED_CARD_META_CLASSES =
+  "wrap-anywhere text-sm text-text-secondary";

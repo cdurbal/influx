@@ -2530,12 +2530,16 @@ export const KEO_FORBIDDEN_NAMESPACES: readonly string[] = [
 
 /**
  * The colors a `color-mix` over transparency may be made of (G3i; RK-A, then RU-04 of D88, then the
- * pastille of an alias of jalons/ruh R1, the first data series).
+ * pastille of an alias of jalons/ruh R1, the first data series, then the ground of a campaign card
+ * without a photo of D131, the three data series and the primary text of its dots).
  */
 export type ColorMixBase =
   | "var(--color-brand-primary)"
   | "var(--color-surface-page)"
   | "var(--color-data-1)"
+  | "var(--color-data-2)"
+  | "var(--color-data-3)"
+  | "var(--color-text-primary)"
   | "#000000";
 
 /** What each base is called in a finding. */
@@ -2543,6 +2547,9 @@ const COLOR_MIX_BASE_LABEL: Readonly<Record<ColorMixBase, string>> = {
   "var(--color-brand-primary)": "the brand green",
   "var(--color-surface-page)": "the page surface",
   "var(--color-data-1)": "the first data series",
+  "var(--color-data-2)": "the second data series",
+  "var(--color-data-3)": "the third data series",
+  "var(--color-text-primary)": "the primary text",
   "#000000": "black",
 };
 

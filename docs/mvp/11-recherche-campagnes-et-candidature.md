@@ -253,6 +253,12 @@ nature de la rémunération et « À négocier avec votre commercial » sur la m
 dont l'audience est vérifiée » n'est **pas rendue** tant qu'aucun champ ne la sert (aucune reconstitution, aucun changement
 serveur). Aucun montant côté créateur (D48, D78).
 
+*(D131, fondateur, 2026-12-25 ; maquette `docs/audit-ux-ui/prototypes/proto-cartes-campagnes.html`, fond A)* La carte C48
+prend l'anatomie de la carte photo C31 : photo 4:3 ou, sans photo, fond stylisé aux teintes de la carte avec le logo de la
+marque ; pastille « Plus que N jours » (3 jours ou moins, échéance en avertissement au même seuil) ou « Nouvelle » (publiée
+depuis 3 jours au plus), « Candidatures closes » sur la carte grisée ; badge daté de la marque porté par la coche vérifiée
+(texte lu par les lecteurs d'écran et au survol) ; pays et thématiques sur une ligne. Détail : `decisions-detail.md` D131.
+
 | Information | Format | Pourquoi elle est là |
 |---|---|---|
 | Titre de la campagne | Texte modéré (document `09`) | Premier critère de lecture |

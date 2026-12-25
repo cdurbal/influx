@@ -368,6 +368,19 @@
    */
   --background-image-pastille: none;
   /*
+   * The ground of a campaign card without a photo (D131, the mockup proto-cartes-campagnes.html, ground A): a
+   * gradient of the raised surfaces, two glows of the data series chosen per campaign, a grid of dots, in four
+   * layers. Neutral here, valued in the KEO block. Decorative, never carrying information.
+   */
+  --background-image-photo-default-ground: none;
+  --background-image-photo-default-dots: none;
+  --background-image-photo-default-glow-start-1: none;
+  --background-image-photo-default-glow-start-2: none;
+  --background-image-photo-default-glow-start-3: none;
+  --background-image-photo-default-glow-end-1: none;
+  --background-image-photo-default-glow-end-2: none;
+  --background-image-photo-default-glow-end-3: none;
+  /*
    * Glow of the primary button, at rest and on hover, read by `shadow-(--effect-action-glow)`.
    * Outside the --shadow-* namespace, whose @theme value Tailwind inscribes in the utility
    * (constat C1). `0 0 transparent`, never `none`, which would invalidate the box-shadow list it
@@ -759,6 +772,9 @@
   /* A logo is not a field: its own role (the hero of the creator's reading page, 5b). */
   --size-logo-hero: 7.5rem;
   --size-thumb: 3.5rem;
+  /* The logo laid on the ground of a campaign card without a photo, and the pitch of its dots (D131). */
+  --size-logo-photo: 4.5rem;
+  --size-photo-dots: 0.875rem;
   /* Optical alignment of an icon with the first line of its text, and the inner gap of dense rows. */
   --size-nudge: 0.125rem;
   --size-nudge-icon: 0.1875rem;
@@ -987,6 +1003,50 @@
       circle at 30% 30%,
       color-mix(in srgb, var(--color-data-1) 55%, transparent),
       transparent 60%
+    );
+    /* The ground of a campaign card without a photo (D131, ground A of proto-cartes-campagnes.html; 20 §11.5): the
+     * raised surfaces in a gradient; a glow of a data series from the top left at 50 % and one from the bottom right at
+     * 40 %, the card choosing which series (feed-card-classes.ts); primary text at 10 % for the dots. A decor under the
+     * logo's light plate, never under a text. */
+    --background-image-photo-default-ground: linear-gradient(
+      160deg,
+      var(--color-surface-hover),
+      var(--color-surface-raised)
+    );
+    --background-image-photo-default-dots: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-text-primary) 10%, transparent) 1px,
+      transparent 1.5px
+    );
+    --background-image-photo-default-glow-start-1: radial-gradient(
+      circle at 25% 25%,
+      color-mix(in srgb, var(--color-data-1) 50%, transparent),
+      transparent 55%
+    );
+    --background-image-photo-default-glow-start-2: radial-gradient(
+      circle at 25% 25%,
+      color-mix(in srgb, var(--color-data-2) 50%, transparent),
+      transparent 55%
+    );
+    --background-image-photo-default-glow-start-3: radial-gradient(
+      circle at 25% 25%,
+      color-mix(in srgb, var(--color-data-3) 50%, transparent),
+      transparent 55%
+    );
+    --background-image-photo-default-glow-end-1: radial-gradient(
+      circle at 80% 80%,
+      color-mix(in srgb, var(--color-data-1) 40%, transparent),
+      transparent 55%
+    );
+    --background-image-photo-default-glow-end-2: radial-gradient(
+      circle at 80% 80%,
+      color-mix(in srgb, var(--color-data-2) 40%, transparent),
+      transparent 55%
+    );
+    --background-image-photo-default-glow-end-3: radial-gradient(
+      circle at 80% 80%,
+      color-mix(in srgb, var(--color-data-3) 40%, transparent),
+      transparent 55%
     );
     /* Effects on a photo (D88, RU-04; 20 §11.5): the page surface mixed with transparency for the three
      * scrims, black at 50 % for the shadow, and nothing else (G3i a). Valued here, where `surface-page`

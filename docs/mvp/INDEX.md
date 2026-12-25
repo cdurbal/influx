@@ -358,30 +358,30 @@
 | 1466 | 19 | Hors périmètre | RG6–RG105 |
 | 1485 | 26 | Questions ouvertes | RG1–RG86 |
 
-## 11-recherche-campagnes-et-candidature.md (~31k tokens)
+## 11-recherche-campagnes-et-candidature.md (~32k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 69 | 24 | Besoin |  |
 | 93 | 18 | Acteurs |  |
 | 111 | 56 | User stories |  |
-| 167 | 706 | Règles de gestion | RG1–RG116 |
+| 167 | 712 | Règles de gestion | RG1–RG116 |
 | 169 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
-| 228 | 99 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
-| 327 | 66 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
-| 393 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
-| 440 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
-| 540 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
-| 589 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
-| 660 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
-| 685 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
-| 765 | 45 | ↳ J — Notifications | RG40–RG108 |
-| 810 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
-| 873 | 111 | Cas limites | RG2–RG110 |
-| 984 | 254 | Critères d'acceptation | RG15–RG113 |
-| 1238 | 76 | Impacts | RG15–RG98 |
-| 1314 | 19 | Hors périmètre | RG17 |
-| 1333 | 19 | Questions ouvertes | RG15–RG110 |
+| 228 | 105 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
+| 333 | 66 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
+| 399 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
+| 446 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
+| 546 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
+| 595 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
+| 666 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
+| 691 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
+| 771 | 45 | ↳ J — Notifications | RG40–RG108 |
+| 816 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
+| 879 | 111 | Cas limites | RG2–RG110 |
+| 990 | 254 | Critères d'acceptation | RG15–RG113 |
+| 1244 | 76 | Impacts | RG15–RG98 |
+| 1320 | 19 | Hors périmètre | RG17 |
+| 1339 | 19 | Questions ouvertes | RG15–RG110 |
 
 ## 12-messagerie-a-trois.md (~36k tokens)
 
@@ -662,7 +662,7 @@
 | 1808 | 111 | ↳ 12.7 Traçabilité de `20` §11 : chaque phrase normative a sa preuve (R3) *(ajouté le 2026-10-30, relu phrase à phrase le 2026-11-01, L2A-01)* |  |
 | 1919 | 160 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG12–RG88 |
 
-## 20-direction-design.md (~34k tokens)
+## 20-direction-design.md (~35k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -676,16 +676,16 @@
 | 338 | 17 | 8. Angles morts du dark theme |  |
 | 355 | 13 | 9. Questions ouvertes | RG116–RG130 |
 | 368 | 24 | 10. Tokens proposés |  |
-| 392 | 707 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
+| 392 | 721 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
 | 405 | 40 | ↳ 11.1 Périmètre et frontière |  |
 | 445 | 14 | ↳ 11.2 Ce qui ne change pas |  |
 | 459 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUXX | RG1–RG10 |
 | 630 | 80 | ↳ 11.4 Contrastes calculés |  |
-| 710 | 194 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
-| 904 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
-| 937 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
-| 969 | 117 | ↳ 11.8 Gabarits et composants |  |
-| 1086 | 13 | ↳ 11.9 Points soumis au fondateur |  |
+| 710 | 208 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
+| 918 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
+| 951 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
+| 983 | 117 | ↳ 11.8 Gabarits et composants |  |
+| 1100 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
 ## 21-plan-de-developpement.md (~31k tokens)
 

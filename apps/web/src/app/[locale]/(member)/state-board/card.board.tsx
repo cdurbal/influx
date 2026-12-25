@@ -21,7 +21,7 @@ export const PICTURES = {
 } as const;
 
 const GRID = "grid grid-cols-(--grid-photo-cards) gap-x-5 gap-y-6";
-const FEED_GRID = "grid grid-cols-(--grid-photo-cards) gap-4";
+const FEED_GRID = GRID;
 
 const TEXTS = {
   photoTitle: "Carte photo",
@@ -80,12 +80,13 @@ const TEXTS = {
   restore: "Remettre la carte",
   feedTitle: "Carte du fil de campagnes",
   feedNote:
-    "C48 : la marque et sa plaque de 32 px, le badge daté complet (jamais une coche seule), le titre en lien étiré, " +
-    "l'échéance en délai avec son icône (l'icône d'alerte et la couleur d'avertissement quand elle est proche), la méta en " +
-    "14 px. Aucun bouton, aucun montant. Au survol, le contour s'éclaire et la carte monte de 2 px (couleurs seules en " +
-    "mouvement réduit). Close, elle le dit et n'ouvre rien.",
+    "C48 (D131) : l'anatomie de C31, sans cadre. La photo 4/3, ou le fond stylisé aux deux teintes de la carte avec le " +
+    "logo de la marque sur sa plaque claire de 72 px (ses initiales sans logo) ; la pastille en haut à gauche (« Plus " +
+    "que N jours », « Nouvelle ») ; puis la plaque de 20 px, la marque en gras et la coche vérifiée à droite, le titre en " +
+    "lien étiré sur deux lignes, la méta, l'échéance avec son icône (l'icône d'alerte et la couleur d'avertissement " +
+    "quand elle est proche). Aucun cœur, aucun bouton, aucun montant. Close, sa photo grisée le dit et elle n'ouvre rien.",
   feedStates: {
-    open: "Ouvertes : avec logo et badge, échéance proche ; sans logo",
+    open: "Ouvertes : avec photo, logo et badge, échéance proche ; sans photo, avec logo, nouvelle ; sans photo ni logo",
     closed: "Candidatures closes",
   },
   brandOne: "Les Fermes d'Ici",
@@ -97,6 +98,10 @@ const TEXTS = {
   },
   campaignOne: "Paniers de saison : 3 recettes de l'hiver",
   campaignTwo: "Routine éclat d'hiver : sérum à la vitamine C",
+  brandThree: "Maison Azur",
+  campaignThree: "Collection solaire 2027 : les essentiels de la plage",
+  badgeSoon: "Plus que 2 jours",
+  badgeFresh: "Nouvelle",
   dueSoon: "Candidatures : plus que 2 jours",
   dueLater: "Candidatures : 9 jours",
   metaOne: [
@@ -328,6 +333,9 @@ export function CardBoard() {
         >
           <FeedCard
             href="#campagne"
+            photo={PICTURES.warm}
+            hues={{ start: 3, end: 1 }}
+            badge={{ kind: "closingSoon", label: TEXTS.badgeSoon }}
             brand={TEXTS.brandOne}
             logo={PICTURES.green}
             verified={TEXTS.feedVerified}
@@ -337,8 +345,20 @@ export function CardBoard() {
           />
           <FeedCard
             href="#campagne"
+            hues={{ start: 1, end: 2 }}
+            badge={{ kind: "new", label: TEXTS.badgeFresh }}
             brand={TEXTS.brandTwo}
+            logo={PICTURES.blue}
             title={TEXTS.campaignTwo}
+            due={{ label: TEXTS.dueLater }}
+            meta={TEXTS.metaTwo}
+          />
+          <FeedCard
+            href="#campagne"
+            hues={{ start: 2, end: 3 }}
+            brand={TEXTS.brandThree}
+            verified={TEXTS.feedVerified}
+            title={TEXTS.campaignThree}
             due={{ label: TEXTS.dueLater }}
             meta={TEXTS.metaTwo}
           />
@@ -351,6 +371,7 @@ export function CardBoard() {
         >
           <FeedCard
             href="#campagne"
+            hues={{ start: 2, end: 1 }}
             brand={TEXTS.brandTwo}
             title={TEXTS.campaignTwo}
             due={{ label: TEXTS.dueLater }}

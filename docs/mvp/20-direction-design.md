@@ -874,6 +874,20 @@ porte une information, gardé à 3:1 (G3d, WCAG 1.4.11 ; relevé de 45 à 50 % l
 base et le pourcentage exacts du tableau ; jamais `rgba(…)`, `hsla(…)` ni `#rrggbbaa` dans un `--effect-*`. Aucun
 autre filtre sur le même élément. Détail de la garde G3i : `02` §21.3.
 
+**Fond d'une carte de campagne sans photo (D131, fondateur, 2026-12-25 ; fond A de `proto-cartes-campagnes.html`).**
+Quatre calques décoratifs sous la plaque claire du logo (`--size-logo-photo`, 72 px, coins de carte, `shadow-md`),
+jamais sous un texte ; la carte choisit ses deux séries de données par son identifiant (`feedPhotoHuesOf`).
+
+| Token | `@theme static` (vitrine) | Bloc KEO |
+|---|---|---|
+| `--background-image-photo-default-ground` | `none` | `linear-gradient(160deg, var(--color-surface-hover), var(--color-surface-raised))` |
+| `--background-image-photo-default-glow-start-N` (N = 1 · 2 · 3) | `none` | `radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--color-data-N) 50%, transparent), transparent 55%)` |
+| `--background-image-photo-default-glow-end-N` (N = 1 · 2 · 3) | `none` | `radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-data-N) 40%, transparent), transparent 55%)` |
+| `--background-image-photo-default-dots` | `none` | `radial-gradient(circle, color-mix(in srgb, var(--color-text-primary) 10%, transparent) 1px, transparent 1.5px)`, pas de grille `--size-photo-dots` (0,875 rem, `:root`) |
+
+**Borne élargie** : `color-mix` admis dans ces sept tokens du bloc KEO seulement, base et pourcentage exacts du tableau
+(`KEO_COLOR_MIX`, G3i).
+
 **Mouvement.** Transitions de couleur (`duration-fast`, `ease-standard`), jamais `transition: all`.
 **Agrandissement au survol et soulèvement des cartes gardés** (F6, fondateur, 2026-10-29, contre la
 recommandation) : transformation d'état (`scale`, `translate`) **sous `motion-safe:` seulement**,

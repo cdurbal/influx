@@ -41,7 +41,7 @@ export type RecordDays =
   | { kind: "over"; on: string };
 
 /** The number of civil days from `from` to `to` (both `YYYY-MM-DD`). */
-function civilDaysBetween(from: string, to: string): number {
+export function civilDaysBetween(from: string, to: string): number {
   const day = 24 * 60 * 60 * 1000;
   return Math.round(
     (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / day,

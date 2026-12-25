@@ -1,5 +1,5 @@
 // RUB-T9 (docs/mvp/archives/jalons/rub/annexe.md; 22-refonte-ux-ui/02b C31, C48, 02c; RUB-B §5): the photo card and the card of
-// the feed. Server rendering, no browser: the names a screen reader reads, the one link of each card, the heart that is
+// the feed, in the anatomy of the photo card since D131. Server rendering, no browser: the names a screen reader reads, the one link of each card, the heart that is
 // pressed and never green, the verified mark of the photo card in words only (RU-02, D88) and the dated badge elsewhere,
 // no amount and no button on the feed card (D78), and the classes that carry the motion, the double ring and the
 // forced-colours contour. The swipe, the arrows, the dots that follow and the pixels are the board's (e2e, RUB-T9 and
@@ -33,8 +33,11 @@ import {
   photoHeartIconClasses,
 } from "@/components/member/ui/photo-card-classes";
 import {
-  FEED_CARD_CLASSES,
-  FEED_CARD_CLOSED_CLASSES,
+  FEED_CARD_CLOSED_PHOTO_CLASSES,
+  FEED_CARD_DOTS_CLASSES,
+  feedCardBadgeClasses,
+  feedCardGlowEndClasses,
+  feedCardGlowStartClasses,
 } from "@/components/member/ui/feed-card-classes";
 
 const html = (element: ReactElement) => renderToStaticMarkup(element);
@@ -72,6 +75,7 @@ function feedCard(props: Partial<FeedCardProps> = {}) {
   return html(
     createElement(FeedCard, {
       href: "#campaign",
+      hues: { start: 1, end: 2 },
       brand: "Example Farms",
       title: "Seasonal baskets: three winter recipes",
       due: { label: "Applications: 9 days" },
@@ -240,84 +244,63 @@ describe("RUB-T9: the photo card (C31)", () => {
   });
 });
 
-describe("RUB-T9: the card of the feed (C48)", () => {
-  it("is an article named by its title, its one link; no button, no amount; the dated badge whole; the deadline by its icon and its words; a closed card links nowhere and stays flat", () => {
-    const markup = feedCard({
-      logo: "/logo.jpg",
-      verified: {
-        label: "Verified",
-        network: "Instagram",
-        date: "3 November 2026",
-      },
-      due: { label: "Applications: 2 days left", soon: true },
-    });
+// D131 (founder, 2026-12-25; the mockup proto-cartes-campagnes.html, ground A): the card of the feed takes the anatomy of
+// the photo card C31. Replaces the framed card of RUB-T9 (its border, its lift on hover, the dated badge written whole
+// under the brand, the photo with 8 px corners at the head of a padded card).
+describe("RUB-T9, D131: the card of the feed (C48) in the anatomy of the photo card (C31)", () => {
+  const VERIFIED = {
+    label: "Verified",
+    network: "Instagram",
+    date: "3 November 2026",
+  };
+
+  it("is an article of C31 named by its title, its one link stretched over it; no frame, no lift, no heart, no button, no amount", () => {
+    const markup = feedCard({ logo: "/logo.jpg", verified: VERIFIED });
     const id = /<article aria-labelledby="([^"]+)"/.exec(markup)?.[1];
+    expect(id).toBeDefined();
     expect(markup).toMatch(
       new RegExp(
-        `<p id="${id}"[^>]*><a href="#campaign"[^>]*>Seasonal baskets: three winter recipes</a></p>`,
+        `<p id="${id}" class="[^"]*line-clamp-2[^"]*"><a href="#campaign" class="[^"]*after:inset-0[^"]*">Seasonal baskets: three winter recipes</a></p>`,
       ),
     );
+    expect(markup).toContain(`class="${PHOTO_CARD_CLASSES}"`);
     expect(markup.match(/<a /g)).toHaveLength(1);
     expect(markup).not.toContain("<button");
+    expect(markup).not.toContain("data-photo-heart");
     expect(markup).not.toMatch(/[€$£]|\bEUR\b/);
-    expect(markup).toContain("Verified · Instagram · 3 November 2026");
+    expect(markup).not.toMatch(/\bborder-border-default\b|translate-lift/);
+  });
+
+  it("writes the brand line of C31: the small plate hidden, the brand in bold, the verified mark pushed right with its words for a screen reader and on hover (D88)", () => {
+    const markup = feedCard({ logo: "/logo.jpg", verified: VERIFIED });
     expect(markup).toMatch(
-      /<span aria-hidden="true"><span class="[^"]*"><img src="\/logo.jpg"/,
+      /<div data-feed-head="" class="flex items-center gap-2"><span aria-hidden="true" class="[^"]*\[&amp;&gt;span\]:size-\(--size-icon-md\)[^"]*"><span class="[^"]*"><img src="\/logo.jpg"/,
     );
     expect(markup).toMatch(
-      /<p data-feed-due="soon" class="[^"]*text-feedback-warning-text[^"]*"><svg[^>]*lucide-triangle-alert/,
+      /<span data-feed-brand="" class="[^"]*font-display font-bold[^"]*">Example Farms<\/span><span data-feed-verified="" title="Verified · Instagram · 3 November 2026" class="ml-auto shrink-0 text-verified-text"><svg[^>]*lucide-badge-check[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only">Verified · Instagram · 3 November 2026<\/span><\/span>/,
+    );
+    expect(
+      feedCard({ verified: { text: "Brand verified on 3 November 2026" } }),
+    ).toContain(
+      '<span class="sr-only">Brand verified on 3 November 2026</span>',
+    );
+    expect(feedCard()).not.toContain("data-feed-verified");
+  });
+
+  it("writes the meta, then the deadline by its icon and its words, the alert icon and the warning colour when it is close (never the colour alone)", () => {
+    const soon = feedCard({
+      due: { label: "Applications: only 2 days left", soon: true },
+    });
+    expect(soon).toMatch(
+      /<p data-feed-meta=""[^>]*>Instagram: 1 Reel · product sent<\/p><p data-feed-meta=""[^>]*>Belgium · Cooking<\/p><p data-feed-due="soon" class="[^"]*text-feedback-warning-text[^"]*"><svg[^>]*lucide-triangle-alert[^>]*>/,
     );
     expect(feedCard()).toMatch(
-      /<p data-feed-due="" class="[^"]*"><svg[^>]*lucide-clock/,
+      /<p data-feed-due="" class="[^"]*text-text-primary[^"]*"><svg[^>]*lucide-clock[^>]*text-text-secondary/,
     );
-    const closed = feedCard({ closed: "Applications closed" });
-    expect(closed).not.toContain("<a ");
-    expect(closed).not.toContain("data-feed-due");
-    expect(closed).toContain(">Applications closed</span>");
-    expect(closed).toContain('data-closed=""');
-    expect(FEED_CARD_CLASSES).toContain(
-      "motion-safe:hover:translate-y-(--translate-lift)",
-    );
-    expect(FEED_CARD_CLOSED_CLASSES).not.toContain("hover:");
+    expect(feedCard({ due: undefined })).not.toContain("data-feed-due");
   });
 
-  it("titles a card standing under a heading of its page, writes the badge's sentence whole, the dashes of a brand not yet shown, and no deadline line without one (E07.6)", () => {
-    const markup = feedCard({
-      brand: "Your brand",
-      logoMissing: "dashed",
-      verified: { text: "Brand verified on 3 November 2026" },
-      titleLevel: "h3",
-      due: undefined,
-    });
-    const id = /<article aria-labelledby="([^"]+)"/.exec(markup)?.[1];
-    expect(markup).toMatch(
-      new RegExp(
-        `<h3 id="${id}"[^>]*><a href="#campaign"[^>]*>Seasonal baskets: three winter recipes</a></h3>`,
-      ),
-    );
-    expect(markup).toContain("Brand verified on 3 November 2026");
-    expect(markup).toContain("border-dashed");
-    expect(markup).not.toContain(">YB<");
-    expect(markup).not.toContain("data-feed-due");
-    expect(markup.match(/<a /g)).toHaveLength(1);
-    expect(feedCard()).not.toContain("border-dashed");
-  });
-
-  it("heads the card with the first photo of the campaign, decorative and at 4 / 3, and is the card it was without one (D99, RUG fix-12)", () => {
-    const photo = "data:image/webp;base64,AAAA";
-    const markup = feedCard({ photo });
-    expect(markup).toMatch(
-      /<article[^>]*><img src="data:image\/webp;base64,AAAA" alt="" data-feed-photo="" class="[^"]*aspect-photo[^"]*object-cover[^"]*"\/><div/,
-    );
-    expect(markup.match(/<img /g)).toHaveLength(1);
-    expect(markup.match(/<a /g)).toHaveLength(1);
-    expect(feedCard()).not.toContain("data-feed-photo");
-    expect(feedCard({ photo, closed: "Applications closed" })).toContain(
-      "data-feed-photo",
-    );
-  });
-
-  it("lays the corner bottom right of the photo when one is present, or beside the brand otherwise, and renders PhotoNetworks with distinct codes", () => {
+  it("heads with the first photo of the campaign, decorative, 4 / 3 with the corners of a card, and the networks bottom right of it", () => {
     const networks = createElement(PhotoNetworks, {
       networks: [
         { code: "tiktok", name: "TikTok" },
@@ -325,27 +308,101 @@ describe("RUB-T9: the card of the feed (C48)", () => {
       ],
       label: "Requested networks",
     });
-    const onPhoto = feedCard({
+    const markup = feedCard({
       photo: "data:image/webp;base64,AAAA",
       corner: networks,
     });
-    expect(onPhoto).toMatch(
-      /<div class="relative flex"><img[^>]*data-feed-photo=""[^>]*\/><div data-feed-corner="" class="[^"]*bottom-3 right-3[^"]*"><ul aria-label="Requested networks" data-photo-networks=""/,
+    expect(markup).toMatch(
+      /<div data-feed-photo-frame="" class="relative rounded-card bg-surface-raised"><div class="aspect-photo overflow-hidden rounded-card"><img src="data:image\/webp;base64,AAAA" alt="" data-feed-photo="" class="size-full object-cover"\/><\/div>/,
     );
-    expect(onPhoto).toContain('data-network="tiktok"');
-    expect(onPhoto).toContain(">Instagram</span>");
-    const withoutPhoto = feedCard({ corner: networks });
-    expect(withoutPhoto).toContain('data-feed-corner=""');
-    expect(withoutPhoto).not.toContain("bottom-3 right-3");
-
-    const cardWithCorner = photoCard({ corner: networks });
-    expect(cardWithCorner).toMatch(
-      /<div data-photo-corner="" class="[^"]*bottom-3 right-3[^"]*"><ul aria-label="Requested networks" data-photo-networks=""/,
+    expect(markup).toMatch(
+      /<div data-feed-corner="" class="[^"]*bottom-3 right-3[^"]*"><ul aria-label="Requested networks" data-photo-networks=""/,
     );
+    expect(markup).not.toContain("data-feed-ground");
+    expect(markup.match(/<a /g)).toHaveLength(1);
+    // the ground of a photo listed but not read yet: plain, without the stand-in nor its logo
+    const pending = feedCard({ photoPending: true, logo: "/logo.jpg" });
+    expect(pending).toMatch(
+      /<div data-feed-photo-frame=""[^>]*><div aria-hidden="true" class="aspect-photo overflow-hidden rounded-card"><\/div>/,
+    );
+    expect(pending).not.toContain("data-feed-ground");
     expect(distinctCodes(["tiktok", "instagram", "tiktok"])).toEqual([
       "tiktok",
       "instagram",
     ]);
+  });
+
+  it("stands in for a missing photo with ground A: hidden, the glows of its two series, the dots, the logo in front at 72 px, or the initials without a logo (D131 (4))", () => {
+    const markup = feedCard({
+      logo: "/logo.jpg",
+      hues: { start: 3, end: 1 },
+    });
+    const ground =
+      /<div aria-hidden="true" data-feed-ground="" data-hues="3-1" class="([^"]*)">(.*?)<\/div><\/div><div class="flex flex-col/.exec(
+        markup,
+      );
+    expect(ground).not.toBeNull();
+    expect(ground?.[1]).toContain("aspect-photo");
+    expect(ground?.[1]).toContain("bg-photo-default-ground");
+    expect(ground?.[2]).toContain(`class="${feedCardGlowStartClasses(3)}"`);
+    expect(ground?.[2]).toContain(`class="${feedCardGlowEndClasses(1)}"`);
+    expect(ground?.[2]).toContain(`class="${FEED_CARD_DOTS_CLASSES}"`);
+    expect(ground?.[2]).toMatch(
+      /<span class="relative \[&amp;&gt;span\]:size-\(--size-logo-photo\)[^"]*"><span class="[^"]*bg-logo-plate[^"]*"><img src="\/logo.jpg"/,
+    );
+    expect(feedCardGlowStartClasses(3)).toContain(
+      "bg-photo-default-glow-start-3",
+    );
+    expect(feedCardGlowEndClasses(1)).toContain("bg-photo-default-glow-end-1");
+    expect(FEED_CARD_DOTS_CLASSES).toContain(
+      "bg-size-[var(--size-photo-dots)_var(--size-photo-dots)]",
+    );
+    // without a logo, the initials of the brand on the plate, twice (the photo and the line), both hidden
+    const initials = feedCard();
+    expect(initials.match(/>EF</g)).toHaveLength(2);
+    expect(initials).not.toContain("<img");
+    // a brand not yet shown (E07.6): its dashes, never initials
+    const dashed = feedCard({ brand: "Your brand", logoMissing: "dashed" });
+    expect(dashed).toContain("border-dashed");
+    expect(dashed).not.toContain(">YB<");
+  });
+
+  it("badges the photo: the days left in the light pill with a clock, hidden from a screen reader (the deadline says it); « New » in the dark one with sparkles, read; none by default", () => {
+    const closing = feedCard({
+      badge: { kind: "closingSoon", label: "2 days left" },
+    });
+    expect(closing).toMatch(
+      /<span aria-hidden="true" data-feed-badge="closingSoon" class="[^"]*bg-surface-inverse[^"]*gap-2"><svg[^>]*lucide-clock[^>]*>.*?<\/svg>2 days left<\/span>/,
+    );
+    const fresh = feedCard({ badge: { kind: "new", label: "New" } });
+    expect(fresh).toMatch(
+      /<span data-feed-badge="new" class="[^"]*bg-\(--effect-photo-scrim-strong\)[^"]*"><svg[^>]*lucide-sparkles[^>]*>.*?<\/svg>New<\/span>/,
+    );
+    expect(feedCard()).not.toContain("data-feed-badge");
+    expect(feedCardBadgeClasses("light")).toBe(
+      `${photoBadgeClasses("light")} gap-2`,
+    );
+  });
+
+  it("greys a closed card: its state on the dark badge of its photo, the photo greyed and dimmed, its texts in secondary text, no link and no deadline (RG26)", () => {
+    const closed = feedCard({
+      closed: "Applications closed",
+      badge: { kind: "new", label: "New" },
+    });
+    expect(closed).toContain('data-closed=""');
+    expect(closed).not.toContain("<a ");
+    expect(closed).not.toContain("data-feed-due");
+    expect(closed).toMatch(
+      /<span data-feed-badge="closed" class="[^"]*bg-\(--effect-photo-scrim-strong\)[^"]*">Applications closed<\/span>/,
+    );
+    expect(closed).not.toContain('data-feed-badge="new"');
+    expect(closed).toMatch(
+      /data-feed-ground="" data-hues="1-2" class="[^"]*opacity-55 grayscale/,
+    );
+    expect(closed).toMatch(
+      /<p id="[^"]+" class="[^"]*text-text-secondary[^"]*">Seasonal baskets: three winter recipes<\/p>/,
+    );
+    expect(FEED_CARD_CLOSED_PHOTO_CLASSES).toBe("opacity-55 grayscale");
   });
 });
 

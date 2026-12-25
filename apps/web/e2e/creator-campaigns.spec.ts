@@ -205,8 +205,20 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
   const daysLeft = await civilDaysUntil(page, snapshotCloseOn);
   await expect(alpha.locator("[data-feed-due]")).toHaveText(
     fr.card.daysLeft
+      .replace(/<\/?b>/g, "")
+      .replaceAll("''", "'")
       .split("other {")[1]!
       .replace("# jours}}", `${daysLeft} jours`),
+  );
+  // D131: the card of C31 without a photo, its decorative ground and its brand's logo in front, the badge « Nouvelle »
+  // of a campaign published today.
+  await expect(alpha.locator("[data-feed-ground]")).toHaveCount(1);
+  await expect(alpha.locator("[data-feed-ground]")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(alpha.locator("[data-feed-badge]")).toHaveText(
+    fr.card.badge.new,
   );
   await expect(alpha.locator("[data-feed-due]")).toHaveAttribute(
     "data-feed-due",
@@ -225,7 +237,9 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
   const greyed = page
     .locator("[data-feed-card][data-closed]")
     .filter({ hasText: titles.greyed });
-  await expect(greyed).toContainText(fr.closed);
+  await expect(greyed.locator('[data-feed-badge="closed"]')).toHaveText(
+    fr.closed,
+  );
   await expect(greyed.getByRole("link")).toHaveCount(0);
   await expect(greyed.locator("[data-feed-due]")).toHaveCount(0);
 
@@ -479,8 +493,21 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Pag
   const soon = page.locator('[data-feed-card] [data-feed-due="soon"]');
   await expect(soon).toHaveCount(1);
   await expect(soon).toHaveText(
-    fr.card.daysLeftSoon.split("one {")[1]!.split("}")[0]!,
+    fr.card.daysLeftSoon
+      .replace(/<\/?b>/g, "")
+      .replaceAll("''", "'")
+      .split("one {")[1]!
+      .split("}")[0]!,
   );
+  // D131 (3): the same card badges its photo with the days left, hidden from a screen reader (the line above says it).
+  const closing = page.locator(
+    '[data-feed-card] [data-feed-badge="closingSoon"]',
+  );
+  await expect(closing).toHaveCount(1);
+  await expect(closing).toHaveText(
+    fr.card.badge.closingSoon.split("one {")[1]!.split("}")[0]!,
+  );
+  await expect(closing).toHaveAttribute("aria-hidden", "true");
   // A card without a deadline draws no delay.
   await expect(page.locator("[data-feed-due]")).toHaveCount(1);
   const pager = page.locator('[data-pager="pages"]');
@@ -1484,7 +1511,10 @@ test("RUG-fix-12: the photos of a campaign in the preview of the brand, on the r
     "alt",
     "",
   );
-  await expect(without.locator("img")).toHaveCount(0);
+  // D131 (4): without a photo, the stand-in ground and the brand's logo or initials in front, never a photo.
+  await expect(without.locator("img[data-feed-photo]")).toHaveCount(0);
+  await expect(without.locator("[data-feed-ground]")).toHaveCount(1);
+  await expect(withPhotos.locator("[data-feed-ground]")).toHaveCount(0);
   expect(await withPhotos.innerText()).not.toMatch(/€|EUR/u);
 
   // The record, at 375 px: the carousel alone, the two photos named by their place, each read once, the same as the

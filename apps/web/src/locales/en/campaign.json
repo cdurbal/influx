@@ -130,9 +130,13 @@
         "until": "Until {to}"
       },
       "countries": "Target audience: {countries}",
-      "daysLeft": "{days, plural, =0 {Applications: last day} one {Applications: # day} other {Applications: # days}}",
-      "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}",
-      "networks": "Requested networks"
+      "daysLeft": "{days, plural, =0 {Applications: <b>last day</b>} one {Applications: <b># day</b>} other {Applications: <b># days</b>}}",
+      "daysLeftSoon": "{days, plural, =0 {Applications: <b>last day</b>} one {Applications: only <b># day</b> left} other {Applications: only <b># days</b> left}}",
+      "networks": "Requested networks",
+      "badge": {
+        "closingSoon": "{days, plural, =0 {Last day} one {# day left} other {# days left}}",
+        "new": "New"
+      }
     },
     "endOfResults": "There are no more campaigns on this page.",
     "backToFirst": "Back to the first page",

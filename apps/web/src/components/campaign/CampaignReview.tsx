@@ -58,7 +58,7 @@ import {
   type DraftKey,
 } from "./campaign-view";
 import { feedCardMetaOf } from "./feed-card-meta";
-import { feedCardOf } from "./open-campaigns-view";
+import { feedCardOf, feedPhotoHuesOf } from "./open-campaigns-view";
 import type { CampaignState } from "./use-campaign";
 import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 import { useCampaignPreview } from "./use-campaign-preview";
@@ -216,6 +216,7 @@ export function CampaignReview({
         {preview.phase === "ready" && preview.preview !== null ? (
           <ReviewCard
             response={preview.preview}
+            campaignId={campaign.id}
             photo={photos[0]}
             logo={
               preview.logo === null
@@ -383,11 +384,14 @@ function ProfileNotice({
 /** The card a creator reads in the feed (C48), from the creator view alone (S-5): never a field of the draft. */
 function ReviewCard({
   response,
+  campaignId,
   photo,
   logo,
   href,
 }: {
   response: NonNullable<ReturnType<typeof useCampaignPreview>["preview"]>;
+  /** The campaign: the hues of its ground without a photo, the same as in the feed (D131 (4)). */
+  campaignId: string;
   /** The first photo of the creator view, as a `data:` source; none, a card without a photo (D99). */
   photo: string | undefined;
   logo: string | undefined;
@@ -411,6 +415,9 @@ function ReviewCard({
       data-review-feed-card=""
       href={href}
       photo={photo}
+      // a listed photo not read yet keeps the plain ground, as in the feed (D131 (4))
+      photoPending={response.campaign.photos.length > 0 && photo === undefined}
+      hues={feedPhotoHuesOf(campaignId)}
       brand={card.brandName ?? t("review.brandPlaceholder")}
       logo={card.brandName === null ? undefined : logo}
       logoMissing={card.brandName === null ? "dashed" : "initials"}

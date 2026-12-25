@@ -19,7 +19,7 @@
 import type { CampaignPhoto } from "@influx/contracts/campaign";
 import type { OpenCampaignsResponse } from "@influx/contracts/open-campaigns";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useOnline } from "@/components/auth/use-online";
 import { useMember } from "@/components/member/member-context";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
@@ -602,8 +602,9 @@ function FeedResults({
 }
 
 /**
- * One card C48 of the feed: the logo of its brand read once through its own route (the name stands without it, its
- * initials on the plate), the dated badge in words (S-2), the delay or the greyed state (RG26).
+ * One card C48 of the feed, in the anatomy of the photo card C31 (D131): the logo of its brand read once through its own
+ * route (the name stands without it, its initials on the plate), the dated badge in words (S-2), the badge of the photo
+ * (the days left when few, else « Nouvelle »), the delay or the greyed state (RG26).
  */
 function OpenCampaignCard({
   view,
@@ -637,16 +638,31 @@ function OpenCampaignCard({
       current = false;
     };
   }, [id, card.hasLogo]);
-  // A greyed card opens nothing and keeps its plain shape: its photo is not asked (RG26).
+  // A greyed card opens nothing: its photo is not asked (RG26), its ground stands in with the logo of its brand (D131).
   const [photo] = useCampaignPhotoSources(
     view.closed ? undefined : photos,
     (photoId) => readOpenCampaignPhoto(id, photoId),
     () => signedOut(null),
   );
-  const { due } = view;
+  const { due, photoBadge } = view;
+  const strong = (chunks: ReactNode) => <b>{chunks}</b>;
   return (
     <FeedCard
       photo={photo}
+      // a listed photo not read yet keeps the plain ground: the stand-in would flash before it (D131 (4))
+      photoPending={!view.closed && photos.length > 0 && photo === undefined}
+      hues={view.photoHues}
+      badge={
+        photoBadge === null
+          ? undefined
+          : {
+              kind: photoBadge.kind,
+              label:
+                photoBadge.kind === "closingSoon"
+                  ? t("feed.card.badge.closingSoon", { days: photoBadge.days })
+                  : t("feed.card.badge.new"),
+            }
+      }
       corner={
         <PhotoNetworks networks={networks} label={t("feed.card.networks")} />
       }
@@ -663,8 +679,11 @@ function OpenCampaignCard({
             : { label: t("feed.card.deadline", { date: card.deadline }) }
           : {
               label: due.soon
-                ? t("feed.card.daysLeftSoon", { days: due.days })
-                : t("feed.card.daysLeft", { days: due.days }),
+                ? t.rich("feed.card.daysLeftSoon", {
+                    days: due.days,
+                    b: strong,
+                  })
+                : t.rich("feed.card.daysLeft", { days: due.days, b: strong }),
               soon: due.soon,
             }
       }

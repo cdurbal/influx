@@ -10,6 +10,9 @@ import {
   type OpenCampaignFilters,
   type OpenCampaignsResponse,
 } from "@influx/contracts/open-campaigns";
+import { createTranslator } from "next-intl";
+import { createElement, Fragment, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import enCampaign from "@/locales/en/campaign.json";
 import frCampaign from "@/locales/fr/campaign.json";
@@ -22,6 +25,10 @@ import {
   feedCardViewOf,
   feedDueOf,
   feedFailureOf,
+  feedPhotoBadgeOf,
+  feedPhotoHuesOf,
+  FEED_NEW_DAYS,
+  FEED_SOON_DAYS,
   feedAddressOf,
   feedAddressOfParams,
   feedAddressParamsOf,
@@ -129,12 +136,23 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         topics: "reference.topic/beauty, reference.topic/fitness",
       },
       due: { days: 9, soon: false },
+      photoBadge: null,
+      photoHues: feedPhotoHuesOf(ID(1)),
     });
   });
 
+  // Replaced assertion (D131, founder 2026-12-25): the view adds the badge of the photo and the hues of the ground
+  // without a photo; the day of publication still never shows, it only decides « Nouvelle » (was: four keys).
   it("carries no amount, range, currency, net, counter, contact, size, sector or publication: the keys of a view are the card's own", () => {
     const view = feedCardViewOf(card(1), LABELS, countries, "2027-02-01");
-    expect(Object.keys(view).sort()).toEqual(["card", "closed", "due", "id"]);
+    expect(Object.keys(view).sort()).toEqual([
+      "card",
+      "closed",
+      "due",
+      "id",
+      "photoBadge",
+      "photoHues",
+    ]);
     expect(Object.keys(view.card).sort()).toEqual(
       [
         "badge",
@@ -201,14 +219,21 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
     expect(view.card.notice).toBe("notice");
   });
 
-  it("E08.1-T04: tells the days left in civil days, in the tone of an alert under 3, on the reader's own day whatever the zone", () => {
+  // Replaced assertion (D131 (2), founder 2026-12-25: « en teinte d'avertissement à 3 jours ou moins »; was: under 3,
+  // 3 days left told plainly).
+  it("E08.1-T04: tells the days left in civil days, in the tone of an alert at 3 or fewer (D131), on the reader's own day whatever the zone", () => {
+    expect(FEED_SOON_DAYS).toBe(3);
     expect(feedDueOf("2027-02-10", "2027-02-01")).toEqual({
       days: 9,
       soon: false,
     });
+    expect(feedDueOf("2027-02-10", "2027-02-06")).toEqual({
+      days: 4,
+      soon: false,
+    });
     expect(feedDueOf("2027-02-10", "2027-02-07")).toEqual({
       days: 3,
-      soon: false,
+      soon: true,
     });
     expect(feedDueOf("2027-02-10", "2027-02-08")).toEqual({
       days: 2,
@@ -226,7 +251,7 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
     expect(civilDayOf(lateEvening)).toBe("2027-02-07");
     expect(feedDueOf("2027-02-10", civilDayOf(lateEvening))).toEqual({
       days: 3,
-      soon: false,
+      soon: true,
     });
     expect(
       feedDueOf("2027-02-10", civilDayOf(new Date(2027, 1, 8, 0, 15))),
@@ -261,6 +286,146 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         items: [withBudget],
       }).success,
     ).toBe(false);
+  });
+});
+
+// D131 (3) and (4), founder 2026-12-25 (the mockup proto-cartes-campagnes.html): the badge laid on the photo of a card,
+// and the two hues of its ground without a photo, both pure and from the answer alone.
+describe("D131: the badge of the photo and the hues of the ground without a photo", () => {
+  const countries = (list: string) => `countries:${list}`;
+
+  it("badges the days left at 3 or fewer, before the freshness; else « Nouvelle » up to 3 civil days after the publication; else nothing", () => {
+    expect(FEED_NEW_DAYS).toBe(3);
+    const fresh = "2027-02-01";
+    // the days left win over the freshness
+    expect(feedPhotoBadgeOf({ days: 2, soon: true }, fresh, fresh)).toEqual({
+      kind: "closingSoon",
+      days: 2,
+    });
+    expect(
+      feedPhotoBadgeOf({ days: 0, soon: true }, "2026-01-01", fresh),
+    ).toEqual({ kind: "closingSoon", days: 0 });
+    // fresh: published today, 3 days ago; no longer 4 days ago
+    expect(feedPhotoBadgeOf({ days: 9, soon: false }, fresh, fresh)).toEqual({
+      kind: "new",
+    });
+    expect(
+      feedPhotoBadgeOf({ days: 9, soon: false }, "2027-01-29", fresh),
+    ).toEqual({ kind: "new" });
+    expect(
+      feedPhotoBadgeOf({ days: 9, soon: false }, "2027-01-28", fresh),
+    ).toBeNull();
+    // no deadline: the freshness alone
+    expect(feedPhotoBadgeOf(null, "2027-01-30", fresh)).toEqual({
+      kind: "new",
+    });
+    expect(feedPhotoBadgeOf(null, "2026-11-10", fresh)).toBeNull();
+    // a day of publication after the reader's day (the base ahead of the reader's zone): a campaign of today
+    expect(feedPhotoBadgeOf(null, "2027-02-02", fresh)).toEqual({
+      kind: "new",
+    });
+    // across a month and a year, civil days only
+    expect(feedPhotoBadgeOf(null, "2026-12-29", "2027-01-01")).toEqual({
+      kind: "new",
+    });
+  });
+
+  it("puts the badge in the view of an open card, from the reader's civil day, and none on a greyed card (its own badge is « Candidatures closes »)", () => {
+    const published = card(1, { publishedOn: "2027-01-30" });
+    expect(
+      feedCardViewOf(published, LABELS, countries, "2027-02-01").photoBadge,
+    ).toEqual({ kind: "new" });
+    expect(
+      feedCardViewOf(card(1), LABELS, countries, "2027-02-08").photoBadge,
+    ).toEqual({ kind: "closingSoon", days: 2 });
+    expect(
+      feedCardViewOf(card(1), LABELS, countries, "2027-02-01").photoBadge,
+    ).toBeNull();
+    const greyed = card(1, {
+      publishedOn: "2027-01-30",
+      applicationsClosed: true,
+    });
+    const view = feedCardViewOf(greyed, LABELS, countries, "2027-02-08");
+    expect(view.closed).toBe(true);
+    expect(view.photoBadge).toBeNull();
+    expect(view.due).toBeNull();
+  });
+
+  it("writes the badges and the delays of a card in both languages, the figure of a delay in bold, every form parsed (no key shown)", () => {
+    const strong = (chunks: ReactNode) =>
+      `[${renderToStaticMarkup(createElement(Fragment, null, chunks))}]`;
+    const expected = {
+      fr: {
+        soon: [
+          "Candidatures : [dernier jour]",
+          "Candidatures : plus qu'[un jour]",
+          "Candidatures : plus que [2 jours]",
+        ],
+        later: [
+          "Candidatures : [dernier jour]",
+          "Candidatures : [1 jour]",
+          "Candidatures : [9 jours]",
+        ],
+        badge: ["Dernier jour", "Plus qu'un jour", "Plus que 2 jours"],
+        fresh: "Nouvelle",
+      },
+      en: {
+        soon: [
+          "Applications: [last day]",
+          "Applications: only [1 day] left",
+          "Applications: only [2 days] left",
+        ],
+        later: [
+          "Applications: [last day]",
+          "Applications: [1 day]",
+          "Applications: [9 days]",
+        ],
+        badge: ["Last day", "1 day left", "2 days left"],
+        fresh: "New",
+      },
+    } as const;
+    for (const [locale, messages] of [
+      ["fr", frCampaign],
+      ["en", enCampaign],
+    ] as const) {
+      const t = createTranslator({
+        locale,
+        messages: { campaign: messages },
+        namespace: "campaign.feed.card",
+      });
+      const words = expected[locale];
+      expect(
+        [0, 1, 2].map((days) =>
+          String(t.rich("daysLeftSoon", { days, b: strong })),
+        ),
+      ).toEqual(words.soon);
+      expect(
+        [0, 1, 9].map((days) =>
+          String(t.rich("daysLeft", { days, b: strong })),
+        ),
+      ).toEqual(words.later);
+      expect([0, 1, 2].map((days) => t("badge.closingSoon", { days }))).toEqual(
+        words.badge,
+      );
+      expect(t("badge.new")).toBe(words.fresh);
+    }
+  });
+
+  it("chooses two distinct series of the charter's data from the identifier alone: the same campaign the same hues, every pair reached", () => {
+    const seen = new Set<string>();
+    for (let n = 0; n < 60; n += 1) {
+      const hues = feedPhotoHuesOf(ID(n));
+      expect([1, 2, 3]).toContain(hues.start);
+      expect([1, 2, 3]).toContain(hues.end);
+      expect(hues.start).not.toBe(hues.end);
+      expect(feedPhotoHuesOf(ID(n))).toEqual(hues);
+      seen.add(`${hues.start}-${hues.end}`);
+    }
+    expect(seen.size).toBe(6);
+    expect(feedPhotoHuesOf("")).toEqual({ start: 1, end: 2 });
+    expect(
+      feedCardViewOf(card(7), LABELS, countries, "2027-02-01").photoHues,
+    ).toEqual(feedPhotoHuesOf(ID(7)));
   });
 });
 

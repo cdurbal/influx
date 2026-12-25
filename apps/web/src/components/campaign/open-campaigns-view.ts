@@ -26,7 +26,7 @@ import {
   type OpenCampaignsSearchBody,
 } from "@influx/contracts/open-campaigns";
 import type { PreviewLabels } from "./campaign-preview-view";
-import { recordDaysOf } from "./campaign-record-view";
+import { civilDaysBetween, recordDaysOf } from "./campaign-record-view";
 
 /** The sort of the feed on opening (RG33): the most recent first. */
 export const DEFAULT_FEED_SORT: OpenCampaignSort = "recent";
@@ -617,7 +617,16 @@ export function feedCardOf(
   };
 }
 
-/** The deadline of an open card as a delay (E08.1-S08, CA07): the days left, told in the tone of an alert under 3. */
+/**
+ * At this many days left or fewer, the delay of a card is told in the tone of an alert and badged on its photo (D131:
+ * « 3 jours ou moins », which replaces the « under 3 » of E08.1-S08 for the feed; the brand's record keeps its own).
+ */
+export const FEED_SOON_DAYS = 3;
+
+/** A campaign published this many civil days ago or fewer is badged « Nouvelle » on its photo (D131). */
+export const FEED_NEW_DAYS = 3;
+
+/** The deadline of an open card as a delay (E08.1-S08, CA07): the days left, told in the tone of an alert at 3 or fewer. */
 export type FeedDue = { days: number; soon: boolean } | null;
 
 /**
@@ -629,32 +638,102 @@ export function feedDueOf(
   today: string,
 ): FeedDue {
   const days = recordDaysOf(applicationsCloseOn, today);
-  return days.kind === "left" ? { days: days.days, soon: days.urgent } : null;
+  return days.kind === "left"
+    ? { days: days.days, soon: days.days <= FEED_SOON_DAYS }
+    : null;
 }
 
-/** A card of the feed as the screen draws it: its identifier, whether it is greyed (RG26), its model and its delay. */
+/**
+ * The badge laid top left of the photo of an open card (D131 (3)): the days left when they are few, else « Nouvelle »
+ * while the campaign is fresh, else none. A greyed card has its own (« Candidatures closes »), told by `closed`.
+ */
+export type FeedPhotoBadge =
+  { kind: "closingSoon"; days: number } | { kind: "new" } | null;
+
+/**
+ * The badge of an open card: the delay first, when it is told in the tone of an alert; then the freshness, the civil
+ * days from the day of publication to the reader's own day (no hour and no zone moves it). A day of publication after
+ * the reader's day (the base is ahead of the reader's zone) is a campaign of today: fresh.
+ */
+export function feedPhotoBadgeOf(
+  due: FeedDue,
+  publishedOn: string,
+  today: string,
+): FeedPhotoBadge {
+  if (due !== null && due.soon) {
+    return { kind: "closingSoon", days: due.days };
+  }
+  return civilDaysBetween(publishedOn, today) <= FEED_NEW_DAYS
+    ? { kind: "new" }
+    : null;
+}
+
+/** A series of the charter's data (`--color-data-1` to `-3`): a hue of the ground of a card without a photo. */
+export type FeedPhotoSeries = 1 | 2 | 3;
+
+/** The two hues of the ground of a card without a photo: the glow from the top left, the one from the bottom right. */
+export type FeedPhotoHues = { start: FeedPhotoSeries; end: FeedPhotoSeries };
+
+/** Every pair of two distinct series, in a fixed order: the choices of a card (D131 (4)). */
+const FEED_PHOTO_HUES: readonly FeedPhotoHues[] = [
+  { start: 1, end: 2 },
+  { start: 1, end: 3 },
+  { start: 2, end: 1 },
+  { start: 2, end: 3 },
+  { start: 3, end: 1 },
+  { start: 3, end: 2 },
+];
+
+/**
+ * The hues of a card without a photo, chosen from its identifier alone (D131 (4)): the same campaign has the same ground
+ * at every reading, on every screen (the feed, the brand's preview), and neighbours rarely share one. A sum of the
+ * character codes weighted by their rank: stable, cheap, no randomness.
+ */
+export function feedPhotoHuesOf(id: string): FeedPhotoHues {
+  let sum = 0;
+  for (let index = 0; index < id.length; index += 1) {
+    sum += id.charCodeAt(index) * (index + 1);
+  }
+  // the list is not empty: the modulo always lands on a pair
+  return FEED_PHOTO_HUES[sum % FEED_PHOTO_HUES.length] ?? { start: 1, end: 2 };
+}
+
+/**
+ * A card of the feed as the screen draws it: its identifier, whether it is greyed (RG26), its model, its delay, the
+ * badge of its photo and the hues of its ground without a photo (D131).
+ */
 export type FeedCardView = {
   id: string;
   /** Applications closed within the last days (RG26): greyed, no way in, its state in words. */
   closed: boolean;
   card: FeedCardModel;
   due: FeedDue;
+  photoBadge: FeedPhotoBadge;
+  photoHues: FeedPhotoHues;
 };
 
-/** The card of the feed from the answer alone (RG15 as RUG-00 amends it): nothing added, no figure, no counter. */
+/**
+ * The card of the feed from the answer alone (RG15 as RUG-00 amends it): nothing added, no figure, no counter. The day
+ * of publication only decides the badge « Nouvelle »: it is never written (RG15 as RUG-00 amends it).
+ */
 export function feedCardViewOf(
   card: OpenCampaignCard,
   labels: PreviewLabels,
   countriesLine: (countries: string) => string,
   today: string,
 ): FeedCardView {
+  const due = card.applicationsClosed
+    ? null
+    : feedDueOf(card.campaign.applicationsCloseOn, today);
   return {
     id: card.id,
     closed: card.applicationsClosed,
     card: feedCardOf(card.campaign, card.brand, labels, countriesLine),
-    due: card.applicationsClosed
+    due,
+    photoBadge: card.applicationsClosed
       ? null
-      : feedDueOf(card.campaign.applicationsCloseOn, today),
+      : feedPhotoBadgeOf(due, card.publishedOn, today),
+    photoHues: feedPhotoHuesOf(card.id),
   };
 }
 

@@ -130,9 +130,13 @@
         "until": "Jusqu'au {to}"
       },
       "countries": "Audience visée : {countries}",
-      "daysLeft": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : # jour} other {Candidatures : # jours}}",
-      "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}",
-      "networks": "Réseaux demandés"
+      "daysLeft": "{days, plural, =0 {Candidatures : <b>dernier jour</b>} one {Candidatures : <b># jour</b>} other {Candidatures : <b># jours</b>}}",
+      "daysLeftSoon": "{days, plural, =0 {Candidatures : <b>dernier jour</b>} one {Candidatures : plus qu''<b>un jour</b>} other {Candidatures : plus que <b># jours</b>}}",
+      "networks": "Réseaux demandés",
+      "badge": {
+        "closingSoon": "{days, plural, =0 {Dernier jour} one {Plus qu'un jour} other {Plus que # jours}}",
+        "new": "Nouvelle"
+      }
     },
     "endOfResults": "Il n'y a plus de campagnes à cette page.",
     "backToFirst": "Revenir à la première page",

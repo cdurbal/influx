@@ -50,6 +50,28 @@ const BEFORE = JSON.parse(
 
 const THEME = "@theme static";
 const ROOT = ":root";
+
+/** [name, KEO value] of the four layers of the ground of a campaign card without a photo (D131, ground A). */
+const PHOTO_DEFAULT_LAYERS: ReadonlyArray<readonly [string, string]> = [
+  [
+    "--background-image-photo-default-ground",
+    "linear-gradient(160deg, var(--color-surface-hover), var(--color-surface-raised))",
+  ],
+  [
+    "--background-image-photo-default-dots",
+    "radial-gradient(circle, color-mix(in srgb, var(--color-text-primary) 10%, transparent) 1px, transparent 1.5px)",
+  ],
+  ...([1, 2, 3] as const).flatMap((series) => [
+    [
+      `--background-image-photo-default-glow-start-${series}`,
+      `radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--color-data-${series}) 50%, transparent), transparent 55%)`,
+    ] as const,
+    [
+      `--background-image-photo-default-glow-end-${series}`,
+      `radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-data-${series}) 40%, transparent), transparent 55%)`,
+    ] as const,
+  ]),
+];
 const FROM_480 = "@media (width >= 480px) > :root";
 const FROM_768 = "@media (width >= 768px) > :root";
 const FROM_1024 = "@media (width >= 1024px) > :root";
@@ -114,6 +136,9 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [ROOT, "--size-skeleton-line", "var(--text-sm)"],
   [ROOT, "--size-logo-hero", "7.5rem"],
   [ROOT, "--size-thumb", "3.5rem"],
+  // D131 (proto-cartes-campagnes.html): the logo on the ground of a campaign card without a photo, the pitch of its dots.
+  [ROOT, "--size-logo-photo", "4.5rem"],
+  [ROOT, "--size-photo-dots", "0.875rem"],
   [ROOT, "--size-nudge", "0.125rem"],
   [ROOT, "--size-nudge-icon", "0.1875rem"],
   [ROOT, "--size-nudge-hair", "0.0625rem"],
@@ -257,6 +282,8 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [`${THEME} > @keyframes skeleton > to`, "translate", "100% 0"],
   // The pastille of an alias (jalons/ruh R1, the mockup proto-apercu.html `.avatar`): neutral here, valued under KEO.
   [THEME, "--background-image-pastille", "none"],
+  // D131 (proto-cartes-campagnes.html, ground A): the ground of a campaign card without a photo, neutral here, valued under KEO.
+  ...PHOTO_DEFAULT_LAYERS.map(([name]) => [THEME, name, "none"] as const),
 ];
 
 /** [name, value] the KEO block carries for the Lot 3bis, and nothing else of it. */
@@ -284,6 +311,7 @@ const KEO: ReadonlyArray<readonly [string, string]> = [
     "--background-image-pastille",
     "radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--color-data-1) 55%, transparent), transparent 60%)",
   ],
+  ...PHOTO_DEFAULT_LAYERS,
 ];
 
 /** [scope, name, value] of tokens-backoffice.css for the Lot 3bis (`-bo-` names only, G3f). */
