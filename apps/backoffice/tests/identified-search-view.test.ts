@@ -103,7 +103,7 @@ function rowOf(
     headline: null,
     topics: { primary: "beauty", secondary: [] },
     coverVisual: null,
-    // L4E: the proposal facts of the row (no screen reads them yet)
+    // L4E: the proposal facts of the row
     proposal: {
       openIntroductions: 0,
       proposedToCampaign: null,
@@ -735,5 +735,33 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
     expect(dialog).toContain(t.facets.submit);
     expect(dialog).toContain(t.facets.reset);
     expect(dialog).not.toMatch(/\d+ créateurs?\b/);
+  });
+});
+
+describe("L4E-05: the box of a card", () => {
+  it("can be ticked for a creator never refused, or refused with a renewal authorised", () => {
+    expect(cardViewOf(rowOf()).selectable).toBe(true);
+    expect(cardViewOf(rowOf()).proposalNote).toBeNull();
+    const declined = (renewalAuthorised: boolean) =>
+      rowOf({
+        proposal: {
+          openIntroductions: 0,
+          proposedToCampaign: null,
+          neverProposed: false,
+          declinedOnCampaign: {
+            introductionId: CAMPAIGN,
+            reference: "MER-0001",
+            declinedAt: "2026-03-07T10:00:00.000Z",
+            renewalAuthorised,
+          },
+        },
+      });
+    const refused = cardViewOf(declined(false));
+    expect(refused.selectable).toBe(false);
+    expect(refused.proposalNote?.kind).toBe("declined");
+    expect(refused.proposalNote?.text).toContain("07/03");
+    const renewed = cardViewOf(declined(true));
+    expect(renewed.selectable).toBe(true);
+    expect(renewed.proposalNote?.kind).toBe("renewal");
   });
 });

@@ -5524,7 +5524,151 @@ export const messages = {
       capReached:
         "Le plafond de pages est atteint : affinez la recherche pour voir les autres créateurs.",
       noSelection:
-        "Ni export ni sélection pour l’instant : la proposition à une campagne arrive avec la mise en relation.",
+        "Aucun export. Pour proposer des créateurs, ouvrez la recherche depuis une campagne puis cochez-les.",
+    },
+    /** L4E-05 (13 RG52 to RG60; 17b §3.2; jalons/l4e/modele.md §7): the selection, the panel of the proposal and its report. */
+    proposal: {
+      bar: {
+        label: "Sélection",
+        selectPage: "Sélectionner toute la page",
+        none: "Aucun créateur sélectionné",
+        count: (count: number) =>
+          count === 1
+            ? "1 créateur sélectionné"
+            : `${count} créateurs sélectionnés`,
+        capReached: (cap: number) =>
+          `Plafond de ${cap} créateurs par envoi atteint.`,
+        capCut: (cap: number) =>
+          `Plafond de ${cap} créateurs par envoi : la page n’a pas été cochée en entier.`,
+        launch: (title: string, count: number) =>
+          `Proposer à la campagne « ${title} » (${count})`,
+        selectOne: "Sélectionnez au moins un créateur",
+        untitled: "sans titre",
+        reading: "Lecture des conditions de la proposition…",
+        readFailed:
+          "Les conditions de la proposition n’ont pas pu être lues : rechargez la page pour proposer des créateurs.",
+        notPublished: (status: string) =>
+          `Campagne ${status} : la publication est requise avant toute proposition.`,
+        statuses: {
+          draft: "en brouillon",
+          pending_review: "en attente de validation",
+          published: "publiée",
+          paused: "en pause",
+          closed: "close",
+          rejected: "refusée",
+        } as Readonly<Record<string, string>>,
+        brandHeld:
+          "La marque de cette campagne n’est pas disponible : aucune proposition pour l’instant.",
+        dailyCap: (cap: number) =>
+          `Vous avez atteint votre plafond de ${cap} propositions aujourd’hui. Il se réinitialise demain.`,
+      },
+      /** The box in the head of a card, and the sentence of a pair that cannot be ticked. */
+      card: {
+        select: (alias: string) => `Sélectionner ${alias}`,
+        declined: (day: string | null) =>
+          `Refusée${day === null ? "" : ` le ${day}`} sur cette campagne. Un administrateur peut autoriser un renouvellement.`,
+        renewalAuthorised:
+          "Renouvellement autorisé par un administrateur : une nouvelle proposition est possible.",
+      },
+      panel: {
+        title: "Proposer à une campagne",
+        close: "Fermer",
+        campaign: "Campagne",
+        campaignLine: (
+          title: string,
+          brand: string | null,
+          reference: string | null,
+        ) =>
+          [`« ${title} »`, brand, reference]
+            .filter((part): part is string => part !== null && part !== "")
+            .join(" — "),
+        published: "Publiée",
+        selected: (count: number) =>
+          count === 1
+            ? "1 créateur sélectionné"
+            : `${count} créateurs sélectionnés`,
+        clearAll: "Tout retirer",
+        remove: (alias: string) => `Retirer ${alias} de la sélection`,
+        ceilings: (perBatch: number, count: number, remaining: number) =>
+          `Plafond : ${perBatch} par envoi · ${count} sélectionné${count > 1 ? "s" : ""} · ${remaining} proposition${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""} aujourd’hui`,
+        reasonLabel: "Motif commun",
+        reasonRequired: "(obligatoire)",
+        reasonCount: (min: number, count: number) =>
+          `Minimum ${min} caractères · ${count} caractère${count > 1 ? "s" : ""} saisi${count > 1 ? "s" : ""}`,
+        reasonTooLong: (max: number, count: number) =>
+          `Maximum ${max} caractères · ${count} caractères saisis`,
+        reasonHint:
+          "Ce motif sera lu par la marque et par chaque créateur, tel quel.",
+        personalise: "Personnaliser le motif pour un créateur",
+        personalFor: (alias: string) => `Motif pour ${alias}`,
+        personalHelp:
+          "Remplace le motif commun pour ce créateur seulement ; vide, il garde le motif commun. Même longueur : 10 à 1 000 caractères.",
+        personalInvalid: (min: number, max: number) =>
+          `Entre ${min} et ${max} caractères, ou laissez vide.`,
+        willTitle: "Ce qui va se passer",
+        willCreate: (count: number) =>
+          count === 1
+            ? "1 mise en relation distincte sera créée."
+            : `${count} mises en relation distinctes seront créées, une par créateur.`,
+        willInvite:
+          "Chaque partie recevra une invitation ; aucune identité ne sera révélée.",
+        willOwner: "Vous en serez le commercial responsable.",
+        reversible:
+          "Réversible : vous pouvez retirer une proposition tant qu’elle n’est pas révélée.",
+        cancel: "Annuler",
+        send: (count: number) =>
+          count === 1
+            ? "Envoyer la proposition"
+            : `Envoyer les ${count} propositions`,
+        sending: "Envoi…",
+        retry: "Réessayer",
+        failed: {
+          lead: "Aucune proposition n’est partie.",
+          unavailable: "Le service est indisponible : votre saisie est gardée.",
+          rateLimited: "Trop de demandes : patientez un instant.",
+          batchCap: (cap: number) =>
+            `Une proposition ne peut pas dépasser ${cap} créateurs : retirez-en pour continuer.`,
+          validation:
+            "Le motif ou la sélection a été refusé : vérifiez-les, votre saisie est gardée.",
+          campaign:
+            "La campagne n’est pas ouverte aux propositions pour l’instant.",
+          notFound: "La campagne ou un créateur est introuvable.",
+          generic: "L’envoi a échoué : votre saisie est gardée.",
+        },
+      },
+      report: {
+        title: (sent: number, skipped: number) => {
+          const sentWords =
+            sent === 0
+              ? "Aucune proposition envoyée"
+              : sent === 1
+                ? "1 proposition envoyée"
+                : `${sent} propositions envoyées`;
+          if (skipped === 0) {
+            return sentWords;
+          }
+          return `${sentWords}, ${skipped} écartée${skipped > 1 ? "s" : ""}`;
+        },
+        sent: (count: number) => `Envoyées (${count})`,
+        skipped: (count: number) => `Non envoyées (${count})`,
+        cause: (words: string, replayable: boolean) =>
+          ` : ${words} ${replayable ? "Rejouable." : "Non rejouable."}`,
+        kept: (sent: number) =>
+          sent === 0
+            ? "Rien n’est parti."
+            : sent === 1
+              ? "Ce qui a réussi reste. L’envoi n’est pas annulé."
+              : `Ce qui a réussi reste. Les ${sent} envois ne sont pas annulés.`,
+        back: "Retour à la recherche",
+        see: (count: number) =>
+          count === 1
+            ? "Voir la mise en relation"
+            : `Voir les ${count} mises en relation`,
+        reference: (reference: string, alias: string | null) =>
+          alias === null ? reference : `${reference} · ${alias}`,
+        opens: (reference: string) => `Ouvrir la fiche ${reference}`,
+        noAlias: "Un créateur",
+      },
     },
     row: {
       unnamed: "Nom non renseigné",

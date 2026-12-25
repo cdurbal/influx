@@ -11,11 +11,18 @@
 // cover read at the gesture alone (RU-42), never at a search: nothing covers the frame but that (U-T2). Under the name:
 // the alias, the handle as a link that opens outside INFLUXX, the state in words, the agent in charge; the headline,
 // the topics and the country; the audience; what the brand sees and the exact values on a line each, whole in « Tout
-// voir ». A blocked pair says its sentence alone, never a motive nor an author (RG71). No box to tick, no export, no
-// infinite scroll, no tariff (RG76, D78). It only draws: the rules are the database's, and a card shows a real name:
+// voir ». A blocked pair says its sentence alone, never a motive nor an author (RG71). A box per card opens the selection of a campaign's
+// proposal (L4E-05; never without a campaign, never on a blocked pair), no export, no infinite scroll, no tariff
+// (RG76, D78). It only draws: the rules are the database's, and a card shows a real name:
 // this module is drawn by IdentifiedSearchScreen alone, inside the identified view (C62; D45, D46).
 import type { IdentifiedCreatorSearchResponse } from "@influx/contracts/identified-creator-search";
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { messages } from "@/messages/fr";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
@@ -57,6 +64,17 @@ import {
   type Criterion,
   type Filters,
 } from "./identified-search-view";
+import {
+  PAGE_BOX_ROW_CLASSES,
+  PICK_NOTE_CLASSES,
+  PICK_ROW_CLASSES,
+} from "./proposal-classes";
+import {
+  isPicked,
+  pageBoxState,
+  type Pickable,
+  type Picked,
+} from "./proposal-view";
 import { cn } from "./ui/class-names";
 import { Disclosure } from "./ui/Disclosure";
 import { EmptyState } from "./ui/EmptyState";
@@ -68,6 +86,10 @@ import {
   SearchIcon,
   TriangleAlertIcon,
 } from "./ui/icons";
+import {
+  memberChoiceInputClasses,
+  memberChoiceRowClasses,
+} from "./ui/field-classes";
 import { IDENTIFIED_MARK_CLASSES } from "./ui/identified-view-classes";
 import { Pager } from "./ui/Pager";
 import { PhotoCard } from "./ui/PhotoCard";
@@ -96,6 +118,21 @@ const MARK_GLYPH = " ▮";
 const CARD_NAME_LINKS = 'a[href^="/inscrits/"]';
 /** The entry of a card: ‹j› and ‹k› start from it when the focus is on its frame or on a control of the cover (RUKU-2). */
 const CARD_HOLDER = "[data-creator-row]";
+
+/** The selection of a campaign's proposal, when the screen offers one: the boxes, and what they do. */
+export type PickControls = {
+  /** The cap of one send: the base's, read in the context of the proposal. */
+  cap: number;
+  selection: readonly Picked[];
+  onToggle: (pick: Picked) => void;
+  /** « Tout » of the page: on or off for the creators of the page shown, never those of the other pages. */
+  onPage: (cards: readonly Pickable[], on: boolean) => void;
+};
+
+/** The id of the sentence that tells why a creator cannot be ticked (a blocked pair, a refusal). */
+function pickNoteId(accountId: string): string {
+  return `pick-note-${accountId}`;
+}
 
 /** The icon of a state that is not « Publié »: its word is always written beside it (E13.1-CA07). */
 function StateIcon({ tone }: { tone: CardView["stateTone"] }) {
@@ -377,6 +414,8 @@ export function IdentifiedResults({
   onPage,
   onRetry,
   takeFocusRequest,
+  pick = null,
+  bar = null,
 }: {
   filters: Filters;
   load: SearchLoad;
@@ -389,6 +428,10 @@ export function IdentifiedResults({
   onRetry: () => void;
   /** True once when the agent's last gesture asks the focus to move to the count of the answer (J2). */
   takeFocusRequest: () => boolean;
+  /** The boxes of the selection; null without a campaign open to proposals. */
+  pick?: PickControls | null;
+  /** The bar of the selection, at the foot of the results. */
+  bar?: ReactNode;
 }) {
   const answer = load.kind === "ok" ? load.response : null;
   const covers = useIdentifiedCovers(answer);
@@ -467,9 +510,11 @@ export function IdentifiedResults({
             covers={covers}
             onRemove={onRemove}
             onPage={onPage}
+            pick={pick}
           />
         )}
       </div>
+      {bar}
       {load.kind === "loading" ? null : (
         <p className={FOOT_NOTE_CLASSES}>{t.results.noSelection}</p>
       )}
@@ -483,12 +528,14 @@ function Answer({
   covers,
   onRemove,
   onPage,
+  pick,
 }: {
   response: IdentifiedCreatorSearchResponse;
   filters: Filters;
   covers: ReturnType<typeof useIdentifiedCovers>;
   onRemove: (criterion: Criterion) => void;
   onPage: (page: number) => void;
+  pick: PickControls | null;
 }) {
   const views = response.rows.map(cardViewOf);
   if (views.length === 0) {
@@ -531,24 +578,33 @@ function Answer({
   }
   return (
     <>
+      {pick === null ? null : <PageBox views={views} pick={pick} />}
       <ul className={CARDS_GRID_CLASSES}>
         {views.map((view) => (
-          <li
-            key={view.key}
-            data-creator-row={view.alias}
-            className="relative min-w-0"
-          >
-            <CreatorCard
-              view={view}
-              cover={
-                view.cover === null ? IDLE_COVER : covers.stateOf(view.cover)
-              }
-              onCover={() => {
-                if (view.cover !== null) {
-                  covers.open(view.accountId, view.cover);
+          <li key={view.key} data-creator-row={view.alias} className="min-w-0">
+            {pick === null ? null : <PickBox view={view} pick={pick} />}
+            <div className="relative">
+              <CreatorCard
+                view={view}
+                cover={
+                  view.cover === null ? IDLE_COVER : covers.stateOf(view.cover)
                 }
-              }}
-            />
+                onCover={() => {
+                  if (view.cover !== null) {
+                    covers.open(view.accountId, view.cover);
+                  }
+                }}
+              />
+            </div>
+            {pick === null || view.proposalNote === null ? null : (
+              <p
+                id={pickNoteId(view.accountId)}
+                data-proposal-note={view.proposalNote.kind}
+                className={PICK_NOTE_CLASSES}
+              >
+                {view.proposalNote.text}
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -572,5 +628,68 @@ function Answer({
         nextLabel={t.results.next}
       />
     </>
+  );
+}
+
+/** The box of a card, above its photo and outside it (D111): named « Sélectionner ⟨alias⟩ », off for a pair that cannot be proposed. */
+function PickBox({ view, pick }: { view: CardView; pick: PickControls }) {
+  const checked = isPicked(pick.selection, view.accountId);
+  const off = !view.selectable;
+  return (
+    <label className={cn(PICK_ROW_CLASSES, memberChoiceRowClasses(off))}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={off}
+        aria-describedby={off ? pickNoteId(view.accountId) : undefined}
+        onChange={() =>
+          pick.onToggle({ accountId: view.accountId, alias: view.alias })
+        }
+        className={memberChoiceInputClasses(off)}
+      />
+      <span>{t.proposal.card.select(view.alias)}</span>
+      {view.blocked ? (
+        <span id={pickNoteId(view.accountId)} className="sr-only">
+          {t.row.blockedPhrase}
+        </span>
+      ) : null}
+    </label>
+  );
+}
+
+/** « Tout » of the page shown: indeterminate when only some are ticked; it never reaches another page. */
+function PageBox({
+  views,
+  pick,
+}: {
+  views: readonly CardView[];
+  pick: PickControls;
+}) {
+  const state = pageBoxState(pick.selection, views);
+  const box = useRef<HTMLInputElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (box.current !== null) {
+      box.current.indeterminate = state === "some";
+    }
+  }, [state]);
+  return (
+    <div className={PAGE_BOX_ROW_CLASSES}>
+      <label
+        htmlFor={id}
+        className={memberChoiceRowClasses(state === "nothing")}
+      >
+        <input
+          ref={box}
+          id={id}
+          type="checkbox"
+          checked={state === "all"}
+          disabled={state === "nothing"}
+          onChange={() => pick.onPage(views, state !== "all")}
+          className={memberChoiceInputClasses(state === "nothing")}
+        />
+        <span>{t.proposal.bar.selectPage}</span>
+      </label>
+    </div>
   );
 }

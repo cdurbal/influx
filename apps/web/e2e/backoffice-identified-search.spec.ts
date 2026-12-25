@@ -2,7 +2,7 @@
 // §4.9; jalons/l3g, commit 12, L3G-E1), in French only (the backoffice has no English before D36, so the second axe
 // pass is the narrow desktop width): an agent opens the search and reads the marker (the bar of 4 px, the written
 // heading) before any name, then the identities and the exact figures (the name and the alias, the handle as a link
-// that opens outside INFLUXX, the figures folded, no box to tick, no export, no tariff); a profile not published is
+// that opens outside INFLUXX, the figures folded, no box to tick without a campaign, no export, no tariff); a profile not published is
 // labelled in words and a pair blocked with the brand of the campaign says its sentence, never a motive; the
 // compatible creators of a campaign open the search with the facets of its brief, then one facet is taken away and
 // both searches are in the journal with the proposal they come from. The creators, the brand, its campaign and the
@@ -25,12 +25,13 @@ import {
   seedInternal,
 } from "./support/backoffice";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
-import { submittedCampaign } from "./support/campaign-review";
+import { publishAsAgent, submittedCampaign } from "./support/campaign-review";
 import {
   retireSearchCreators,
   seedSearchableCreators,
   EXACT_FOLLOWERS,
 } from "./support/creator-search";
+import { removeIntroductionsOf } from "./support/introductions";
 import { expect, test } from "./support/journey";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
@@ -48,6 +49,8 @@ const VIOLET = "rgb(167, 139, 250)";
 const agents: string[] = [];
 const brands: string[] = [];
 const campaigns: string[] = [];
+/** The creators of the proposal journey: their introductions leave before the campaign they name. */
+const proposed: string[] = [];
 
 test.afterAll(async () => {
   // The journal and the proposals of the searches go before the campaigns they name (a foreign key); the
@@ -71,6 +74,7 @@ test.afterAll(async () => {
     await sql`
       delete from matching.block_reasons where code = 'lg_search_block'`;
   });
+  await removeIntroductionsOf([...brands, ...proposed]);
   await removeOwnCampaigns();
   await retireSearchCreators();
   await retireInternals();
@@ -87,7 +91,12 @@ function owner(): ReturnType<typeof seedColleague> {
 async function campaignInCountry(
   page: Parameters<typeof submittedCampaign>[0],
   tag: string,
-): Promise<{ campaignId: string; accountId: string; title: string }> {
+): Promise<{
+  campaignId: string;
+  accountId: string;
+  entryId: string;
+  title: string;
+}> {
   const title = `Gamme ${tag}`;
   const campaign = await submittedCampaign(page, {
     title,
@@ -378,7 +387,7 @@ test("L3G-E1, E13.1-CA01, E13.1-CA03, E13.1-CA05, E13.1-CA09, E13.1-CA12, E13.1-
   );
   expect(outside).toEqual({ leaked: [], violetSeen: true, violetOutside: 0 });
 
-  // E13.1-CA12: no box to tick (the selection comes with « Proposer », Lot 4), no export, no tariff, no amount (D78, D48).
+  // E13.1-CA12: no box to tick without a campaign (the selection comes with « Proposer », L4E-05), no export, no tariff, no amount (D78, D48).
   await expect(results.locator('input[type="checkbox"]')).toHaveCount(0);
   const screen = await page.locator("main").innerText();
   for (const forbidden of [
@@ -626,4 +635,138 @@ test("L3G-E1, E13.1-CA05: the compatible creators of a campaign open the search 
   await expectNoAxeViolation(page, "identified search prefilled, 1 440", {
     wcag22: true,
   });
+});
+
+test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (« Tout », « Proposer », « Envoyer »); Échap and a failed send keep what was typed; the report in a status names who left and who did not, with its cause", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const tag = runTag("L");
+  const [first, second, third] = await seedSearchableCreators(
+    [{ topic: "beauty" }, { topic: "beauty" }, { topic: "beauty" }],
+    COUNTRY,
+  );
+  if (first === undefined || second === undefined || third === undefined) {
+    throw new Error("the creators were not seeded");
+  }
+  proposed.push(first.accountId, second.accountId, third.accountId);
+  const agent = await seedInternal(page, "agent", "Lou");
+  agents.push(agent.accountId);
+  const campaign = await campaignInCountry(page, tag);
+  await publishAsAgent(page, campaign.entryId, (await owner()).accountId);
+  const P = S.proposal;
+
+  await page.goto(
+    `${BACKOFFICE_ORIGIN}/createurs/recherche?campagne=${campaign.campaignId}`,
+  );
+  const results = page.getByRole("region", { name: S.results.label });
+  await expect(results.locator("[data-result-count]")).toHaveAttribute(
+    "data-result-count",
+    "3",
+  );
+  // The bar: a region « Sélection », its button off with its reason written until a creator is ticked.
+  const bar = page.getByRole("region", { name: P.bar.label });
+  const launch = bar.getByRole("button", {
+    name: P.bar.launch(campaign.title, 0),
+  });
+  await expect(launch).toHaveAttribute("aria-disabled", "true");
+  await expect(bar).toContainText(P.bar.selectOne);
+  for (const creator of [first, second, third]) {
+    await expect(
+      results.getByRole("checkbox", { name: P.card.select(creator.alias) }),
+    ).toBeEnabled();
+  }
+
+  // One creator leaves the profile published between the search and the send: the base will say so in the report.
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.creator_public_profiles set status = 'draft'
+       where account_id = ${third.accountId}`;
+  });
+
+  // Click 1: « Tout » ticks the page.
+  await results.getByRole("checkbox", { name: P.bar.selectPage }).check();
+  await expect(bar).toContainText(P.bar.count(3));
+  const proposeButton = bar.getByRole("button", {
+    name: P.bar.launch(campaign.title, 3),
+  });
+  await expect(proposeButton).not.toHaveAttribute("aria-disabled", "true");
+
+  // Click 2: « Proposer à la campagne … (3) » opens the panel, which lists the three aliases (never a name).
+  await proposeButton.click();
+  const panel = page.getByRole("dialog", { name: P.panel.title });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(P.panel.selected(3));
+  await expect(panel).toContainText(first.alias);
+  await expect(panel).toContainText(P.panel.willCreate(3));
+  const box = panel.getByRole("textbox", {
+    name: new RegExp(P.panel.reasonLabel),
+  });
+  const send = panel.getByRole("button", { name: P.panel.send(3) });
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  expect(Math.round((await panel.boundingBox())?.width ?? 0)).toBe(480);
+  await box.fill("Le profil colle au brief de la campagne.");
+  await expect(send).not.toHaveAttribute("aria-disabled", "true");
+
+  // `Échap` closes the panel and keeps the input; the focus is back on « Proposer ».
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(proposeButton).toBeFocused();
+  await proposeButton.click();
+  await expect(box).toHaveValue("Le profil colle au brief de la campagne.");
+
+  // A send that does not leave (the service is down): the input is intact and the sentence says so.
+  await page.route("**/api/v1/bo/proposals", (route) =>
+    route.fulfill({ status: 503, json: { error: "service_unavailable" } }),
+  );
+  await send.click();
+  await expect(panel.getByRole("alert")).toContainText(P.panel.failed.lead);
+  await expect(box).toHaveValue("Le profil colle au brief de la campagne.");
+  await expect(panel).toContainText(P.panel.selected(3));
+  await page.unroute("**/api/v1/bo/proposals");
+
+  // Click 3: « Envoyer » (« Réessayer »): the report, in a status, takes the focus and names each creator.
+  await panel.getByRole("button", { name: P.panel.retry }).click();
+  const report = panel.getByRole("status");
+  await expect(report).toContainText(P.report.title(2, 1));
+  await expect(report).toBeFocused();
+  await expect(report).toContainText(P.report.sent(2));
+  await expect(report).toContainText(P.report.skipped(1));
+  await expect(report).toContainText(third.alias);
+  await expect(report).toContainText(/Rejouable|Non rejouable/);
+  await expect(report).toContainText(P.report.kept(2));
+  await expect(report.locator("details summary")).toContainText(
+    P.report.see(2),
+  );
+  // Nothing of an amount, a tariff or a commission anywhere on the screen or in the panel.
+  const text = `${await results.innerText()} ${await panel.innerText()}`;
+  for (const word of [
+    "Tarif",
+    "tarif",
+    "€",
+    "EUR",
+    "commission",
+    "net créateur",
+  ]) {
+    expect(text).not.toContain(word);
+  }
+  await expectNoAxeViolation(
+    page,
+    "identified search, proposal report, 1 440",
+    {
+      wcag22: true,
+    },
+  );
+
+  // « Retour à la recherche »: the panel closes, the selection is cleared, the focus is on the bar.
+  await report.getByRole("button", { name: P.report.back }).click();
+  await expect(panel).toBeHidden();
+  await expect(bar).toContainText(P.bar.none);
+  const refreshed = await withSql(async (sql) => {
+    const [found] = await sql<{ total: number }[]>`
+      select count(*)::int as total from matching.introductions
+       where creator_account_id = any(${[first.accountId, second.accountId, third.accountId]}::uuid[])`;
+    return found?.total;
+  });
+  expect(refreshed).toBe(2);
 });

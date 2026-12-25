@@ -12,7 +12,9 @@
 // campaign. One search per state (facets, sort, page), an answer outdated by another query is dropped, and the focus
 // comes to the count after a gesture (RUK-T4: one journaled read per search, nothing read without a gesture). The
 // rules (which facet is open, the cap of pages, the blocks, the count) are the base's, and it never sends a size of
-// page nor reads an amount (RG76, D78).
+// page nor reads an amount (RG76, D78). From a campaign, the boxes of the selection and the bar « Proposer » appear once
+// the base has told what the campaign admits (its context: caps, reason of a closed gesture); the creators picked stay
+// across pages, the panel sends them in one request (L4E-05).
 import type { CreatorSearchSort } from "@influx/contracts/creator-search";
 import {
   LINKABLE_CAMPAIGN_BRAND_MAX,
@@ -21,10 +23,12 @@ import {
 } from "@influx/contracts/identified-creator-search";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ProposalContextResponse } from "@influx/contracts/backoffice-proposals";
 import { messages } from "@/messages/fr";
 import {
   readAgents,
   readCampaignPrefill,
+  readProposalContext,
   searchIdentifiedCreators,
   searchLinkableCampaigns,
 } from "./backoffice-api";
@@ -32,6 +36,8 @@ import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
 import { IdentifiedFacets, type AgentsState } from "./IdentifiedFacets";
 import { IdentifiedResults, type SearchLoad } from "./IdentifiedResults";
+import { ProposalBar } from "./ProposalBar";
+import { ProposalPanel } from "./ProposalPanel";
 import {
   CONTEXT_ICON_CLASSES,
   CONTEXT_ITEM_CLASSES,
@@ -62,6 +68,16 @@ import {
   type Filters,
   type SearchQuery,
 } from "./identified-search-view";
+import {
+  barOf,
+  barWhileUnread,
+  removedFromSelection,
+  toggledSelection,
+  withoutPage,
+  withPage,
+  type Pickable,
+  type Picked,
+} from "./proposal-view";
 import { useAnnouncer } from "./ui/Announcer";
 import { ChevronDownIcon, InfoIcon } from "./ui/icons";
 import { cn } from "./ui/class-names";
@@ -80,6 +96,12 @@ type OriginState =
   | { kind: "reading" }
   | { kind: "drawn"; origin: Origin }
   | { kind: "unknown" }
+  | { kind: "failed" };
+
+/** What the base said the campaign admits for a proposal: not read yet, read, or not readable (the gesture stays off). */
+type ContextState =
+  | { kind: "idle" }
+  | { kind: "ok"; context: ProposalContextResponse }
   | { kind: "failed" };
 
 /** The answer of one query: kept with the query it answers, so that another query reads as « loading » (use-ops-read). */
@@ -109,6 +131,14 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   const [prefillCleared, setPrefillCleared] = useState(false);
   // The team, for « Responsable » (G8): read at the first opening of the dialog, then kept.
   const [agents, setAgents] = useState<AgentsState>({ kind: "idle" });
+  // The proposal: what the campaign admits, the creators picked (across pages), the panel (kept mounted, shut by `Échap`).
+  const [proposalContext, setProposalContext] = useState<ContextState>({
+    kind: "idle",
+  });
+  const [contextReads, setContextReads] = useState(0);
+  const [selection, setSelection] = useState<Picked[]>([]);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const launch = useRef<HTMLButtonElement>(null);
   // A change the agent made asks for the focus on the count once its answer is drawn (J2, WCAG 2.4.3).
   const focusRequest = useRef(false);
 
@@ -153,6 +183,33 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
       active = false;
     };
   }, [wanted, router]);
+
+  // What the campaign admits for a proposal (caps, reason of a closed gesture): read when it is drawn and after a send.
+  const originCampaignId =
+    originState.kind === "drawn" ? originState.origin.campaignId : null;
+  useEffect(() => {
+    if (originCampaignId === null) {
+      return;
+    }
+    let active = true;
+    void readProposalContext(originCampaignId).then((result) => {
+      if (!active) {
+        return;
+      }
+      if (result.kind === "unauthenticated") {
+        router.replace("/");
+        return;
+      }
+      setProposalContext(
+        result.kind === "ok"
+          ? { kind: "ok", context: result.data }
+          : { kind: "failed" },
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [originCampaignId, contextReads, router]);
 
   // One search per query: the answer is dropped when the query changed meanwhile.
   useEffect(() => {
@@ -231,6 +288,49 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   };
 
   const drawn = originState.kind === "drawn" ? originState.origin : null;
+  const proposable =
+    proposalContext.kind === "ok" &&
+    proposalContext.context.disabledReason === null
+      ? proposalContext.context
+      : null;
+  const cap = proposable === null ? 0 : proposable.caps.perBatch;
+  const toggle = (pick: Picked) => {
+    const next = toggledSelection(selection, pick, cap);
+    if (
+      next.length === selection.length &&
+      !selection.some((p) => p.accountId === pick.accountId)
+    ) {
+      announce(t.proposal.bar.capReached(cap));
+      return;
+    }
+    setSelection(next);
+    announce(t.proposal.bar.count(next.length));
+  };
+  const pickPage = (cards: readonly Pickable[], on: boolean) => {
+    if (on) {
+      const next = withPage(selection, cards, cap);
+      setSelection(next.selection);
+      announce(
+        next.cut
+          ? t.proposal.bar.capCut(cap)
+          : t.proposal.bar.count(next.selection.length),
+      );
+      return;
+    }
+    const next = withoutPage(selection, cards);
+    setSelection(next);
+    announce(t.proposal.bar.count(next.length));
+  };
+  const bar =
+    drawn === null
+      ? null
+      : proposalContext.kind === "ok"
+        ? barOf(proposalContext.context, selection)
+        : barWhileUnread(
+            drawn.title,
+            selection.length,
+            proposalContext.kind === "failed" ? "failed" : "reading",
+          );
   return (
     <IdentifiedView
       variant="zone"
@@ -299,7 +399,44 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
         onPage={(page: number) => apply({ page })}
         onRetry={() => run({ ...current })}
         takeFocusRequest={takeFocusRequest}
+        pick={
+          proposable === null
+            ? null
+            : { cap, selection, onToggle: toggle, onPage: pickPage }
+        }
+        bar={
+          bar === null ? null : (
+            <ProposalBar
+              view={bar}
+              launchRef={launch}
+              onLaunch={() => {
+                if (bar.offReason === null) {
+                  setPanelOpen(true);
+                }
+              }}
+            />
+          )
+        }
       />
+      {proposalContext.kind === "ok" ? (
+        <ProposalPanel
+          context={proposalContext.context}
+          selection={selection}
+          open={panelOpen}
+          opener={launch}
+          onClose={() => setPanelOpen(false)}
+          onRemove={(accountId) =>
+            setSelection((current) => removedFromSelection(current, accountId))
+          }
+          onClearSelection={() => setSelection([])}
+          onDone={() => {
+            setPanelOpen(false);
+            setSelection([]);
+            setContextReads((count) => count + 1);
+          }}
+          onUnauthenticated={() => router.replace("/")}
+        />
+      ) : null}
     </IdentifiedView>
   );
 }

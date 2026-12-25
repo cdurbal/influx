@@ -1,0 +1,317 @@
+// L4E-05 (docs/mvp/13 RG52 to RG60; 17b §3.2; jalons/l4e/modele.md §6, §7): the pure parts of the proposal screen,
+// without a browser. The selection is counted against the cap the base gives (never one of the screen), « Tout » acts on
+// the page it is given and leaves the other pages alone, a pair that cannot be ticked is never added, the bar says why it
+// is off, the reason is judged on its trimmed length, the request is the closed body of the contract, and the report names
+// each creator left out with the words of the API. No amount, no tariff, no rate (D48, D78).
+import {
+  createProposalRequestSchema,
+  createProposalResponseSchema,
+  proposalContextResponseSchema,
+  PROPOSAL_BATCH_CAP_ISSUE,
+} from "@influx/contracts/backoffice-proposals";
+import { describe, expect, it } from "vitest";
+import {
+  barOf,
+  barWhileUnread,
+  canSend,
+  ceilingsWords,
+  introductionHref,
+  isBatchCap,
+  pageBoxState,
+  reasonCounterWords,
+  reasonProblemOf,
+  removedFromSelection,
+  reportOf,
+  requestOf,
+  sendFailureWords,
+  toggledSelection,
+  withoutPage,
+  withPage,
+  type Pickable,
+  type Picked,
+} from "../src/components/proposal-view";
+import { messages } from "../src/messages/fr";
+
+const p = messages.identifiedSearch.proposal;
+const CAMPAIGN = "7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22";
+const ids = [
+  "11111111-1111-4111-8111-111111111111",
+  "22222222-2222-4222-8222-222222222222",
+  "33333333-3333-4333-8333-333333333333",
+];
+const GOOD_REASON = "Le profil colle au brief de la campagne.";
+
+function contextOf(
+  overrides: {
+    disabledReason?:
+      "campaign_not_published" | "brand_held" | "daily_cap_reached" | null;
+    status?: string;
+    perBatch?: number;
+    remainingToday?: number;
+    title?: string;
+  } = {},
+) {
+  return proposalContextResponseSchema.parse({
+    campaign: {
+      id: CAMPAIGN,
+      title: overrides.title ?? "Lancement été",
+      reference: "CMP-0001",
+      status: overrides.status ?? "published",
+      brand: "Maison Soleil",
+    },
+    disabledReason: overrides.disabledReason ?? null,
+    caps: {
+      perBatch: overrides.perBatch ?? 20,
+      perDay: 50,
+      remainingToday: overrides.remainingToday ?? 30,
+    },
+  });
+}
+
+function pickable(at: number, selectable = true): Pickable {
+  return {
+    accountId: ids[at] ?? "",
+    alias: `Créateur-${at}`,
+    selectable,
+  };
+}
+
+describe("L4E-05: the selection", () => {
+  it("ticks and unticks one box, and stops at the cap the base gave", () => {
+    const one = toggledSelection([], pickable(0), 2);
+    expect(one.map((picked) => picked.accountId)).toEqual([ids[0]]);
+    const two = toggledSelection(one, pickable(1), 2);
+    expect(two).toHaveLength(2);
+    expect(toggledSelection(two, pickable(2), 2)).toHaveLength(2);
+    expect(
+      toggledSelection(two, pickable(1), 2).map((x) => x.accountId),
+    ).toEqual([ids[0]]);
+  });
+
+  it("keeps only the alias and the id of a pick (never the real name)", () => {
+    const [picked] = toggledSelection([], pickable(0), 5);
+    expect(Object.keys(picked ?? {}).sort()).toEqual(["accountId", "alias"]);
+  });
+
+  it("selects the page up to the cap, says it cut, and never adds a pair that cannot be ticked", () => {
+    const page = [pickable(0), pickable(1, false), pickable(2)];
+    const all = withPage([], page, 5);
+    expect(all.selection.map((x) => x.accountId)).toEqual([ids[0], ids[2]]);
+    expect(all.cut).toBe(false);
+    const cut = withPage([], page, 1);
+    expect(cut.selection).toHaveLength(1);
+    expect(cut.cut).toBe(true);
+  });
+
+  it("takes a page away without touching the creators picked on the others", () => {
+    const other: Picked = { accountId: "other", alias: "Autre" };
+    const kept = withoutPage(
+      [other, ...withPage([], [pickable(0)], 5).selection],
+      [pickable(0)],
+    );
+    expect(kept).toEqual([other]);
+  });
+
+  it("states the box of the page: nothing to tick, none, some, all", () => {
+    const page = [pickable(0), pickable(1), pickable(2, false)];
+    expect(pageBoxState([], [pickable(2, false)])).toBe("nothing");
+    expect(pageBoxState([], page)).toBe("none");
+    expect(
+      pageBoxState(toggledSelection([], page[0] as Pickable, 5), page),
+    ).toBe("some");
+    expect(pageBoxState(withPage([], page, 5).selection, page)).toBe("all");
+  });
+
+  it("removes one creator from the selection", () => {
+    const selection = withPage([], [pickable(0), pickable(1)], 5).selection;
+    expect(removedFromSelection(selection, ids[0] ?? "")).toHaveLength(1);
+  });
+});
+
+describe("L4E-05: the bar", () => {
+  it("names the campaign and the count, off until one creator is ticked", () => {
+    const empty = barOf(contextOf(), []);
+    expect(empty.countWords).toBe(p.bar.none);
+    expect(empty.offReason).toBe(p.bar.selectOne);
+    expect(empty.launchLabel).toBe(
+      "Proposer à la campagne « Lancement été » (0)",
+    );
+    const some = barOf(
+      contextOf(),
+      withPage([], [pickable(0), pickable(1)], 5).selection,
+    );
+    expect(some.offReason).toBeNull();
+    expect(some.launchLabel).toBe(
+      "Proposer à la campagne « Lancement été » (2)",
+    );
+    expect(some.countWords).toBe("2 créateurs sélectionnés");
+  });
+
+  it("writes the reason of a closed gesture, in the words of its cause", () => {
+    const selection = withPage([], [pickable(0)], 5).selection;
+    expect(
+      barOf(
+        contextOf({
+          disabledReason: "campaign_not_published",
+          status: "draft",
+        }),
+        selection,
+      ).offReason,
+    ).toBe(p.bar.notPublished("en brouillon"));
+    expect(
+      barOf(contextOf({ disabledReason: "brand_held" }), selection).offReason,
+    ).toBe(p.bar.brandHeld);
+    expect(
+      barOf(contextOf({ disabledReason: "daily_cap_reached" }), selection)
+        .offReason,
+    ).toBe(p.bar.dailyCap(50));
+  });
+
+  it("says the cap once it is reached, and names an untitled campaign", () => {
+    const selection = withPage([], [pickable(0), pickable(1)], 5).selection;
+    expect(barOf(contextOf({ perBatch: 2 }), selection).capWords).toBe(
+      p.bar.capReached(2),
+    );
+    expect(barOf(contextOf({ perBatch: 3 }), selection).capWords).toBeNull();
+    expect(barOf(contextOf({ title: " " }), []).launchLabel).toContain(
+      p.bar.untitled,
+    );
+  });
+
+  it("is off, with a written reason, while the context is read or when it could not be", () => {
+    expect(barWhileUnread("Été", 2, "reading").offReason).toBe(p.bar.reading);
+    expect(barWhileUnread("Été", 2, "failed").offReason).toBe(p.bar.readFailed);
+    expect(barWhileUnread("Été", 2, "reading").launchLabel).toBe(
+      "Proposer à la campagne « Été » (2)",
+    );
+  });
+
+  it("words the ceilings from the base's numbers", () => {
+    expect(
+      ceilingsWords(contextOf({ perBatch: 20, remainingToday: 1 }), 3),
+    ).toBe(p.panel.ceilings(20, 3, 1));
+  });
+});
+
+describe("L4E-05: the reason and the request", () => {
+  it("judges the trimmed length, 10 to 1 000 characters", () => {
+    expect(reasonProblemOf("   court   ")).toBe("short");
+    expect(reasonProblemOf(GOOD_REASON)).toBeNull();
+    expect(reasonProblemOf("x".repeat(1001))).toBe("long");
+    expect(reasonProblemOf("x".repeat(1000))).toBeNull();
+    expect(reasonCounterWords("x".repeat(1001))).toBe(
+      p.panel.reasonTooLong(1000, 1001),
+    );
+  });
+
+  it("can send with a reason in bounds, an own reason empty or in bounds, and one creator", () => {
+    const selection = withPage([], [pickable(0)], 5).selection;
+    expect(canSend(selection, GOOD_REASON, {})).toBe(true);
+    expect(canSend([], GOOD_REASON, {})).toBe(false);
+    expect(canSend(selection, "court", {})).toBe(false);
+    expect(canSend(selection, GOOD_REASON, { [ids[0] ?? ""]: "court" })).toBe(
+      false,
+    );
+    expect(canSend(selection, GOOD_REASON, { [ids[0] ?? ""]: "  " })).toBe(
+      true,
+    );
+  });
+
+  it("builds the closed body of the contract, with the own reasons of the creators still picked and written", () => {
+    const selection = withPage([], [pickable(0), pickable(1)], 5).selection;
+    const body = requestOf(CAMPAIGN, selection, `  ${GOOD_REASON}  `, {
+      [ids[0] ?? ""]: "  Un motif propre au créateur.  ",
+      [ids[1] ?? ""]: "   ",
+      [ids[2] ?? ""]: "Un motif d'un créateur retiré.",
+    });
+    expect(createProposalRequestSchema.parse(body)).toEqual(body);
+    expect(body.reason).toBe(GOOD_REASON);
+    expect(body.creatorIds).toEqual([ids[0], ids[1]]);
+    expect(body.personalReasons).toEqual({
+      [ids[0] ?? ""]: "Un motif propre au créateur.",
+    });
+    expect(
+      "personalReasons" in requestOf(CAMPAIGN, selection, GOOD_REASON, {}),
+    ).toBe(false);
+  });
+});
+
+describe("L4E-05: the report and the refusals", () => {
+  const response = createProposalResponseSchema.parse({
+    proposalBatchId: "44444444-4444-4444-8444-444444444444",
+    created: [
+      {
+        introductionId: ids[0],
+        reference: "MER-0001",
+        alias: "Créateur-0",
+      },
+    ],
+    failures: [
+      {
+        alias: "Créateur-1",
+        cause: "profile_not_published",
+        replayable: true,
+        message: { fr: "Profil non publié.", en: "Profile not published." },
+      },
+    ],
+  });
+
+  it("names who left and who did not, with the API's words and its replay", () => {
+    const report = reportOf(response);
+    expect(report.title).toBe("1 proposition envoyée, 1 écartée");
+    expect(report.sent).toEqual([
+      { introductionId: ids[0], reference: "MER-0001", alias: "Créateur-0" },
+    ]);
+    expect(report.skipped).toEqual([
+      { alias: "Créateur-1", words: "Profil non publié.", replayable: true },
+    ]);
+    expect(report.kept).toBe(p.report.kept(1));
+  });
+
+  it("says nothing was kept when everything left, and the record's address of a reference", () => {
+    const report = reportOf({ ...response, failures: [] });
+    expect(report.kept).toBeNull();
+    expect(introductionHref(ids[0] ?? "")).toBe(
+      `/files/mises-en-relation/${ids[0]}`,
+    );
+  });
+
+  it("words a send that did not leave, and recognises the cap said after the commit", () => {
+    expect(isBatchCap("validation_failed", [PROPOSAL_BATCH_CAP_ISSUE])).toBe(
+      true,
+    );
+    expect(isBatchCap("validation_failed", ["reason"])).toBe(false);
+    expect(
+      sendFailureWords("validation_failed", [PROPOSAL_BATCH_CAP_ISSUE], 20),
+    ).toBe(p.panel.failed.batchCap(20));
+    expect(sendFailureWords("validation_failed", [], 20)).toBe(
+      p.panel.failed.validation,
+    );
+    expect(sendFailureWords("conflict", ["brand_held"], 20)).toBe(
+      p.panel.failed.campaign,
+    );
+    expect(sendFailureWords("not_found", undefined, 20)).toBe(
+      p.panel.failed.notFound,
+    );
+    expect(sendFailureWords("rate_limited", undefined, 20)).toBe(
+      p.panel.failed.rateLimited,
+    );
+    expect(sendFailureWords("service_unavailable", undefined, 20)).toBe(
+      p.panel.failed.unavailable,
+    );
+    expect(sendFailureWords(undefined, undefined, 20)).toBe(
+      p.panel.failed.unavailable,
+    );
+    expect(sendFailureWords("boom", undefined, 20)).toBe(
+      p.panel.failed.generic,
+    );
+  });
+
+  it("shows no amount, rate or tariff in any word of the screen", () => {
+    const all = JSON.stringify({
+      ...p,
+      statuses: undefined,
+    });
+    expect(all).not.toMatch(/€|EUR|[Tt]arif|commission|net créateur|⚑/);
+  });
+});

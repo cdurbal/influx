@@ -804,6 +804,13 @@ export type CardView = {
   owner: string;
   /** The cover of the storefront, read at the gesture alone (RU-42); null without one. */
   cover: string | null;
+  /**
+   * L4E-05 (modele §7): whether the card can be ticked for a proposal. A pair blocked and a refusal on the campaign
+   * not yet authorised cannot (RG71, RG64); the sentence says why, never a motive nor an author (04 §5.6).
+   */
+  selectable: boolean;
+  /** The refusal on the campaign, in words: unauthorised (the sentence of RG64) or authorised (the card can be ticked). */
+  proposalNote: { kind: "declined" | "renewal"; text: string } | null;
 };
 
 function reasonWords(reason: CreatorSearchReason): string {
@@ -974,6 +981,28 @@ function brandSeesOf(row: IdentifiedCreatorRow): string {
     : t.row.brandUnpublished;
 }
 
+/** « 04/09 » of an instant: the day and the month of the refusal, as the mockup writes them (17b §3.2). */
+function declinedDayOf(instant: string | null): string | null {
+  if (instant === null) {
+    return null;
+  }
+  const [, month, date] = instant.slice(0, 10).split("-");
+  return month === undefined || date === undefined ? null : `${date}/${month}`;
+}
+
+function proposalNoteOf(row: IdentifiedCreatorRow): CardView["proposalNote"] {
+  const declined = row.proposal.declinedOnCampaign;
+  if (declined === null || row.blocked) {
+    return null;
+  }
+  return declined.renewalAuthorised
+    ? { kind: "renewal", text: t.proposal.card.renewalAuthorised }
+    : {
+        kind: "declined",
+        text: t.proposal.card.declined(declinedDayOf(declined.declinedAt)),
+      };
+}
+
 export function cardViewOf(row: IdentifiedCreatorRow): CardView {
   const exact = [
     ...row.networks.map(networkExactWords),
@@ -1041,6 +1070,11 @@ export function cardViewOf(row: IdentifiedCreatorRow): CardView {
     owner: row.ownerAgent?.firstName ?? t.row.noOwner,
     // a blocked pair shows no cover (EC-RUK-B-1): nothing is read for a creator it may not propose
     cover: row.blocked ? null : (row.coverVisual?.id ?? null),
+    selectable:
+      !row.blocked &&
+      (row.proposal.declinedOnCampaign === null ||
+        row.proposal.declinedOnCampaign.renewalAuthorised),
+    proposalNote: proposalNoteOf(row),
   };
 }
 

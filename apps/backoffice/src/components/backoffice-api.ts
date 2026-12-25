@@ -150,6 +150,13 @@ import {
   type RejectCampaignEntryResponse,
 } from "@influx/contracts/campaign-review";
 import {
+  createProposalResponseSchema,
+  proposalContextResponseSchema,
+  type CreateProposalRequest,
+  type CreateProposalResponse,
+  type ProposalContextResponse,
+} from "@influx/contracts/backoffice-proposals";
+import {
   backofficeAgentsResponseSchema,
   campaignPrefillResponseSchema,
   identifiedCreatorSearchResponseSchema,
@@ -1684,6 +1691,35 @@ export function searchLinkableCampaigns(
     "POST",
     `${CAMPAIGNS}/linkable/search`,
     linkableCampaignsResponseSchema,
+    body,
+  );
+}
+
+/**
+ * The facts of the proposal panel for one campaign (13 RG52, RG53; L4E): its title, the reason the gesture is off, the
+ * caps and what is left of today's. Read when the campaign is drawn and again after a send; never an amount (D78).
+ */
+export function readProposalContext(
+  campaignId: string,
+): Promise<RelayResult<ProposalContextResponse>> {
+  return callRelay(
+    "GET",
+    `${CAMPAIGNS}/${idSegment(campaignId)}/proposal-context`,
+    proposalContextResponseSchema,
+  );
+}
+
+/**
+ * One INFLUXX proposal to N creators of a campaign (13 RG54 to RG60): the answer says who left and who did not. The
+ * caps, the causes and the reason's length are the base's and the API's; the screen only sends and reads.
+ */
+export function sendProposals(
+  body: CreateProposalRequest,
+): Promise<RelayResult<CreateProposalResponse>> {
+  return callRelay(
+    "POST",
+    "/v1/bo/proposals",
+    createProposalResponseSchema,
     body,
   );
 }
