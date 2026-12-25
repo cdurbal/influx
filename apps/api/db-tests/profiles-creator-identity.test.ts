@@ -155,7 +155,7 @@ const SHORTLIST_SUMMARY_DOORS = [
  * caller, a predicate, E6); it answers a state and an identifier, never a creator field.
  */
 const OPEN_INTRODUCTION_DOOR =
-  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)";
+  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb,jsonb)";
 
 /**
  * The member's cards and the brand's pair state (0419, L4B-02, l4b/modele.md §5): the cards serve the

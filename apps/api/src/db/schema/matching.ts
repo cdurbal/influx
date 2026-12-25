@@ -2,7 +2,8 @@
 // jalons/l3e/modele.md §9) and 0401 (the introduction, its two lists of reasons, its transitions and
 // its yearly counter, jalons/l4a/modele.md §2, §3) and 0402 (the submissions, the drafts and the
 // quota of a creator, modele §3, §6, §9) and 0406 (the send journal of the e-mails, modele §10) and
-// 0407 (the daily proposals of an agent and the register of the refusals, modele §9, §12). The
+// 0407 (the daily proposals of an agent and the register of the refusals, modele §9, §12) and 0431
+// (the withdrawal of a proposal and the authorisation of a renewal, l4e/modele.md §1, §2). The
 // SQL is the source of truth: this file is
 // aligned by hand, never generated, and held to the catalogue by db-tests/matching-party-blocks.test.ts
 // and db-tests/introductions-core.test.ts, introductions-caps.test.ts, introductions-emails.test.ts,
@@ -175,6 +176,11 @@ export const introductions = matchingSchema.table("introductions", {
   declinedByAccountId: uuid("declined_by_account_id"),
   // 0420: the side of the member who withdrew it (its initiator or the party attached in the queue)
   withdrawnBySide: partySide("withdrawn_by_side"),
+  // 0431: the withdrawal of an INFLUXX proposal by an agent or an admin, with its reason (never served
+  // to a member), written once by matching.withdraw_proposal()
+  withdrawnAt: timestamptz("withdrawn_at"),
+  withdrawnByAccountId: uuid("withdrawn_by_account_id"),
+  withdrawalReason: text("withdrawal_reason"),
   slaDueAt: timestamptz("sla_due_at"),
   claimedByAgentId: uuid("claimed_by_agent_id"),
   claimedAt: timestamptz("claimed_at"),
@@ -380,3 +386,21 @@ export const contactRequestQuotas = matchingSchema.table(
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },
 );
+
+/**
+ * 0431: an administrator's authorisation of one new INFLUXX proposal of a creator on the campaign of a
+ * refusal by a party (13 RG64, l4e/modele.md §2), consumed once by the introduction it lets through;
+ * one living per campaign and creator. Written by matching.authorise_proposal_renewal() and
+ * matching.open_proposal_batch() alone; no right to any member, agent nor admin.
+ */
+export const proposalRenewals = matchingSchema.table("proposal_renewals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  declinedIntroductionId: uuid("declined_introduction_id").notNull(),
+  campaignId: uuid("campaign_id").notNull(),
+  creatorAccountId: uuid("creator_account_id").notNull(),
+  reason: text("reason").notNull(),
+  authorisedByAccountId: uuid("authorised_by_account_id").notNull(),
+  authorisedAt: timestamptz("authorised_at").notNull().defaultNow(),
+  consumedByIntroductionId: uuid("consumed_by_introduction_id").unique(),
+  consumedAt: timestamptz("consumed_at"),
+});

@@ -2679,6 +2679,17 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "agent_account_id",
     expected: {},
   },
+  // 0431 (L4E line 01, l4e/modele.md §2): the authorisations of a renewal, written by
+  // matching.authorise_proposal_renewal() and matching.open_proposal_batch() alone, read through
+  // matching.introduction_review_context(); no right to any member, agent nor admin
+  {
+    table: "matching.proposal_renewals",
+    source:
+      "0431 (13 RG64; l4e/modele.md §2): an administrator's authorisation of one new proposal, " +
+      "written by the doors of influx_intro_owner alone",
+    probeColumn: "reason",
+    expected: {},
+  },
   {
     table: "matching.open_refusals",
     source:
@@ -9146,16 +9157,19 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "influx_agent",
     "influx_admin",
   ].flatMap((role) => [
-    `${role}|function|matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)|EXECUTE`,
-    `${role}|function|matching.withdraw_introduction(uuid)|EXECUTE`,
+    `${role}|function|matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb,jsonb)|EXECUTE`,
   ]),
+  // 0431 (L4E line 01): an agent or an admin withdraws a proposal through withdraw_proposal alone
+  ...["influx_advertiser", "influx_creator"].map(
+    (role) => `${role}|function|matching.withdraw_introduction(uuid)|EXECUTE`,
+  ),
   "influx_advertiser|schema|matching|USAGE",
   "influx_identity_definer|function|identity.lock_introduction_parties(uuid[])|EXECUTE",
   "influx_campaign_feed_definer|function|search.campaign_open_to_applicant(uuid)|EXECUTE",
   ...[
-    "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)",
+    "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb,jsonb)",
     "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)",
-    "matching.open_proposal_batch(uuid,uuid,uuid[],text)",
+    "matching.open_proposal_batch(uuid,uuid,uuid[],text,jsonb)",
     "matching.withdraw_introduction(uuid)",
     "identity.lock_introduction_parties(uuid[])",
     "search.campaign_open_to_applicant(uuid)",
@@ -9782,6 +9796,35 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "identity.accounts.timezone|SELECT",
     "leads.outbox_events.status|SELECT",
     "leads.outbox_events.locked_by|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0431 (L4E line 01, l4e/modele.md §1 to §3): agents and admins withdraw a proposal with a reason
+  // and read the panel of a proposal, an admin alone authorises a renewal; influx_intro_owner owns the
+  // three doors, writes the withdrawal columns and the authorisations (by column, its policies)
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    [
+      "matching.withdraw_proposal(uuid,text)",
+      "matching.proposal_context(uuid)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  "influx_admin|function|matching.authorise_proposal_renewal(uuid,text)|EXECUTE",
+  ...[
+    "matching.withdraw_proposal(uuid,text)",
+    "matching.authorise_proposal_renewal(uuid,text)",
+    "matching.proposal_context(uuid)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "matching.introductions.withdrawn_at|SELECT,UPDATE",
+    "matching.introductions.withdrawn_by_account_id|SELECT,UPDATE",
+    "matching.introductions.withdrawal_reason|SELECT,UPDATE",
+    "matching.proposal_renewals.id|SELECT",
+    "matching.proposal_renewals.declined_introduction_id|INSERT,SELECT",
+    "matching.proposal_renewals.campaign_id|INSERT,SELECT",
+    "matching.proposal_renewals.creator_account_id|INSERT,SELECT",
+    "matching.proposal_renewals.reason|INSERT,SELECT",
+    "matching.proposal_renewals.authorised_by_account_id|INSERT,SELECT",
+    "matching.proposal_renewals.authorised_at|SELECT",
+    "matching.proposal_renewals.consumed_by_introduction_id|SELECT,UPDATE",
+    "matching.proposal_renewals.consumed_at|SELECT,UPDATE",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
@@ -10481,11 +10524,12 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   // 0407 (L4A line 07, modele §4, §5, §9, §12): the door that opens an introduction, its two bodies
   // without EXECUTE, the withdrawal; the lock of the parties and the feed's campaign, delegated
-  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)":
+  "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb,jsonb)":
     "influx_intro_owner",
   "matching.open_member_introduction(uuid,identity.account_role,matching.introduction_origin,uuid,uuid,text,text,text,boolean,boolean,jsonb)":
     "influx_intro_owner",
-  "matching.open_proposal_batch(uuid,uuid,uuid[],text)": "influx_intro_owner",
+  "matching.open_proposal_batch(uuid,uuid,uuid[],text,jsonb)":
+    "influx_intro_owner",
   "matching.withdraw_introduction(uuid)": "influx_intro_owner",
   "identity.lock_introduction_parties(uuid[])": "influx_identity_definer",
   "search.campaign_open_to_applicant(uuid)": "influx_campaign_feed_definer",
@@ -10575,4 +10619,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   // 0429 (L4D line 04): the facts of an introduction e-mail, for the worker
   "matching.introduction_email_context(bigint,text)": "influx_intro_owner",
+  // 0431 (L4E line 01): the withdrawal of a proposal, the authorisation of a renewal, the panel
+  "matching.withdraw_proposal(uuid,text)": "influx_intro_owner",
+  "matching.authorise_proposal_renewal(uuid,text)": "influx_intro_owner",
+  "matching.proposal_context(uuid)": "influx_intro_owner",
 };

@@ -294,6 +294,24 @@ function withdraw(
   );
 }
 
+/** 0431 (l4e/modele.md §1): an agent or an admin withdraws a proposal through this door alone. */
+const WITHDRAW_PROPOSAL =
+  "select matching.withdraw_proposal($1::uuid, $2::text) as answer";
+const WITHDRAWAL_REASON = "L4A-T7 the brand asked INFLUXX to stop";
+
+function withdrawProposal(
+  tx: Tx,
+  actor: { role: "agent" | "admin"; accountId: string },
+  introductionId: string,
+): Promise<Outcome<{ answer: Answer }>> {
+  return actAsInternal(
+    tx,
+    actor.role === "agent" ? "influx_agent" : "influx_admin",
+    { accountId: actor.accountId, role: actor.role, aal: "aal2" },
+    () => run(tx, WITHDRAW_PROPOSAL, [introductionId, WITHDRAWAL_REASON]),
+  );
+}
+
 // the fixtures ------------------------------------------------------------------------------------
 
 async function newAccount(
@@ -1648,7 +1666,7 @@ describe("L4A-T7 the withdrawal before the reveal (13 RG63; EC-L4A-07-7)", () =>
     );
   });
 
-  it("L4A-T7 anything but the initiator before the reveal gets one constant answer P0002 introduction_not_found: the other party, another brand, an agent on a member introduction, an unknown, closed or revealed introduction", async () => {
+  it("L4A-T7 anything but the initiator before the reveal gets one constant answer P0002 introduction_not_found: the other party, another brand, an unknown, closed or revealed introduction; since 0431 an agent or an admin no longer executes it and withdraw_proposal does not see a member introduction", async () => {
     const outcome = await scenario(async (tx) => {
       const terms = await termsInForce(tx);
       const brand = await newBrand(tx);
@@ -1673,20 +1691,25 @@ describe("L4A-T7 the withdrawal before the reveal (13 RG63; EC-L4A-07-7)", () =>
       const refused = [
         await withdraw(tx, { role: "creator", accountId: creator }, id),
         await withdraw(tx, { role: "advertiser", accountId: other }, id),
-        await withdraw(tx, { role: "agent", accountId: agentA }, id),
-        await withdraw(tx, { role: "admin", accountId: adminA }, id),
+        await withdrawProposal(tx, { role: "agent", accountId: agentA }, id),
+        await withdrawProposal(tx, { role: "admin", accountId: adminA }, id),
         await withdraw(
           tx,
           { role: "advertiser", accountId: brand },
           randomUUID(),
         ),
-        await withdraw(tx, { role: "agent", accountId: agentA }, revealed),
         await withdraw(
           tx,
           { role: "creator", accountId: revealedCreator },
           revealed,
         ),
       ];
+      // 0431: EXECUTE revoked from influx_agent and influx_admin
+      const internal = [
+        await withdraw(tx, { role: "agent", accountId: agentA }, id),
+        await withdraw(tx, { role: "admin", accountId: adminA }, id),
+        await withdraw(tx, { role: "agent", accountId: agentA }, revealed),
+      ].map(detailOf);
       const first = answerOf(
         await withdraw(tx, { role: "advertiser", accountId: brand }, id),
       );
@@ -1698,16 +1721,22 @@ describe("L4A-T7 the withdrawal before the reveal (13 RG63; EC-L4A-07-7)", () =>
         { role: "agent", accountId: agentA, aal: "aal1" },
         revealed,
       );
-      return { refused: refused.map(detailOf), first, aal1: detailOf(aal1) };
+      return {
+        refused: refused.map(detailOf),
+        internal,
+        first,
+        aal1: detailOf(aal1),
+      };
     });
     expect(outcome.refused).toEqual(
-      Array.from({ length: 8 }, () => "P0002 introduction_not_found"),
+      Array.from({ length: 7 }, () => "P0002 introduction_not_found"),
     );
+    expect(outcome.internal).toEqual(["42501", "42501", "42501"]);
     expect(outcome.first.state).toBe("withdrawn");
-    expect(outcome.aal1).toBe("42501 introduction_forbidden");
+    expect(outcome.aal1).toBe("42501");
   });
 
-  it("L4A-T7 a proposal is withdrawn by its owner agent or an admin, never by another agent nor on a party the agent holds (RG35)", async () => {
+  it("L4A-T7 a proposal is withdrawn by its owner agent or an admin through withdraw_proposal (0431), never by another agent, a party nor on a party the agent holds (RG35)", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);
       const campaign = await newCampaign(tx, brand);
@@ -1718,21 +1747,37 @@ describe("L4A-T7 the withdrawal before the reveal (13 RG63; EC-L4A-07-7)", () =>
         (line) => line.introduction_id,
       );
       const byOther = detailOf(
-        await withdraw(tx, { role: "agent", accountId: agentB }, one ?? ""),
+        await withdrawProposal(
+          tx,
+          { role: "agent", accountId: agentB },
+          one ?? "",
+        ),
       );
       const byParty = detailOf(
         await withdraw(tx, { role: "creator", accountId: first }, one ?? ""),
       );
       await tx`update identity.accounts set owner_agent_id = ${agentA} where id = ${first}`;
       const whileHeld = detailOf(
-        await withdraw(tx, { role: "agent", accountId: agentA }, one ?? ""),
+        await withdrawProposal(
+          tx,
+          { role: "agent", accountId: agentA },
+          one ?? "",
+        ),
       );
       await tx`update identity.accounts set owner_agent_id = null where id = ${first}`;
       const byOwner = answerOf(
-        await withdraw(tx, { role: "agent", accountId: agentA }, one ?? ""),
+        await withdrawProposal(
+          tx,
+          { role: "agent", accountId: agentA },
+          one ?? "",
+        ),
       );
       const byAdmin = answerOf(
-        await withdraw(tx, { role: "admin", accountId: adminA }, two ?? ""),
+        await withdrawProposal(
+          tx,
+          { role: "admin", accountId: adminA },
+          two ?? "",
+        ),
       );
       const events = await eventsOf(tx, [one ?? "", two ?? ""]);
       return {
@@ -1908,7 +1953,7 @@ describe("L4A-T7 the definers and the two tables (T4; 18 TM11)", () => {
           from pg_proc p
          where p.oid in ('identity.lock_introduction_parties(uuid[])'::regprocedure,
                          'search.campaign_open_to_applicant(uuid)'::regprocedure,
-                         'matching.open_proposal_batch(uuid,uuid,uuid[],text)'::regprocedure,
+                         'matching.open_proposal_batch(uuid,uuid,uuid[],text,jsonb)'::regprocedure,
                          'matching.withdraw_introduction(uuid)'::regprocedure)
             or (p.pronamespace = 'matching'::regnamespace
                 and p.proname in ('open_member_introduction', 'open_introduction'))
@@ -1956,7 +2001,7 @@ describe("L4A-T7 the definers and the two tables (T4; 18 TM11)", () => {
       },
       {
         signature:
-          "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb)",
+          "matching.open_introduction(matching.introduction_origin,uuid,uuid,text,uuid[],text,text,text,boolean,boolean,jsonb,jsonb)",
         owner: "influx_intro_owner",
         definer: true,
         config,
@@ -1971,7 +2016,7 @@ describe("L4A-T7 the definers and the two tables (T4; 18 TM11)", () => {
         grantees: [],
       },
       {
-        signature: "matching.open_proposal_batch(uuid,uuid,uuid[],text)",
+        signature: "matching.open_proposal_batch(uuid,uuid,uuid[],text,jsonb)",
         owner: "influx_intro_owner",
         definer: true,
         config,
@@ -1982,7 +2027,8 @@ describe("L4A-T7 the definers and the two tables (T4; 18 TM11)", () => {
         owner: "influx_intro_owner",
         definer: true,
         config,
-        grantees: doors,
+        // 0431: an agent or an admin withdraws a proposal through withdraw_proposal alone
+        grantees: ["influx_advertiser", "influx_creator"],
       },
       {
         signature: "search.campaign_open_to_applicant(uuid)",

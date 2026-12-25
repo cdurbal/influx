@@ -1066,7 +1066,8 @@ describe("L4A-T1 the transitions (04 §5.6, 13 RG103)", () => {
         "in_review>rejected agent reason",
         "approved>rejected party reason",
         "approved>withdrawn initiator",
-        "approved>withdrawn agent",
+        // 0431 (l4e/modele.md §1): an agent withdraws a proposal with a reason
+        "approved>withdrawn agent reason",
         "approved>expired system reason",
       ].sort(),
     );
@@ -1620,7 +1621,7 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
 
   // 0407 (L4A line 07) adds the 19th: the refusals of the door, on the caller's account, never exported;
   // 0408 (L4A line 08) adds the 20th: the re-acceptance of a party under new CGU (13 RG68)
-  it("L4A-T1 loads the 20 introduction.* codes; the lock and the first examination never exported (modele §11)", async () => {
+  it("L4A-T1 loads the 21 introduction.* codes (0431: renewal_authorised); the lock, the first examination and the authorisation of a renewal never exported (modele §11)", async () => {
     const rows = await scenario(
       (tx) => tx<{ line: string }[]>`
         select code || ' ' || domain || '/' || subject_type || '/' || severity || '/' ||
@@ -1656,6 +1657,8 @@ describe("L4A-T1 the counter, the queue, the codes and the foreign keys (modele 
         line("batch_created", "info", "exported", "introduction_batch"),
         line("cap_reached", "info", "exported", "account"),
         line("open_refused", "sensitive", third, "account"),
+        // 0431 (l4e/modele.md §2): an administrator's authorisation of a renewal
+        line("renewal_authorised", "sensitive", third),
       ].sort(),
     );
   });

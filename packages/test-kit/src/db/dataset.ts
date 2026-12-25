@@ -320,6 +320,13 @@ export const MESSAGE_IDS = {
  */
 export const INTRODUCTION_EMAIL_ID = "00000000-0000-4000-8000-00000000ff47";
 
+/**
+ * 0431 (L4E line 01): one CONSUMED authorisation of a renewal on pair A (the withdrawn application of
+ * INTRODUCTION_ID_A, its own consumer), inert for every door, so that T2 finds a row in
+ * matching.proposal_renewals.
+ */
+export const PROPOSAL_RENEWAL_ID = "00000000-0000-4000-8000-00000000ff48";
+
 /** 0402: a pitch of a submission, within its 120 to 2 000 characters (04 §5.6). */
 export const DATASET_PITCH =
   "A T2 pitch of the data set, long enough for the hundred and twenty characters a submission " +
@@ -1110,6 +1117,16 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
     await tx`
       insert into matching.open_refusals (account_id, refusal_code, last_journaled_at)
       values (${accountIdOf("creator", "b")}, 'campaign_closed', '2025-01-01T00:00:00Z')
+      on conflict do nothing`;
+    // 0431 (L4E line 01): one consumed authorisation of a renewal, inert (PROPOSAL_RENEWAL_ID)
+    await tx`
+      insert into matching.proposal_renewals
+        (id, declined_introduction_id, campaign_id, creator_account_id, reason,
+         authorised_by_account_id, authorised_at, consumed_by_introduction_id, consumed_at)
+      values (${PROPOSAL_RENEWAL_ID}, ${INTRODUCTION_ID_A}, ${CAMPAIGN_IDS.a},
+              ${accountIdOf("creator", "a")}, 'A T2 authorisation of the data set, consumed',
+              ${accountIdOf("admin", "a")}, '2025-12-03T00:00:00Z', ${INTRODUCTION_ID_A},
+              '2025-12-03T00:00:00Z')
       on conflict do nothing`;
     // 0217 (L2D): the identifying objects of each creator. The identity row comes with the
     // storefront (trigger, or the reprise of 0217 on an older stack); one primary network line with

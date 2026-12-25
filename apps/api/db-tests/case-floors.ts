@@ -92,6 +92,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-03 (X1 reminders 6, X1 closure 3, doors 2, X2 AL6 1, AL10 1, inactive 1, drain 1, outcome door 1): the
   // reminders, the closure at the deadline, AL6 and AL10, 0428
   "db-tests/matching-intro-expiry.test.ts": 16,
+  // L4E-01 (L4E-T1 1, L4E-T2 1, L4E-T3 2, TM3.4 1, T4 1, TM11 1): the withdrawal and the renewal of a
+  // proposal, a creator's own reason, the panel, 0431
+  "db-tests/matching-intro-proposal.test.ts": 7,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
