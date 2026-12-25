@@ -271,6 +271,17 @@ describe("RUB-T9, D131: the card of the feed (C48) in the anatomy of the photo c
     expect(markup).not.toMatch(/\bborder-border-default\b|translate-lift/);
   });
 
+  it("keeps its title a heading where the screen asks for one, in the display family of every KEO title (TK3.1)", () => {
+    for (const level of ["h2", "h3"] as const) {
+      const markup = feedCard({ titleLevel: level });
+      expect(markup).toMatch(
+        new RegExp(
+          `<${level} id="[^"]+" class="[^"]*\\bfont-display\\b[^"]*\\btext-sm\\b[^"]*"><a href="#campaign"`,
+        ),
+      );
+    }
+  });
+
   it("writes the brand line of C31: the small plate hidden, the brand in bold, the verified mark pushed right with its words for a screen reader and on hover (D88)", () => {
     const markup = feedCard({ logo: "/logo.jpg", verified: VERIFIED });
     expect(markup).toMatch(

@@ -80,10 +80,14 @@ export function feedCardBrandClasses(closed: boolean): string {
   );
 }
 
-/** The title: 14 px on two lines at most; in secondary text on a closed card. */
+/**
+ * The title: 14 px on two lines at most, regular weight, in secondary text on a closed card. It stays a
+ * heading where the screen asks for one (the cards of a list are navigated by their titles), so it takes
+ * the display family every KEO title has (TK3.1, 18 §12.6) at the mockup's size.
+ */
 export function feedCardTitleClasses(closed: boolean): string {
   return cn(
-    "line-clamp-2 wrap-anywhere text-sm",
+    "line-clamp-2 wrap-anywhere font-display text-sm",
     closed ? "text-text-secondary" : "text-text-primary",
   );
 }

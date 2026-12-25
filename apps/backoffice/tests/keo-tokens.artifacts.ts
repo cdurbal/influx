@@ -28,11 +28,21 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--color-text-muted",
   "--color-text-on-accent",
   "--color-surface-accent",
-  // Chart series (20 §11.4): no chart is drawn in this front yet. `--color-data-1` is not listed: the
-  // pastille of an alias (jalons/ruh R1) reads it inside the shared tokens, which this build compiles.
-  "--color-data-2",
+  // Chart series (20 §11.4): no chart is drawn in this front yet. None is listed: the pastille of an alias
+  // (jalons/ruh R1) reads `--color-data-1`, and the ground of a campaign card without a photo (D131) reads
+  // the first three, inside the shared tokens, which this build compiles.
   // Pastille of an alias (jalons/ruh R1): a token of packages/ui read by the web front only.
   "--background-image-pastille",
+  // Ground of a campaign card without a photo (D131, 20 §11): tokens of packages/ui read by the web feed
+  // card only; the backoffice draws no campaign card.
+  "--background-image-photo-default-ground",
+  "--background-image-photo-default-dots",
+  "--background-image-photo-default-glow-start-1",
+  "--background-image-photo-default-glow-start-2",
+  "--background-image-photo-default-glow-start-3",
+  "--background-image-photo-default-glow-end-1",
+  "--background-image-photo-default-glow-end-2",
+  "--background-image-photo-default-glow-end-3",
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
   "--color-surface-muted",
   "--color-border-selected",
