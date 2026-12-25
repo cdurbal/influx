@@ -51,6 +51,8 @@ import {
 import {
   canSend,
   ceilingsWords,
+  dayCapWarning,
+  focusAfterRemoval,
   foldedNames,
   introductionHref,
   personalProblemOf,
@@ -58,10 +60,12 @@ import {
   reportOf,
   requestOf,
   sendFailureWords,
+  sendOutlook,
   type Picked,
   type ReportView,
 } from "./proposal-view";
 import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
 import { Disclosure } from "./ui/Disclosure";
 import { memberTextAreaClasses } from "./ui/field-classes";
 import { CloseIcon } from "./ui/icons";
@@ -107,8 +111,11 @@ export function ProposalPanel({
   onClose: () => void;
   onRemove: (accountId: string) => void;
   onClearSelection: () => void;
-  /** « Retour à la recherche » after a report: the screen clears the selection and reads the context again. */
-  onDone: () => void;
+  /**
+   * « Retour à la recherche » after a report: the screen replaces the selection by the creators left out for a replayable
+   * cause (EC-L4E-U-2), says so, and reads the context again.
+   */
+  onDone: (kept: Picked[]) => void;
   onUnauthenticated: () => void;
 }) {
   const mounted = useSyncExternalStore(
@@ -120,10 +127,14 @@ export function ProposalPanel({
   const heading = useRef<HTMLHeadingElement>(null);
   const reportBox = useRef<HTMLDivElement>(null);
   const reasonField = useRef<HTMLTextAreaElement>(null);
+  const listTitle = useRef<HTMLParagraphElement>(null);
+  // Where the focus goes once the removal has been drawn: a creator's cross, or null for the title of the list (J5).
+  const refocus = useRef<{ accountId: string | null } | null>(null);
   const titleId = useId();
   const reasonId = useId();
   const counterId = useId();
   const hintId = useId();
+  const emptyId = useId();
   const personalErrorId = useId();
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
@@ -151,6 +162,25 @@ export function ProposalPanel({
     }
   }, [open, mounted, opener]);
 
+  // A creator removed from the list: the focus goes to the next cross, else the previous, else the title of the list.
+  useEffect(() => {
+    const wanted = refocus.current;
+    if (wanted === null) {
+      return;
+    }
+    refocus.current = null;
+    const cross =
+      wanted.accountId === null
+        ? null
+        : dialog.current?.querySelector<HTMLElement>(
+            `[data-picked-remove="${wanted.accountId}"]`,
+          );
+    cross?.focus();
+    if (cross == null || document.activeElement !== cross) {
+      listTitle.current?.focus();
+    }
+  }, [selection]);
+
   // The report takes the focus, so that the reading starts at it (CA27).
   useEffect(() => {
     if (phase.kind === "report") {
@@ -165,6 +195,22 @@ export function ProposalPanel({
   );
   const sendable = canSend(selection, reason, personal);
   const names = foldedNames(selection);
+  const outlook = sendOutlook(selection.length, context.caps.remainingToday);
+  const capWarning = dayCapWarning(
+    selection.length,
+    context.caps.remainingToday,
+  );
+  const empty = selection.length === 0;
+
+  function removeOne(accountId: string) {
+    refocus.current = { accountId: focusAfterRemoval(selection, accountId) };
+    onRemove(accountId);
+  }
+
+  function removeAll() {
+    refocus.current = { accountId: null };
+    onClearSelection();
+  }
 
   function closeRequest(batchId: string) {
     if (queueRequestId === null) {
@@ -198,7 +244,7 @@ export function ProposalPanel({
     setTouched(false);
     setPersonal({});
     setPhase({ kind: "editing" });
-    onDone();
+    onDone(phase.kind === "report" ? phase.report.stays : []);
   }
 
   function close() {
@@ -242,7 +288,11 @@ export function ProposalPanel({
         return;
       }
       if (result.kind === "ok") {
-        setPhase({ kind: "report", report: reportOf(result.data) });
+        setPhase({
+          kind: "report",
+          // the creators of THIS send (the copy taken here): the replayable ones stay ticked on the way back (EC-L4E-U-2)
+          report: reportOf(result.data, selection),
+        });
         // the batch of THIS send closes the request, and only when something left (modele §5)
         if (result.data.created.length > 0) {
           closeRequest(result.data.proposalBatchId);
@@ -288,13 +338,17 @@ export function ProposalPanel({
         </div>
         <div className={PANEL_SECTION_CLASSES}>
           <div className={PANEL_ITEM_CLASSES}>
-            <p className={PANEL_LABEL_CLASSES}>
+            <p
+              ref={listTitle}
+              tabIndex={-1}
+              className={cn(PANEL_LABEL_CLASSES, "outline-none")}
+            >
               {t.panel.selected(selection.length)}
             </p>
             <button
               type="button"
-              disabled={sending || selection.length === 0}
-              onClick={onClearSelection}
+              disabled={sending || empty}
+              onClick={removeAll}
               className={SMALL_SECONDARY_CLASSES}
             >
               {t.panel.clearAll}
@@ -306,7 +360,7 @@ export function ProposalPanel({
                 key={picked.accountId}
                 picked={picked}
                 disabled={sending}
-                onRemove={onRemove}
+                onRemove={removeOne}
               />
             ))}
           </ul>
@@ -321,7 +375,7 @@ export function ProposalPanel({
                     key={picked.accountId}
                     picked={picked}
                     disabled={sending}
-                    onRemove={onRemove}
+                    onRemove={removeOne}
                   />
                 ))}
               </ul>
@@ -330,6 +384,11 @@ export function ProposalPanel({
           <p className={PANEL_MUTED_CLASSES}>
             {ceilingsWords(context, selection.length)}
           </p>
+          {capWarning === null ? null : (
+            <Notice tone="warning" announce={false} data-proposal-day-cap="">
+              {capWarning}
+            </Notice>
+          )}
         </div>
         <div className={PANEL_SECTION_CLASSES}>
           <label htmlFor={reasonId} className={PANEL_LABEL_CLASSES}>
@@ -394,7 +453,13 @@ export function ProposalPanel({
         </Disclosure>
         <Notice tone="info" announce={false} title={t.panel.willTitle}>
           <ul className={PANEL_LIST_CLASSES}>
-            <li>{t.panel.willCreate(selection.length)}</li>
+            {empty ? null : (
+              <li>
+                {capWarning === null
+                  ? t.panel.willCreate(outlook.willCreate)
+                  : t.panel.willCreateAtMost(outlook.willCreate)}
+              </li>
+            )}
             <li>{t.panel.willInvite}</li>
             <li>{t.panel.willOwner}</li>
             {queueRequestId === null ? null : (
@@ -411,6 +476,11 @@ export function ProposalPanel({
             <p>{phase.words}</p>
           </ErrorNotice>
         ) : null}
+        {empty ? (
+          <p id={emptyId} className={PANEL_MUTED_CLASSES}>
+            {t.panel.noneSelected}
+          </p>
+        ) : null}
         <div className={PANEL_FOOT_CLASSES}>
           <Button
             busy={sending}
@@ -419,11 +489,13 @@ export function ProposalPanel({
             aria-describedby={
               sendable || sending
                 ? undefined
-                : reasonProblem !== null
-                  ? counterId
-                  : personalProblem
-                    ? personalErrorId
-                    : hintId
+                : empty
+                  ? emptyId
+                  : reasonProblem !== null
+                    ? counterId
+                    : personalProblem
+                      ? personalErrorId
+                      : hintId
             }
             onClick={send}
           >
@@ -494,6 +566,7 @@ function PickedName({
         type="button"
         disabled={disabled}
         aria-label={t.panel.remove(picked.alias)}
+        data-picked-remove={picked.accountId}
         onClick={() => onRemove(picked.accountId)}
         className={SMALL_SECONDARY_CLASSES}
       >

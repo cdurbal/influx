@@ -5668,6 +5668,15 @@ export const messages = {
             : `${count} mises en relation distinctes seront créées, une par créateur.`,
         willInvite:
           "Chaque partie recevra une invitation ; aucune identité ne sera révélée.",
+        willCreateAtMost: (count: number) =>
+          count === 1
+            ? "Au plus 1 mise en relation sera créée."
+            : `Au plus ${count} mises en relation distinctes seront créées, une par créateur.`,
+        /** The day's cap is lower than the selection (EC-L4E-U-1): the last of the list are the ones left out (RG53). */
+        dayCapWarning: (remaining: number, skipped: number) =>
+          `${remaining === 1 ? "Seule 1 proposition peut" : `Seules ${remaining} propositions peuvent`} encore partir aujourd’hui : au moins ${skipped} créateur${skipped > 1 ? "s seront écartés" : " sera écarté"}, le plafond écarte les derniers de la liste.`,
+        noneSelected:
+          "Aucun créateur sélectionné : refermez le panneau et cochez-en au moins un.",
         willOwner: "Vous en serez le commercial responsable.",
         willCloseRequest:
           "La demande de sélection de la marque sera close dès l’envoi : elle est traitée par cette proposition.",
@@ -5675,9 +5684,11 @@ export const messages = {
           "Réversible : vous pouvez retirer une proposition tant qu’elle n’est pas révélée.",
         cancel: "Annuler",
         send: (count: number) =>
-          count === 1
-            ? "Envoyer la proposition"
-            : `Envoyer les ${count} propositions`,
+          count === 0
+            ? "Envoyer"
+            : count === 1
+              ? "Envoyer la proposition"
+              : `Envoyer les ${count} propositions`,
         sending: "Envoi…",
         retry: "Réessayer",
         failed: {
@@ -5718,6 +5729,11 @@ export const messages = {
               ? "Ce qui a réussi reste. L’envoi n’est pas annulé."
               : `Ce qui a réussi reste. Les ${sent} envois ne sont pas annulés.`,
         back: "Retour à la recherche",
+        /** « Retour » keeps the replayable creators ticked (EC-L4E-U-2): said once, when the panel closes. */
+        stayTicked: (count: number) =>
+          count === 1
+            ? "1 créateur écarté reste coché"
+            : `${count} créateurs écartés restent cochés`,
         see: (count: number) =>
           count === 1
             ? "Voir la mise en relation"

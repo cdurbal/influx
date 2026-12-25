@@ -20,6 +20,10 @@ import {
   notPublishedWords,
   pageBoxState,
   foldedNames,
+  dayCapWarning,
+  focusAfterRemoval,
+  replayableKept,
+  sendOutlook,
   reasonCounterView,
   reasonCounterWords,
   reasonMissingWords,
@@ -358,5 +362,77 @@ describe("L4E-05: the report and the refusals", () => {
       statuses: undefined,
     });
     expect(all).not.toMatch(/€|EUR|[Tt]arif|commission|net créateur|⚑/);
+  });
+});
+
+describe("L4E-fix-2: the day's cap, the removal and the creators that stay ticked", () => {
+  const trio = [pickable(0), pickable(1), pickable(2)].map(
+    ({ accountId, alias }) => ({ accountId, alias }),
+  );
+  const failure = (alias: string | null, replayable: boolean) => ({
+    alias,
+    cause: "profile_not_published" as const,
+    replayable,
+    message: { fr: "x", en: "x" },
+  });
+
+  it("promises what was ticked while the day's cap leaves room", () => {
+    expect(sendOutlook(3, 3)).toEqual({ willCreate: 3, atLeastSkipped: 0 });
+    expect(dayCapWarning(3, 30)).toBeNull();
+  });
+
+  it("promises at most what the day's cap lets go, and says how many are left out at least", () => {
+    expect(sendOutlook(5, 3)).toEqual({ willCreate: 3, atLeastSkipped: 2 });
+    expect(dayCapWarning(5, 3)).toBe(p.panel.dayCapWarning(3, 2));
+    expect(dayCapWarning(5, 3)).toContain(
+      "au moins 2 créateurs seront écartés",
+    );
+    expect(dayCapWarning(2, 1)).toContain("Seule 1 proposition peut");
+  });
+
+  it("puts the focus on the next creator after a removal", () => {
+    expect(focusAfterRemoval(trio, trio[0]?.accountId ?? "")).toBe(
+      trio[1]?.accountId,
+    );
+  });
+
+  it("puts the focus on the previous creator when the last one is removed", () => {
+    expect(focusAfterRemoval(trio, trio[2]?.accountId ?? "")).toBe(
+      trio[1]?.accountId,
+    );
+  });
+
+  it("puts the focus on the title of the list when no one else is left (or the creator is unknown)", () => {
+    const alone = trio.slice(0, 1);
+    expect(focusAfterRemoval(alone, alone[0]?.accountId ?? "")).toBeNull();
+    expect(focusAfterRemoval(trio, "not-in-the-list")).toBeNull();
+  });
+
+  it("keeps ticked the creators left out for a replayable cause, matched by alias, in the order of the selection", () => {
+    const kept = replayableKept(trio, [
+      failure(trio[2]?.alias ?? null, true),
+      failure(trio[0]?.alias ?? null, true),
+      failure(trio[1]?.alias ?? null, false),
+    ]);
+    expect(kept).toEqual([trio[0], trio[2]]);
+    const response = createProposalResponseSchema.parse({
+      proposalBatchId: CAMPAIGN,
+      created: [],
+      failures: [failure(trio[2]?.alias ?? null, true)],
+    });
+    expect(reportOf(response, trio).stays).toEqual([trio[2]]);
+  });
+
+  it("keeps no one whose alias is missing, not exactly once in the selection sent, or whose cause is not replayable", () => {
+    const twins = [
+      { accountId: ids[0] ?? "", alias: "Double" },
+      { accountId: ids[1] ?? "", alias: "Double" },
+    ];
+    expect(replayableKept(twins, [failure("Double", true)])).toEqual([]);
+    expect(replayableKept(trio, [failure(null, true)])).toEqual([]);
+    expect(replayableKept(trio, [failure("Absent", true)])).toEqual([]);
+    expect(
+      replayableKept(trio, [failure(trio[0]?.alias ?? null, false)]),
+    ).toEqual([]);
   });
 });

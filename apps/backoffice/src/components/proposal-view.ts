@@ -260,6 +260,77 @@ export function requestOf(
   };
 }
 
+/** What the send will do given the day's cap: the base judges (RG53), the screen only tells the truth of the preview. */
+export type SendOutlook = {
+  /** At most the proposals still allowed today. */
+  willCreate: number;
+  /** At least how many are left out by the day's cap (another cause of RG60 may leave out more). */
+  atLeastSkipped: number;
+};
+
+export function sendOutlook(
+  count: number,
+  remainingToday: number,
+): SendOutlook {
+  const room = Math.max(0, remainingToday);
+  return {
+    willCreate: Math.min(count, room),
+    atLeastSkipped: Math.max(0, count - room),
+  };
+}
+
+/** The warning of a selection beyond the day's cap (EC-L4E-U-1), or null; the last of the list are the ones left out. */
+export function dayCapWarning(
+  count: number,
+  remainingToday: number,
+): string | null {
+  const outlook = sendOutlook(count, remainingToday);
+  return outlook.atLeastSkipped === 0
+    ? null
+    : p.panel.dayCapWarning(
+        Math.max(0, remainingToday),
+        outlook.atLeastSkipped,
+      );
+}
+
+// --- Removing one creator in the panel ---------------------------------------------------------------------
+
+/** Where the focus goes once a creator is removed: the next one, else the previous, else null (the list's title). */
+export function focusAfterRemoval(
+  selection: readonly Picked[],
+  accountId: string,
+): string | null {
+  const at = selection.findIndex((picked) => picked.accountId === accountId);
+  if (at === -1) {
+    return null;
+  }
+  return selection[at + 1]?.accountId ?? selection[at - 1]?.accountId ?? null;
+}
+
+// --- The replayable creators that stay ticked ---------------------------------------------------------------
+
+/**
+ * The creators left out for a replayable cause stay ticked (EC-L4E-U-2): matched by alias against the selection copied
+ * at the send. An alias that is absent, or that does not figure exactly once in that copy, is not kept.
+ */
+export function replayableKept(
+  sent: readonly Picked[],
+  failures: CreateProposalResponse["failures"],
+): Picked[] {
+  const kept = new Set<string>();
+  for (const failure of failures) {
+    if (!failure.replayable || failure.alias === null) {
+      continue;
+    }
+    const matches = sent.filter((picked) => picked.alias === failure.alias);
+    const [only] = matches;
+    if (matches.length === 1 && only !== undefined) {
+      kept.add(only.accountId);
+    }
+  }
+  return sent.filter((picked) => kept.has(picked.accountId));
+}
+
 // --- The ceilings line -------------------------------------------------------------------------------------
 
 export function ceilingsWords(
@@ -281,14 +352,20 @@ export type ReportView = {
   skipped: { alias: string; words: string; replayable: boolean }[];
   /** « Ce qui a réussi reste », when something failed; null when everything left. */
   kept: string | null;
+  /** The creators left out for a replayable cause, which stay ticked after « Retour à la recherche » (EC-L4E-U-2). */
+  stays: Picked[];
 };
 
 /** The report of a send: every creator left out is named, with the API's sentence of RG60 and its replay. */
-export function reportOf(response: CreateProposalResponse): ReportView {
+export function reportOf(
+  response: CreateProposalResponse,
+  pickedAtSend: readonly Picked[] = [],
+): ReportView {
   const sent = response.created.length;
   const skipped = response.failures.length;
   return {
     title: p.report.title(sent, skipped),
+    stays: replayableKept(pickedAtSend, response.failures),
     sent: response.created.map((line) => ({
       introductionId: line.introductionId,
       reference: line.reference,

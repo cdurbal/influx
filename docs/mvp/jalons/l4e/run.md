@@ -13,7 +13,7 @@
 | 08 | 08.md | commit | sonnet | high | testeur | fait | E1: 4+1 in three clicks, CA34/CA35 no pseudo/amount/contact; e2e 25,2 s for 20 s accepted by founder (S3 10,8 s) |
 | U | U.md | ux | sonnet | high | expert-ux | fait | Fondateur: « approuve ce que tu demandais » = J1-J8 corrigés dans L4E (lignes fix ajoutées, J2/J7 arbitrés par product-owner) ; P1-P9 et plus tard au reliquat |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Pied collant, repli >5 noms, compteur d'erreur écrit + focus, Échap/✕ inertes pendant l'envoi |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Aperçu borné par le plafond du jour (EC-L4E-U-1), focus après ✕, écartés rejouables gardés par alias (EC-L4E-U-2); aucun contrat |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | F2 | F2.md | fondateur | — | — | — | à faire | cinq propositions chronométrées sur staging, ou reliquat |

@@ -454,13 +454,26 @@ function IdentifiedSearch({
           opener={launch}
           queueRequestId={request}
           onClose={() => setPanelOpen(false)}
-          onRemove={(accountId) =>
-            setSelection((current) => removedFromSelection(current, accountId))
-          }
-          onClearSelection={() => setSelection([])}
-          onDone={() => {
-            setPanelOpen(false);
+          onRemove={(accountId) => {
+            const next = removedFromSelection(selection, accountId);
+            setSelection(next);
+            announce(
+              next.length === 0
+                ? t.proposal.bar.none
+                : t.proposal.bar.count(next.length),
+            );
+          }}
+          onClearSelection={() => {
             setSelection([]);
+            announce(t.proposal.bar.none);
+          }}
+          onDone={(kept) => {
+            setPanelOpen(false);
+            // the creators left out for a replayable cause stay ticked, and the screen says so (EC-L4E-U-2)
+            setSelection(kept);
+            if (kept.length > 0) {
+              announce(t.proposal.report.stayTicked(kept.length));
+            }
             setContextReads((count) => count + 1);
           }}
           onUnauthenticated={() => router.replace("/")}

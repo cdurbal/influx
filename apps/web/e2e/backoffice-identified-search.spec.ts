@@ -714,8 +714,28 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
   await expect(box).toBeFocused();
   await box.fill("Le profil colle au brief de la campagne.");
   await expect(send).not.toHaveAttribute("aria-disabled", "true");
+  // Removing a creator with the keyboard: the focus goes to the next cross (J5); the creator is ticked again behind.
+  const crosses = panel.locator("[data-picked-remove]");
+  const removedId = await crosses.first().getAttribute("data-picked-remove");
+  const removed = [first, second, third].find(
+    (creator) => creator.accountId === removedId,
+  );
+  if (removed === undefined) {
+    throw new Error("the first cross is not one of the creators");
+  }
+  await crosses.first().focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toContainText(P.panel.selected(2));
+  await expect(crosses.first()).toBeFocused();
+  // the card is behind the panel: the box is reached by the keyboard
+  await results
+    .getByRole("checkbox", { name: P.card.select(removed.alias) })
+    .focus();
+  await page.keyboard.press("Space");
+  await expect(panel).toContainText(P.panel.selected(3));
 
   // `Échap` closes the panel and keeps the input; the focus is back on « Proposer ».
+  await box.focus();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(proposeButton).toBeFocused();
@@ -765,10 +785,14 @@ test("L4E-S1, CA27: from a campaign, three clicks propose the creators ticked (�
     },
   );
 
-  // « Retour à la recherche »: the panel closes, the selection is cleared, the focus is on the bar.
+  // « Retour à la recherche »: the panel closes; the one left out for a replayable cause (a profile not published)
+  // stays ticked (EC-L4E-U-2); the sent ones leave the selection.
   await report.getByRole("button", { name: P.report.back }).click();
   await expect(panel).toBeHidden();
-  await expect(bar).toContainText(P.bar.none);
+  await expect(bar).toContainText(P.bar.count(1));
+  await expect(
+    results.getByRole("checkbox", { name: P.card.select(third.alias) }),
+  ).toBeChecked();
   const refreshed = await withSql(async (sql) => {
     const [found] = await sql<{ total: number }[]>`
       select count(*)::int as total from matching.introductions
