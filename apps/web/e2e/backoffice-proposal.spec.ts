@@ -10,9 +10,20 @@
 // search is read again and the box can then be ticked. The brand, the creators, the agents and the introductions are
 // written by the base (their own screens are not under test); the texts are the locale files', never copies. The
 // creators live in ONE audience country that no other file uses (TF). No amount anywhere (D48, D78). Budget: 12 s.
+// L4E-E1 (L4E-08; 13 CA27 to CA29, CA31, CA34, CA35; 18 TM3.4; D45, D46, D78): the whole of an INFLUXX proposal. Five
+// creators are ticked, one of them having an introduction in progress on the campaign since the search was read: three
+// clicks (« Tout », « Proposer », « Envoyer »), the report says 4 sent and 1 left out, in the words of RG60. The base
+// holds four introductions of one batch (distinct references, the reason copied, the author in charge, nothing
+// revealed), no object of a batch beside them, one line of the register. The brand then opens its invitation: the
+// creator by its alias, and neither the page nor the answer of the API holds a handle, a link, an « @ » or an exact
+// figure; the creator opens its own: the brand named without any way to reach it, the reason, the name of the agent, no
+// amount. Budget of the whole file for the journey: 6 s on top of the 12 s of the two acts above.
 import { randomInt, randomUUID } from "node:crypto";
 import frIntroductions from "@/locales/fr/introductions.json" with { type: "json" };
+import type { Page } from "@playwright/test";
+import failures from "../../api/src/locales/fr/proposal-failures.json" with { type: "json" };
 import { messages as bo } from "../../backoffice/src/messages/fr";
+import { signInExisting } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import {
   retireInternals,
@@ -28,8 +39,10 @@ import {
 } from "./support/creator-search";
 import { removeIntroductionsOf } from "./support/introductions";
 import { expect, open, test } from "./support/journey";
+import { expectNoPrice, priceTracesOf } from "./support/no-price";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
+import { EXACT_FOLLOWERS } from "./support/creator-search";
 import { connectAsLocalSuperuser } from "@influx/test-kit/db";
 
 const P = bo.proposalAct;
@@ -357,5 +370,292 @@ test("L4E-S3, CA36, CA37: the proposal not yet revealed is withdrawn with a reas
     "net créateur",
   ]) {
     expect(text).not.toContain(word);
+  }
+});
+
+const FAILURES = failures.cause;
+
+/** The answers of the API a page was served about the introductions of its member, read when asked (CA34, CA35). */
+function watchIntroductionAnswers(page: Page): {
+  read: () => Promise<string[]>;
+} {
+  const pending: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (
+      /\/api\/v1\/me\/introductions\//.test(response.url()) &&
+      (response.headers()["content-type"] ?? "").includes("json")
+    ) {
+      pending.push(response.text().catch(() => ""));
+    }
+  });
+  return { read: () => Promise.all(pending) };
+}
+
+/** A key that would name a way to reach the other party or a price, in a JSON answer about an introduction (D46, D48, D78). */
+const FORBIDDEN_KEY =
+  /contact_?(?:email|phone|url|page)|phone|telephone|amount|price|tarif|budget|commission|handle|profile_?url|followers/i;
+
+function keysOf(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(keysOf);
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.entries(value).flatMap(([key, inner]) => [
+      key,
+      ...keysOf(inner),
+    ]);
+  }
+  return [];
+}
+
+test("L4E-E1, CA27 to CA29, CA31, CA34, CA35, TM3.4: five creators ticked, one already in progress: three clicks send four proposals and name the fifth; the brand reads the creator anonymised, the creator reads the brand, the reason and the agent, no amount (D45, D46, D48, D78)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const tag = runTag("E");
+  const five = await seedSearchableCreators(
+    Array.from({ length: 5 }, () => ({ topic: "beauty" })),
+    COUNTRY,
+  );
+  const [first, second, third, fourth, busy] = five;
+  if (
+    first === undefined ||
+    second === undefined ||
+    third === undefined ||
+    fourth === undefined ||
+    busy === undefined
+  ) {
+    throw new Error("the creators were not seeded");
+  }
+  creators.push(...five.map((creator) => creator.accountId));
+  const agent = await seedInternal(page, "agent", "Lou");
+  agents.push(agent.accountId);
+  const colleague = await seedColleague("agent", "Alice");
+  const campaign = await submittedCampaign(page, {
+    title: `Gamme ${tag}`,
+    ownerAgentId: colleague.accountId,
+  });
+  ownBrand(campaign.accountId);
+  brands.push(campaign.accountId);
+  campaigns.push(campaign.campaignId);
+  await withSql(async (sql) => {
+    await sql`
+      update campaigns.campaign_audience_countries set country_code = ${COUNTRY}
+       where campaign_id = ${campaign.campaignId}`;
+  });
+  await publishAsAgent(page, campaign.entryId, colleague.accountId);
+  const P = S.proposal;
+  const reason = "Le profil colle au brief et au calendrier de la campagne.";
+
+  // The search of the campaign, read with the five creators; then one of them is taken by an introduction in progress.
+  await page.goto(
+    `${BACKOFFICE_ORIGIN}/createurs/recherche?campagne=${campaign.campaignId}`,
+  );
+  const results = page.getByRole("region", { name: S.results.label });
+  await expect(results.locator("[data-result-count]")).toHaveAttribute(
+    "data-result-count",
+    "5",
+  );
+  await seedProposal(
+    campaign.campaignId,
+    campaign.accountId,
+    busy.accountId,
+    colleague.accountId,
+    false,
+  );
+
+  // CA27, L4E-E1: three clicks, the reason typed between the second and the third.
+  let clicks = 0;
+  await results.getByRole("checkbox", { name: P.bar.selectPage }).check();
+  clicks += 1;
+  const bar = page.getByRole("region", { name: P.bar.label });
+  await expect(bar).toContainText(P.bar.count(5));
+  await bar
+    .getByRole("button", { name: P.bar.launch(campaign.title, 5) })
+    .click();
+  clicks += 1;
+  const panel = page.getByRole("dialog", { name: P.panel.title });
+  await panel
+    .getByRole("textbox", { name: new RegExp(P.panel.reasonLabel) })
+    .fill(reason);
+  await panel.getByRole("button", { name: P.panel.send(5) }).click();
+  clicks += 1;
+  expect(clicks).toBe(3);
+
+  // CA31: 4 + 1, the one left out named with the words of RG60, never who started the other relation.
+  const report = panel.getByRole("status");
+  await expect(report).toContainText(P.report.title(4, 1));
+  await expect(report).toContainText(P.report.sent(4));
+  await expect(report).toContainText(P.report.skipped(1));
+  await expect(report).toContainText(
+    FAILURES.active_introduction.replace("{creator}", busy.alias),
+  );
+  for (const creator of [first, second, third, fourth]) {
+    await expect(report).toContainText(creator.alias);
+  }
+
+  // CA28, CA29, TM3.4: the base. Four introductions of ONE batch, nothing revealed, nothing accepted yet.
+  const sent = [first, second, third, fourth].map((c) => c.accountId);
+  const written = await withSql(async (sql) => {
+    const rows = await sql<
+      {
+        creator: string;
+        id: string;
+        reference: string;
+        origin: string;
+        status: string;
+        reason: string | null;
+        owner: string | null;
+        batch: string | null;
+        revealed: boolean;
+        accepted: boolean;
+      }[]
+    >`
+      select creator_account_id::text as creator, id::text as id, reference, origin::text as origin,
+             status::text as status, origin_reason as reason, owner_agent_id::text as owner,
+             proposal_batch_id::text as batch, (identity_revealed_at is not null) as revealed,
+             (advertiser_accepted_at is not null or creator_accepted_at is not null) as accepted
+        from matching.introductions
+       where campaign_id = ${campaign.campaignId} and creator_account_id = any(${sent}::uuid[])`;
+    return rows;
+  });
+  expect(written).toHaveLength(4);
+  expect(new Set(written.map((row) => row.reference)).size).toBe(4);
+  expect(new Set(written.map((row) => row.batch)).size).toBe(1);
+  for (const row of written) {
+    expect(row).toMatchObject({
+      origin: "influx_proposal",
+      status: "approved",
+      reason,
+      owner: agent.accountId,
+      revealed: false,
+      accepted: false,
+    });
+  }
+  const batch = written[0]?.batch ?? "";
+  const beside = await asSuperuser(async (sql) => {
+    const objects = await sql<{ name: string }[]>`
+      select table_schema || '.' || table_name as name from information_schema.tables
+       where table_name ilike '%batch%' and table_schema in ('matching', 'search', 'backoffice')`;
+    const lines = await sql<{ total: number }[]>`
+      select count(*)::int as total from audit.audit_events
+       where event_type = 'introduction.batch_created' and subject_id = ${batch}::uuid`;
+    return { objects: objects.map((row) => row.name), lines: lines[0]?.total };
+  });
+  expect(beside.objects).toEqual([]);
+  expect(beside.lines).toBe(1);
+  // the screens say nothing of an amount, a tariff or a rate
+  expectNoPrice(
+    `${await results.innerText()} ${await panel.innerText()}`,
+    "the proposal screen of the agent",
+  );
+
+  // CA34: the brand opens its invitation. The creator is its alias, and no handle, link, « @ » nor exact figure
+  // reaches the browser, the answer of the API included.
+  const forCreator = written.find((row) => row.creator === first.accountId);
+  if (forCreator === undefined) {
+    throw new Error("no introduction for the first creator");
+  }
+  const brandServed = watchIntroductionAnswers(page);
+  await open(page, `/fr/mises-en-relation/invitations/${forCreator.id}`);
+  const brandMain = page.locator("[data-acceptance-page]");
+  await expect(
+    brandMain.locator('[data-acceptance-banner="brandProposal"]'),
+  ).toBeVisible();
+  await expect(
+    brandMain.locator('[data-invitation-point="otherParty"]'),
+  ).toContainText(first.alias);
+  await expect(
+    brandMain.locator('[data-invitation-point="proposer"]'),
+  ).toContainText("Lou");
+  const brandText = await brandMain.innerText();
+  const brandAnswers = await brandServed.read();
+  expect(brandAnswers.length).toBeGreaterThan(0);
+  for (const [label, text] of [
+    ["the page", brandText],
+    ...brandAnswers.map((body): [string, string] => [
+      "an answer of the API",
+      body,
+    ]),
+  ] as [string, string][]) {
+    for (const secret of [
+      first.handle,
+      first.profileUrl,
+      "instagram.com",
+      "@",
+      "http",
+      String(EXACT_FOLLOWERS),
+      "47 312",
+      "47\u202f312",
+    ]) {
+      expect(text, `CA34: ${label} holds ${secret}`).not.toContain(secret);
+    }
+  }
+  for (const body of brandAnswers) {
+    for (const key of keysOf(JSON.parse(body) as unknown)) {
+      expect(
+        key,
+        "CA34, D48: no such key in an answer for the brand",
+      ).not.toMatch(FORBIDDEN_KEY);
+    }
+  }
+
+  // CA35 (D78): the creator opens its own. The brand named, no way to reach it, the reason and the agent's name, no amount.
+  const creatorContext = await browser.newContext();
+  try {
+    const creatorPage = await creatorContext.newPage();
+    await creatorPage.setViewportSize({ width: 1280, height: 900 });
+    await signInExisting(creatorPage, first.accountId, "fr");
+    const creatorServed = watchIntroductionAnswers(creatorPage);
+    await open(
+      creatorPage,
+      `/fr/mises-en-relation/invitations/${forCreator.id}`,
+    );
+    const main = creatorPage.locator("[data-acceptance-page]");
+    await expect(
+      main.locator('[data-acceptance-banner="creatorProposal"]'),
+    ).toBeVisible();
+    await expect(
+      main.locator('[data-invitation-point="otherParty"]'),
+    ).toContainText(campaign.brandName);
+    await expect(
+      main.locator('[data-invitation-point="proposer"]'),
+    ).toContainText("Lou");
+    await expect(main.locator('[data-invitation-point="reason"]')).toHaveText(
+      reason,
+    );
+    const creatorText = await main.innerText();
+    // the fixed sentence of the remuneration names the commission only to say it is included and told by the agent
+    const withoutFixed = creatorText.replace(
+      "Précisée par Lou, commission incluse.",
+      "",
+    );
+    expect(withoutFixed).not.toBe(creatorText);
+    expect(priceTracesOf(withoutFixed), "CA35 (D78): no amount").toEqual([]);
+    expect(creatorText).not.toMatch(/\d+\s?%/);
+    const creatorAnswers = await creatorServed.read();
+    expect(creatorAnswers.length).toBeGreaterThan(0);
+    for (const [label, text] of [
+      ["the page", creatorText],
+      ...creatorAnswers.map((body): [string, string] => [
+        "an answer of the API",
+        body,
+      ]),
+    ] as [string, string][]) {
+      expect(text, `D46: ${label} holds an « @ »`).not.toContain("@");
+      expect(text, `D46: ${label} holds a link`).not.toContain("http");
+    }
+    for (const body of creatorAnswers) {
+      for (const key of keysOf(JSON.parse(body) as unknown)) {
+        expect(
+          key,
+          "D46, D48: no such key in an answer for the creator",
+        ).not.toMatch(FORBIDDEN_KEY);
+      }
+    }
+  } finally {
+    await creatorContext.close();
   }
 });

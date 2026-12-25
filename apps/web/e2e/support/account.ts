@@ -84,21 +84,58 @@ export async function seedMember(
   }
   const own = tokens[0];
   if (own !== undefined) {
-    const url = `${WEB_ORIGIN}${SEED_PATH}`;
-    await page.route(url, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "text/plain",
-        headers: {
-          "set-cookie": `${SESSION_COOKIE}=${own.toString("base64url")}; Path=/; Secure; HttpOnly; SameSite=Lax`,
-        },
-        body: "",
-      }),
-    );
-    await page.goto(url);
-    await page.unroute(url);
+    await adoptSession(page, own);
   }
   return { accountId, email };
+}
+
+/** Sets the member cookie of a session token on this page's browser, by an intercepted answer (see the header). */
+async function adoptSession(page: Page, token: Buffer): Promise<void> {
+  const url = `${WEB_ORIGIN}${SEED_PATH}`;
+  await page.route(url, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/plain",
+      headers: {
+        "set-cookie": `${SESSION_COOKIE}=${token.toString("base64url")}; Path=/; Secure; HttpOnly; SameSite=Lax`,
+      },
+      body: "",
+    }),
+  );
+  await page.goto(url);
+  await page.unroute(url);
+}
+
+/**
+ * An account the base already holds (a creator the search seeded, say), signed in on this page: it accepts the terms
+ * in force of its language and opens one member session, the browser's (L4E-08).
+ */
+export async function signInExisting(
+  page: Page,
+  accountId: string,
+  language: "fr" | "en",
+): Promise<void> {
+  const token = randomBytes(32);
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`
+        insert into identity.terms_acceptances
+          (account_id, terms_version_id, nature, channel, locale)
+        select ${accountId}, id, 'acceptance', 'signup', locale
+          from identity.terms_versions
+         where document_kind = 'terms_of_service' and locale = ${language}
+           and effective_to is null and effective_from <= now()`;
+      await tx`
+        insert into identity.sessions
+          (token_hash, account_id, surface, mfa_method, user_agent_summary)
+        values (${createHash("sha256").update(token).digest()}, ${accountId}, 'member', null,
+                'chrome.windows')`;
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+  await adoptSession(page, token);
 }
 
 /** What the journeys read back: the consent events, the terms acceptances, the account status. */
