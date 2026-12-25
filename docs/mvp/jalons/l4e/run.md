@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | retrait motivé par porte agent distincte, motif jamais à un membre ; renouvellement autorisé par un admin seul, consommé une fois ; aucun montant |
-| F | F.md | fondateur | — | — | — | à faire | questions produit ouvertes par A ; ignoré si aucune |
+| F | F.md | fondateur | — | — | — | fait | Fondateur: « approuve ce que tu demandais » = recommandations de A: Q1 a (reportés), Q2 a (admin seul). modele.md inchangé |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; retrait avant révélation seulement, motif jamais à un membre ; renouvellement par un admin aal2, consommé une fois |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; G4-G6 en vue identifiée seule ; file 9 close par un lot de l'appelant sur sa campagne |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | envoi par la porte ; compte rendu fermé par cause RG60 ; aucun montant ni motif de blocage |
