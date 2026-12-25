@@ -771,6 +771,25 @@ describe("L4E-05: the box of a card", () => {
     expect(renewed.selectable).toBe(true);
     expect(renewed.proposalNote?.kind).toBe("renewal");
   });
+
+  it("keeps the refusal's introduction, which an administrator authorises a renewal for (L4E-07)", () => {
+    const view = cardViewOf(
+      rowOf({
+        proposal: {
+          openIntroductions: 0,
+          proposedToCampaign: null,
+          neverProposed: false,
+          declinedOnCampaign: {
+            introductionId: CAMPAIGN,
+            reference: "MER-0001",
+            declinedAt: "2026-03-07T10:00:00.000Z",
+            renewalAuthorised: false,
+          },
+        },
+      }),
+    );
+    expect(view.proposalNote?.declinedIntroductionId).toBe(CAMPAIGN);
+  });
 });
 
 describe("L4E-06: G4 to G6, the load, the proposals of the campaign and the filter of equity (10 RG16)", () => {

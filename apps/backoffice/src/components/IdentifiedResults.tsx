@@ -99,6 +99,7 @@ import {
   SKELETON_LINE_CLASSES,
   SKELETON_PHOTO_CLASSES,
 } from "./ui/skeleton-classes";
+import { ProposalRenew } from "./ProposalRenew";
 import { useIdentifiedCovers, type CoverState } from "./use-identified-covers";
 import { useListKeys } from "./use-list-keys";
 
@@ -127,6 +128,9 @@ export type PickControls = {
   onToggle: (pick: Picked) => void;
   /** « Tout » of the page: on or off for the creators of the page shown, never those of the other pages. */
   onPage: (cards: readonly Pickable[], on: boolean) => void;
+  /** L4E-07 (RG64): the card of a refusal offers « Autoriser » to an administrator; it refreshes the search once done. */
+  admin: boolean;
+  onAuthorised: (alias: string) => void;
 };
 
 /** The id of the sentence that tells why a creator cannot be ticked (a blocked pair, a refusal). */
@@ -597,13 +601,23 @@ function Answer({
               />
             </div>
             {pick === null || view.proposalNote === null ? null : (
-              <p
-                id={pickNoteId(view.accountId)}
-                data-proposal-note={view.proposalNote.kind}
-                className={PICK_NOTE_CLASSES}
-              >
-                {view.proposalNote.text}
-              </p>
+              <div className={PICK_NOTE_CLASSES}>
+                <p
+                  id={pickNoteId(view.accountId)}
+                  data-proposal-note={view.proposalNote.kind}
+                >
+                  {view.proposalNote.text}
+                </p>
+                {pick.admin && view.proposalNote.kind === "declined" ? (
+                  <ProposalRenew
+                    alias={view.alias}
+                    declinedIntroductionId={
+                      view.proposalNote.declinedIntroductionId
+                    }
+                    onAuthorised={() => pick.onAuthorised(view.alias)}
+                  />
+                ) : null}
+              </div>
             )}
           </li>
         ))}

@@ -9,6 +9,7 @@ import type {
   IntroductionBrand,
   IntroductionCase,
   IntroductionCreator,
+  IntroductionProposal,
   IntroductionSubmission,
   OpenIntroductionResponse,
 } from "@influx/contracts/backoffice-introductions";
@@ -45,6 +46,8 @@ export type IntroductionReviewView = ClaimedView & {
   case: IntroductionCase | null;
   /** A proposal of INFLUXX has no deadline: `slaDueAt` then holds the creation instant, and the line says nothing. */
   hasDeadline: boolean;
+  /** L4E-07: what a decided INFLUXX proposal says of itself (revealed, withdrawn), so that it can be withdrawn. */
+  proposal: IntroductionProposal | null;
 };
 
 /**
@@ -102,6 +105,7 @@ export function introductionViewOf(
     },
     case: file,
     hasDeadline: file?.slaDueAt != null,
+    proposal: data.proposal ?? null,
   };
 }
 

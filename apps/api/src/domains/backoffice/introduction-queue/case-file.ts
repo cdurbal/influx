@@ -12,6 +12,7 @@ import {
   INTRODUCTION_STALE_FIGURES_DAYS,
   type IntroductionAlert,
   type IntroductionCase,
+  type IntroductionProposal,
   type IntroductionSubmission,
 } from "@influx/contracts/backoffice-introductions";
 import type { BrandRecord } from "../account-brand/repository.ts";
@@ -170,6 +171,27 @@ export type CaseFileParts = {
 };
 
 /** The four blocks and the context, as the contract serves them. */
+/**
+ * L4E-07 (modele §1; 13 RG63): what a decided INFLUXX proposal says of itself to an agent or an administrator, read in
+ * the review context: its state, whether it was revealed and, once withdrawn, when and why. Null for any other origin.
+ * The reason is the staff's: a member never reads it (CA37).
+ */
+export function proposalStateOf(context: Json): IntroductionProposal | null {
+  if (context.origin !== "influx_proposal") {
+    return null;
+  }
+  const withdrawal = objectOf(context.withdrawal);
+  const reason = withdrawal === null ? null : stringOf(withdrawal.reason);
+  return {
+    status: context.status as IntroductionProposal["status"],
+    revealed: context.revealed === true,
+    withdrawal:
+      withdrawal === null || reason === null
+        ? null
+        : { at: isoOf(withdrawal.at), reason },
+  };
+}
+
 export function caseFileOf(parts: CaseFileParts): IntroductionCase {
   const { context } = parts;
   const advertiser = objectOf(context.advertiser) ?? {};

@@ -9,7 +9,7 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | G4-G6 only in identified search; withdraw reason never reaches a member; renewal admin-only (agent 404); queue 9 closed by a batch |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Cap and causes read from the base (context, API); no tariff or amount; panel non-modal, Échap and failure keep the input; L4E-S1 +3.5 s |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Queue 9 closes only with the batch just sent (proposalBatchId from the send response); unpublished campaign: button off with its reason; G4-G6 added; no amount |
-| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | retrait motivé ; renouvellement : ligne motivée, « Autoriser » admin seul ; e2e 4 s |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | Withdraw needs a reason, unrevealed only; Autoriser admin-only with reason (agent 404); 404/409 as sentences; no amount or rate |
 | 08 | 08.md | commit | sonnet | high | testeur | à faire | L4E-E1 : 5 propositions dont 1 écartée, CA34, CA35 selon D78 ; budget 20 s mesuré |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | constats du panneau, des entrées et du retrait ; gabarit E21 (aucune maquette) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

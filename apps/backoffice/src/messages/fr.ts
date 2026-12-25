@@ -283,6 +283,43 @@ export const messages = {
     unavailable:
       "Le service ne répond pas pour le moment. Rien n’a été modifié. Réessayez dans quelques minutes.",
   },
+  /** L4E-07 (13 RG63, RG64): the withdrawal of an INFLUXX proposal and the authorisation of a renewal, with their reason. */
+  proposalAct: {
+    cancel: "Annuler",
+    reasonRequired: "(obligatoire)",
+    withdraw: {
+      button: "Retirer la proposition",
+      title: "Retirer cette proposition ?",
+      lead: "La proposition n’est plus proposée aux deux parties. Celle qui avait déjà accepté lit seulement que la mise en relation est retirée, sans autre détail. Votre motif reste dans le dossier et n’est jamais communiqué. Cette action est définitive.",
+      label: "Motif du retrait",
+      confirm: "Retirer la proposition",
+      busy: "Retrait en cours…",
+      done: "Proposition retirée. La partie qui avait accepté lit seulement que la mise en relation est retirée, sans motif.",
+      notFound:
+        "Cette proposition n’existe pas ou vous n’en êtes pas responsable : elle n’a pas été retirée.",
+      conflict:
+        "Cette proposition ne peut plus être retirée : elle est déjà révélée ou n’est plus validée. Rien n’a été modifié.",
+      revealed:
+        "Les identités sont révélées : la proposition ne peut plus être retirée.",
+      withdrawnAt: (day: string | null, reason: string) =>
+        `Proposition retirée${day === null ? "" : ` le ${day}`}. Motif : ${reason}`,
+    },
+    renewal: {
+      button: "Autoriser",
+      buttonFor: (alias: string) => `Autoriser un renouvellement pour ${alias}`,
+      title: "Autoriser un renouvellement ?",
+      lead: "Une nouvelle proposition de ce créateur pourra être envoyée sur cette campagne, une seule fois. Votre motif et votre nom sont journalisés ; ni la marque ni le créateur ne les lisent.",
+      label: "Motif de l’autorisation",
+      confirm: "Autoriser le renouvellement",
+      busy: "Autorisation en cours…",
+      done: (alias: string) =>
+        `Renouvellement autorisé pour ${alias} : une nouvelle proposition est possible.`,
+      notFound:
+        "Ce refus n’existe plus, ou vous n’avez pas le droit de l’autoriser. Rien n’a été modifié.",
+      conflict:
+        "Un renouvellement est déjà autorisé, ou une proposition est déjà en cours pour ce créateur sur cette campagne. Rien n’a été modifié.",
+    },
+  },
   reauth: {
     title: "Confirmez votre identité",
     lead: "Cette action demande votre mot de passe et un code de votre application d’authentification.",

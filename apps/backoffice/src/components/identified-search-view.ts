@@ -872,7 +872,12 @@ export type CardView = {
    */
   selectable: boolean;
   /** The refusal on the campaign, in words: unauthorised (the sentence of RG64) or authorised (the card can be ticked). */
-  proposalNote: { kind: "declined" | "renewal"; text: string } | null;
+  proposalNote: {
+    kind: "declined" | "renewal";
+    text: string;
+    /** The introduction the party declined: the one an administrator authorises a renewal of (L4E-07, RG64). */
+    declinedIntroductionId: string;
+  } | null;
 };
 
 function reasonWords(reason: CreatorSearchReason): string {
@@ -1058,10 +1063,15 @@ function proposalNoteOf(row: IdentifiedCreatorRow): CardView["proposalNote"] {
     return null;
   }
   return declined.renewalAuthorised
-    ? { kind: "renewal", text: t.proposal.card.renewalAuthorised }
+    ? {
+        kind: "renewal",
+        text: t.proposal.card.renewalAuthorised,
+        declinedIntroductionId: declined.introductionId,
+      }
     : {
         kind: "declined",
         text: t.proposal.card.declined(declinedDayOf(declined.declinedAt)),
+        declinedIntroductionId: declined.introductionId,
       };
 }
 

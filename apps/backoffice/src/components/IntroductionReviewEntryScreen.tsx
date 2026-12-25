@@ -26,6 +26,8 @@ import {
 } from "./backoffice-api";
 import { claimedModeOf, framedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
+import { proposalActViewOf } from "./proposal-act-view";
+import { ProposalWithdraw } from "./ProposalWithdraw";
 import {
   approvedLines,
   approveStepOf,
@@ -251,7 +253,13 @@ export function IntroductionReviewEntryScreen({ id }: { id: string }) {
                 : t.decision.closed(statusWords(view.case.status))}
             </p>
             {mode === "closed" ? (
-              <IntroductionReassign id={view.entry.id} />
+              <>
+                <ProposalWithdraw
+                  id={view.entry.id}
+                  view={proposalActViewOf(view.proposal)}
+                />
+                <IntroductionReassign id={view.entry.id} />
+              </>
             ) : null}
           </div>
         ) : (

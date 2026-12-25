@@ -401,6 +401,20 @@ export const introductionCaseSchema = z.strictObject({
 export type IntroductionCase = z.infer<typeof introductionCaseSchema>;
 
 /**
+ * L4E-07 (l4e/modele.md §1; 13 RG63): the state of an INFLUXX proposal as an agent or an administrator reads it once it
+ * is decided: whether it was revealed (then it cannot be withdrawn any more) and, when withdrawn, when and why. The
+ * reason of the withdrawal stays here: a member reads one neutral sentence only (CA37).
+ */
+export const introductionProposalSchema = z.strictObject({
+  status: introductionStatusSchema,
+  revealed: z.boolean(),
+  withdrawal: z
+    .strictObject({ at: instantSchema.nullable(), reason: z.string() })
+    .nullable(),
+});
+export type IntroductionProposal = z.infer<typeof introductionProposalSchema>;
+
+/**
  * POST …/:id/open: `claimed` (just taken), `held` (already the caller's), `read_only` (a colleague's, named:
  * the whole file, no action), `closed` (decided: no case file, the accounts are not read).
  */
@@ -411,6 +425,8 @@ export const openIntroductionResponseSchema = z.strictObject({
   claimedAt: instantSchema.nullable(),
   claimExpiresAt: instantSchema.nullable(),
   case: introductionCaseSchema.nullable(),
+  /** L4E-07: what a `closed` answer says of an INFLUXX proposal (no file), so that it can be withdrawn; absent otherwise. */
+  proposal: introductionProposalSchema.nullable().optional(),
 });
 export type OpenIntroductionResponse = z.infer<
   typeof openIntroductionResponseSchema

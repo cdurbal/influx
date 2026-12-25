@@ -62,7 +62,7 @@ import type { IdentityApp } from "../identity/routes.ts";
 import { brandRecordOf } from "./account-brand/repository.ts";
 import { creatorRecordOf } from "./account-creator/repository.ts";
 import { databaseNow } from "./alerts/repository.ts";
-import { caseFileOf } from "./introduction-queue/case-file.ts";
+import { caseFileOf, proposalStateOf } from "./introduction-queue/case-file.ts";
 import { introductionRefusalOf } from "./introduction-queue/refusals.ts";
 import {
   availabilityOf,
@@ -449,7 +449,14 @@ export function registerIntroductionQueueRoutes(
           advertiserId === null ||
           creatorId === null
         ) {
-          return { ...head, case: null };
+          // L4E-07: a decided INFLUXX proposal says whether it can still be withdrawn (no file, no account read). A
+          // context the caller may not read (a party, masked) leaves the answer as it was: no proposal.
+          const proposal = await tx
+            .transaction((savepoint) => readIntroductionContext(savepoint, id))
+            .then(proposalStateOf, () => null);
+          return proposal === null
+            ? { ...head, case: null }
+            : { ...head, case: null, proposal };
         }
         // blocks 2 and 3, with the agent's own rights, after the journal line
         const brand = await brandRecordOf(tx, advertiserId);

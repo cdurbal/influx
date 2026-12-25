@@ -150,11 +150,15 @@ import {
   type RejectCampaignEntryResponse,
 } from "@influx/contracts/campaign-review";
 import {
+  authoriseRenewalResponseSchema,
   createProposalResponseSchema,
   proposalContextResponseSchema,
+  withdrawProposalResponseSchema,
+  type AuthoriseRenewalResponse,
   type CreateProposalRequest,
   type CreateProposalResponse,
   type ProposalContextResponse,
+  type WithdrawProposalResponse,
 } from "@influx/contracts/backoffice-proposals";
 import {
   backofficeAgentsResponseSchema,
@@ -1721,6 +1725,38 @@ export function sendProposals(
     "/v1/bo/proposals",
     createProposalResponseSchema,
     body,
+  );
+}
+
+/**
+ * The withdrawal of an INFLUXX proposal not yet revealed (13 RG63; L4E-07), with its reason: 404 for a proposal the
+ * caller may not withdraw, 409 once it is revealed or no longer validated; the reason is never served to a member.
+ */
+export function withdrawProposal(
+  introductionId: string,
+  reason: string,
+): Promise<RelayResult<WithdrawProposalResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(introductionId)}/withdraw`,
+    withdrawProposalResponseSchema,
+    { reason },
+  );
+}
+
+/**
+ * An administrator authorises one new proposal of the creator on the campaign of a refusal (13 RG64; L4E-07): an agent
+ * reads the 404 of an address that does not exist for him, a renewal already living or a proposal already open is a 409.
+ */
+export function authoriseProposalRenewal(
+  declinedIntroductionId: string,
+  reason: string,
+): Promise<RelayResult<AuthoriseRenewalResponse>> {
+  return callRelay(
+    "POST",
+    `${INTRODUCTIONS}/${idSegment(declinedIntroductionId)}/renewal`,
+    authoriseRenewalResponseSchema,
+    { reason },
   );
 }
 

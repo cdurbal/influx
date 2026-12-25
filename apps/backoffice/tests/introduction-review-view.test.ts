@@ -165,6 +165,17 @@ describe("the opening, read into the shape of the claimed queues", () => {
     );
   });
 
+  it("carries the state of an INFLUXX proposal a closed opening came with, and none otherwise (L4E-07)", () => {
+    const proposal = {
+      status: "approved" as const,
+      revealed: false,
+      withdrawal: null,
+    };
+    const closed = { ...openOf("closed", null), proposal };
+    expect(introductionViewOf(closed, ID).proposal).toEqual(proposal);
+    expect(introductionViewOf(openOf("closed", null), ID).proposal).toBeNull();
+  });
+
   it("is closed when the file shows a decided status", () => {
     const view = introductionViewOf(
       openOf("read_only", caseOf({ status: "approved" })),

@@ -25,6 +25,7 @@ import {
   proposalContextResponseSchema,
   withdrawProposalResponseSchema,
 } from "@influx/contracts/backoffice-proposals";
+import { openIntroductionResponseSchema } from "@influx/contracts/backoffice-introductions";
 import type { LightMyRequestResponse } from "fastify";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -768,6 +769,41 @@ describe("L4E-04 the withdrawal of a proposal (13 RG63; CA37; modele §1)", () =
         )
       ).statusCode,
     ).toBe(401);
+  });
+});
+
+describe("L4E-07 the file of a decided proposal says what the screen needs to withdraw it (modele §1)", () => {
+  it("serves, to the opening of a proposal approved and then withdrawn, its state, whether it is revealed and the staff's reason; nothing for a request of a brand", async () => {
+    const one = await proposeOne();
+    const open = async () => {
+      const response = await kit.bo(
+        "POST",
+        `/v1/bo/introductions/${one.introductionId}/open`,
+        agent.session,
+      );
+      expect(response.statusCode, response.body).toBe(200);
+      return openIntroductionResponseSchema.parse(response.json());
+    };
+    const approved = await open();
+    expect(approved.outcome).toBe("closed");
+    expect(approved.case).toBeNull();
+    expect(approved.proposal).toEqual({
+      status: "approved",
+      revealed: false,
+      withdrawal: null,
+    });
+    const done = await kit.bo(
+      "POST",
+      withdrawUrl(one.introductionId),
+      agent.session,
+      { reason: WHY },
+    );
+    expect(done.statusCode, done.body).toBe(200);
+    const withdrawn = await open();
+    expect(withdrawn.proposal?.status).toBe("withdrawn");
+    expect(withdrawn.proposal?.revealed).toBe(false);
+    expect(withdrawn.proposal?.withdrawal?.reason).toBe(WHY);
+    expect(withdrawn.proposal?.withdrawal?.at).not.toBeNull();
   });
 });
 

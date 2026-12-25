@@ -25,6 +25,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ProposalContextResponse } from "@influx/contracts/backoffice-proposals";
 import { messages } from "@/messages/fr";
+import { useMe } from "./Shell";
 import {
   readAgents,
   readCampaignPrefill,
@@ -135,6 +136,7 @@ function IdentifiedSearch({
 }) {
   const router = useRouter();
   const announce = useAnnouncer();
+  const me = useMe();
   const [originState, setOriginState] = useState<OriginState>(
     wanted === null ? { kind: "none" } : { kind: "reading" },
   );
@@ -418,7 +420,17 @@ function IdentifiedSearch({
         pick={
           proposable === null
             ? null
-            : { cap, selection, onToggle: toggle, onPage: pickPage }
+            : {
+                cap,
+                selection,
+                onToggle: toggle,
+                onPage: pickPage,
+                admin: me.role === "admin",
+                onAuthorised: (alias: string) => {
+                  announce(messages.proposalAct.renewal.done(alias));
+                  run({ ...current });
+                },
+              }
         }
         bar={
           bar === null ? null : (
