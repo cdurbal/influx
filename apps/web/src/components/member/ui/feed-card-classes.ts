@@ -81,9 +81,8 @@ export function feedCardBrandClasses(closed: boolean): string {
 }
 
 /**
- * The title: 14 px on two lines at most, regular weight, in secondary text on a closed card. It stays a
- * heading where the screen asks for one (the cards of a list are navigated by their titles), so it takes
- * the display family every KEO title has (TK3.1, 18 §12.6) at the mockup's size.
+ * The title: 14 px, regular weight, on two lines at most; in secondary text on a closed card. It is a heading (`h2`,
+ * `h3`) on the screens, so it is set in Manrope like every title (20 §11.2, TK3.1), at the weight of the mockup.
  */
 export function feedCardTitleClasses(closed: boolean): string {
   return cn(
