@@ -1781,6 +1781,11 @@ describe("06 RG25, RG70, file.md A7: duplicate brand candidates", () => {
         update profiles.advertiser_profiles
            set status = 'published', legal_name = 'Maison Été', website_domain = 'maison.example'
          where account_id = ${brandB}`;
+      // The plan is read on statistics of the rows this transaction sees, not on those autovacuum last took while
+      // other files of the shard were committing their fixtures: stale estimates of the two partial indexes once
+      // made the domain branch a full scan of the brand-name index (CI run 51849919956). In this transaction, so
+      // rolled back with it.
+      await tx`analyze profiles.advertiser_profiles`;
       await tx`set local enable_seqscan = off`;
       // the two branches of advertiser_duplicate_candidates() (0210), their parameters written
       const branches = [
