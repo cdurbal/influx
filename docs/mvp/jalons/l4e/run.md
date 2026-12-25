@@ -15,6 +15,8 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Pied collant, repli >5 noms, compteur d'erreur écrit + focus, Échap/✕ inertes pendant l'envoi |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Aperçu borné par le plafond du jour (EC-L4E-U-1), focus après ✕, écartés rejouables gardés par alias (EC-L4E-U-2); aucun contrat |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | fait | Espace coche la carte focalisée (option toggle du hook, phrase si case off); pied court sous recherche liée |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; 3 jalon (L4ET-1, L4ET-2, L4ES-1 : fix-4, fix-5) ; 12 au reliquat ; I-4 de 0431-0432 conforme, attestation à la clôture |
+| fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | à valider | L4ES-1 : avertissement sous chaque motif personnel et dans reasonHint (ni nom réel, ni pseudo, ni coordonnée, ni montant) ; L4E-U2 |
+| fix-5 | fix-5.md | fix | sonnet | high | testeur | à valider | L4ET-1, L4ET-2 : identifiants R1, R2, U1 aux titres ; J4 prouvé dans S1 (réponse retenue) ; J1 pied collant testé ou au reliquat |
 | F2 | F2.md | fondateur | — | — | — | à faire | cinq propositions chronométrées sur staging, ou reliquat |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
