@@ -249,6 +249,9 @@ const SESSION_ROUTES: readonly string[] = [
   // L3G 09: the identified creator search of the agents and the prefill of a campaign
   "POST /v1/bo/creator-search",
   "POST /v1/bo/campaigns/:id/creator-prefill",
+  // L4E 03: the panel and the batch of an INFLUXX proposal, behind the session
+  "GET /v1/bo/campaigns/:id/proposal-context",
+  "POST /v1/bo/proposals",
   // RUD-04: the campaigns « Liée à » may name and the first names of the team, behind the session
   "POST /v1/bo/campaigns/linkable/search",
   "GET /v1/bo/agents",

@@ -203,6 +203,15 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   },
   "GET /v1/bo/introductions/:id/reassign-candidates": {},
   "GET /v1/bo/introductions/reasons": {},
+  // L4E 03: the panel of an INFLUXX proposal and its batch
+  "GET /v1/bo/campaigns/:id/proposal-context": {},
+  "POST /v1/bo/proposals": {
+    body: {
+      campaignId: NIL,
+      creatorIds: [NIL],
+      reason: "L4E 03 the inventory proposes this creator for the brief",
+    },
+  },
   "GET /v1/bo/settings/search": {},
   "GET /v1/bo/queues/verification-creators/entries": {},
   "POST /v1/bo/queues/verification-creators/entries/search": { body: {} },
@@ -959,6 +968,10 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     "POST /v1/bo/internal-invitations/:id/revoke": async () => [
       { who: agent, id: await internalInvitation() },
     ],
+    // L4E 03: the panel of a proposal reads a campaign any agent or admin may propose (no object of the
+    // caller's own): a brand the caller holds is answered 200 with disabledReason brand_held (the hold is
+    // the caller's own knowledge, RG35), so no foreign object answers like an unknown one (EC-L4E-03-1).
+    "GET /v1/bo/campaigns/:id/proposal-context": async () => [],
     // EC-J8-31: an agent's invitation is invisible to another agent.
     "POST /v1/bo/member-invitations/:id/revoke": async () => [
       { who: otherAgent, id: await memberInvitation() },

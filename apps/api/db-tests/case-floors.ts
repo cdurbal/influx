@@ -185,12 +185,14 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4C-03 (L4C-R1, L4C-R2, TM3.6, RG109.4, RG35, T16): approve, reject, reassign, candidates, reasons
   // L4C-fix-7 (L4CS-1): +1, a colleague neither owner nor masked gets the 404 on both routes, 0424
   "db-tests/introduction-queue-decision-route.test.ts": 11,
+  // L4E-03 (L4E-R1, CA30 to CA33, T1, T16): proposal panel and batch routes, causes, cap, reasons
+  "db-tests/proposal-routes.test.ts": 9,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 49,
+  "db-tests/t1-anonymisation.test.ts": 50,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

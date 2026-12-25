@@ -60,6 +60,7 @@ import { registerBackofficeQueueOverviewRoutes } from "./queues-overview-routes.
 import { registerTeamSelectionQueueRoutes } from "./team-selection-queue-routes.ts";
 import { registerIntroductionQueueRoutes } from "./introduction-queue-routes.ts";
 import { registerIntroductionQueueDecisionRoutes } from "./introduction-queue-decision-routes.ts";
+import { registerProposalRoutes } from "./proposals-routes.ts";
 import { registerBackofficeQueueDecisionRoutes } from "./queues-decision-routes.ts";
 import { registerBackofficeQueueLogoRoutes } from "./queues-logo-routes.ts";
 import {
@@ -264,6 +265,8 @@ export function registerBackofficeQueueRoutes(
   registerIntroductionQueueRoutes(app, dependencies);
   // Its decisions, approve, reject, reassign and the reasons (L4C 03): introduction-queue-decision-routes.ts
   registerIntroductionQueueDecisionRoutes(app, dependencies);
+  // The INFLUXX proposal, the panel's context and the batch (L4E 03): proposals-routes.ts
+  registerProposalRoutes(app, dependencies);
   // The reads across the nine queues (RUD-01): overview and attention, queues-overview-routes.ts
   registerBackofficeQueueOverviewRoutes(app, dependencies);
 

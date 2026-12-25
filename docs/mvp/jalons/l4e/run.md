@@ -5,7 +5,7 @@
 | F | F.md | fondateur | — | — | — | fait | Fondateur: « approuve ce que tu demandais » = recommandations de A: Q1 a (reportés), Q2 a (admin seul). modele.md inchangé |
 | 01 | 01.md | commit | opus | high | expert-database | fait | proposal withdrawn with a reason before reveal (author/admin, never to a member); renewal once per admin aal2 authorisation; own reason copied |
 | 02 | 02.md | commit | opus | high | expert-database | fait | G4-G6 counted in the identified door only (brand view untouched); queue 9 closed only by a batch owned by the caller on the request's campaign, since it |
-| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | envoi par la porte ; compte rendu fermé par cause RG60 ; aucun montant ni motif de blocage |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Proposal batch via matching.open_introduction only; causes and caps stay in the base; no amount nor blocking motive in any answer |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | retrait, autorisation (admin seul), filtres G4-G6, lien file 9 ; 404 unique hors droits |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | trois clics depuis une sélection ; ≤ 20 ; panneau non modal, saisie gardée ; sans tarif (D78) ; e2e 6 s |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | bouton désactivé avec motif hors publication ; file 9 proposée puis close ; L3GU-A4 soldé ; e2e 4 s |

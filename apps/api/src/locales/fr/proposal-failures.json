@@ -1,0 +1,12 @@
+{
+  "creatorFallback": "ce créateur",
+  "cause": {
+    "active_introduction": "Une mise en relation est déjà en cours avec {creator} sur cette campagne.",
+    "party_block": "Vous ne pouvez pas proposer {creator} à cette marque.",
+    "account_unavailable": "Ce compte n'est pas disponible.",
+    "profile_not_published": "Le profil de {creator} n'est pas publié — relancez-le.",
+    "proposal_max_per_agent_day": "Vous avez atteint votre plafond de {count} propositions pour aujourd'hui.",
+    "declined_on_campaign": "Une proposition de {creator} a été refusée sur cette campagne. Un administrateur peut autoriser un renouvellement.",
+    "conflict_of_interest": "Vous suivez le compte de {creator} : un autre commercial doit le proposer."
+  }
+}

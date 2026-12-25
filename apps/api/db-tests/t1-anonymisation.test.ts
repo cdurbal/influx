@@ -4225,6 +4225,18 @@ async function removeIntroduction(id: string): Promise<void> {
   });
 }
 
+describe("L4E 03: the proposal routes join the sweeps", () => {
+  it("T1.2: the panel and the batch routes of an INFLUXX proposal are in the inventory the sweeps walk, whose 401 for a member is held by proposal-routes", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of [
+      "GET /v1/bo/campaigns/:id/proposal-context",
+      "POST /v1/bo/proposals",
+    ]) {
+      expect(swept, route).toContain(route);
+    }
+  });
+});
+
 describe("T1.3, T1.6 after the reveal at the route (L4D-06): GET /v1/me/introductions/:id/revealed", () => {
   it("joins the inventory the sweeps walk, with the invitation and the two acts", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);

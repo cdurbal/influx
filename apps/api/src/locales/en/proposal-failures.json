@@ -1,0 +1,12 @@
+{
+  "creatorFallback": "this creator",
+  "cause": {
+    "active_introduction": "An introduction is already under way with {creator} on this campaign.",
+    "party_block": "You cannot propose {creator} to this brand.",
+    "account_unavailable": "This account is not available.",
+    "profile_not_published": "{creator}'s profile is not published — follow them up.",
+    "proposal_max_per_agent_day": "You have reached your limit of {count} proposals for today.",
+    "declined_on_campaign": "A proposal for {creator} was declined on this campaign. An administrator can authorise a renewal.",
+    "conflict_of_interest": "You follow {creator}'s account: another sales agent has to propose them."
+  }
+}
