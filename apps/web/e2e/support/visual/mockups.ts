@@ -137,6 +137,21 @@ export const INTRODUCTION_MOCKUP_MANIFEST: Readonly<Record<string, string>> = {
     "1b172961498cb32a5e0c806ca348511751b6411093f6d97a8b2badc4805fff5d",
 };
 
+/** The commit the D131 campaign card mockup is frozen at (founder, 2026-12-25, ground A retained). */
+export const CAMPAIGN_CARDS_MOCKUP_COMMIT = "549f931b";
+
+/**
+ * The SHA-256 of the D131 campaign card mockup at 549f931b, computed and compared as those of
+ * `MOCKUP_MANIFEST`, and under the same rule. Apart from it, like the messaging: not part of the survey
+ * of the Lot 3bis (05 §1), and N1 to N3 do not read it; the couple E08.1:fil keeps comparing the feed
+ * with proto-campagnes-createur.html and declares the cards of D131 (app-deviations-ruk.ts).
+ */
+export const CAMPAIGN_CARDS_MOCKUP_MANIFEST: Readonly<Record<string, string>> =
+  {
+    "proto-cartes-campagnes.html":
+      "47691f99329daa2e404c9197d5c5b691fd7d7bdcc557b498381182fe0803a52e",
+  };
+
 /** A browser window of the comparison (05 §2). */
 export type VisualWindow = { width: number; height: number };
 
