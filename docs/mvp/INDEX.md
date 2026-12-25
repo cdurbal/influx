@@ -699,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 186 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 187 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

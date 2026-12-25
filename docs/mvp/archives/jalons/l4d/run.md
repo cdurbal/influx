@@ -20,7 +20,7 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue : 14 constats, L4DT 7 et L4DS 7 ; L4DT-1 bloquant -> fix-4 ; L4DS-1 jalon + L4DS-2 -> fix-5 (veto prod) ; 4 avant production, 6 plus tard, 1 au push |
 | fix-4 | fix-4.md | fix | sonnet | medium | testeur | fait | invitation route tests in shard 1 |
 | fix-5 | fix-5.md | fix | opus | xhigh | expert-database | fait | 0430: refusal e-mail origin and reason read from introductions_of(recipient), null without a rejected row; members accept through accept_introduction alone |
-| C | cloture.md | cloture | sonnet | medium | — | à valider | tests locaux verts (390/390 e2e) ; CI du push verte (run 51668036212), staging migré ; --accept sur staging reste ouvert (poste sans staging) |
+| C | cloture.md | cloture | sonnet | medium | — | fait | clôture validée par le fondateur le 2026-12-25 ; 390/390 e2e, CI 51668036212 verte, staging migré ; --accept sur staging et relecture de 0430 au reliquat |
 
 ## L4D-09 : mesures et rejeu
 - Budget e2e (local, Chrome système) : `introduction-acceptance.spec.ts` 2 cas, 3,7 s (L4D-07) + 4,0 s (L4D-E1) mesurés en suite, 5,1 s seuls ; avec `introductions.spec.ts` (L4D-08, 2,2 s) le jalon L4D pèse environ 10 s pour un budget de 20 s.
@@ -47,6 +47,7 @@ clock replayed: 10 steps, 2 reminders to the silent party, 1 closure at J+7
 - `pnpm test:e2e` (Chrome système, `playwright.local.config.ts`) : première passe 385 verts, 2 rouges (`member-shell` TN6, 375 et 768 px : la barre du créateur compte cinq entrées depuis « Relations », L4D-08, l'attendu disait quatre) ; attendu aligné (`f4b47d08`, `test(e2e): the creator bar has five entries since the invitations entry`) ; passe complète rejouée : **390 verts sur 390, 12,4 min**.
 - Budget e2e du jalon : voir § L4D-09 (environ 10 s pour 20 s).
 - CI (lue le 2026-12-25) : le run du push de clôture (51666784246, `a73e2ea7`) est rouge, test des routes d'invitation déclaré deux fois dans les éclats base ; corrigé par `947d561c`, **run 51668036212 vert**. Éclats navigateur 1 à 4 : 4 min 55, 3 min 48, 4 min 12, 5 min 26 (job entier, plafond 7 min 30) ; éclats base : 6 min 41 et 4 min 46. « Migrate staging » vert, `0430` appliquée.
-- `--accept` sur `staging` : **non joué**, le poste de développement n'a aucun accès à `staging` (`CLAUDE.local.md`) ; rejeu local `--accept` vert (§ L4D-09), L4D-W1 et TM2.2 verts ; la case reste ouverte et la ligne passe `à valider`.
+- `--accept` sur `staging` : **non joué**, le poste de développement n'a aucun accès à `staging` (`CLAUDE.local.md`) ; rejeu local `--accept` vert (§ L4D-09), L4D-W1 et TM2.2 verts ; la case reste ouverte (reliquat L4D-STAGING) ; ligne C validée par le fondateur le 2026-12-25.
 - Horloge simulée (J+3, J+6, J+7) : sortie collée au § L4D-09 (étapes K1 à K8 : une relance à la seule partie silencieuse à J+3 et J+6, clôture `expired` à J+7, rien après).
 - Attestation I-4 : commit vide à part, `security-reviewed: 2026-12-24` sur les sept SHA de la revue ; `0430` (fix-5) hors attestation, relecture `expert-cybersecurite` due avant `production`.
+- Contrôle I-4 (`check-security-review.ts 4124e771^ HEAD`, 2026-12-25) : **rouge**, deux commits sans marqueur, non bloquant sur `main` (D71) : `94bdfe31` (`0430`, reliquat L4DS-1) et `80a1f274` (`0425`, D129, hors L4D, reliquat D129-I4).
