@@ -275,6 +275,58 @@ export const conversationAccessLog = messaging.table(
 );
 
 /**
+ * 0437 (l4g/modele.md §4, P9): why an agent reopens a closed conversation; after affaire_signee only
+ * the reasons allowed_after_signed; read by agents and admins in aal2 and by influx_intro_owner.
+ */
+export const reopenReasons = messaging.table("reopen_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  allowedAfterSigned: boolean("allowed_after_signed").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: smallint("sort_order").notNull(),
+});
+
+/**
+ * 0437 (l4g/modele.md §4): why an agent adds another agent to a conversation; read by agents and
+ * admins in aal2 and by influx_intro_owner.
+ */
+export const agentAdditionReasons = messaging.table("agent_addition_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: smallint("sort_order").notNull(),
+});
+
+/**
+ * 0437 (l4g/modele.md §4; 12 RG24): every gesture of an agent on a conversation (paused, resumed,
+ * closed, reopened, archived, agent_joined) with the comment the register never holds; append-only,
+ * written by the doors of influx_intro_owner alone, read by no execution role.
+ */
+export const conversationGestures = messaging.table("conversation_gestures", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull(),
+  gesture: text("gesture").notNull(),
+  fromState: conversationState("from_state").notNull(),
+  toState: conversationState("to_state").notNull(),
+  actorAccountId: uuid("actor_account_id").notNull(),
+  actorIsInternal: boolean("actor_is_internal")
+    .notNull()
+    .generatedAlwaysAs(sql`true`),
+  reasonCode: text("reason_code"),
+  comment: text("comment"),
+  previousClosureReasonCode: text("previous_closure_reason_code"),
+  addedAccountId: uuid("added_account_id"),
+  addedIsInternal: boolean("added_is_internal")
+    .notNull()
+    .generatedAlwaysAs(sql`true`),
+  createdAt: timestamptz("created_at")
+    .notNull()
+    .default(sql`clock_timestamp()`),
+});
+
+/**
  * 0433 (12 RG40): the sends refused by a cap, one row per account and scope (minute, day); read by
  * messaging.message_cap_alerts() (AL73), no human role holds a right.
  */

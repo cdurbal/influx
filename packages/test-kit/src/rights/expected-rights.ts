@@ -2961,6 +2961,42 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "channel",
     expected: {},
   },
+  // 0437 (L4G line 03, l4g/modele.md §4, P9): the reasons of a reopening and of an addition, read by
+  // agent and admin in aal2; the gestures, written by the doors of influx_intro_owner alone, no
+  // right for any execution role, append-only
+  {
+    table: "messaging.reopen_reasons",
+    source:
+      "0437 (l4g/modele.md §4, P9): why an agent reopens a closed conversation (four codes)",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0437 (l4g/modele.md §4): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.agent_addition_reasons",
+    source:
+      "0437 (l4g/modele.md §4, EC-L4G-03-2): why an agent adds another agent (five codes)",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0437 (l4g/modele.md §4): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.conversation_gestures",
+    source:
+      "0437 (l4g/modele.md §4, EC-L4G-03-3): every gesture of an agent on a thread with its comment; no right for any execution role, the doors alone",
+    probeColumn: "gesture",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -9986,6 +10022,65 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "messaging.agent_message_cap_counts(integer,integer)",
     ].map((name) => `${role}|function|${name}|EXECUTE`),
   ),
+  // 0437 (L4G line 03, l4g/modele.md §4, P9): the gestures of an agent on a thread, six doors of
+  // influx_intro_owner for agents and admins; the owner reads the codes and flags of the four lists
+  // and writes the pause, closure and reopening columns and the gestures; the two new lists read by
+  // agents and admins (X1 intact)
+  ...["influx_agent", "influx_admin", "influx_intro_owner"].flatMap((role) =>
+    [
+      "messaging.add_conversation_agent(uuid,uuid,text,text)",
+      "messaging.archive_conversation(uuid)",
+      "messaging.close_conversation(uuid,text,text)",
+      "messaging.pause_conversation(uuid,text,text)",
+      "messaging.reopen_conversation(uuid,text,text)",
+      "messaging.resume_conversation(uuid)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  ...[
+    "messaging.gesture_comment(text,boolean)",
+    "messaging.lock_gesture_conversation(uuid,identity.account_role,messaging.conversation_state[])",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    ["reopen_reasons", "agent_addition_reasons"].map(
+      (table) => `${role}|table|messaging.${table}|SELECT`,
+    ),
+  ),
+  ...[
+    "messaging.agent_addition_reasons.code|SELECT",
+    "messaging.agent_addition_reasons.is_active|SELECT",
+    "messaging.agent_addition_reasons.requires_comment|SELECT",
+    "messaging.closure_reasons.code|SELECT",
+    "messaging.closure_reasons.is_active|SELECT",
+    "messaging.closure_reasons.requires_comment|SELECT",
+    "messaging.closure_reasons.reserved_kind|SELECT",
+    "messaging.pause_reasons.code|SELECT",
+    "messaging.pause_reasons.is_active|SELECT",
+    "messaging.pause_reasons.requires_comment|SELECT",
+    "messaging.reopen_reasons.allowed_after_signed|SELECT",
+    "messaging.reopen_reasons.code|SELECT",
+    "messaging.reopen_reasons.is_active|SELECT",
+    "messaging.reopen_reasons.requires_comment|SELECT",
+    "messaging.conversations.closure_reason_code|SELECT,UPDATE",
+    ...[
+      "closed_by_account_id",
+      "closure_comment",
+      "pause_comment",
+      "pause_reason_code",
+      "paused_by_account_id",
+      "reopened_by_account_id",
+    ].map((column) => `messaging.conversations.${column}|UPDATE`),
+    ...[
+      "actor_account_id",
+      "added_account_id",
+      "comment",
+      "conversation_id",
+      "from_state",
+      "gesture",
+      "previous_closure_reason_code",
+      "reason_code",
+      "to_state",
+    ].map((column) => `messaging.conversation_gestures.${column}|INSERT`),
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10822,4 +10917,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.agent_channel_metadata(uuid[])": "influx_read_definer",
   "messaging.agent_first_names(uuid[])": "influx_read_definer",
   "messaging.agent_message_cap_counts(integer,integer)": "influx_read_definer",
+  // 0437 (L4G line 03): the gestures of an agent on a thread and the addition of an agent
+  "messaging.pause_conversation(uuid,text,text)": "influx_intro_owner",
+  "messaging.resume_conversation(uuid)": "influx_intro_owner",
+  "messaging.close_conversation(uuid,text,text)": "influx_intro_owner",
+  "messaging.reopen_conversation(uuid,text,text)": "influx_intro_owner",
+  "messaging.archive_conversation(uuid)": "influx_intro_owner",
+  "messaging.add_conversation_agent(uuid,uuid,text,text)": "influx_intro_owner",
 };

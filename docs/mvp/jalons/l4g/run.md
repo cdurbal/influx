@@ -5,7 +5,7 @@
 | F | F.md | fondateur | — | — | — | ignoré | aucune question (A §9) |
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | X1: agent/admin hold no right on conversation tables; read_conversation serves one channel per call and logs it before serving |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | Agent list/frame/activity/send via intro_owner doors; metadata from body-free read_definer helpers; X1 intact; send idempotent per channel, caps returned |
-| 03 | 03.md | commit | opus | high | expert-database | à faire | |
+| 03 | 03.md | commit | opus | high | expert-database | fait | Six intro_owner doors, aal2 agent participant or admin; reasons as data, comments in append-only gestures; P9 reopen; system message without reason; audit last |
 | 04 | 04.md | commit | opus | high | expert-database | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |

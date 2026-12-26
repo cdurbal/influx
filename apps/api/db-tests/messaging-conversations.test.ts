@@ -1169,7 +1169,9 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
         delete: `delete from messaging.conversations where id = '${id}'`,
         leave: "update messaging.conversation_participants set left_at = now()",
         removeParticipant: "delete from messaging.conversation_participants",
-        lists: "select count(*) from messaging.closure_reasons",
+        // since 0437 (EC-L4G-03-5) the owner reads the codes and flags of a list in an internal
+        // session, for the trigger of the transitions; never its wordings
+        lists: "select label_key from messaging.closure_reasons",
         transitions:
           "select count(*) from messaging.conversation_state_transitions",
       };

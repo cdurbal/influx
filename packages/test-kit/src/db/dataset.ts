@@ -1057,6 +1057,17 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
              'backoffice_conversations', 50, 2
        where not exists (select 1 from messaging.conversation_access_log
                           where read_session_id = '00000000-0000-4000-8000-00000000f435'::uuid)`;
+    // 0437 (L4G-03): the gesture of admin A's arrival in the revealed conversation, added by himself
+    // at the reveal for a quality review (append-only: inserted once, keyed by its id)
+    await tx`
+      insert into messaging.conversation_gestures
+        (id, conversation_id, gesture, from_state, to_state, actor_account_id, reason_code,
+         added_account_id, created_at)
+      select '00000000-0000-4000-8000-00000000f437'::uuid, ${CONVERSATION_IDS.revealed}::uuid,
+             'agent_joined', 'open', 'open', ${accountIdOf("admin", "a")}::uuid, 'controle_qualite',
+             ${accountIdOf("admin", "a")}::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz
+       where not exists (select 1 from messaging.conversation_gestures
+                          where id = '00000000-0000-4000-8000-00000000f437'::uuid)`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`
