@@ -35,6 +35,7 @@ import {
   ChevronLeftIcon,
   InfoIcon,
   LockIcon,
+  PenLineIcon,
   ShieldCheckIcon,
 } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
@@ -47,6 +48,7 @@ import {
   THREAD_BUBBLE_FOOT_CLASSES,
   THREAD_BUBBLE_HEAD_CLASSES,
   THREAD_DAY_CLASSES,
+  THREAD_DRAFT_MARK_CLASSES,
   THREAD_DETAIL_CLASSES,
   THREAD_EMPTY_CLASSES,
   THREAD_FACTS_CLASSES,
@@ -64,6 +66,9 @@ import {
   threadMessagesClasses,
   threadTabClasses,
 } from "./thread-classes";
+import { Composer } from "./Composer";
+import { audienceOf, draftFlagsOf } from "./composer-view";
+import { useComposer, type Composer as ComposerMemory } from "./use-composer";
 import {
   agentsLineOf,
   channelOf,
@@ -85,7 +90,6 @@ import {
 import { useChannelMessages, useThreadFrame } from "./use-thread";
 import { usePartySheet } from "./use-party-sheet";
 
-const NO_DRAFTS = { common: false, private: false } as const;
 const PANEL_ID = "thread-panel";
 const SUPERVISION_ID = "thread-supervision";
 const WHO_ID = "thread-who";
@@ -213,7 +217,8 @@ function Thread({
 
   const other = otherPartyOf(frame, viewer, say);
   const agents = agentsLineOf(frame, say, words.list);
-  const tabs = tabsOf(frame, NO_DRAFTS, say);
+  const composer = useComposer(id, refresh);
+  const tabs = tabsOf(frame, draftFlagsOf(composer.drafts), say);
 
   const select = (next: ConversationSpace, focus: boolean) => {
     if (next !== space) {
@@ -349,6 +354,16 @@ function Thread({
                 <LockIcon aria-hidden="true" className={THREAD_ICON_CLASSES} />
               ) : null}
               <span aria-hidden="true">{tab.label}</span>
+              {tab.draft ? (
+                <span
+                  aria-hidden="true"
+                  className={THREAD_DRAFT_MARK_CLASSES}
+                  data-thread-draft={tab.space}
+                >
+                  <PenLineIcon className={THREAD_ICON_CLASSES} />
+                  {t("tabs.draft")}
+                </span>
+              ) : null}
               {tab.unread > 0 ? (
                 <span
                   aria-hidden="true"
@@ -413,6 +428,8 @@ function Thread({
           viewer={viewer}
           id={id}
           agents={agents}
+          composer={composer}
+          online={online}
           onRead={refresh}
           toPrivate={() => select("private", false)}
         />
@@ -518,6 +535,8 @@ function ChannelPane({
   viewer,
   id,
   agents,
+  composer,
+  online,
   onRead,
   toPrivate,
 }: {
@@ -526,6 +545,8 @@ function ChannelPane({
   viewer: Viewer;
   id: string;
   agents: string;
+  composer: ComposerMemory;
+  online: boolean;
   onRead: () => void;
   toPrivate: () => void;
 }) {
@@ -546,6 +567,14 @@ function ChannelPane({
     [space, held.messages, frame, viewer, clock, say],
   );
   const encart = encartOf(frame, space, closedAtOf(held.messages), clock);
+  const words = useApplicationWords();
+  const send = async () => {
+    // the channel of the send is the channel of the space on screen, taken here, at the gesture (RG121)
+    if (await composer.send(space, channel)) {
+      messages.refresh();
+      onRead();
+    }
+  };
   const lastKey = held.messages[held.messages.length - 1]?.messageId ?? null;
   const { setBox, onScroll } = useStickToEnd(lastKey);
 
@@ -638,6 +667,17 @@ function ChannelPane({
           {say(`encart.${encart.key}`, encart.values)}
         </Notice>
       )}
+      {encart === null ? (
+        <Composer
+          space={space}
+          audience={audienceOf(space, frame, viewer, say, words.list)}
+          draft={composer.drafts[space]}
+          online={online}
+          say={say}
+          onEdit={(text) => composer.edit(space, text)}
+          onSend={() => void send()}
+        />
+      ) : null}
     </>
   );
 }

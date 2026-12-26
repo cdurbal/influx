@@ -100,6 +100,8 @@ export type TabView = {
   space: ConversationSpace;
   label: string;
   unread: number;
+  /** Whether a draft waits in the space: the tab says so in a word and an icon (20 §7.2 rule 2). */
+  draft: boolean;
   /** The words a screen reader reads: the label, the unread messages, the draft kept (20 §7.8). */
   name: string;
 };
@@ -128,7 +130,13 @@ export function tabsOf(
     if (drafts[space]) {
       parts.push(say("tabs.draft"));
     }
-    return { space, label, unread, name: parts.join(", ") };
+    return {
+      space,
+      label,
+      unread,
+      draft: drafts[space],
+      name: parts.join(", "),
+    };
   });
 }
 

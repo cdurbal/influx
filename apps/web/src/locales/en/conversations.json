@@ -173,6 +173,41 @@
       "failed": "The profile could not be loaded.",
       "networks": "Their networks",
       "noContact": "No e-mail address or phone number is shared: everything happens in the conversation."
+    },
+    "composer": {
+      "label": {
+        "common": "Your message to the conversation of all three",
+        "private": "Your private message to INFLUXX"
+      },
+      "placeholder": {
+        "common": "Write a message…",
+        "private": "Write privately to INFLUXX…"
+      },
+      "audience": {
+        "common": "Read by {other} and {agents}.",
+        "private": "Read by {agents}. {other} won't see it."
+      },
+      "send": {
+        "common": "Send",
+        "private": "Send privately"
+      },
+      "sending": "Sending…",
+      "counter": "{count, number} / {max, number} characters",
+      "hintEmpty": "Write a message to be able to send it.",
+      "offline": "You are offline: sending is paused. Your draft is kept; send it when the connection is back.",
+      "notSent": "Not sent.",
+      "refused": {
+        "conversation_paused": "The conversation is paused: you can't write in it for now. Your text is kept.",
+        "pair_blocked": "Writing is closed in this conversation. Your text is kept.",
+        "conversation_not_writable": "You can't write in this conversation for now. Your text is kept.",
+        "account_suspended": "Your account is suspended: you can't write for now. Your text is kept.",
+        "notice_required": "First read the information about how this conversation is followed, then send your message. Your text is kept.",
+        "rate": "You have sent many messages in a short time. Please wait a moment, then try again: your text is kept.",
+        "rateWait": "{seconds, plural, one {You have sent many messages in a short time. Please wait # second, then try again: your text is kept.} other {You have sent many messages in a short time. Please wait # seconds, then try again: your text is kept.}}",
+        "invalid": "A message must be 1 to 10,000 characters long. Your text is kept.",
+        "missing": "This conversation is no longer available. Your text is kept.",
+        "failed": "The message could not be sent. Your text is kept; try again."
+      }
     }
   }
 }

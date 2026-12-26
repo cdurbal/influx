@@ -111,3 +111,36 @@ export const THREAD_SHEET_LINES_CLASSES =
 
 /** A decorative icon of the thread, 16 px. */
 export const THREAD_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+// ---------------------------------------------------------------- the writing zone (line 07)
+
+/** The writing zone: audience, field, counter and button. */
+export const THREAD_COMPOSER_CLASSES = "flex flex-col gap-2";
+
+/** The sentence that names who reads, over the field, always visible (20 §7.2, RG121). */
+export const THREAD_AUDIENCE_CLASSES =
+  "flex items-start gap-2 text-sm text-text-primary";
+
+/** The field of a space: the aparté has its 2 px frame in `color-chat-private-border` (20 §7.8), the common one a thin one. */
+export function threadFieldClasses(space: "common" | "private"): string {
+  return cn(
+    "min-h-(--size-textarea) w-full resize-y rounded-md bg-surface-page px-4 py-3 text-md text-text-primary",
+    "disabled:bg-surface-raised disabled:text-text-secondary",
+    space === "private"
+      ? "border-(length:--border-width-thick) border-chat-private-border"
+      : "border-(length:--border-width-thin) border-border-strong",
+  );
+}
+
+/** Under the field: the counter at the start, the button at the end. */
+export const THREAD_COMPOSER_FOOT_CLASSES =
+  "flex flex-wrap items-center justify-between gap-3";
+
+export const THREAD_COUNTER_CLASSES = "text-xs text-text-secondary";
+
+/** The failure under the field: the notice and its retry. */
+export const THREAD_FAILED_CLASSES = "flex flex-col items-start gap-2";
+
+/** The word « brouillon » of a tab that holds one, with its icon: never colour alone. */
+export const THREAD_DRAFT_MARK_CLASSES =
+  "inline-flex items-center gap-1 text-xs font-bold text-text-secondary";

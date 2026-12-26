@@ -483,3 +483,276 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
     await creatorContext.close();
   }
 });
+
+const SEND_PATH = /\/api\/v1\/me\/conversations\/[^/]+\/messages(\?.*)?$/;
+
+test("L4F-S3: writing by channel: the audience and the button name the space, the draft stays in its space, a failure keeps the text and sends it again with the same key, a 409 and a 429 each have their sentence, emojis are text, offline suspends the send, and nothing of the aparté reaches the other party (12 RG35, RG37, RG39, RG40, RG121; 20 §7.2; D37, D46)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const creatorContext = await browser.newContext();
+  try {
+    const creatorPage = await creatorContext.newPage();
+    const brand = await seedMember(page, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId);
+    const creator = await seedMember(creatorPage, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(creator.accountId);
+    const agent = await seedColleague("agent", "Lina");
+    const thread = await seedConversation(
+      {
+        brand: brand.accountId,
+        creator: creator.accountId,
+        agent: agent.accountId,
+      },
+      [
+        { author: "agent", channel: "common", seconds: -300 },
+        { author: "creator", channel: "common", seconds: -200 },
+      ],
+    );
+    introductions.push(thread.introductionId);
+    const COMPOSER = THREAD_FR.composer;
+
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    const commonField = page.locator("[data-thread-field='common']");
+    const commonSend = page.locator("[data-thread-send='common']");
+    await expect(commonField).toBeVisible();
+
+    // « À trois »: the audience names the readers, tied to the field; the button is « Envoyer »; no document button
+    const audience = page.locator("[data-thread-audience='common']");
+    await expect(audience).toContainText("Lina — INFLUXX");
+    await expect(audience).toContainText(
+      COMPOSER.audience.common.split("{")[0] ?? "",
+    );
+    const audienceId = await audience.getAttribute("id");
+    expect(await commonField.getAttribute("aria-describedby")).toContain(
+      audienceId ?? "none",
+    );
+    await expect(
+      page.getByRole("button", { name: COMPOSER.send.common, exact: true }),
+    ).toBeVisible();
+    await expect(commonSend).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      page.getByRole("button", { name: /document|fichier|pièce jointe/i }),
+    ).toHaveCount(0);
+
+    // the counter, and the limit
+    await commonField.fill("a");
+    await expect(page.locator("[data-thread-counter]")).toHaveText(
+      /^1\s\/\s10\s000\scaractères$/,
+    );
+    await commonField.fill("b".repeat(10_005));
+    await expect(page.locator("[data-thread-counter]")).toHaveText(
+      /^10\s000\s\/\s10\s000\scaractères$/,
+    );
+
+    // a draft in « À trois », then the aparté: its own field, empty, the frame of 2 px, the button naming the exception
+    await commonField.fill("Brouillon pour les trois");
+    const privateTab = page.getByRole("tab", { name: /^INFLUXX · en privé/ });
+    await privateTab.click();
+    const privateField = page.locator("[data-thread-field='private']");
+    await expect(privateField).toHaveValue("");
+    await expect(page.locator("[data-thread-send='private']")).toContainText(
+      COMPOSER.send.private,
+    );
+    await expect(
+      page.locator("[data-thread-audience='private']"),
+    ).toContainText("Lina — INFLUXX");
+    await expect(
+      page.locator("[data-thread-audience='private']"),
+    ).toContainText("ne le verra pas");
+    expect(
+      await privateField.evaluate(
+        (node) => getComputedStyle(node).borderTopWidth,
+      ),
+    ).toBe("2px");
+    await expect(page.locator("[data-announcer]")).toContainText(
+      "Vous écrivez maintenant à",
+    );
+    // the draft is flagged on the tab where it lives
+    await expect(page.locator("[data-thread-draft='common']")).toHaveText(
+      THREAD_FR.tabs.draft,
+    );
+    await expect(page.locator("[data-thread-draft='private']")).toHaveCount(0);
+    await expectNoAxeViolation(page, "L4F-S3: a thread, the writing zone");
+
+    await privateField.fill("Mon budget maximum est de 900 EUR");
+    await page.getByRole("tab", { name: /^À trois/ }).click();
+    await expect(commonField).toHaveValue("Brouillon pour les trois");
+
+    // a failure: not sent, the text intact, « Réessayer »; the same key goes again, once
+    const keys: string[] = [];
+    let attempts = 0;
+    await page.route(SEND_PATH, async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      const sent = route.request().postDataJSON() as {
+        channel: string;
+        idempotencyKey: string;
+      };
+      keys.push(`${sent.channel}:${sent.idempotencyKey}`);
+      attempts += 1;
+      if (attempts === 1) {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    await commonSend.click();
+    const failed = page.locator("[data-thread-failed]");
+    await expect(failed).toContainText(COMPOSER.notSent);
+    await expect(commonField).toHaveValue("Brouillon pour les trois");
+    await page.locator("[data-thread-retry]").click();
+    const mine = page
+      .locator("[data-thread-space='common'] [data-thread-bubble='self']")
+      .filter({ hasText: "Brouillon pour les trois" });
+    await expect(mine).toHaveCount(1);
+    await expect(commonField).toHaveValue("");
+    await expect(failed).toHaveCount(0);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[0]?.startsWith("common:")).toBe(true);
+    await page.unroute(SEND_PATH);
+
+    // a ceiling and a state that forbids writing: a sentence each, the text kept
+    await commonField.fill("Encore un message");
+    await page.route(SEND_PATH, async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        status: 429,
+        headers: { "retry-after": "7", "content-type": "application/json" },
+        body: JSON.stringify({
+          error: {
+            code: "rate_limited",
+            message: "Too many requests",
+            details: [],
+          },
+        }),
+      });
+    });
+    await commonSend.click();
+    await expect(failed).toContainText("Patientez 7 secondes");
+    await expect(commonField).toHaveValue("Encore un message");
+    await page.unroute(SEND_PATH);
+    await page.route(SEND_PATH, async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        status: 409,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          error: {
+            code: "conflict",
+            message: "Conflict",
+            details: [{ path: "id", issue: "conversation_paused" }],
+          },
+        }),
+      });
+    });
+    await page.locator("[data-thread-retry]").click();
+    await expect(failed).toContainText(COMPOSER.refused.conversation_paused);
+    await expect(page.locator("[data-thread-retry]")).toHaveCount(0);
+    await expect(commonField).toHaveValue("Encore un message");
+    await page.unroute(SEND_PATH);
+
+    // an emoji is text, kept in the body and counted as one character
+    await commonField.fill("Merci 👍");
+    await expect(page.locator("[data-thread-counter]")).toHaveText(
+      /^7\s\/\s10\s000\scaractères$/,
+    );
+    await commonSend.click();
+    await expect(
+      page
+        .locator("[data-thread-space='common'] [data-thread-bubble='self']")
+        .filter({ hasText: "Merci 👍" }),
+    ).toHaveCount(1);
+
+    // offline: the send is suspended and explained, the text is kept, the send is manual on the way back
+    await commonField.fill("Écrit hors ligne");
+    await page.context().setOffline(true);
+    await expect(page.locator("[data-thread-offline]")).toBeVisible();
+    await expect(commonSend).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("[data-thread-reason]")).toContainText(
+      COMPOSER.offline,
+    );
+    await commonSend.click({ force: true });
+    await expect(commonField).toHaveValue("Écrit hors ligne");
+    await page.context().setOffline(false);
+    await expect(page.locator("[data-thread-offline]")).toHaveCount(0);
+    await expect(commonSend).not.toHaveAttribute("aria-disabled", "true");
+    await commonField.fill("");
+
+    // the aparté: sent in its channel, shown in its space only, the other party reads nothing of it
+    await privateTab.click();
+    await expect(privateField).toHaveValue("Mon budget maximum est de 900 EUR");
+    await page.locator("[data-thread-send='private']").click();
+    await expect(
+      page
+        .locator("[data-thread-space='private'] [data-thread-bubble='self']")
+        .filter({ hasText: "Mon budget maximum est de 900 EUR" }),
+    ).toHaveCount(1);
+    await expect(privateField).toHaveValue("");
+    const commonRead = await page.request.get(
+      `/api/v1/me/conversations/${thread.conversationId}/messages?channel=common`,
+    );
+    expect(JSON.stringify(await commonRead.json())).not.toContain("900 EUR");
+    await open(
+      creatorPage,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    await expect(
+      creatorPage
+        .locator("[data-thread-space='common'] [data-thread-bubble='self']")
+        .or(creatorPage.locator("[data-thread-bubble='other']"))
+        .filter({ hasText: "Merci 👍" }),
+    ).toHaveCount(1);
+    expect(await creatorPage.locator("body").innerText()).not.toContain(
+      "900 EUR",
+    );
+    await expect(
+      creatorPage.locator("[data-thread-unread='private']"),
+    ).toHaveCount(0);
+    expect(await creatorPage.locator("body").innerText()).not.toMatch(
+      /Mon budget|priv[ée] de la marque/i,
+    );
+
+    // a pause closes the common writing zone and leaves the aparté's
+    await pauseConversation(thread.conversationId, agent.accountId);
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    await expect(page.locator("[data-thread-encart='paused']")).toBeVisible();
+    await expect(page.locator("[data-thread-composer]")).toHaveCount(0);
+    await page.locator("[data-thread-encart-private]").click();
+    await expect(
+      page.locator("[data-thread-composer='private']"),
+    ).toBeVisible();
+    await expect(page.locator("[data-thread-send='private']")).toContainText(
+      COMPOSER.send.private,
+    );
+  } finally {
+    await creatorContext.close();
+  }
+});

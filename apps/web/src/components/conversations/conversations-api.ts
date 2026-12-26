@@ -6,10 +6,12 @@ import {
   conversationListResponseSchema,
   conversationResponseSchema,
   messagesResponseSchema,
+  sentMessageResponseSchema,
   type ConversationListResponse,
   type ConversationResponse,
   type MessageChannel,
   type MessagesResponse,
+  type SentMessageResponse,
 } from "@influx/contracts/conversations";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 
@@ -73,5 +75,23 @@ export function markChannelRead(
     `${CONVERSATIONS_PATH}/${conversationId}/read`,
     noBodySchema,
     { channel, messageId },
+  );
+}
+
+/**
+ * A message sent in one channel (RG35, RG37, RG120): the channel is always named, the key is the attempt's (the same key
+ * replays the same message, a new one never does). The text goes as typed; the base trims it and judges its length.
+ */
+export function sendChannelMessage(
+  conversationId: string,
+  channel: MessageChannel,
+  body: string,
+  idempotencyKey: string,
+): Promise<RelayResult<SentMessageResponse>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/${conversationId}/messages`,
+    sentMessageResponseSchema,
+    { channel, body, idempotencyKey },
   );
 }

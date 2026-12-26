@@ -173,6 +173,41 @@
       "failed": "La fiche n'a pas pu être chargée.",
       "networks": "Ses réseaux",
       "noContact": "Aucune adresse e-mail ni numéro de téléphone n'est communiqué : tout se passe dans la conversation."
+    },
+    "composer": {
+      "label": {
+        "common": "Votre message à la conversation à trois",
+        "private": "Votre message privé à INFLUXX"
+      },
+      "placeholder": {
+        "common": "Écrire un message…",
+        "private": "Écrire en privé à INFLUXX…"
+      },
+      "audience": {
+        "common": "Lu par {other} et {agents}.",
+        "private": "Lu par {agents}. {other} ne le verra pas."
+      },
+      "send": {
+        "common": "Envoyer",
+        "private": "Envoyer en privé"
+      },
+      "sending": "Envoi…",
+      "counter": "{count, number} / {max, number} caractères",
+      "hintEmpty": "Écrivez un message pour pouvoir l'envoyer.",
+      "offline": "Vous êtes hors ligne : l'envoi est suspendu. Votre brouillon est gardé ; envoyez-le au retour de la connexion.",
+      "notSent": "Non envoyé.",
+      "refused": {
+        "conversation_paused": "La conversation est en pause : vous ne pouvez pas y écrire pour le moment. Votre texte est gardé.",
+        "pair_blocked": "L'écriture est fermée dans cette conversation. Votre texte est gardé.",
+        "conversation_not_writable": "Vous ne pouvez pas écrire dans cette conversation pour le moment. Votre texte est gardé.",
+        "account_suspended": "Votre compte est suspendu : vous ne pouvez pas écrire pour le moment. Votre texte est gardé.",
+        "notice_required": "Lisez d'abord l'information sur le suivi de la conversation, puis envoyez votre message. Votre texte est gardé.",
+        "rate": "Vous avez envoyé beaucoup de messages en peu de temps. Patientez un instant, puis réessayez : votre texte est gardé.",
+        "rateWait": "{seconds, plural, one {Vous avez envoyé beaucoup de messages en peu de temps. Patientez # seconde, puis réessayez : votre texte est gardé.} other {Vous avez envoyé beaucoup de messages en peu de temps. Patientez # secondes, puis réessayez : votre texte est gardé.}}",
+        "invalid": "Le message doit comporter de 1 à 10 000 caractères. Votre texte est gardé.",
+        "missing": "Cette conversation n'est plus disponible. Votre texte est gardé.",
+        "failed": "Le message n'a pas pu être envoyé. Votre texte est gardé ; réessayez."
+      }
     }
   }
 }

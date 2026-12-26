@@ -39,7 +39,7 @@ export type ResponseSchema<Value> = {
 };
 
 /**
- * `ok`: a 200 answer of the expected shape. `unauthenticated`: no valid session (401).
+ * `ok`: a 200 or 201 answer of the expected shape. `unauthenticated`: no valid session (401).
  * `failed`: anything else — network, time-out, error envelope, unexpected shape. The screen
  * shows its service message; nothing is retried here. When the answer was an error envelope
  * (02 §9.2), `code` is its code and `issues` the rules its details name (never a value): the
@@ -165,7 +165,8 @@ export async function callRelay<Value>(
   } catch {
     return { kind: "failed" };
   }
-  if (response.status !== 200) {
+  // 200, or 201 for a gesture that creates (a message sent, L4F-07): the schema of the caller judges the body.
+  if (response.status !== 200 && response.status !== 201) {
     return { kind: "failed", ...errorOf(payload), ...retryAfterOf(response) };
   }
   const parsed = schema.safeParse(payload);
