@@ -9967,6 +9967,25 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "system_params",
     ].map((column) => `messaging.messages.${column}|SELECT`),
   ].map((grant) => `influx_read_definer|column|${grant}`),
+  // 0436 (L4G line 02, l4g/modele.md §2, §3): the agent's list, frame, activity and send, four
+  // doors of influx_intro_owner for agents and admins; their body-free metadata from three helpers
+  // of influx_read_definer executable by influx_intro_owner alone; no new table right (X1 intact)
+  ...["influx_agent", "influx_admin", "influx_intro_owner"].flatMap((role) =>
+    [
+      "messaging.list_agent_conversations(text,boolean,timestamp with time zone,uuid)",
+      "messaging.read_agent_conversation(uuid)",
+      "messaging.read_agent_conversation_activity(uuid)",
+      "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  "influx_intro_owner|function|messaging.require_internal_session()|EXECUTE",
+  ...["influx_intro_owner", "influx_read_definer"].flatMap((role) =>
+    [
+      "messaging.agent_channel_metadata(uuid[])",
+      "messaging.agent_first_names(uuid[])",
+      "messaging.agent_message_cap_counts(integer,integer)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
 ];
 
 /**
@@ -10793,4 +10812,14 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0435 (L4G line 01): the logged read of a conversation by an agent or an admin
   "messaging.read_conversation(uuid,messaging.message_channel,messaging.access_surface,uuid,text,text,uuid,uuid,integer)":
     "influx_read_definer",
+  // 0436 (L4G line 02): the agent's list, frame, activity and send; their body-free metadata
+  "messaging.list_agent_conversations(text,boolean,timestamp with time zone,uuid)":
+    "influx_intro_owner",
+  "messaging.read_agent_conversation(uuid)": "influx_intro_owner",
+  "messaging.read_agent_conversation_activity(uuid)": "influx_intro_owner",
+  "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid)":
+    "influx_intro_owner",
+  "messaging.agent_channel_metadata(uuid[])": "influx_read_definer",
+  "messaging.agent_first_names(uuid[])": "influx_read_definer",
+  "messaging.agent_message_cap_counts(integer,integer)": "influx_read_definer",
 };

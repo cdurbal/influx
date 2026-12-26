@@ -112,6 +112,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4G-01 (L4G-T1: T5.1 3, T5.2 2, T5.3 4, T5.4 3, T5.6 2): an agent reads a conversation only
   // through the logged door, 0435
   "db-tests/l4g-agent-read.test.ts": 14,
+  // L4G-02 (L4G-T2: list 6, frame and activity 3, send 4, refusals and rights 2): the agent's
+  // list, frame, activity and send, 0436
+  "db-tests/l4g-agent-conversations.test.ts": 15,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

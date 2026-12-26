@@ -121,6 +121,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4G-01: the logged agent read of a conversation (rolled-back transactions, 14 cases), in shard 1
     // with the other L4 files
     "db-tests/l4g-agent-read.test.ts",
+    // L4G-02: the agent's list, frame, activity and send (rolled-back transactions, 15 cases), in
+    // shard 1 with the other L4 files
+    "db-tests/l4g-agent-conversations.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",
