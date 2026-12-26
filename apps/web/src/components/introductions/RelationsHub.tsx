@@ -71,18 +71,19 @@ function Hub() {
           href: memberPagePath(page, locale as "fr" | "en"),
           title: t(`items.${page}.title`),
           sub: t(`items.${page}.sub`),
+          // The conversations carry no counter here: their unread numbers are the API's, one per space, on their page.
           end:
             page === "advertiserRequests" ? (
               <CounterBadge
                 count={waiting}
                 label={t("waiting", { count: waiting })}
               />
-            ) : (
+            ) : page === "introductionInvitations" ? (
               <CounterBadge
                 count={invited}
                 label={t("waitingInvitations", { count: invited })}
               />
-            ),
+            ) : undefined,
         }))}
       />
     </PageFrame>

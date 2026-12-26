@@ -22,6 +22,9 @@ export type MemberPage =
   | "advertiserRequests"
   | "introductionInvitations"
   | "introductionInvitation"
+  | "introductionConversations"
+  | "introductionConversation"
+  | "introductionConversationPrivate"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -121,6 +124,22 @@ export const MEMBER_PAGE_SLUGS: Readonly<
     fr: "mises-en-relation/invitations/[id]",
     en: "introductions/invitations/[id]",
   },
+  // "Conversations" (17 §2.1, §4.7; L4F line 05, modele §8): the conversations of a member, common to both roles (a
+  // brand's third page of "Mises en relation", a creator's second of "Mes relations"), so in no space. A thread has one
+  // address per space of the member (RG135): the common one, then its own private one; the one dynamic segment is the
+  // CONVERSATION's identifier. Both are children of the list.
+  introductionConversations: {
+    fr: "mises-en-relation/conversations",
+    en: "introductions/conversations",
+  },
+  introductionConversation: {
+    fr: "mises-en-relation/conversations/[id]",
+    en: "introductions/conversations/[id]",
+  },
+  introductionConversationPrivate: {
+    fr: "mises-en-relation/conversations/[id]/prive",
+    en: "introductions/conversations/[id]/private",
+  },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.
   accountHub: { fr: "compte", en: "account" },
@@ -187,12 +206,18 @@ export const CREATORS_PAGES = [
 
 /**
  * The pages of "Mises en relation" a brand reaches, in the order of the column and of its page-menu (D74): the requests
- * (L4B, M6), then the invitations (L4D, line 08); "Conversations" joins them with the messaging (L4F). A creator's
- * "Mes relations" is the invitations alone.
+ * (L4B, M6), then the invitations (L4D, line 08), then the conversations (L4F, line 05).
  */
 export const RELATIONS_PAGES = [
   "advertiserRequests",
   "introductionInvitations",
+  "introductionConversations",
+] as const satisfies readonly MemberPage[];
+
+/** The pages of a creator's "Mes relations" (17 §2.1, D74): the invitations, then the conversations. */
+export const CREATOR_RELATIONS_PAGES = [
+  "introductionInvitations",
+  "introductionConversations",
 ] as const satisfies readonly MemberPage[];
 
 /**
@@ -230,6 +255,8 @@ export type AccountSubPage =
  */
 export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   introductionInvitation: "introductionInvitations",
+  introductionConversation: "introductionConversations",
+  introductionConversationPrivate: "introductionConversations",
   advertiserCampaign: "advertiserCampaigns",
   advertiserCampaignPreview: "advertiserCampaigns",
   creatorBrandPage: CAMPAIGNS_PAGE,

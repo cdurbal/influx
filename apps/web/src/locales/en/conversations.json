@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "list": "Conversations",
+    "thread": "Conversation",
+    "private": "Conversation · INFLUXX private"
+  },
+  "list": {
+    "titleBrand": "Conversations",
+    "titleCreator": "Conversations",
+    "lead": "Your exchanges with the other party, followed by INFLUXX. Open the space that has news.",
+    "back": "Introductions",
+    "backPrefix": "Back to",
+    "listLabel": "Your conversations",
+    "loading": "Reading your conversations",
+    "failed": "Your conversations could not be loaded. They are not lost.",
+    "retry": "Try again",
+    "offline": "You are offline. The list will update when the connection returns.",
+    "empty": {
+      "title": "No conversation yet",
+      "bodyBrand": "A conversation opens when the creator and you have both accepted an introduction validated by INFLUXX.",
+      "bodyCreator": "A conversation opens when the brand and you have both accepted an introduction validated by INFLUXX.",
+      "action": "See the invitations"
+    },
+    "capNotice": "The {count} most recent conversations are shown.",
+    "withBrand": "With {name}",
+    "withCreator": "With {name}",
+    "creatorErased": "Deleted creator",
+    "brandErased": "Deleted brand",
+    "untitled": "No campaign",
+    "lastActivity": "Last activity: {date}",
+    "spaces": {
+      "label": "Unread messages by space",
+      "common": "Three-way",
+      "private": "INFLUXX · private",
+      "unread": "{count, plural, =0 {none unread} one {# unread} other {# unread}}"
+    },
+    "open": {
+      "common": "Open “Three-way”",
+      "private": "Open “INFLUXX · private”",
+      "labelCommon": "Open conversation {reference}, “Three-way” space",
+      "labelPrivate": "Open conversation {reference}, “INFLUXX · private” space"
+    },
+    "state": {
+      "open": "Open",
+      "active": "Active",
+      "paused": "Paused",
+      "closed": "Closed",
+      "archived": "Archived"
+    }
+  },
+  "thread": {
+    "title": "Conversation",
+    "titlePrivate": "Conversation · INFLUXX private",
+    "back": "Conversations",
+    "backPrefix": "Back to",
+    "pending": "The thread of this conversation is shown here."
+  }
+}

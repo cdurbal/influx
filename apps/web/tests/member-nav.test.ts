@@ -180,6 +180,10 @@ describe("TD2.4: the active entry of each page", () => {
     // both roles: the invitations are a brand's page of the rubric and a creator's "Mes relations"; the detail hangs below
     introductionInvitations: "relations",
     introductionInvitation: "relations",
+    // L4F-05: the conversations of both roles, the thread of each space hanging below them
+    introductionConversations: "relations",
+    introductionConversation: "relations",
+    introductionConversationPrivate: "relations",
     accountHub: "account",
     accountDetails: "account",
     accountProfile: "account",
@@ -419,17 +423,22 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
     for (const entry of ["home", "campaigns", "applications"] as const) {
       expect(subEntriesOf(entry), entry).toEqual([]);
     }
-    // "Relations" shows "Demandes" then "Invitations" since L4D-08, "Conversations" waits for L4F (D74); a creator's
-    // "Mes relations" is the invitations alone, nothing to unfold
+    // "Relations" shows "Demandes", "Invitations" then "Conversations" (L4D-08, L4F-05; D74); a creator's
+    // "Mes relations" holds the invitations and the conversations, no "Demandes"
     expect(subEntriesOf("relations")).toEqual([
       "advertiserRequests",
       "introductionInvitations",
+      "introductionConversations",
     ]);
     expect(subEntriesOf("relations", "advertiser")).toEqual([
       "advertiserRequests",
       "introductionInvitations",
+      "introductionConversations",
     ]);
-    expect(subEntriesOf("relations", "creator")).toEqual([]);
+    expect(subEntriesOf("relations", "creator")).toEqual([
+      "introductionInvitations",
+      "introductionConversations",
+    ]);
     // "Créateurs" has its sub-menu since L3F, commit 11: the search, then "Mes sélections" (D74)
     expect(subEntriesOf("creators")).toEqual([
       "advertiserCreators",
@@ -481,6 +490,45 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
     // neither is a space's: a creator and a brand both reach them
     expect(spaceOf("introductionInvitations")).toBeNull();
     expect(spaceOf("introductionInvitation")).toBeNull();
+  });
+
+  it("addresses the conversations and each space of a thread, in both languages, below « Conversations » (L4F-05, modele §8)", () => {
+    expect(memberPageHref("introductionConversations", "fr")).toBe(
+      "/mises-en-relation/conversations",
+    );
+    expect(memberPageHref("introductionConversations", "en")).toBe(
+      "/introductions/conversations",
+    );
+    expect(memberPageHref("introductionConversation", "fr", "abc")).toBe(
+      "/mises-en-relation/conversations/abc",
+    );
+    expect(memberPageHref("introductionConversationPrivate", "fr", "abc")).toBe(
+      "/mises-en-relation/conversations/abc/prive",
+    );
+    expect(memberPageHref("introductionConversationPrivate", "en", "abc")).toBe(
+      "/introductions/conversations/abc/private",
+    );
+    for (const locale of LOCALES) {
+      for (const page of [
+        "introductionConversations",
+        "introductionConversation",
+        "introductionConversationPrivate",
+      ] as const) {
+        const href = memberPageHref(page, locale, "abc");
+        expect(memberPageOfPath(href, locale), href).toBe(page);
+      }
+    }
+    // a thread hangs below the list, the list is a sub-entry of the rubric for both roles
+    expect(activePlaceOf("introductionConversations")).toEqual({
+      entry: "relations",
+      sub: "introductionConversations",
+    });
+    expect(activePlaceOf("introductionConversationPrivate")).toEqual({
+      entry: "relations",
+      sub: "introductionConversations",
+    });
+    expect(spaceOf("introductionConversations")).toBeNull();
+    expect(spaceOf("introductionConversation")).toBeNull();
   });
 
   it("places neither the journey nor an unknown path", () => {
@@ -566,6 +614,8 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     ).toBeNull();
     expect(PARENT_PAGES).toEqual({
       introductionInvitation: "introductionInvitations",
+      introductionConversation: "introductionConversations",
+      introductionConversationPrivate: "introductionConversations",
       advertiserCampaign: "advertiserCampaigns",
       advertiserCampaignPreview: "advertiserCampaigns",
       creatorBrandPage: "advertiserCampaigns",

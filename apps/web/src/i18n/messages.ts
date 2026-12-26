@@ -2,6 +2,7 @@ import enAccount from "@/locales/en/account.json";
 import enAuth from "@/locales/en/auth.json";
 import enBrandProfile from "@/locales/en/brand-profile.json";
 import enCampaign from "@/locales/en/campaign.json";
+import enConversations from "@/locales/en/conversations.json";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import enCreatorSearch from "@/locales/en/creator-search.json";
 import enErrors from "@/locales/en/errors.json";
@@ -14,6 +15,7 @@ import frAccount from "@/locales/fr/account.json";
 import frAuth from "@/locales/fr/auth.json";
 import frBrandProfile from "@/locales/fr/brand-profile.json";
 import frCampaign from "@/locales/fr/campaign.json";
+import frConversations from "@/locales/fr/conversations.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
 import frCreatorSearch from "@/locales/fr/creator-search.json";
 import frErrors from "@/locales/fr/errors.json";
@@ -46,6 +48,8 @@ type FrCampaign = typeof frCampaign;
 type EnCampaign = typeof enCampaign;
 type FrCreatorSearch = typeof frCreatorSearch;
 type EnCreatorSearch = typeof enCreatorSearch;
+type FrConversations = typeof frConversations;
+type EnConversations = typeof enConversations;
 type FrIntroductions = typeof frIntroductions;
 type EnIntroductions = typeof enIntroductions;
 
@@ -73,6 +77,8 @@ const enCampaignMatchesFr: FrCampaign = enCampaign;
 const frCampaignMatchesEn: EnCampaign = frCampaign;
 const enCreatorSearchMatchesFr: FrCreatorSearch = enCreatorSearch;
 const frCreatorSearchMatchesEn: EnCreatorSearch = frCreatorSearch;
+const enConversationsMatchesFr: FrConversations = enConversations;
+const frConversationsMatchesEn: EnConversations = frConversations;
 const enIntroductionsMatchesFr: FrIntroductions = enIntroductions;
 const frIntroductionsMatchesEn: EnIntroductions = frIntroductions;
 
@@ -89,6 +95,7 @@ export type Messages = {
   campaign: FrCampaign;
   creatorSearch: FrCreatorSearch;
   introductions: FrIntroductions;
+  conversations: FrConversations;
 };
 
 export const MESSAGES: Record<AppLocale, Messages> = {
@@ -105,6 +112,7 @@ export const MESSAGES: Record<AppLocale, Messages> = {
     campaign: frCampaignMatchesEn,
     creatorSearch: frCreatorSearchMatchesEn,
     introductions: frIntroductionsMatchesEn,
+    conversations: frConversationsMatchesEn,
   },
   en: {
     landing: enMatchesFr,
@@ -119,5 +127,6 @@ export const MESSAGES: Record<AppLocale, Messages> = {
     campaign: enCampaignMatchesFr,
     creatorSearch: enCreatorSearchMatchesFr,
     introductions: enIntroductionsMatchesFr,
+    conversations: enConversationsMatchesFr,
   },
 };

@@ -6,6 +6,7 @@ import {
   ACCOUNT_PAGES,
   accountPagesOf,
   CAMPAIGNS_PAGE,
+  CREATOR_RELATIONS_PAGES,
   CREATORS_PAGES,
   PARENT_PAGES,
   RELATIONS_PAGES,
@@ -74,7 +75,7 @@ const SUB_PAGES: Readonly<Partial<Record<NavEntry, readonly MemberPage[]>>> = {
   account: ACCOUNT_PAGES,
   // "Créateurs" (L3F, commit 11): the search, then the brand's private lists
   creators: CREATORS_PAGES,
-  // "Mises en relation" (L4B line 08, L4D line 08): "Demandes" and "Invitations", "Conversations" with the messaging (L4F)
+  // "Mises en relation" (L4B line 08, L4D line 08): "Demandes", "Invitations" and "Conversations" (L4F line 05)
   relations: RELATIONS_PAGES,
 };
 
@@ -87,9 +88,9 @@ export function subEntriesOf(
   entry: NavEntry,
   role?: SignupDoor,
 ): readonly MemberPage[] {
-  // A creator's "Mes relations" is one page, the invitations: nothing to unfold (L4D line 08).
+  // A creator's "Mes relations" holds the invitations and the conversations (17 §2.1, L4F line 05); it has no "Demandes".
   if (entry === "relations" && role === "creator") {
-    return [];
+    return CREATOR_RELATIONS_PAGES;
   }
   const pages =
     entry === "account" && role !== undefined

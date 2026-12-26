@@ -1,0 +1,175 @@
+// What the journeys of L4F read and write in the local stack (docs/mvp/12 RG28, RG35, RG118; 04 §5.7; jalons/l4f/modele.md
+// §2): a revealed introduction with its conversation, its three participants and its messages, written by the base as the
+// screens of the reveal are the subject of their own journeys (L4D). A message is written in the session of its author
+// (the trigger of 0405 judges it), its date set `seconds` from now, the way apps/api's db-tests write them
+// (db-tests/l4f-member-conversations.test.ts). `removeConversationsOf` takes everything away, with the introductions.
+import { randomInt, randomUUID } from "node:crypto";
+import { connectAsLocalSuperuser } from "@influx/test-kit/db";
+
+export type Channel = "common" | "advertiser_private" | "creator_private";
+export type Author = "advertiser" | "creator" | "agent";
+
+export type SeededConversation = {
+  introductionId: string;
+  conversationId: string;
+  reference: string;
+};
+
+/** One message to write: who, in which channel, how many seconds from now (negative: before). */
+export type SeededMessage = {
+  author: Author;
+  channel: Channel;
+  seconds: number;
+};
+
+type Parties = { brand: string; creator: string; agent: string };
+
+/** A revealed introduction without campaign, its conversation, and the messages in the order given. */
+export async function seedConversation(
+  parties: Parties,
+  messages: readonly SeededMessage[],
+  pitch = "Bonjour, nous aimerions travailler avec vous sur une collaboration durable autour de notre nouvelle gamme, avec un format et un calendrier à définir ensemble, en toute transparence (L4F-05).",
+): Promise<SeededConversation> {
+  const reference = `MER-2095-${String(randomInt(0, 999_999)).padStart(6, "0")}`;
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    return await sql.begin(async (tx) => {
+      const [terms] = await tx<{ id: string }[]>`
+        select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
+      if (terms === undefined) {
+        throw new Error("no CGU version in force");
+      }
+      const [intro] = await tx<{ id: string }[]>`
+        insert into matching.introductions
+          (reference, origin, advertiser_account_id, creator_account_id, advertiser_country_at_intro,
+           creator_country_at_intro, status, sla_due_at, advertiser_accepted_at, creator_accepted_at,
+           advertiser_terms_version_id, creator_terms_version_id, owner_agent_id, decided_at,
+           identity_revealed_at)
+        values (${reference}, 'brand_contact_request', ${parties.brand}, ${parties.creator}, 'FR', 'FR',
+                'approved'::matching.introduction_status, now() + interval '2 hours', now(), now(),
+                ${terms.id}::uuid, ${terms.id}::uuid, ${parties.agent}::uuid, now(), now())
+        returning id::text`;
+      if (intro === undefined) {
+        throw new Error("no introduction");
+      }
+      await tx`
+        insert into matching.interest_submissions
+          (introduction_id, submitted_by_account_id, submitted_by_role, kind, pitch, terms_version_id)
+        values (${intro.id}, ${parties.brand}, 'advertiser', 'brand_contact_request', ${pitch}, ${terms.id}::uuid)`;
+      await tx`set local role influx_intro_owner`;
+      const [conversation] = await tx<{ id: string }[]>`
+        insert into messaging.conversations (kind, introduction_id)
+        values ('introduction', ${intro.id}::uuid) returning id::text`;
+      if (conversation === undefined) {
+        throw new Error("no conversation");
+      }
+      for (const [account, role] of [
+        [parties.brand, "advertiser"],
+        [parties.creator, "creator"],
+        [parties.agent, "agent"],
+      ] as const) {
+        await tx`
+          insert into messaging.conversation_participants (conversation_id, account_id, participant_role)
+          values (${conversation.id}::uuid, ${account}::uuid, ${role})`;
+      }
+      await tx`reset role`;
+      const accountOf: Record<Author, string> = {
+        advertiser: parties.brand,
+        creator: parties.creator,
+        agent: parties.agent,
+      };
+      for (const message of messages) {
+        await writeMessage(tx, conversation.id, accountOf, message);
+      }
+      return {
+        introductionId: intro.id,
+        conversationId: conversation.id,
+        reference,
+      };
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+type Tx = (strings: TemplateStringsArray, ...values: unknown[]) => unknown;
+
+async function writeMessage(
+  tx: Tx,
+  conversation: string,
+  accountOf: Record<Author, string>,
+  message: SeededMessage,
+): Promise<void> {
+  const account = accountOf[message.author];
+  const aal = message.author === "agent" ? "aal2" : "aal1";
+  await tx`select
+    pg_catalog.set_config('request.jwt.claims', ${JSON.stringify({ sub: account, role: message.author, aal })}, true),
+    pg_catalog.set_config('influx.account', ${account}, true),
+    pg_catalog.set_config('influx.role', ${message.author}, true),
+    pg_catalog.set_config('influx.aal', ${aal}, true)`;
+  await tx`
+    insert into messaging.messages
+      (conversation_id, channel, kind, sender_account_id, sender_role, body, created_at)
+    values (${conversation}::uuid, ${message.channel}::messaging.message_channel, 'member', ${account}::uuid,
+            ${message.author}, ${`A message of L4F (${randomUUID().slice(0, 6)})`},
+            now() + make_interval(secs => ${message.seconds}::double precision))`;
+  await tx`select
+    pg_catalog.set_config('request.jwt.claims', '', true),
+    pg_catalog.set_config('influx.account', '', true),
+    pg_catalog.set_config('influx.role', '', true),
+    pg_catalog.set_config('influx.aal', '', true)`;
+}
+
+/** The messages of a conversation written after the seed (a later message of the same journey). */
+export async function say(
+  parties: Parties,
+  conversationId: string,
+  message: SeededMessage,
+): Promise<void> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    await sql.begin((tx) =>
+      writeMessage(
+        tx,
+        conversationId,
+        {
+          advertiser: parties.brand,
+          creator: parties.creator,
+          agent: parties.agent,
+        },
+        message,
+      ),
+    );
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/** The conversations of these introductions leave the local stack, before the introductions themselves. */
+export async function removeConversationsOf(
+  introductions: readonly string[],
+): Promise<void> {
+  if (introductions.length === 0) {
+    return;
+  }
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      const found = await tx<{ id: string }[]>`
+        select id::text from messaging.conversations
+         where introduction_id = any(${introductions}::uuid[])`;
+      const ids = found.map((row) => row.id);
+      await tx`delete from messaging.messages where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.conversation_reads where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.conversation_participants where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.conversations where id = any(${ids}::uuid[])`;
+      await tx`
+        delete from backoffice.ownership_assignments
+         where introduction_id = any(${introductions}::uuid[])`;
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "list": "Conversations",
+    "thread": "Conversation",
+    "private": "Conversation · INFLUXX en privé"
+  },
+  "list": {
+    "titleBrand": "Conversations",
+    "titleCreator": "Conversations",
+    "lead": "Vos échanges avec l'autre partie, suivis par INFLUXX. Ouvrez l'espace qui a du nouveau.",
+    "back": "Mises en relation",
+    "backPrefix": "Retour à",
+    "listLabel": "Vos conversations",
+    "loading": "Lecture de vos conversations",
+    "failed": "Impossible de charger vos conversations. Elles ne sont pas perdues.",
+    "retry": "Réessayer",
+    "offline": "Vous êtes hors ligne. La liste se mettra à jour au retour de la connexion.",
+    "empty": {
+      "title": "Aucune conversation pour l'instant",
+      "bodyBrand": "Une conversation s'ouvre quand le créateur et vous avez tous deux accepté une mise en relation validée par INFLUXX.",
+      "bodyCreator": "Une conversation s'ouvre quand la marque et vous avez tous deux accepté une mise en relation validée par INFLUXX.",
+      "action": "Voir les invitations"
+    },
+    "capNotice": "Les {count} conversations les plus récentes sont affichées.",
+    "withBrand": "Avec {name}",
+    "withCreator": "Avec {name}",
+    "creatorErased": "Créateur supprimé",
+    "brandErased": "Marque supprimée",
+    "untitled": "Sans campagne",
+    "lastActivity": "Dernière activité : {date}",
+    "spaces": {
+      "label": "Messages non lus par espace",
+      "common": "À trois",
+      "private": "INFLUXX · en privé",
+      "unread": "{count, plural, =0 {aucun non lu} one {# non lu} other {# non lus}}"
+    },
+    "open": {
+      "common": "Ouvrir « À trois »",
+      "private": "Ouvrir « INFLUXX · en privé »",
+      "labelCommon": "Ouvrir la conversation {reference}, espace « À trois »",
+      "labelPrivate": "Ouvrir la conversation {reference}, espace « INFLUXX · en privé »"
+    },
+    "state": {
+      "open": "Ouverte",
+      "active": "Active",
+      "paused": "En pause",
+      "closed": "Clôturée",
+      "archived": "Archivée"
+    }
+  },
+  "thread": {
+    "title": "Conversation",
+    "titlePrivate": "Conversation · INFLUXX en privé",
+    "back": "Conversations",
+    "backPrefix": "Retour à",
+    "pending": "Le fil de cette conversation s'affiche ici."
+  }
+}

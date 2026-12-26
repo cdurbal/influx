@@ -34,6 +34,9 @@ const PAGE_TITLES = {
   advertiserRequests: "introductions.meta.requests",
   introductionInvitations: "introductions.meta.invitations",
   introductionInvitation: "introductions.meta.invitation",
+  introductionConversations: "conversations.meta.list",
+  introductionConversation: "conversations.meta.thread",
+  introductionConversationPrivate: "conversations.meta.private",
   advertiserCreators: "creatorSearch.meta.search",
   advertiserCreatorProfile: "creatorSearch.meta.profile",
   advertiserShortlists: "creatorSearch.meta.shortlists",
@@ -116,7 +119,8 @@ export function AuthMessages({
  * `brandProfile` for the brand's profile (17 §4.2) and its labels of lists, `creatorProfile` for the
  * creator's (17 §5.2), `verification` for the badge of a creator's network line (L2E, 08 RG93),
  * `campaign` for the campaigns of a brand (17 §4.3, L3B), `creatorSearch` for the search of a brand (L3F),
- * `introductions` for the request of a brand and the application of a creator (L4B).
+ * `introductions` for the request of a brand and the application of a creator (L4B), `conversations` for the
+ * conversations of a member (L4F).
  */
 export function SpaceMessages({
   locale,
@@ -135,6 +139,7 @@ export function SpaceMessages({
     campaign,
     creatorSearch,
     introductions,
+    conversations,
   } = MESSAGES[locale];
   return (
     <NextIntlClientProvider
@@ -148,6 +153,7 @@ export function SpaceMessages({
         campaign,
         creatorSearch,
         introductions,
+        conversations,
       }}
     >
       {children}

@@ -303,6 +303,10 @@
       "introductionInvitations": {
         "title": "Invitations",
         "sub": "Les mises en relation validées par INFLUXX qui attendent votre réponse."
+      },
+      "introductionConversations": {
+        "title": "Conversations",
+        "sub": "Les échanges des mises en relation ouvertes, suivis par INFLUXX."
       }
     },
     "waiting": "{count, plural, one {# demande en cours} other {# demandes en cours}}",

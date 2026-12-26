@@ -303,6 +303,10 @@
       "introductionInvitations": {
         "title": "Invitations",
         "sub": "The introductions INFLUXX approved that wait for your answer."
+      },
+      "introductionConversations": {
+        "title": "Conversations",
+        "sub": "The exchanges of your open introductions, followed by INFLUXX."
       }
     },
     "waiting": "{count, plural, one {# request pending} other {# requests pending}}",

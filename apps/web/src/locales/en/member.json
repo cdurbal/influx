@@ -15,7 +15,8 @@
         "advertiserCreators": "Search",
         "advertiserShortlists": "My selections",
         "advertiserRequests": "Requests",
-        "introductionInvitations": "Invitations"
+        "introductionInvitations": "Invitations",
+        "introductionConversations": "Conversations"
       }
     },
     "space": {
