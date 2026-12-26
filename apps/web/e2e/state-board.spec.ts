@@ -2175,12 +2175,12 @@ test("RUB-T9: the photo card scrolls its visuals by the keyboard and by its arro
   }
 });
 
-// RUB-AN2, lines 02 (C48), 11 to 15 and 22 (R04: the card of the feed lifts 2 px and lights its contour over 120 ms; the
+// RUB-AN2, lines 02 (C48), 11 to 15 and 22 (R04: the card of the feed no longer lifts since D131, the anatomy of C31; the
 // track scrolls smoothly; an arrow fades in over 120 ms; the current dot widens from 6 to 16 px over 120 ms; the heart
 // grows to 1,03 on hover over 120 ms and pops over 200 ms when it fills; a card that leaves a selection fades out and
 // shrinks to 0,96 over 200 ms; all on the curve `standard`; under reduced motion nothing moves and the durations are zero:
 // AN-1) and RUB-AX, AP1 (RUB-B §5): the saved heart carries a transparent contour that forced colours draw.
-test("RUB-AN2 09a: the feed card lifts, the track scrolls smoothly, the arrows fade in, the dots widen, the heart grows and pops, the card leaves, and not under reduced motion; forced colours draw the contour of a saved heart", async ({
+test("RUB-AN2 09a: the feed card stays still (D131), the track scrolls smoothly, the arrows fade in, the dots widen, the heart grows and pops, the card leaves, and not under reduced motion; forced colours draw the contour of a saved heart", async ({
   page,
 }) => {
   const board = await openFamily(page, "card");
@@ -2239,18 +2239,12 @@ test("RUB-AN2 09a: the feed card lifts, the track scrolls smoothly, the arrows f
       };
     });
 
-  // Motion allowed. The card of the feed (line 2).
+  // Motion allowed. The card of the feed (line 2), replaced by D131 (founder, 2026-12-25): it takes the anatomy of the
+  // photo card C31, without a frame, and no longer lifts on hover (was: 2 px over 120 ms, its contour lit).
   await feed.scrollIntoViewIfNeeded();
-  const feedRest = await style(feed);
-  expect(feedRest).toMatchObject({
-    duration: "0.12s",
-    timing: STANDARD,
-    translate: "none",
-  });
-  expect(feedRest.properties).toContain("translate");
-  expect(feedRest.properties).toContain("border-color");
+  expect((await style(feed)).translate).toBe("none");
   await feed.hover();
-  await expect.poll(async () => (await style(feed)).translate).toBe("0px -2px");
+  expect((await style(feed)).translate).toBe("none");
 
   // The track (line 11) and an arrow (line 12).
   await track.scrollIntoViewIfNeeded();

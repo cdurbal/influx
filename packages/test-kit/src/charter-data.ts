@@ -97,8 +97,8 @@ export const KEO_RETARGETED: readonly string[] = [
  * The tokens of the KEO block that may hold `color-mix(in srgb, <base> N%, transparent)`. RK-A: the
  * brand green, in the glow of the primary button at rest and on hover, and in the header glow, at 15 %
  * at most. RU-04 (D88, 20 §11.5): the page surface at 82, 75 and 50 % for the three scrims, black at
- * 50 % for the shadow, of an element laid on a photo, the share exact. Never a `--color-*`, a text,
- * the ground of a card nor a border.
+ * 50 % for the shadow, of an element laid on a photo, the share exact. D131: the stand-in of a missing
+ * campaign photo, the share exact. Never a `--color-*`, a text, the ground of a card nor a border.
  */
 export const KEO_COLOR_MIX: readonly ColorMixAllowance[] = [
   { name: "--effect-action-glow" },
@@ -127,6 +127,27 @@ export const KEO_COLOR_MIX: readonly ColorMixAllowance[] = [
     percent: 50,
   },
   { name: "--effect-photo-shadow", base: "#000000", percent: 50 },
+  // The ground of a campaign card without a photo (D131, founder 2026-12-25, ground A of the mockup
+  // proto-cartes-campagnes.html): a glow of each data series from the top left at 50 % and from the
+  // bottom right at 40 %, the dots in primary text at 10 %, the shares exact; a decor under the logo's
+  // plate only, never under a text.
+  ...([1, 2, 3] as const).flatMap((series): ColorMixAllowance[] => [
+    {
+      name: `--background-image-photo-default-glow-start-${series}`,
+      base: `var(--color-data-${series})`,
+      percent: 50,
+    },
+    {
+      name: `--background-image-photo-default-glow-end-${series}`,
+      base: `var(--color-data-${series})`,
+      percent: 40,
+    },
+  ]),
+  {
+    name: "--background-image-photo-default-dots",
+    base: "var(--color-text-primary)",
+    percent: 10,
+  },
 ];
 
 /**

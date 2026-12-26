@@ -309,6 +309,7 @@ const RENDERINGS = {
   FeedCard: [
     shape("card", FeedCard, {
       href: "#a",
+      hues: { start: 1, end: 2 },
       brand: "Brand",
       title: "Title",
       due: { label: "Soon" },

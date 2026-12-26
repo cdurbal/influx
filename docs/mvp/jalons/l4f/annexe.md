@@ -75,7 +75,7 @@ Titres vérifiés le 2026-12-26. Fichiers : T1 à T3 `db-tests/l4f-member-conver
 
 ## Écarts, décisions ouvertes, risques
 - **P7, transport** : aucun document ne le fixe. Proposé : relecture périodique par l'API (sondage), sans connexion
-  permanente, jamais Supabase depuis le front. A tranche et l'écrit en décision (D131 si libre).
+  permanente, jamais Supabase depuis le front. A tranche et l'écrit en décision (D131 si libre ; D131 étant prise par les cartes de campagnes, renumérotée D132 à la fusion du 2026-12-26).
 - **CA52 contre `17` §6.5** : `12` CA52 et RG97 offrent « immédiat » ou « récapitulatif quotidien » ; `17` §6.5 dit
   « ni préférences par type ». A propose ; la ligne F tranche (produit).
 - **Texte de `supervision_notice`** : aucune version publiée. A fixe la forme (version FR et EN depuis RG103 et RG141,
@@ -133,7 +133,7 @@ Aucun constat bloquant ne touche D46, D47 ni D78. Arbitrage du fondateur le 2026
 - L4FT-3 · avant production, couvert par `fix-1` : deux envois simultanés de même clé et canal (branche
   `unique_violation` de `send_message`) sans test.
 - L4FT-4 · plus tard : bornes des plafonds `message_max_per_minute` et `message_max_per_day` non éprouvées.
-- L4FT-5 · plus tard : le sondage `apps/web/src/components/conversations/use-poll.ts` (D131) sans test propre.
+- L4FT-5 · plus tard : le sondage `apps/web/src/components/conversations/use-poll.ts` (D132) sans test propre.
 - L4FT-6 · plus tard : CA19 prouvé en base seule ; aux routes, PATCH, PUT et DELETE d'un message → 404 non éprouvés.
 - L4FT-7 · plus tard : nettoyage des fixtures des tests du jalon.
 - L4FT-8 · plus tard : rappels au-delà de 48 h (cycle de non-lecture) non éprouvés.

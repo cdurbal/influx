@@ -143,7 +143,7 @@ describe("L4F-S1 (view): the rows are the API's", () => {
   });
 });
 
-describe("L4F-05: the cadence of the polling (modele §1, D131)", () => {
+describe("L4F-05: the cadence of the polling (modele §1, D132)", () => {
   it("polls the channel every 5 s, the conversation every 15 s, the list every 30 s", () => {
     expect(POLL_MS).toEqual({
       channel: 5_000,

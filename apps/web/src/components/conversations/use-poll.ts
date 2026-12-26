@@ -1,6 +1,6 @@
 "use client";
 
-// One read repeated by the cadence of the conversations (jalons/l4f/modele.md §1, D131), outside the components
+// One read repeated by the cadence of the conversations (jalons/l4f/modele.md §1, D132), outside the components
 // (CLAUDE.md §5): the first read gives the screen its state, the next ones replace the value without going back to
 // loading, a failure after the first answer keeps what is shown and doubles the delay (conversations-cadence.ts).
 // A hidden tab and an offline browser stop the clock; the return of either reads again at once. Nothing is decided

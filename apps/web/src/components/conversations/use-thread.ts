@@ -1,6 +1,6 @@
 "use client";
 
-// The memory of a thread (docs/mvp/12 RG52, RG118, RG120; jalons/l4f/modele.md §1, D131), outside the components
+// The memory of a thread (docs/mvp/12 RG52, RG118, RG120; jalons/l4f/modele.md §1, D132), outside the components
 // (CLAUDE.md §5): the frame read every 15 s, a space's messages read every 5 s while it is on screen, an older page on
 // demand, and the read cursor moved forward when the last message of the space is on screen. A thread the API says does
 // not exist (404, whatever the reason) is « missing »: the screen says nothing more (RG34). Nothing is decided here.

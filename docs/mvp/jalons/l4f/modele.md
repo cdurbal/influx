@@ -2,7 +2,7 @@
 > Fait foi pour 01 à 08 ; F peut amender §4, §5, §8.
 
 ## 1. Transport (P7)
-**Décision (D131).** Sondage de l'API, aucune connexion permanente, jamais Supabase au front. Onglet visible : canal
+**Décision (D132).** Sondage de l'API, aucune connexion permanente, jamais Supabase au front. Onglet visible : canal
 affiché toutes les 5 s (`after`), conversation 15 s, liste 30 s ; masqué : arrêt, relecture au retour ; échec : délai
 doublé jusqu'à 60 s ; après un envoi : relecture. Cadences dans un module du front. Débits par adresse
 (`member-rate.ts`) : messages et lecture 120/min, conversation et liste 60, envoi 30.

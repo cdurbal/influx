@@ -4391,10 +4391,11 @@ const CREATOR_CAMPAIGN_COUPLES: readonly VisualCouple[] = [
       { name: "E08.1-S02", mockup: "#f-count", app: "[data-feed-count]" },
       { name: "E08.1-S03", mockup: "#sort", app: "#feed-sort" },
       { name: "E08.1-S05", mockup: ".cc", app: "[data-feed-card]" },
+      // D131: the brand line stands under the photo now, the first line of the body of the card.
       {
         name: "E08.1-S06",
         mockup: ".cc__brand",
-        app: "[data-feed-card] > div:first-child",
+        app: "[data-feed-card] [data-feed-head]",
       },
       { name: "E08.1-S07", mockup: ".cc__t", app: "[data-feed-card] h2 a" },
       { name: "E08.1-S08", mockup: ".due", app: "[data-feed-due]" },

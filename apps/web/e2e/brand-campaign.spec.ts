@@ -47,6 +47,7 @@ import { expectNoAxeViolation } from "./support/axe";
 import { campaignCalendar, civilDateIn } from "./support/campaign-calendar";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import { completeCampaignBody } from "./support/campaign-review";
+import { seededCardMeta } from "./support/feed-card-words";
 import { expect, open, reload, test, title } from "./support/journey";
 import { settled } from "./support/rendering";
 import { WEB_ORIGIN } from "./support/servers";
@@ -1313,8 +1314,10 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   });
 
   // The review: nothing is missing, so no summary; the card a creator reads in the feed is the creator view's, its
-  // title a heading, with the nature and « à négocier » and no figure, band, currency or commission (D78, S-7: the
-  // controls of the box of step 4 are the card's now); the internal lines of the recap are marked (E07.6-T01).
+  // title a heading, what is asked in the short words of the feed and no figure, band, currency or commission (D78,
+  // S-7: the controls of the box of step 4 are the card's now); the internal lines of the recap are marked (E07.6-T01).
+  // Replaced assertion (D131, founder test 2026-12-26, the mockup proto-cartes-campagnes.html): « Instagram : 2 Reels ·
+  // rémunéré », « France · Beauté », as the feed writes them; neither the long nature nor « à négocier » (was: both).
   await page.getByRole("button", { name: copy.wizard.backToReview }).click();
   await expect(page).toHaveURL(/\?step=verifier$/);
   await expect(review.locator("[data-review-missing]")).toHaveCount(0);
@@ -1325,8 +1328,11 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
       name: "Test de notre nouvelle gamme de soins",
     }),
   ).toBeVisible();
-  await expect(card).toContainText(copy.remuneration.cash);
-  await expect(card).toContainText(copy.budget.negotiate);
+  await expect(card.locator("[data-feed-meta]")).toHaveText(
+    seededCardMeta("fr"),
+  );
+  await expect(card).not.toContainText(copy.remuneration.cash);
+  await expect(card).not.toContainText(copy.budget.negotiate);
   for (const figure of ["1\u202f000", "2\u202f500", "100 à 250", "€", "EUR"]) {
     await expect(review.locator("[data-review-card]")).not.toContainText(
       figure,

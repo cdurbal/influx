@@ -145,7 +145,7 @@ describe("TK7.1 G3i (a): no KEO token in a namespace that Tailwind inscribes, co
     }
   });
 
-  it("holds the three tokens of RK-A, the header glow at 15 % at most, the pastille of jalons/ruh R1 and the four of RU-04, exact base and share (charter-data)", () => {
+  it("holds the three tokens of RK-A, the header glow at 15 % at most, the pastille of jalons/ruh R1, the four of RU-04 and the seven of D131, exact base and share (charter-data)", () => {
     expect(KEO_COLOR_MIX).toEqual([
       { name: "--effect-action-glow" },
       { name: "--effect-action-glow-hover" },
@@ -173,6 +173,42 @@ describe("TK7.1 G3i (a): no KEO token in a namespace that Tailwind inscribes, co
         percent: 50,
       },
       { name: "--effect-photo-shadow", base: "#000000", percent: 50 },
+      // D131 (founder 2026-12-25, ground A of proto-cartes-campagnes.html): the ground of a campaign card without a photo.
+      {
+        name: "--background-image-photo-default-glow-start-1",
+        base: "var(--color-data-1)",
+        percent: 50,
+      },
+      {
+        name: "--background-image-photo-default-glow-end-1",
+        base: "var(--color-data-1)",
+        percent: 40,
+      },
+      {
+        name: "--background-image-photo-default-glow-start-2",
+        base: "var(--color-data-2)",
+        percent: 50,
+      },
+      {
+        name: "--background-image-photo-default-glow-end-2",
+        base: "var(--color-data-2)",
+        percent: 40,
+      },
+      {
+        name: "--background-image-photo-default-glow-start-3",
+        base: "var(--color-data-3)",
+        percent: 50,
+      },
+      {
+        name: "--background-image-photo-default-glow-end-3",
+        base: "var(--color-data-3)",
+        percent: 40,
+      },
+      {
+        name: "--background-image-photo-default-dots",
+        base: "var(--color-text-primary)",
+        percent: 10,
+      },
     ]);
   });
 });

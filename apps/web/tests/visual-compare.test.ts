@@ -54,6 +54,8 @@ import {
   type VisualCouple,
 } from "../e2e/support/visual/couples";
 import {
+  CAMPAIGN_CARDS_MOCKUP_COMMIT,
+  CAMPAIGN_CARDS_MOCKUP_MANIFEST,
   FAMILY_SAMPLES,
   INTRODUCTION_MOCKUP_COMMIT,
   INTRODUCTION_MOCKUP_MANIFEST,
@@ -404,8 +406,8 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
   ].sort();
 
   it("has the SHA-256 of its frozen commit for every proto-*.html and every asset, nothing more", () => {
-    // Three closed manifests, no file in two: the survey of the Lot 3bis, the messaging of the Lot 4,
-    // the introductions of the L4B.
+    // Four closed manifests, no file in two: the survey of the Lot 3bis, the messaging of the Lot 4,
+    // the introductions of the L4B, the campaign cards of D131.
     const frozen = [
       ...Object.entries(MOCKUP_MANIFEST).map(
         ([file, sha]) => [file, sha, MOCKUP_COMMIT] as const,
@@ -415,6 +417,9 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
       ),
       ...Object.entries(INTRODUCTION_MOCKUP_MANIFEST).map(
         ([file, sha]) => [file, sha, INTRODUCTION_MOCKUP_COMMIT] as const,
+      ),
+      ...Object.entries(CAMPAIGN_CARDS_MOCKUP_MANIFEST).map(
+        ([file, sha]) => [file, sha, CAMPAIGN_CARDS_MOCKUP_COMMIT] as const,
       ),
     ];
     expect(files).toEqual(frozen.map(([file]) => file).sort());
@@ -441,7 +446,8 @@ describe(`the frozen mockups (${MOCKUP_COMMIT}, 05 §1)`, () => {
         (file) =>
           file.startsWith("proto-") &&
           !Object.hasOwn(MESSAGING_MOCKUP_MANIFEST, file) &&
-          !Object.hasOwn(INTRODUCTION_MOCKUP_MANIFEST, file),
+          !Object.hasOwn(INTRODUCTION_MOCKUP_MANIFEST, file) &&
+          !Object.hasOwn(CAMPAIGN_CARDS_MOCKUP_MANIFEST, file),
       ),
     );
     const sum = (count: (mockup: (typeof MOCKUPS)[number]) => number) =>
@@ -979,10 +985,10 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUK-")) {
-          // The brand record (01, 02), the creator record (03), the campaign record (04), the identified search (05), the synchronisation failures (06, with E16.2), the actions awaiting a second administrator (07), the invitations and the internal accounts (08), the Apollo settings (09) of RUK: written by cause, submitted to the founder at F1a and F1b of RUK, then granted in 06b §7.
+          // The brand record (01, 02), the creator record (03), the campaign record (04), the identified search (05), the synchronisation failures (06, with E16.2), the actions awaiting a second administrator (07), the invitations and the internal accounts (08), the Apollo settings (09) of RUK: written by cause, submitted to the founder at F1a and F1b of RUK, then granted in 06b §7. D131 adds the cards of the feed, on E08.1 and on the brand's review E07.6.
           expect(deviation.status, deviation.id).toBe("submitted");
           expect(id, deviation.id).toMatch(
-            /^(E06\.[12]|E08\.1|E17\.1|E13\.1|E16\.2|E21\.[1-7]):/,
+            /^(E06\.[12]|E07\.6|E08\.1|E17\.1|E13\.1|E16\.2|E21\.[1-7]):/,
           );
           expect(deviation.id.startsWith(`RUK-${id}-D`), deviation.id).toBe(
             true,
