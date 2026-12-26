@@ -43,8 +43,11 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--background-image-photo-default-glow-end-2",
   "--background-image-photo-default-glow-end-3",
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
-  "--color-surface-muted",
   "--color-border-selected",
+  // The two grounds of the aparté of a conversation (20 §7.5): read by the thread of apps/web only. `--color-surface-muted`
+  // is no longer listed: the chat-private-surface token reads it through var() inside the shared tokens.
+  "--color-chat-private-border",
+  "--color-chat-private-surface",
 ];
 
 describe("G3i (b): the built CSS reads every KEO token through var()", () => {
