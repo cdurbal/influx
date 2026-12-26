@@ -943,7 +943,7 @@ test("RUG-fix-11: the photos of a campaign, three at most and none required, aft
   // the same page in English below reads them as well.
   await open(page, `/fr/campagnes/${id}?step=review`);
   await expect(
-    page.locator("[data-review]").getByText("2 photos"),
+    page.locator("[data-review]").getByText("2 photos", { exact: true }),
   ).toBeVisible();
 
   // RUG-T3: the calls of the gestures are the three of the photos, nothing else wrote: no save carries a photo.

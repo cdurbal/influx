@@ -44,7 +44,9 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--background-image-photo-default-glow-end-3",
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
   "--color-border-selected",
-  // The framed private space of the member thread (L4F, 20 section 7.5): read by the web front only.
+  // The two grounds of the aparté of a conversation, the framed private space of the member thread (L4F, 20 §7.5):
+  // read by the thread of apps/web only. `--color-surface-muted` is no longer listed: the chat-private-surface token
+  // reads it through var() inside the shared tokens.
   "--color-chat-private-border",
   "--color-chat-private-surface",
 ];
