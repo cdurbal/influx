@@ -796,6 +796,8 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       ["AL63", "etat", ["admin", "on_call"]],
       // 0331 (L3G-07): AL65, the critical mass of the creator search (10 RG2, CA60, D38)
       ["AL65", "etat", ["admin"]],
+      // 0433 (L4F-01, l4f/modele.md §3): AL73, the message caps refused in the last 24 hours (12 RG40)
+      ["AL73", "etat", ["admin"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
   });

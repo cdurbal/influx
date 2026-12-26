@@ -8,10 +8,12 @@
 // channels without their author's account id; agents and admins read in aal2, the subject and the
 // messages apart; only influx_intro_owner writes a conversation, a participant or a system message.
 // No last_message_at on a conversation: the activity is per channel (0405), a single date would
-// betray a private channel.
+// betray a private channel. 0433 adds the two tables of the member doors (the send keys, the cap
+// refusals), written by influx_intro_owner alone.
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  integer,
   jsonb,
   pgSchema,
   primaryKey,
@@ -185,4 +187,48 @@ export const conversationReads = messaging.table(
       columns: [table.conversationId, table.accountId, table.channel],
     }),
   ],
+);
+
+/**
+ * 0433 (12 RG35): the idempotency of a member send, by account, conversation, channel and key;
+ * written by messaging.send_message() alone, no human role holds a right.
+ */
+export const messageSendKeys = messaging.table(
+  "message_send_keys",
+  {
+    accountId: uuid("account_id").notNull(),
+    conversationId: uuid("conversation_id").notNull(),
+    channel: messageChannel("channel").notNull(),
+    idempotencyKey: uuid("idempotency_key").notNull(),
+    messageId: uuid("message_id").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.accountId,
+        table.conversationId,
+        table.channel,
+        table.idempotencyKey,
+      ],
+    }),
+  ],
+);
+
+/**
+ * 0433 (12 RG40): the sends refused by a cap, one row per account and scope (minute, day); read by
+ * messaging.message_cap_alerts() (AL73), no human role holds a right.
+ */
+export const messageCapRefusals = messaging.table(
+  "message_cap_refusals",
+  {
+    accountId: uuid("account_id").notNull(),
+    scope: text("scope").notNull(),
+    firstRefusedAt: timestamptz("first_refused_at").notNull(),
+    lastRefusedAt: timestamptz("last_refused_at").notNull(),
+    refusedCount: integer("refused_count").notNull().default(1),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.scope] })],
 );

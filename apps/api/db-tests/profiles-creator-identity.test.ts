@@ -274,6 +274,18 @@ const REVEAL_COUPLE: Couple = {
   object: REVEAL_DOOR,
   relation: "profiles.creator_social_accounts",
 };
+/**
+ * 0433 (L4F-01, l4f/modele.md §2; 12 RG5, RG28; EC-L4F-01-11): the list and the frame of a member's
+ * conversation serve the creator's revealed pseudonym, owned by the same influx_intro_owner and read
+ * under the same reveal policy: the same couple, the same guard, door by door.
+ */
+const REVEAL_COUPLES: readonly Couple[] = [
+  REVEAL_COUPLE,
+  ...[
+    "messaging.list_my_conversations(timestamp with time zone,uuid)",
+    "messaging.read_my_conversation(uuid)",
+  ].map((object) => ({ object, relation: REVEAL_COUPLE.relation })),
+];
 const REVEAL_POLICY = "creator_social_accounts_intro_owner_revealed_select";
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */
@@ -554,7 +566,7 @@ async function advertiserCouples(
   sql: Sql,
   exceptions: readonly Couple[] = ADVERTISER_EXCEPTIONS,
 ): Promise<Couple[]> {
-  const hidden = [...exceptions, REVEAL_COUPLE];
+  const hidden = [...exceptions, ...REVEAL_COUPLES];
   return (await rawAdvertiserCouples(sql)).filter(
     (row) =>
       !hidden.some(
@@ -571,15 +583,15 @@ async function advertiserCouples(
  * session's account; its owner holds nothing on the rest of layer I.
  */
 async function revealGuardProblems(sql: Sql): Promise<string[]> {
-  const reached = (await rawAdvertiserCouples(sql))
-    .filter((couple) => couple.object === REVEAL_DOOR)
-    .map((couple) => couple.relation)
-    .sort();
-  const [door] = await sql<
-    { owner: string; definer: boolean; config: string[] | null }[]
-  >`
-    select pg_catalog.pg_get_userbyid(p.proowner)::text as owner, p.prosecdef as definer,
-           p.proconfig as config
+  const couples = await rawAdvertiserCouples(sql);
+  const doorProblems: string[] = [];
+  for (const { object } of REVEAL_COUPLES.slice(1)) {
+    doorProblems.push(
+      ...(await revealDoorProblems(sql, couples, object, object)),
+    );
+  }
+  const [door] = await sql<{ owner: string }[]>`
+    select pg_catalog.pg_get_userbyid(p.proowner)::text as owner
       from pg_catalog.pg_proc p
      where p.oid = ${REVEAL_DOOR}::regprocedure`;
   const owner = door?.owner ?? "";
@@ -599,17 +611,8 @@ async function revealGuardProblems(sql: Sql): Promise<string[]> {
      order by 1`;
   const policy = policies[0];
   return [
-    ...(reached.length === 1 && reached[0] === REVEAL_COUPLE.relation
-      ? []
-      : [`the door reaches ${reached.join(", ") || "nothing"}`]),
-    ...(owner === "influx_intro_owner" &&
-    door?.definer === true &&
-    door.config?.length === 1 &&
-    door.config[0] === 'search_path=""'
-      ? []
-      : [
-          `the door is not the static definer of influx_intro_owner (${owner})`,
-        ]),
+    ...(await revealDoorProblems(sql, couples, REVEAL_DOOR, "the door")),
+    ...doorProblems,
     ...(policies.length === 1 &&
     policy?.name === REVEAL_POLICY &&
     policy.cmd === "SELECT" &&
@@ -629,6 +632,43 @@ async function revealGuardProblems(sql: Sql): Promise<string[]> {
           }`,
         ]),
     ...layerN.map((row) => `the owner holds a right on ${row.name}`),
+  ];
+}
+
+/**
+ * One door of the reveal couples: it reaches the network lines and no other creator relation, and it
+ * is the static definer of influx_intro_owner (`label` names it in a problem).
+ */
+async function revealDoorProblems(
+  sql: Sql,
+  couples: readonly Couple[],
+  object: string,
+  label: string,
+): Promise<string[]> {
+  const reached = couples
+    .filter((couple) => couple.object === object)
+    .map((couple) => couple.relation)
+    .sort();
+  const [door] = await sql<
+    { owner: string; definer: boolean; config: string[] | null }[]
+  >`
+    select pg_catalog.pg_get_userbyid(p.proowner)::text as owner, p.prosecdef as definer,
+           p.proconfig as config
+      from pg_catalog.pg_proc p
+     where p.oid = ${object}::regprocedure`;
+  const owner = door?.owner ?? "";
+  return [
+    ...(reached.length === 1 && reached[0] === REVEAL_COUPLE.relation
+      ? []
+      : [`${label} reaches ${reached.join(", ") || "nothing"}`]),
+    ...(owner === "influx_intro_owner" &&
+    door?.definer === true &&
+    door.config?.length === 1 &&
+    door.config[0] === 'search_path=""'
+      ? []
+      : [
+          `${label} is not the static definer of influx_intro_owner (${owner})`,
+        ]),
   ];
 }
 
@@ -688,14 +728,18 @@ describe("T1-R: influx_advertiser reaches no creator object, examined by name (0
   // L4D-02 (0427, EC-L4D-02-1): the reveal, the one couple of layer I, guarded apart
   it("accepts the door of the revealed party on the network lines alone, under the reveal of its owner", async () => {
     expect(() => checkedExceptions([REVEAL_COUPLE])).toThrow(/layer I refused/);
+    expect(() => checkedExceptions(REVEAL_COUPLES)).toThrow(/layer I refused/);
     expect(await rawAdvertiserCouples(migration)).toEqual(
-      expect.arrayContaining([REVEAL_COUPLE]),
+      expect.arrayContaining([...REVEAL_COUPLES]),
     );
     expect(
       (await rawAdvertiserCouples(migration)).filter((couple) =>
         (NEVER_EXCEPTED as readonly string[]).includes(couple.relation),
       ),
-    ).toEqual([REVEAL_COUPLE]);
+    ).toEqual(
+      // 0433 (EC-L4F-01-11): the two doors of a member's conversation beside the reveal door
+      [...REVEAL_COUPLES].sort((a, b) => (a.object < b.object ? -1 : 1)),
+    );
     expect(await revealGuardProblems(migration)).toEqual([]);
   });
 

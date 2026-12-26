@@ -1030,6 +1030,21 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
              (${CONVERSATION_IDS.directCreatorA}, ${accountIdOf("creator", "a")}, 'creator_private',
               ${MESSAGE_IDS.directOpened})
       on conflict do nothing`;
+    // 0433 (L4F-01): the send key of a common message of advertiser A and a refusal of its minute
+    // cap, both dated with the reveal (outside the 24 hours of AL73)
+    await tx`
+      insert into messaging.message_send_keys
+        (account_id, conversation_id, channel, idempotency_key, message_id, created_at)
+      values (${accountIdOf("advertiser", "a")}, ${CONVERSATION_IDS.revealed}, 'common',
+              '00000000-0000-4000-8000-00000000f433', ${MESSAGE_IDS.revealedCommon},
+              ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict do nothing`;
+    await tx`
+      insert into messaging.message_cap_refusals
+        (account_id, scope, first_refused_at, last_refused_at, refused_count)
+      values (${accountIdOf("advertiser", "a")}, 'minute', ${INTRODUCTION_REVEALED_AT}::timestamptz,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, 1)
+      on conflict do nothing`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

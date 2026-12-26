@@ -1780,10 +1780,17 @@ describe("L4A-T5 the catalogue of 0405 (modele §12 avis S 8; 18 T16)", () => {
          where relnamespace = 'messaging'::regnamespace
            and relname in ('messages', 'conversation_channel_activity', 'conversation_reads')
          order by 1`;
-      const ownerReads = codeOf(
-        await asIntroOwner(tx, "select count(*) from messaging.messages"),
+      // 0433 (L4F-01, l4f/modele.md §2): the owner now reads the messages, under the policies of a
+      // member session alone; outside one its column rights serve no row of the dataset's messages
+      const [stored] = await tx<{ n: number }[]>`
+        select count(*)::int as n from messaging.messages`;
+      const ownerReads = rowsOf(
+        await asIntroOwner<{ n: number }>(
+          tx,
+          "select count(*)::int as n from messaging.messages",
+        ),
       );
-      return { functions, tables, ownerReads };
+      return { functions, tables, stored: stored?.n ?? 0, ownerReads };
     });
     expect(outcome.functions).toEqual([
       {
@@ -1820,7 +1827,8 @@ describe("L4A-T5 the catalogue of 0405 (modele §12 avis S 8; 18 T16)", () => {
         (name) => ({ name, forced: true }),
       ),
     );
-    expect(outcome.ownerReads).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(outcome.stored).toBeGreaterThan(0);
+    expect(outcome.ownerReads).toEqual([{ n: 0 }]);
     expect(scanSqlForCommission(MIGRATION)).toEqual([]);
   });
 });

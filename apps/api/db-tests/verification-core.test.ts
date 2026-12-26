@@ -308,6 +308,9 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
         // 0428 (L4D line 03): the acceptance deadline and its two reminders (l4d/modele §4)
         introduction_acceptance_days: 7,
         introduction_reminder_days: [3, 6],
+        // 0433 (L4F line 01): the two caps of a member's messages (l4f/modele §3, 12 RG40)
+        message_max_per_day: 300,
+        message_max_per_minute: 20,
         // 0242 (L2G commit 02): a refused or withdrawn visual kept that long (07 Q9, D79 (8))
         portfolio_retention_days: 30,
         proposal_max_creators_per_batch: 20,

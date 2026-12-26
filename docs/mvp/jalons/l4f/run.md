@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | D131 sondage de l'API, jamais Supabase au front ; portes sur canaux visibles seuls, aucun droit agent sur un message ; F pose Q1 à Q4 |
 | F | F.md | fondateur | — | — | — | fait | Fondateur : d'accord pour la recommandation des quatre questions. Q1 (b) report Lot 5 ; Q2 (a) espace privé ; Q3 (a) pas de sélecteur ; Q4 (a) lien unique |
-| 01 | 01.md | commit | opus | xhigh | expert-database | à faire | I-4 ; D46 et D47 : liste, fil, accusé, nom d'agent, envoi idempotent plafonné |
+| 01 | 01.md | commit | opus | xhigh | expert-database | fait | Member doors read only the caller's visible channels; agents by first name, never sender_account_id; caps 20/300 from settings; no agent or admin read right |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | I-4 ; notification par canal, jamais à l'autre partie ; supervision_notice versionnée |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | 404 unique corps compris ; aucun calcul en Node |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | e-mail sans texte ; lien du fil sans élargir le contrôle de sortie |

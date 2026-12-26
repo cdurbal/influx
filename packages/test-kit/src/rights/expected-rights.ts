@@ -2954,6 +2954,20 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       },
     }),
   },
+  {
+    table: "messaging.message_send_keys",
+    source:
+      "0433 (l4f/modele.md §3, 12 RG35): the idempotency keys of a member's sends, by channel; no right for any execution role, the send door alone",
+    probeColumn: "idempotency_key",
+    expected: {},
+  },
+  {
+    table: "messaging.message_cap_refusals",
+    source:
+      "0433 (l4f/modele.md §3, 12 RG40): the refusals of the message caps by account and window; no right for any execution role, the send door and message_cap_alerts() alone",
+    probeColumn: "scope",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -9086,7 +9100,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "system_event_code",
     "system_params",
   ].map(
-    (column) => `influx_intro_owner|column|messaging.messages.${column}|INSERT`,
+    // 0433 adds SELECT (the member doors of L4F read the visible messages)
+    (column) =>
+      `influx_intro_owner|column|messaging.messages.${column}|INSERT,SELECT`,
   ),
   ...["conversation_id", "channel"].map(
     (column) =>
@@ -9210,12 +9226,13 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "identity.account_roles.account_id|SELECT",
     "identity.account_roles.is_internal|SELECT",
     "identity.account_roles.role|SELECT",
-    "identity.terms_acceptances.account_id|INSERT",
-    "identity.terms_acceptances.channel|INSERT",
+    // 0433 adds SELECT to four (the acknowledgement of the supervision notice, l4f/modele.md §3)
+    "identity.terms_acceptances.account_id|INSERT,SELECT",
+    "identity.terms_acceptances.channel|INSERT,SELECT",
     "identity.terms_acceptances.introduction_id|INSERT",
     "identity.terms_acceptances.locale|INSERT",
-    "identity.terms_acceptances.nature|INSERT",
-    "identity.terms_acceptances.terms_version_id|INSERT",
+    "identity.terms_acceptances.nature|INSERT,SELECT",
+    "identity.terms_acceptances.terms_version_id|INSERT,SELECT",
     "identity.terms_versions.content_hash|SELECT",
     "identity.terms_versions.effective_from|SELECT",
     "identity.terms_versions.effective_to|SELECT",
@@ -9845,6 +9862,58 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_agent_search_definer|column|search.selection_requests.campaign_id|SELECT",
   "influx_agent_search_definer|column|search.selection_requests.created_at|SELECT",
   "influx_agent_search_definer|column|search.selection_requests.proposal_batch_id|UPDATE",
+  // 0433 (L4F line 01, l4f/modele.md §2, §3): the two members read and write a conversation through
+  // five doors of influx_intro_owner, an admin reads the refusals of the caps; the owner reads the
+  // visible messages, the cursors and the notice under the policies of a member session, and writes
+  // a member message, a cursor, a send key and a refusal; nothing for an agent
+  ...[
+    "messaging.list_my_conversations(timestamp with time zone,uuid)",
+    "messaging.mark_channel_read(uuid,messaging.message_channel,uuid)",
+    "messaging.read_channel_messages(uuid,messaging.message_channel,uuid,uuid,integer)",
+    "messaging.read_my_conversation(uuid)",
+    "messaging.send_message(uuid,messaging.message_channel,text,uuid)",
+  ].flatMap((name) => [
+    `influx_advertiser|function|${name}|EXECUTE`,
+    `influx_creator|function|${name}|EXECUTE`,
+    `influx_intro_owner|function|${name}|EXECUTE`,
+  ]),
+  "influx_admin|function|messaging.message_cap_alerts()|EXECUTE",
+  ...[
+    "messaging.member_agent_first_name(uuid)",
+    "messaging.member_other_party_name(uuid,uuid)",
+    "messaging.member_system_params(jsonb)",
+    "messaging.member_unread_count(uuid,messaging.message_channel)",
+    "messaging.member_write_refusal(uuid,messaging.message_channel)",
+    "messaging.message_cap_alerts()",
+    "messaging.require_member_conversation(uuid,messaging.message_channel)",
+    "messaging.require_member_side()",
+    "messaging.supervision_notice_due()",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    "identity.terms_versions.document_kind|SELECT",
+    "messaging.conversation_reads.account_id|INSERT,SELECT",
+    "messaging.conversation_reads.channel|INSERT,SELECT",
+    "messaging.conversation_reads.conversation_id|INSERT,SELECT",
+    "messaging.conversation_reads.last_read_at|SELECT",
+    "messaging.conversation_reads.last_read_message_id|INSERT,SELECT,UPDATE",
+    "messaging.conversation_reads.updated_at|SELECT",
+    "messaging.conversations.opened_at|SELECT",
+    "messaging.message_cap_refusals.account_id|INSERT,SELECT",
+    "messaging.message_cap_refusals.first_refused_at|INSERT,SELECT,UPDATE",
+    "messaging.message_cap_refusals.last_refused_at|INSERT,SELECT,UPDATE",
+    "messaging.message_cap_refusals.refused_count|INSERT,SELECT,UPDATE",
+    "messaging.message_cap_refusals.scope|INSERT,SELECT",
+    "messaging.message_cap_refusals.updated_at|UPDATE",
+    "messaging.message_send_keys.account_id|INSERT,SELECT",
+    "messaging.message_send_keys.channel|INSERT,SELECT",
+    "messaging.message_send_keys.conversation_id|INSERT,SELECT",
+    "messaging.message_send_keys.idempotency_key|INSERT,SELECT",
+    "messaging.message_send_keys.message_id|INSERT,SELECT",
+    "messaging.messages.body|INSERT,SELECT",
+    "messaging.messages.created_at|SELECT",
+    "messaging.messages.sender_account_id|INSERT,SELECT",
+    "messaging.messages.sender_role|INSERT,SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10648,4 +10717,15 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   "search.close_team_selection_request_by_proposal(uuid,uuid)":
     "influx_agent_search_definer",
+  // 0433 (L4F line 01): the member doors of a conversation and the refusals of the message caps
+  "messaging.list_my_conversations(timestamp with time zone,uuid)":
+    "influx_intro_owner",
+  "messaging.read_my_conversation(uuid)": "influx_intro_owner",
+  "messaging.read_channel_messages(uuid,messaging.message_channel,uuid,uuid,integer)":
+    "influx_intro_owner",
+  "messaging.mark_channel_read(uuid,messaging.message_channel,uuid)":
+    "influx_intro_owner",
+  "messaging.send_message(uuid,messaging.message_channel,text,uuid)":
+    "influx_intro_owner",
+  "messaging.message_cap_alerts()": "influx_intro_owner",
 };

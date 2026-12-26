@@ -96,6 +96,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4E-01 (L4E-T1 1, L4E-T2 1, L4E-T3 2, TM3.4 1, T4 1, TM11 1): the withdrawal and the renewal of a
   // proposal, a creator's own reason, the panel, 0431
   "db-tests/matching-intro-proposal.test.ts": 7,
+  // L4F-01 (L4F-T1 4, L4F-T2 5, L4F-T3 2, catalogue and T16 1): a member reads and writes a
+  // conversation by visible channel, 0433
+  "db-tests/l4f-member-conversations.test.ts": 12,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
