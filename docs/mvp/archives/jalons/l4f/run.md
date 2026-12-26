@@ -18,4 +18,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; 2 jalon (L4FS-1 fix-1, L4FT-1 fix-2) ; 11 au reliquat, L4FT-3 couvert par fix-1 ; I-4 0433-0434 : attestation après fix-1 |
 | fix-1 | fix-1.md | fix | opus | high | expert-database | fait | advisory xact lock per account in send_message: replay, count, insert one step; race proven (fails without lock); db suite 4787 green |
 | fix-2 | fix-2.md | fix | sonnet | medium | testeur | fait | validé par le fondateur 2026-12-26 ; CA → test : CA57 non prouvé, CA17, CA18, CA48 en partie ; CA28, CA60 → L4G ; CA51, CA52 → Lot 5 |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | après les preuves base de fix-1 ; CA57 au reliquat « avant production » (juriste), CA17, CA18, CA48 au reliquat |
+| C | cloture.md | cloture | sonnet | medium | — | fait | pnpm check, e2e 399/399, docs and reliquat done; D131 already D132 |

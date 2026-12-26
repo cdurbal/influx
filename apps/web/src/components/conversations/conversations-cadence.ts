@@ -1,4 +1,4 @@
-// The cadences of the polling of the conversations (docs/mvp/12 §K; jalons/l4f/modele.md §1, D132): one module, so that
+// The cadences of the polling of the conversations (docs/mvp/12 §K; archives/jalons/l4f/modele.md §1, D132): one module, so that
 // no screen holds a number of its own. The transport is the API polled through the relay, never a standing connection
 // and never Supabase. A visible tab polls at the base delay of what it shows; a hidden tab stops and reads again on its
 // return; a failure doubles the delay up to a minute; a send is followed by a read at once (the screens call `reload`).

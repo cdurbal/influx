@@ -1,6 +1,6 @@
 "use client";
 
-// The memory of the supervision notice (docs/mvp/12 RG103, RG104; jalons/l4f/modele.md §6, §7), outside the components
+// The memory of the supervision notice (docs/mvp/12 RG103, RG104; archives/jalons/l4f/modele.md §6, §7), outside the components
 // (CLAUDE.md §5): whether the information is due before the first message, the text of the version in force, and the
 // taking note of it. Nothing is decided here: « due » is the API's answer, once per account and per version. A read that
 // fails leaves the thread usable (the send itself answers 409 while the notice is due); the screen is not a consent

@@ -1,6 +1,6 @@
 // L4F line 09 — T19 d) at the routes: what a member is served does not change by one octet when the OTHER
 // party writes in its private channel, reads it, or when an agent writes in it (docs/mvp/03 T19 d, e; 12
-// RG118, RG138, RG146; 18 T1 method; D47; jalons/l4f/annexe.md L4F-R3).
+// RG118, RG138, RG146; 18 T1 method; D47; archives/jalons/l4f/annexe.md L4F-R3).
 //   Method of T1: the RAW payload is compared, never a list of fields. For each member route (the list,
 //   the frame with its counters, the common thread, the member's own aparté thread, the state of the
 //   supervision notice) the answer of the observer is taken as a whole (status, body octet for octet, headers

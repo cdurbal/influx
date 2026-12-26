@@ -1,5 +1,5 @@
-// L4F line 02 — the message notifications by channel and the supervision notice, 0434 (jalons/l4f/02.md;
-// jalons/l4f/modele.md §4, §6, §7; 04 §5.1, §5.7.1 (5); 12 RG5, RG90, RG93, RG94, RG103, RG104, RG135,
+// L4F line 02 — the message notifications by channel and the supervision notice, 0434 (archives/jalons/l4f/02.md;
+// archives/jalons/l4f/modele.md §4, §6, §7; 04 §5.1, §5.7.1 (5); 12 RG5, RG90, RG93, RG94, RG103, RG104, RG135,
 // RG136, RG138; 18 TA8, T16).
 //   L4F-T4  one queue line per recipient and channel, identifiers only: common to both parties, an
 //           aparté to its party alone, never its author nor an agent; a second message of a cycle

@@ -333,6 +333,11 @@ avec les mêmes textes adaptés.
   sur `surface-muted` et `surface-card` (même valeur), 4,28:1 sur `surface-raised` (≥ 3:1 exigé pour
   un composant d'interface) ✅.
 
+**Écarts de la maquette `proto-messagerie.html` retenus par L4F (2026-12-26).** Fil mobile en colonne de hauteur écran
+(`dvh`, vérifié à 375 × 667) ; bandeau de supervision court sous `lg` (phrase et lien, texte entier et cinq points
+par le lien) ; encart d'état annoncé qui garde le brouillon ; cadre fermé de l'aparté ; un seul lien « Qui peut lire ? »
+par fenêtre ; journal annoncé sans l'historique. Reportés : avatar (L4FU-J5), voir `21` §8.
+
 ---
 
 ## 8. Angles morts du dark theme

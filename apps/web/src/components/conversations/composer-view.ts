@@ -1,5 +1,5 @@
 // The writing zone of a thread (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 17 §4.7; 20 §7.2, §7.8; D37;
-// jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). The space on screen is the space
+// archives/jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). The space on screen is the space
 // written to: the channel of a send is given by `channelOf(space, viewer)`, never by a field the screen could set
 // apart (RG121). What a send is allowed, which text is valid and how long to wait are the API's and the base's; this
 // file only chooses the sentence a refusal gets, and counts as the base counts (points de code, RG35).

@@ -1,6 +1,6 @@
 "use client";
 
-// The writing memory of a thread (docs/mvp/12 RG35, RG37, RG121; 20 §7.2; D37; jalons/l4f/modele.md §8), outside the
+// The writing memory of a thread (docs/mvp/12 RG35, RG37, RG121; 20 §7.2; D37; archives/jalons/l4f/modele.md §8), outside the
 // components (CLAUDE.md §5): one draft per space, in memory only (a shared device keeps nothing once the page is left),
 // and the attempt to send it. The memory lives above the panes of the spaces, so that a draft stays where it was
 // written when the reader changes space, and an attempt in flight is still told when the reader comes back. A send is

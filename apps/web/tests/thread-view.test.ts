@@ -1,5 +1,5 @@
 // L4F-06 (docs/mvp/12 RG5 to RG7, RG14, RG28, RG32, RG53, RG54, RG123, RG141, RG142; 17 §4.7; 20 §7; D46, D48, D78;
-// jalons/l4f/modele.md §8): the view of a thread. The channel a space reads, the selector and its accessible names, the
+// archives/jalons/l4f/modele.md §8): the view of a thread. The channel a space reads, the selector and its accessible names, the
 // bubbles (the reader's, the other party's, an agent's), the accusé « lu » in the common space and between the parties
 // only, the system messages by code in both languages, the encarts by refusal, the merging of pages and the read cursor.
 import { createTranslator } from "next-intl";

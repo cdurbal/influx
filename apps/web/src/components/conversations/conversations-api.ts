@@ -1,4 +1,4 @@
-// Calls of the conversations list (docs/mvp/12 RG118, RG120; 03 C(18); jalons/l4f/modele.md §7). Each one goes through the
+// Calls of the conversations list (docs/mvp/12 RG118, RG120; 03 C(18); archives/jalons/l4f/modele.md §7). Each one goes through the
 // same-origin relay (@influx/web-platform/relay-client) and reads the answer with the schema of packages/contracts. No
 // rule lives here: apps/api and the base say which conversations are the member's, which channels it sees, how many
 // messages are unread in each and in which order the list stands. The account is always the session's.

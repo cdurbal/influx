@@ -1,4 +1,4 @@
-// L4F-07 (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 20 §7.2; jalons/l4f/modele.md §8): the writing zone as pure
+// L4F-07 (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 20 §7.2; archives/jalons/l4f/modele.md §8): the writing zone as pure
 // functions. The text is valid from 1 to 10 000 characters counted in points de code (an emoji is one); a refusal has
 // its own sentence in both languages and keeps the text; the key of an attempt is kept for the same text and renewed
 // for another; the audience and the button name the exception of the space.

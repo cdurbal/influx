@@ -1,5 +1,5 @@
 // The view of a thread (docs/mvp/12 RG5 to RG7, RG14, RG28, RG32, RG41, RG53, RG54, RG123, RG129, RG133; 17 §4.7; 20 §7;
-// D45 to D48, D78; jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). What the API
+// D45 to D48, D78; archives/jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). What the API
 // served is shown as it came: the order of the messages, the unread numbers, the refusals a write would meet and the
 // cursor of the other party are its own. Nothing is decided here beyond the shape of the screen: which space a
 // message belongs to is the channel it was read in, never a field of the message; no account id ever reaches this

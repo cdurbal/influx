@@ -1,4 +1,4 @@
-// SQL of the conversations of a member (0433; jalons/l4f/modele.md §2, §3). Each statement runs in the
+// SQL of the conversations of a member (0433; archives/jalons/l4f/modele.md §2, §3). Each statement runs in the
 // member's transaction, as influx_advertiser or influx_creator, which hold NO right on a table of
 // `messaging` but EXECUTE on five doors. The account, the role and the channels it reads are the
 // session's, never a parameter: the doors read them. Nothing is counted, ordered or judged here: the

@@ -1,5 +1,5 @@
 // Contract of the conversations of a member (docs/mvp/12 RG5 to RG7, RG28, RG35, RG39, RG40, RG51 to RG53,
-// RG120, RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; jalons/l4f/modele.md §1, §2, §3, §7).
+// RG120, RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; archives/jalons/l4f/modele.md §1, §2, §3, §7).
 // Shared by apps/api and apps/web. Eight routes, a member session of a brand or a creator, the doors of 0433
 // behind (nothing is computed here):
 // - GET  /v1/me/conversations?before=            its conversations, 30 a page, most recent activity first;

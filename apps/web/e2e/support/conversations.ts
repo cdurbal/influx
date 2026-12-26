@@ -1,4 +1,4 @@
-// What the journeys of L4F read and write in the local stack (docs/mvp/12 RG28, RG35, RG118; 04 §5.7; jalons/l4f/modele.md
+// What the journeys of L4F read and write in the local stack (docs/mvp/12 RG28, RG35, RG118; 04 §5.7; archives/jalons/l4f/modele.md
 // §2): a revealed introduction with its conversation, its three participants and its messages, written by the base as the
 // screens of the reveal are the subject of their own journeys (L4D). A message is written in the session of its author
 // (the trigger of 0405 judges it), its date set `seconds` from now, the way apps/api's db-tests write them

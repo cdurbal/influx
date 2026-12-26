@@ -1,6 +1,6 @@
 # L4F-fix-2 — `docs(mvp): L4F annex traces each acceptance criterion to its test`
 Grille `testeur`. Constat L4FT-1 (jalon, revue R), à valider par le fondateur.
-**Tranches :** `docs/mvp/jalons/l4f/annexe.md:1-35` · `12:862-906` · `12:981-1023` · `12:1462-1527`
+**Tranches :** `docs/mvp/archives/jalons/l4f/annexe.md:1-35` · `12:862-906` · `12:981-1023` · `12:1462-1527`
 **Code :** `l4f/annexe.md`, section « CA → test » neuve après § Tests ; titres lus par `Grep "L4F-[A-Z][0-9]"` dans
 `apps/api/db-tests/`, `apps/api/tests/`, `apps/web/` (`e2e/`, tests unitaires).
 **Livrer :**

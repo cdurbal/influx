@@ -1,6 +1,6 @@
 // L4F-S2 follows S1: a thread in its common and private spaces (line 06); L4F-S3 writing (line 07); L4F-S4 the
 // information before the first message and « Qui peut lire ? » (line 08).
-// L4F-S1 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D45 to D48, D74, D78; jalons/l4f line 05, modele §1, §8): the
+// L4F-S1 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D45 to D48, D74, D78; archives/jalons/l4f line 05, modele §1, §8): the
 // conversations of both members. A brand with two conversations reads them in the order the API serves (the most recent
 // activity of the channels IT sees, first), the unread messages of each of its two spaces in digits, and each link opens
 // the space that has news (the private one when both have, « À trois » when only the common one). The creator's own

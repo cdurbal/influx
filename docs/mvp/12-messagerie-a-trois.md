@@ -379,6 +379,7 @@ entre les parties.
 **RG40** — Plafond anti-abus : **20 messages par minute** et **300 messages par jour** par compte,
 tous fils confondus. Au-delà, l'envoi est refusé temporairement avec une explication, et une alerte
 est levée au backoffice. Aucun message déjà accepté n'est effacé.
+*(Écrit par `0433` : plafonds `message_max_per_minute` et `message_max_per_day` en table, verrou par compte pour l'envoi simultané, refus tracé dans `message_cap_refusals`, L4F-T2.)*
 
 **RG41** — *(confirmée par le fondateur le 2026-12-19, D113)* Les adresses web contenues dans un message sont
 **affichées en clair et ne sont pas cliquables** pour les membres. Un lien cliquable est le vecteur
@@ -447,6 +448,7 @@ journal des lectures.
 
 **RG53** — L'accusé **« lu / non lu » ne concerne que les deux parties entre elles**. La marque voit
 si le créateur a ouvert le fil depuis son dernier message, et réciproquement.
+*(Écrit par `0433` : porte de l'accusé entre parties, curseur commun seulement, L4F-T3.)*
 
 **RG54** — *(hypothèse motivée, question ouverte Q4)* **La lecture par un agent n'est pas affichée
 comme accusé de réception aux parties.** La supervision est annoncée globalement et en permanence
@@ -658,6 +660,7 @@ notification précédera une révélation.
 lu d'un fil ; puis **aucun autre e-mail** tant que le destinataire n'a pas ouvert le fil ; un
 **rappel unique à 24 heures** s'il ne l'a toujours pas ouvert, mentionnant le nombre de messages en
 attente. **Maximum deux e-mails par fil et par cycle de non-lecture.**
+*(Écrit par `0434` : e-mail immédiat par destinataire et canal, rappel unique à 24 h, L4F-T4.)*
 
 **RG94** — L'ouverture du fil **réarme le cycle** : le message suivant redonne droit à un e-mail
 immédiat.
@@ -721,6 +724,7 @@ pas une conséquence technique.
 **Ce n'est pas un consentement** : on ne demande pas une autorisation qu'on ne pourrait pas refuser
 sans fermer le produit. La qualification de la base légale appartient à `expert-conformite-rgpd`
 (question ouverte Q1, **veto**).
+*(Écrit par `0434` : prise de connaissance par compte et par version, `acknowledgement`, L4F-T5.)*
 
 **RG105** — **Vocabulaire interdit** dans l'interface, les e-mails et les CGU : « preuve légale »,
 « horodatage certifié », « valeur probante » (`01` M4). Les termes justes sont « journal
@@ -1353,6 +1357,7 @@ l'onglet de l'aparté**.
 propre rappel à 24 heures. Un membre reçoit donc **au plus deux e-mails par canal** et par cycle de
 non-lecture. L'ouverture de l'onglet de l'aparté réarme son cycle (RG94), celle du fil commun
 seulement le sien.
+*(Écrit par `0434` : cycle de notification tenu par canal, L4F-T4.)*
 
 **RG137** — Agents : **aucun e-mail unitaire** (RG95). Le tableau de bord (RG99) et le récapitulatif
 quotidien distinguent les **messages privés non lus**, par partie (« 1 message privé — marque »).

@@ -1,5 +1,5 @@
 // The e-mails `message.notification` (the common thread) and `message.private_notification` (an aparté)
-// (docs/mvp/12 RG90 to RG98, RG135 to RG138; 16 RG67, RG158; D46, D48, D78, D130; jalons/l4f/modele.md §4,
+// (docs/mvp/12 RG90 to RG98, RG135 to RG138; 16 RG67, RG158; D46, D48, D78, D130; archives/jalons/l4f/modele.md §4,
 // line 04): queued by messaging.queue_message_notification (0434; identifiers only, one queue line per
 // recipient, channel and cycle) and written by the worker at consumption from INFLUXX's translation files
 // (src/locales/<language>/email.json, `message`), in the language of the recipient, from the facts of

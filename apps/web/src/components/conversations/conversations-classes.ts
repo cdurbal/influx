@@ -1,4 +1,4 @@
-// Classes of « Conversations » (jalons/l4f line 05; docs/mvp/17 §2.1; 20 §7, §11, KEO Emerald): tokens only.
+// Classes of « Conversations » (archives/jalons/l4f line 05; docs/mvp/17 §2.1; 20 §7, §11, KEO Emerald): tokens only.
 
 /** The rows of the list, one under the other. */
 export const CONVERSATIONS_LIST_CLASSES = "flex flex-col gap-3";

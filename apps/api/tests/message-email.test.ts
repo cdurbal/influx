@@ -1,4 +1,4 @@
-// L4F line 04 (jalons/l4f/modele.md §4; 12 RG90 to RG98, RG135 to RG138; 16 RG67, RG158; D46, D48, D78, D130):
+// L4F line 04 (archives/jalons/l4f/modele.md §4; 12 RG90 to RG98, RG135 to RG138; 16 RG67, RG158; D46, D48, D78, D130):
 // the e-mails `message.notification` and `message.private_notification`, written by INFLUXX from its
 // translation files in the language of the recipient and from the facts of
 // messaging.message_notification_context (0434), never from the payload; then the Brevo connector that

@@ -1,5 +1,5 @@
 // Routes of the conversations of a member (docs/mvp/12 RG5 to RG7, RG35, RG39, RG40, RG51 to RG53, RG120,
-// RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; jalons/l4f/modele.md §1, §2, §3, §7). Web surface
+// RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; archives/jalons/l4f/modele.md §1, §2, §3, §7). Web surface
 // only, member session required, both roles:
 // - GET  /v1/me/conversations                      its conversations, 30 a page (`before`: the key given);
 // - GET  /v1/me/conversations/:id                  the frame of a thread;

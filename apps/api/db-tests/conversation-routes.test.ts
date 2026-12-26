@@ -1,7 +1,7 @@
 // L4F line 03 — the conversations of a member through the API: the list, the frame, a channel's messages,
 // the read cursor and the send, through fastify.inject(), straight to apps/api, the five doors of 0433
 // behind (docs/mvp/12 RG5 to RG7, RG35, RG39, RG40, RG51 to RG53, RG120, RG129, RG133, cas limite 5;
-// 18 T1, T14, T16; D46, D48, D78; jalons/l4f/modele.md §1, §2, §3, §7):
+// 18 T1, T14, T16; D46, D48, D78; archives/jalons/l4f/modele.md §1, §2, §3, §7):
 //   - L4F-R1: a conversation is listed and read by both parties after the reveal; the common thread is the
 //     same for both, an aparté is its party's alone; a message is `self`, `other_party` or an agent by its
 //     first name, never an account id;

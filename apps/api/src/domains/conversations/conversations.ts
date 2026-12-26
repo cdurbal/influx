@@ -1,5 +1,5 @@
 // What a member reads and writes of its conversations (docs/mvp/12 RG5 to RG7, RG39, RG120; 18 T14, T16;
-// D46, D48, D78; jalons/l4f/modele.md §2, §3, §7). The doors of 0433 answer, and each answer is checked
+// D46, D48, D78; archives/jalons/l4f/modele.md §2, §3, §7). The doors of 0433 answer, and each answer is checked
 // WHOLE and strict before anything is served: no state, count or cap is worked out here, a row is renamed
 // and given its contract. Nothing here reads an account id of an author, an e-mail, a phone or an amount.
 import {

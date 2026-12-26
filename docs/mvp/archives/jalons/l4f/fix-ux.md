@@ -1,6 +1,6 @@
 # L4F-UX-fix — `fix(web): the thread on one mobile screen, its states announced, the aparté framed`
 Grille `dev-react-node`. Skill : `design-system-influx`. Constats `L4FU-B1`, `J1` à `J4`, `J6` (`ux.md`), validés par le fondateur le 2026-12-26.
-**Tranches :** `docs/mvp/jalons/l4f/ux.md` · `12@RG28` · `12@RG39` · `20:274-282` · `apps/web/src/components/conversations/ThreadScreen.tsx:240-425` · `apps/web/src/components/conversations/ThreadScreen.tsx:519-672` · `apps/web/src/components/conversations/thread-classes.ts:1-80` · `apps/web/src/components/conversations/Composer.tsx:60-159`
+**Tranches :** `docs/mvp/archives/jalons/l4f/ux.md` · `12@RG28` · `12@RG39` · `20:274-282` · `apps/web/src/components/conversations/ThreadScreen.tsx:240-425` · `apps/web/src/components/conversations/ThreadScreen.tsx:519-672` · `apps/web/src/components/conversations/thread-classes.ts:1-80` · `apps/web/src/components/conversations/Composer.tsx:60-159`
 **Code :** ces fichiers, `use-composer.ts`, `locales/{fr,en}/conversations.json`, `viewport` de `(member)/(space)/layout.tsx` ;
 maquette `docs/audit-ux-ui/prototypes/assets/messagerie.css:46-50,90` ; `e2e/conversations.spec.ts` (L4F-S2).
 **Livrer :**

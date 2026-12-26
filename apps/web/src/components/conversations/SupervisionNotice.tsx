@@ -1,6 +1,6 @@
 "use client";
 
-// The information before the first message (docs/mvp/12 RG102 to RG104, RG141, RG142; 17 §4.7; jalons/l4f line 08): the
+// The information before the first message (docs/mvp/12 RG102 to RG104, RG141, RG142; 17 §4.7; archives/jalons/l4f line 08): the
 // points of the version in force, as the API serves them and in their order, and one button, « J'ai compris ». It is not
 // a consent: no checkbox, no refusal, no way to close it without taking note, so no false choice (RG104). Shown once per
 // account and per version; the thread behind it stays where it is. The text is the API's (use-supervision-notice.ts);

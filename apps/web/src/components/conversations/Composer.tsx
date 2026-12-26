@@ -1,6 +1,6 @@
 "use client";
 
-// The writing zone of a space (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 17 §4.7; 20 §7.2, §7.8; D37; jalons/l4f
+// The writing zone of a space (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 17 §4.7; 20 §7.2, §7.8; D37; archives/jalons/l4f
 // line 07): it names its readers above the field and the exception on its button, writes in the space on screen and
 // nowhere else, keeps the text when a send fails and says why. The text and the attempt belong to the thread's memory
 // (use-composer.ts); nothing is decided here. Documents are L4I's: there is no button for them. Emojis are typed with the

@@ -1,5 +1,5 @@
 // L4F-E1 (docs/mvp/12 RG28, RG53, RG54, RG93 to RG98, RG118, RG123, RG135, RG138, CA59 to CA62, CA69, CA73, CA75;
-// 17 §4.7; 20 §7; D46, D48, D78; jalons/l4f line 10): a revealed conversation from the brand's first word to the
+// 17 §4.7; 20 §7; D46, D48, D78; archives/jalons/l4f line 10): a revealed conversation from the brand's first word to the
 // creator's private reply. The brand writes in « À trois », the creator reads it (« lu » on the brand's side); an agent
 // writes in the creator's aparté (through the base: no agent screen before L4G), the creator answers « Envoyer en
 // privé ». The brand's side: not a message, not a number, not a change of order or state, the raw answers of the API

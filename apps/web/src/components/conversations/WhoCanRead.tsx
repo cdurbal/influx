@@ -1,6 +1,6 @@
 "use client";
 
-// « Qui peut lire ? » (docs/mvp/12 RG31, RG102, RG141, RG142, D112; 17 §4.7; jalons/l4f line 08): the dialog the banner
+// « Qui peut lire ? » (docs/mvp/12 RG31, RG102, RG141, RG142, D112; 17 §4.7; archives/jalons/l4f line 08): the dialog the banner
 // of the space opens. In « À trois » it speaks of the supervision (the five points of RG103); in the aparté, of the
 // readers of that space and of the rule of RG122 seen from the reader's side. It never says that the other party may
 // write to INFLUXX in private (D112), and "private" only ever means not visible to the other party (RG142).

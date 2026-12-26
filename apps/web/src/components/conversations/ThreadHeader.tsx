@@ -1,6 +1,6 @@
 "use client";
 
-// The permanent header of a thread (docs/mvp/12 RG28; 17 §4.7; jalons/l4f fix UX-fix B1). The markup and the one `h1` are
+// The permanent header of a thread (docs/mvp/12 RG28; 17 §4.7; archives/jalons/l4f fix UX-fix B1). The markup and the one `h1` are
 // those of PageHeader; below lg the way back and the button of the sheet share the first line, so that the five things
 // RG28 asks for (reference, campaign, date and time of the reveal, both parties, the commercial) stay on a phone screen
 // with the selector and the writing zone. Nothing here is decided or counted: the screen hands over what it writes.

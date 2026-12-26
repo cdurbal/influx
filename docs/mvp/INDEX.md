@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/l4f-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -167,27 +164,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 243 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 811 | 4991 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 811 | 4993 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 813 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1261 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1542 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1709 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
 | 2159 | 343 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
 | 2502 | 969 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3471 | 1148 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4619 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4984 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5365 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5759 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5802 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 6009 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6291 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6329 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6465 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6630 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6842 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 7019 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7055 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 3471 | 1150 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4621 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4986 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5367 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5761 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5804 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 6011 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6293 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6331 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6467 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6632 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6844 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7021 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7057 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -386,36 +383,36 @@
 | 1327 | 19 | Hors périmètre | RG17 |
 | 1346 | 19 | Questions ouvertes | RG15–RG110 |
 
-## 12-messagerie-a-trois.md (~36k tokens)
+## 12-messagerie-a-trois.md (~37k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 72 | 20 | Besoin |  |
 | 92 | 19 | Acteurs |  |
 | 111 | 50 | User stories |  |
-| 161 | 602 | Règles de gestion | RG1–RG160 |
+| 161 | 606 | Règles de gestion | RG1–RG160 |
 | 163 | 81 | ↳ A. Le fil, ses participants et leur affichage | RG1–RG160 |
 | 244 | 67 | ↳ B. Le cycle de vie du fil | RG15–RG26 |
 | 311 | 40 | ↳ C. Ce que chacun voit une fois la conversation ouverte | RG27–RG34 |
-| 351 | 88 | ↳ D. Écrire un message | RG35–RG50 |
-| 439 | 77 | ↳ E. Lire un fil | RG51–RG154 |
-| 516 | 76 | ↳ F. Les documents joints | RG65–RG139 |
-| 592 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
-| 641 | 54 | ↳ H. Les notifications | RG5–RG100 |
-| 695 | 43 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
-| 738 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
-| 763 | 36 | Cas limites | RG8–RG109 |
-| 799 | 231 | Critères d'acceptation | RG93–RG103 |
-| 1030 | 78 | Impacts | RG17–RG104 |
-| 1108 | 24 | Hors périmètre | RG28–RG32 |
-| 1132 | 23 | Questions ouvertes | RG22–RG103 |
-| 1155 | 456 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
-| 1208 | 230 | ↳ K. Les apartés | RG2–RG146 |
-| 1438 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
-| 1460 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
-| 1556 | 44 | ↳ Impacts des apartés | RG114–RG146 |
-| 1600 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
-| 1611 | 161 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
+| 351 | 89 | ↳ D. Écrire un message | RG35–RG50 |
+| 440 | 78 | ↳ E. Lire un fil | RG51–RG154 |
+| 518 | 76 | ↳ F. Les documents joints | RG65–RG139 |
+| 594 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
+| 643 | 55 | ↳ H. Les notifications | RG5–RG100 |
+| 698 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
+| 742 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
+| 767 | 36 | Cas limites | RG8–RG109 |
+| 803 | 231 | Critères d'acceptation | RG93–RG103 |
+| 1034 | 78 | Impacts | RG17–RG104 |
+| 1112 | 24 | Hors périmètre | RG28–RG32 |
+| 1136 | 23 | Questions ouvertes | RG22–RG103 |
+| 1159 | 457 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
+| 1212 | 231 | ↳ K. Les apartés | RG2–RG146 |
+| 1443 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
+| 1465 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
+| 1561 | 44 | ↳ Impacts des apartés | RG114–RG146 |
+| 1605 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
+| 1616 | 161 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
 
 ## 13-file-de-validation-et-mise-en-relation.md (~36k tokens)
 
@@ -559,31 +556,31 @@
 | 71 | 54 | 1. Cadrage : populations, tâches, enseignements du benchmark | RG2–RG117 |
 | 125 | 221 | 2. Architecture de l'information des deux espaces | RG1–RG140 |
 | 346 | 296 | 3. Le parcours d'inscription et de connexion | RG2–RG140 |
-| 642 | 744 | 4. Espace marque | RG1–RG161 |
+| 642 | 746 | 4. Espace marque | RG1–RG161 |
 | 649 | 52 | ↳ 4.1 M1 — Accueil marque | RG4–RG101 |
 | 701 | 146 | ↳ 4.2 M2 — Profil marque : complétion progressive et couches visibles | RG2–RG102 |
 | 847 | 121 | ↳ 4.3 M3 — Créer une campagne : 8 blocs, 5 étapes, un brouillon permanent | RG4–RG110 |
 | 968 | 144 | ↳ 4.4 M4 — Recherche de créateurs anonymisée | RG1–RG65 |
 | 1112 | 57 | ↳ 4.5 M5 — Demander une mise en relation | RG15–RG116 |
 | 1169 | 56 | ↳ 4.6 M6 — Suivi des demandes et des mises en relation | RG73–RG111 |
-| 1225 | 102 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG161 |
-| 1327 | 29 | ↳ 4.8 M8 — Les documents joints | RG65–RG74 |
-| 1356 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
-| 1386 | 658 | 5. Espace créateur | RG1–RG153 |
-| 1397 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
-| 1453 | 137 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG153 |
-| 1590 | 118 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
-| 1708 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
-| 1778 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
-| 1846 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
-| 1965 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
-| 2021 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
-| 2044 | 186 | 6. Écrans transverses | RG14–RG143 |
-| 2230 | 277 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2507 | 105 | 8. Tokens |  |
-| 2612 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2648 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2694 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 1225 | 104 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG161 |
+| 1329 | 29 | ↳ 4.8 M8 — Les documents joints | RG65–RG74 |
+| 1358 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
+| 1388 | 658 | 5. Espace créateur | RG1–RG153 |
+| 1399 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
+| 1455 | 137 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG153 |
+| 1592 | 118 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
+| 1710 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
+| 1780 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
+| 1848 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
+| 1967 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
+| 2023 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
+| 2046 | 188 | 6. Écrans transverses | RG14–RG143 |
+| 2234 | 277 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2511 | 105 | 8. Tokens |  |
+| 2616 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2652 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2698 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~69k tokens)
 
@@ -675,20 +672,20 @@
 | 97 | 16 | 4. Sept principes propres à INFLUXX | RG5–RG73 |
 | 113 | 16 | 5. Trois niveaux de confirmation | RG115 |
 | 129 | 30 | 6. Montants : la règle de provenance | RG4–RG73 |
-| 159 | 179 | 7. Les apartés (D47) : conception de l'interface | RG46–RG146 |
-| 338 | 17 | 8. Angles morts du dark theme |  |
-| 355 | 13 | 9. Questions ouvertes | RG116–RG130 |
-| 368 | 24 | 10. Tokens proposés |  |
-| 392 | 721 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
-| 405 | 40 | ↳ 11.1 Périmètre et frontière |  |
-| 445 | 14 | ↳ 11.2 Ce qui ne change pas |  |
-| 459 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUXX | RG1–RG10 |
-| 630 | 80 | ↳ 11.4 Contrastes calculés |  |
-| 710 | 208 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
-| 918 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
-| 951 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
-| 983 | 117 | ↳ 11.8 Gabarits et composants |  |
-| 1100 | 13 | ↳ 11.9 Points soumis au fondateur |  |
+| 159 | 184 | 7. Les apartés (D47) : conception de l'interface | RG46–RG146 |
+| 343 | 17 | 8. Angles morts du dark theme |  |
+| 360 | 13 | 9. Questions ouvertes | RG116–RG130 |
+| 373 | 24 | 10. Tokens proposés |  |
+| 397 | 721 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
+| 410 | 40 | ↳ 11.1 Périmètre et frontière |  |
+| 450 | 14 | ↳ 11.2 Ce qui ne change pas |  |
+| 464 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUXX | RG1–RG10 |
+| 635 | 80 | ↳ 11.4 Contrastes calculés |  |
+| 715 | 208 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
+| 923 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
+| 956 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
+| 988 | 117 | ↳ 11.8 Gabarits et composants |  |
+| 1105 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
 ## 21-plan-de-developpement.md (~31k tokens)
 
@@ -702,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 192 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 198 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

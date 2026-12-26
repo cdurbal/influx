@@ -1,6 +1,6 @@
 # L4F-fix-1 — `fix(db): one member send at a time per account, the caps exact under concurrency`
 Grille `expert-database`. Constats L4FS-1 (jalon, revue R) et L4FT-3, à valider par le fondateur.
-**Tranches :** `supabase/migrations/0433_messaging_member_conversation_doors.sql:999-1170` · `supabase/migrations/0314_search_open_campaigns.sql:518-523` · `apps/api/db-tests/introductions-caps.test.ts:1226-1400` · `apps/api/db-tests/l4f-member-conversations.test.ts:926-1060` · `docs/mvp/jalons/l4f/modele.md#3. Envoi`
+**Tranches :** `supabase/migrations/0433_messaging_member_conversation_doors.sql:999-1170` · `supabase/migrations/0314_search_open_campaigns.sql:518-523` · `apps/api/db-tests/introductions-caps.test.ts:1226-1400` · `apps/api/db-tests/l4f-member-conversations.test.ts:926-1060` · `docs/mvp/archives/jalons/l4f/modele.md#3. Envoi`
 **Code :** 0433 (`send_message` et son commentaire), `l4f-member-conversations.test.ts`, `db-tests/case-floors.ts`
 (l. 101), `l4f/annexe.md` § Tests (ligne L4F-T2).
 **Livrer :**

@@ -1,5 +1,5 @@
-// L4F line 01 — a member reads and writes its conversation by visible channel, 0433 (jalons/l4f/01.md;
-// jalons/l4f/modele.md §2, §3; 04 §5.7, §5.7.1; 12 RG28, RG35, RG40, RG51 to RG53, RG103, RG104,
+// L4F line 01 — a member reads and writes its conversation by visible channel, 0433 (archives/jalons/l4f/01.md;
+// archives/jalons/l4f/modele.md §2, §3; 04 §5.7, §5.7.1; 12 RG28, RG35, RG40, RG51 to RG53, RG103, RG104,
 // RG120, RG129, RG133; messaging-spec rule 10; D46; 18 T16).
 //   L4F-T1  the list and the thread built from the session's two channels alone: the other party's
 //           aparté, written and read, changes no row it is served; 30 per page by (last activity, id);

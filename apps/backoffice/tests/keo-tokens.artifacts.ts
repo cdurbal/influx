@@ -43,8 +43,10 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--background-image-photo-default-glow-end-2",
   "--background-image-photo-default-glow-end-3",
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
-  "--color-surface-muted",
   "--color-border-selected",
+  // The framed private space of the member thread (L4F, 20 section 7.5): read by the web front only.
+  "--color-chat-private-border",
+  "--color-chat-private-surface",
 ];
 
 describe("G3i (b): the built CSS reads every KEO token through var()", () => {

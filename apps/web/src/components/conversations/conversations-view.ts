@@ -1,5 +1,5 @@
 // The view of « Conversations » (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D45 to D48, D74, D78;
-// jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). The list is the API's, in the order
+// archives/jalons/l4f/modele.md §8): pure functions, outside the components (CLAUDE.md §5). The list is the API's, in the order
 // the API served (most recent activity first): nothing is sorted, counted or summed here. Every number a row shows is
 // a count the API computed on the member's two visible channels (RG118); this module only says which space a link opens.
 import type {

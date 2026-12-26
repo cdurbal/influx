@@ -1,4 +1,4 @@
-// The supervision notice as the screen shows it (docs/mvp/12 RG103, RG104, RG141, RG142; jalons/l4f/modele.md §6): the
+// The supervision notice as the screen shows it (docs/mvp/12 RG103, RG104, RG141, RG142; archives/jalons/l4f/modele.md §6): the
 // API serves the text of the version in force as the published file holds it (a heading, then numbered lines), and the
 // screen shows exactly those lines, in order, never a text of its own. Pure, outside the components (CLAUDE.md §5).
 

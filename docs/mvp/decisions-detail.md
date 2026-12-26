@@ -1945,6 +1945,6 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 **Options écartées** : SSE et WebSocket (connexions longues, diffusion entre instances Railway, reprise après coupure, dépendance) ; Supabase Realtime (règle 1).
 
-**Conséquences** : `jalons/l4f/modele.md` §1 ; L4F-03 (routes et débits), L4F-06 et 07 (module de sondage) ; P7 close dans `jalons/lot4-plan.md`.
+**Conséquences** : `archives/jalons/l4f/modele.md` §1 ; L4F-03 (routes et débits), L4F-06 et 07 (module de sondage) ; P7 close dans `jalons/lot4-plan.md`.
 
 **Échéance** : aucune.

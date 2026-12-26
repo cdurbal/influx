@@ -1,7 +1,7 @@
 "use client";
 
 // « Conversations », the page of the conversations of a member (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7;
-// 03 C(18); D45 to D48, D74, D78; jalons/l4f line 05): for a brand the third page of « Mises en relation », for a creator
+// 03 C(18); D45 to D48, D74, D78; archives/jalons/l4f line 05): for a brand the third page of « Mises en relation », for a creator
 // the second one of « Mes relations ». One row per conversation: its reference, its campaign, the other party revealed,
 // its state, the unread messages of each space the member sees in digits, its last activity; the link opens the space
 // that has news. The order, the numbers and the states are the API's (state in use-conversations.ts, words in

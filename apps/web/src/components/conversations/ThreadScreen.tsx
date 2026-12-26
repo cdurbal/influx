@@ -1,7 +1,7 @@
 "use client";
 
 // A thread in its two spaces (docs/mvp/12 RG5 to RG7, RG14, RG28, RG31, RG32, RG41, RG53, RG54, RG123, RG129, RG141;
-// 17 §4.7; 20 §7; D45 to D48, D78, D112; jalons/l4f line 06 and 08): the permanent header, the line of supervision, the
+// 17 §4.7; 20 §7; D45 to D48, D78, D112; archives/jalons/l4f line 06 and 08): the permanent header, the line of supervision, the
 // selector « À trois » / « INFLUXX · en privé », the bubbles, the encarts. The page is the address of one space, the
 // selector moves between them without leaving the screen. The frame and the messages are the API's (use-thread.ts,
 // thread-view.ts); nothing is decided or counted here. The writing zone is line 07's, the information screen and « Qui peut lire ? » line 08's.

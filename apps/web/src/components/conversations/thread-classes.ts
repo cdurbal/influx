@@ -1,4 +1,4 @@
-// Classes of the thread (jalons/l4f line 06; docs/mvp/17 §4.7; 20 §7, §11, KEO Emerald): tokens only, the keys of the
+// Classes of the thread (archives/jalons/l4f line 06; docs/mvp/17 §4.7; 20 §7, §11, KEO Emerald): tokens only, the keys of the
 // roles carry no colour of their own. The role of a bubble is written and marked (RG7); the private space adds a lock,
 // a banner and the frame of its field, the colour only reinforces (20 §7.5, P7).
 import { cn } from "@/components/ui/class-names";

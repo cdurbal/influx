@@ -1224,6 +1224,8 @@ l'initiatrice (`13` RG111, condition `03` C(18)) ; si l'autre partie a ouvert l'
 
 ### 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle)
 
+> **Livré par L4F (2026-12-26)** : sous-page « conversations », fil à deux espaces (« À trois », « INFLUXX · en privé »), écran d'information une fois par version, saisie qui nomme ses lecteurs, brouillon par espace en mémoire, arrivée des messages par sondage de l'API (D132). Reportés : épingler, saisie en cours, « marquer non lu » (D113) ; avatar (L4FU-J5), reliquat de `21` §8.
+
 Cet écran existe **à l'identique dans les deux espaces**, à trois différences près : le nom affiché
 de l'autre partie, le rappel de campagne, et le bloc « fiche de l'autre partie ». Il est spécifié
 une fois ici et référencé au §5.8.
@@ -2190,6 +2192,8 @@ L'e-mail de connexion depuis un appareil inconnu (`05` RG55) renvoie vers cet é
 geste de reprise en main disponible sans mot de passe.
 
 ### 6.5 T5 — Notifications
+
+> **L4F** : e-mail sans texte par canal et par cycle de non-lecture (`message.notification`, `message.private_notification`), rappel unique à 24 h. Aucune préférence de notification au Lot 4 (fondateur, 2026-12-26 ; CA52 au Lot 5) : « ni préférences par type » tient.
 
 **Il n'existe aucun centre de notifications au MVP** : ni historique, ni préférences par type. La
 cloche de l'en-tête agrège **uniquement** ce qui attend une action, et mène aux écrans concernés.

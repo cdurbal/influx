@@ -4487,6 +4487,8 @@ alors le signalement visible sans rien changer au code.
 
 ---
 
+**Portes membres de la conversation (`0433`, `0434`, L4F).** Tables sans aucun droit humain : `messaging.message_send_keys` (clé d'idempotence par compte, canal et clé ; purgée par la tâche périodique) et `messaging.message_cap_refusals` (refus des plafonds RG40, source de l'alerte AL73). `backoffice.operational_settings` reçoit `message_max_per_minute` (20), `message_max_per_day` (300) et `message_notification_delay_seconds` (120). `ops.periodic_task` reçoit `message_reminders` (toutes les heures). Codes de file `message.notification` et `message.private_notification`. Les portes `SECURITY DEFINER` à `search_path` vide ne lisent que les canaux visibles du membre ; l'envoi prend un verrou consultatif par compte (rejeu, comptage et insertion en une étape). Aucun droit de lecture des messages pour `influx_agent` ni `influx_admin` (L4G).
+
 #### 5.7.2 Documents joints, échange direct, récapitulatif, alerte sur un montant (D112, `12` §F et §L)
 
 > **Date :** 2026-12-19 · **Source :** D112, `12` RG66 à RG75 et RG147 à RG166. **Proposition à valider par

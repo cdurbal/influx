@@ -1,4 +1,4 @@
-// L4F-05 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D46, D48, D78; jalons/l4f/modele.md §1, §8): the list of
+// L4F-05 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D46, D48, D78; archives/jalons/l4f/modele.md §1, §8): the list of
 // conversations. The rows keep the order the API served and carry its numbers untouched; the link opens the space that has
 // news (both: the private one, none: « À trois »); the polling is paced by one module (5 s, 15 s, 30 s, doubling to 60 s);
 // the words are the locale files', FR and EN, with no coordinate, no amount and no percentage.
