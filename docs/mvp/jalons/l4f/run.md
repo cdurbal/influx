@@ -18,4 +18,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; 2 jalon (L4FS-1 fix-1, L4FT-1 fix-2) ; 11 au reliquat, L4FT-3 couvert par fix-1 ; I-4 0433-0434 : attestation après fix-1 |
 | fix-1 | fix-1.md | fix | opus | high | expert-database | à faire | validé par le fondateur 2026-12-26 ; code 8dea313a (verrou 0433, L4F-T2 +2, plancher 14) ; reste les preuves de fix-1.md (base locale remise à zéro, ce fichier, suite base) |
 | fix-2 | fix-2.md | fix | sonnet | medium | testeur | fait | validé par le fondateur 2026-12-26 ; CA → test : CA57 non prouvé, CA17, CA18, CA48 en partie ; CA28, CA60 → L4G ; CA51, CA52 → Lot 5 |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | après les preuves base de fix-1 ; CA57 au reliquat « avant production » (juriste), CA17, CA18, CA48 au reliquat |

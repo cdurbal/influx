@@ -46,7 +46,7 @@ Titres vérifiés le 2026-12-26. Fichiers : T1 à T3 `db-tests/l4f-member-conver
 | CA53 | L4F-R2 | Envoi à un membre qui a refusé le marketing |
 | CA55 | L4F-S4, L4F-T5, L4F-T2 (`notice_required`) | Écran, version et langue, envoi refusé avant. Points servis d'essai : texte définitif au juriste (L4FS-3) ; date de prise de connaissance non assertée |
 | CA56 | L4F-S4 | Écran absent au second fil, bandeau présent |
-| CA57 | **non prouvé** | Seuls des fragments sont éprouvés (écran sur texte d'essai, rappel dans l'e-mail de message R2). Manque : annonce de la supervision dans les CGU, la politique de confidentialité et l'e-mail de mise en relation (aucune trouvée dans `apps/api/legal/` ni dans ses libellés), et relecture FR et EN des cinq. Aucun jalon d'accueil. Suite : clôture, juriste |
+| CA57 | **non prouvé** | Seuls des fragments sont éprouvés (écran sur texte d'essai, rappel dans l'e-mail de message R2). Manque : annonce de la supervision dans les CGU, la politique de confidentialité et l'e-mail de mise en relation (aucune trouvée dans `apps/api/legal/` ni dans ses libellés), et relecture FR et EN des cinq. Aucun jalon d'accueil. Suite : reliquat « avant production » (`21` §8, à la clôture), avec le texte de `supervision_notice` (juriste, `expert-conformite-rgpd`) |
 | CA59 | L4F-R1 | Aparté de chacun, ouvert à l'écriture sur un fil neuf ; onglets de la marque : L4F-E1 |
 | CA60 | Renvoi : L4G | Lecture par le commercial et journal avec motif |
 | CA61 | L4F-R3 (T19 d) | Octets identiques et aucune notification ; aussi L4F-E1 |
