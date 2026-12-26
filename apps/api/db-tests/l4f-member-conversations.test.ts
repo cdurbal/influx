@@ -7,15 +7,18 @@
 //           account id; one refusal for what a member does not see.
 //   L4F-T2  the send: the channel mandatory, the key holding the channel, the body trimmed (1 to
 //           10 000 code points), the caps read in table (a refusal returned, journaled at the first of
-//           24 h, AL73), the notice, the refusals of the trigger predicted by the frame.
+//           24 h, AL73), the notice, the refusals of the trigger predicted by the frame; under two
+//           committed connections, one send at a time per account: the caps exact, a key once.
 //   L4F-T3  the read mark moves forward only; the receipt is the other party's common cursor, never an
 //           agent's nor a private one; the owner's policies of a member session, nothing to an agent.
 // Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures; a
 // message dated in the past is written in its author's session (the trigger of 0405 judging it), the
-// doors are called the way apps/api calls them.
+// doors are called the way apps/api calls them. The race commits, on connections of its own, and its
+// rows leave the stack when the file ends (the accounts and the register stay).
 import {
   accountIdOf,
   CAMPAIGN_IDS,
+  connectAsLocalSuperuser,
   inRolledBackTransaction,
 } from "@influx/test-kit/db";
 import { scanSqlForCommission } from "@influx/test-kit/static";
@@ -23,11 +26,13 @@ import { randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type postgres from "postgres";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   actAsInternal,
   actAsMember,
+  backendPid,
   localSuperuser,
+  lockWaitersBehind,
   testDataSet,
 } from "./support.ts";
 import { putCampaignInState } from "./campaign-publication-kit.ts";
@@ -1386,6 +1391,188 @@ describe("L4F-T2 the send (modele §3; 12 RG35, RG40, RG103, RG104, RG120)", () 
     expect(outcome.acknowledged).toEqual({ frame: false, send: "sent" });
     expect(outcome.creatorDue).toBe(true);
     expect(outcome.newLabel).toEqual({ frame: true, send: "notice_required" });
+  });
+});
+
+// the race ----------------------------------------------------------------------------------------
+
+/** The connections of the race: two sends of one account, each committing its own transaction. */
+const callers = [
+  connectAsLocalSuperuser({ max: 1 }),
+  connectAsLocalSuperuser({ max: 1 }),
+] as const;
+/** The introductions the race commits, removed when the file ends (the accounts and the register stay). */
+const committed = { introductions: [] as string[] };
+
+afterAll(async () => {
+  await Promise.all(callers.map((sql) => sql.end({ timeout: 1 })));
+  if (committed.introductions.length === 0) return;
+  const ids = committed.introductions;
+  // the local superuser removes what the race committed, the append-only guards off
+  await localSuperuser().begin(async (tx) => {
+    await tx.unsafe("set local session_replication_role = replica");
+    const rows = await tx<{ id: string }[]>`
+      select id::text from messaging.conversations where introduction_id = any(${ids}::uuid[])`;
+    const conversationIds = rows.map((row) => row.id);
+    await tx`
+      delete from leads.outbox_events
+       where payload ->> 'conversation_id' = any(${conversationIds}::text[])`;
+    await tx`
+      delete from messaging.message_send_keys
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.message_cap_refusals
+       where account_id in (select advertiser_account_id from matching.introductions
+                             where id = any(${ids}::uuid[]))`;
+    await tx`
+      delete from messaging.messages where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_channel_activity
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_reads
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversation_participants
+       where conversation_id = any(${conversationIds}::uuid[])`;
+    await tx`
+      delete from messaging.conversations where id = any(${conversationIds}::uuid[])`;
+    await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
+  });
+});
+
+/**
+ * A committed introduction whose brand wrote, in common, the cap of the minute less one (read in
+ * table, never changed), dated within the last minute: the next send of the brand is the last one.
+ */
+async function committedIntroductionAtTheLastPlace(): Promise<{
+  intro: Introduction;
+  max: number;
+}> {
+  return localSuperuser().begin(async (tx) => {
+    const [setting] = await tx<{ max: number }[]>`
+      select (value #>> '{}')::int as max from backoffice.operational_settings
+       where key = 'message_max_per_minute'`;
+    const max = Number(setting?.max);
+    const intro = await openIntroduction(tx);
+    committed.introductions.push(intro.id);
+    for (let rank = 0; rank < max - 1; rank += 1) {
+      await sayAt(
+        tx,
+        "advertiser",
+        intro.advertiser,
+        intro.conversation,
+        "common",
+        -50 + rank,
+      );
+    }
+    return { intro, max };
+  });
+}
+
+type Send = { channel: Channel; key: string };
+
+/**
+ * Two sends of the brand on two connections: the first in a transaction left open, the second
+ * started while it is open and seen waiting behind it in pg_stat_activity (a bounded probe, never a
+ * fixed wait), then the first commits and the second goes on, committing in its turn.
+ */
+async function raceTwoSends(
+  intro: Introduction,
+  sends: readonly [Send, Send],
+): Promise<{ first: SendRow; second: Outcome<SendRow>; waiting: number }> {
+  const [one, two] = callers;
+  const [firstSend, secondSend] = sends;
+  let pending: Promise<Outcome<SendRow>> | undefined;
+  let waiting = 0;
+  const first = await one.begin(async (tx) => {
+    const sent = firstOf(
+      await door<SendRow>(tx, "advertiser", intro.advertiser, SEND, [
+        intro.conversation,
+        firstSend.channel,
+        "The first send of the race",
+        firstSend.key,
+      ]),
+    );
+    const self = await backendPid(tx);
+    pending = two.begin((other) =>
+      door<SendRow>(other, "advertiser", intro.advertiser, SEND, [
+        intro.conversation,
+        secondSend.channel,
+        "The second send of the race",
+        secondSend.key,
+      ]),
+    ) as Promise<Outcome<SendRow>>;
+    waiting = await lockWaitersBehind(localSuperuser(), self, 1);
+    return sent;
+  });
+  if (pending === undefined) throw new Error("the second send never left");
+  return { first: first as SendRow, second: await pending, waiting };
+}
+
+/** The member messages of the brand in the conversation, and its refusals by a cap. */
+async function brandTraces(intro: Introduction): Promise<{
+  messages: number;
+  refusals: { scope: string; refused_count: number }[];
+}> {
+  const [row] = await localSuperuser()<{ messages: number }[]>`
+    select count(*)::int as messages from messaging.messages
+     where conversation_id = ${intro.conversation} and kind = 'member'
+       and sender_account_id = ${intro.advertiser}`;
+  const refusals = await localSuperuser()<
+    { scope: string; refused_count: number }[]
+  >`
+    select scope, refused_count from messaging.message_cap_refusals
+     where account_id = ${intro.advertiser} order by scope`;
+  return { messages: Number(row?.messages), refusals: [...refusals] };
+}
+
+describe("L4F-T2 the send under two committed connections at the last place of the minute (modele §3; 12 RG35, RG40; L4FS-1, L4FT-3; model introductions-caps)", () => {
+  it("L4F-T2 race: at the cap of the minute less one, a second send of the account waits for the first to commit, then is refused rate_limited (returned); exactly the cap written, one refusal row", async () => {
+    const { intro, max } = await committedIntroductionAtTheLastPlace();
+    // the second send in the brand's aparté: no activity row nor notification is shared with the
+    // first, so nothing but the send's lock on the account orders the two
+    const { first, second, waiting } = await raceTwoSends(intro, [
+      { channel: "common", key: randomUUID() },
+      { channel: "advertiser_private", key: randomUUID() },
+    ]);
+    expect(waiting).toBe(1);
+    expect(first.outcome).toBe("sent");
+    const refused = firstOf(second);
+    expect(refused).toEqual({
+      outcome: "rate_limited",
+      message_id: null,
+      created_at: null,
+      retry_after_seconds: expect.any(Number),
+    });
+    expect(refused.retry_after_seconds).toBeGreaterThanOrEqual(1);
+    expect(refused.retry_after_seconds).toBeLessThanOrEqual(60);
+    expect(await brandTraces(intro)).toEqual({
+      messages: max,
+      refusals: [{ scope: "minute", refused_count: 1 }],
+    });
+  });
+
+  it("L4F-T2 race: the same key in the same channel, sent twice at once at the last place, writes one message; the second send waits, then is served replayed with the first message", async () => {
+    const { intro, max } = await committedIntroductionAtTheLastPlace();
+    const key = randomUUID();
+    const { first, second, waiting } = await raceTwoSends(intro, [
+      { channel: "common", key },
+      { channel: "common", key },
+    ]);
+    expect(waiting).toBe(1);
+    expect(first.outcome).toBe("sent");
+    expect(firstOf(second)).toEqual({
+      outcome: "replayed",
+      message_id: first.message_id,
+      created_at: first.created_at,
+      retry_after_seconds: null,
+    });
+    const keys = await localSuperuser()<{ message_id: string }[]>`
+      select message_id::text from messaging.message_send_keys
+       where account_id = ${intro.advertiser} and idempotency_key = ${key}`;
+    expect(keys).toEqual([{ message_id: first.message_id }]);
+    expect(await brandTraces(intro)).toEqual({ messages: max, refusals: [] });
   });
 });
 

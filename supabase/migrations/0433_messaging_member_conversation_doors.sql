@@ -995,7 +995,8 @@ comment on function messaging.mark_channel_read(uuid, messaging.message_channel,
   'served). 22023 cursor_not_found for a message it does not read there. SECURITY DEFINER owned by '
   'influx_intro_owner; EXECUTE for influx_advertiser and influx_creator alone.';
 
--- 4.13 the send (modele §3): party and channel, notice, key, caps, then the trigger of 0405
+-- 4.13 the send (modele §3): party and channel, notice, the account's lock, key, caps, then the
+-- trigger of 0405
 create or replace function messaging.send_message(
   p_conversation_id  uuid,
   p_channel          messaging.message_channel,
@@ -1041,6 +1042,12 @@ begin
     raise exception 'notice_required'
       using errcode = 'object_not_in_prerequisite_state', detail = 'notice_required';
   end if;
+
+  -- one send at a time per account (L4FS-1): the key replay, the count and the insert are one step;
+  -- a second send of the account waits here for the first to commit, then reads its key and its
+  -- message (READ COMMITTED, a fresh snapshot per statement), so the caps hold exactly
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('messaging.send_message:' || v_account::text, 0));
 
   -- RG35: a replay of the key in this channel serves the first message
   select k.message_id, m.created_at into v_found_id, v_found_at
@@ -1161,7 +1168,9 @@ $$;
 
 comment on function messaging.send_message(uuid, messaging.message_channel, text, uuid) is
   '0433 (l4f/modele.md §3; 12 RG35, RG40, RG120, cas limite 3): a member message of the session in '
-  'a channel it writes (mandatory), the notice acknowledged (55000 notice_required), the key of the '
+  'a channel it writes (mandatory), the notice acknowledged (55000 notice_required), then one send '
+  'at a time per account (a transaction advisory lock on the account, L4FS-1: the replay, the count '
+  'and the insert one step, the caps exact under concurrency), the key of the '
   'channel (a replay: replayed, the first message), the body trimmed (1 to 10 000 code points), the '
   'caps message_max_per_minute and message_max_per_day read in table (rate_limited with '
   'retry_after_seconds, returned, journaled message.rate_limited at the first of 24 h, AL73), then '

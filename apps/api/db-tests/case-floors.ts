@@ -98,7 +98,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-proposal.test.ts": 7,
   // L4F-01 (L4F-T1 4, L4F-T2 5, L4F-T3 2, catalogue and T16 1): a member reads and writes a
   // conversation by visible channel, 0433
-  "db-tests/l4f-member-conversations.test.ts": 12,
+  // L4F-fix-1 (L4FS-1, L4FT-3): +2, L4F-T2 7, the send under two committed connections
+  "db-tests/l4f-member-conversations.test.ts": 14,
   // L4F-02 (L4F-T4 4 with TA8, L4F-T5 1, catalogue and T16 1): the message notifications by channel
   // and the supervision notice, 0434
   "db-tests/l4f-message-notifications.test.ts": 6,

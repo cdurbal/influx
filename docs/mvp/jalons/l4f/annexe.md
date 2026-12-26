@@ -4,7 +4,7 @@
 | Identifiant | Niveau | Ce qu'il prouve | Ligne |
 |---|---|---|---|
 | L4F-T1 | base | Liste et fil d'un membre : non-lus, dernière activité, ordre et état tirés de ses canaux visibles ; un aparté adverse écrit ou lu ne change aucune ligne servie (RG118, RG146, T19 b) | 01 |
-| L4F-T2 | base | Envoi : canal obligatoire, idempotence par clé et canal (second appel = premier message), 1 à 10 000 caractères, plafonds 20/min et 300/jour lus en table, alerte (RG35, RG40, RG120, cas 3) | 01 |
+| L4F-T2 | base | Envoi : canal obligatoire, idempotence par clé et canal (second appel = premier message), 1 à 10 000 caractères, plafonds 20/min et 300/jour lus en table, alerte, sous deux sessions concurrentes (RG35, RG40, RG120, cas 3) | 01, fix-1 |
 | L4F-T3 | base | Accusé : la marque lit le curseur commun du créateur et réciproquement ; jamais un curseur d'agent ni d'aparté (RG53, RG54, RG133) ; nom d'agent « Prénom », jamais `sender_account_id` (RG5, RG6) | 01 |
 | L4F-T4 | base | Notification : un événement par destinataire et canal, jamais vers l'autre partie pour un aparté ; troisième e-mail d'un cycle refusé par l'unicité (TA8) ; rappel à 24 h unique ; lecture qui réarme (RG93, RG94, RG136, RG138) | 02 |
 | L4F-T5 | base | Information : une prise de connaissance par compte et par version, `acknowledgement`, version et langue, rien d'autre (RG104, `04` §5.1) ; préférence si F la retient (CA52) | 02 |
@@ -34,7 +34,7 @@ Titres vérifiés le 2026-12-26. Fichiers : T1 à T3 `db-tests/l4f-member-conver
 | CA17 | **non prouvé en entier** : L4F-S3 | Prouvé : aucun bouton « document, fichier, pièce jointe ». Manque : absence de zone de glisser-déposer et de collage d'image. Suite : clôture |
 | CA18 | **non prouvé en entier** : L4F-T2, L4F-R1 | Prouvé : envoi d'espaces seuls refusé (base et route, `body_invalid`). Manque : à l'écran, que le message nomme la contrainte de longueur sur un texte vide. Suite : clôture |
 | CA19 | L4A-T5 (« never modifies nor deletes a message »), rejoué | Base : membre, agent, rôle des portes et superutilisateur refusés ; le rôle administrateur n'est pas joué à part. Routes : L4FT-6 |
-| CA26 | L4F-R1 (429 au 21e), L4F-T2 (refus, alerte AL73 en base), L4F-S3 (phrase d'attente) | Envois successifs ; l'envoi simultané relève de `fix-1`. Affichage de l'alerte au backoffice : Lot 5 (L4FS-2) |
+| CA26 | L4F-R1 (429 au 21e), L4F-T2 (refus, alerte AL73 en base), L4F-S3 (phrase d'attente) | Envois successifs ; envoi simultané : L4F-T2 sous deux sessions concurrentes (`fix-1`, à exécuter). Affichage de l'alerte au backoffice : Lot 5 (L4FS-2) |
 | CA27 | L4F-S2, L4F-T3 | Curseur avancé à l'ouverture et « lu » chez la marque ; ni cinq non-lus ni défilement joués (L4FU-A2) |
 | CA28 | Renvoi : L4G | Écran de l'agent. En base, L4F-T3 montre déjà qu'un curseur d'agent n'est jamais un accusé |
 | CA47 | L4F-R2 | Auteur, campagne, référence, lien, aucun texte ; la chaîne réelle est dans R1 (cas nommé L4F-R2) |
