@@ -18,6 +18,7 @@ import {
   removeConversationsOf,
   say,
   seedConversation,
+  takeNoteOfSupervisionNotice,
 } from "./support/conversations";
 import { expectNoAxeViolation } from "./support/axe";
 import { removeIntroductionsOf } from "./support/introductions";
@@ -83,13 +84,17 @@ test("L4F-E1: a conversation from the reveal to a private reply: « À trois » 
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
-    const creatorTwo = await seedMember(await otherContext.newPage(), {
+    const creatorTwoPage = await otherContext.newPage();
+    const creatorTwo = await seedMember(creatorTwoPage, {
       role: "creator",
       language: "fr",
       acceptTerms: true,
       sessions: ["firefox.linux"],
     });
     accounts.push(creatorTwo.accountId);
+    await takeNoteOfSupervisionNotice(page);
+    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(creatorTwoPage);
     const agent = await seedColleague("agent", "Lina");
     const parties = {
       brand: brand.accountId,

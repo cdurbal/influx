@@ -20,6 +20,7 @@ import {
   say,
   saySystem,
   seedConversation,
+  takeNoteOfSupervisionNotice,
   type SeededConversation,
 } from "./support/conversations";
 import { expectNoAxeViolation } from "./support/axe";
@@ -297,6 +298,8 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
+    await takeNoteOfSupervisionNotice(page);
+    await takeNoteOfSupervisionNotice(creatorPage);
     const agent = await seedColleague("agent", "Lina");
     const parties = {
       brand: brand.accountId,
@@ -571,6 +574,8 @@ test("L4F-S3: writing by channel: the audience and the button name the space, th
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
+    await takeNoteOfSupervisionNotice(page);
+    await takeNoteOfSupervisionNotice(creatorPage);
     const agent = await seedColleague("agent", "Lina");
     const thread = await seedConversation(
       {
