@@ -109,12 +109,13 @@ const RENDERED_TRANSACTIONAL_BODY_FIELDS = new Set([
 const LINK_PATTERN =
   /<a[\s>]|href\s*=|[a-z][a-z0-9+.-]*:\/\/|mailto:|www\.|@|[a-z0-9-]\.[a-z]{2,}/i;
 /**
- * D130: the only link an e-mail may carry, the detail page of an introduction on the public site: an
- * http(s) origin, a language and a path of letters, hyphens, slashes and a uuid; nothing that needs
- * escaping, no query, no fragment, no credentials.
+ * D130: the only link an e-mail may carry, the detail page of an introduction on the public site, or (L4F
+ * line 04, modele §4) the thread of a conversation and, for an aparté, its own tab (`/prive`, `/private`):
+ * an http(s) origin, a language and a path of letters, hyphens, slashes and a uuid, then that one optional
+ * tab; nothing that needs escaping, no query, no fragment, no credentials.
  */
 const ALLOWED_LINK_PATTERN =
-  /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?\/(fr|en)\/[a-z/-]+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?\/(fr|en)\/[a-z/-]+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/(prive|private))?$/;
 
 export type BrevoContactBody = {
   email: string;

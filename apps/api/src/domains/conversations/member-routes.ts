@@ -5,7 +5,11 @@
 // - GET  /v1/me/conversations/:id                  the frame of a thread;
 // - GET  /v1/me/conversations/:id/messages         a channel's messages, `channel` mandatory, `after` or `before`;
 // - PUT  /v1/me/conversations/:id/read             {channel, messageId}: the cursor, forward only (204);
-// - POST /v1/me/conversations/:id/messages         {channel, body, idempotencyKey}: 201, 200 when it replays.
+// - POST /v1/me/conversations/:id/messages         {channel, body, idempotencyKey}: 201, 200 when it replays;
+// - GET  /v1/me/supervision-notice                 {required, version}: due before the first message or not, the
+//                                                  text of the version in force in the member's language (0434);
+// - POST /v1/me/supervision-notice/acknowledgement {versionId}: the acknowledgement, idempotent (204); a version not
+//                                                  in force is a 400 on `versionId`.
 // Through the five doors of 0433 and nothing else: no table is read, no count, cap or state is worked out
 // in Node. The answers:
 // - an unknown thread, one of another member, the other party's aparté, a thread of another role or surface,
@@ -26,14 +30,18 @@ import {
   conversationParamsSchema,
   conversationResponseSchema,
   CURSOR_NOT_FOUND_ISSUE,
+  acknowledgeNoticeBodySchema,
   messagesQuerySchema,
   messagesResponseSchema,
   MESSAGE_BODY_INVALID_ISSUE,
+  NOTICE_VERSION_NOT_IN_FORCE_ISSUE,
   PAGE_KEY_INVALID_ISSUE,
   readCursorBodySchema,
   RETRY_AFTER_DETAIL_PATH,
   sendMessageBodySchema,
   sentMessageResponseSchema,
+  supervisionNoticeResponseSchema,
+  type AcknowledgeNoticePayload,
   type ConversationConflictIssue,
   type ConversationListQuery,
   type ConversationListResponse,
@@ -44,6 +52,7 @@ import {
   type ReadCursorPayload,
   type SendMessagePayload,
   type SentMessageResponse,
+  type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import * as z from "zod";
@@ -56,11 +65,13 @@ import {
 } from "../identity/member-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import {
+  acknowledgeSupervisionNotice,
   listConversations,
   markRead,
   MessageRateLimitedError,
   readConversation,
   readMessages,
+  readSupervisionNotice,
   sendMessage,
   type SendResult,
 } from "./conversations.ts";
@@ -74,6 +85,9 @@ export const CONVERSATIONS_ROUTE = "/v1/me/conversations";
 export const CONVERSATION_ROUTE = "/v1/me/conversations/:id";
 export const MESSAGES_ROUTE = "/v1/me/conversations/:id/messages";
 export const READ_ROUTE = "/v1/me/conversations/:id/read";
+export const NOTICE_ROUTE = "/v1/me/supervision-notice";
+export const NOTICE_ACKNOWLEDGEMENT_ROUTE =
+  "/v1/me/supervision-notice/acknowledgement";
 
 const MEMBER_ROLES: readonly string[] = ["advertiser", "creator"];
 
@@ -86,7 +100,7 @@ const CONFLICT_DETAILS: ReadonlySet<string> =
     "notice_required",
   ]);
 
-type Gesture = "read" | "send";
+type Gesture = "read" | "send" | "acknowledge";
 
 /** A refusal a door raised, as the answer of the API, with the outcome it logs; else null (a fault). */
 function refusalOf(
@@ -152,6 +166,8 @@ function refusalOf(
         return invalid(cursorPath, PAGE_KEY_INVALID_ISSUE);
       case "cursor_not_found":
         return invalid(cursorPath, CURSOR_NOT_FOUND_ISSUE);
+      case "notice_version_not_in_force":
+        return invalid("versionId", NOTICE_VERSION_NOT_IN_FORCE_ISSUE);
       default:
         return null;
     }
@@ -328,6 +344,30 @@ export function registerConversationRoutes(
       const sent: SendResult = result;
       void reply.code(sent.replayed ? 200 : 201);
       return sent.message;
+    },
+  );
+
+  app.get(
+    NOTICE_ROUTE,
+    { schema: { response: { 200: supervisionNoticeResponseSchema } } },
+    async (request, reply): Promise<SupervisionNoticeResponse> =>
+      asParty(request, reply, "read", "id", (tx) => readSupervisionNotice(tx)),
+  );
+
+  app.post(
+    NOTICE_ACKNOWLEDGEMENT_ROUTE,
+    {
+      schema: {
+        body: acknowledgeNoticeBodySchema,
+        response: { 204: z.undefined() },
+      },
+    },
+    async (request, reply): Promise<void> => {
+      const body = request.body as AcknowledgeNoticePayload;
+      await asParty(request, reply, "acknowledge", "versionId", (tx) =>
+        acknowledgeSupervisionNotice(tx, body.versionId),
+      );
+      await reply.code(204).send();
     },
   );
 }

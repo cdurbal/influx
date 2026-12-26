@@ -32,6 +32,9 @@ import {
   createSupplyCounters,
   createApplicationDraftPurge,
   createIntroductionAcceptanceDeadlines,
+  createMessageReminders,
+  MESSAGE_REMINDER_BATCH,
+  MESSAGE_REMINDER_MAX_BATCHES,
   createVerificationExpiry,
   INTRODUCTION_ACCEPTANCE_BATCH,
   INTRODUCTION_ACCEPTANCE_MAX_BATCHES,
@@ -132,6 +135,9 @@ function memoryStore(options: { claimedElsewhere?: boolean } = {}) {
       return 0;
     },
     async expireUnansweredIntroductions() {
+      return 0;
+    },
+    async sendMessageReminders() {
       return 0;
     },
   };
@@ -1400,5 +1406,95 @@ describe("L4D-W2: introduction_acceptance_deadlines (0428; l4d/modele.md §4; L4
       ),
     ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
     expect(calls).toBe(1);
+  });
+});
+
+describe("L4F-R2: message_reminders (0434; l4f/modele.md §4; L4F line 04)", () => {
+  const TASK = "message_reminders";
+  const AT_HOUR_10 = Date.parse("2026-12-24T10:15:00.000Z");
+
+  it("is an hourly task keyed by UTC hour and in the list of the health screen", () => {
+    expect(periodKeyOf(TASK, AT_HOUR_10)).toBe("2026-12-24T10");
+    expect(PERIODIC_TASKS).toContain(TASK);
+    expect(OPS_PERIODIC_TASKS).toContain(TASK);
+    expect(MESSAGE_REMINDER_BATCH).toBe(200);
+  });
+
+  it("calls the door again while a batch is full and counts what it queued", async () => {
+    const { store, finishes } = memoryStore();
+    const batches = [MESSAGE_REMINDER_BATCH, 7];
+    let calls = 0;
+    store.sendMessageReminders = async () => {
+      calls += 1;
+      return batches.shift() ?? 0;
+    };
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { [TASK]: createMessageReminders(store) },
+      logger: silentLogger().logger,
+      now: () => AT_HOUR_10,
+    });
+    await scheduler.tick(signal());
+    expect(calls).toBe(2);
+    expect(finishes.map((finish) => [finish.outcome, finish.counts])).toEqual([
+      ["succeeded", { reminded: MESSAGE_REMINDER_BATCH + 7 }],
+    ]);
+  });
+
+  it("is idempotent: a second tick of the hour claims nothing, the next hour finds nothing to do", async () => {
+    const { store, claims, finishes } = memoryStore();
+    // a reminder is unique by its key in the database: the first pass queues, the next ones find none
+    let pending = 3;
+    store.sendMessageReminders = async () => {
+      const done = pending;
+      pending = 0;
+      return done;
+    };
+    let now = AT_HOUR_10;
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { [TASK]: createMessageReminders(store) },
+      logger: silentLogger().logger,
+      now: () => now,
+    });
+    await scheduler.tick(signal());
+    await scheduler.tick(signal());
+    expect(claims).toHaveLength(1);
+    now += 3_600_000;
+    await scheduler.tick(signal());
+    expect(finishes.map((finish) => finish.counts)).toEqual([
+      { reminded: 3 },
+      { reminded: 0 },
+    ]);
+  });
+
+  it("is bounded and stoppable: at most MESSAGE_REMINDER_MAX_BATCHES calls per run, a stop leaves the run open", async () => {
+    const { store } = memoryStore();
+    let calls = 0;
+    store.sendMessageReminders = async () => {
+      calls += 1;
+      return MESSAGE_REMINDER_BATCH;
+    };
+    const counts: PeriodicCounts = {};
+    await createMessageReminders(store)(
+      { runId: "run-1", attempt: 1 },
+      counts,
+      signal(),
+    );
+    expect(calls).toBe(MESSAGE_REMINDER_MAX_BATCHES);
+    expect(counts).toEqual({
+      reminded: MESSAGE_REMINDER_BATCH * MESSAGE_REMINDER_MAX_BATCHES,
+    });
+    const stopped = new AbortController();
+    stopped.abort();
+    calls = 0;
+    await expect(
+      createMessageReminders(store)(
+        { runId: "run-2", attempt: 1 },
+        {},
+        stopped.signal,
+      ),
+    ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
+    expect(calls).toBe(0);
   });
 });

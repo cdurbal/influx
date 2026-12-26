@@ -51,6 +51,7 @@ import {
   readBrevoVerificationEmailOf,
   readVerifiedBadgeOf,
   readIntroductionEmailOf,
+  readMessageNotificationOf,
   readBrevoErasureSubjectOf,
   readBrevoProfileDecisionOf,
   readBrevoSubjectOf,
@@ -71,6 +72,7 @@ import { createBrevoReconciliation } from "./domains/maintenance/brevo-reconcili
 import {
   createApplicationDraftPurge,
   createIntroductionAcceptanceDeadlines,
+  createMessageReminders,
   createBrevoInboundPurge,
   createDataExportPurge,
   createOpsRetention,
@@ -156,6 +158,8 @@ function connectorsOf(
         readCampaignAttributesOf(database, randomUUID(), line, worker),
       readIntroductionEmail: (line) =>
         readIntroductionEmailOf(database, randomUUID(), line, worker),
+      readMessageNotification: (line) =>
+        readMessageNotificationOf(database, randomUUID(), line, worker),
       logger,
     },
   );
@@ -210,6 +214,8 @@ function periodicSchedulerOf(
     // 0428: the reminders of J+3 and J+6, the closure of J+7 (13 RG92 to RG95; l4d/modele.md §4)
     introduction_acceptance_deadlines:
       createIntroductionAcceptanceDeadlines(store),
+    // 0434: the single reminder at 24 h of an unread message e-mail (12 RG93, RG136; l4f/modele.md §4)
+    message_reminders: createMessageReminders(store),
   };
   if (config.brevoTransport.apiKey !== null) {
     runners.brevo_reconciliation = createBrevoReconciliation({

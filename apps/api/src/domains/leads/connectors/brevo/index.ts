@@ -98,6 +98,13 @@ import { renderErasureCompletedEmail } from "../../../privacy/erasure-completed-
 import type { ErasureNotificationSubject } from "../../../privacy/erasure-notification-subject.ts";
 import { renderExportReadyEmail } from "../../../privacy/export-ready-email.ts";
 import {
+  MESSAGE_EMAIL_CODES,
+  messageEmailInputOf,
+  renderMessageEmail,
+  type MessageEmailCode,
+  type MessageNotificationFacts,
+} from "../../../conversations/message-email.ts";
+import {
   INTRODUCTION_EMAIL_CODES,
   introductionEmailInputOf,
   renderIntroductionEmail,
@@ -219,6 +226,7 @@ export const WORKER_RENDERED_EMAILS = [
   "verification.agent_opened_notice",
   "campaign.decision",
   ...INTRODUCTION_EMAIL_CODES,
+  ...MESSAGE_EMAIL_CODES,
 ] as const;
 
 type RenderedEmailCode = (typeof WORKER_RENDERED_EMAILS)[number];
@@ -230,7 +238,10 @@ type RenderedEmailCode = (typeof WORKER_RENDERED_EMAILS)[number];
  */
 type AccountEmailCode = Exclude<
   RenderedEmailCode,
-  "privacy.erasure_completed" | "campaign.decision" | IntroductionEmailCode
+  | "privacy.erasure_completed"
+  | "campaign.decision"
+  | IntroductionEmailCode
+  | MessageEmailCode
 >;
 
 /** Sender name of the transactional flow (16 RG156). */
@@ -319,6 +330,15 @@ export type IntroductionEmailReader = (
 ) => Promise<IntroductionEmailFacts | null>;
 
 /**
+ * The facts of a message e-mail line (0434): the skip already known, the thread and channel, the language,
+ * the author's role and name, the campaign title, the reference and the messages waiting; never a text of
+ * a message (RG90), an address nor an amount.
+ */
+export type MessageNotificationReader = (
+  line: ClaimedLine,
+) => Promise<MessageNotificationFacts | null>;
+
+/**
  * The campaigns of the brand of a contact line (0310; 09 RG104): read only for an advertiser, in its
  * own short transaction; null when the account holds no brand profile.
  */
@@ -365,6 +385,8 @@ export type BrevoConnectorDependencies = {
   readCampaignAttributes: CampaignAttributesReader;
   /** Reads the facts of an introduction e-mail line (0429), its own transaction. */
   readIntroductionEmail: IntroductionEmailReader;
+  /** Reads the facts of a message e-mail line (0434), its own transaction. */
+  readMessageNotification: MessageNotificationReader;
   /** Reads the contact of an erased account on an account.deleted line (0136), its own transaction. */
   readErasureSubject: BrevoErasureSubjectReader;
   /** Reads the live brand profile of a contact line (0212), its own transaction. */
@@ -1544,6 +1566,43 @@ export function createBrevoConnectors(
     );
   }
 
+  /**
+   * message.notification and message.private_notification (L4F line 04): the facts of the thread read at
+   * consumption, never the payload and never a character of a message (RG90). The line's code must be the
+   * one of its channel; a thread read meanwhile, a recipient who left or whose account is no longer active
+   * are skipped by the base's own verdict, a normal case.
+   */
+  async function messageNotificationEmail(
+    line: ClaimedLine,
+    code: MessageEmailCode,
+    subject: BrevoSubject,
+  ): Promise<Preparation> {
+    const facts = await dependencies.readMessageNotification(line);
+    if (facts === null) {
+      // The message no longer matches its queue line: nothing to write, visible, never guessed.
+      return { kind: "fail", errorCode: "message_notification_not_found" };
+    }
+    if (facts.emailCode !== code) {
+      return { kind: "fail", errorCode: "message_notification_mismatch" };
+    }
+    if (facts.skipReason !== null) {
+      return { kind: "skip", reason: facts.skipReason };
+    }
+    const prepared = messageEmailInputOf(facts, settings.publicSiteUrl ?? null);
+    if ("errorCode" in prepared) {
+      return { kind: "fail", errorCode: prepared.errorCode };
+    }
+    const { input } = prepared;
+    return rendered(
+      line,
+      code,
+      subject.email,
+      renderMessageEmail(input),
+      input.locale,
+      input.link,
+    );
+  }
+
   const transactional: Connector = {
     destination: "brevo_transactional",
     hasCredentials: hasCredentials && settings.senderTransactional !== null,
@@ -1599,6 +1658,13 @@ export function createBrevoConnectors(
       }
       if ((INTRODUCTION_EMAIL_CODES as readonly string[]).includes(code)) {
         return introductionEmail(line, code as IntroductionEmailCode, subject);
+      }
+      if ((MESSAGE_EMAIL_CODES as readonly string[]).includes(code)) {
+        return messageNotificationEmail(
+          line,
+          code as MessageEmailCode,
+          subject,
+        );
       }
       return RENDERERS[code as AccountEmailCode](line, account, subject);
     },

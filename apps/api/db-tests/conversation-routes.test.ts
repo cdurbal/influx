@@ -24,6 +24,18 @@ import {
   type ReviewKit,
 } from "./campaign-review-kit.ts";
 import { sendAsMember } from "./creator-search-kit.ts";
+import { localRoleUrl } from "@influx/test-kit/db";
+import {
+  closeDatabase,
+  createWorkerDatabase,
+  type WorkerDatabase,
+} from "../src/db/index.ts";
+import {
+  messageEmailInputOf,
+  renderMessageEmail,
+} from "../src/domains/conversations/message-email.ts";
+import type { ClaimedLine } from "../src/domains/leads/repository.ts";
+import { readMessageNotificationOf } from "../src/domains/leads/queue.ts";
 import { localSuperuser, testDataSet } from "./support.ts";
 
 const BASE = "/v1/me/conversations";
@@ -67,6 +79,7 @@ type Frame = Record<string, unknown> & {
 };
 
 let kit: ReviewKit;
+let workerDatabase: WorkerDatabase;
 let agent: Internal;
 let terms: string;
 let outsiderBrand: Party;
@@ -319,6 +332,16 @@ function securityLines(): string[] {
 beforeAll(async () => {
   await testDataSet();
   kit = await openReviewKit();
+  workerDatabase = createWorkerDatabase(
+    {
+      worker: {
+        url: localRoleUrl("influx_worker_login"),
+        role: "influx_worker_login",
+        tls: false,
+      },
+    },
+    { info: () => undefined, warn: () => undefined, error: () => undefined },
+  );
   agent = await kit.newInternal("agent", "Capucine");
   const [row] = await localSuperuser()<{ id: string }[]>`
     select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
@@ -378,6 +401,7 @@ afterAll(async () => {
     await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
   });
   await kit?.close();
+  if (workerDatabase !== undefined) await closeDatabase(workerDatabase);
 });
 
 describe("L4F-R1 the list and the frame of a revealed conversation, by both parties (12 RG28, RG129)", () => {
@@ -901,5 +925,234 @@ describe("L4F-R1 the send: the key holds the channel, the text is judged by the 
     );
     expect(over.statusCode).toBe(429);
     expect(Number(over.headers["retry-after"])).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("L4F-R2 the supervision notice: due, served in the member's language, acknowledged once (12 RG103, RG104; modele §6, §7)", () => {
+  const NOTICE = "/v1/me/supervision-notice";
+  const ACKNOWLEDGEMENT = `${NOTICE}/acknowledgement`;
+  const label = `l4f-04-${randomUUID().slice(0, 8)}`;
+  const published: string[] = [];
+  const ended: string[] = [];
+  const texts: Record<string, string> = {};
+
+  /** Versions are committed (the server reads through its own connections) and removed in `finally`. */
+  async function publish(): Promise<void> {
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      const open = await tx<{ id: string }[]>`
+        update identity.terms_versions
+           set effective_to = greatest(effective_from + interval '1 second', now())
+         where document_kind = 'supervision_notice' and effective_to is null
+        returning id::text`;
+      ended.push(...open.map((row) => row.id));
+      for (const locale of ["fr", "en"]) {
+        const text = `# ${label} ${locale}\n\n1. Notice d’essai L4F-04 ${locale}.\n`;
+        texts[locale] = text;
+        const [row] = await tx.unsafe<{ id: string }[]>(
+          "insert into identity.terms_versions " +
+            "(document_kind, locale, version_label, content_uri, content_hash, requires_acceptance, " +
+            " published_at, effective_from, effective_to, content) " +
+            "values ('supervision_notice', $1, $2, $3, sha256(convert_to($4, 'UTF8')), false, " +
+            "        now() - interval '1 day', now() - interval '1 day', null, $4) returning id::text",
+          [
+            locale,
+            label,
+            `legal/supervision_notice/${locale}/${label}.md`,
+            text,
+          ],
+        );
+        if (row === undefined) throw new Error("notice not published");
+        published.push(row.id);
+      }
+    });
+  }
+
+  async function withdraw(): Promise<void> {
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        delete from identity.terms_acceptances
+         where terms_version_id = any(${published}::uuid[])`;
+      await tx`delete from identity.terms_versions where id = any(${published}::uuid[])`;
+      await tx`
+        update identity.terms_versions set effective_to = null
+         where id = any(${ended}::uuid[])`;
+    });
+  }
+
+  type NoticeAnswer = {
+    required: boolean;
+    version: {
+      versionId: string;
+      label: string;
+      locale: string;
+      content: string;
+    } | null;
+  };
+
+  it("serves the version in force in the member's language, due until its acknowledgement; a replay is 204; the frame foretells it and a send before it is a 409 `notice_required`; a version not in force is a 400 on `versionId`; another role or no session is no member", async () => {
+    const thread = await newThread();
+    await publish();
+    try {
+      const language = async (party: Party): Promise<string> => {
+        const [row] = await localSuperuser()<{ language: string }[]>`
+          select preferred_language::text as language
+            from identity.accounts where id = ${party.accountId}`;
+        return row?.language === "fr" ? "fr" : "en";
+      };
+      const due = await send(thread.brand, "GET", NOTICE);
+      expect(due.statusCode, due.body).toBe(200);
+      expect(due.headers["cache-control"]).toBe("no-store");
+      const dueBody = due.json() as NoticeAnswer;
+      const brandLanguage = await language(thread.brand);
+      expect(dueBody.required).toBe(true);
+      expect(dueBody.version).toEqual({
+        versionId: published[brandLanguage === "fr" ? 0 : 1],
+        label,
+        locale: brandLanguage,
+        content: texts[brandLanguage],
+      });
+      expectNoAmountKey(dueBody);
+
+      // before the acknowledgement: the frame foretells the notice, a send is a 409
+      expect((await frameOf(thread.brand, thread)).noticeRequired).toBe(true);
+      const refused = await say(
+        thread.brand,
+        thread,
+        "common",
+        "Before the notice",
+      );
+      expect(refused.statusCode, refused.body).toBe(409);
+      expect(kit.fx.issuesOf(refused)).toEqual([
+        { path: "id", issue: "notice_required" },
+      ]);
+      expect(await threadOf(thread.brand, thread, "common")).toEqual([]);
+
+      // a version not in force, a body of no version
+      const unknown = await send(thread.brand, "POST", ACKNOWLEDGEMENT, {
+        versionId: randomUUID(),
+      });
+      expect(unknown.statusCode, unknown.body).toBe(400);
+      expect(kit.fx.issuesOf(unknown)).toEqual([
+        { path: "versionId", issue: "notice_version_not_in_force" },
+      ]);
+      const badBody = await send(thread.brand, "POST", ACKNOWLEDGEMENT, {});
+      expect(badBody.statusCode, badBody.body).toBe(400);
+
+      const acknowledged = await send(thread.brand, "POST", ACKNOWLEDGEMENT, {
+        versionId: dueBody.version?.versionId,
+      });
+      expect(acknowledged.statusCode, acknowledged.body).toBe(204);
+      expect(acknowledged.body).toBe("");
+      const replay = await send(thread.brand, "POST", ACKNOWLEDGEMENT, {
+        versionId: dueBody.version?.versionId,
+      });
+      expect(replay.statusCode, replay.body).toBe(204);
+
+      const after = await send(thread.brand, "GET", NOTICE);
+      // the text stays readable once acknowledged; only `required` falls
+      expect(after.json()).toEqual({
+        required: false,
+        version: dueBody.version,
+      });
+      expect((await frameOf(thread.brand, thread)).noticeRequired).toBe(false);
+      await sent(thread.brand, thread, "common", "After the notice");
+      // the acknowledgement of one account is not the other's
+      expect(
+        ((await send(thread.creator, "GET", NOTICE)).json() as NoticeAnswer)
+          .required,
+      ).toBe(true);
+      const rows = await localSuperuser()<{ n: string }[]>`
+        select count(*)::text as n from identity.terms_acceptances
+         where account_id = ${thread.brand.accountId}
+           and terms_version_id = any(${published}::uuid[])`;
+      expect(rows[0]?.n).toBe("1");
+
+      // an agent is no member of this surface; no session is a 401
+      expect((await kit.bo("GET", NOTICE, agent.session)).statusCode).toBe(404);
+      const anonymous = await send(null, "GET", NOTICE);
+      expect(anonymous.statusCode).toBe(401);
+      const anonymousPost = await send(null, "POST", ACKNOWLEDGEMENT, {
+        versionId: dueBody.version?.versionId,
+      });
+      expect(anonymousPost.statusCode).toBe(401);
+    } finally {
+      await withdraw();
+    }
+  });
+
+  it("L4F-R2 the e-mail of a sent message, through the real chain: the line the send queued, the worker's read of it and the render name the author, the campaign and the reference and link the thread, never a character of the message", async () => {
+    const thread = await newThread();
+    const secretText = `Confidential offer ${randomUUID()} call +33 6 12 34 56 78`;
+    await sent(thread.brand, thread, "common", secretText);
+    const [row] = await localSuperuser()<
+      {
+        id: string;
+        event_id: string;
+        event_type: string;
+        subject_key: string;
+        idempotency_key: string;
+        payload: Record<string, unknown>;
+      }[]
+    >`
+      select id::text, event_id::text, event_type, subject_key, idempotency_key, payload
+        from leads.outbox_events
+       where payload ->> 'conversation_id' = ${thread.conversation}
+         and payload ->> 'recipient_account_id' = ${thread.creator.accountId}`;
+    if (row === undefined) throw new Error("the send queued no line");
+    expect(row.event_type).toBe("message.notification");
+    expect(JSON.stringify(row.payload)).not.toContain("Confidential");
+    const worker = "w-l4f-04";
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        update leads.outbox_events
+           set status = 'processing', locked_by = ${worker}, locked_at = now(), attempts = 1
+         where id = ${row.id}::bigint`;
+    });
+    const line: ClaimedLine = {
+      id: row.id,
+      eventId: row.event_id,
+      eventType: row.event_type,
+      destination: "brevo_transactional",
+      subjectKey: row.subject_key,
+      priority: 100,
+      payload: row.payload,
+      idempotencyKey: row.idempotency_key,
+    };
+    const facts = await readMessageNotificationOf(
+      workerDatabase,
+      randomUUID(),
+      line,
+      worker,
+    );
+    expect(facts).not.toBeNull();
+    if (facts === null) return;
+    expect(facts).toMatchObject({
+      skipReason: null,
+      conversationId: thread.conversation,
+      channel: "common",
+      stage: "immediate",
+      emailCode: "message.notification",
+      authorRole: "advertiser",
+    });
+    const built = messageEmailInputOf(facts, "https://influx.example");
+    if ("errorCode" in built) throw new Error(built.errorCode);
+    const email = renderMessageEmail(built.input);
+    const everything = `${email.subject}\n${email.text}\n${email.html}`;
+    expect(everything).not.toContain("Confidential");
+    expect(everything).not.toContain("33 6 12");
+    expect(everything).toContain(built.input.author);
+    expect(everything).toContain(built.input.reference);
+    expect(everything).toMatch(
+      new RegExp(
+        `https://influx\\.example/(fr|en)/(mises-en-relation|introductions)/conversations/${thread.conversation}`,
+      ),
+    );
+    expect(everything).not.toMatch(/\b\d+\s?(%|€|\$|EUR|USD)/);
+    // the line a read left behind is skipped, not sent
+    await localSuperuser()`
+      delete from leads.outbox_events where id = ${row.id}::bigint`;
   });
 });

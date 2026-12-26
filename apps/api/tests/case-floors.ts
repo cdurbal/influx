@@ -62,13 +62,16 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/logger.test.ts": 52,
   "tests/login-code-email.test.ts": 8,
   "tests/matching-phrase.test.ts": 9,
+  // L4F-04 (L4F-R2): the render of the two message e-mails and their Brevo connector
+  "tests/message-email.test.ts": 13,
   "tests/new-device-email.test.ts": 6,
   "tests/ops-health.test.ts": 14,
   "tests/ops-scrub.test.ts": 40,
   // L3G-07 (L3G-T7): supply_counters, its period, its claim, its failure and its stop
   // L4B-01 (L4B-T3): +2, application_draft_purge, its period and its batches
   // L4D-05 (L4D-W2): +6, introduction_acceptance_deadlines, its hour, idempotence, bounds, failure, stop
-  "tests/periodic-scheduler.test.ts": 55,
+  // L4F-04 (L4F-R2): +4, message_reminders, its hour, batches, idempotence, bounds, stop
+  "tests/periodic-scheduler.test.ts": 59,
   "tests/postgres-unsafe.test.ts": 12,
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,
@@ -77,7 +80,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
   // D129 (3): +1, POST /v1/open-campaigns/search
-  "tests/public-rate.test.ts": 291,
+  "tests/public-rate.test.ts": 293,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

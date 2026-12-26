@@ -9,20 +9,24 @@ import {
   messagesResponseSchema,
   PAGE_KEY_INVALID_ISSUE,
   sentMessageResponseSchema,
+  supervisionNoticeResponseSchema,
   type ConversationListResponse,
   type ConversationResponse,
   type MessagesResponse,
   type SentMessageResponse,
+  type SupervisionNoticeResponse,
   type SystemParams,
 } from "@influx/contracts/conversations";
 import * as z from "zod";
 import type { Transaction } from "../../db/index.ts";
 import { ApiError } from "../../platform/errors.ts";
 import {
+  callAcknowledgeSupervisionNotice,
   callListMyConversations,
   callMarkChannelRead,
   callReadChannelMessages,
   callReadMyConversation,
+  callReadSupervisionNotice,
   callSendMessage,
   type ConversationRow,
 } from "./repository.ts";
@@ -303,4 +307,46 @@ export async function sendMessage(
       createdAt: parsed.created_at,
     }),
   };
+}
+
+const noticeRowSchema = z.strictObject({
+  required: z.boolean(),
+  version_id: z.uuid().nullable(),
+  version_label: z.string().nullable(),
+  locale: z.string().nullable(),
+  content: z.string().nullable(),
+});
+
+/**
+ * GET /v1/me/supervision-notice: whether the screen is due, and the text of the version in force in the
+ * member's language (12 RG103, RG104). No row from the door means no version in force: nothing is due.
+ */
+export async function readSupervisionNotice(
+  tx: Transaction,
+): Promise<SupervisionNoticeResponse> {
+  const row = await callReadSupervisionNotice(tx);
+  if (row === null) {
+    return supervisionNoticeResponseSchema.parse({
+      required: false,
+      version: null,
+    });
+  }
+  const parsed = noticeRowSchema.parse(row);
+  return supervisionNoticeResponseSchema.parse({
+    required: parsed.required,
+    version: {
+      versionId: parsed.version_id,
+      label: parsed.version_label,
+      locale: parsed.locale,
+      content: parsed.content,
+    },
+  });
+}
+
+/** POST /v1/me/supervision-notice/acknowledgement: the version read, once per account (idempotent). */
+export async function acknowledgeSupervisionNotice(
+  tx: Transaction,
+  versionId: string,
+): Promise<void> {
+  await callAcknowledgeSupervisionNotice(tx, versionId);
 }

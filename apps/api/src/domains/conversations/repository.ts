@@ -161,3 +161,32 @@ export async function callSendMessage(
   );
   return rows[0] ?? null;
 }
+
+export type NoticeRow = {
+  required: boolean;
+  version_id: string | null;
+  version_label: string | null;
+  locale: string | null;
+  content: string | null;
+};
+
+/** messaging.read_supervision_notice(): the version in force of the session's language; no row while none is. */
+export async function callReadSupervisionNotice(
+  tx: Transaction,
+): Promise<NoticeRow | null> {
+  const rows = await tx.execute<NoticeRow>(
+    sql`select n.required, n.version_id::text as version_id, n.version_label, n.locale, n.content
+          from messaging.read_supervision_notice() n`,
+  );
+  return rows[0] ?? null;
+}
+
+/** messaging.acknowledge_supervision_notice(): idempotent; a version not in force is 22023. */
+export async function callAcknowledgeSupervisionNotice(
+  tx: Transaction,
+  versionId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select messaging.acknowledge_supervision_notice(${versionId}::uuid)`,
+  );
+}

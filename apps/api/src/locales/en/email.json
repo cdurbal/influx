@@ -706,6 +706,62 @@
         }
       }
     },
+    "message": {
+      "reference": "Reference: {reference}",
+      "noText": "The message is not reproduced in this email: read it in INFLUXX.",
+      "noReply": "This email does not accept replies: answer from your INFLUXX space.",
+      "linkLead": "Your conversation, in your INFLUXX space:",
+      "linkLeadPrivate": "Your exchange with INFLUXX, in your INFLUXX space:",
+      "why": "a message is waiting for you in one of your INFLUXX conversations",
+      "supervision": "Reminder: this conversation is followed by your INFLUXX account manager and may be read by other INFLUXX agents, each read being recorded.",
+      "supervisionPrivate": "Reminder: like the rest of the conversation, this exchange is followed by the INFLUXX agents who follow it and may be read by another INFLUXX agent in the cases provided for, each read being recorded.",
+      "common": {
+        "immediate": {
+          "subject": "{author} wrote in your conversation — {reference}",
+          "preheader": "A new message is waiting in your INFLUXX conversation.",
+          "title": "New message in your conversation",
+          "intro": "{author} wrote in your conversation about the campaign {campaign}.",
+          "introNoCampaign": "{author} wrote in your conversation."
+        },
+        "reminderOne": {
+          "subject": "Reminder: 1 message waiting — {reference}",
+          "preheader": "A message in your INFLUXX conversation is still waiting to be read.",
+          "title": "A message is waiting to be read",
+          "intro": "You have 1 unread message from {author} in your conversation about the campaign {campaign}.",
+          "introNoCampaign": "You have 1 unread message from {author} in your conversation."
+        },
+        "reminderMany": {
+          "subject": "Reminder: {count} messages waiting — {reference}",
+          "preheader": "Messages in your INFLUXX conversation are still waiting to be read.",
+          "title": "Messages are waiting to be read",
+          "intro": "You have {count} unread messages in your conversation about the campaign {campaign}, the latest from {author}.",
+          "introNoCampaign": "You have {count} unread messages in your conversation, the latest from {author}."
+        }
+      },
+      "private": {
+        "immediate": {
+          "subject": "{author} wrote to you privately — {reference}",
+          "preheader": "A new message is waiting in your INFLUXX space.",
+          "title": "New private message",
+          "intro": "{author} wrote to you privately about the campaign {campaign}.",
+          "introNoCampaign": "{author} wrote to you privately."
+        },
+        "reminderOne": {
+          "subject": "Reminder: 1 private message waiting — {reference}",
+          "preheader": "A private message is still waiting to be read in INFLUXX.",
+          "title": "A private message is waiting to be read",
+          "intro": "You have 1 unread private message from {author} about the campaign {campaign}.",
+          "introNoCampaign": "You have 1 unread private message from {author}."
+        },
+        "reminderMany": {
+          "subject": "Reminder: {count} private messages waiting — {reference}",
+          "preheader": "Private messages are still waiting to be read in INFLUXX.",
+          "title": "Private messages are waiting to be read",
+          "intro": "You have {count} unread private messages about the campaign {campaign}, the latest from {author}.",
+          "introNoCampaign": "You have {count} unread private messages, the latest from {author}."
+        }
+      }
+    },
     "transactional": {
       "why": "You are receiving this email because {reason}. This is not a marketing email."
     },

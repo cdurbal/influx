@@ -25,6 +25,8 @@
 //                          or inactive for application_draft_retention_days (0418, l4b/modele.md §3)
 //   introduction_acceptance_deadlines hourly: the reminders of J+3 and J+6 to the silent party, then
 //                          the closure `expired` at J+7 (13 RG92 to RG95; 0428, l4d/modele.md §4)
+//   message_reminders      hourly: the single reminder at 24 h of an unread message e-mail, by channel,
+//                          then the purge of the send keys older than 24 h (12 RG93, RG136; 0434, L4F line 04)
 //
 // A task without its key in this process (no Brevo key, no GoTrue key) is never claimed. A task
 // that fails closes its run `failed` with the counts reached and a closed code in pino (D60): the
@@ -56,6 +58,7 @@ import {
   expireUnansweredIntroductions,
   expireVerificationRequests,
   INTRODUCTION_ACCEPTANCE_BATCH,
+  MESSAGE_REMINDER_BATCH,
   purgeApplicationDrafts,
   purgeBrevoInboundEvents,
   purgeDataExports,
@@ -66,6 +69,7 @@ import {
   runOpsRetention,
   recordReconciliationEvent,
   sendAcceptanceReminders,
+  sendMessageReminders,
   type PeriodicCounts,
   type PeriodicRun,
   type PeriodicTask,
@@ -80,6 +84,7 @@ export {
   BADGE_LIFECYCLE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
   INTRODUCTION_ACCEPTANCE_BATCH,
+  MESSAGE_REMINDER_BATCH,
   PERIODIC_TASKS,
   type PeriodicCounts,
   type PeriodicRun,
@@ -116,6 +121,8 @@ export const CAMPAIGN_CLOSURE_MAX_BATCHES = 20;
 export const APPLICATION_DRAFT_PURGE_MAX_BATCHES = 20;
 /** Calls of each door of the acceptance deadlines per run at most; beyond, the next hour goes on. */
 export const INTRODUCTION_ACCEPTANCE_MAX_BATCHES = 20;
+/** Calls of the door of the message reminders per run at most; beyond, the next hour goes on. */
+export const MESSAGE_REMINDER_MAX_BATCHES = 20;
 
 const INVALID_PARAMETER_VALUE = "22023";
 
@@ -174,6 +181,8 @@ export type PeriodicStore = {
   sendAcceptanceReminders(run: PeriodicRun): Promise<number>;
   /** 0428: one call of matching.expire_unanswered_introductions() (at most INTRODUCTION_ACCEPTANCE_BATCH); the count. */
   expireUnansweredIntroductions(run: PeriodicRun): Promise<number>;
+  /** 0434: one call of messaging.send_message_reminders() (at most MESSAGE_REMINDER_BATCH reminders); the count. */
+  sendMessageReminders(run: PeriodicRun): Promise<number>;
 };
 
 export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
@@ -351,6 +360,13 @@ export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
         const count = await expireUnansweredIntroductions(tx, run);
         return { value: count, auditSubject: count > 0 ? run.runId : null };
       }),
+
+    // l4f/modele.md §4: the database queues each reminder (one per key) and purges the send keys itself
+    sendMessageReminders: (run) =>
+      elevated(async (tx) => {
+        const count = await sendMessageReminders(tx, run);
+        return { value: count, auditSubject: count > 0 ? run.runId : null };
+      }),
   };
 }
 
@@ -400,6 +416,7 @@ const HOURLY_TASKS: ReadonlySet<PeriodicTask> = new Set([
   "storage_purge",
   "verification_expiry",
   "introduction_acceptance_deadlines",
+  "message_reminders",
 ]);
 
 /** The UTC period of a task at `now`: YYYY-MM-DD, or YYYY-MM-DDTHH for an hourly purge (0117). */
@@ -747,6 +764,30 @@ export function createIntroductionAcceptanceDeadlines(
       const expired = await store.expireUnansweredIntroductions(run);
       counts.expired += expired;
       if (expired < INTRODUCTION_ACCEPTANCE_BATCH) {
+        return;
+      }
+    }
+  };
+}
+
+/**
+ * 0434 (12 RG93, RG94, RG136; l4f/modele.md §4): the single reminder at 24 h of an unread message e-mail,
+ * by channel and by cycle, then the purge of the send keys of 0433 older than 24 h, by bounded calls, each
+ * in its own transaction (a full batch: call again). A second pass finds nothing more to do: a reminder is
+ * unique by its key, so a third e-mail of a cycle cannot exist (TA8). The delays and the clock are the
+ * database's: nothing here reads a clock or a delay. A stop requested leaves the run open for another
+ * instance to take back.
+ */
+export function createMessageReminders(
+  store: PeriodicStore,
+): PeriodicTaskRunner {
+  return async (run, counts, signal) => {
+    counts.reminded = 0;
+    for (let batch = 0; batch < MESSAGE_REMINDER_MAX_BATCHES; batch += 1) {
+      checkNotStopped(signal);
+      const reminded = await store.sendMessageReminders(run);
+      counts.reminded += reminded;
+      if (reminded < MESSAGE_REMINDER_BATCH) {
         return;
       }
     }

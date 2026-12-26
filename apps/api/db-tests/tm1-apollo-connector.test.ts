@@ -313,6 +313,7 @@ async function turn(options: TurnOptions = {}): Promise<number> {
         readVerifiedBadgeOf(database, randomUUID(), line, worker),
       readCampaignDecision: () => Promise.resolve(null),
       readIntroductionEmail: () => Promise.resolve(null),
+      readMessageNotification: () => Promise.resolve(null),
       readCampaignAttributes: () => Promise.resolve(null),
       logger,
     },

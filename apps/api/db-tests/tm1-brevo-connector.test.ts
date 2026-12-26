@@ -276,6 +276,7 @@ async function turn(): Promise<number> {
         readBrevoCampaignDecisionOf(database, randomUUID(), line, worker),
       readCampaignAttributes: () => Promise.resolve(null),
       readIntroductionEmail: () => Promise.resolve(null),
+      readMessageNotification: () => Promise.resolve(null),
       logger,
     },
   );

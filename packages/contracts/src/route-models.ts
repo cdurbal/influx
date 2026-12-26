@@ -213,6 +213,8 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/me/conversations/:id",
   "/v1/me/conversations/:id/messages",
   "/v1/me/conversations/:id/read",
+  "/v1/me/supervision-notice",
+  "/v1/me/supervision-notice/acknowledgement",
   "/v1/me/counters",
   "/v1/me/creator-profile",
   "/v1/me/creator-profile/networks",

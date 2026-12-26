@@ -336,6 +336,25 @@ export async function purgeApplicationDrafts(
   return Number(rows[0]?.count ?? 0);
 }
 
+/** 0434: reminders queued per call of the door at most (200: call again). */
+export const MESSAGE_REMINDER_BATCH = 200;
+
+/**
+ * 0434 (12 RG93, RG94, RG136; l4f/modele.md §4): each immediate message e-mail of 24 to 48 h whose cycle of
+ * non-lecture still holds receives its single reminder, then the send keys of 0433 older than 24 h are
+ * purged; the count of the reminders queued (at most MESSAGE_REMINDER_BATCH: call again). The delays and the
+ * clock are the database's. Only inside the open message_reminders run of this attempt (55000 otherwise).
+ */
+export async function sendMessageReminders(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<number> {
+  const rows = await tx.execute<{ count: number }>(
+    sql`select messaging.send_message_reminders(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
 /** 0428: parties reminded, and introductions expired, per call of the two doors at most. */
 export const INTRODUCTION_ACCEPTANCE_BATCH = 200;
 

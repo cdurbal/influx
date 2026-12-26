@@ -254,9 +254,10 @@ export function introductionEmailInputOf(
   };
 }
 
-type Section = { subject: string; preheader: string; title: string };
+export type Section = { subject: string; preheader: string; title: string };
 
-function assemble(
+/** The frame every e-mail of the introductions and of the messages shares (L4F line 04 reuses it). */
+export function assemble(
   locale: UiLocale,
   section: Section,
   values: Values,

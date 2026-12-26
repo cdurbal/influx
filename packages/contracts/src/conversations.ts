@@ -1,6 +1,6 @@
 // Contract of the conversations of a member (docs/mvp/12 RG5 to RG7, RG28, RG35, RG39, RG40, RG51 to RG53,
 // RG120, RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; jalons/l4f/modele.md §1, §2, §3, §7).
-// Shared by apps/api and apps/web. Six routes, a member session of a brand or a creator, the doors of 0433
+// Shared by apps/api and apps/web. Eight routes, a member session of a brand or a creator, the doors of 0433
 // behind (nothing is computed here):
 // - GET  /v1/me/conversations?before=            its conversations, 30 a page, most recent activity first;
 // - GET  /v1/me/conversations/:id                the frame of a thread: header, state, per channel the
@@ -8,7 +8,9 @@
 // - GET  /v1/me/conversations/:id/messages?channel=&after=|before=&limit=
 //                                                a channel's messages, in server order;
 // - PUT  /v1/me/conversations/:id/read           the read cursor of a channel, forward only (204);
-// - POST /v1/me/conversations/:id/messages       a message in a channel, 201, or 200 when the key replays.
+// - POST /v1/me/conversations/:id/messages       a message in a channel, 201, or 200 when the key replays;
+// - GET  /v1/me/supervision-notice               the notice of the supervision in force: due or not, its text;
+// - POST /v1/me/supervision-notice/acknowledgement  the acknowledgement of a version, once per account (204).
 // The channel is a field of every call and has no default (RG120). A member reads two channels only: the
 // common one and its own private one; the other party's aparté, a thread of another and an unknown thread
 // all answer 404, in the same body (T14.3, T14.4). A message never carries the account id of its author
@@ -192,3 +194,42 @@ export const sentMessageResponseSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export type SentMessageResponse = z.infer<typeof sentMessageResponseSchema>;
+
+/** The issue of `versionId` when the version is not the one in force (or not a supervision notice). */
+export const NOTICE_VERSION_NOT_IN_FORCE_ISSUE = "notice_version_not_in_force";
+
+/**
+ * The text of the supervision notice in force, in the member's language (English otherwise): the version's
+ * id, label and language, its content as the published file holds it (12 RG103, RG141, D112). No row
+ * of an acknowledgement, no hash, no other account.
+ */
+export const supervisionNoticeVersionSchema = z.strictObject({
+  versionId: z.uuid(),
+  label: z.string().min(1),
+  locale: z.enum(["fr", "en"]),
+  content: z.string().min(1),
+});
+export type SupervisionNoticeVersion = z.infer<
+  typeof supervisionNoticeVersionSchema
+>;
+
+/**
+ * GET /v1/me/supervision-notice, 200: `required` says whether the screen is due before the first message
+ * (no acknowledgement of the version in force by this account, 12 RG104); `version` is null while none is
+ * in force, and then nothing is due.
+ */
+export const supervisionNoticeResponseSchema = z.strictObject({
+  required: z.boolean(),
+  version: supervisionNoticeVersionSchema.nullable(),
+});
+export type SupervisionNoticeResponse = z.infer<
+  typeof supervisionNoticeResponseSchema
+>;
+
+/** POST /v1/me/supervision-notice/acknowledgement: no checkbox, no refusal, only the version read. */
+export const acknowledgeNoticeBodySchema = z.strictObject({
+  versionId: z.uuid(),
+});
+export type AcknowledgeNoticePayload = z.infer<
+  typeof acknowledgeNoticeBodySchema
+>;

@@ -185,6 +185,7 @@ function brevoContact(campaigns: Served | null): Connector {
       readVerifiedBadge: () => Promise.resolve(null),
       readCampaignDecision: () => Promise.resolve(null),
       readIntroductionEmail: () => Promise.resolve(null),
+      readMessageNotification: () => Promise.resolve(null),
       readCampaignAttributes: (claimed) => {
         reads.push(`campaigns:${claimed.id}`);
         return Promise.resolve(campaigns);

@@ -119,6 +119,9 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/conversations/:id/messages",
   "PUT /v1/me/conversations/:id/read",
   "POST /v1/me/conversations/:id/messages",
+  // L4F 04: the supervision notice, read and acknowledged
+  "GET /v1/me/supervision-notice",
+  "POST /v1/me/supervision-notice/acknowledgement",
   "GET /v1/me/creator-profile",
   "PATCH /v1/me/creator-profile",
   "GET /v1/me/creator-profile/networks",

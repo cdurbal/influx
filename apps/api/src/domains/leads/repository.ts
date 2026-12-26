@@ -6,6 +6,7 @@
 // worker (taken back, or by another instance).
 import { sql } from "drizzle-orm";
 import type { BusinessRole, Transaction } from "../../db/index.ts";
+import type { MessageNotificationFacts } from "../conversations/message-email.ts";
 import type { IntroductionEmailFacts } from "../introductions/introduction-email.ts";
 
 export type OutboxDestination =
@@ -1114,6 +1115,56 @@ export async function readIntroductionEmailFacts(
         agentFirstName: row.agent_first_name,
         termsVersionLabel: row.terms_version_label,
         termsAcceptedAt: row.terms_accepted_at,
+      };
+}
+
+/**
+ * The facts of a message e-mail line in processing for this worker (0434, messaging.message_notification_context):
+ * the skip it already knows (recipient left or inactive, the thread read meanwhile), the conversation,
+ * channel, stage and code of the line, the recipient's language, the author's role and name (RG5), the
+ * campaign title, the introduction reference and the messages waiting. null: the message no longer matches
+ * the line. Never a character of a message, an address nor an amount (RG90).
+ */
+export async function readMessageNotificationFacts(
+  tx: Transaction,
+  lineId: string,
+  worker: string,
+): Promise<MessageNotificationFacts | null> {
+  const rows = await tx.execute<{
+    skip_reason: string | null;
+    conversation_id: string;
+    channel: string;
+    stage: string;
+    email_code: string;
+    locale: string;
+    author_role: string;
+    author_name: string | null;
+    campaign_title: string | null;
+    campaign_reference: string | null;
+    introduction_reference: string;
+    pending_count: number;
+  }>(
+    sql`select skip_reason, conversation_id::text as conversation_id, channel, stage, email_code,
+               locale, author_role, author_name, campaign_title, campaign_reference,
+               introduction_reference, pending_count
+          from messaging.message_notification_context(${lineId}::bigint, ${worker}::text)`,
+  );
+  const row = rows[0];
+  return row === undefined
+    ? null
+    : {
+        skipReason: row.skip_reason,
+        conversationId: row.conversation_id,
+        channel: row.channel,
+        stage: row.stage,
+        emailCode: row.email_code,
+        locale: row.locale,
+        authorRole: row.author_role,
+        authorName: row.author_name,
+        campaignTitle: row.campaign_title,
+        campaignReference: row.campaign_reference,
+        introductionReference: row.introduction_reference,
+        pendingCount: Number(row.pending_count),
       };
 }
 

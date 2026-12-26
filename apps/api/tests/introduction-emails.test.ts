@@ -468,6 +468,7 @@ function connector(
         reads.push(`introduction:${claimed.id}`);
         return Promise.resolve(served);
       },
+      readMessageNotification: () => Promise.resolve(null),
     },
   ).transactional;
 }

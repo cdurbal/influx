@@ -264,6 +264,7 @@ function connectors(setup: Setup = {}): {
       },
       readCampaignDecision: () => Promise.resolve(null),
       readIntroductionEmail: () => Promise.resolve(null),
+      readMessageNotification: () => Promise.resolve(null),
       readCampaignAttributes: () => Promise.resolve(null),
       ...(setup.mapContact === undefined
         ? {}

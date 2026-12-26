@@ -15,6 +15,7 @@
 // existing line, so neither writes one; the journal line of a welcome e-mail is an insertion, whose
 // subject is the account (elevated.leads.drain_outbox).
 import type { BrevoIdsFromEnvironment } from "../../config/schema.ts";
+import type { MessageNotificationFacts } from "../conversations/message-email.ts";
 import type { IntroductionEmailFacts } from "../introductions/introduction-email.ts";
 import {
   withElevatedTransaction,
@@ -38,6 +39,7 @@ import {
   readBrevoVerificationEmail,
   readCreatorProfileAttributes,
   readIntroductionEmailFacts,
+  readMessageNotificationFacts,
   readVerifiedBadge,
   recoverStaleLines,
   startWorkerStep,
@@ -534,6 +536,36 @@ export async function readIntroductionEmailOf(
       requestId,
       async (tx) => {
         const facts = await readIntroductionEmailFacts(tx, line.id, worker);
+        return {
+          value: facts,
+          auditSubject:
+            facts === null ? null : line.subjectKey.slice("account:".length),
+        };
+      },
+    ),
+  );
+}
+
+/**
+ * The Brevo connector's read of the facts of a message e-mail (0434, message.notification and
+ * message.private_notification): the skip it knows, the thread and channel, the language, the author's
+ * role and name, the campaign title, the reference and the messages waiting, for a line in processing
+ * for this worker. It reads no address nor any text of a message (RG90); a read of names, its register
+ * line is on the recipient's account. Its own short transaction, closed before the call (G4).
+ */
+export async function readMessageNotificationOf(
+  database: WorkerDatabase,
+  requestId: string,
+  line: ClaimedLine,
+  worker: string,
+): Promise<MessageNotificationFacts | null> {
+  return translated(
+    withElevatedTransaction(
+      database,
+      "leads.drain_outbox",
+      requestId,
+      async (tx) => {
+        const facts = await readMessageNotificationFacts(tx, line.id, worker);
         return {
           value: facts,
           auditSubject:

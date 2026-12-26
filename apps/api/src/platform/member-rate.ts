@@ -71,6 +71,9 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/me/conversations/:id/messages": 120,
   "PUT /v1/me/conversations/:id/read": 120,
   "POST /v1/me/conversations/:id/messages": 30,
+  // L4F 04 (l4f/modele.md §6): the notice, read once per screen and acknowledged once per version
+  "GET /v1/me/supervision-notice": 60,
+  "POST /v1/me/supervision-notice/acknowledgement": 10,
   // L3G 09 (l3g/modele.md §8): the prefill of « Compatible creators » of an agent, a backoffice route
   // counted here like the others, before the session
   "POST /v1/bo/campaigns/:id/creator-prefill": 60,

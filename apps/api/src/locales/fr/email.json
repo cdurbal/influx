@@ -706,6 +706,62 @@
         }
       }
     },
+    "message": {
+      "reference": "Référence : {reference}",
+      "noText": "Le message n'est pas reproduit dans cet e-mail : lisez-le dans INFLUXX.",
+      "noReply": "Cet e-mail n'accepte pas de réponse : répondez depuis votre espace INFLUXX.",
+      "linkLead": "Votre conversation, dans votre espace INFLUXX :",
+      "linkLeadPrivate": "Votre échange avec INFLUXX, dans votre espace INFLUXX :",
+      "why": "un message vous attend dans l'une de vos conversations INFLUXX",
+      "supervision": "Rappel : cette conversation est suivie par votre commercial INFLUXX et peut être lue par d'autres agents INFLUXX, chaque lecture étant enregistrée.",
+      "supervisionPrivate": "Rappel : comme le reste de la conversation, cet échange est suivi par les agents INFLUXX qui la suivent et peut être lu par un autre agent INFLUXX dans les cas prévus, chaque lecture étant enregistrée.",
+      "common": {
+        "immediate": {
+          "subject": "{author} a écrit dans votre conversation — {reference}",
+          "preheader": "Un nouveau message vous attend dans votre conversation INFLUXX.",
+          "title": "Nouveau message dans votre conversation",
+          "intro": "{author} a écrit dans votre conversation à propos de la campagne {campaign}.",
+          "introNoCampaign": "{author} a écrit dans votre conversation."
+        },
+        "reminderOne": {
+          "subject": "Rappel : 1 message en attente — {reference}",
+          "preheader": "Un message de votre conversation INFLUXX attend toujours votre lecture.",
+          "title": "Un message attend votre lecture",
+          "intro": "Vous avez 1 message non lu de {author} dans votre conversation à propos de la campagne {campaign}.",
+          "introNoCampaign": "Vous avez 1 message non lu de {author} dans votre conversation."
+        },
+        "reminderMany": {
+          "subject": "Rappel : {count} messages en attente — {reference}",
+          "preheader": "Des messages de votre conversation INFLUXX attendent toujours votre lecture.",
+          "title": "Des messages attendent votre lecture",
+          "intro": "Vous avez {count} messages non lus dans votre conversation à propos de la campagne {campaign}, le dernier de {author}.",
+          "introNoCampaign": "Vous avez {count} messages non lus dans votre conversation, le dernier de {author}."
+        }
+      },
+      "private": {
+        "immediate": {
+          "subject": "{author} vous a écrit en privé — {reference}",
+          "preheader": "Un nouveau message vous attend dans votre espace INFLUXX.",
+          "title": "Nouveau message privé",
+          "intro": "{author} vous a écrit en privé à propos de la campagne {campaign}.",
+          "introNoCampaign": "{author} vous a écrit en privé."
+        },
+        "reminderOne": {
+          "subject": "Rappel : 1 message privé en attente — {reference}",
+          "preheader": "Un message privé attend toujours votre lecture dans INFLUXX.",
+          "title": "Un message privé attend votre lecture",
+          "intro": "Vous avez 1 message privé non lu de {author} à propos de la campagne {campaign}.",
+          "introNoCampaign": "Vous avez 1 message privé non lu de {author}."
+        },
+        "reminderMany": {
+          "subject": "Rappel : {count} messages privés en attente — {reference}",
+          "preheader": "Des messages privés attendent toujours votre lecture dans INFLUXX.",
+          "title": "Des messages privés attendent votre lecture",
+          "intro": "Vous avez {count} messages privés non lus à propos de la campagne {campaign}, le dernier de {author}.",
+          "introNoCampaign": "Vous avez {count} messages privés non lus, le dernier de {author}."
+        }
+      }
+    },
     "transactional": {
       "why": "Vous recevez cet e-mail parce que {reason}. Il ne s'agit pas d'un e-mail commercial."
     },
