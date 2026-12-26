@@ -105,6 +105,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4F-03 (L4F-R1, 11 cases): the member conversation routes, by channel
   // L4F-04 (L4F-R2): +2, the supervision notice routes and the e-mail of a sent message through the chain
   "db-tests/conversation-routes.test.ts": 13,
+  // L4F-09 (L4F-R3): T19 d) in both directions and T19 e) at the member routes
+  "db-tests/t19-member-routes.test.ts": 3,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

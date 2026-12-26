@@ -116,6 +116,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4f-message-notifications.test.ts",
     // L4F-03: the member conversation routes (committed fixtures, 11 cases), in shard 1 with the other L4 files
     "db-tests/conversation-routes.test.ts",
+    // L4F-09: T19 d) and e) at the member routes (committed fixtures, 3 cases), in shard 1 with the other L4 files
+    "db-tests/t19-member-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",
