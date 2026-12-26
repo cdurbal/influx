@@ -51,6 +51,12 @@ const CLASSES_JUSTIFIED: readonly string[] = [
   "public",
   "revealed",
   "internal",
+  // The spaces and the sides of the thread, passed to the builders of `thread-classes.ts`.
+  "common",
+  "private",
+  "self",
+  "other",
+  "agent",
 ];
 
 describe("G3i (b): the built CSS reads every KEO token through var()", () => {
