@@ -1,0 +1,163 @@
+// SQL of the conversations of a member (0433; jalons/l4f/modele.md §2, §3). Each statement runs in the
+// member's transaction, as influx_advertiser or influx_creator, which hold NO right on a table of
+// `messaging` but EXECUTE on five doors. The account, the role and the channels it reads are the
+// session's, never a parameter: the doors read them. Nothing is counted, ordered or judged here: the
+// unread counts, the order, the refusals a write would meet, the caps and the idempotency are the doors'.
+// Instants are rendered by the base, in ISO 8601 UTC with milliseconds.
+import { sql } from "drizzle-orm";
+import type { Transaction } from "../../db/index.ts";
+
+const ISO_UTC = 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"';
+
+export type ConversationRow = {
+  conversation_id: string;
+  introduction_id: string;
+  reference: string | null;
+  campaign_title: string | null;
+  other_party_name: string | null;
+  state: string;
+  last_activity_at: string;
+  unread_common: number;
+  unread_private: number;
+};
+
+/** messaging.list_my_conversations(): 30 rows at most, strictly before the key when one is given. */
+export async function callListMyConversations(
+  tx: Transaction,
+  before: { activityAt: string; conversationId: string } | null,
+): Promise<ConversationRow[]> {
+  const activityAt = before?.activityAt ?? null;
+  const conversationId = before?.conversationId ?? null;
+  const rows = await tx.execute<ConversationRow>(
+    sql`select c.conversation_id::text as conversation_id,
+               c.introduction_id::text as introduction_id,
+               c.reference, c.campaign_title, c.other_party_name,
+               c.state::text as state,
+               to_char(c.last_activity_at at time zone 'UTC', ${ISO_UTC}::text) as last_activity_at,
+               c.unread_common, c.unread_private
+          from messaging.list_my_conversations(
+                 ${activityAt}::timestamptz, ${conversationId}::uuid) c`,
+  );
+  return [...rows];
+}
+
+export type FrameRow = {
+  conversation_id: string;
+  introduction_id: string;
+  reference: string | null;
+  campaign_title: string | null;
+  revealed_at: string;
+  other_party_name: string | null;
+  owner_agent_first_name: string | null;
+  agent_first_names: string[];
+  state: string;
+  private_channel: string;
+  last_activity_at: string;
+  unread_common: number;
+  unread_private: number;
+  common_write_refusal: string | null;
+  private_write_refusal: string | null;
+  other_party_read_message_id: string | null;
+  notice_required: boolean;
+};
+
+/** messaging.read_my_conversation(): the frame, or the door's one refusal. */
+export async function callReadMyConversation(
+  tx: Transaction,
+  conversationId: string,
+): Promise<FrameRow | null> {
+  const rows = await tx.execute<FrameRow>(
+    sql`select f.conversation_id::text as conversation_id,
+               f.introduction_id::text as introduction_id,
+               f.reference, f.campaign_title,
+               to_char(f.revealed_at at time zone 'UTC', ${ISO_UTC}::text) as revealed_at,
+               f.other_party_name, f.owner_agent_first_name, to_jsonb(f.agent_first_names) as agent_first_names,
+               f.state::text as state, f.private_channel::text as private_channel,
+               to_char(f.last_activity_at at time zone 'UTC', ${ISO_UTC}::text) as last_activity_at,
+               f.unread_common, f.unread_private,
+               f.common_write_refusal, f.private_write_refusal,
+               f.other_party_read_message_id::text as other_party_read_message_id,
+               f.notice_required
+          from messaging.read_my_conversation(${conversationId}::uuid) f`,
+  );
+  return rows[0] ?? null;
+}
+
+export type MessageRow = {
+  message_id: string;
+  kind: string;
+  author: string | null;
+  agent_first_name: string | null;
+  body: string | null;
+  system_event_code: string | null;
+  system_params: unknown;
+  created_at: string;
+};
+
+export type MessagesArguments = {
+  conversationId: string;
+  channel: string;
+  after: string | null;
+  before: string | null;
+  limit: number;
+};
+
+/** messaging.read_channel_messages(): the page of a channel, in server order. */
+export async function callReadChannelMessages(
+  tx: Transaction,
+  args: MessagesArguments,
+): Promise<MessageRow[]> {
+  const rows = await tx.execute<MessageRow>(
+    sql`select m.message_id::text as message_id, m.kind::text as kind, m.author,
+               m.agent_first_name, m.body, m.system_event_code, m.system_params,
+               to_char(m.created_at at time zone 'UTC', ${ISO_UTC}::text) as created_at
+          from messaging.read_channel_messages(
+                 ${args.conversationId}::uuid,
+                 ${args.channel}::messaging.message_channel,
+                 ${args.after}::uuid, ${args.before}::uuid, ${args.limit}::integer) m`,
+  );
+  return [...rows];
+}
+
+/** messaging.mark_channel_read(): the cursor moves forward only; the answer is not served. */
+export async function callMarkChannelRead(
+  tx: Transaction,
+  conversationId: string,
+  channel: string,
+  messageId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select r.last_read_message_id
+          from messaging.mark_channel_read(
+                 ${conversationId}::uuid,
+                 ${channel}::messaging.message_channel,
+                 ${messageId}::uuid) r`,
+  );
+}
+
+export type SendRow = {
+  outcome: string;
+  message_id: string | null;
+  created_at: string | null;
+  retry_after_seconds: number | null;
+};
+
+/** messaging.send_message(): sent, replayed, or rate_limited (returned, never raised: modele §3). */
+export async function callSendMessage(
+  tx: Transaction,
+  conversationId: string,
+  channel: string,
+  body: string,
+  idempotencyKey: string,
+): Promise<SendRow | null> {
+  const rows = await tx.execute<SendRow>(
+    sql`select s.outcome, s.message_id::text as message_id,
+               to_char(s.created_at at time zone 'UTC', ${ISO_UTC}::text) as created_at,
+               s.retry_after_seconds
+          from messaging.send_message(
+                 ${conversationId}::uuid,
+                 ${channel}::messaging.message_channel,
+                 ${body}::text, ${idempotencyKey}::uuid) s`,
+  );
+  return rows[0] ?? null;
+}

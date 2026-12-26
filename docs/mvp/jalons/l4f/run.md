@@ -5,7 +5,7 @@
 | F | F.md | fondateur | — | — | — | fait | Fondateur : d'accord pour la recommandation des quatre questions. Q1 (b) report Lot 5 ; Q2 (a) espace privé ; Q3 (a) pas de sélecteur ; Q4 (a) lien unique |
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | Member doors read only the caller's visible channels; agents by first name, never sender_account_id; caps 20/300 from settings; no agent or admin read right |
 | 02 | 02.md | commit | opus | high | expert-database | fait | one line per recipient and channel, ids only, never to a party without the channel; key per cycle (TA8), one 24 h reminder; notice acknowledged by version |
-| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | 404 unique corps compris ; aucun calcul en Node |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | fait | 404 uniforme (canal interdit, fil d'autrui, inconnu), 429 retryAfterSeconds, no-store, aucun e-mail/tél/compte/montant; tout compteur par les portes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | e-mail sans texte ; lien du fil sans élargir le contrôle de sortie |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | budget e2e 3 s |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | budget e2e 5 s ; « À trois » sans trace d'aparté |

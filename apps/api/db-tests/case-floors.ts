@@ -102,6 +102,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4F-02 (L4F-T4 4 with TA8, L4F-T5 1, catalogue and T16 1): the message notifications by channel
   // and the supervision notice, 0434
   "db-tests/l4f-message-notifications.test.ts": 6,
+  // L4F-03 (L4F-R1, 11 cases): the member conversation routes, by channel
+  "db-tests/conversation-routes.test.ts": 11,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -198,7 +200,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 50,
+  "db-tests/t1-anonymisation.test.ts": 51,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

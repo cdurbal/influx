@@ -114,6 +114,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // other L4 files (L4F-01 had left its file out, EC-L4F-02-7)
     "db-tests/l4f-member-conversations.test.ts",
     "db-tests/l4f-message-notifications.test.ts",
+    // L4F-03: the member conversation routes (committed fixtures, 11 cases), in shard 1 with the other L4 files
+    "db-tests/conversation-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",
@@ -224,7 +226,7 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
   "2": [
     // RUD-03: a new file (committed fixtures, 11 cases, about 2 s locally), in shard 2 (RUD-01 and 02 in 1)
     "db-tests/rud-creator-record-route.test.ts",
-    // RUD-04: a new file (committed fixtures, 8 cases), in shard 2, the one with fewer files
+    // RUD-04: a new file (committed fixtures, 11 cases), in shard 2, the one with fewer files
     "db-tests/rud-identified-search-reads.test.ts",
     // RUD-05: a new file (committed fixtures, 13 cases), in shard 2
     "db-tests/rud-campaign-reads.test.ts",

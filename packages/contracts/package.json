@@ -29,6 +29,7 @@
     "./selection-requests": "./src/selection-requests.ts",
     "./introductions": "./src/introductions.ts",
     "./introduction-reveal": "./src/introduction-reveal.ts",
+    "./conversations": "./src/conversations.ts",
     "./verification": "./src/verification.ts",
     "./social": "./src/social.ts",
     "./backoffice-auth": "./src/backoffice-auth.ts",

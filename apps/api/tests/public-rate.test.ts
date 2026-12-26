@@ -113,6 +113,12 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/me/introductions/:id/acceptance",
   "POST /v1/me/introductions/:id/decline",
   "GET /v1/me/introductions/:id/revealed",
+  // L4F 03: the conversations of a member, polled, read-marked and written to
+  "GET /v1/me/conversations",
+  "GET /v1/me/conversations/:id",
+  "GET /v1/me/conversations/:id/messages",
+  "PUT /v1/me/conversations/:id/read",
+  "POST /v1/me/conversations/:id/messages",
   "GET /v1/me/creator-profile",
   "PATCH /v1/me/creator-profile",
   "GET /v1/me/creator-profile/networks",

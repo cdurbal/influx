@@ -64,6 +64,13 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "POST /v1/me/introductions/:id/acceptance": 10,
   "POST /v1/me/introductions/:id/decline": 10,
   "GET /v1/me/introductions/:id/revealed": 60,
+  // L4F 03 (l4f/modele.md §1): the polling of a thread (a channel every 5 s, the conversation every 15 s, the
+  // list every 30 s), the read cursor and the send; the caps of the account are in base (20 a minute, 300 a day)
+  "GET /v1/me/conversations": 60,
+  "GET /v1/me/conversations/:id": 60,
+  "GET /v1/me/conversations/:id/messages": 120,
+  "PUT /v1/me/conversations/:id/read": 120,
+  "POST /v1/me/conversations/:id/messages": 30,
   // L3G 09 (l3g/modele.md §8): the prefill of « Compatible creators » of an agent, a backoffice route
   // counted here like the others, before the session
   "POST /v1/bo/campaigns/:id/creator-prefill": 60,

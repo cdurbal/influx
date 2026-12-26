@@ -4247,6 +4247,21 @@ describe("L4E 03, 04: the proposal routes join the sweeps", () => {
   });
 });
 
+describe("L4F 03: the conversation routes join the sweeps", () => {
+  it("T1.2: the list, the frame, a channel's messages, the read cursor and the send are in the inventory the sweeps walk, their secrets held by conversation-routes", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of [
+      "GET /v1/me/conversations",
+      "GET /v1/me/conversations/:id",
+      "GET /v1/me/conversations/:id/messages",
+      "PUT /v1/me/conversations/:id/read",
+      "POST /v1/me/conversations/:id/messages",
+    ]) {
+      expect(swept, route).toContain(route);
+    }
+  });
+});
+
 describe("T1.3, T1.6 after the reveal at the route (L4D-06): GET /v1/me/introductions/:id/revealed", () => {
   it("joins the inventory the sweeps walk, with the invitation and the two acts", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);
