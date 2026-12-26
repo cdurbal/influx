@@ -56,7 +56,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/journey-route.test.ts": 17,
   "tests/leads-drain.test.ts": 36,
   "tests/leads-start-check.test.ts": 8,
-  "tests/legal-manifest.test.ts": 8,
+  "tests/legal-manifest.test.ts": 9,
   "tests/log-lines.test.ts": 3,
   // SAA-04 (SAA-T4): +4 social OAuth/PKCE redaction T13 cases
   "tests/logger.test.ts": 52,

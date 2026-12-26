@@ -118,7 +118,7 @@ describe("the manifest", () => {
 
   it("refuses a malformed path", () => {
     expect(() =>
-      latestPublications({ "legal/supervision_notice/fr/a.md": SHA("1") }),
+      latestPublications({ "legal/unknown_document/fr/a.md": SHA("1") }),
     ).toThrow(/malformed path/);
   });
 

@@ -14,13 +14,14 @@ import {
   LEGAL_CONTENT_ROOT,
   LEGAL_MANIFEST_FILE,
   LOCAL_SEED_DRAFTS,
+  LOCAL_SEED_PUBLICATIONS,
   readManifest,
   type PublicationRequest,
   type PublishedFile,
 } from "../scripts/terms-publication.ts";
 
 const URI_PATTERN =
-  /^legal\/(?:terms_of_service|privacy_policy|cookie_policy)\/(?:fr|en)\/[0-9A-Za-z._-]{1,40}\.md$/;
+  /^legal\/(?:terms_of_service|privacy_policy|cookie_policy|supervision_notice)\/(?:fr|en)\/[0-9A-Za-z._-]{1,40}\.md$/;
 
 const manifest = readManifest();
 
@@ -60,6 +61,41 @@ describe("legal/published.json (21 EC-62)", () => {
       const prefix = `legal/${draft.document}/${draft.locale}/`;
       const ofPair = uris.filter((uri) => uri.startsWith(prefix));
       expect(ofPair.at(-1)).toBe(`${prefix}${draft.label}.md`);
+    }
+  });
+
+  it("publishes the supervision notice with them, in both languages, and keeps it out of the public drafts (l4f/modele.md §6)", () => {
+    expect(LOCAL_SEED_PUBLICATIONS).toHaveLength(8);
+    const notices = LOCAL_SEED_PUBLICATIONS.filter(
+      (request) => request.document === "supervision_notice",
+    );
+    expect(notices.map((request) => request.locale).sort()).toEqual([
+      "en",
+      "fr",
+    ]);
+    expect(
+      LOCAL_SEED_DRAFTS.some(
+        (request) => String(request.document) === "supervision_notice",
+      ),
+    ).toBe(false);
+    for (const notice of notices) {
+      expect(notice.label).toBe("2026-12-v1");
+      const text = readFileSync(
+        path.join(
+          LEGAL_CONTENT_ROOT,
+          "legal",
+          "supervision_notice",
+          notice.locale,
+          `${notice.label}.md`,
+        ),
+        "utf8",
+      );
+      // 12 RG103 and RG141: seven points; RG142: none of the forbidden words (the name of the
+      // « politique de confidentialité » of RG103 point 4 is no promise of confidentiality)
+      expect(text.match(/^[1-7]\. /gm), notice.locale).toHaveLength(7);
+      expect(text, notice.locale).not.toMatch(
+        /confidentiel|seuls vous et|secret|strictement priv|preuve l[ée]gale|horodatage certifi|valeur probante|confidential\b|only you and|legal proof|certified time/i,
+      );
     }
   });
 

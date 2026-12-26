@@ -16,7 +16,7 @@
 import { uiLocaleSchema, type UiLocale } from "@influx/contracts/auth";
 import {
   MAX_TERMS_CONTENT_LENGTH,
-  publicDocumentSchema,
+  PUBLIC_DOCUMENTS,
   TERMS_VERSION_LABEL_PATTERN,
   type PublicDocument,
 } from "@influx/contracts/terms";
@@ -41,9 +41,30 @@ export const LEGAL_MANIFEST_FILE = path.join(
   "published.json",
 );
 
+/**
+ * The documents published from legal/: the public ones, and the supervision notice read by a
+ * member before its first message (l4f/modele.md §6, 0434; 12 RG103), never served publicly.
+ */
+export const PUBLISHED_DOCUMENTS = [
+  ...PUBLIC_DOCUMENTS,
+  "supervision_notice",
+] as const;
+export type PublishedDocument = (typeof PUBLISHED_DOCUMENTS)[number];
+
+/** `value` when it names a published document, null otherwise. */
+export function publishedDocumentOf(value: unknown): PublishedDocument | null {
+  return PUBLISHED_DOCUMENTS.find((document) => document === value) ?? null;
+}
+
+function isPublicDocument(
+  document: PublishedDocument,
+): document is PublicDocument {
+  return document !== "supervision_notice";
+}
+
 /** A content_uri of the manifest: the document, the language and the label. */
 const CONTENT_URI_PATTERN =
-  /^legal\/(terms_of_service|privacy_policy|cookie_policy)\/(fr|en)\/([0-9A-Za-z._-]{1,40})\.md$/;
+  /^legal\/(terms_of_service|privacy_policy|cookie_policy|supervision_notice)\/(fr|en)\/([0-9A-Za-z._-]{1,40})\.md$/;
 
 export type Manifest = Record<string, string>;
 
@@ -51,16 +72,23 @@ export type Manifest = Record<string, string>;
 type MigrationSql = ReturnType<typeof connectAsMigrationRole>;
 
 /** 0005 terms_versions_acceptance_by_kind: the terms are accepted, the others are informative. */
-const REQUIRES_ACCEPTANCE: Readonly<Record<PublicDocument, boolean>> = {
+const REQUIRES_ACCEPTANCE: Readonly<Record<PublishedDocument, boolean>> = {
   terms_of_service: true,
   privacy_policy: false,
   cookie_policy: false,
+  // 12 RG104: an acknowledgement, never a consent
+  supervision_notice: false,
 };
 
 export type PublicationRequest = {
-  document: PublicDocument;
+  document: PublishedDocument;
   locale: UiLocale;
   label: string;
+};
+
+/** A request of a public document (GET /v1/terms/current serves it). */
+export type PublicPublicationRequest = PublicationRequest & {
+  document: PublicDocument;
 };
 
 export type PublishedFile = {
@@ -75,7 +103,7 @@ export type PublishedFile = {
 
 /** The one place where the path of a text is built. */
 export function legalContentUri(
-  document: PublicDocument,
+  document: PublishedDocument,
   locale: UiLocale,
   versionLabel: string,
 ): string {
@@ -179,7 +207,10 @@ export function latestPublications(
     if (match === null) {
       throw new Error(`legal/published.json: malformed path ${uri}`);
     }
-    const document = publicDocumentSchema.parse(match[1]);
+    const document = publishedDocumentOf(match[1]);
+    if (document === null) {
+      throw new Error(`legal/published.json: malformed path ${uri}`);
+    }
     const locale = uiLocaleSchema.parse(match[2]);
     const label = match[3] ?? "";
     // Deleted then set again: a (document, locale) takes the place of its last entry.
@@ -308,10 +339,20 @@ export async function publishTermsVersion(
 
 /**
  * The versions the local demo seed and the CI step of staging publish: the last entry of
- * legal/published.json per (document, locale).
+ * legal/published.json per (document, locale), the supervision notice included.
  */
-export const LOCAL_SEED_DRAFTS: readonly PublicationRequest[] =
+export const LOCAL_SEED_PUBLICATIONS: readonly PublicationRequest[] =
   latestPublications(readManifest());
+
+/**
+ * The public documents of LOCAL_SEED_PUBLICATIONS, which the database tests put in force: the
+ * supervision notice stays out, a test of a conversation publishes its own (l4f/modele.md §6).
+ */
+export const LOCAL_SEED_DRAFTS: readonly PublicPublicationRequest[] =
+  LOCAL_SEED_PUBLICATIONS.filter(
+    (request): request is PublicPublicationRequest =>
+      isPublicDocument(request.document),
+  );
 
 /**
  * Publishes `request`, or fills its text when it was published without, unless it is already

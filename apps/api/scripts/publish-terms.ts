@@ -1,6 +1,7 @@
 // `pnpm --filter @influx/api db:publish-terms -- --document=<kind> --locale=<fr|en> --label=<label>
 // [--target=local|staging|production --confirm=<project ref>]`: publishes one version of a public
-// document (docs/mvp/21 EC-62 and its amendment; 05 RG23 to RG29), its exact text included. On a
+// document (docs/mvp/21 EC-62 and its amendment; 05 RG23 to RG29) or of the supervision notice
+// (l4f/modele.md §6, 12 RG103), its exact text included. On a
 // label published WITHOUT its text (before 0109), fills the text instead. The transaction and the
 // manifest: terms-publication.ts.
 //
@@ -29,10 +30,7 @@
 // published with its text; on staging or production, a file that is not committed as it is. On the
 // local stack an uncommitted file is published with a warning: commit it with the manifest.
 import { uiLocaleSchema } from "@influx/contracts/auth";
-import {
-  publicDocumentSchema,
-  TERMS_VERSION_LABEL_PATTERN,
-} from "@influx/contracts/terms";
+import { TERMS_VERSION_LABEL_PATTERN } from "@influx/contracts/terms";
 import { connectAsMigrationRole, requireLocalStack } from "@influx/test-kit/db";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -51,7 +49,8 @@ import {
   assertMatchesManifest,
   assertReadyForProduction,
   LEGAL_CONTENT_ROOT,
-  LOCAL_SEED_DRAFTS,
+  LOCAL_SEED_PUBLICATIONS,
+  publishedDocumentOf,
   publishedFileOf,
   publishTermsVersion,
   readManifest,
@@ -63,7 +62,8 @@ import {
 const REPOSITORY_ROOT = path.resolve(LEGAL_CONTENT_ROOT, "..", "..");
 
 const USAGE =
-  "usage: --document=terms_of_service|privacy_policy|cookie_policy --locale=fr|en " +
+  "usage: --document=terms_of_service|privacy_policy|cookie_policy|supervision_notice " +
+  "--locale=fr|en " +
   "--label=<[0-9A-Za-z._-]{1,40}> [--target=local|staging|production --confirm=<ref>], " +
   "or --latest [--target=local|staging|production --confirm=<ref>]";
 
@@ -131,19 +131,19 @@ function requestsOf(): readonly PublicationRequest[] {
     if (values.document !== undefined || values.locale !== undefined) {
       throw new Error(USAGE);
     }
-    return LOCAL_SEED_DRAFTS;
+    return LOCAL_SEED_PUBLICATIONS;
   }
-  const document = publicDocumentSchema.safeParse(values.document);
+  const document = publishedDocumentOf(values.document);
   const locale = uiLocaleSchema.safeParse(values.locale);
   const label = values.label ?? "";
   if (
-    !document.success ||
+    document === null ||
     !locale.success ||
     !TERMS_VERSION_LABEL_PATTERN.test(label)
   ) {
     throw new Error(USAGE);
   }
-  return [{ document: document.data, locale: locale.data, label }];
+  return [{ document, locale: locale.data, label }];
 }
 
 // Every file is read and checked before the database is reached.

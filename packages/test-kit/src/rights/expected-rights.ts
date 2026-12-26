@@ -9142,18 +9142,18 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_intro_owner|column|matching.introduction_emails.${column}|INSERT,SELECT`,
   ),
   "influx_intro_owner|schema|leads|USAGE",
-  ...[
-    "event_id",
-    "event_type",
-    "destination",
-    "subject_key",
-    "priority",
-    "payload",
-    "idempotency_key",
-  ].map(
+  ...["event_id", "event_type", "subject_key", "priority"].map(
     (column) =>
       `influx_intro_owner|column|leads.outbox_events.${column}|INSERT`,
   ),
+  // the INSERT of 0428 on destination, payload and idempotency_key became INSERT,SELECT with 0434
+  // (the reminders and the context of a message e-mail), which adds available_at and created_at
+  ...["destination", "payload", "idempotency_key"].map(
+    (column) =>
+      `influx_intro_owner|column|leads.outbox_events.${column}|INSERT,SELECT`,
+  ),
+  "influx_intro_owner|column|leads.outbox_events.available_at|INSERT",
+  "influx_intro_owner|column|leads.outbox_events.created_at|SELECT",
   "influx_intro_owner|column|leads.outbox_events.id|SELECT",
   // the SELECT of 0406 on introductions.owner_agent_id became INSERT,SELECT with 0407
   // the SELECT of 0406 on identity_revealed_at became SELECT,UPDATE with 0408 (the reveal)
@@ -9914,6 +9914,34 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.messages.sender_account_id|INSERT,SELECT",
     "messaging.messages.sender_role|INSERT,SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0434 (L4F line 02, l4f/modele.md §4, §6): the members read and acknowledge the notice through two
+  // doors, the worker reads the facts of a message e-mail and runs the reminders (USAGE on messaging,
+  // nothing on a table); the owner queues its lines, reads the text of the notice and purges the send
+  // keys older than 24 h; nothing for an agent
+  ...[
+    "messaging.acknowledge_supervision_notice(uuid)",
+    "messaging.read_supervision_notice()",
+  ].flatMap((name) => [
+    `influx_advertiser|function|${name}|EXECUTE`,
+    `influx_creator|function|${name}|EXECUTE`,
+  ]),
+  "influx_worker|schema|messaging|USAGE",
+  ...[
+    "messaging.message_notification_context(bigint,text)",
+    "messaging.send_message_reminders(uuid,smallint)",
+  ].map((name) => `influx_worker|function|${name}|EXECUTE`),
+  ...[
+    "messaging.acknowledge_supervision_notice(uuid)",
+    "messaging.message_notification_context(bigint,text)",
+    "messaging.message_notification_cycle(uuid,uuid,messaging.message_channel)",
+    "messaging.notify_member_message()",
+    "messaging.queue_message_notification(uuid,uuid,uuid,messaging.message_channel,text)",
+    "messaging.read_supervision_notice()",
+    "messaging.send_message_reminders(uuid,smallint)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  "influx_intro_owner|column|identity.terms_versions.content|SELECT",
+  "influx_intro_owner|column|messaging.message_send_keys.created_at|SELECT",
+  "influx_intro_owner|table|messaging.message_send_keys|DELETE",
 ];
 
 /**
@@ -10728,4 +10756,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.send_message(uuid,messaging.message_channel,text,uuid)":
     "influx_intro_owner",
   "messaging.message_cap_alerts()": "influx_intro_owner",
+  // 0434 (L4F line 02): the trigger of the message e-mails, their context and reminders, the notice
+  "messaging.notify_member_message()": "influx_intro_owner",
+  "messaging.message_notification_context(bigint,text)": "influx_intro_owner",
+  "messaging.send_message_reminders(uuid,smallint)": "influx_intro_owner",
+  "messaging.read_supervision_notice()": "influx_intro_owner",
+  "messaging.acknowledge_supervision_notice(uuid)": "influx_intro_owner",
 };

@@ -2073,6 +2073,7 @@ export const messages = {
           application_draft_purge: "Purge des brouillons de candidature",
           introduction_acceptance_deadlines:
             "Relances et expiration des mises en relation",
+          message_reminders: "Rappels des messages non lus",
         },
         outcomes: {
           succeeded: "réussie",
