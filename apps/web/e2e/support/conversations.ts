@@ -5,6 +5,8 @@
 // (db-tests/l4f-member-conversations.test.ts). `removeConversationsOf` takes everything away, with the introductions.
 import { randomInt, randomUUID } from "node:crypto";
 import { connectAsLocalSuperuser } from "@influx/test-kit/db";
+import type { Page } from "@playwright/test";
+import { WEB_ORIGIN } from "./servers";
 
 export type Channel = "common" | "advertiser_private" | "creator_private";
 export type Author = "advertiser" | "creator" | "agent";
@@ -335,5 +337,35 @@ export async function bodiesOf(
     return rows.map((row) => row.body);
   } finally {
     await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * Takes note of the supervision notice in force for the member signed in on `page`, the way « J'ai compris » does
+ * (POST of the version, idempotent): a journey that is not about the notice writes without the screen in front of the
+ * field. The CI publishes the texts in force (`db:publish-terms --latest`), so a notice is due there; on a workstation
+ * none may be, and nothing is then done. The journey of the notice itself (L4F-S4) does not call it.
+ */
+export async function takeNoteOfSupervisionNotice(page: Page): Promise<void> {
+  const served = await page.request.get("/api/v1/me/supervision-notice");
+  if (served.status() !== 200) {
+    throw new Error(`supervision notice not readable: ${served.status()}`);
+  }
+  const body = (await served.json()) as {
+    required: boolean;
+    version: { versionId: string } | null;
+  };
+  if (!body.required || body.version === null) {
+    return;
+  }
+  const taken = await page.request.post(
+    "/api/v1/me/supervision-notice/acknowledgement",
+    {
+      headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
+      data: { versionId: body.version.versionId },
+    },
+  );
+  if (taken.status() !== 204) {
+    throw new Error(`supervision notice not acknowledged: ${taken.status()}`);
   }
 }
