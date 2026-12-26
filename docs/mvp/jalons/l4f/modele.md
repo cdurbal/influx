@@ -47,13 +47,13 @@ lit, la politique écarte le canal invisible avant tout calcul.
 référence, langue, nombre en attente.
 - Rappel : tâche horaire `message_reminders` (`periodic.ts`), 200 par appel, immédiat vieux de 24 h sans lecture ;
   puis purge des clés.
-- Lien unique, forme exacte (D130, sous réserve de Q4) :
+- Lien unique, forme exacte (D130 étendue à `message.*`, Q4 (a) confirmée par le fondateur le 2026-12-26) :
   `{origine}/{fr|en}/{mises-en-relation|introductions}/conversations/{id}[/{prive|private}]`.
 
 **Motif.** Un endroit pour tout auteur (L4G hérite) ; le délai épargne un e-mail par message.
 
 ## 5. Préférence immédiat ou récapitulatif
-**Décision.** Q1 ; recommandé : report au Lot 5 avec le récapitulatif des agents (RG95).
+**Décision.** Q1 (fondateur, 2026-12-26, (b)) : report au Lot 5 avec le récapitulatif des agents (RG95).
 **Motif.** `17` §6.5 refuse des préférences par type, non une cadence ; l'heure du récapitulatif n'est pas écrite ;
 RG93 borne déjà les envois.
 

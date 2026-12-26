@@ -405,7 +405,7 @@
 | 695 | 43 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
 | 738 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
 | 763 | 36 | Cas limites | RG8–RG109 |
-| 799 | 231 | Critères d'acceptation | RG103 |
+| 799 | 231 | Critères d'acceptation | RG93–RG103 |
 | 1030 | 78 | Impacts | RG17–RG104 |
 | 1108 | 24 | Hors périmètre | RG28–RG32 |
 | 1132 | 23 | Questions ouvertes | RG22–RG103 |

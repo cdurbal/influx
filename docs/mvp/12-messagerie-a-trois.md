@@ -996,7 +996,7 @@ arrive, *alors* un e-mail immédiat repart : le cycle est réarmé.
 message est enregistré et visible dans le fil, la notification reste en file, et son échec définitif
 apparaît au backoffice avec une action de rejeu.
 
-**CA52** — *Étant donné* un membre ayant une conversation active, *quand* il ouvre ses préférences,
+**CA52 (reporté au Lot 5 avec le récapitulatif des agents, RG95 ; fondateur, 2026-12-26 : au Lot 4, immédiat seul, borné par RG93)** — *Étant donné* un membre ayant une conversation active, *quand* il ouvre ses préférences,
 *alors* il peut choisir entre notification immédiate et récapitulatif quotidien, et **aucune option ne
 lui permet de couper** les notifications de messagerie.
 
