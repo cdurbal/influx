@@ -7,11 +7,13 @@ import {
   conversationResponseSchema,
   messagesResponseSchema,
   sentMessageResponseSchema,
+  supervisionNoticeResponseSchema,
   type ConversationListResponse,
   type ConversationResponse,
   type MessageChannel,
   type MessagesResponse,
   type SentMessageResponse,
+  type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 
@@ -93,5 +95,28 @@ export function sendChannelMessage(
     `${CONVERSATIONS_PATH}/${conversationId}/messages`,
     sentMessageResponseSchema,
     { channel, body, idempotencyKey },
+  );
+}
+
+/** The supervision notice in force, and whether this account still has to take note of it (RG103, RG104). */
+export function readSupervisionNotice(): Promise<
+  RelayResult<SupervisionNoticeResponse>
+> {
+  return callRelay(
+    "GET",
+    "/v1/me/supervision-notice",
+    supervisionNoticeResponseSchema,
+  );
+}
+
+/** The taking note of a version: no checkbox, no refusal, only the version read; idempotent (204). */
+export function acknowledgeSupervisionNotice(
+  versionId: string,
+): Promise<RelayResult<undefined>> {
+  return callRelay(
+    "POST",
+    "/v1/me/supervision-notice/acknowledgement",
+    noBodySchema,
+    { versionId },
   );
 }

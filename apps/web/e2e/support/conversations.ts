@@ -208,3 +208,69 @@ export async function pauseConversation(
     await sql.end({ timeout: 1 });
   }
 }
+
+/** The text of a notice of supervision to publish, per language: a heading, then numbered points (as apps/api/legal holds them). */
+export type NoticeTexts = Record<"fr" | "en", string>;
+
+/**
+ * Puts a supervision notice in force in the local stack, the way the publication of the legal texts does (0109): the
+ * version in force is ended, one row per language is inserted. Without one, nothing is due before the first message
+ * (EC-L4F-01-2). The returned function takes it away and puts the former one back; the journey calls it in `finally`.
+ */
+export async function publishSupervisionNotice(
+  label: string,
+  texts: NoticeTexts,
+): Promise<() => Promise<void>> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  const published: string[] = [];
+  const ended: string[] = [];
+  try {
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      const open = await tx<{ id: string }[]>`
+        update identity.terms_versions
+           set effective_to = greatest(effective_from + interval '1 second', now())
+         where document_kind = 'supervision_notice' and effective_to is null
+        returning id::text`;
+      ended.push(...open.map((row) => row.id));
+      for (const locale of ["fr", "en"] as const) {
+        const [row] = await tx.unsafe<{ id: string }[]>(
+          "insert into identity.terms_versions " +
+            "(document_kind, locale, version_label, content_uri, content_hash, requires_acceptance, " +
+            " published_at, effective_from, effective_to, content) " +
+            "values ('supervision_notice', $1, $2, $3, sha256(convert_to($4, 'UTF8')), false, " +
+            "        now() - interval '1 day', now() - interval '1 day', null, $4) returning id::text",
+          [
+            locale,
+            label,
+            `legal/supervision_notice/${locale}/${label}.md`,
+            texts[locale],
+          ],
+        );
+        if (row === undefined) {
+          throw new Error("notice not published");
+        }
+        published.push(row.id);
+      }
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+  return async () => {
+    const back = connectAsLocalSuperuser({ max: 1 });
+    try {
+      await back.begin(async (tx) => {
+        await tx`set local session_replication_role = replica`;
+        await tx`
+          delete from identity.terms_acceptances
+           where terms_version_id = any(${published}::uuid[])`;
+        await tx`delete from identity.terms_versions where id = any(${published}::uuid[])`;
+        await tx`
+          update identity.terms_versions set effective_to = null
+           where id = any(${ended}::uuid[])`;
+      });
+    } finally {
+      await back.end({ timeout: 1 });
+    }
+  };
+}

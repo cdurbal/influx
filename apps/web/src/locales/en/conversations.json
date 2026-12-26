@@ -71,10 +71,7 @@
     },
     "supervision": {
       "text": "This conversation is followed by INFLUXX. A sales representative takes part in it; another agent may read it. Every reading is time-stamped.",
-      "open": "Details",
-      "close": "Hide the details",
-      "openLabel": "See the details of the supervision",
-      "title": "What you should know",
+      "open": "Who can read this?",
       "points": {
         "one": "A named INFLUXX sales representative takes part in this conversation at all times.",
         "two": "Another INFLUXX agent may read it, notably in case of absence, a report or a dispute.",
@@ -86,8 +83,7 @@
     "privateBanner": {
       "text": "Private conversation with INFLUXX. {other} can't see these messages.",
       "followedBy": "Followed by: {agents}",
-      "open": "Who can read this conversation?",
-      "close": "Hide",
+      "open": "Who can read this?",
       "points": {
         "one": "The INFLUXX agents who follow this conversation read this exchange. {other} cannot see it.",
         "two": "Another INFLUXX agent may read it in the cases provided for; every reading is recorded.",
@@ -208,6 +204,16 @@
         "missing": "This conversation is no longer available. Your text is kept.",
         "failed": "The message could not be sent. Your text is kept; try again."
       }
+    },
+    "who": {
+      "title": "Who can read this?",
+      "close": "Close"
     }
+  },
+  "notice": {
+    "title": "Before your first message",
+    "acknowledge": "I understand",
+    "acknowledging": "Saving…",
+    "failed": "We could not record that you have read this. Please try again."
   }
 }

@@ -71,10 +71,7 @@
     },
     "supervision": {
       "text": "Conversation suivie par INFLUXX. Un commercial y participe ; un autre agent peut la lire. Chaque lecture est horodatée.",
-      "open": "Détail",
-      "close": "Masquer le détail",
-      "openLabel": "Voir le détail de la supervision",
-      "title": "Ce que vous devez savoir",
+      "open": "Qui peut lire ?",
       "points": {
         "one": "Un commercial INFLUXX nommé participe en permanence à cette conversation.",
         "two": "Un autre agent INFLUXX peut la lire, notamment en cas d'absence, de signalement ou de litige.",
@@ -86,8 +83,7 @@
     "privateBanner": {
       "text": "Échange privé avec INFLUXX. {other} ne voit pas ces messages.",
       "followedBy": "Suivi par : {agents}",
-      "open": "Qui peut lire cet échange ?",
-      "close": "Masquer",
+      "open": "Qui peut lire ?",
       "points": {
         "one": "Les agents INFLUXX qui suivent cette conversation lisent cet échange. {other} ne le voit pas.",
         "two": "Un autre agent INFLUXX peut le lire dans les cas prévus ; chaque lecture est enregistrée.",
@@ -208,6 +204,16 @@
         "missing": "Cette conversation n'est plus disponible. Votre texte est gardé.",
         "failed": "Le message n'a pas pu être envoyé. Votre texte est gardé ; réessayez."
       }
+    },
+    "who": {
+      "title": "Qui peut lire ?",
+      "close": "Fermer"
     }
+  },
+  "notice": {
+    "title": "Avant votre premier message",
+    "acknowledge": "J'ai compris",
+    "acknowledging": "Enregistrement…",
+    "failed": "Votre prise de connaissance n'a pas pu être enregistrée. Réessayez."
   }
 }

@@ -1,10 +1,10 @@
 "use client";
 
 // A thread in its two spaces (docs/mvp/12 RG5 to RG7, RG14, RG28, RG31, RG32, RG41, RG53, RG54, RG123, RG129, RG141;
-// 17 §4.7; 20 §7; D45 to D48, D78, D112; jalons/l4f line 06): the permanent header, the line of supervision, the
+// 17 §4.7; 20 §7; D45 to D48, D78, D112; jalons/l4f line 06 and 08): the permanent header, the line of supervision, the
 // selector « À trois » / « INFLUXX · en privé », the bubbles, the encarts. The page is the address of one space, the
 // selector moves between them without leaving the screen. The frame and the messages are the API's (use-thread.ts,
-// thread-view.ts); nothing is decided or counted here. The writing zone is line 07's, the information screen line 08's.
+// thread-view.ts); nothing is decided or counted here. The writing zone is line 07's, the information screen and « Qui peut lire ? » line 08's.
 import type { ConversationFrame } from "@influx/contracts/conversations";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -49,7 +49,6 @@ import {
   THREAD_BUBBLE_HEAD_CLASSES,
   THREAD_DAY_CLASSES,
   THREAD_DRAFT_MARK_CLASSES,
-  THREAD_DETAIL_CLASSES,
   THREAD_EMPTY_CLASSES,
   THREAD_FACTS_CLASSES,
   THREAD_ICON_CLASSES,
@@ -88,11 +87,12 @@ import {
   type Viewer,
 } from "./thread-view";
 import { useChannelMessages, useThreadFrame } from "./use-thread";
+import { useSupervisionNotice } from "./use-supervision-notice";
+import { SupervisionNotice } from "./SupervisionNotice";
+import { WhoCanRead } from "./WhoCanRead";
 import { usePartySheet } from "./use-party-sheet";
 
 const PANEL_ID = "thread-panel";
-const SUPERVISION_ID = "thread-supervision";
-const WHO_ID = "thread-who";
 const SHEET_ID = "thread-sheet";
 
 function tabIdOf(space: ConversationSpace): string {
@@ -211,13 +211,20 @@ function Thread({
   const announce = useAnnouncer();
   const viewer: Viewer = me.role === "advertiser" ? "advertiser" : "creator";
   const [space, setSpace] = useState<ConversationSpace>(initialSpace);
-  const [supervisionOpen, setSupervisionOpen] = useState(false);
-  const [whoOpen, setWhoOpen] = useState(false);
+  // « Qui peut lire ? »: the dialog of the space it was asked from, none while closed
+  const [whoOpen, setWhoOpen] = useState<ConversationSpace | null>(null);
+  const notice = useSupervisionNotice();
+  const { reload: reloadNotice } = notice;
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const other = otherPartyOf(frame, viewer, say);
   const agents = agentsLineOf(frame, say, words.list);
-  const composer = useComposer(id, refresh);
+  const onRefused = useCallback(() => {
+    // a refusal says the state changed (RG39): the frame is read again, and whether the notice is due with it
+    refresh();
+    reloadNotice();
+  }, [refresh, reloadNotice]);
+  const composer = useComposer(id, onRefused);
   const tabs = tabsOf(frame, draftFlagsOf(composer.drafts), say);
 
   const select = (next: ConversationSpace, focus: boolean) => {
@@ -299,34 +306,16 @@ function Thread({
           data-thread-supervision=""
           action={
             <ActionLink
-              aria-expanded={supervisionOpen}
-              aria-controls={SUPERVISION_ID}
-              aria-label={t("supervision.openLabel")}
-              onClick={() => setSupervisionOpen((open) => !open)}
+              aria-haspopup="dialog"
+              onClick={() => setWhoOpen("common")}
               data-thread-supervision-toggle=""
             >
-              {t(supervisionOpen ? "supervision.close" : "supervision.open")}
+              {t("supervision.open")}
             </ActionLink>
           }
         >
           {t("supervision.text")}
         </Notice>
-        {supervisionOpen ? (
-          <div
-            id={SUPERVISION_ID}
-            className={THREAD_DETAIL_CLASSES}
-            data-thread-supervision-detail=""
-          >
-            <p className="font-semibold text-text-primary">
-              {t("supervision.title")}
-            </p>
-            <ol className="list-decimal pl-5">
-              {(["one", "two", "three", "four", "five"] as const).map((n) => (
-                <li key={n}>{t(`supervision.points.${n}`)}</li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
       </div>
       <div
         role="tablist"
@@ -398,27 +387,13 @@ function Thread({
             </p>
             <div>
               <ActionLink
-                aria-expanded={whoOpen}
-                aria-controls={WHO_ID}
-                onClick={() => setWhoOpen((open) => !open)}
+                aria-haspopup="dialog"
+                onClick={() => setWhoOpen("private")}
                 data-thread-who-toggle=""
               >
-                {t(whoOpen ? "privateBanner.close" : "privateBanner.open")}
+                {t("privateBanner.open")}
               </ActionLink>
             </div>
-            {whoOpen ? (
-              <div
-                id={WHO_ID}
-                className={THREAD_DETAIL_CLASSES}
-                data-thread-who=""
-              >
-                <ul className="list-disc pl-5">
-                  {(["one", "two", "three", "four"] as const).map((n) => (
-                    <li key={n}>{t(`privateBanner.points.${n}`, { other })}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
           </div>
         ) : null}
         <ChannelPane
@@ -434,6 +409,18 @@ function Thread({
           toPrivate={() => select("private", false)}
         />
       </div>
+      <WhoCanRead
+        space={whoOpen ?? space}
+        other={other}
+        open={whoOpen !== null}
+        onClose={() => setWhoOpen(null)}
+      />
+      <SupervisionNotice
+        version={notice.due}
+        busy={notice.busy}
+        failed={notice.failed}
+        onAcknowledge={notice.acknowledge}
+      />
     </PageFrame>
   );
 }

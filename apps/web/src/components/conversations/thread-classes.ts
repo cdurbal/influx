@@ -10,10 +10,6 @@ export const THREAD_FACTS_CLASSES =
 /** The banner of supervision or of the aparté, over its detail. */
 export const THREAD_BANNER_CLASSES = "flex flex-col gap-3";
 
-/** The detail a banner opens: a plain list under it. */
-export const THREAD_DETAIL_CLASSES =
-  "flex flex-col gap-2 rounded-md border-(length:--border-width-thin) border-border-default bg-surface-card px-4 py-3 text-sm text-text-secondary";
-
 /** The line of the banner of the aparté: lock, sentence, who follows it. */
 export const THREAD_PRIVATE_BANNER_CLASSES =
   "flex flex-col gap-1 rounded-md border-(length:--border-width-thin) border-chat-private-border bg-chat-private-surface px-4 py-3 text-sm text-text-primary";

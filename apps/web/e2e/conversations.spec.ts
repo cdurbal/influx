@@ -1,4 +1,5 @@
-// L4F-S2 follows S1: a thread in its common and private spaces (line 06).
+// L4F-S2 follows S1: a thread in its common and private spaces (line 06); L4F-S3 writing (line 07); L4F-S4 the
+// information before the first message and « Qui peut lire ? » (line 08).
 // L4F-S1 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D45 to D48, D74, D78; jalons/l4f line 05, modele §1, §8): the
 // conversations of both members. A brand with two conversations reads them in the order the API serves (the most recent
 // activity of the channels IT sees, first), the unread messages of each of its two spaces in digits, and each link opens
@@ -14,6 +15,7 @@ import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import {
   pauseConversation,
+  publishSupervisionNotice,
   removeConversationsOf,
   say,
   saySystem,
@@ -362,10 +364,9 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
     const banner = page.locator("[data-thread-supervision]");
     await expect(banner).toContainText(THREAD_FR.supervision.text);
     await page.locator("[data-thread-supervision-toggle]").click();
-    await expect(
-      page.locator("[data-thread-supervision-detail] li"),
-    ).toHaveCount(5);
-    await page.locator("[data-thread-supervision-toggle]").click();
+    await expect(page.locator("[data-thread-who='common'] li")).toHaveCount(5);
+    await page.locator("[data-thread-who-close]").click();
+    await expect(page.locator("[data-thread-who-dialog]")).toBeHidden();
 
     // the selector: a tablist of two tabs, the unread messages of the aparté in the accessible name
     const tablist = page.getByRole("tablist", { name: THREAD_FR.tabs.label });
@@ -434,7 +435,8 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
     await expect(privatePanel.locator("[data-thread-bubble]")).toHaveCount(2);
     await expect(privatePanel.locator("[data-thread-read]")).toHaveCount(0);
     await page.locator("[data-thread-who-toggle]").click();
-    await expect(page.locator("[data-thread-who] li")).toHaveCount(4);
+    await expect(page.locator("[data-thread-who='private'] li")).toHaveCount(4);
+    await page.locator("[data-thread-who-close]").click();
     expect(await privatePanel.innerText()).not.toMatch(
       /seuls vous|confidenti|secret|strictement privé/i,
     );
@@ -754,5 +756,162 @@ test("L4F-S3: writing by channel: the audience and the button name the space, th
     );
   } finally {
     await creatorContext.close();
+  }
+});
+
+const NOTICE_PATH = "/api/v1/me/supervision-notice";
+const FORBIDDEN_WORDS =
+  /peut écrire|can write|seuls vous|only you|confidenti|secret|strictement privé|preuve légale|horodatage certifié|valeur probante|legal proof|probative/i;
+
+function noticeText(locale: string, count = 7): string {
+  const points = Array.from(
+    { length: count },
+    (_, index) =>
+      `${index + 1}. Point ${index + 1} of the L4F-S4 notice (${locale}).`,
+  );
+  return `# L4F-S4 notice ${locale}\n\n${points.join("\n")}\n`;
+}
+
+test("L4F-S4: the information before the first message: the points as the API serves them, a single « J'ai compris » with no checkbox and no way out, once per account and per version, in the reader's language; « Qui peut lire ? » speaks of the supervision and of the readers of the space, never of the other party's aparté (12 RG102 to RG105, RG141, RG142; 17 §4.7; D112)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const creatorContext = await browser.newContext();
+  const secondContext = await browser.newContext();
+  let withdraw: (() => Promise<void>) | null = null;
+  try {
+    const creatorPage = await creatorContext.newPage();
+    const brand = await seedMember(page, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId);
+    const creator = await seedMember(creatorPage, {
+      role: "creator",
+      language: "en",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(creator.accountId);
+    const second = await seedMember(await secondContext.newPage(), {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(second.accountId);
+    const agent = await seedColleague("agent", "Lina");
+    const parties = { creator: creator.accountId, agent: agent.accountId };
+    const first = await seedConversation(
+      { brand: brand.accountId, ...parties },
+      [{ author: "agent", channel: "common", seconds: -300 }],
+    );
+    introductions.push(first.introductionId);
+    const another = await seedConversation(
+      {
+        brand: brand.accountId,
+        creator: second.accountId,
+        agent: agent.accountId,
+      },
+      [{ author: "agent", channel: "common", seconds: -200 }],
+    );
+    introductions.push(another.introductionId);
+    withdraw = await publishSupervisionNotice(
+      `l4f-s4-${Date.now().toString(36)}`,
+      { fr: noticeText("fr"), en: noticeText("en") },
+    );
+
+    // the brand, first thread: the screen, with the 7 points of the version served, in order
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${first.conversationId}`,
+    );
+    const screen = page.locator("[data-supervision-notice]");
+    await expect(screen).toBeVisible();
+    await expect(screen.getByRole("heading", { level: 2 })).toHaveText(
+      "L4F-S4 notice fr",
+    );
+    const items = screen.locator("li");
+    await expect(items).toHaveCount(7);
+    await expect(items.first()).toHaveText(
+      "Point 1 of the L4F-S4 notice (fr).",
+    );
+    await expect(items.last()).toHaveText("Point 7 of the L4F-S4 notice (fr).");
+    // not a consent: no box, no refusal, a single button, no way to close it unread
+    await expect(screen.locator("input")).toHaveCount(0);
+    await expect(screen.getByRole("button")).toHaveCount(1);
+    await expect(screen.getByRole("button")).toContainText(
+      frConversations.notice.acknowledge,
+    );
+    await page.keyboard.press("Escape");
+    await expect(screen).toBeVisible();
+    expect(await screen.innerText()).not.toMatch(FORBIDDEN_WORDS);
+    await expectNoAxeViolation(page, "L4F-S4: the information, open");
+
+    // « J'ai compris »: the screen goes, the answer is « nothing due »
+    await screen.getByRole("button").click();
+    await expect(screen).toBeHidden();
+    const served = await page.request.get(NOTICE_PATH);
+    expect((await served.json()) as { required: boolean }).toMatchObject({
+      required: false,
+    });
+
+    // once per account: neither again on this thread, nor on the brand's other one
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${first.conversationId}`,
+    );
+    await expect(page.locator("[data-thread-field='common']")).toBeVisible();
+    await expect(screen).toBeHidden();
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${another.conversationId}`,
+    );
+    await expect(page.locator("[data-thread-field='common']")).toBeVisible();
+    await expect(screen).toBeHidden();
+
+    // « Qui peut lire ? »: the supervision in « À trois », the readers of the space in the aparté
+    await page.locator("[data-thread-supervision-toggle]").click();
+    const who = page.locator("[data-thread-who]");
+    await expect(who.locator("li")).toHaveCount(5);
+    const commonWho = await page
+      .locator("[data-thread-who-dialog]")
+      .innerText();
+    expect(commonWho).not.toMatch(FORBIDDEN_WORDS);
+    await expectNoAxeViolation(page, "L4F-S4: who can read, common space");
+    await page.locator("[data-thread-who-close]").click();
+    await page.getByRole("tab", { name: /^INFLUXX · en privé/ }).click();
+    await page.locator("[data-thread-who-toggle]").click();
+    await expect(who.locator("li")).toHaveCount(4);
+    const privateWho = await page
+      .locator("[data-thread-who-dialog]")
+      .innerText();
+    expect(privateWho).not.toMatch(FORBIDDEN_WORDS);
+    expect(privateWho).toContain("rapporte jamais");
+    await page.locator("[data-thread-who-close]").click();
+
+    // the creator, in English: its own account, its own notice, in its language
+    await open(
+      creatorPage,
+      `/en/introductions/conversations/${first.conversationId}`,
+    );
+    const creatorScreen = creatorPage.locator("[data-supervision-notice]");
+    await expect(creatorScreen).toBeVisible();
+    await expect(creatorScreen.locator("li").first()).toHaveText(
+      "Point 1 of the L4F-S4 notice (en).",
+    );
+    await expect(creatorScreen.getByRole("button")).toContainText(
+      enConversations.notice.acknowledge,
+    );
+    await creatorScreen.getByRole("button").click();
+    await expect(creatorScreen).toBeHidden();
+  } finally {
+    await withdraw?.();
+    await creatorContext.close();
+    await secondContext.close();
   }
 });
