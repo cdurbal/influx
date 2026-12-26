@@ -62,6 +62,8 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--color-skeleton-base", "var(--color-surface-raised)"],
   [THEME, "--color-skeleton-sheen", "var(--color-surface-hover)"],
   [THEME, "--color-network-primary", "var(--color-data-3)"],
+  [THEME, "--color-chat-private-border", "var(--color-border-strong)"],
+  [THEME, "--color-chat-private-surface", "var(--color-surface-muted)"],
   // Effects: neutral in the vitrine, valued under KEO for the four on a photo.
   [THEME, "--effect-media-hover", "brightness(0.85)"],
   [THEME, "--effect-photo-scrim-strong", "transparent"],
@@ -102,6 +104,8 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [REDUCED, "--duration-spin", "var(--duration-instant)"],
   // Pills, markers, icons.
   [ROOT, "--size-pill", "var(--spacing-7)"],
+  [ROOT, "--size-thread-messages-min", "16rem"],
+  [ROOT, "--size-thread-messages-max", "min(60dvh, 36rem)"],
   [ROOT, "--size-chip", "var(--spacing-6)"],
   [ROOT, "--size-tag", "2.25rem"],
   [ROOT, "--size-step-marker", "1.75rem"],
@@ -264,6 +268,8 @@ const KEO: ReadonlyArray<readonly [string, string]> = [
   ["--color-logo-plate", "var(--color-surface-inverse)"],
   ["--color-skeleton-base", "var(--color-surface-raised)"],
   ["--color-skeleton-sheen", "var(--color-surface-hover)"],
+  ["--color-chat-private-border", "var(--color-border-strong)"],
+  ["--color-chat-private-surface", "var(--color-surface-muted)"],
   [
     "--effect-photo-scrim-strong",
     "color-mix(in srgb, var(--color-surface-page) 82%, transparent)",

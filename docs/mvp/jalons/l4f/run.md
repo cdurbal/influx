@@ -8,7 +8,7 @@
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | 404 uniforme (canal interdit, fil d'autrui, inconnu), 429 retryAfterSeconds, no-store, aucun e-mail/tél/compte/montant; tout compteur par les portes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | E-mails: author, campaign, link, supervision, never the text; 24 h reminder (message_reminders); notice routes; no preference route |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | List in API order, counts from the API per visible space; link opens private if news there (Q2); no front sort/count; no amount or contact |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | budget e2e 5 s ; « À trois » sans trace d'aparté |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Header on screen, supervision strip, tablist, system lines apart, lu common-only, pause encart to the aparté, neutral 404; no amount nor contact |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | budget e2e 4 s ; on écrit là où on lit |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | budget e2e 3 s ; information, pas consentement |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | T19 d) : charge utile brute, octet pour octet |

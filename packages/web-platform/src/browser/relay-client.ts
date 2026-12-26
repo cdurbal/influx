@@ -151,6 +151,14 @@ export async function callRelay<Value>(
   if (response.status === 401) {
     return { kind: "unauthenticated" };
   }
+  if (response.status === 204) {
+    // A gesture that answers no body (the read cursor, an acknowledgement): the schema of the caller says whether
+    // "nothing" is the answer it expects.
+    const empty = schema.safeParse(undefined);
+    return empty.success
+      ? { kind: "ok", data: empty.data }
+      : { kind: "failed" };
+  }
   let payload: unknown;
   try {
     payload = await response.json();

@@ -4,7 +4,12 @@
 // messages are unread in each and in which order the list stands. The account is always the session's.
 import {
   conversationListResponseSchema,
+  conversationResponseSchema,
+  messagesResponseSchema,
   type ConversationListResponse,
+  type ConversationResponse,
+  type MessageChannel,
+  type MessagesResponse,
 } from "@influx/contracts/conversations";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 
@@ -18,4 +23,55 @@ export function readConversations(): Promise<
   RelayResult<ConversationListResponse>
 > {
   return callRelay("GET", CONVERSATIONS_PATH, conversationListResponseSchema);
+}
+
+/** The frame of a thread: its header, its state, per space the unread messages and the refusal a write would meet. */
+export function readConversationFrame(
+  conversationId: string,
+): Promise<RelayResult<ConversationResponse>> {
+  return callRelay(
+    "GET",
+    `${CONVERSATIONS_PATH}/${conversationId}`,
+    conversationResponseSchema,
+  );
+}
+
+/**
+ * The last messages of one channel, oldest first (50 at most, the API's page): the channel is always named (RG120).
+ * `before` is the id of the first message already held, for the page of older ones.
+ */
+export function readChannelMessages(
+  conversationId: string,
+  channel: MessageChannel,
+  before?: string,
+): Promise<RelayResult<MessagesResponse>> {
+  return callRelay(
+    "GET",
+    `${CONVERSATIONS_PATH}/${conversationId}/messages`,
+    messagesResponseSchema,
+    undefined,
+    before === undefined ? { channel } : { channel, before },
+  );
+}
+
+/** What a gesture without an answer body gives back: nothing, which the relay reads as success (204). */
+const noBodySchema = {
+  safeParse: (value: unknown) =>
+    value === undefined
+      ? { success: true as const, data: undefined }
+      : { success: false as const },
+};
+
+/** The read cursor of a channel, forward only: the last message the member has on screen (RG52). */
+export function markChannelRead(
+  conversationId: string,
+  channel: MessageChannel,
+  messageId: string,
+): Promise<RelayResult<undefined>> {
+  return callRelay(
+    "PUT",
+    `${CONVERSATIONS_PATH}/${conversationId}/read`,
+    noBodySchema,
+    { channel, messageId },
+  );
 }

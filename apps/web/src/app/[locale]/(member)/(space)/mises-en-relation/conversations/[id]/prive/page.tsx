@@ -25,5 +25,5 @@ export default async function ConversationPage({
     "mises-en-relation/conversations/[id]/prive",
     id,
   );
-  return <ThreadScreen space="private" />;
+  return <ThreadScreen space="private" id={id} />;
 }

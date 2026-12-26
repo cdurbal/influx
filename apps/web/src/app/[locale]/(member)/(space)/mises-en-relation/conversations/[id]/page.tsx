@@ -20,5 +20,5 @@ export default async function ConversationPage({
 }: PageProps<"/[locale]/mises-en-relation/conversations/[id]">) {
   const { locale, id } = await params;
   memberPageLocale(locale, PAGE, "mises-en-relation/conversations/[id]", id);
-  return <ThreadScreen space="common" />;
+  return <ThreadScreen space="common" id={id} />;
 }

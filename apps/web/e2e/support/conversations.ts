@@ -173,3 +173,38 @@ export async function removeConversationsOf(
     await sql.end({ timeout: 1 });
   }
 }
+
+/** A message of the system in the common channel, `seconds` from now (L4F-06: the codes of RG14, rendered by the screen). */
+export async function saySystem(
+  conversationId: string,
+  code: string,
+  seconds: number,
+  params: Record<string, string> = {},
+): Promise<void> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    await sql`
+      insert into messaging.messages
+        (conversation_id, channel, kind, system_event_code, system_params, created_at)
+      values (${conversationId}::uuid, 'common', 'system', ${code}, ${JSON.stringify(params)}::text::jsonb,
+              now() + make_interval(secs => ${seconds}::double precision))`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/** The conversation goes to « en pause » (RG123), the way an agent does it: the aparté stays open. */
+export async function pauseConversation(
+  conversationId: string,
+  agentAccountId: string,
+): Promise<void> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    await sql`
+      update messaging.conversations
+         set state = 'paused', pause_reason_code = 'mediation', paused_by_account_id = ${agentAccountId}::uuid
+       where id = ${conversationId}::uuid`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}

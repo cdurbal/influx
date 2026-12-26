@@ -382,6 +382,12 @@ export const CONTRAST_MATRIX: Readonly<Record<Charter, readonly TokenPair[]>> =
         ["--color-action-primary-bg"],
         NON_TEXT_MIN,
       ),
+      // The frame of the field of a private space (20 §7.8, L4F line 06): a component of the interface (3:1).
+      ...contrasts(
+        ["--color-chat-private-border"],
+        [PAGE, MUTED, CARD, RAISED],
+        NON_TEXT_MIN,
+      ),
       ...DANGER_PAIRS,
       ...SUCCESS_HUE_PAIRS,
     ],

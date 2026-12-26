@@ -25,5 +25,5 @@ export default async function ConversationPage({
     "introductions/conversations/[id]/private",
     id,
   );
-  return <ThreadScreen space="private" />;
+  return <ThreadScreen space="private" id={id} />;
 }

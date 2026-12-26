@@ -53,6 +53,126 @@
     "titlePrivate": "Conversation · INFLUXX private",
     "back": "Conversations",
     "backPrefix": "Back to",
-    "pending": "The thread of this conversation is shown here."
+    "loading": "Loading the conversation",
+    "failed": "The conversation could not be loaded.",
+    "retry": "Try again",
+    "offline": "You are offline. The conversation will update when your connection returns.",
+    "missing": {
+      "title": "Conversation not found",
+      "body": "This conversation does not exist or is no longer available.",
+      "action": "See my conversations"
+    },
+    "header": {
+      "label": "Conversation header",
+      "untitled": "Untitled campaign",
+      "withOther": "You and {other}",
+      "followedBy": "Followed by {agents}",
+      "opened": "Opened on {moment}"
+    },
+    "supervision": {
+      "text": "This conversation is followed by INFLUXX. A sales representative takes part in it; another agent may read it. Every reading is time-stamped.",
+      "open": "Details",
+      "close": "Hide the details",
+      "openLabel": "See the details of the supervision",
+      "title": "What you should know",
+      "points": {
+        "one": "A named INFLUXX sales representative takes part in this conversation at all times.",
+        "two": "Another INFLUXX agent may read it, notably in case of absence, a report or a dispute.",
+        "three": "Each of these readings is time-stamped, attributed and kept.",
+        "four": "Messages are kept for a set period, and can be neither edited nor deleted.",
+        "five": "Direct contact details stay hidden in the product. Exchanging outside INFLUXX deprives both parties of its support."
+      }
+    },
+    "privateBanner": {
+      "text": "Private conversation with INFLUXX. {other} can't see these messages.",
+      "followedBy": "Followed by: {agents}",
+      "open": "Who can read this conversation?",
+      "close": "Hide",
+      "points": {
+        "one": "The INFLUXX agents who follow this conversation read this exchange. {other} cannot see it.",
+        "two": "Another INFLUXX agent may read it in the cases provided for; every reading is recorded.",
+        "three": "These messages are kept for the same period as the rest of the conversation.",
+        "four": "What you write here is not repeated to {other} without your agreement. INFLUXX may make its own proposals to them, but never repeats what you told it."
+      }
+    },
+    "tabs": {
+      "label": "Spaces of the conversation",
+      "common": "All three",
+      "private": "INFLUXX · private",
+      "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+      "draft": "draft"
+    },
+    "agent": {
+      "named": "{name} — INFLUXX",
+      "unnamed": "INFLUXX"
+    },
+    "party": {
+      "creatorErased": "Creator (deleted account)",
+      "brandErased": "Brand (deleted account)"
+    },
+    "bubble": {
+      "self": "You",
+      "roleAgent": "INFLUXX",
+      "roleCreator": "Creator",
+      "roleBrand": "Brand",
+      "read": "read"
+    },
+    "messages": {
+      "common": "Messages of the conversation with all three",
+      "private": "Messages of the private conversation with INFLUXX",
+      "earlier": "See earlier messages",
+      "earlierBusy": "Loading…",
+      "loading": "Loading the messages",
+      "failed": "The messages could not be loaded."
+    },
+    "empty": {
+      "invite": "Introduce yourself in one sentence: {agents} is reading.",
+      "privateAdvertiser": "Tell INFLUXX here what you'd rather not say in front of the creator: your top budget, a doubt, a question.",
+      "privateCreator": "Tell INFLUXX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question."
+    },
+    "system": {
+      "opened": "Conversation opened · {reference}",
+      "agentJoined": "{agent} joined the conversation.",
+      "agentLeft": "{agent} left the conversation.",
+      "ownerChanged": "{to} replaces {from} as the responsible sales representative.",
+      "paused": "The conversation is paused.",
+      "resumed": "The conversation has resumed.",
+      "closed": "The conversation was closed by INFLUXX.",
+      "reopened": "The conversation was reopened.",
+      "archived": "The conversation was archived.",
+      "writeDisabled": "One of the parties cannot write for the moment.",
+      "accountDeleted": "One of the parties deleted their account.",
+      "closedByBlock": "Writing is closed in this conversation.",
+      "documentAvailable": "A document is available in this conversation.",
+      "documentShared": "A document was added.",
+      "recapProposed": "A recap was proposed.",
+      "recapAgreed": "Both parties agree on the recap.",
+      "unknown": "Event in the conversation."
+    },
+    "encart": {
+      "label": "State of the conversation",
+      "pausedCommon": "This conversation is paused: you cannot write in it for now. You can still write privately to INFLUXX.",
+      "paused": "This conversation is paused: you cannot write in it for now.",
+      "blocked": "Writing is closed in this conversation.",
+      "blockedWithPrivate": "Writing is closed in this conversation. You can keep talking privately with INFLUXX.",
+      "suspended": "Your account is suspended: you cannot write for now.",
+      "left": "You can no longer write in this conversation.",
+      "closed": "This conversation was closed by INFLUXX on {date}.",
+      "archived": "This conversation is archived: you can read it, but not write in it.",
+      "unwritable": "You cannot write in this conversation for now.",
+      "toPrivate": "Go to INFLUXX · private"
+    },
+    "announce": {
+      "common": "You are now writing to: {other} and {agents}.",
+      "private": "You are now writing to: {agents}. {other} won't see it."
+    },
+    "sheet": {
+      "open": "See the profile",
+      "close": "Hide the profile",
+      "loading": "Loading the profile",
+      "failed": "The profile could not be loaded.",
+      "networks": "Their networks",
+      "noContact": "No e-mail address or phone number is shared: everything happens in the conversation."
+    }
   }
 }

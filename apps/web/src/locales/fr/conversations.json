@@ -53,6 +53,126 @@
     "titlePrivate": "Conversation · INFLUXX en privé",
     "back": "Conversations",
     "backPrefix": "Retour à",
-    "pending": "Le fil de cette conversation s'affiche ici."
+    "loading": "Chargement de la conversation",
+    "failed": "La conversation n'a pas pu être chargée.",
+    "retry": "Réessayer",
+    "offline": "Vous êtes hors ligne. La conversation se mettra à jour au retour de la connexion.",
+    "missing": {
+      "title": "Conversation introuvable",
+      "body": "Cette conversation n'existe pas ou n'est plus disponible.",
+      "action": "Voir mes conversations"
+    },
+    "header": {
+      "label": "En-tête de la conversation",
+      "untitled": "Campagne sans titre",
+      "withOther": "Vous et {other}",
+      "followedBy": "Suivi par {agents}",
+      "opened": "Ouverte le {moment}"
+    },
+    "supervision": {
+      "text": "Conversation suivie par INFLUXX. Un commercial y participe ; un autre agent peut la lire. Chaque lecture est horodatée.",
+      "open": "Détail",
+      "close": "Masquer le détail",
+      "openLabel": "Voir le détail de la supervision",
+      "title": "Ce que vous devez savoir",
+      "points": {
+        "one": "Un commercial INFLUXX nommé participe en permanence à cette conversation.",
+        "two": "Un autre agent INFLUXX peut la lire, notamment en cas d'absence, de signalement ou de litige.",
+        "three": "Chacune de ces lectures est horodatée, attribuée et conservée.",
+        "four": "Les messages sont conservés pendant une durée définie, et ne sont ni modifiables ni supprimables.",
+        "five": "Les coordonnées directes restent masquées dans le produit. Échanger en dehors d'INFLUXX prive les deux parties de son accompagnement."
+      }
+    },
+    "privateBanner": {
+      "text": "Échange privé avec INFLUXX. {other} ne voit pas ces messages.",
+      "followedBy": "Suivi par : {agents}",
+      "open": "Qui peut lire cet échange ?",
+      "close": "Masquer",
+      "points": {
+        "one": "Les agents INFLUXX qui suivent cette conversation lisent cet échange. {other} ne le voit pas.",
+        "two": "Un autre agent INFLUXX peut le lire dans les cas prévus ; chaque lecture est enregistrée.",
+        "three": "Ces messages sont conservés pour la même durée que le reste de la conversation.",
+        "four": "Ce que vous écrivez ici n'est pas répété à {other} sans votre accord. INFLUXX peut lui faire ses propres propositions, mais ne lui rapporte jamais ce que vous lui avez dit."
+      }
+    },
+    "tabs": {
+      "label": "Espaces de la conversation",
+      "common": "À trois",
+      "private": "INFLUXX · en privé",
+      "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
+      "draft": "brouillon"
+    },
+    "agent": {
+      "named": "{name} — INFLUXX",
+      "unnamed": "INFLUXX"
+    },
+    "party": {
+      "creatorErased": "Créateur (compte supprimé)",
+      "brandErased": "Marque (compte supprimé)"
+    },
+    "bubble": {
+      "self": "Vous",
+      "roleAgent": "INFLUXX",
+      "roleCreator": "Créateur",
+      "roleBrand": "Marque",
+      "read": "lu"
+    },
+    "messages": {
+      "common": "Messages de la conversation à trois",
+      "private": "Messages de l'échange privé avec INFLUXX",
+      "earlier": "Voir les messages précédents",
+      "earlierBusy": "Chargement…",
+      "loading": "Chargement des messages",
+      "failed": "Les messages n'ont pas pu être chargés."
+    },
+    "empty": {
+      "invite": "Présentez-vous en une phrase : {agents} vous lit.",
+      "privateAdvertiser": "Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question.",
+      "privateCreator": "Dites ici à INFLUXX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question."
+    },
+    "system": {
+      "opened": "Conversation ouverte · {reference}",
+      "agentJoined": "{agent} a rejoint la conversation.",
+      "agentLeft": "{agent} a quitté la conversation.",
+      "ownerChanged": "{to} remplace {from} comme commercial responsable.",
+      "paused": "La conversation est en pause.",
+      "resumed": "La conversation a repris.",
+      "closed": "La conversation a été clôturée par INFLUXX.",
+      "reopened": "La conversation a été rouverte.",
+      "archived": "La conversation a été archivée.",
+      "writeDisabled": "Une des parties ne peut plus écrire pour le moment.",
+      "accountDeleted": "Une des parties a supprimé son compte.",
+      "closedByBlock": "L'écriture est fermée dans cette conversation.",
+      "documentAvailable": "Un document est disponible dans cette conversation.",
+      "documentShared": "Un document a été déposé.",
+      "recapProposed": "Un récapitulatif a été proposé.",
+      "recapAgreed": "Les deux parties sont d'accord sur le récapitulatif.",
+      "unknown": "Événement de la conversation."
+    },
+    "encart": {
+      "label": "État de la conversation",
+      "pausedCommon": "Cette conversation est en pause : vous ne pouvez pas y écrire pour le moment. Vous pouvez toujours écrire en privé à INFLUXX.",
+      "paused": "Cette conversation est en pause : vous ne pouvez pas y écrire pour le moment.",
+      "blocked": "L'écriture est fermée dans cette conversation.",
+      "blockedWithPrivate": "L'écriture est fermée dans cette conversation. Vous pouvez continuer à échanger en privé avec INFLUXX.",
+      "suspended": "Votre compte est suspendu : vous ne pouvez pas écrire pour le moment.",
+      "left": "Vous ne pouvez plus écrire dans cette conversation.",
+      "closed": "Cette conversation a été clôturée par INFLUXX le {date}.",
+      "archived": "Cette conversation est archivée : vous pouvez la lire, mais plus y écrire.",
+      "unwritable": "Vous ne pouvez pas écrire dans cette conversation pour le moment.",
+      "toPrivate": "Aller à INFLUXX · en privé"
+    },
+    "announce": {
+      "common": "Vous écrivez maintenant à : {other} et {agents}.",
+      "private": "Vous écrivez maintenant à : {agents}. {other} ne le verra pas."
+    },
+    "sheet": {
+      "open": "Voir la fiche",
+      "close": "Masquer la fiche",
+      "loading": "Chargement de la fiche",
+      "failed": "La fiche n'a pas pu être chargée.",
+      "networks": "Ses réseaux",
+      "noContact": "Aucune adresse e-mail ni numéro de téléphone n'est communiqué : tout se passe dans la conversation."
+    }
   }
 }

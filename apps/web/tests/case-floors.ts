@@ -42,6 +42,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/introduction-request.test.ts": 29,
   "tests/invitations-view.test.ts": 11,
   "tests/conversations-view.test.ts": 12,
+  "tests/thread-view.test.ts": 24,
   "tests/journey-memory.test.ts": 18,
   "tests/lot3bis-tokens.test.ts": 7,
   "tests/motion-acceptance.test.ts": 6,
@@ -65,7 +66,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   // D129 (3): the address, the chips, the own pills and the pages of the campaign search replace « Voir la suite »
   "tests/open-campaigns-view.test.ts": 27,
   "tests/recette-data.test.ts": 12,
-  "tests/relay-client.test.ts": 7,
+  "tests/relay-client.test.ts": 8,
   "tests/requests-view.test.ts": 22,
   "tests/relay.test.ts": 81,
   "tests/route-models.test.ts": 2,

@@ -1,3 +1,4 @@
+// L4F-S2 follows S1: a thread in its common and private spaces (line 06).
 // L4F-S1 (docs/mvp/12 RG28, RG118, RG135; 17 §2.1, §4.7; 20 §7; D45 to D48, D74, D78; jalons/l4f line 05, modele §1, §8): the
 // conversations of both members. A brand with two conversations reads them in the order the API serves (the most recent
 // activity of the channels IT sees, first), the unread messages of each of its two spaces in digits, and each link opens
@@ -12,8 +13,10 @@ import enConversations from "@/locales/en/conversations.json" with { type: "json
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import {
+  pauseConversation,
   removeConversationsOf,
   say,
+  saySystem,
   seedConversation,
   type SeededConversation,
 } from "./support/conversations";
@@ -27,6 +30,8 @@ const introductions: string[] = [];
 
 const FR = frConversations.list;
 const EN = enConversations.list;
+const THREAD_FR = frConversations.thread;
+const THREAD_EN = enConversations.thread;
 
 test.afterAll(async () => {
   await removeConversationsOf(introductions);
@@ -264,5 +269,217 @@ test("L4F-S1: the list of a brand and of a creator, in the API's order, the unre
   } finally {
     await creatorContext.close();
     await otherContext.close();
+  }
+});
+
+test("L4F-S2: a thread in its two spaces: the header on screen, the line of supervision, the selector, a system message apart from the bubbles, « lu » in the common space alone, the encart of a pause that points to the aparté, a neutral 404 (12 RG28, RG31, RG53, RG123; 17 §4.7; 20 §7; D46, D112)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const creatorContext = await browser.newContext();
+  try {
+    const creatorPage = await creatorContext.newPage();
+    const brand = await seedMember(page, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId);
+    const creator = await seedMember(creatorPage, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(creator.accountId);
+    const agent = await seedColleague("agent", "Lina");
+    const parties = {
+      brand: brand.accountId,
+      creator: creator.accountId,
+      agent: agent.accountId,
+    };
+    const thread: SeededConversation = await seedConversation(parties, [
+      { author: "agent", channel: "common", seconds: -300 },
+      { author: "creator", channel: "common", seconds: -200 },
+      { author: "advertiser", channel: "common", seconds: -150 },
+      { author: "agent", channel: "advertiser_private", seconds: -100 },
+      { author: "advertiser", channel: "advertiser_private", seconds: -90 },
+    ]);
+    introductions.push(thread.introductionId);
+    await saySystem(thread.conversationId, "conversation.opened", -400);
+
+    // the creator reads the common space: its cursor goes to the last message, the brand's own
+    await open(
+      creatorPage,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    await expect(
+      creatorPage.locator("[data-thread-bubble]").first(),
+    ).toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          const response = await creatorPage.request.get(
+            `/api/v1/me/conversations/${thread.conversationId}`,
+          );
+          const body = (await response.json()) as {
+            conversation: { unreadCommon: number };
+          };
+          return body.conversation.unreadCommon;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(0);
+
+    // the brand opens « À trois »
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    const title = page.getByRole("heading", { level: 1 });
+    await expect(title).toHaveText(thread.reference);
+    // the header holds the reference, the campaign line, the parties, the agent, the date and time of the reveal, and
+    // is on screen without scrolling (RG28)
+    const facts = page.locator("[data-thread-facts]");
+    await expect(facts).toContainText(
+      THREAD_FR.header.withOther.split("{")[0] ?? "",
+    );
+    await expect(facts).toContainText("Lina — INFLUXX");
+    await expect(page.locator("[data-thread-revealed]")).toBeVisible();
+    for (const locator of [
+      title,
+      facts,
+      page.locator("[data-thread-supervision]"),
+    ]) {
+      const box = await locator.boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(900);
+    }
+    // the line of supervision, with its detail of five points
+    const banner = page.locator("[data-thread-supervision]");
+    await expect(banner).toContainText(THREAD_FR.supervision.text);
+    await page.locator("[data-thread-supervision-toggle]").click();
+    await expect(
+      page.locator("[data-thread-supervision-detail] li"),
+    ).toHaveCount(5);
+    await page.locator("[data-thread-supervision-toggle]").click();
+
+    // the selector: a tablist of two tabs, the unread messages of the aparté in the accessible name
+    const tablist = page.getByRole("tablist", { name: THREAD_FR.tabs.label });
+    await expect(tablist.getByRole("tab")).toHaveCount(2);
+    const common = tablist.getByRole("tab", { name: /^À trois/ });
+    await expect(common).toHaveAttribute("aria-selected", "true");
+    const aside = tablist.getByRole("tab", {
+      name: "INFLUXX · en privé, 1 message non lu",
+    });
+    await expect(aside).toHaveAttribute("aria-selected", "false");
+
+    // the common space: the system message is no bubble, the agent's bubble is written, the brand's is on the right,
+    // « lu » once (the creator read up to it), and no word of an aparté
+    const panel = page.locator("[data-thread-space='common']");
+    const system = panel.locator("[data-thread-system]");
+    await expect(system).toHaveCount(1);
+    await expect(system).toContainText(
+      `Conversation ouverte · ${thread.reference}`,
+    );
+    await expect(
+      system.locator("xpath=ancestor::*[@data-thread-bubble]"),
+    ).toHaveCount(0);
+    const agentBubble = panel.locator("[data-thread-bubble='agent']");
+    await expect(agentBubble).toContainText("Lina — INFLUXX");
+    await expect(agentBubble.locator("[data-thread-role]")).toHaveText(
+      THREAD_FR.bubble.roleAgent,
+    );
+    const mine = panel.locator("[data-thread-bubble='self']");
+    await expect(mine).toContainText(THREAD_FR.bubble.self);
+    const theirs = panel.locator("[data-thread-bubble='other']");
+    await expect(theirs.locator("[data-thread-role]")).toHaveText(
+      THREAD_FR.bubble.roleCreator,
+    );
+    const mineBox = await mine.boundingBox();
+    const theirsBox = await theirs.boundingBox();
+    expect((mineBox?.x ?? 0) > (theirsBox?.x ?? 0)).toBe(true);
+    await expect(panel.locator("[data-thread-read]")).toHaveCount(1);
+    await expect(mine.locator("[data-thread-read]")).toHaveText(
+      THREAD_FR.bubble.read,
+    );
+    expect(await panel.innerText()).not.toMatch(/priv|aparté/i);
+    expect(await panel.innerText()).not.toContain("@");
+
+    // the other party's sheet: its revealed layers, never a way to reach them
+    await page.locator("[data-thread-sheet-toggle]").click();
+    const sheet = page.locator("[data-thread-sheet]");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator("[data-thread-sheet-name]")).toBeVisible();
+    expect(await sheet.innerText()).not.toContain("@");
+    await expect(sheet).toContainText(THREAD_FR.sheet.noContact);
+    await page.locator("[data-thread-sheet-toggle]").click();
+    await expectNoAxeViolation(page, "L4F-S2: a thread, the common space");
+
+    // the aparté: the address follows, the banner names the agent, no accusé, nothing of the creator's own aparté
+    await aside.click();
+    await expect(aside).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(
+      new RegExp(`/conversations/${thread.conversationId}/prive$`),
+    );
+    const privateBanner = page.locator("[data-thread-private-banner]");
+    await expect(privateBanner).toContainText("Lina — INFLUXX");
+    await expect(privateBanner).toContainText(
+      THREAD_FR.privateBanner.text.split("{")[0] ?? "",
+    );
+    const privatePanel = page.locator("[data-thread-space='private']");
+    await expect(privatePanel.locator("[data-thread-bubble]")).toHaveCount(2);
+    await expect(privatePanel.locator("[data-thread-read]")).toHaveCount(0);
+    await page.locator("[data-thread-who-toggle]").click();
+    await expect(page.locator("[data-thread-who] li")).toHaveCount(4);
+    expect(await privatePanel.innerText()).not.toMatch(
+      /seuls vous|confidenti|secret|strictement privé/i,
+    );
+    await expectNoAxeViolation(page, "L4F-S2: a thread, the private space");
+
+    // a pause: « À trois » closes with an encart that points to the aparté, which stays open
+    await pauseConversation(thread.conversationId, agent.accountId);
+    await open(
+      page,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    const encart = page.locator("[data-thread-encart='paused']");
+    await expect(encart).toContainText(THREAD_FR.encart.pausedCommon);
+    await page.locator("[data-thread-encart-private]").click();
+    await expect(
+      page.getByRole("tab", { name: /^INFLUXX · en privé/ }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("[data-thread-encart]")).toHaveCount(0);
+
+    // English, under its own address
+    await open(
+      page,
+      `/en/introductions/conversations/${thread.conversationId}`,
+    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      thread.reference,
+    );
+    await expect(page.locator("[data-thread-supervision]")).toContainText(
+      THREAD_EN.supervision.text,
+    );
+    await expect(page.locator("[data-thread-encart='paused']")).toContainText(
+      THREAD_EN.encart.pausedCommon,
+    );
+
+    // a thread that is not there: the same neutral page, whatever the reason (RG34)
+    await open(
+      page,
+      "/fr/mises-en-relation/conversations/8f6c2d1a-3b4e-4c5d-9e0f-1a2b3c4d5e6f",
+    );
+    await expect(page.locator("[data-thread-missing]")).toBeVisible();
+    await expect(page.locator("[data-thread-missing]")).toContainText(
+      THREAD_FR.missing.title,
+    );
+    await expect(page.locator("[data-thread-bubble]")).toHaveCount(0);
+  } finally {
+    await creatorContext.close();
   }
 });

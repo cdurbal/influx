@@ -158,4 +158,24 @@ describe("callRelay answers", () => {
       kind: "failed",
     });
   });
+
+  it("reads a 204, which has no body, as ok when the schema expects nothing, and as failed otherwise (L4F-06: the read cursor)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 204 }))),
+    );
+    const nothing = {
+      safeParse: (value: unknown) =>
+        value === undefined
+          ? { success: true as const, data: undefined }
+          : { success: false as const },
+    };
+    expect(await callRelay("PUT", "/v1/me/x/read", nothing, {})).toEqual({
+      kind: "ok",
+      data: undefined,
+    });
+    expect(await callRelay("PUT", "/v1/me/x/read", anySchema, {})).toEqual({
+      kind: "failed",
+    });
+  });
 });

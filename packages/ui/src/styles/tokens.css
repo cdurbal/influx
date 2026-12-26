@@ -154,6 +154,14 @@
   --color-network-primary: var(--color-data-3);
 
   /*
+   * The private space of a conversation (20 §7.5, §10; jalons/l4f line 06): the frame of its field and the ground
+   * under its messages, aliases of two roles the KEO block re-values (redeclared there, G3c). A reinforcement
+   * only: the lock, the banner and the sentence of audience carry the meaning (P7).
+   */
+  --color-chat-private-border: var(--color-border-strong);
+  --color-chat-private-surface: var(--color-surface-muted);
+
+  /*
    * ---------- Backgrounds: premium metal card (fondateur, 2026-09-17, effet carte métallisée
    * inspiré de wekollab.fr ; intensité relevée le 2026-09-17 pour un rendu façon carte noire
    * Visa Infinite) ----------
@@ -707,6 +715,9 @@
   --size-feed-skeleton: 16rem;
   /* The panel « Ma sélection » of a brand on a phone (L3F, 17 §4.4): opened above the bottom bar, it never covers more than this. */
   --size-selection-panel-max: 50dvh;
+  /* The scrolling zone of the messages of a thread: its own scroll keeps the header on screen (L4F line 06). */
+  --size-thread-messages-min: 16rem;
+  --size-thread-messages-max: min(60dvh, 36rem);
   /* The page of M4 from lg (L3F fix-1, 17 §4.4): the filters span five rows, the last one takes the room they need. */
   --grid-search-rows: auto auto auto auto 1fr;
   /* Derived, no new visual value: a sub-entry's label aligned on its rubric's (inset, icon, gap; D74) */
@@ -943,6 +954,8 @@
     --color-nav-item-active-indicator: var(--color-brand-primary);
     --color-counter-bg: var(--color-surface-inverse);
     --color-counter-text: var(--color-text-inverse);
+    --color-chat-private-border: var(--color-border-strong);
+    --color-chat-private-surface: var(--color-surface-muted);
 
     /* Data series (charts only) */
     --color-data-1: var(--color-brand-primary);
