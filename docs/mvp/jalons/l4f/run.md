@@ -13,6 +13,6 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Info screen from the API's version (7 points, no box, no refusal), once per version; Qui peut lire ? dialogs; no preference (Q1 b) |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | T19 d) raw member answers identical before/after other party's aparté write, read, agent msg; e) open; no notice to other party |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | L4F-E1 green: common+private reply, other party sees nothing (API incl.), mail without text; budget E1 10 s / jalon 33.5 s accepted |
-| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| U | U.md | ux | sonnet | high | expert-ux | arrêt | UX : B1 bloquant (fil mobile défile, saisie hors écran), J1-J6 ; J5 avatar et J6 D78 à trancher ; détail ux.md |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
