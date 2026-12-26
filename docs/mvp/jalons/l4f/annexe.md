@@ -22,6 +22,46 @@ Planchers : T1, T14, T16 et T19 restent verts ; `t1-anonymisation` reçoit l'inv
 Budget e2e : **20 s** pour le jalon (05 : 3 s, 06 : 5 s, 07 : 4 s, 08 : 3 s, 10 : 5 s), mesuré en suite et noté au
 `run.md` ; éclats sous 7 min 30.
 
+## CA → test
+Titres vérifiés le 2026-12-26. Fichiers : T1 à T3 `db-tests/l4f-member-conversations.test.ts` ; T4, T5
+`db-tests/l4f-message-notifications.test.ts` ; R1 `db-tests/conversation-routes.test.ts` ; R2
+`tests/message-email.test.ts` ; R3 `db-tests/t19-member-routes.test.ts` ; TA `db-tests/t19-private-channels.test.ts`
+(tous sous `apps/api/`) ; S2 à S4 `apps/web/e2e/conversations.spec.ts` ; E1 `apps/web/e2e/conversation-journey.spec.ts`.
+« Non prouvé en entier » : la preuve citée ne couvre qu'une partie du CA, le reste est à suivre à la clôture.
+
+| CA | Preuve (identifiant) ou renvoi | Note |
+|---|---|---|
+| CA17 | **non prouvé en entier** : L4F-S3 | Prouvé : aucun bouton « document, fichier, pièce jointe ». Manque : absence de zone de glisser-déposer et de collage d'image. Suite : clôture |
+| CA18 | **non prouvé en entier** : L4F-T2, L4F-R1 | Prouvé : envoi d'espaces seuls refusé (base et route, `body_invalid`). Manque : à l'écran, que le message nomme la contrainte de longueur sur un texte vide. Suite : clôture |
+| CA19 | L4A-T5 (« never modifies nor deletes a message »), rejoué | Base : membre, agent, rôle des portes et superutilisateur refusés ; le rôle administrateur n'est pas joué à part. Routes : L4FT-6 |
+| CA26 | L4F-R1 (429 au 21e), L4F-T2 (refus, alerte AL73 en base), L4F-S3 (phrase d'attente) | Envois successifs ; l'envoi simultané relève de `fix-1`. Affichage de l'alerte au backoffice : Lot 5 (L4FS-2) |
+| CA27 | L4F-S2, L4F-T3 | Curseur avancé à l'ouverture et « lu » chez la marque ; ni cinq non-lus ni défilement joués (L4FU-A2) |
+| CA28 | Renvoi : L4G | Écran de l'agent. En base, L4F-T3 montre déjà qu'un curseur d'agent n'est jamais un accusé |
+| CA47 | L4F-R2 | Auteur, campagne, référence, lien, aucun texte ; la chaîne réelle est dans R1 (cas nommé L4F-R2) |
+| CA48 | **non prouvé en entier** : L4F-R2 | Prouvé : aucune adresse de réponse posée, l'e-mail dit qu'il n'accepte pas de réponse. Manque : la réponse automatique unique (RG96), sans test ni jalon d'accueil. Suite : clôture |
+| CA49 | L4F-T4 (dont TA8) | Une ligne immédiate par cycle et un rappel unique, comptés en file |
+| CA50 | L4F-T4 | La lecture ouvre un nouveau cycle |
+| CA51 | Renvoi : Lot 5 | Fondateur, 2026-12-26 |
+| CA52 | Renvoi : Lot 5 | Fondateur, 2026-12-26 (noté dans `12`) |
+| CA53 | L4F-R2 | Envoi à un membre qui a refusé le marketing |
+| CA55 | L4F-S4, L4F-T5, L4F-T2 (`notice_required`) | Écran, version et langue, envoi refusé avant. Points servis d'essai : texte définitif au juriste (L4FS-3) ; date de prise de connaissance non assertée |
+| CA56 | L4F-S4 | Écran absent au second fil, bandeau présent |
+| CA57 | **non prouvé** | Seuls des fragments sont éprouvés (écran sur texte d'essai, rappel dans l'e-mail de message R2). Manque : annonce de la supervision dans les CGU, la politique de confidentialité et l'e-mail de mise en relation (aucune trouvée dans `apps/api/legal/` ni dans ses libellés), et relecture FR et EN des cinq. Aucun jalon d'accueil. Suite : clôture, juriste |
+| CA59 | L4F-R1 | Aparté de chacun, ouvert à l'écriture sur un fil neuf ; onglets de la marque : L4F-E1 |
+| CA60 | Renvoi : L4G | Lecture par le commercial et journal avec motif |
+| CA61 | L4F-R3 (T19 d) | Octets identiques et aucune notification ; aussi L4F-E1 |
+| CA62 | L4F-R3 (T19 e) | |
+| CA63 | L4A-T5 TA2, rejoué | Requête directe sous le rôle de chaque partie, en CI |
+| CA64 | L4F-R1 | 404 unique, rien d'écrit, ligne de sécurité |
+| CA65 | L4F-R1 | 400 sur `channel`, rien d'écrit ; en base : L4F-T2 |
+| CA69 | L4F-R1 | Commun refusé en pause, aparté ouvert ; l'orientation à l'écran : L4F-S2 |
+| CA70 | L4A-T5 TA6, rejoué | Commun fermé, apartés ouverts ; L4F-T2 le rejoue côté marque |
+| CA71 | L4F-R1 | Écriture refusée, lecture possible ; refus de l'agent : L4A-T5 TA6 |
+| CA72 | L4F-T2 | Partie suspendue refusée dans les deux canaux ; aussi L4A-T5 TA6 |
+| CA73 | L4F-R2 | « En privé », lien vers l'onglet, aucun texte ; aucun e-mail à l'autre partie : L4F-T4, L4F-E1 |
+| CA74 | L4F-T4 | Par canal et par cycle : un immédiat et un rappel au plus |
+| CA75 | L4F-T3, L4F-E1 | Aucun accusé d'aparté côté membre ; l'écran de l'agent : L4G |
+
 ## Critère de fin
 - [ ] Un message d'aparté ne change pas un octet des réponses servies à l'autre partie (L4F-R3, L4F-T1).
 - [ ] T19 d) et e) verts ; TA1 à TA4, TA6 rejoués ; TA8 vert (L4F-T4).
