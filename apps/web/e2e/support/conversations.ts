@@ -160,6 +160,11 @@ export async function removeConversationsOf(
         select id::text from messaging.conversations
          where introduction_id = any(${introductions}::uuid[])`;
       const ids = found.map((row) => row.id);
+      // the e-mails the messages queued (identifiers only, 0434) leave with them
+      await tx`
+        delete from leads.outbox_events
+         where event_type in ('message.notification', 'message.private_notification')
+           and payload ->> 'conversation_id' = any(${ids}::text[])`;
       await tx`delete from messaging.messages where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_reads where conversation_id = any(${ids}::uuid[])`;
@@ -273,4 +278,62 @@ export async function publishSupervisionNotice(
       await back.end({ timeout: 1 });
     }
   };
+}
+
+/** One e-mail queued for a message of a conversation: what the line holds, and the text of the message it is about. */
+export type QueuedNotification = {
+  eventType: string;
+  recipientAccountId: string;
+  channel: string;
+  payload: Record<string, unknown>;
+  messageBody: string;
+};
+
+/** The e-mails the messages of a conversation queued (0434, `message.notification` and `message.private_notification`). */
+export async function notificationsOf(
+  conversationId: string,
+): Promise<QueuedNotification[]> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    const rows = await sql<
+      {
+        event_type: string;
+        payload: Record<string, unknown>;
+        body: string;
+      }[]
+    >`
+      select o.event_type, o.payload, m.body
+        from leads.outbox_events o
+        join messaging.messages m on m.id = (o.payload ->> 'message_id')::uuid
+       where o.event_type in ('message.notification', 'message.private_notification')
+         and o.payload ->> 'conversation_id' = ${conversationId}
+       order by o.id`;
+    return rows.map((row) => ({
+      eventType: row.event_type,
+      recipientAccountId: String(row.payload.recipient_account_id),
+      channel: String(row.payload.channel),
+      payload: row.payload,
+      messageBody: row.body,
+    }));
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/** The text of the messages of one channel, oldest first (what an e-mail or the other party must never carry). */
+export async function bodiesOf(
+  conversationId: string,
+  channel: Channel,
+): Promise<string[]> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    const rows = await sql<{ body: string }[]>`
+      select body from messaging.messages
+       where conversation_id = ${conversationId}::uuid and channel = ${channel}::messaging.message_channel
+         and kind = 'member'
+       order by created_at`;
+    return rows.map((row) => row.body);
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
 }

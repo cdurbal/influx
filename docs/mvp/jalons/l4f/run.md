@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | Écrit dans l'espace affiché seulement : canal pris au geste, brouillon par espace en mémoire, clé conservée au renvoi, 409/429 par phrase, texte gardé |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Info screen from the API's version (7 points, no box, no refusal), once per version; Qui peut lire ? dialogs; no preference (Q1 b) |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | T19 d) raw member answers identical before/after other party's aparté write, read, agent msg; e) open; no notice to other party |
-| 10 | 10.md | commit | sonnet | high | testeur | à faire | budget e2e 5 s ; total 20 s |
+| 10 | 10.md | commit | sonnet | high | testeur | fait | L4F-E1 green: common+private reply, other party sees nothing (API incl.), mail without text; budget E1 10 s / jalon 33.5 s accepted |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
