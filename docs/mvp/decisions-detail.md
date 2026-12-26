@@ -1903,6 +1903,11 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 3. **Pastille sur la photo** : « Plus que N jours » (3 jours ou moins), sinon « Nouvelle » (publiée depuis 3 jours au plus, `publishedOn`), sinon aucune ; carte grisée (RG26) : « Candidatures closes », aucun lien.
 4. **Sans photo** : fond stylisé **A** (dégradé aux deux teintes propres à la carte et trame de points), le logo de la marque au premier plan sur sa plaque claire (72 px, coins de carte, ombre) ; sans logo, ses initiales. Teintes tirées des séries de données de la charte, choisies de façon stable par campagne. Variantes B et C de la maquette écartées.
 5. **Aucun montant** (D48, D78) ; aucune donnée nouvelle : la carte de l'API porte déjà la photo, le logo, le badge, les réseaux, le délai et `publishedOn`.
+6. **Textes de la maquette, mot pour mot** (recette du fondateur, 2026-12-26 : « trop de texte, illisible ») :
+   - nom de la marque sur une ligne, coupé par « … » ;
+   - ligne (3) : livrables groupés par réseau, réseau écrit une fois, formats courts au pluriel (« Instagram : 1 Reel, 2 stories »), puis la nature courte de la contrepartie (« produit envoyé », « rémunéré », « rémunéré + produit envoyé », « affiliation ») ;
+   - ligne (4) : pays et thématiques sans le préfixe « Audience visée : ».
+   La mention « À négocier avec votre commercial » et les libellés longs de la contrepartie **quittent la carte** et restent sur la fiche (E08.2). La maquette n'écrit pas la nature d'une campagne payée ; « rémunéré » est gardé pour qu'un brief « produit offert » ne se lise pas comme un brief payé (RG15, Q13). Amende l'amendement RUG-00 de `11` RG15 pour la carte seule.
 
 **Conséquences** : front seul (`FeedCard` C48 et ses usages : fil créateur, aperçu de la marque), jetons du fond par défaut (KEO, `20` §11), comparaison visuelle `E08.1:fil`, `11` (carte du fil).
 

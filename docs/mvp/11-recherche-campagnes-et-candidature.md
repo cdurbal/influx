@@ -2,7 +2,7 @@
 
 > **⚠️ Régime du pilote — D48 (arbitrage du fondateur du 2026-09-24).** Pendant le pilote, **aucun taux ni aucun net créateur estimé n'est affiché**, ni aux marques ni aux créateurs. Toutes les mentions du « net créateur estimé » et du pourcentage de commission dans ce document sont **suspendues** jusqu'à nouvel arbitrage ; la commission est présentée comme « incluse, précisée par votre commercial ». Voir `CLAUDE.md` §2 et `decisions.md` (D48).
 
-> **⚠️ Régime du pilote — D78 (arbitrage du fondateur du 2026-11-01, étendu au Lot 3 le 2026-11-13, option A).** **Aucun montant côté créateur au Lot 3 ; la négociation passe par le commercial.** (1) **Candidature** : le créateur ne propose **aucun tarif** ; US6, le champ « tarif proposé » de RG47, RG54 à RG58, RG60, la ligne « tarif » de RG92 et **Q4** sont **suspendus** ; la candidature garde la **motivation**, la **proposition de concept**, les **formats proposés**, l'acceptation de la contrepartie, la disponibilité et l'acceptation à l'écran. (2) **Fil** : aucune fourchette n'est servie au créateur (`09` §F) ; la carte affiche la **nature de la rémunération** (type de contrepartie) et la mention « À négocier avec votre commercial » ; RG10, RG19, RG28, le filtre **C5** et **Q10** sont suspendus, et la rémunération par créateur de RG9, RG15 et RG37 n'est plus servie. Colonnes gardées en base (`04` §5.6, `proposed_amount_minor` nullable) : seuls la saisie et l'affichage sont suspendus.
+> **⚠️ Régime du pilote — D78 (arbitrage du fondateur du 2026-11-01, étendu au Lot 3 le 2026-11-13, option A).** **Aucun montant côté créateur au Lot 3 ; la négociation passe par le commercial.** (1) **Candidature** : le créateur ne propose **aucun tarif** ; US6, le champ « tarif proposé » de RG47, RG54 à RG58, RG60, la ligne « tarif » de RG92 et **Q4** sont **suspendus** ; la candidature garde la **motivation**, la **proposition de concept**, les **formats proposés**, l'acceptation de la contrepartie, la disponibilité et l'acceptation à l'écran. (2) **Fil** : aucune fourchette n'est servie au créateur (`09` §F) ; la carte affiche la **nature de la rémunération** (type de contrepartie) et la mention « À négocier avec votre commercial » *(D131 (6), 2026-12-26 : sur la carte, la nature courte seule ; la mention reste sur la fiche)* ; RG10, RG19, RG28, le filtre **C5** et **Q10** sont suspendus, et la rémunération par créateur de RG9, RG15 et RG37 n'est plus servie. Colonnes gardées en base (`04` §5.6, `proposed_amount_minor` nullable) : seuls la saisie et l'affichage sont suspendus.
 
 > **Date :** 2026-09-19 · **Auteur :** agent `product-owner` · **Statut :** spécification complète du
 > parcours créateur « trouver une campagne et candidater » (Lot 3, prolongée au Lot 4 pour la file),
@@ -258,6 +258,13 @@ prend l'anatomie de la carte photo C31 : photo 4:3 ou, sans photo, fond stylisé
 marque ; pastille « Plus que N jours » (3 jours ou moins, échéance en avertissement au même seuil) ou « Nouvelle » (publiée
 depuis 3 jours au plus), « Candidatures closes » sur la carte grisée ; badge daté de la marque porté par la coche vérifiée
 (texte lu par les lecteurs d'écran et au survol) ; pays et thématiques sur une ligne. Détail : `decisions-detail.md` D131.
+
+*(D131 (6), recette du fondateur, 2026-12-26)* Amendement, qui prévaut sur l'amendement RUG-00 **pour la carte seule** : la
+carte reprend mot pour mot les textes de la maquette. Le nom de la marque tient sur une ligne, coupé par « … ». Les contenus sont
+groupés par réseau, en formats courts, suivis de la nature courte de la contrepartie (« Instagram : 1 Reel, 2 stories · produit
+envoyé » ; « rémunéré », « rémunéré + produit envoyé », « affiliation »). Pays et thématiques s'écrivent sans préfixe
+(« Belgique · Cuisine et gastronomie »). **« À négocier avec votre commercial » et le libellé long de la nature quittent la carte**
+et restent sur la fiche de campagne (E08.2). Toujours aucun montant (D48, D78).
 
 | Information | Format | Pourquoi elle est là |
 |---|---|---|

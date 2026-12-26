@@ -365,23 +365,23 @@
 | 69 | 24 | Besoin |  |
 | 93 | 18 | Acteurs |  |
 | 111 | 56 | User stories |  |
-| 167 | 712 | Règles de gestion | RG1–RG116 |
+| 167 | 719 | Règles de gestion | RG1–RG116 |
 | 169 | 59 | ↳ A — Portée, vocabulaire et principes | RG1–RG72 |
-| 228 | 105 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
-| 333 | 66 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
-| 399 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
-| 446 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
-| 546 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
-| 595 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
-| 666 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
-| 691 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
-| 771 | 45 | ↳ J — Notifications | RG40–RG108 |
-| 816 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
-| 879 | 111 | Cas limites | RG2–RG110 |
-| 990 | 254 | Critères d'acceptation | RG15–RG113 |
-| 1244 | 76 | Impacts | RG15–RG98 |
-| 1320 | 19 | Hors périmètre | RG17 |
-| 1339 | 19 | Questions ouvertes | RG15–RG110 |
+| 228 | 112 | ↳ B — Le fil des campagnes ouvertes | RG7–RG80 |
+| 340 | 66 | ↳ C — Filtres, tri et pagination | RG15–RG36 |
+| 406 | 47 | ↳ D — Ce qu'un créateur ne voit jamais | RG18–RG104 |
+| 453 | 100 | ↳ E — Le contenu d'une candidature | RG3–RG103 |
+| 553 | 49 | ↳ F — Plafonds de candidature | RG26–RG92 |
+| 602 | 71 | ↳ G — Les états d'une candidature | RG11–RG82 |
+| 673 | 25 | ↳ H — La restriction « réservée aux profils dont l'audience est vérifiée » | RG11–RG87 |
+| 698 | 80 | ↳ I — La file de validation, et ce qui distingue une candidature d'une demande de contact | RG75–RG99 |
+| 778 | 45 | ↳ J — Notifications | RG40–RG108 |
+| 823 | 63 | ↳ K — Leads, messages, états d'écran et accessibilité | RG9–RG116 |
+| 886 | 111 | Cas limites | RG2–RG110 |
+| 997 | 254 | Critères d'acceptation | RG15–RG113 |
+| 1251 | 76 | Impacts | RG15–RG98 |
+| 1327 | 19 | Hors périmètre | RG17 |
+| 1346 | 19 | Questions ouvertes | RG15–RG110 |
 
 ## 12-messagerie-a-trois.md (~36k tokens)
 
