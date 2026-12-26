@@ -1045,6 +1045,18 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       values (${accountIdOf("advertiser", "a")}, 'minute', ${INTRODUCTION_REVEALED_AT}::timestamptz,
               ${INTRODUCTION_REVEALED_AT}::timestamptz, 1)
       on conflict do nothing`;
+    // 0435 (L4G-01): one logged read of agent A, a participant, in the common channel (append-only:
+    // inserted once, keyed by its read session)
+    await tx`
+      insert into messaging.conversation_access_log
+        (conversation_id, agent_account_id, agent_role, accessed_at, was_participant, channel,
+         reason_code, read_session_id, surface, page_limit, message_count_returned)
+      select ${CONVERSATION_IDS.revealed}::uuid, ${accountIdOf("agent", "a")}::uuid, 'agent',
+             ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(mins => 10), true, 'common',
+             'suivi_de_l_affaire', '00000000-0000-4000-8000-00000000f435'::uuid,
+             'backoffice_conversations', 50, 2
+       where not exists (select 1 from messaging.conversation_access_log
+                          where read_session_id = '00000000-0000-4000-8000-00000000f435'::uuid)`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

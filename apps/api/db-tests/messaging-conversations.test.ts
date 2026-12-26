@@ -1052,7 +1052,9 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
     );
   });
 
-  it("L4A-T4 lets an agent and an admin read the conversations, the participants and the lists in aal2 only, never the subject nor the transitions, and write nothing", async () => {
+  // L4G line 01 (0435, X1): the reads of 0404 §7.2 on the conversations and the participants are
+  // revoked; the pause and closure lists stay, the list and the frame come with the doors of line 02
+  it("L4A-T4 lets an agent and an admin read the pause and closure lists in aal2 only, never a conversation, its participants, its subject nor the transitions (X1 of 0435), and write nothing", async () => {
     const outcome = await scenario(async (tx) => {
       const result: Record<string, unknown> = {};
       for (const [role, side, account] of [
@@ -1134,19 +1136,19 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
     };
     for (const role of ["influx_agent", "influx_admin"]) {
       expect(outcome[`${role} aal1`]).toEqual({
-        conversations: 0,
-        conversation_participants: 0,
+        conversations: INSUFFICIENT_PRIVILEGE,
+        conversation_participants: INSUFFICIENT_PRIVILEGE,
         pause_reasons: 0,
         closure_reasons: 0,
-        reasons: "ok",
+        reasons: INSUFFICIENT_PRIVILEGE,
         ...denied,
       });
       expect(outcome[`${role} aal2`]).toEqual({
-        conversations: 1,
-        conversation_participants: 1,
+        conversations: INSUFFICIENT_PRIVILEGE,
+        conversation_participants: INSUFFICIENT_PRIVILEGE,
         pause_reasons: 1,
         closure_reasons: 1,
-        reasons: "ok",
+        reasons: INSUFFICIENT_PRIVILEGE,
         ...denied,
       });
     }

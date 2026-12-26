@@ -2788,30 +2788,22 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
   },
   // 0404 (L4A line 04, 04 §5.7, §5.7.2, l4a/modele.md §8, 12 RG32): the conversation, born open and
   // blank by influx_intro_owner (0408, L4J); a member reads ITS conversation without any reason,
-  // comment or internal author, and its own participant row; agents and admins read in aal2 (the
-  // subject apart) and write nothing before L4G; nothing on the transitions; the lists never to a
+  // comment or internal author, and its own participant row; agents and admins read the two lists in
+  // aal2 and nothing else since 0435 (L4G X1); nothing on the transitions; the lists never to a
   // member. db-tests/messaging-conversations.test.ts proves the guards (L4A-T4).
   {
     table: "messaging.conversations",
     source:
       "0404 (04 §5.7, D112): the conversation of a revealed introduction or of a direct exchange",
     probeColumn: "state",
-    expected: merge(
-      forRoles(MEMBERS, {
-        select: {
-          form: "autorisé",
-          source:
-            "0404 (12 RG32, RG33): a participant reads its conversation, never a reason nor an internal author",
-        },
-      }),
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "0404 (l4a/modele.md §8): agent and admin read in aal2, no content, write nothing before L4G",
-        },
-      }),
-    ),
+    // 0435 (L4G X1): agent and admin lose their reads, the doors of L4G read for them
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "autorisé",
+        source:
+          "0404 (12 RG32, RG33): a participant reads its conversation, never a reason nor an internal author",
+      },
+    }),
   },
   {
     table: "messaging.conversation_participants",
@@ -2819,21 +2811,14 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "0404 (04 §5.7, 12 RG2, RG8): who takes part in a conversation, since when and until when",
     probeColumn: "participant_role",
     ownerColumn: "account_id",
-    expected: merge(
-      forRoles(MEMBERS, {
-        select: {
-          form: "propre",
-          source:
-            "0404 (EC-L4A-04-6): a member reads its own participant row, never who added it",
-        },
-      }),
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source: "0404 (l4a/modele.md §8): agent and admin read in aal2",
-        },
-      }),
-    ),
+    // 0435 (L4G X1): agent and admin lose their reads
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "propre",
+        source:
+          "0404 (EC-L4A-04-6): a member reads its own participant row, never who added it",
+      },
+    }),
   },
   {
     table: "messaging.pause_reasons",
@@ -2879,49 +2864,34 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "'member', $1, " +
       "(select p.participant_role from messaging.conversation_participants p where p.account_id = $1 and p.left_at is null order by p.conversation_id limit 1), " +
       "'A T2 probe message')",
-    expected: merge(
-      forRoles(MEMBERS, {
-        select: {
-          form: "autorisé",
-          source:
-            "0405 (04 §5.7.1 (2)): a member reads common and its own private channel, in its conversations",
-        },
-        insert: {
-          form: "propre",
-          source:
-            "0405 (04 §5.7.1 (2)): a member writes as itself, active participant, in its channels",
-        },
-      }),
-      forRoles(INTERNAL, {
-        insert: {
-          form: "propre",
-          source:
-            "0405 (EC-L4A-05-1): agent and admin write in aal2 as active agent participants, read nothing",
-        },
-      }),
-    ),
+    // 0435 (L4G X1): agent and admin lose the INSERT of 0405 and messages_insert_agent; they read
+    // through messaging.read_conversation alone
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "autorisé",
+        source:
+          "0405 (04 §5.7.1 (2)): a member reads common and its own private channel, in its conversations",
+      },
+      insert: {
+        form: "propre",
+        source:
+          "0405 (04 §5.7.1 (2)): a member writes as itself, active participant, in its channels",
+      },
+    }),
   },
   {
     table: "messaging.conversation_channel_activity",
     source:
       "0405 (04 §5.7.1 (3)): the date of the last message of each channel, written by the trigger only",
     probeColumn: "last_message_at",
-    expected: merge(
-      forRoles(MEMBERS, {
-        select: {
-          form: "autorisé",
-          source:
-            "0405 (04 §5.7.1 (3)): the activity of the channels a member reads, the same constant lists",
-        },
-      }),
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "0405 (04 §5.7.1 (3)): agent and admin read the dates in aal2 (a date is not a content)",
-        },
-      }),
-    ),
+    // 0435 (L4G X1): agent and admin lose their reads
+    expected: forRoles(MEMBERS, {
+      select: {
+        form: "autorisé",
+        source:
+          "0405 (04 §5.7.1 (3)): the activity of the channels a member reads, the same constant lists",
+      },
+    }),
   },
   {
     table: "messaging.conversation_reads",
@@ -2966,6 +2936,29 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0433 (l4f/modele.md §3, 12 RG40): the refusals of the message caps by account and window; no right for any execution role, the send door and message_cap_alerts() alone",
     probeColumn: "scope",
+    expected: {},
+  },
+  // 0435 (L4G line 01, l4g/modele.md §1, 04 §5.7, 12 RG32): the reasons of a logged read, read by
+  // agent and admin in aal2; the access log, written by messaging.read_conversation alone (owner
+  // influx_read_definer), no right for any execution role, append-only
+  {
+    table: "messaging.access_reasons",
+    source:
+      "0435 (04 §5.7, l4g/modele.md §1): why an agent reads a conversation (nine codes)",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0435 (l4g/modele.md §1, EC-L4G-01-6): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "messaging.conversation_access_log",
+    source:
+      "0435 (04 §5.7, l4g/modele.md §1, X1): one row per channel served by messaging.read_conversation; no right for any execution role, the read door alone",
+    probeColumn: "channel",
     expected: {},
   },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
@@ -9006,36 +8999,13 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
         `${role}|column|messaging.conversation_participants.${column}|SELECT`,
     ),
   ]),
-  ...["influx_agent", "influx_admin"].flatMap((role) => [
-    ...[
-      "id",
-      "kind",
-      "introduction_id",
-      "direct_account_id",
-      "state",
-      "opened_at",
-      "paused_at",
-      "pause_reason_code",
-      "paused_by_account_id",
-      "pause_comment",
-      "closed_at",
-      "closure_reason_code",
-      "closed_by_account_id",
-      "closure_comment",
-      "reopened_at",
-      "reopened_by_account_id",
-      "reopen_count",
-      "archived_at",
-      "author_is_internal",
-      "created_at",
-      "updated_at",
-    ].map(
-      (column) => `${role}|column|messaging.conversations.${column}|SELECT`,
-    ),
-    ...["conversation_participants", "pause_reasons", "closure_reasons"].map(
+  // 0435 (L4G X1) revokes the reads of agents and admins on conversations and participants: the
+  // two lists remain
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    ["pause_reasons", "closure_reasons"].map(
       (table) => `${role}|table|messaging.${table}|SELECT`,
     ),
-  ]),
+  ),
   // 0405 widens the reads of influx_intro_owner for its message triggers (EC-L4A-05-7): the
   // introduction of a conversation, the role of a participant
   ...["id", "kind", "introduction_id", "direct_account_id"].map(
@@ -9074,18 +9044,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
         `${role}|column|messaging.conversation_reads.${column}|SELECT`,
     ),
   ]),
-  ...["influx_agent", "influx_admin"].flatMap((role) => [
-    ...[
-      "id",
-      "conversation_id",
-      "channel",
-      "kind",
-      "sender_account_id",
-      "sender_role",
-      "body",
-    ].map((column) => `${role}|column|messaging.messages.${column}|INSERT`),
-    `${role}|table|messaging.conversation_channel_activity|SELECT`,
-  ]),
+  // the INSERT of agents and admins on messages and their SELECT on the activity: revoked by 0435
   "influx_intro_owner|column|messaging.conversations.state|SELECT,UPDATE",
   "influx_intro_owner|column|messaging.conversation_participants.left_at|SELECT",
   ...["from_state", "to_state", "is_active"].map(
@@ -9942,6 +9901,72 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_intro_owner|column|identity.terms_versions.content|SELECT",
   "influx_intro_owner|column|messaging.message_send_keys.created_at|SELECT",
   "influx_intro_owner|table|messaging.message_send_keys|DELETE",
+  // 0435 (L4G line 01, l4g/modele.md §1, X1): agents and admins read a conversation through
+  // read_conversation alone and the reasons in aal2; its owner influx_read_definer reads the
+  // messages, the participants, the reasons and its own account under its policies, writes the log
+  // and its own cursors; nothing for an agent on a conversation table
+  ...["influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|function|messaging.read_conversation(uuid,messaging.message_channel,messaging.access_surface,uuid,text,text,uuid,uuid,integer)|EXECUTE`,
+    `${role}|table|messaging.access_reasons|SELECT`,
+  ]),
+  ...["identity", "influx", "messaging"].map(
+    (schema) => `influx_read_definer|schema|${schema}|USAGE`,
+  ),
+  ...[
+    "influx.current_aal()",
+    "influx.current_account_id()",
+    "influx.current_account_role()",
+    "influx.has_aal2()",
+    "messaging.read_conversation(uuid,messaging.message_channel,messaging.access_surface,uuid,text,text,uuid,uuid,integer)",
+  ].map((name) => `influx_read_definer|function|${name}|EXECUTE`),
+  ...[
+    "identity.account_roles.account_id|SELECT",
+    "identity.account_roles.role|SELECT",
+    "identity.accounts.id|SELECT",
+    "identity.accounts.status|SELECT",
+    "identity.agent_profiles.account_id|SELECT",
+    "identity.agent_profiles.first_name|SELECT",
+    "messaging.access_reasons.code|SELECT",
+    "messaging.access_reasons.is_active|SELECT",
+    "messaging.access_reasons.requires_comment|SELECT",
+    "messaging.access_reasons.requires_participation|SELECT",
+    "messaging.conversation_access_log.after_message_id|INSERT",
+    "messaging.conversation_access_log.agent_account_id|INSERT,SELECT",
+    "messaging.conversation_access_log.agent_role|INSERT",
+    "messaging.conversation_access_log.before_message_id|INSERT",
+    "messaging.conversation_access_log.channel|INSERT",
+    "messaging.conversation_access_log.conversation_id|INSERT,SELECT",
+    "messaging.conversation_access_log.message_count_returned|INSERT",
+    "messaging.conversation_access_log.page_limit|INSERT",
+    "messaging.conversation_access_log.read_session_id|INSERT,SELECT",
+    "messaging.conversation_access_log.reason_code|INSERT,SELECT",
+    "messaging.conversation_access_log.reason_comment|INSERT",
+    "messaging.conversation_access_log.request_id|INSERT",
+    "messaging.conversation_access_log.surface|INSERT",
+    "messaging.conversation_access_log.was_participant|INSERT",
+    "messaging.conversation_participants.account_id|SELECT",
+    "messaging.conversation_participants.conversation_id|SELECT",
+    "messaging.conversation_participants.left_at|SELECT",
+    "messaging.conversation_participants.participant_role|SELECT",
+    "messaging.conversation_reads.account_id|INSERT,SELECT",
+    "messaging.conversation_reads.channel|INSERT,SELECT",
+    "messaging.conversation_reads.conversation_id|INSERT,SELECT",
+    "messaging.conversation_reads.last_read_message_id|INSERT,SELECT,UPDATE",
+    "messaging.conversations.id|SELECT",
+    "messaging.conversations.kind|SELECT",
+    ...[
+      "body",
+      "channel",
+      "conversation_id",
+      "created_at",
+      "id",
+      "kind",
+      "sender_account_id",
+      "sender_role",
+      "system_event_code",
+      "system_params",
+    ].map((column) => `messaging.messages.${column}|SELECT`),
+  ].map((grant) => `influx_read_definer|column|${grant}`),
 ];
 
 /**
@@ -10012,6 +10037,8 @@ export const EXPECTED_ROLES: Readonly<
   influx_intro_owner: { login: false, memberOf: [] },
   // 0413 (SAA-01, DG-5): owner of the OAuth token vault and social doors
   influx_social_definer: { login: false, memberOf: [] },
+  // 0435 (L4G, l4g/modele.md §1): the owner of the logged read of a conversation by an agent
+  influx_read_definer: { login: false, memberOf: [] },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -10034,6 +10061,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_agent_search_definer",
   "influx_intro_owner",
   "influx_social_definer",
+  "influx_read_definer",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */
@@ -10762,4 +10790,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.send_message_reminders(uuid,smallint)": "influx_intro_owner",
   "messaging.read_supervision_notice()": "influx_intro_owner",
   "messaging.acknowledge_supervision_notice(uuid)": "influx_intro_owner",
+  // 0435 (L4G line 01): the logged read of a conversation by an agent or an admin
+  "messaging.read_conversation(uuid,messaging.message_channel,messaging.access_surface,uuid,text,text,uuid,uuid,integer)":
+    "influx_read_definer",
 };

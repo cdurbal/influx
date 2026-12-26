@@ -54,7 +54,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/billing-deals.test.ts": 19,
   "db-tests/messaging-conversations.test.ts": 22,
   // L4A-05 (L4A-T5): messages by channel, private channels sealed, 0405
-  "db-tests/t19-private-channels.test.ts": 23,
+  // L4G-01 (L4G-T1): +2, TA5 (one channel per agent read) and T19 a) (no default channel or reason)
+  "db-tests/t19-private-channels.test.ts": 25,
   // L4A-06 (L4A-T6): introduction e-mails, journal and queueing, 0406
   "db-tests/introductions-emails.test.ts": 12,
   // L4D-04: what the worker reads to write an introduction e-mail, 0429
@@ -108,6 +109,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/conversation-routes.test.ts": 13,
   // L4F-09 (L4F-R3): T19 d) in both directions and T19 e) at the member routes
   "db-tests/t19-member-routes.test.ts": 3,
+  // L4G-01 (L4G-T1: T5.1 3, T5.2 2, T5.3 4, T5.4 3, T5.6 2): an agent reads a conversation only
+  // through the logged door, 0435
+  "db-tests/l4g-agent-read.test.ts": 14,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,

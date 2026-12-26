@@ -11,6 +11,10 @@
 //           events; the agents write in aal2 as participants, read nothing; nothing is modified nor
 //           deleted; the cursors; the catalogue and T16 on 0405. The cases of the avis S, named
 //           messaging-channels in modele §12, live here (EC-L4A-05).
+//   L4G-T1  (L4G line 01, 0435) TA5 read_conversation() is never called without a channel, one call
+//           writes exactly one row of log carrying it; T19 a) no default channel on the messages nor
+//           on the log. Since X1 an agent's message is written under its session settings by the
+//           superuser (its send door is line 02's).
 // Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures and
 // walks the states outside any writer (the gestures come with L4G and L4J). The doors of the reveal
 // (0408) and of the direct exchange (L4J) are played by influx_intro_owner with its own rights.
@@ -356,22 +360,32 @@ function asInternal<T>(
   );
 }
 
-/** A message of an agent participant, in its session, in `channel`. */
-function agentSays(
+/**
+ * A message of an agent participant in `channel`. Since 0435 (X1, L4G line 01) no agent nor admin
+ * holds a right on the messages and its send door is line 02's: the superuser writes the message
+ * under the agent's session settings, so that the trigger of 0405 judges it as for that session.
+ */
+async function agentSays(
   tx: Tx,
   conversation: string,
   channel: Channel,
-  internal: Internal = {},
+  { account = agentA, role = "influx_agent", aal = "aal2" }: Internal = {},
   statement = SAY,
 ): Promise<Outcome<Row>> {
-  return asInternal(tx, internal, () =>
-    run(tx, statement, [
-      conversation,
-      channel,
-      internal.account ?? agentA,
-      "agent",
-    ]),
-  );
+  await tx`select pg_catalog.set_config('influx.account', ${account}, true),
+                  pg_catalog.set_config('influx.role',
+                                        ${role === "influx_agent" ? "agent" : "admin"}, true),
+                  pg_catalog.set_config('influx.aal', ${aal}, true)`;
+  const outcome = await run(tx, statement, [
+    conversation,
+    channel,
+    account,
+    "agent",
+  ]);
+  await tx`select pg_catalog.set_config('influx.account', '', true),
+                  pg_catalog.set_config('influx.role', '', true),
+                  pg_catalog.set_config('influx.aal', '', true)`;
+  return outcome;
 }
 
 /** A system message written by influx_intro_owner (0408, L4G, L4J). */
@@ -572,7 +586,7 @@ describe("L4A-T5 TA2 what each party reads (04 §5.7.1 (2) to (4), avis S 6)", (
     });
   });
 
-  it("L4A-T5 TA2 shows nothing of a conversation to a member outside it, no message to an agent (42501), and the dates of every channel to an agent in aal2 only", async () => {
+  it("L4A-T5 TA2 shows nothing of a conversation to a member outside it, and nothing to an agent nor an admin, the dates of the channels included (42501, X1 of 0435)", async () => {
     const outcome = await scenario(async (tx) => {
       const conversation = CONVERSATION_IDS.revealed;
       const counts = async () => {
@@ -615,17 +629,16 @@ describe("L4A-T5 TA2 what each party reads (04 §5.7.1 (2) to (4), avis S 6)", (
     expect(outcome.advertiserB).toEqual(nothing);
     expect(outcome.creatorA).toEqual(nothing);
     expect(outcome.creatorAOwn).toEqual(["creator_private"]);
+    // L4G line 01 (0435, X1): the activity read in aal2 of 0405 §7.2 is revoked; the dates of a
+    // thread come back through the doors of line 02
     const internal = {
       messages: INSUFFICIENT_PRIVILEGE,
-      conversation_channel_activity: 3,
+      conversation_channel_activity: INSUFFICIENT_PRIVILEGE,
       conversation_reads: INSUFFICIENT_PRIVILEGE,
     };
     expect(outcome.agentAal2).toEqual(internal);
     expect(outcome.adminAal2).toEqual(internal);
-    expect(outcome.agentAal1).toEqual({
-      ...internal,
-      conversation_channel_activity: 0,
-    });
+    expect(outcome.agentAal1).toEqual(internal);
   });
 });
 
@@ -1506,7 +1519,10 @@ describe("L4A-T5 avis S 6 and TB4 the direct exchange and the private system eve
 // the agents --------------------------------------------------------------------------------------
 
 describe("L4A-T5 the agents write as participants and read nothing (EC-L4A-05-1, 12 RG126)", () => {
-  it("L4A-T5 lets an agent participant write in aal2 in every channel of an introduction, an admin participant too, without reading anything back (SELECT and RETURNING 42501)", async () => {
+  // L4G line 01 (0435, X1): the INSERT of 0405 §7.2 and messages_insert_agent are revoked; the
+  // trigger still judges an agent's message (written under its session settings), the agent's own
+  // session neither writes nor reads a message until the door of line 02
+  it("L4A-T5 lets an agent participant's message in aal2 pass the trigger in every channel of an introduction, an admin participant's too; the agent's own session neither writes nor reads a message (42501, X1 of 0435)", async () => {
     const outcome = await scenario(async (tx) => {
       const { conversation } = await openIntroduction(tx);
       rowsOf(await join(tx, conversation, adminA, "agent"));
@@ -1524,13 +1540,9 @@ describe("L4A-T5 the agents write as participants and read nothing (EC-L4A-05-1,
             role: "influx_admin",
           }),
         ),
-        returning: detailOf(
-          await agentSays(
-            tx,
-            conversation,
-            "common",
-            {},
-            `${SAY} returning id`,
+        ownSession: detailOf(
+          await asInternal(tx, {}, () =>
+            run(tx, SAY, [conversation, "common", agentA, "agent"]),
           ),
         ),
         reads: detailOf(
@@ -1550,7 +1562,7 @@ describe("L4A-T5 the agents write as participants and read nothing (EC-L4A-05-1,
         advertiserPrivate: "ok",
         creatorPrivate: "ok",
         admin: "ok",
-        returning: INSUFFICIENT_PRIVILEGE,
+        ownSession: INSUFFICIENT_PRIVILEGE,
         reads: INSUFFICIENT_PRIVILEGE,
       },
       written: 4,
@@ -1830,5 +1842,106 @@ describe("L4A-T5 the catalogue of 0405 (modele §12 avis S 8; 18 T16)", () => {
     expect(outcome.stored).toBeGreaterThan(0);
     expect(outcome.ownerReads).toEqual([{ n: 0 }]);
     expect(scanSqlForCommission(MIGRATION)).toEqual([]);
+  });
+});
+
+// TA5 and T19 a) (L4G line 01, 0435) -------------------------------------------------------------
+
+describe("L4G-T1 TA5 and T19 a) one channel per logged read, never a default channel (04 §TA5, CA68; 03 T19 a))", () => {
+  it("L4G-T1 TA5 refuses a call of read_conversation() without a channel (42883 when omitted, 22023 channel_required when null) and writes, for one call, exactly one row of log carrying its channel", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { conversation, creator } = await openIntroduction(tx);
+      rowsOf(
+        await memberSays(
+          tx,
+          "creator",
+          creator,
+          conversation,
+          "creator_private",
+        ),
+      );
+      const session = randomUUID();
+      const read = (statement: string, parameters: readonly Parameter[]) =>
+        asInternal(tx, {}, async () => {
+          const outcome = await run<{ body: string }>(
+            tx,
+            statement,
+            parameters,
+          );
+          return outcome.outcome === "rows"
+            ? outcome.rows.map((row) => row.body)
+            : detailOf(outcome);
+        });
+      const omitted = await read(
+        "select body from messaging.read_conversation(p_conversation_id => $1, " +
+          "p_surface => 'backoffice_conversations', p_read_session_id => $2)",
+        [conversation, session],
+      );
+      const empty = await read(
+        "select body from messaging.read_conversation($1, null, " +
+          "'backoffice_conversations', $2)",
+        [conversation, session],
+      );
+      const before = await tx<{ n: number }[]>`
+        select count(*)::int as n from messaging.conversation_access_log
+         where conversation_id = ${conversation}`;
+      const served = await read(
+        "select body from messaging.read_conversation($1, 'creator_private', " +
+          "'backoffice_conversations', $2)",
+        [conversation, session],
+      );
+      const log = await tx<{ channel: string; count: number }[]>`
+        select channel::text as channel, message_count_returned as count
+          from messaging.conversation_access_log
+         where conversation_id = ${conversation}`;
+      const [signature] = await tx<{ arguments: string; defaults: number }[]>`
+        select pg_catalog.pg_get_function_arguments(p.oid) as arguments,
+               p.pronargdefaults::int as defaults
+          from pg_catalog.pg_proc p
+         where p.oid = 'messaging.read_conversation(uuid, messaging.message_channel,
+                        messaging.access_surface, uuid, text, text, uuid, uuid, integer)'::regprocedure`;
+      return {
+        omitted,
+        empty,
+        before: before[0]?.n,
+        served,
+        log,
+        channelArgument: signature?.arguments.split(", ")[1],
+        defaults: signature?.defaults,
+      };
+    });
+    expect(outcome).toEqual({
+      omitted: "42883",
+      empty: "22023 channel_required",
+      before: 0,
+      served: ["A message of L4A-T5"],
+      log: [{ channel: "creator_private", count: 1 }],
+      channelArgument: "p_channel messaging.message_channel",
+      defaults: 5,
+    });
+  });
+
+  it("L4G-T1 T19 a) gives messages.channel and conversation_access_log.channel (and its reason_code) no default value", async () => {
+    const outcome = await scenario(
+      async (tx) =>
+        await tx<{ table: string; column: string; default: string | null }[]>`
+          select table_name::text as table, column_name::text as column,
+                 column_default::text as default
+            from information_schema.columns
+           where table_schema = 'messaging'
+             and ((table_name = 'messages' and column_name = 'channel')
+                  or (table_name = 'conversation_access_log'
+                      and column_name in ('channel', 'reason_code')))
+           order by 1, 2`,
+    );
+    expect(outcome).toEqual([
+      { table: "conversation_access_log", column: "channel", default: null },
+      {
+        table: "conversation_access_log",
+        column: "reason_code",
+        default: null,
+      },
+      { table: "messages", column: "channel", default: null },
+    ]);
   });
 });

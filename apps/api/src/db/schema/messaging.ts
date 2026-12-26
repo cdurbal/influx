@@ -9,9 +9,12 @@
 // messages apart; only influx_intro_owner writes a conversation, a participant or a system message.
 // No last_message_at on a conversation: the activity is per channel (0405), a single date would
 // betray a private channel. 0433 adds the two tables of the member doors (the send keys, the cap
-// refusals), written by influx_intro_owner alone.
+// refusals), written by influx_intro_owner alone. 0435 (L4G line 01, X1) revokes every agent and admin
+// right on the conversations, their participants, messages, activity and cursors: an internal reader
+// goes through messaging.read_conversation(), logged in conversation_access_log.
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   integer,
   jsonb,
@@ -22,6 +25,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { accountRole } from "./identity.ts";
 
 export const messaging = pgSchema("messaging");
 
@@ -213,6 +217,61 @@ export const messageSendKeys = messaging.table(
       ],
     }),
   ],
+);
+
+/** 0435 (l4g/modele.md §1): the backoffice screen a logged read of an agent starts from. */
+export const accessSurface = messaging.enum("access_surface", [
+  "backoffice_conversations",
+  "backoffice_introduction",
+  "backoffice_account",
+  "backoffice_deal",
+  "backoffice_reports",
+]);
+
+/**
+ * 0435 (04; 12 RG55 to RG57): why an agent or an administrator reads a conversation; read by agents
+ * and admins in aal2 (the screen's list) and by influx_read_definer.
+ */
+export const accessReasons = messaging.table("access_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  isAutoSelectable: boolean("is_auto_selectable").notNull().default(false),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  requiresParticipation: boolean("requires_participation")
+    .notNull()
+    .default(false),
+  isReviewedWeekly: boolean("is_reviewed_weekly").notNull().default(false),
+  sortOrder: smallint("sort_order").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+/**
+ * 0435 (04; 03 §5; 12 RG58 to RG63): one row per call of messaging.read_conversation(), written
+ * before the first message is served; never a content, append-only; written and read by
+ * influx_read_definer alone (X1: no agent nor admin right on the conversation's tables).
+ */
+export const conversationAccessLog = messaging.table(
+  "conversation_access_log",
+  {
+    id: bigint("id", { mode: "number" })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    conversationId: uuid("conversation_id").notNull(),
+    agentAccountId: uuid("agent_account_id").notNull(),
+    agentRole: accountRole("agent_role").notNull(),
+    accessedAt: timestamptz("accessed_at").notNull().defaultNow(),
+    wasParticipant: boolean("was_participant").notNull(),
+    channel: messageChannel("channel").notNull(),
+    reasonCode: text("reason_code").notNull(),
+    reasonComment: text("reason_comment"),
+    readSessionId: uuid("read_session_id").notNull(),
+    surface: accessSurface("surface").notNull(),
+    requestId: text("request_id"),
+    afterMessageId: uuid("after_message_id"),
+    beforeMessageId: uuid("before_message_id"),
+    pageLimit: smallint("page_limit").notNull(),
+    messageCountReturned: integer("message_count_returned").notNull(),
+  },
 );
 
 /**
