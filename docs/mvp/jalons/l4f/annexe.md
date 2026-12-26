@@ -71,3 +71,43 @@ Aucun constat bloquant ne touche D46, D47 ni D78. Arbitrage du fondateur le 2026
 - L4FU-J6 · **jalon** (D78) · `empty.private*` sollicitait « budget maximum » et « tarif plancher » : variante « une hésitation, une contrainte, une question », FR et EN ; `20` §7.7 aligné le 2026-12-26 → `UX-fix`.
 - L4FU-A1 à A5 · avant production · icône d'agent égale à celle de « Vérifié » ; « lu » avancé sans voir le dernier message ; brouillon perdu en quittant le fil ; `max-w-[85%]` en dur ; mesure sur téléphone après B1 → reliquat.
 - L4FU-P1 à P4 · plus tard · Ctrl+Entrée non dit ; invite permanente sous un champ vide ; un bouton primaire par carte de la liste ; aucune annonce d'un aparté reçu pendant la lecture du commun → reliquat.
+
+### L4FR — `testeur` et `expert-cybersecurite`, ligne R (2026-12-26), plage `8fe62559..3b1b50cf`
+`testeur` : 0 bloquant, 1 jalon, 2 avant production, 5 plus tard. `expert-cybersecurite` : 0 bloquant, 1 jalon,
+2 avant production (dont un au Lot 5), 3 plus tard. Correctifs « jalon » : `fix-1` (L4FS-1, couvre L4FT-3) et `fix-2`
+(L4FT-1), à valider par le fondateur ; le reste au reliquat (`21` §8, à la clôture).
+- L4FS-1 · **jalon** · `fix-1` : les plafonds RG40 de `messaging.send_message` se contournent par envois simultanés
+  (`0433_messaging_member_conversation_doors.sql` l. 1066-1081, comptage ; l. 1137-1144, insertion). Scénario : un compte
+  à 19 messages dans la minute envoie depuis deux sessions à la fois ; en READ COMMITTED, chacune compte 19 sans voir
+  l'insertion non validée de l'autre et les deux passent : 21 messages dans la minute (CA26) ; N envois parallèles
+  dépassent de N − 1, de même pour 300 par jour. Correctif : juste après le contrôle de l'information (l. 1040-1043),
+  `perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('messaging.send_message:' || v_account::text, 0));`
+  (motif de `0314` l. 521) : rejeu de clé, comptage et insertion d'un même compte en une étape. 0433 n'est pas poussée :
+  modifiée sur place. Preuve : deux sessions concurrentes au 20e message (une seule passe) ; deux envois simultanés de
+  même clé (un message, l'autre rejoué).
+- L4FT-1 · **jalon** · `fix-2` : l'annexe n'a aucune table CA → test ; la case « CA17 à CA19, CA26 à CA28, CA47 à CA53,
+  CA55 à CA57, CA59 à CA65, CA69 à CA75 prouvés ou renvoyés » du critère de fin n'a pas de preuve. Correctif : un tableau
+  CA → identifiant du test ou renvoi (CA28 à L4G ; CA51 et CA52 au Lot 5, CA52 acté par le fondateur le 2026-12-26).
+- L4FT-2 · avant production : budget e2e de 33,5 s accepté (ligne 10) contre 20 s écrits au § Tests ; aligner l'annexe,
+  remesurer après UX-fix.
+- L4FT-3 · avant production, couvert par `fix-1` : deux envois simultanés de même clé et canal (branche
+  `unique_violation` de `send_message`) sans test.
+- L4FT-4 · plus tard : bornes des plafonds `message_max_per_minute` et `message_max_per_day` non éprouvées.
+- L4FT-5 · plus tard : le sondage `apps/web/src/components/conversations/use-poll.ts` (D131) sans test propre.
+- L4FT-6 · plus tard : CA19 prouvé en base seule ; aux routes, PATCH, PUT et DELETE d'un message → 404 non éprouvés.
+- L4FT-7 · plus tard : nettoyage des fixtures des tests du jalon.
+- L4FT-8 · plus tard : rappels au-delà de 48 h (cycle de non-lecture) non éprouvés.
+- L4FS-2 · Lot 5 au plus tard : l'alerte AL73 (`messaging.message_cap_alerts()`) servie par `GET /v1/bo/alerts`.
+- L4FS-3 · avant production : texte de `supervision_notice` à rédiger par le juriste, veto `expert-conformite-rgpd`,
+  tenu par `assertReadyForProduction`.
+- L4FS-4 · plus tard : `security.message_channel_forbidden` (`apps/api/src/domains/conversations/member-routes.ts`
+  l. 220-224) sans identifiant de conversation ; l'ajouter, jamais un compte ni un texte.
+- L4FS-5 · plus tard : `body` sans `.max(20_000)` dans `sendMessageBodySchema` (`packages/contracts/src/conversations.ts`
+  l. 101-105) ; la base seule borne à 10 000.
+- L4FS-6 · plus tard : politiques `influx_intro_owner` de 0434 sans garde explicite « sans session »
+  (`influx.current_account_id() is null`, l. 127, 159, 167, 234) ; condition `identity_revealed_at is not null` à
+  rendre explicite.
+- I-4 · clôture : aucun `security-reviewed:` dans la plage ; après `fix-1`, attestation séparée
+  `security-reviewed: 2026-12-26 covers c75dfdc5 dba4c89c 6d1cf0ff 190b82e8 a7850a9a 1a3608b4 c7c96ee2 86a3abb2 90d89ad2
+  7e2ae546 3b1b50cf`, plus le sha de `fix-1`.
+- Reliquat (`21` §8, clôture) : L4FT-2, L4FT-4 à 8, L4FS-2 à 6, une ligne chacun ; L4FT-3 soldé par `fix-1`.
