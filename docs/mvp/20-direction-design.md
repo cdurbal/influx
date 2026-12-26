@@ -310,8 +310,8 @@ avec les mêmes textes adaptés.
 | `chat.composer.placeholder.private` | Écrire en privé à INFLUXX… | Write privately to INFLUXX… |
 | `chat.composer.send.private` | Envoyer en privé | Send privately |
 | `chat.channel.draftMarker` | brouillon | draft |
-| `chat.channel.private.empty.advertiser` | Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the creator: your top budget, a doubt, a question. |
-| `chat.channel.private.empty.creator` | Dites ici à INFLUXX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question. |
+| `chat.channel.private.empty.advertiser` *(D78, fondateur 2026-12-26, L4FU-J6 : ni budget ni tarif sollicité)* | Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : une hésitation, une contrainte, une question. | Tell INFLUXX here what you'd rather not say in front of the creator: a doubt, a constraint, a question. |
+| `chat.channel.private.empty.creator` *(idem)* | Dites ici à INFLUXX ce que vous ne direz pas devant la marque : une hésitation, une contrainte, une question. | Tell INFLUXX here what you'd rather not say in front of the brand: a doubt, a constraint, a question. |
 | `chat.document.add` | Ajouter un document | Add a document |
 | `chat.document.hint.reviewed` | Images seulement. INFLUXX contrôle chaque document avant de le transmettre. | Images only. INFLUXX checks every document before passing it on. |
 | `chat.document.hint.direct` | Images seulement. Contrats et factures passent hors de la messagerie. | Images only. Contracts and invoices are handled outside messaging. |

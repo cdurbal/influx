@@ -58,3 +58,16 @@ Budget e2e : **20 s** pour le jalon (05 : 3 s, 06 : 5 s, 07 : 4 s, 08 : 3 s, 10 
   bloquant ; L4F-R3 compare la charge utile, pas une liste de champs.
 
 ## Revue
+
+### L4FU — `expert-ux`, ligne U (2026-12-26)
+Revue statique (code, locales, tokens, maquette `proto-messagerie.html`) ; hauteurs à 375 px calculées. Détail : `l4f/ux.md`.
+Aucun constat bloquant ne touche D46, D47 ni D78. Arbitrage du fondateur le 2026-12-26 (destination en fin de ligne).
+- L4FU-B1 · **bloquant** · fil mobile en page qui défile : en-tête et onglets sortent de l'écran, saisie sous la flottaison (`ThreadScreen.tsx` 263-425, `thread-classes.ts` 43-48 ; RG28, D112) → `UX-fix`.
+- L4FU-J1 · **jalon** · l'encart d'état remplace la saisie sans annonce ni focus et cache le brouillon gardé (RG39) → `UX-fix`.
+- L4FU-J2 · **jalon** · cadre fermé de l'aparté absent, fond à 1,07:1 seul (`20` §7.5) → `UX-fix`.
+- L4FU-J3 · **jalon** · deux liens « Qui peut lire ? » au même nom dans l'aparté, deux fenêtres différentes → `UX-fix`.
+- L4FU-J4 · **jalon** · `role="log"` lit tout l'historique à l'ouverture et au changement d'onglet → `UX-fix`.
+- L4FU-J5 · jalon, **reporté plus tard** par le fondateur · aucun avatar (`20` §7.5, maquette `.av`) : non ajouté → reliquat.
+- L4FU-J6 · **jalon** (D78) · `empty.private*` sollicitait « budget maximum » et « tarif plancher » : variante « une hésitation, une contrainte, une question », FR et EN ; `20` §7.7 aligné le 2026-12-26 → `UX-fix`.
+- L4FU-A1 à A5 · avant production · icône d'agent égale à celle de « Vérifié » ; « lu » avancé sans voir le dernier message ; brouillon perdu en quittant le fil ; `max-w-[85%]` en dur ; mesure sur téléphone après B1 → reliquat.
+- L4FU-P1 à P4 · plus tard · Ctrl+Entrée non dit ; invite permanente sous un champ vide ; un bouton primaire par carte de la liste ; aucune annonce d'un aparté reçu pendant la lecture du commun → reliquat.
