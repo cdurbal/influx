@@ -9,11 +9,14 @@ import type { ConversationFrame } from "@influx/contracts/conversations";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useCallback,
+  useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { BACK_ICON_CLASSES } from "@/components/account/account-classes";
 import { REQUESTS_BACK_LINK_CLASSES } from "@/components/introductions/introductions-classes";
@@ -50,22 +53,31 @@ import {
   THREAD_DAY_CLASSES,
   THREAD_DRAFT_MARK_CLASSES,
   THREAD_EMPTY_CLASSES,
+  THREAD_ENCART_CLASSES,
+  THREAD_ENCART_DRAFT_CLASSES,
+  THREAD_ENCART_DRAFT_FIELD_CLASSES,
   THREAD_FACTS_CLASSES,
+  THREAD_FRAME_CLASSES,
   THREAD_ICON_CLASSES,
   THREAD_LIST_CLASSES,
+  THREAD_PANEL_CLASSES,
   THREAD_PRIVATE_BANNER_CLASSES,
+  THREAD_PRIVATE_BANNER_FOOT_CLASSES,
   THREAD_PRIVATE_BANNER_ROW_CLASSES,
   THREAD_ROLE_MARK_CLASSES,
   THREAD_SHEET_CLASSES,
   THREAD_SHEET_LINES_CLASSES,
+  THREAD_SUPERVISION_CLASSES,
   THREAD_SYSTEM_CLASSES,
   THREAD_TAB_COUNT_CLASSES,
   THREAD_TABLIST_CLASSES,
   threadBubbleClasses,
   threadMessagesClasses,
+  threadRoomClasses,
   threadTabClasses,
 } from "./thread-classes";
 import { Composer } from "./Composer";
+import { ThreadHeader } from "./ThreadHeader";
 import { audienceOf, draftFlagsOf } from "./composer-view";
 import { useComposer, type Composer as ComposerMemory } from "./use-composer";
 import {
@@ -261,8 +273,12 @@ function Thread({
   );
 
   return (
-    <PageFrame variant="narrow" data-conversation-thread={space}>
-      <PageHeader
+    <PageFrame
+      variant="narrow"
+      className={THREAD_FRAME_CLASSES}
+      data-conversation-thread={space}
+    >
+      <ThreadHeader
         title={frame.reference ?? t("title")}
         above={back}
         lead={frame.campaignTitle ?? t("header.untitled")}
@@ -303,18 +319,23 @@ function Thread({
           tone="info"
           size="strip"
           announce={false}
+          className={THREAD_SUPERVISION_CLASSES}
           data-thread-supervision=""
           action={
             <ActionLink
               aria-haspopup="dialog"
+              aria-label={t("supervision.open")}
               onClick={() => setWhoOpen("common")}
               data-thread-supervision-toggle=""
             >
-              {t("supervision.open")}
+              <span className="max-lg:hidden">{t("supervision.open")}</span>
+              <span className="lg:hidden">{t("supervision.openShort")}</span>
             </ActionLink>
           }
         >
-          {t("supervision.text")}
+          {/* below lg the line is one: the sentence that says who follows, the five points one touch away (RG31) */}
+          <span className="max-lg:hidden">{t("supervision.text")}</span>
+          <span className="lg:hidden">{t("supervision.short")}</span>
         </Notice>
       </div>
       <div
@@ -370,32 +391,9 @@ function Thread({
         role="tabpanel"
         id={PANEL_ID}
         aria-labelledby={tabIdOf(space)}
-        className={THREAD_BANNER_CLASSES}
+        className={THREAD_PANEL_CLASSES}
         data-thread-space={space}
       >
-        {space === "private" ? (
-          <div
-            className={THREAD_PRIVATE_BANNER_CLASSES}
-            data-thread-private-banner=""
-          >
-            <div className={THREAD_PRIVATE_BANNER_ROW_CLASSES}>
-              <LockIcon aria-hidden="true" className={THREAD_ICON_CLASSES} />
-              <p>{t("privateBanner.text", { other })}</p>
-            </div>
-            <p className="text-text-secondary" data-thread-private-agents="">
-              {t("privateBanner.followedBy", { agents })}
-            </p>
-            <div>
-              <ActionLink
-                aria-haspopup="dialog"
-                onClick={() => setWhoOpen("private")}
-                data-thread-who-toggle=""
-              >
-                {t("privateBanner.open")}
-              </ActionLink>
-            </div>
-          </div>
-        ) : null}
         <ChannelPane
           key={channelOf(space, viewer)}
           frame={frame}
@@ -407,6 +405,43 @@ function Thread({
           online={online}
           onRead={refresh}
           toPrivate={() => select("private", false)}
+          banner={
+            space === "private" ? (
+              <div
+                className={THREAD_PRIVATE_BANNER_CLASSES}
+                data-thread-private-banner=""
+              >
+                <div className={THREAD_PRIVATE_BANNER_ROW_CLASSES}>
+                  <LockIcon
+                    aria-hidden="true"
+                    className={THREAD_ICON_CLASSES}
+                  />
+                  <p>{t("privateBanner.text", { other })}</p>
+                </div>
+                <div className={THREAD_PRIVATE_BANNER_FOOT_CLASSES}>
+                  <p
+                    className="text-text-secondary"
+                    data-thread-private-agents=""
+                  >
+                    {t("privateBanner.followedBy", { agents })}
+                  </p>
+                  <ActionLink
+                    aria-haspopup="dialog"
+                    aria-label={t("privateBanner.open")}
+                    onClick={() => setWhoOpen("private")}
+                    data-thread-who-toggle=""
+                  >
+                    <span className="max-lg:hidden">
+                      {t("privateBanner.open")}
+                    </span>
+                    <span className="lg:hidden">
+                      {t("privateBanner.openShort")}
+                    </span>
+                  </ActionLink>
+                </div>
+              </div>
+            ) : null
+          }
         />
       </div>
       <WhoCanRead
@@ -526,6 +561,7 @@ function ChannelPane({
   online,
   onRead,
   toPrivate,
+  banner,
 }: {
   frame: ConversationFrame;
   space: ConversationSpace;
@@ -536,6 +572,8 @@ function ChannelPane({
   online: boolean;
   onRead: () => void;
   toPrivate: () => void;
+  /** The banner of the aparté, inside the frame of its room (20 §7.5); none in the common space. */
+  banner: ReactNode;
 }) {
   const t = useTranslations("conversations.thread");
   const locale = useLocale();
@@ -564,6 +602,20 @@ function ChannelPane({
   };
   const lastKey = held.messages[held.messages.length - 1]?.messageId ?? null;
   const { setBox, onScroll } = useStickToEnd(lastKey);
+  const draftId = useId();
+  const draft = composer.drafts[space].text;
+  // a state that closes the writing zone while the reader is in it is announced and takes the focus (L4FU-J1); one that
+  // is already there when the space opens leaves the focus where it was
+  const encartBox = useRef<HTMLDivElement | null>(null);
+  const encartKind = encart === null ? null : encart.kind;
+  const seenKind = useRef(encartKind);
+  useEffect(() => {
+    const before = seenKind.current;
+    seenKind.current = encartKind;
+    if (before === null && encartKind !== null) {
+      encartBox.current?.focus();
+    }
+  }, [encartKind]);
 
   let body;
   if (messages.phase === "loading") {
@@ -604,11 +656,14 @@ function ChannelPane({
             </ActionLink>
           </div>
         ) : null}
-        <ol className={THREAD_LIST_CLASSES} data-thread-list="">
-          {entries.map((entry) => (
-            <EntryLine key={entry.key} entry={entry} />
-          ))}
-        </ol>
+        {/* the log is the list once loaded: only the messages that arrive after it are announced (L4FU-J4) */}
+        <div role="log">
+          <ol className={THREAD_LIST_CLASSES} data-thread-list="">
+            {entries.map((entry) => (
+              <EntryLine key={entry.key} entry={entry} />
+            ))}
+          </ol>
+        </div>
         {invite === null ? null : (
           <p className={THREAD_EMPTY_CLASSES} data-thread-invite="">
             {invite}
@@ -620,39 +675,65 @@ function ChannelPane({
 
   return (
     <>
-      <div
-        ref={setBox}
-        onScroll={onScroll}
-        role="log"
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region is reached by keyboard (WCAG 2.1.1)
-        tabIndex={0}
-        aria-label={t(
-          space === "private" ? "messages.private" : "messages.common",
-        )}
-        className={threadMessagesClasses(space)}
-        data-thread-messages={space}
-      >
-        {body}
+      <div className={threadRoomClasses(space)}>
+        {banner}
+        <div
+          ref={setBox}
+          onScroll={onScroll}
+          role="region"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region is reached by keyboard (WCAG 2.1.1)
+          tabIndex={0}
+          aria-busy={messages.phase === "loading" ? true : undefined}
+          aria-label={t(
+            space === "private" ? "messages.private" : "messages.common",
+          )}
+          className={threadMessagesClasses(space)}
+          data-thread-messages={space}
+        >
+          {body}
+        </div>
       </div>
       {encart === null ? null : (
-        <Notice
-          tone={encart.kind === "paused" ? "warning" : "info"}
-          announce={false}
-          data-thread-encart={encart.kind}
-          action={
-            encart.toPrivate ? (
-              <ActionLink
-                variant="go"
-                onClick={toPrivate}
-                data-thread-encart-private=""
-              >
-                {t("encart.toPrivate")}
-              </ActionLink>
-            ) : undefined
-          }
+        <div
+          ref={encartBox}
+          tabIndex={-1}
+          className={THREAD_ENCART_CLASSES}
+          data-thread-encart-box=""
         >
-          {say(`encart.${encart.key}`, encart.values)}
-        </Notice>
+          <Notice
+            tone={encart.kind === "paused" ? "warning" : "info"}
+            size="strip"
+            data-thread-encart={encart.kind}
+            action={
+              encart.toPrivate ? (
+                <ActionLink
+                  variant="go"
+                  onClick={toPrivate}
+                  data-thread-encart-private=""
+                >
+                  {t("encart.toPrivate")}
+                </ActionLink>
+              ) : undefined
+            }
+          >
+            {say(`encart.${encart.key}`, encart.values)}
+          </Notice>
+          {draft === "" ? null : (
+            <div className={THREAD_ENCART_DRAFT_CLASSES}>
+              <label htmlFor={draftId} className="font-semibold">
+                {t("encart.draftKept")}
+              </label>
+              <textarea
+                id={draftId}
+                readOnly
+                rows={2}
+                value={draft}
+                className={THREAD_ENCART_DRAFT_FIELD_CLASSES}
+                data-thread-encart-draft=""
+              />
+            </div>
+          )}
+        </div>
       )}
       {encart === null ? (
         <Composer

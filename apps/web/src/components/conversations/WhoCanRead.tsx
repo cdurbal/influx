@@ -29,7 +29,7 @@ export function WhoCanRead({
       open={open}
       onClose={onClose}
       size="wide"
-      title={t("who.title")}
+      title={t(space === "common" ? "who.titleCommon" : "who.titlePrivate")}
       data-thread-who-dialog={space}
       actions={
         <Button variant="secondary" onClick={onClose} data-thread-who-close="">

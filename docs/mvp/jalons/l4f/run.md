@@ -14,6 +14,6 @@
 | 09 | 09.md | commit | sonnet | high | testeur | fait | T19 d) raw member answers identical before/after other party's aparté write, read, agent msg; e) open; no notice to other party |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | L4F-E1 green: common+private reply, other party sees nothing (API incl.), mail without text; budget E1 10 s / jalon 33.5 s accepted |
 | U | U.md | ux | sonnet | high | expert-ux | fait | UX : B1, J1-J4, J6 -> UX-fix (fondateur 2026-12-26 ; J6 sans budget ni tarif) ; J5 avatar, A1-A5, plus tard : reliquat ; annexe L4FU, détail ux.md |
-| UX-fix | fix-ux.md | fix | sonnet | high | dev-react-node | à faire | |
+| UX-fix | fix-ux.md | fix | sonnet | high | dev-react-node | fait | Thread one mobile screen (dvh column, 375x667 proven), encart announced+draft, aparté framed, log/aria-busy, copy J3/J6; J5, A1-A5 to reliquat |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

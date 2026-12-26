@@ -7,6 +7,7 @@
 // system keyboard and counted in characters, as the base counts them.
 import { useId, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/components/ui/class-names";
 import { Button } from "@/components/member/ui/Button";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
@@ -17,6 +18,7 @@ import {
 } from "@/components/member/ui/text-limits";
 import {
   MESSAGE_MAX_CHARACTERS,
+  isCounterDue,
   isRetryable,
   isSendable,
   refusalTextOf,
@@ -31,6 +33,7 @@ import {
   THREAD_COUNTER_CLASSES,
   THREAD_FAILED_CLASSES,
   THREAD_ICON_CLASSES,
+  threadCounterClasses,
   threadFieldClasses,
 } from "./thread-classes";
 import type { Say } from "./thread-view";
@@ -99,7 +102,7 @@ export function Composer({
         aria-describedby={`${audienceId} ${counterId}`}
         placeholder={t(`composer.placeholder.${space}`)}
         value={draft.text}
-        rows={3}
+        rows={2}
         className={threadFieldClasses(space)}
         onChange={(event) =>
           onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
@@ -127,7 +130,7 @@ export function Composer({
       <div className={THREAD_COMPOSER_FOOT_CLASSES}>
         <p
           id={counterId}
-          className={THREAD_COUNTER_CLASSES}
+          className={threadCounterClasses(isCounterDue(count))}
           data-thread-counter=""
         >
           {t("composer.counter", { count, max: MESSAGE_MAX_CHARACTERS })}
@@ -148,7 +151,9 @@ export function Composer({
       {reason === undefined || sending ? null : (
         <p
           id={reasonId}
-          className={THREAD_COUNTER_CLASSES}
+          // « write a message to send it » is plain beside an empty field: below lg it is read, not drawn (the offline
+          // reason stays drawn); the button keeps it as its description
+          className={cn(THREAD_COUNTER_CLASSES, online && "max-lg:sr-only")}
           data-thread-reason=""
         >
           {reason}

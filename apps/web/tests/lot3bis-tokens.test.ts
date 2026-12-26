@@ -106,6 +106,13 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [ROOT, "--size-pill", "var(--spacing-7)"],
   [ROOT, "--size-thread-messages-min", "16rem"],
   [ROOT, "--size-thread-messages-max", "min(60dvh, 36rem)"],
+  [
+    ROOT,
+    "--size-thread-screen",
+    "calc(100dvh - var(--header-height) - var(--size-nav-bottom-height) - var(--spacing-5) - env(safe-area-inset-bottom))",
+  ],
+  [ROOT, "--size-thread-field-min", "3.5rem"],
+  [ROOT, "--size-thread-field-max", "8rem"],
   [ROOT, "--size-chip", "var(--spacing-6)"],
   [ROOT, "--size-tag", "2.25rem"],
   [ROOT, "--size-step-marker", "1.75rem"],

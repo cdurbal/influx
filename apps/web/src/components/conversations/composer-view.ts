@@ -22,6 +22,14 @@ import type { ConversationFrame } from "@influx/contracts/conversations";
 export const MESSAGE_MIN_CHARACTERS = 1;
 export const MESSAGE_MAX_CHARACTERS = 10_000;
 
+/** Below lg the counter is shown only from this share of the limit (or while the field has the focus): 80 %. */
+const COUNTER_DUE_FROM = MESSAGE_MAX_CHARACTERS * 0.8;
+
+/** True once the text is long enough for the counter to be shown without the focus (L4F UX-fix B1). */
+export function isCounterDue(count: number): boolean {
+  return count >= COUNTER_DUE_FROM;
+}
+
 /** What the writer has in a space: the text, and what the last attempt to send it came to. */
 export type Attempt =
   | { phase: "idle" }

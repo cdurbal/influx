@@ -14,7 +14,12 @@ import { routing } from "@/i18n/routing";
  * 17 §2.2: the page reaches the edges of the screen, so that env(safe-area-inset-bottom) gives the
  * bottom bar the height of the iOS gesture zone (globals.css); without it the zone hides the labels.
  */
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  // the keyboard shrinks the page and not only what is seen of it, so that the thread's column (its writing zone
+  // anchored at the foot) stays above the keyboard (L4F UX-fix B1)
+  interactiveWidget: "resizes-content",
+};
 
 export default async function SpaceLayout({
   children,

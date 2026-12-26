@@ -718,6 +718,15 @@
   /* The scrolling zone of the messages of a thread: its own scroll keeps the header on screen (L4F line 06). */
   --size-thread-messages-min: 16rem;
   --size-thread-messages-max: min(60dvh, 36rem);
+  /* The thread on a phone (L4F fix UX-fix, B1): a column of the height of the screen, the bars of the shell taken off
+     (header, bottom bar and its reserve, as globals.css keeps them), so that only the messages scroll. */
+  --size-thread-screen: calc(
+    100dvh - var(--header-height) - var(--size-nav-bottom-height) -
+      var(--spacing-5) - env(safe-area-inset-bottom)
+  );
+  /* The field of a message on a phone: two lines at least, growing to this height, then its own scroll. */
+  --size-thread-field-min: 3.5rem;
+  --size-thread-field-max: 8rem;
   /* The page of M4 from lg (L3F fix-1, 17 §4.4): the filters span five rows, the last one takes the room they need. */
   --grid-search-rows: auto auto auto auto 1fr;
   /* Derived, no new visual value: a sub-entry's label aligned on its rubric's (inset, icon, gap; D74) */

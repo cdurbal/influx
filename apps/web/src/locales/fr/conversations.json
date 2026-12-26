@@ -71,7 +71,9 @@
     },
     "supervision": {
       "text": "Conversation suivie par INFLUXX. Un commercial y participe ; un autre agent peut la lire. Chaque lecture est horodatée.",
-      "open": "Qui peut lire ?",
+      "short": "Conversation suivie par INFLUXX.",
+      "open": "Qui peut lire cette conversation ?",
+      "openShort": "Qui peut lire",
       "points": {
         "one": "Un commercial INFLUXX nommé participe en permanence à cette conversation.",
         "two": "Un autre agent INFLUXX peut la lire, notamment en cas d'absence, de signalement ou de litige.",
@@ -83,7 +85,8 @@
     "privateBanner": {
       "text": "Échange privé avec INFLUXX. {other} ne voit pas ces messages.",
       "followedBy": "Suivi par : {agents}",
-      "open": "Qui peut lire ?",
+      "open": "Qui peut lire cet échange privé ?",
+      "openShort": "Qui peut lire",
       "points": {
         "one": "Les agents INFLUXX qui suivent cette conversation lisent cet échange. {other} ne le voit pas.",
         "two": "Un autre agent INFLUXX peut le lire dans les cas prévus ; chaque lecture est enregistrée.",
@@ -123,8 +126,8 @@
     },
     "empty": {
       "invite": "Présentez-vous en une phrase : {agents} vous lit.",
-      "privateAdvertiser": "Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question.",
-      "privateCreator": "Dites ici à INFLUXX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question."
+      "privateAdvertiser": "Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : une hésitation, une contrainte, une question.",
+      "privateCreator": "Dites ici à INFLUXX ce que vous ne direz pas devant la marque : une hésitation, une contrainte, une question."
     },
     "system": {
       "opened": "Conversation ouverte · {reference}",
@@ -156,6 +159,7 @@
       "closed": "Cette conversation a été clôturée par INFLUXX le {date}.",
       "archived": "Cette conversation est archivée : vous pouvez la lire, mais plus y écrire.",
       "unwritable": "Vous ne pouvez pas écrire dans cette conversation pour le moment.",
+      "draftKept": "Votre brouillon est gardé",
       "toPrivate": "Aller à INFLUXX · en privé"
     },
     "announce": {
@@ -206,7 +210,8 @@
       }
     },
     "who": {
-      "title": "Qui peut lire ?",
+      "titleCommon": "Qui peut lire cette conversation ?",
+      "titlePrivate": "Qui peut lire cet échange privé ?",
       "close": "Fermer"
     }
   },

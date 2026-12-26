@@ -71,7 +71,9 @@
     },
     "supervision": {
       "text": "This conversation is followed by INFLUXX. A sales representative takes part in it; another agent may read it. Every reading is time-stamped.",
-      "open": "Who can read this?",
+      "short": "Followed by INFLUXX.",
+      "open": "Who can read this conversation?",
+      "openShort": "Who can read",
       "points": {
         "one": "A named INFLUXX sales representative takes part in this conversation at all times.",
         "two": "Another INFLUXX agent may read it, notably in case of absence, a report or a dispute.",
@@ -83,7 +85,8 @@
     "privateBanner": {
       "text": "Private conversation with INFLUXX. {other} can't see these messages.",
       "followedBy": "Followed by: {agents}",
-      "open": "Who can read this?",
+      "open": "Who can read this private exchange?",
+      "openShort": "Who can read",
       "points": {
         "one": "The INFLUXX agents who follow this conversation read this exchange. {other} cannot see it.",
         "two": "Another INFLUXX agent may read it in the cases provided for; every reading is recorded.",
@@ -123,8 +126,8 @@
     },
     "empty": {
       "invite": "Introduce yourself in one sentence: {agents} is reading.",
-      "privateAdvertiser": "Tell INFLUXX here what you'd rather not say in front of the creator: your top budget, a doubt, a question.",
-      "privateCreator": "Tell INFLUXX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question."
+      "privateAdvertiser": "Tell INFLUXX here what you'd rather not say in front of the creator: a doubt, a constraint, a question.",
+      "privateCreator": "Tell INFLUXX here what you'd rather not say in front of the brand: a doubt, a constraint, a question."
     },
     "system": {
       "opened": "Conversation opened · {reference}",
@@ -156,6 +159,7 @@
       "closed": "This conversation was closed by INFLUXX on {date}.",
       "archived": "This conversation is archived: you can read it, but not write in it.",
       "unwritable": "You cannot write in this conversation for now.",
+      "draftKept": "Your draft is kept",
       "toPrivate": "Go to INFLUXX · private"
     },
     "announce": {
@@ -206,7 +210,8 @@
       }
     },
     "who": {
-      "title": "Who can read this?",
+      "titleCommon": "Who can read this conversation?",
+      "titlePrivate": "Who can read this private exchange?",
       "close": "Close"
     }
   },

@@ -442,8 +442,68 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
     );
     await expectNoAxeViolation(page, "L4F-S2: a thread, the private space");
 
-    // a pause: « À trois » closes with an encart that points to the aparté, which stays open
+    // the creator on a phone, 375 × 667 (L4FU-B1, RG28): the header with its five elements, the selector, the field and the
+    // button of sending are all in the window, the page does not scroll, only the messages do
+    await creatorPage.setViewportSize({ width: 375, height: 667 });
+    await open(
+      creatorPage,
+      `/fr/mises-en-relation/conversations/${thread.conversationId}`,
+    );
+    const phoneField = creatorPage.locator("[data-thread-field='common']");
+    await expect(phoneField).toBeVisible();
+    const inWindow = async (locator: Locator) => {
+      const box = await locator.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(667);
+    };
+    const phoneProof = async (space: "common" | "private") => {
+      for (const locator of [
+        creatorPage.getByRole("heading", { level: 1 }),
+        creatorPage.locator("[data-thread-header]"),
+        creatorPage.getByRole("tablist", { name: THREAD_FR.tabs.label }),
+        creatorPage.locator(`[data-thread-field='${space}']`),
+        creatorPage.locator(`[data-thread-send='${space}']`),
+      ]) {
+        await inWindow(locator);
+      }
+      expect(
+        await creatorPage.evaluate(
+          () => document.documentElement.scrollHeight <= window.innerHeight,
+        ),
+      ).toBe(true);
+    };
+    const phoneHeader = creatorPage.locator("[data-thread-header]");
+    for (const element of [
+      "[data-thread-parties]",
+      "[data-thread-agent]",
+      "[data-thread-revealed]",
+    ]) {
+      await expect(phoneHeader.locator(element)).toBeVisible();
+    }
+    await expect(creatorPage.getByRole("heading", { level: 1 })).toHaveText(
+      thread.reference,
+    );
+    await phoneProof("common");
+    await creatorPage.getByRole("tab", { name: /^INFLUXX · en privé/ }).click();
+    await phoneProof("private");
+    await creatorPage.getByRole("tab", { name: /^À trois/ }).click();
+
+    // a pause: « À trois » closes with an encart that points to the aparté, which stays open; the creator who was
+    // writing hears it, the encart takes the focus and shows the draft that is kept (L4FU-J1)
+    await phoneField.fill("Un brouillon écrit pendant la pause");
     await pauseConversation(thread.conversationId, agent.accountId);
+    await creatorPage.locator("[data-thread-send='common']").click();
+    const phoneEncart = creatorPage.locator("[data-thread-encart='paused']");
+    await expect(phoneEncart).toBeVisible();
+    await expect(phoneEncart).toHaveAttribute("role", "status");
+    await expect(creatorPage.locator("[data-thread-encart-box]")).toBeFocused();
+    await expect(creatorPage.locator("[data-thread-encart-draft]")).toHaveValue(
+      "Un brouillon écrit pendant la pause",
+    );
+    await expect(creatorPage.locator("[data-thread-encart-box]")).toContainText(
+      THREAD_FR.encart.draftKept,
+    );
     await open(
       page,
       `/fr/mises-en-relation/conversations/${thread.conversationId}`,
