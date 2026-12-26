@@ -1,7 +1,7 @@
 # Exécution du jalon L4G
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | Lecture agent par la seule porte read_conversation (journal, motif, canal) ; X1 sans droit agent sur messages ; P8 sous conditions C1-C3 ; P9 avec motif |
 | F | F.md | fondateur | — | — | — | à faire | |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | |
