@@ -282,13 +282,15 @@ describe("RUB-T9, D131: the card of the feed (C48) in the anatomy of the photo c
     }
   });
 
-  it("writes the brand line of C31: the small plate hidden, the brand in bold, the verified mark pushed right with its words for a screen reader and on hover (D88)", () => {
+  // Replaced assertion (D131, founder test 2026-12-26, the mockup's `.pc__brand`): the brand on one line, cut by an
+  // ellipsis, its whole name on hover (was: wrapping whole, RUG-fix-1).
+  it("writes the brand line of C31: the small plate hidden, the brand in bold on one line with its whole name on hover, the verified mark pushed right with its words for a screen reader and on hover (D88)", () => {
     const markup = feedCard({ logo: "/logo.jpg", verified: VERIFIED });
     expect(markup).toMatch(
       /<div data-feed-head="" class="flex items-center gap-2"><span aria-hidden="true" class="[^"]*\[&amp;&gt;span\]:size-\(--size-icon-md\)[^"]*"><span class="[^"]*"><img src="\/logo.jpg"/,
     );
     expect(markup).toMatch(
-      /<span data-feed-brand="" class="[^"]*font-display font-bold[^"]*">Example Farms<\/span><span data-feed-verified="" title="Verified · Instagram · 3 November 2026" class="ml-auto shrink-0 text-verified-text"><svg[^>]*lucide-badge-check[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only">Verified · Instagram · 3 November 2026<\/span><\/span>/,
+      /<span data-feed-brand="" title="Example Farms" class="min-w-0 truncate font-display font-bold[^"]*">Example Farms<\/span><span data-feed-verified="" title="Verified · Instagram · 3 November 2026" class="ml-auto shrink-0 text-verified-text"><svg[^>]*lucide-badge-check[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only">Verified · Instagram · 3 November 2026<\/span><\/span>/,
     );
     expect(
       feedCard({ verified: { text: "Brand verified on 3 November 2026" } }),

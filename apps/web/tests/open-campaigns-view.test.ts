@@ -16,6 +16,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import enCampaign from "@/locales/en/campaign.json";
 import frCampaign from "@/locales/fr/campaign.json";
+import enBrandProfile from "@/locales/en/brand-profile.json";
+import frBrandProfile from "@/locales/fr/brand-profile.json";
+import {
+  feedCardLabelsOf,
+  previewLabelsOf,
+} from "@/components/campaign/campaign-preview-labels";
+import { feedCardMetaOf } from "@/components/campaign/feed-card-meta";
 import type { PreviewLabels } from "@/components/campaign/campaign-preview-view";
 import { civilDayOf } from "@/components/campaign/campaign-view";
 import {
@@ -50,6 +57,7 @@ import {
   withFeedList,
   withoutFeedCriterion,
   EMPTY_FEED_QUERY,
+  type FeedCardLabels,
   type FeedState,
 } from "@/components/campaign/open-campaigns-view";
 
@@ -67,6 +75,18 @@ const LABELS: PreviewLabels = {
   nature: (kind) => `nature/${kind}`,
   notice: "notice",
   badge: (since) => `badge/${since}`,
+};
+
+/**
+ * The short words of the card, traced to their source the same way; a live on Instagram and the affiliation have no
+ * short name here, so that the fall back to the full label is seen.
+ */
+const CARD_LABELS: FeedCardLabels = {
+  work: (network, items) => `${network}: ${items}`,
+  format: (code, quantity) =>
+    code === "instagram_live" ? null : `${quantity} short/${code}`,
+  formatInFull: (quantity, format) => `${quantity} × ${format}`,
+  nature: (kind) => (kind === "affiliate" ? null : `short/${kind}`),
 };
 
 const ID = (n: number) =>
@@ -118,10 +138,11 @@ function page(
 }
 
 describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 amends it, RG25, D78)", () => {
-  const countries = (list: string) => `countries:${list}`;
-
-  it("draws the identifier, the greyed state, the card C48 (brand with its dated badge, title, deadline, work with the nature and the notice, countries, topics) and the delay", () => {
-    expect(feedCardViewOf(card(1), LABELS, countries, "2027-02-01")).toEqual({
+  // Replaced assertion (D131, founder test 2026-12-26, the mockup proto-cartes-campagnes.html): the work in short words
+  // grouped by network with the short nature, no notice, the countries with no word before them (was: the full
+  // deliverables, the long nature, the notice, « Audience visée : »).
+  it("draws the identifier, the greyed state, the card C48 (brand with its dated badge, title, deadline, the work in short words with the short nature, countries, topics) and the delay", () => {
+    expect(feedCardViewOf(card(1), LABELS, CARD_LABELS, "2027-02-01")).toEqual({
       id: ID(1),
       closed: false,
       card: {
@@ -130,9 +151,8 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         badge: "badge/2026-10-03T09:00:00.000Z",
         title: "Campagne 1",
         deadline: "date/2027-02-10",
-        work: "2x reference.network/instagram reference.format/instagram_reel · nature/cash",
-        notice: "notice",
-        countries: "countries:country/FR, country/BE",
+        work: "reference.network/instagram: 2 short/instagram_reel · short/cash",
+        countries: "country/FR, country/BE",
         topics: "reference.topic/beauty, reference.topic/fitness",
       },
       due: { days: 9, soon: false },
@@ -144,7 +164,7 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
   // Replaced assertion (D131, founder 2026-12-25): the view adds the badge of the photo and the hues of the ground
   // without a photo; the day of publication still never shows, it only decides « Nouvelle » (was: four keys).
   it("carries no amount, range, currency, net, counter, contact, size, sector or publication: the keys of a view are the card's own", () => {
-    const view = feedCardViewOf(card(1), LABELS, countries, "2027-02-01");
+    const view = feedCardViewOf(card(1), LABELS, CARD_LABELS, "2027-02-01");
     expect(Object.keys(view).sort()).toEqual([
       "card",
       "closed",
@@ -160,7 +180,6 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         "countries",
         "deadline",
         "hasLogo",
-        "notice",
         "title",
         "topics",
         "work",
@@ -203,7 +222,7 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         badge: null,
       },
     });
-    const view = feedCardViewOf(bare, LABELS, countries, "2027-02-01");
+    const view = feedCardViewOf(bare, LABELS, CARD_LABELS, "2027-02-01");
     expect(view.card).toMatchObject({
       brandName: "Maison Sobre",
       hasLogo: false,
@@ -215,8 +234,6 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
       topics: null,
     });
     expect(view.due).toBeNull();
-    // The notice of D78 is on every card, whatever the nature says.
-    expect(view.card.notice).toBe("notice");
   });
 
   // Replaced assertion (D131 (2), founder 2026-12-25: « en teinte d'avertissement à 3 jours ou moins »; was: under 3,
@@ -262,13 +279,13 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
     const closed = feedCardViewOf(
       card(4, { applicationsClosed: true }),
       LABELS,
-      countries,
+      CARD_LABELS,
       "2027-02-01",
     );
     expect(closed.closed).toBe(true);
     expect(closed.due).toBeNull();
     expect(
-      feedCardViewOf(card(4), LABELS, countries, "2027-02-01").closed,
+      feedCardViewOf(card(4), LABELS, CARD_LABELS, "2027-02-01").closed,
     ).toBe(false);
   });
 
@@ -292,8 +309,6 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
 // D131 (3) and (4), founder 2026-12-25 (the mockup proto-cartes-campagnes.html): the badge laid on the photo of a card,
 // and the two hues of its ground without a photo, both pure and from the answer alone.
 describe("D131: the badge of the photo and the hues of the ground without a photo", () => {
-  const countries = (list: string) => `countries:${list}`;
-
   it("badges the days left at 3 or fewer, before the freshness; else « Nouvelle » up to 3 civil days after the publication; else nothing", () => {
     expect(FEED_NEW_DAYS).toBe(3);
     const fresh = "2027-02-01";
@@ -333,19 +348,19 @@ describe("D131: the badge of the photo and the hues of the ground without a phot
   it("puts the badge in the view of an open card, from the reader's civil day, and none on a greyed card (its own badge is « Candidatures closes »)", () => {
     const published = card(1, { publishedOn: "2027-01-30" });
     expect(
-      feedCardViewOf(published, LABELS, countries, "2027-02-01").photoBadge,
+      feedCardViewOf(published, LABELS, CARD_LABELS, "2027-02-01").photoBadge,
     ).toEqual({ kind: "new" });
     expect(
-      feedCardViewOf(card(1), LABELS, countries, "2027-02-08").photoBadge,
+      feedCardViewOf(card(1), LABELS, CARD_LABELS, "2027-02-08").photoBadge,
     ).toEqual({ kind: "closingSoon", days: 2 });
     expect(
-      feedCardViewOf(card(1), LABELS, countries, "2027-02-01").photoBadge,
+      feedCardViewOf(card(1), LABELS, CARD_LABELS, "2027-02-01").photoBadge,
     ).toBeNull();
     const greyed = card(1, {
       publishedOn: "2027-01-30",
       applicationsClosed: true,
     });
-    const view = feedCardViewOf(greyed, LABELS, countries, "2027-02-08");
+    const view = feedCardViewOf(greyed, LABELS, CARD_LABELS, "2027-02-08");
     expect(view.closed).toBe(true);
     expect(view.photoBadge).toBeNull();
     expect(view.due).toBeNull();
@@ -424,7 +439,7 @@ describe("D131: the badge of the photo and the hues of the ground without a phot
     expect(seen.size).toBe(6);
     expect(feedPhotoHuesOf("")).toEqual({ start: 1, end: 2 });
     expect(
-      feedCardViewOf(card(7), LABELS, countries, "2027-02-01").photoHues,
+      feedCardViewOf(card(7), LABELS, CARD_LABELS, "2027-02-01").photoHues,
     ).toEqual(feedPhotoHuesOf(ID(7)));
   });
 });
@@ -777,19 +792,17 @@ describe("L3D-T7: the texts of the feed, in both languages", () => {
 });
 
 describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 amended, RG102, D78, E07.6)", () => {
-  const countries = (list: string) => `countries:${list}`;
-
-  it("writes the brand with its dated badge, the title, the deadline, the work with the nature, the notice, the countries, the topics", () => {
+  // Replaced assertion (D131, founder test 2026-12-26): the same model as the feed's, no notice (was: with it).
+  it("writes the brand with its dated badge, the title, the deadline, the work in short words with the short nature, the countries, the topics", () => {
     const { campaign, brand } = card(1);
-    expect(feedCardOf(campaign, brand, LABELS, countries)).toEqual({
+    expect(feedCardOf(campaign, brand, LABELS, CARD_LABELS)).toEqual({
       brandName: "Maison Aurore",
       hasLogo: true,
       badge: "badge/2026-10-03T09:00:00.000Z",
       title: "Campagne 1",
       deadline: "date/2027-02-10",
-      work: "2x reference.network/instagram reference.format/instagram_reel · nature/cash",
-      notice: "notice",
-      countries: "countries:country/FR, country/BE",
+      work: "reference.network/instagram: 2 short/instagram_reel · short/cash",
+      countries: "country/FR, country/BE",
       topics: "reference.topic/beauty, reference.topic/fitness",
     });
   });
@@ -808,7 +821,7 @@ describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 a
       },
       null,
       LABELS,
-      countries,
+      CARD_LABELS,
     );
     expect(model).toEqual({
       brandName: null,
@@ -817,12 +830,11 @@ describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 a
       title: null,
       deadline: null,
       work: null,
-      notice: "notice",
       countries: null,
       topics: null,
     });
     const written = JSON.stringify(
-      feedCardOf(campaign, card(2).brand, LABELS, countries),
+      feedCardOf(campaign, card(2).brand, LABELS, CARD_LABELS),
     );
     for (const forbidden of [
       "€",
@@ -833,6 +845,232 @@ describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 a
       "sector",
     ]) {
       expect(written, forbidden).not.toContain(forbidden);
+    }
+  });
+});
+
+// D131, founder test 2026-12-26 (« trop de texte, illisible »): under the photo, the words of the mockup
+// proto-cartes-campagnes.html, `card()`: what is asked in short words, the network once, then the countries and the
+// topics with no word before them. The notice and the long nature are the campaign page's alone (E08.2).
+describe("D131: the card writes what is asked as the mockup does", () => {
+  const campaignOf = (
+    deliverables: OpenCampaignCard["campaign"]["deliverables"],
+    remunerationKind: OpenCampaignCard["campaign"]["remunerationKind"],
+  ) => ({ ...card(1).campaign, deliverables, remunerationKind });
+
+  it("groups the deliverables by network in the order of first appearance, the network once, then the short nature", () => {
+    const model = feedCardOf(
+      campaignOf(
+        [
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_reel",
+            quantity: 1,
+          },
+          { networkCode: "tiktok", formatCode: "tiktok_video", quantity: 1 },
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_story",
+            quantity: 2,
+          },
+        ],
+        "cash_and_gift",
+      ),
+      card(1).brand,
+      LABELS,
+      CARD_LABELS,
+    );
+    expect(model.work).toBe(
+      "reference.network/instagram: 1 short/instagram_reel, 2 short/instagram_story · reference.network/tiktok: 1 short/tiktok_video · short/cash_and_gift",
+    );
+  });
+
+  it("falls back to the full label of a format or a nature without a short name, never to a raw code; no nature, nothing after the work", () => {
+    expect(
+      feedCardOf(
+        campaignOf(
+          [
+            {
+              networkCode: "instagram",
+              formatCode: "instagram_live",
+              quantity: 3,
+            },
+          ],
+          "affiliate",
+        ),
+        null,
+        LABELS,
+        CARD_LABELS,
+      ).work,
+    ).toBe(
+      "reference.network/instagram: 3 × reference.format/instagram_live · nature/affiliate",
+    );
+    expect(
+      feedCardOf(
+        campaignOf(
+          [
+            {
+              networkCode: "youtube",
+              formatCode: "youtube_video",
+              quantity: 1,
+            },
+          ],
+          null,
+        ),
+        null,
+        LABELS,
+        CARD_LABELS,
+      ).work,
+    ).toBe("reference.network/youtube: 1 short/youtube_video");
+    expect(
+      feedCardOf(campaignOf([], "gift_only"), null, LABELS, CARD_LABELS).work,
+    ).toBe("short/gift_only");
+  });
+
+  it("draws two lines of meta, the work then the countries and the topics; no line for what the answer lacks", () => {
+    const model = feedCardOf(
+      card(1).campaign,
+      card(1).brand,
+      LABELS,
+      CARD_LABELS,
+    );
+    expect(feedCardMetaOf(model)).toEqual([
+      "reference.network/instagram: 2 short/instagram_reel · short/cash",
+      "country/FR, country/BE · reference.topic/beauty, reference.topic/fitness",
+    ]);
+    expect(feedCardMetaOf({ ...model, work: null, countries: null })).toEqual([
+      "reference.topic/beauty, reference.topic/fitness",
+    ]);
+    expect(
+      feedCardMetaOf({ ...model, work: null, countries: null, topics: null }),
+    ).toEqual([]);
+  });
+
+  const realLabels = (locale: "fr" | "en") => {
+    const messages = {
+      campaign: locale === "fr" ? frCampaign : enCampaign,
+      brandProfile: locale === "fr" ? frBrandProfile : enBrandProfile,
+    };
+    // The translators of the screens are next-intl's hooks; the plain translator of the same messages stands for them.
+    const t = createTranslator({ locale, messages, namespace: "campaign" });
+    const tBrand = createTranslator({
+      locale,
+      messages,
+      namespace: "brandProfile",
+    });
+    return {
+      labels: previewLabelsOf(
+        t as unknown as Parameters<typeof previewLabelsOf>[0],
+        tBrand as unknown as Parameters<typeof previewLabelsOf>[1],
+        locale,
+      ),
+      cardLabels: feedCardLabelsOf(
+        t as unknown as Parameters<typeof feedCardLabelsOf>[0],
+      ),
+    };
+  };
+
+  it("writes the three cards of the mockup word for word, in French and in English", () => {
+    const cases = [
+      {
+        deliverables: [
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_reel",
+            quantity: 1,
+          },
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_story",
+            quantity: 2,
+          },
+        ],
+        kind: "gift_only",
+        countries: ["BE"],
+        topics: ["food"],
+        fr: [
+          "Instagram : 1 Reel, 2 stories · produit envoyé",
+          `Belgique · ${frBrandProfile.reference.topic.food}`,
+        ],
+        en: [
+          "Instagram: 1 Reel, 2 stories · product sent",
+          `Belgium · ${enBrandProfile.reference.topic.food}`,
+        ],
+      },
+      {
+        deliverables: [
+          { networkCode: "youtube", formatCode: "youtube_video", quantity: 1 },
+        ],
+        kind: "cash",
+        countries: ["FR", "BE"],
+        topics: [],
+        fr: ["YouTube : 1 vidéo dédiée · rémunéré", "France, Belgique"],
+        en: ["YouTube: 1 dedicated video · paid", "France, Belgium"],
+      },
+      {
+        deliverables: [
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_reel",
+            quantity: 1,
+          },
+          { networkCode: "tiktok", formatCode: "tiktok_video", quantity: 1 },
+        ],
+        kind: "cash_and_gift",
+        countries: [],
+        topics: [],
+        fr: [
+          "Instagram : 1 Reel · TikTok : 1 vidéo courte · rémunéré + produit envoyé",
+        ],
+        en: ["Instagram: 1 Reel · TikTok: 1 short video · paid + product sent"],
+      },
+    ] as const;
+    for (const locale of ["fr", "en"] as const) {
+      const { labels, cardLabels } = realLabels(locale);
+      for (const one of cases) {
+        const model = feedCardOf(
+          {
+            ...card(1).campaign,
+            deliverables: [...one.deliverables],
+            remunerationKind: one.kind,
+            audienceCountries: [...one.countries],
+            audienceTopics: [...one.topics],
+          },
+          card(1).brand,
+          labels,
+          cardLabels,
+        );
+        expect(feedCardMetaOf(model), `${locale} ${one.kind}`).toEqual([
+          ...one[locale],
+        ]);
+      }
+    }
+  });
+
+  it("holds a short name for every format of the vocabulary, singular and plural, and a short nature for every kind, in both languages", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const { cardLabels } = realLabels(locale);
+      const formats =
+        locale === "fr"
+          ? frBrandProfile.reference.format
+          : enBrandProfile.reference.format;
+      for (const code of Object.keys(formats)) {
+        const one = cardLabels.format(code, 1);
+        const two = cardLabels.format(code, 2);
+        expect(one, `${locale} ${code}`).toMatch(/^1 \S/);
+        expect(two, `${locale} ${code}`).toMatch(/^2 \S/);
+        expect(two).not.toBe(one?.replace(/^1/, "2"));
+      }
+      expect(Object.keys(frCampaign.feed.card.format).sort()).toEqual(
+        Object.keys(frBrandProfile.reference.format).sort(),
+      );
+      for (const kind of Object.keys(frCampaign.remuneration)) {
+        expect(cardLabels.nature(kind), `${locale} ${kind}`).toEqual(
+          expect.any(String),
+        );
+      }
+      expect(cardLabels.format("unknown_format", 2)).toBeNull();
+      expect(cardLabels.nature("unknown_kind")).toBeNull();
     }
   });
 });

@@ -72,7 +72,7 @@ import {
   FEED_SCREEN_CLASSES,
   FEED_SKELETON_CLASSES,
 } from "./campaign-classes";
-import { previewLabelsOf } from "./campaign-preview-labels";
+import { feedCardLabelsOf, previewLabelsOf } from "./campaign-preview-labels";
 import type { PreviewLabels } from "./campaign-preview-view";
 import { civilDayOf } from "./campaign-view";
 import { feedCardMetaOf } from "./feed-card-meta";
@@ -556,13 +556,9 @@ function FeedResults({
   const t = useTranslations("campaign");
   const cards = useMemo(() => {
     const today = civilDayOf(new Date());
+    const cardLabels = feedCardLabelsOf(t);
     return response.items.map((card) => ({
-      view: feedCardViewOf(
-        card,
-        labels,
-        (countries) => t("feed.card.countries", { countries }),
-        today,
-      ),
+      view: feedCardViewOf(card, labels, cardLabels, today),
       // the first photo of the campaign alone (D99): the card of the API carries no more
       photos: card.campaign.photos,
       networks: distinctCodes(

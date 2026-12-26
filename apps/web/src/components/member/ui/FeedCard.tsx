@@ -81,7 +81,11 @@ export type FeedCardProps = {
    * date; absent, no line (a draft without a deadline yet, a closed card).
    */
   due?: { label: ReactNode; soon?: boolean };
-  /** The lines of meta: the deliverables with the notice, then the countries and the topics. Never an amount (D78). */
+  /**
+   * The lines of meta (D131, founder test 2026-12-26, the mockup proto-cartes-campagnes.html): what is asked in short
+   * words with the short nature of the consideration (« Instagram : 1 Reel, 2 stories · produit envoyé »), then the
+   * countries and the topics (« Belgique · Cuisine et gastronomie »). No notice and never an amount (D78).
+   */
   meta: readonly ReactNode[];
   /** The applications are closed: the badge of the photo says so in these words and the card opens nothing (RG26). */
   closed?: string;
@@ -250,7 +254,12 @@ export function FeedCard({
               missing={logoMissing}
             />
           </span>
-          <span data-feed-brand="" className={feedCardBrandClasses(isClosed)}>
+          {/* One line, cut by an ellipsis (D131): the whole name on hover. */}
+          <span
+            data-feed-brand=""
+            title={brand}
+            className={feedCardBrandClasses(isClosed)}
+          >
             {brand}
           </span>
           {verifiedText === undefined ? null : (

@@ -41,7 +41,7 @@ import {
 } from "@/lib/member-paths";
 import { campaignOptionsOf, bandOptionsOf } from "./campaign-options";
 import { CampaignPhotoGallery } from "./CampaignPhotoGallery";
-import { previewLabelsOf } from "./campaign-preview-labels";
+import { feedCardLabelsOf, previewLabelsOf } from "./campaign-preview-labels";
 import { previewOriginQuery } from "./campaign-preview-view";
 import {
   campaignRecapOf,
@@ -408,7 +408,7 @@ function ReviewCard({
     response.campaign,
     response.brand,
     labels,
-    (countries) => t("feed.card.countries", { countries }),
+    feedCardLabelsOf(t),
   );
   return (
     <FeedCard

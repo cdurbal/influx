@@ -4,10 +4,11 @@
 // own values out; the answer in, the state of the screen and the view of each card out (C48, RUG-08). The answer is
 // the ONLY input of a card: it shows exactly what the contract gives it (RG15 as RUG-00 amends it, D98; RG25), and no
 // amount, range, currency, net, count of applications or of views, nor contact of the brand exists in it, so none is
-// built here (CLAUDE.md §2, D46, D48, D78). The nature of the consideration is followed by the notice of the answer,
-// never by a figure. The order, the filtering, the count and the pages are the API's (RG29, RG33, D11): nothing here
-// ranks, filters or counts cards. A card whose applications are closed has no way in (RG26, CA9). Every word comes
-// from `labels` (the translation files), a code without a label shows as itself.
+// built here (CLAUDE.md §2, D46, D48, D78). The card writes the nature of the consideration in short words, never a
+// figure (D131, founder test 2026-12-26: the notice of the answer is the campaign page's alone). The order, the
+// filtering, the count and the pages are the API's (RG29, RG33, D11): nothing here ranks, filters or counts cards. A
+// card whose applications are closed has no way in (RG26, CA9). Every word comes from `labels` (the translation
+// files), a code without a label shows as itself.
 import type {
   CreatorNetworkLine,
   CreatorProfileReferences,
@@ -533,11 +534,12 @@ function listText(items: readonly string[], separator: string): string | null {
 }
 
 /**
- * What the card C48 draws of a campaign (11 RG15 as RUG-00 amends it, D98; RUG-A §4): the title, the brand (its name,
- * whether it has a logo, its badge « Marque vérifiée » WITH its date, 06 RG53, S-2), the deadline, the deliverables
- * with the nature of the consideration and « À négocier avec votre commercial » on the same line, the audience
- * countries and the topics. Nothing else: no size, no sector, no period, no date of publication, no amount, no
- * counter (RG25, D48, D78). `brand` null (a profile not published, 06 RG73): no name is rebuilt, the card has none.
+ * What the card C48 draws of a campaign (11 RG15 as RUG-00 amends it, D98; RUG-A §4; D131, founder test 2026-12-26,
+ * the mockup proto-cartes-campagnes.html): the title, the brand (its name, whether it has a logo, its badge « Marque
+ * vérifiée » WITH its date, 06 RG53, S-2), the deadline, what is asked in short words (« Instagram : 1 Reel, 2 stories
+ * · produit envoyé »), the audience countries and the topics. Nothing else: no notice, no long nature, no size, no
+ * sector, no period, no date of publication, no amount, no counter (RG25, D48, D78). `brand` null (a profile not
+ * published, 06 RG73): no name is rebuilt, the card has none.
  */
 export type FeedCardModel = {
   /** The trading name; null when the profile is not published (the screen writes its neutral placeholder). */
@@ -548,46 +550,84 @@ export type FeedCardModel = {
   title: string | null;
   /** The deadline of the applications, written as a date; null while there is none. */
   deadline: string | null;
-  /** The deliverables and the nature of the consideration, on the line the notice ends; null without either. */
+  /**
+   * What is asked, one line: the deliverables grouped by network, the network written once, then the short nature of
+   * the consideration (« Instagram : 1 Reel · TikTok : 1 vidéo courte · rémunéré »); null without either.
+   */
   work: string | null;
-  /** « À négocier avec votre commercial » (D78): on every card, at the end of the line of the work. */
-  notice: string;
-  /** The audience countries, written by the line of the screen; null without any. */
+  /** The audience countries, a plain list (no « Audience visée : » before it); null without any. */
   countries: string | null;
   topics: string | null;
+};
+
+/**
+ * The short words of the card (D131, founder test 2026-12-26), from the translation files; the vocabulary they share
+ * with the campaign page (the networks, the full names of the formats and of the natures) is `PreviewLabels`'.
+ */
+export type FeedCardLabels = {
+  /** The deliverables of one network: « Instagram : 1 Reel, 2 stories ». */
+  work: (network: string, items: string) => string;
+  /** One deliverable in short words, its quantity with it (« 2 stories »); null for a format without a short name. */
+  format: (code: string, quantity: number) => string | null;
+  /** A deliverable whose format has no short name, from its full name: « 2 × Story Instagram ». */
+  formatInFull: (quantity: number, format: string) => string;
+  /** The nature of the consideration in short words (« produit envoyé »); null for a kind without a short name. */
+  nature: (kind: string) => string | null;
 };
 
 /** The separator of the facts of one line of meta. */
 const META_JOIN = " · ";
 
 /**
+ * What is asked, on one line: the deliverables grouped by network in the order the network first appears, each
+ * network written once, the formats in short words with their quantity; then the short nature of the consideration.
+ * A word without a short form falls back to its full label, never to a raw code when a label exists.
+ */
+function feedWorkOf(
+  campaign: Pick<OpenCampaignCardCampaign, "deliverables" | "remunerationKind">,
+  labels: PreviewLabels,
+  cardLabels: FeedCardLabels,
+): string | null {
+  const groups = new Map<string, string[]>();
+  for (const line of campaign.deliverables) {
+    const item =
+      cardLabels.format(line.formatCode, line.quantity) ??
+      cardLabels.formatInFull(
+        line.quantity,
+        labels.option("reference.format", line.formatCode),
+      );
+    const group = groups.get(line.networkCode);
+    if (group === undefined) {
+      groups.set(line.networkCode, [item]);
+    } else {
+      group.push(item);
+    }
+  }
+  const parts = [...groups].map(([network, items]) =>
+    cardLabels.work(
+      labels.option("reference.network", network),
+      items.join(JOIN),
+    ),
+  );
+  if (campaign.remunerationKind !== null) {
+    parts.push(
+      cardLabels.nature(campaign.remunerationKind) ??
+        labels.nature(campaign.remunerationKind),
+    );
+  }
+  return parts.length === 0 ? null : parts.join(META_JOIN);
+}
+
+/**
  * The card of a campaign from the creator's own answer alone (the card of the feed, the creator view of the brand's
- * review: one source, RG102), every value written by `labels`, nothing added and nothing computed.
+ * review: one source, RG102), every value written by `labels` and `cardLabels`, nothing added and nothing computed.
  */
 export function feedCardOf(
   campaign: OpenCampaignCardCampaign,
   brand: OpenCampaignCardBrand | null,
   labels: PreviewLabels,
-  countriesLine: (countries: string) => string,
+  cardLabels: FeedCardLabels,
 ): FeedCardModel {
-  const work: string[] = [
-    ...(campaign.deliverables.length === 0
-      ? []
-      : [
-          campaign.deliverables
-            .map((line) =>
-              labels.deliverable(
-                line.quantity,
-                labels.option("reference.network", line.networkCode),
-                labels.option("reference.format", line.formatCode),
-              ),
-            )
-            .join(JOIN),
-        ]),
-    ...(campaign.remunerationKind === null
-      ? []
-      : [labels.nature(campaign.remunerationKind)]),
-  ];
   const countries = listText(
     campaign.audienceCountries.map(labels.country),
     JOIN,
@@ -610,9 +650,8 @@ export function feedCardOf(
       campaign.applicationsCloseOn === null
         ? null
         : labels.civilDate(campaign.applicationsCloseOn),
-    work: work.length === 0 ? null : work.join(META_JOIN),
-    notice: labels.notice,
-    countries: countries === null ? null : countriesLine(countries),
+    work: feedWorkOf(campaign, labels, cardLabels),
+    countries,
     topics,
   };
 }
@@ -719,7 +758,7 @@ export type FeedCardView = {
 export function feedCardViewOf(
   card: OpenCampaignCard,
   labels: PreviewLabels,
-  countriesLine: (countries: string) => string,
+  cardLabels: FeedCardLabels,
   today: string,
 ): FeedCardView {
   const due = card.applicationsClosed
@@ -728,7 +767,7 @@ export function feedCardViewOf(
   return {
     id: card.id,
     closed: card.applicationsClosed,
-    card: feedCardOf(card.campaign, card.brand, labels, countriesLine),
+    card: feedCardOf(card.campaign, card.brand, labels, cardLabels),
     due,
     photoBadge: card.applicationsClosed
       ? null

@@ -12,6 +12,7 @@ import {
   type PreviewLabels,
   type PreviewScope,
 } from "./campaign-preview-view";
+import type { FeedCardLabels } from "./open-campaigns-view";
 
 type CampaignTranslator = ReturnType<typeof useTranslations<"campaign">>;
 type BrandTranslator = ReturnType<typeof useTranslations<"brandProfile">>;
@@ -77,6 +78,30 @@ export function previewLabelsOf(
           new Date(since),
         ),
       }),
+  };
+}
+
+/**
+ * The short words of the card of the feed (D131, founder test 2026-12-26, the mockup proto-cartes-campagnes.html):
+ * « Instagram : 1 Reel, 2 stories · produit envoyé ». A format or a nature without a short name is null here, and the
+ * card writes its full label instead (open-campaigns-view.ts).
+ */
+export function feedCardLabelsOf(t: CampaignTranslator): FeedCardLabels {
+  const has = (key: string) => t.has(key as Parameters<CampaignTranslator>[0]);
+  return {
+    work: (network, items) => t("feed.card.work", { network, items }),
+    format: (code, quantity) => {
+      const key = `feed.card.format.${code}`;
+      return has(key)
+        ? t(key as Parameters<CampaignTranslator>[0], { count: quantity })
+        : null;
+    },
+    formatInFull: (quantity, format) =>
+      t("feed.card.formatInFull", { quantity, format }),
+    nature: (kind) => {
+      const key = `feed.card.nature.${kind}`;
+      return has(key) ? t(key as Parameters<CampaignTranslator>[0]) : null;
+    },
   };
 }
 

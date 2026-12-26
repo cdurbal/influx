@@ -2,7 +2,7 @@
 // commit 04, L3D-E1). A brand with a published profile publishes four campaigns through the API's own routes (the
 // brand's screens are not under test): three open ones with three deadlines and one whose applications closed two
 // days ago (greyed, RG26). A creator then reads the feed in French at 375 px (the count BEFORE the list, the cards,
-// the nature of the consideration followed by « À négocier avec votre commercial », no figure and no contact, the
+// what is asked in the short words of D131 (the notice is the record's alone), no figure and no contact, the
 // greyed card with no way in, the two sorts) and in English at 1 440 px (the entry of the column, the same cards,
 // the same sort). A third journey draws the states the base cannot make cheaply from the same screen with the
 // network answers it would give: unreadable and retried, read too often, « Page n sur N » (D129 (3), RG36 amended),
@@ -33,6 +33,7 @@ import {
 } from "./support/campaign-calendar";
 import { brandAccount, completeCampaignBody } from "./support/campaign-review";
 import { seedCampaignInState } from "./support/campaign-states";
+import { seededCardMeta } from "./support/feed-card-words";
 import { expect, open, test } from "./support/journey";
 import { longWord, overflowsOf } from "./support/overflow";
 import { WEB_ORIGIN } from "./support/servers";
@@ -152,7 +153,7 @@ async function ownTitles(page: Page, tag: string): Promise<string[]> {
   return titles.filter((title) => title.includes(tag));
 }
 
-test("L3D-E1: a creator reads the feed in French at 375 px: the count before the cards, the nature and the notice, no figure, a greyed card with no way in, two sorts (11 RG15, RG26, RG33, RG35, D78)", async ({
+test("L3D-E1: a creator reads the feed in French at 375 px: the count before the cards, what is asked in short words, no figure, a greyed card with no way in, two sorts (11 RG15, RG26, RG33, RG35, D78)", async ({
   page,
 }) => {
   const fr = frCampaign.feed;
@@ -191,15 +192,18 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
     .poll(() => ownTitles(page, tag))
     .toEqual([titles.greyed, titles.charlie, titles.bravo, titles.alpha]);
 
-  // An open card: the brand, the title that opens the campaign, the nature then the notice, the delay (E08.1-S08).
+  // An open card: the brand, the title that opens the campaign, what is asked then where, the delay (E08.1-S08).
+  // Replaced assertion (D131, founder test 2026-12-26, the mockup proto-cartes-campagnes.html): « Instagram : 2 Reels ·
+  // rémunéré », « France · Beauté »; neither the long nature nor the notice (was: both, `data-feed-notice`).
   const alpha = page
     .locator("[data-feed-card]")
     .filter({ hasText: titles.alpha });
   await expect(alpha.locator("[data-feed-brand]")).toHaveText(brandName);
-  await expect(alpha).toContainText(frCampaign.remuneration.cash);
-  await expect(alpha.locator("[data-feed-notice]")).toHaveText(
-    frCampaign.budget.negotiate,
+  await expect(alpha.locator("[data-feed-meta]")).toHaveText(
+    seededCardMeta("fr"),
   );
+  await expect(alpha).not.toContainText(frCampaign.remuneration.cash);
+  await expect(alpha).not.toContainText(frCampaign.budget.negotiate);
   // RUG-fix-16: the card counts the days of its snapshot from the browser's civil day (RG73): 10 from the UTC day,
   // fewer or more between 00:00 and 01:00 in Paris, as the day of the browser differs from the UTC day.
   const daysLeft = await civilDaysUntil(page, snapshotCloseOn);
@@ -297,10 +301,12 @@ test("L3D-E1: a creator reaches the feed by the column in English at 1 440 px: t
   const card = page
     .locator("[data-feed-card]")
     .filter({ hasText: titles.alpha });
-  await expect(card).toContainText(enCampaign.remuneration.cash);
-  await expect(card.locator("[data-feed-notice]")).toHaveText(
-    enCampaign.budget.negotiate,
+  // Replaced assertion (D131, founder test 2026-12-26): « Instagram: 2 Reels · paid », « France · Beauty » (was: the
+  // long nature and the notice).
+  await expect(card.locator("[data-feed-meta]")).toHaveText(
+    seededCardMeta("en"),
   );
+  await expect(card).not.toContainText(enCampaign.budget.negotiate);
   await expect(
     page
       .locator("[data-feed-card][data-closed]")
@@ -1303,19 +1309,24 @@ test("RUG-fix-1: words with no space in the title, the brief and the brand wrap 
   for (const language of ["fr", "en"] as const) {
     const label = `${language} 375`;
 
-    // The card of the feed: the title, the brand and the lines of meta wrap in the card.
+    // The card of the feed: the title and the lines of meta wrap in the card. Replaced assertion (D131, founder test
+    // 2026-12-26, the mockup's `.pc__brand`): the brand holds one line, cut by an ellipsis, its whole name read and shown
+    // on hover (was: wrapping whole).
     await open(page, language === "fr" ? "/fr/campagnes" : "/en/campaigns");
     const card = page
       .locator("[data-feed-card]")
       .filter({ hasText: words.title });
     await expect(card).toBeVisible();
     await expect(card).toContainText(words.brand);
+    const cardBrand = card.locator("[data-feed-brand]");
+    await expect(cardBrand).toHaveAttribute("title", words.brand);
+    await expect(cardBrand).toHaveCSS("text-overflow", "ellipsis");
+    await expect(cardBrand).toHaveCSS("white-space", "nowrap");
     expect
       .soft(
         await overflowsOf(page, {
           "feed card": "[data-feed-card]",
           "feed title": "[data-feed-card] h2",
-          "feed brand": "[data-feed-card] [data-feed-brand]",
           "feed meta": "[data-feed-card] [data-feed-meta]",
         }),
         `the feed, ${label}`,

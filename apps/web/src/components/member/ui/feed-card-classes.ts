@@ -3,10 +3,10 @@
 // a card, the badge top left, the corner bottom right, the lines 2 px apart, the verified mark pushed to the right), and
 // what is its own here: the ground of a campaign without a photo (ground A: the raised surfaces in a gradient, two glows
 // of the data series chosen per campaign, a grid of dots, the logo of the brand on its light plate of 72 px), the small
-// plate of 20 px before the brand, the title on two lines at most as the stretched link, the deadline with its icon (the
-// warning colour and the alert icon when it is close: never the colour alone), the meta at 14 px. A closed card has its
-// photo greyed and dimmed, its texts kept above AA (WCAG 1.4.3), and no link. Plain strings where a class holds `[`: the
-// lint forbids them inside `cn()` (CA22).
+// plate of 20 px before the brand on one line, the title on two lines at most as the stretched link, the deadline with
+// its icon (the warning colour and the alert icon when it is close: never the colour alone), the meta at 14 px. A
+// closed card has its photo greyed and dimmed, its texts kept above AA (WCAG 1.4.3), and no link. Plain strings where a
+// class holds `[`: the lint forbids them inside `cn()` (CA22).
 import { cn } from "@/components/ui/class-names";
 import { photoBadgeClasses, type PhotoBadgeTone } from "./photo-card-classes";
 
@@ -70,12 +70,13 @@ export function feedCardBadgeClasses(tone: PhotoBadgeTone): string {
 export const FEED_CARD_BADGE_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 /**
- * The brand: Manrope 700; in secondary text on a closed card. A name too long for its line wraps, whole, where the
- * mockup cuts it by an ellipsis (RUG-fix-1, J1: no word of a brand is hidden).
+ * The brand: Manrope 700, on one line; in secondary text on a closed card. A name too long for its line is cut by an
+ * ellipsis, as the mockup's `.pc__brand` (D131, founder test 2026-12-26, which replaces the whole name of RUG-fix-1,
+ * J1): the card writes the whole name in the title of the span, shown on hover, and a screen reader reads it whole.
  */
 export function feedCardBrandClasses(closed: boolean): string {
   return cn(
-    "min-w-0 wrap-anywhere font-display font-bold",
+    "min-w-0 truncate font-display font-bold",
     closed ? "text-text-secondary" : "text-text-primary",
   );
 }
