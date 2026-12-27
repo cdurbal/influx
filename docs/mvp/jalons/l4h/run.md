@@ -22,5 +22,10 @@
 | fix-5 | fix-5.md | fix | sonnet | low | — | fait | J3 carried to Lot 5 in annexe and cloture step 4 |
 | A2 | A2.md | arbitrage | sonnet | high | product-owner | fait | RG43 amended: url sentence (alone or among types) before the rule; FR/EN fixed |
 | fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | fait | url among detected types: link sentence (RG43/A2) first, rule unchanged |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 3 blocking (L4HT-1 to 3), 4 jalon tests, 2 jalon security (L4HS-1, 2) to fix-7..fix-11 (to validate); 20 to backlog; no blocking security |
+| fix-7 | fix-7.md | fix | sonnet | high | testeur | à valider | L4HT-1 to 3: L4H db files sharded, L3E-T4 by delta, T9.6-A sweep per address; caps unchanged |
+| fix-8 | fix-8.md | fix | opus | high | dev-react-node | à valider | L4HT-4: detector linear on blanks, run on the trimmed body; corpus and lock unchanged |
+| fix-9 | fix-9.md | fix | sonnet | medium | testeur | à valider | L4HT-5: I-3 failure paths with doubles; no address nor hash logged |
+| fix-10 | fix-10.md | fix | sonnet | high | testeur | à valider | L4HT-6, 7, 11, 13: T3 and R2 floors held, CA21 snapshot of every table |
+| fix-11 | fix-11.md | fix | sonnet | low | — | à valider | L4HS-1, 2: attestation lists 16 shas incl. 0442; founder sets MESSAGE_WARNING_KEY on staging before the push |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
