@@ -273,6 +273,15 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/bo/conversations/:id/activity",
   "POST /v1/bo/conversations/:id/reads",
   "POST /v1/bo/conversations/:id/messages",
+  // L4G 06: the gestures on a thread, the addition of an agent, the reading log and the X4 ranking
+  "POST /v1/bo/conversations/:id/pause",
+  "POST /v1/bo/conversations/:id/resume",
+  "POST /v1/bo/conversations/:id/close",
+  "POST /v1/bo/conversations/:id/reopen",
+  "POST /v1/bo/conversations/:id/archive",
+  "POST /v1/bo/conversations/:id/agents",
+  "GET /v1/bo/conversation-reads",
+  "GET /v1/bo/conversation-reads/ranking",
   "GET /v1/bo/agents",
   // RUD-05: the active logo of a brand account, behind the backoffice session
   "GET /v1/bo/accounts/:id/brand-logo",

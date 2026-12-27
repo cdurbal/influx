@@ -73,6 +73,8 @@ import {
   createApplicationDraftPurge,
   createIntroductionAcceptanceDeadlines,
   createMessageReminders,
+  createConversationArchive,
+  createReadCrosscheck,
   createBrevoInboundPurge,
   createDataExportPurge,
   createOpsRetention,
@@ -216,6 +218,10 @@ function periodicSchedulerOf(
       createIntroductionAcceptanceDeadlines(store),
     // 0434: the single reminder at 24 h of an unread message e-mail (12 RG93, RG136; l4f/modele.md §4)
     message_reminders: createMessageReminders(store),
+    // 0438: the X3 cross-check of the logged reads, one report a night (03 §5.3; l4g/modele.md §6)
+    read_crosscheck: createReadCrosscheck(store),
+    // 0438: the closed conversations archived after 90 days, the closure kept (12 RG23; l4g/modele.md §6)
+    conversation_archive: createConversationArchive(store),
   };
   if (config.brevoTransport.apiKey !== null) {
     runners.brevo_reconciliation = createBrevoReconciliation({

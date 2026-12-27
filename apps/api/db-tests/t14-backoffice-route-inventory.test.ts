@@ -432,6 +432,19 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/conversations/:id/messages": {
     body: { channel: "common", body: "T14 inventory", idempotencyKey: NIL },
   },
+  // L4G 06: the gestures, the addition of an agent, the reading log and the X4 ranking
+  "POST /v1/bo/conversations/:id/pause": { body: { reason: "mediation" } },
+  "POST /v1/bo/conversations/:id/resume": {},
+  "POST /v1/bo/conversations/:id/close": { body: { reason: "hors_sujet" } },
+  "POST /v1/bo/conversations/:id/reopen": {
+    body: { reason: "reprise_des_echanges" },
+  },
+  "POST /v1/bo/conversations/:id/archive": {},
+  "POST /v1/bo/conversations/:id/agents": {
+    body: { agentAccountId: NIL, reason: "continuite_de_service" },
+  },
+  "GET /v1/bo/conversation-reads": {},
+  "GET /v1/bo/conversation-reads/ranking": {},
 };
 
 let database: ApiDatabase;
@@ -1014,6 +1027,12 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "GET /v1/bo/conversations/:id/activity",
         "POST /v1/bo/conversations/:id/reads",
         "POST /v1/bo/conversations/:id/messages",
+        "POST /v1/bo/conversations/:id/pause",
+        "POST /v1/bo/conversations/:id/resume",
+        "POST /v1/bo/conversations/:id/close",
+        "POST /v1/bo/conversations/:id/reopen",
+        "POST /v1/bo/conversations/:id/archive",
+        "POST /v1/bo/conversations/:id/agents",
       ].map((route) => [
         route,
         async () => [

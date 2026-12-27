@@ -32,6 +32,7 @@ import { registerBrandVerificationRoutes } from "./domains/verification/brand-ro
 import { registerVerificationBadgesRoutes } from "./domains/backoffice/verification-badges-routes.ts";
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
 import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
+import { registerConversationLogRoutes } from "./domains/backoffice/conversation-log-routes.ts";
 import { registerVerificationRegistryRoutes } from "./domains/backoffice/verification-registry-routes.ts";
 import { registerCampaignRoutes } from "./domains/campaigns/routes.ts";
 import { registerCreatorSearchRoutes } from "./domains/search/creator-search/routes.ts";
@@ -806,6 +807,11 @@ export function buildServer(
 
   // The agent's conversations: list, frame, activity, the logged read of one channel, sending (L4G 05).
   registerAgentConversationRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+  });
+  // The reading log and the X4 ranking, each consultation journaled by its door (L4G 06).
+  registerConversationLogRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
   });

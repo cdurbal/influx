@@ -8,7 +8,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | Six intro_owner doors, aal2 agent participant or admin; reasons as data, comments in append-only gestures; P9 reopen; system message without reason; audit last |
 | 04 | 04.md | commit | opus | high | expert-database | fait | Log and X4 read through journaled read_definer doors (agent own, admin all); AL13 at 41 in table, nothing blocked; X3 by worker via pg_monitor; archive 90 d |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | agent reads messages only via read_conversation (logged, request id, X2 guard); reason first for a non-participant; send idempotent per channel |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Gestures: named 409 per state; log and ranking read once through the logging door (consultationLogged); X3 and archive replayable; alerts carry no content |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |

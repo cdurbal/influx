@@ -443,3 +443,79 @@ export async function newBrowserSignIns(
     browser: row.browser,
   }));
 }
+
+// ---------------------------------------------------------------------------------------------
+// AL13 and AL74 (0438; 12 RG61; 03 §5.3 X3): the reading of the agents, from the base's own thresholds
+// ---------------------------------------------------------------------------------------------
+
+export type ReadVolumeRow = {
+  agentAccountId: string;
+  distinctConversations: number;
+  since: string;
+};
+
+/**
+ * AL13 (0438 messaging.read_volume_alerts(), an administrator in aal2 alone): the agents above the threshold of
+ * distinct conversations read within the window of the table, counts and the first read of the window; never a
+ * thread, a channel nor a text. The base reads its own threshold and answers nothing when AL13 is inactive.
+ */
+export async function readVolumeAlertRows(
+  tx: Transaction,
+): Promise<ReadVolumeRow[]> {
+  const rows = await tx.execute<{
+    agent_account_id: string;
+    distinct_conversations: number;
+    first_accessed_at: string;
+  }>(sql`
+    select v.agent_account_id::text as agent_account_id, v.distinct_conversations,
+           to_char(v.first_accessed_at at time zone 'UTC', ${ISO_UTC}::text) as first_accessed_at
+      from messaging.read_volume_alerts() v`);
+  return rows.map((row) => ({
+    agentAccountId: row.agent_account_id,
+    distinctConversations: Number(row.distinct_conversations),
+    since: row.first_accessed_at,
+  }));
+}
+
+export type ReadCrosscheckRow = {
+  outcome: "gap" | "direct" | "reset" | "unavailable";
+  doorGap: number;
+  directCalls: number;
+  ranAt: string;
+};
+
+/**
+ * AL74 (0438 messaging.read_crosscheck_alerts(), an administrator in aal2 alone): the last report of the nightly
+ * cross-check when it is not ok, until a run answers ok. Counts only: never the text of a statement.
+ */
+export async function readCrosscheckAlertRows(
+  tx: Transaction,
+): Promise<ReadCrosscheckRow[]> {
+  const rows = await tx.execute<{
+    outcome: string;
+    door_gap: string | number | null;
+    direct_calls: Record<string, unknown> | null;
+    ran_at: string;
+  }>(sql`
+    select c.outcome, c.door_gap, c.direct_calls,
+           to_char(c.ran_at at time zone 'UTC', ${ISO_UTC}::text) as ran_at
+      from messaging.read_crosscheck_alerts() c`);
+  const known = ["gap", "direct", "reset", "unavailable"] as const;
+  return rows.flatMap((row) => {
+    const outcome = known.find((item) => item === row.outcome);
+    if (outcome === undefined) {
+      return [];
+    }
+    return [
+      {
+        outcome,
+        doorGap: Number(row.door_gap ?? 0),
+        directCalls: Object.values(row.direct_calls ?? {}).reduce<number>(
+          (total, calls) => total + (typeof calls === "number" ? calls : 0),
+          0,
+        ),
+        ranAt: row.ran_at,
+      },
+    ];
+  });
+}

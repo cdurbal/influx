@@ -10,7 +10,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-03 (SAB-T3): 5th cookie __Host-influx-social-oauth (SameSite=Lax) + signed social_oauth token
   "tests/auth-cookies.test.ts": 23,
   "tests/auth-tokens.test.ts": 22,
-  "tests/backoffice-alerts.test.ts": 12,
+  // L4G-06: +3, AL13 and AL74 raised from the base's reports, counts and dates only
+  "tests/backoffice-alerts.test.ts": 15,
   "tests/backoffice-auth.test.ts": 27,
   "tests/backoffice-queue-view.test.ts": 8,
   // RUD-08: +1, the codes of a cause of failure for the filter of the failures by line
@@ -73,7 +74,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4B-01 (L4B-T3): +2, application_draft_purge, its period and its batches
   // L4D-05 (L4D-W2): +6, introduction_acceptance_deadlines, its hour, idempotence, bounds, failure, stop
   // L4F-04 (L4F-R2): +4, message_reminders, its hour, batches, idempotence, bounds, stop
-  "tests/periodic-scheduler.test.ts": 59,
+  // L4G-06 (L4G-R2): +7, read_crosscheck (report, outcomes, stop, failure) and conversation_archive (batches, replay, bounds)
+  "tests/periodic-scheduler.test.ts": 66,
   "tests/postgres-unsafe.test.ts": 12,
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,
@@ -82,7 +84,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
   // D129 (3): +1, POST /v1/open-campaigns/search
-  "tests/public-rate.test.ts": 298,
+  "tests/public-rate.test.ts": 306,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

@@ -9,10 +9,13 @@ import {
   configurationAlerts,
   destinationAlerts,
   failureAlerts,
+  readCrosscheckAlerts,
+  readVolumeAlerts,
   reconciliationAlerts,
   thresholdCodes,
   thresholdNumber,
 } from "../src/domains/backoffice/alerts.ts";
+import { alertSchema } from "@influx/contracts/backoffice-actions";
 import type { DestinationHealthRow } from "../src/domains/backoffice/alerts/repository.ts";
 
 const OFFICE = businessHoursOf({
@@ -278,5 +281,117 @@ describe("AL25: a configuration failure, from the first line (05 RG160, CA82)", 
       },
     ]);
     expect(configurationAlerts([])).toEqual([]);
+  });
+});
+
+describe("AL13 and AL74: the reads of the agents (12 RG61; 03 §5.3 X3; l4g/modele.md §5, §6)", () => {
+  const AGENT = "11111111-1111-4111-8111-111111111111";
+
+  it("AL13: one alert per agent over the threshold, the count and the first read of the window, nothing else", () => {
+    const alerts = readVolumeAlerts([
+      {
+        agentAccountId: AGENT,
+        distinctConversations: 41,
+        since: "2026-12-26T08:00:00.000Z",
+      },
+    ]);
+    expect(alerts).toEqual([
+      {
+        code: "AL13",
+        cause: "read_volume_high",
+        destination: null,
+        setting: null,
+        accountId: AGENT,
+        count: 41,
+        since: "2026-12-26T08:00:00.000Z",
+      },
+    ]);
+    expect(alerts.map((alert) => alertSchema.safeParse(alert).success)).toEqual(
+      [true],
+    );
+    expect(readVolumeAlerts([])).toEqual([]);
+  });
+
+  it("AL74: the cause names what the last cross-check found, the count is the gap or the direct calls", () => {
+    const alerts = readCrosscheckAlerts([
+      {
+        outcome: "gap",
+        doorGap: 3,
+        directCalls: 0,
+        ranAt: "2026-12-27T01:00:00.000Z",
+      },
+    ]);
+    expect(alerts).toEqual([
+      {
+        code: "AL74",
+        cause: "read_crosscheck_gap",
+        destination: null,
+        setting: null,
+        count: 3,
+        since: "2026-12-27T01:00:00.000Z",
+      },
+    ]);
+    const others = readCrosscheckAlerts([
+      {
+        outcome: "direct",
+        doorGap: 0,
+        directCalls: 5,
+        ranAt: "2026-12-27T01:00:00.000Z",
+      },
+      {
+        outcome: "reset",
+        doorGap: 0,
+        directCalls: 0,
+        ranAt: "2026-12-27T01:00:00.000Z",
+      },
+      {
+        outcome: "unavailable",
+        doorGap: 0,
+        directCalls: 0,
+        ranAt: "2026-12-27T01:00:00.000Z",
+      },
+    ]);
+    expect(others.map((alert) => [alert.cause, alert.count])).toEqual([
+      ["read_crosscheck_direct", 5],
+      ["read_crosscheck_reset", 0],
+      ["read_crosscheck_unavailable", 0],
+    ]);
+    expect(others.every((alert) => alertSchema.safeParse(alert).success)).toBe(
+      true,
+    );
+    expect(readCrosscheckAlerts([])).toEqual([]);
+  });
+
+  it("neither alert carries a thread, a message, a reason nor a contact detail", () => {
+    const keys = new Set(
+      [
+        ...readVolumeAlerts([
+          {
+            agentAccountId: AGENT,
+            distinctConversations: 50,
+            since: "2026-12-26T08:00:00.000Z",
+          },
+        ]),
+        ...readCrosscheckAlerts([
+          {
+            outcome: "direct",
+            doorGap: 0,
+            directCalls: 2,
+            ranAt: "2026-12-27T01:00:00.000Z",
+          },
+        ]),
+      ].flatMap((alert) => Object.keys(alert)),
+    );
+    expect([...keys].sort()).toEqual(
+      [
+        "accountId",
+        "cause",
+        "code",
+        "count",
+        "destination",
+        "setting",
+        "since",
+      ].sort(),
+    );
   });
 });

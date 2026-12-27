@@ -1,6 +1,7 @@
 // Alerts route of the backoffice v0 (docs/mvp/05 §K RG104, CA62; 15 RG101, RG145; 17b §3.11).
 // Backoffice surface; the aal2 guard of server.ts runs first.
-// - GET /v1/bo/alerts (RG104, CA62): the state alerts AL21 to AL27 and AL65, for their recipients (AL22 and
+// - GET /v1/bo/alerts (RG104, CA62): the state alerts AL21 to AL27 and AL65, AL13 and AL74 (the reads of the agents,
+//   L4G 06: for the admins), for their recipients (AL22 and
 //   AL65, the critical mass of the search, for the admins; AL23, the requests of queue 9 past their deadline,
 //   for the agents and the admins: L3G 10), and for the admins the "new browser" sign-ins of B-7 (RG145,
 //   0138) and the `admin` roles granted (J8S-4, RG101, 0142). `Cache-Control: no-store`.
@@ -28,6 +29,8 @@ import {
   newBrowserSignIns,
   queueDelays,
   queuePolicy,
+  readCrosscheckAlertRows,
+  readVolumeAlertRows,
 } from "./alerts/repository.ts";
 import { adminRoleGrants } from "./dual-control/repository.ts";
 import { readCriticalMassAlerts } from "./search-settings/repository.ts";
@@ -42,6 +45,8 @@ import {
   creatorSearchVolumeAlerts,
   destinationAlerts,
   failureAlerts,
+  readCrosscheckAlerts,
+  readVolumeAlerts,
   reconciliationAlerts,
   teamSelectionDeadlineAlerts,
   introductionQueueAlerts,
@@ -66,6 +71,7 @@ async function evaluateAlerts(
         "AL1",
         "AL2",
         "AL3",
+        "AL13",
         "AL21",
         "AL22",
         "AL23",
@@ -74,6 +80,7 @@ async function evaluateAlerts(
         "AL26",
         "AL27",
         "AL65",
+        "AL74",
       ])
     ).map((definition) => [definition.code, definition]),
   );
@@ -198,6 +205,15 @@ async function evaluateAlerts(
         (await readCriticalMassAlerts(tx)).filter((row) => visible(row.code)),
       ),
     );
+  }
+  // AL13 and AL74 (0438, l4g/modele.md §5, §6): the agents who read many threads (12 RG61) and the nightly cross-check
+  // of the logged reads (X3), for the admins. The doors answer 42501 to an agent: `visible()` is asked first. Counts and
+  // dates only, never a thread, a text nor a statement; nothing is blocked.
+  if (visible("AL13")) {
+    alerts.push(...readVolumeAlerts(await readVolumeAlertRows(tx)));
+  }
+  if (visible("AL74")) {
+    alerts.push(...readCrosscheckAlerts(await readCrosscheckAlertRows(tx)));
   }
   // B-7 (05 RG145): the "new browser" sign-ins of the team, for the admins only.
   const signIns = isAdmin

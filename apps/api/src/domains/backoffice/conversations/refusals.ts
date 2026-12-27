@@ -2,7 +2,8 @@
 // (jalons/l4g/modele.md §7). The base says each refusal by its SQLSTATE and its DETAIL; this file reads them and
 // never a value:
 //   P0002 `not_found`, 42501 `forbidden` (an inactive account the guard let through)  -> the one 404 `not_found`
-//   55000 `reason_required`, `not_participant`, `conversation_not_writable`           -> 409 on `id`
+//   55000 `reason_required`, `not_participant`, `conversation_not_writable`,
+//         `state_changed`, `reopen_forbidden`, `already_participant` (0437)           -> 409 on `id`
 //   55000 `message_caps_missing` (a setting the base lacks)                            -> 503
 //   22023 a parameter, a reason or a read session the base refuses                     -> 400 on its path
 // A 42501 without the DETAIL `forbidden` is a missing GRANT: a fault, returned unchanged (a 500, no value logged).
@@ -24,6 +25,9 @@ const CONFLICTS: ReadonlySet<string> = new Set<AgentConversationConflictIssue>([
   "reason_required",
   "not_participant",
   "conversation_not_writable",
+  "state_changed",
+  "reopen_forbidden",
+  "already_participant",
 ]);
 
 /** The 22023 of the doors, each on the path of the request that carries it. */
@@ -35,6 +39,8 @@ const INVALID: Readonly<Record<string, readonly [string, string]>> = {
   reason_not_allowed: ["reason", READ_REASON_NOT_ALLOWED_ISSUE],
   comment_required: ["comment", READ_COMMENT_REQUIRED_ISSUE],
   comment_invalid: ["comment", "comment_invalid"],
+  comment_too_long: ["comment", "comment_too_long"],
+  agent_unavailable: ["agentAccountId", "agent_unavailable"],
   limit_invalid: ["limit", "limit_invalid"],
   body_invalid: ["body", MESSAGE_BODY_INVALID_ISSUE],
   idempotency_key_required: ["idempotencyKey", "idempotency_key_required"],

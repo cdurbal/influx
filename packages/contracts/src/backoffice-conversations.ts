@@ -7,7 +7,14 @@
 // - GET  /v1/bo/conversations/:id/activity                per channel, the date of the last message (D132 polling);
 // - POST /v1/bo/conversations/:id/reads                   ONE channel, read through the logged door (0435): the reason
 //                                                         is asked of a non-participant before any message;
-// - POST /v1/bo/conversations/:id/messages                {channel, body, idempotencyKey}: 201, 200 when it replays.
+// - POST /v1/bo/conversations/:id/messages                {channel, body, idempotencyKey}: 201, 200 when it replays;
+// - POST /v1/bo/conversations/:id/{pause,close,reopen}    {reason, comment?}: the gesture, a typed reason (modele §4);
+// - POST /v1/bo/conversations/:id/{resume,archive}        no body;
+// - POST /v1/bo/conversations/:id/agents                  {agentAccountId, reason, comment?}: an agent joins (201);
+// - GET  /v1/bo/conversation-reads?agentAccountId=&conversationId=&before=&limit=
+//                                                         the reading log: an administrator every line, an agent his own;
+// - GET  /v1/bo/conversation-reads/ranking                the X4 ranking over 7 days, an administrator alone.
+// A consultation of the log or of the ranking is itself journaled and the answer says so (12 RG59, 15 RG23).
 // The channel is a field of every read and send and has no default (D47, RG120). A message names its author by its
 // side (`advertiser`, `creator`), `agent` with a first name, or `self`; never an e-mail, a phone, an amount, a rate
 // nor a net (D46, D48, D78). Every object is closed (strict).
@@ -62,6 +69,11 @@ export const AGENT_CONVERSATION_CONFLICT_ISSUES = [
   "reason_required",
   "not_participant",
   "conversation_not_writable",
+  // the gestures (0437): the state a gesture leaves is no longer the thread's (the loser of a concurrent gesture),
+  // a reopening refused after `compte_supprime`, an agent already taking part
+  "state_changed",
+  "reopen_forbidden",
+  "already_participant",
 ] as const;
 export type AgentConversationConflictIssue =
   (typeof AGENT_CONVERSATION_CONFLICT_ISSUES)[number];
@@ -239,3 +251,129 @@ export const agentReadResponseSchema = z.strictObject({
   messages: z.array(agentThreadMessageSchema),
 });
 export type AgentReadResponse = z.infer<typeof agentReadResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// Gestures on a thread and the addition of an agent (0437; jalons/l4g/modele.md §4)
+// ---------------------------------------------------------------------------------------------
+
+/** A reason code of a gesture (pause, closure, reopening, addition): data of the base, which alone judges it. */
+const gestureReasonSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z_]+$/);
+
+/** The comment of a gesture: trimmed by the base, required for `autre`, 1 000 characters at most, never served. */
+const gestureCommentSchema = z.string().max(ACCESS_COMMENT_MAX_LENGTH);
+
+/** POST …/:id/{pause,close,reopen}: a typed reason, a comment when the reason asks for one. */
+export const agentGestureBodySchema = z.strictObject({
+  reason: gestureReasonSchema,
+  comment: gestureCommentSchema.optional(),
+});
+export type AgentGesturePayload = z.infer<typeof agentGestureBodySchema>;
+
+/** POST …/:id/{pause,resume,close,reopen,archive}, 200: the state the thread is in and when it changed. */
+export const agentGestureResponseSchema = z.strictObject({
+  state: z.enum(CONVERSATION_STATES),
+  changedAt: instantSchema,
+});
+export type AgentGestureResponse = z.infer<typeof agentGestureResponseSchema>;
+
+/** POST …/:id/agents: the account to add, a typed reason (`autre` with its comment). */
+export const addAgentBodySchema = z.strictObject({
+  agentAccountId: z.uuid(),
+  reason: gestureReasonSchema,
+  comment: gestureCommentSchema.optional(),
+});
+export type AddAgentPayload = z.infer<typeof addAgentBodySchema>;
+
+/** POST …/:id/agents, 201. */
+export const addAgentResponseSchema = z.strictObject({
+  agentAccountId: z.uuid(),
+  joinedAt: instantSchema,
+});
+export type AddAgentResponse = z.infer<typeof addAgentResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// The reading log and the X4 ranking (0438; jalons/l4g/modele.md §5)
+// ---------------------------------------------------------------------------------------------
+
+/** The lines of a page of the log: 50 by default, 100 at most (0438 limit_invalid). */
+export const READ_LOG_PAGE_DEFAULT = 50;
+export const READ_LOG_PAGE_MAX = 100;
+/** The window of the ranking, in days (12 RG60: a week). */
+export const READ_RANKING_WINDOW_DAYS = 7;
+
+/** The page key of the log: the id of the last line, as digits (a bigint, never a number). */
+const logCursorSchema = z
+  .string()
+  .max(19)
+  .regex(/^[1-9][0-9]*$/);
+
+/** GET /v1/bo/conversation-reads: filters an administrator uses; an agent's own filter is his account alone. */
+export const readLogQuerySchema = z.strictObject({
+  agentAccountId: z.uuid().optional(),
+  conversationId: z.uuid().optional(),
+  before: logCursorSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(READ_LOG_PAGE_MAX).optional(),
+});
+export type ReadLogQuery = z.infer<typeof readLogQuerySchema>;
+
+/** One line of the log: who, when, which thread and channel, why, the screen, the page; never a text (T5.4). */
+export const readLogEntrySchema = z.strictObject({
+  id: logCursorSchema,
+  accessedAt: instantSchema,
+  agentAccountId: z.uuid(),
+  agentRole: z.enum(["agent", "admin"]),
+  agentFirstName: z.string().nullable(),
+  conversationId: z.uuid(),
+  channel: messageChannelSchema,
+  wasParticipant: z.boolean(),
+  reason: z.string(),
+  reasonComment: z.string().nullable(),
+  readSessionId: z.uuid(),
+  surface: accessSurfaceSchema,
+  requestId: z.string().nullable(),
+  pageLimit: z.number().int().min(0),
+  messageCount: z.number().int().min(0),
+});
+export type ReadLogEntry = z.infer<typeof readLogEntrySchema>;
+
+/** GET /v1/bo/conversation-reads, 200: newest first; the consultation is journaled and the answer says so. */
+export const readLogResponseSchema = z.strictObject({
+  entries: z.array(readLogEntrySchema),
+  nextBefore: logCursorSchema.nullable(),
+  scope: z.enum(["all", "own"]),
+  consultationLogged: z.literal(true),
+});
+export type ReadLogResponse = z.infer<typeof readLogResponseSchema>;
+
+/** The reasons of the reads of a window: how many reads each, by code, in code order (a list, not a keyed map). */
+const reasonCountsSchema = z.array(
+  z.strictObject({ reason: z.string(), count: z.number().int().min(0) }),
+);
+
+/** One agent of the X4 ranking (15 RG23; 12 RG134): conversations, sessions and pages; the apartés read outside. */
+export const readRankingEntrySchema = z.strictObject({
+  agentAccountId: z.uuid(),
+  agentFirstName: z.string().nullable(),
+  distinctConversations: z.number().int().min(0),
+  readSessions: z.number().int().min(0),
+  pageReads: z.number().int().min(0),
+  nonParticipantConversations: z.number().int().min(0),
+  privateNonParticipantConversations: z.number().int().min(0),
+  privateNonParticipantReads: z.number().int().min(0),
+  reasons: reasonCountsSchema,
+  privateNonParticipantReasons: reasonCountsSchema,
+  lastAccessedAt: instantSchema,
+});
+export type ReadRankingEntry = z.infer<typeof readRankingEntrySchema>;
+
+/** GET /v1/bo/conversation-reads/ranking, 200: an administrator alone, 7 days; itself journaled. */
+export const readRankingResponseSchema = z.strictObject({
+  windowDays: z.literal(READ_RANKING_WINDOW_DAYS),
+  agents: z.array(readRankingEntrySchema),
+  consultationLogged: z.literal(true),
+});
+export type ReadRankingResponse = z.infer<typeof readRankingResponseSchema>;

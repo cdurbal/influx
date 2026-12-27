@@ -33,6 +33,10 @@ import {
   createApplicationDraftPurge,
   createIntroductionAcceptanceDeadlines,
   createMessageReminders,
+  createConversationArchive,
+  createReadCrosscheck,
+  CONVERSATION_ARCHIVE_BATCH,
+  CONVERSATION_ARCHIVE_MAX_BATCHES,
   MESSAGE_REMINDER_BATCH,
   MESSAGE_REMINDER_MAX_BATCHES,
   createVerificationExpiry,
@@ -54,6 +58,7 @@ import {
   type PeriodicRun,
   type PeriodicStore,
   type PeriodicTask,
+  type ReadCrosscheckOutcome,
   type ReconciliationFinding,
   VERIFICATION_EXPIRY_BATCH,
   VERIFICATION_EXPIRY_MAX_BATCHES,
@@ -138,6 +143,12 @@ function memoryStore(options: { claimedElsewhere?: boolean } = {}) {
       return 0;
     },
     async sendMessageReminders() {
+      return 0;
+    },
+    async runReadCrosscheck() {
+      return "ok";
+    },
+    async archiveClosedConversations() {
       return 0;
     },
   };
@@ -1490,6 +1501,160 @@ describe("L4F-R2: message_reminders (0434; l4f/modele.md §4; L4F line 04)", () 
     calls = 0;
     await expect(
       createMessageReminders(store)(
+        { runId: "run-2", attempt: 1 },
+        {},
+        stopped.signal,
+      ),
+    ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
+    expect(calls).toBe(0);
+  });
+});
+
+describe("L4G-R2: read_crosscheck and conversation_archive (0438; l4g/modele.md §6; L4G line 06)", () => {
+  const AT_NIGHT = Date.parse("2026-12-24T01:30:00.000Z");
+
+  it("are daily tasks keyed by UTC day and in the list of the health screen", () => {
+    for (const task of ["read_crosscheck", "conversation_archive"] as const) {
+      expect(periodKeyOf(task, AT_NIGHT)).toBe("2026-12-24");
+      expect(PERIODIC_TASKS).toContain(task);
+      expect(OPS_PERIODIC_TASKS).toContain(task);
+    }
+    expect(CONVERSATION_ARCHIVE_BATCH).toBe(200);
+  });
+
+  it("read_crosscheck writes one report a run and counts its outcome, an anomaly never failing the run", async () => {
+    for (const outcome of [
+      "ok",
+      "gap",
+      "direct",
+      "reset",
+      "unavailable",
+    ] as const satisfies readonly ReadCrosscheckOutcome[]) {
+      const { store, finishes } = memoryStore();
+      let calls = 0;
+      store.runReadCrosscheck = async () => {
+        calls += 1;
+        return outcome;
+      };
+      const scheduler = createPeriodicScheduler({
+        store,
+        runners: { read_crosscheck: createReadCrosscheck(store) },
+        logger: silentLogger().logger,
+        now: () => AT_NIGHT,
+      });
+      await scheduler.tick(signal());
+      await scheduler.tick(signal());
+      expect(calls).toBe(1);
+      expect(finishes.map((finish) => [finish.outcome, finish.counts])).toEqual(
+        [["succeeded", { checked: 1, [outcome]: 1 }]],
+      );
+    }
+  });
+
+  it("read_crosscheck stops before the door when a stop is requested", async () => {
+    const { store } = memoryStore();
+    let calls = 0;
+    store.runReadCrosscheck = async () => {
+      calls += 1;
+      return "ok";
+    };
+    const stopped = new AbortController();
+    stopped.abort();
+    await expect(
+      createReadCrosscheck(store)(
+        { runId: "run-1", attempt: 1 },
+        {},
+        stopped.signal,
+      ),
+    ).rejects.toBeInstanceOf(PeriodicRunInterrupted);
+    expect(calls).toBe(0);
+  });
+
+  it("read_crosscheck fails the run, and only it, when the door refuses", async () => {
+    const { store, finishes } = memoryStore();
+    store.runReadCrosscheck = async () => {
+      throw new PeriodicTaskError("read_crosscheck.refused");
+    };
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { read_crosscheck: createReadCrosscheck(store) },
+      logger: silentLogger().logger,
+      now: () => AT_NIGHT,
+    });
+    await scheduler.tick(signal());
+    expect(finishes.map((finish) => finish.outcome)).toEqual(["failed"]);
+  });
+
+  it("conversation_archive calls the door again while a batch is full and counts what it archived", async () => {
+    const { store, finishes } = memoryStore();
+    const batches = [CONVERSATION_ARCHIVE_BATCH, 11];
+    let calls = 0;
+    store.archiveClosedConversations = async () => {
+      calls += 1;
+      return batches.shift() ?? 0;
+    };
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { conversation_archive: createConversationArchive(store) },
+      logger: silentLogger().logger,
+      now: () => AT_NIGHT,
+    });
+    await scheduler.tick(signal());
+    expect(calls).toBe(2);
+    expect(finishes.map((finish) => [finish.outcome, finish.counts])).toEqual([
+      ["succeeded", { archived: CONVERSATION_ARCHIVE_BATCH + 11 }],
+    ]);
+  });
+
+  it("conversation_archive is idempotent: a second tick of the day claims nothing, the next day finds nothing to do", async () => {
+    const { store, claims, finishes } = memoryStore();
+    // an archived thread is no longer closed: the first pass archives, the next ones find none
+    let pending = 4;
+    store.archiveClosedConversations = async () => {
+      const done = pending;
+      pending = 0;
+      return done;
+    };
+    let now = AT_NIGHT;
+    const scheduler = createPeriodicScheduler({
+      store,
+      runners: { conversation_archive: createConversationArchive(store) },
+      logger: silentLogger().logger,
+      now: () => now,
+    });
+    await scheduler.tick(signal());
+    await scheduler.tick(signal());
+    expect(claims).toHaveLength(1);
+    now += 86_400_000;
+    await scheduler.tick(signal());
+    expect(finishes.map((finish) => finish.counts)).toEqual([
+      { archived: 4 },
+      { archived: 0 },
+    ]);
+  });
+
+  it("conversation_archive is bounded and stoppable: at most CONVERSATION_ARCHIVE_MAX_BATCHES calls per run", async () => {
+    const { store } = memoryStore();
+    let calls = 0;
+    store.archiveClosedConversations = async () => {
+      calls += 1;
+      return CONVERSATION_ARCHIVE_BATCH;
+    };
+    const counts: PeriodicCounts = {};
+    await createConversationArchive(store)(
+      { runId: "run-1", attempt: 1 },
+      counts,
+      signal(),
+    );
+    expect(calls).toBe(CONVERSATION_ARCHIVE_MAX_BATCHES);
+    expect(counts).toEqual({
+      archived: CONVERSATION_ARCHIVE_BATCH * CONVERSATION_ARCHIVE_MAX_BATCHES,
+    });
+    const stopped = new AbortController();
+    stopped.abort();
+    calls = 0;
+    await expect(
+      createConversationArchive(store)(
         { runId: "run-2", attempt: 1 },
         {},
         stopped.signal,

@@ -16,6 +16,8 @@ import type {
   DestinationHealthRow,
   FailuresPastDelayRow,
   QueueDelayRow,
+  ReadCrosscheckRow,
+  ReadVolumeRow,
   ReconciliationRow,
 } from "./alerts/repository.ts";
 import type { CriticalMassAlertRow } from "./search-settings/repository.ts";
@@ -366,6 +368,55 @@ export function introductionQueueAlerts(
     }
   }
   return alerts;
+}
+
+/**
+ * AL13 (12 RG61, CA33; l4g/modele.md §5), for the admins: an agent who opened more distinct conversations within the
+ * window than the threshold of the table allows. The base judges the threshold and answers the agents over it; here
+ * the answer is renamed: the agent, how many conversations, since when. Never a thread, a channel, a reason nor a
+ * text, and nothing is blocked. It falls by itself once the window no longer holds the count (RG64).
+ */
+export function readVolumeAlerts(rows: readonly ReadVolumeRow[]): Alert[] {
+  return rows.map((row) => ({
+    code: "AL13",
+    cause: "read_volume_high",
+    destination: null,
+    setting: null,
+    accountId: row.agentAccountId,
+    count: row.distinctConversations,
+    since: row.since,
+  }));
+}
+
+const CROSSCHECK_CAUSES = {
+  gap: "read_crosscheck_gap",
+  direct: "read_crosscheck_direct",
+  reset: "read_crosscheck_reset",
+  unavailable: "read_crosscheck_unavailable",
+} as const satisfies Record<ReadCrosscheckRow["outcome"], Alert["cause"]>;
+
+/**
+ * AL74 (03 §5.3 X3; l4g/modele.md §6), for the admins: the last nightly cross-check of the logged reads found a
+ * gap between the calls of the door and the log, direct reads of the messages, a reset of the statistics, or could
+ * not measure. The count is the gap or the direct calls (0 for the others), the date the run's. It stays up until a
+ * run answers ok; it never carries a statement, a role nor a text.
+ */
+export function readCrosscheckAlerts(
+  rows: readonly ReadCrosscheckRow[],
+): Alert[] {
+  return rows.map((row) => ({
+    code: "AL74",
+    cause: CROSSCHECK_CAUSES[row.outcome],
+    destination: null,
+    setting: null,
+    count:
+      row.outcome === "gap"
+        ? Math.max(row.doorGap, 0)
+        : row.outcome === "direct"
+          ? row.directCalls
+          : 0,
+    since: row.ranAt,
+  }));
 }
 
 /** A number of a threshold, or the starting value of its document when absent. */

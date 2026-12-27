@@ -697,6 +697,8 @@ export const ALERT_CODES = [
   "AL1",
   "AL2",
   "AL3",
+  // an agent who read many threads (12 RG61, 0438) and the cross-check of the logged reads (03 §5.3 X3, 0438)
+  "AL13",
   "AL21",
   "AL22",
   "AL23",
@@ -705,6 +707,7 @@ export const ALERT_CODES = [
   "AL26",
   "AL27",
   "AL65",
+  "AL74",
 ] as const;
 
 /** Why the alert is up, a code for the screen to word (RG66: never the colour alone). */
@@ -742,6 +745,13 @@ export const ALERT_CAUSES = [
   "introduction_never_claimed",
   "introduction_escalated",
   "introduction_claim_orphaned",
+  // AL13 (12 RG61, 0438): an agent over the threshold of distinct conversations read within the window
+  "read_volume_high",
+  // AL74 (03 §5.3 X3, 0438): the last cross-check of the logged reads is not ok, by what it found
+  "read_crosscheck_gap",
+  "read_crosscheck_direct",
+  "read_crosscheck_reset",
+  "read_crosscheck_unavailable",
 ] as const;
 
 export const alertSchema = z.strictObject({
@@ -753,7 +763,8 @@ export const alertSchema = z.strictObject({
   setting: syncSettingSchema.nullable(),
   /**
    * AL21 only (I-9): the account whose search volume is abnormal, an identifier and nothing of
-   * what it searched nor of the creators served; absent from every other alert.
+   * what it searched nor of the creators served; AL13 too: the agent who read, an identifier and nothing of
+   * what he read; absent from every other alert.
    */
   accountId: z.uuid().optional(),
   /**

@@ -358,6 +358,56 @@ export async function sendMessageReminders(
   return Number(rows[0]?.count ?? 0);
 }
 
+/** 0438: conversations archived per call of the door at most (200: call again). */
+export const CONVERSATION_ARCHIVE_BATCH = 200;
+
+/** The outcomes of one run of the X3 cross-check (0438 messaging.read_crosscheck_runs.outcome). */
+export const READ_CROSSCHECK_OUTCOMES = [
+  "ok",
+  "gap",
+  "direct",
+  "reset",
+  "unavailable",
+] as const;
+export type ReadCrosscheckOutcome = (typeof READ_CROSSCHECK_OUTCOMES)[number];
+
+/**
+ * 0438 (03 §5.3 X3; l4g/modele.md §6): the calls of messaging.read_conversation() since the reset of the statistics
+ * against the rows of the log, and the direct reads of the messages by role, written as ONE report (its outcome is
+ * the answer); the text of a statement is matched in the base, never kept. Only inside the open read_crosscheck run
+ * of this attempt (55000 otherwise); influx_worker alone holds the right, through influx_stats_definer.
+ */
+export async function runReadCrosscheck(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<ReadCrosscheckOutcome> {
+  const rows = await tx.execute<{ outcome: string }>(
+    sql`select messaging.run_read_crosscheck(${run.runId}::uuid, ${run.attempt}::smallint) as outcome`,
+  );
+  const outcome = rows[0]?.outcome;
+  const known = READ_CROSSCHECK_OUTCOMES.find((item) => item === outcome);
+  if (known === undefined) {
+    throw new Error("run_read_crosscheck answered an unknown outcome");
+  }
+  return known;
+}
+
+/**
+ * 0438 (12 RG23; l4g/modele.md §6): every conversation closed for conversation_archive_after_days (read in the
+ * table by the base) moves to `archived`, the closure kept, no message; the count (at most
+ * CONVERSATION_ARCHIVE_BATCH, the oldest first: call again). Only inside the open conversation_archive run of
+ * this attempt (55000 otherwise).
+ */
+export async function archiveClosedConversations(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<number> {
+  const rows = await tx.execute<{ count: number }>(
+    sql`select messaging.archive_closed_conversations(${run.runId}::uuid, ${run.attempt}::smallint) as count`,
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
 /** 0428: parties reminded, and introductions expired, per call of the two doors at most. */
 export const INTRODUCTION_ACCEPTANCE_BATCH = 200;
 

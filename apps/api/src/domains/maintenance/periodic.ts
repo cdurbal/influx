@@ -27,6 +27,10 @@
 //                          the closure `expired` at J+7 (13 RG92 to RG95; 0428, l4d/modele.md §4)
 //   message_reminders      hourly: the single reminder at 24 h of an unread message e-mail, by channel,
 //                          then the purge of the send keys older than 24 h (12 RG93, RG136; 0434, L4F line 04)
+//   read_crosscheck        daily: the X3 cross-check of the logged reads of an agent, one report; the alert AL74
+//                          rises while its outcome is not ok (03 §5.3; 0438, L4G line 04; its runner, line 06)
+//   conversation_archive   daily: the conversations closed for conversation_archive_after_days (90) move to
+//                          archived, the closure kept, no message (12 RG23; 0438; its runner, line 06)
 //
 // A task without its key in this process (no Brevo key, no GoTrue key) is never claimed. A task
 // that fails closes its run `failed` with the counts reached and a closed code in pino (D60): the
@@ -53,6 +57,9 @@ import {
   gotrueRealignmentCandidates,
   PERIODIC_TASKS,
   BADGE_LIFECYCLE_BATCH,
+  archiveClosedConversations,
+  CONVERSATION_ARCHIVE_BATCH,
+  runReadCrosscheck,
   claimStoragePurges,
   completeStoragePurges,
   expireUnansweredIntroductions,
@@ -73,6 +80,7 @@ import {
   type PeriodicCounts,
   type PeriodicRun,
   type PeriodicTask,
+  type ReadCrosscheckOutcome,
   type RealignmentCandidate,
   type ReconciliationFinding,
   type StoragePurgeCandidate,
@@ -83,12 +91,14 @@ export {
   APPLICATION_DRAFT_PURGE_BATCH,
   BADGE_LIFECYCLE_BATCH,
   CAMPAIGN_CLOSURE_BATCH,
+  CONVERSATION_ARCHIVE_BATCH,
   INTRODUCTION_ACCEPTANCE_BATCH,
   MESSAGE_REMINDER_BATCH,
   PERIODIC_TASKS,
   type PeriodicCounts,
   type PeriodicRun,
   type PeriodicTask,
+  type ReadCrosscheckOutcome,
   type RealignmentCandidate,
   type ReconciliationFinding,
   type StoragePurgeCandidate,
@@ -123,6 +133,8 @@ export const APPLICATION_DRAFT_PURGE_MAX_BATCHES = 20;
 export const INTRODUCTION_ACCEPTANCE_MAX_BATCHES = 20;
 /** Calls of the door of the message reminders per run at most; beyond, the next hour goes on. */
 export const MESSAGE_REMINDER_MAX_BATCHES = 20;
+/** Calls of the door of the archive at 90 days per run at most; beyond, the next day goes on. */
+export const CONVERSATION_ARCHIVE_MAX_BATCHES = 20;
 
 const INVALID_PARAMETER_VALUE = "22023";
 
@@ -183,6 +195,10 @@ export type PeriodicStore = {
   expireUnansweredIntroductions(run: PeriodicRun): Promise<number>;
   /** 0434: one call of messaging.send_message_reminders() (at most MESSAGE_REMINDER_BATCH reminders); the count. */
   sendMessageReminders(run: PeriodicRun): Promise<number>;
+  /** 0438: one call of messaging.run_read_crosscheck(), one report written; its outcome. */
+  runReadCrosscheck(run: PeriodicRun): Promise<ReadCrosscheckOutcome>;
+  /** 0438: one call of messaging.archive_closed_conversations() (at most CONVERSATION_ARCHIVE_BATCH); the count. */
+  archiveClosedConversations(run: PeriodicRun): Promise<number>;
 };
 
 export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
@@ -365,6 +381,20 @@ export function createPeriodicStore(database: WorkerDatabase): PeriodicStore {
     sendMessageReminders: (run) =>
       elevated(async (tx) => {
         const count = await sendMessageReminders(tx, run);
+        return { value: count, auditSubject: count > 0 ? run.runId : null };
+      }),
+
+    // l4g/modele.md §6: the base compares the door's calls with the log and writes ONE report
+    runReadCrosscheck: (run) =>
+      elevated(async (tx) => ({
+        value: await runReadCrosscheck(tx, run),
+        auditSubject: run.runId,
+      })),
+
+    // l4g/modele.md §6: the base reads the delay in its table and writes each transition to the register itself
+    archiveClosedConversations: (run) =>
+      elevated(async (tx) => {
+        const count = await archiveClosedConversations(tx, run);
         return { value: count, auditSubject: count > 0 ? run.runId : null };
       }),
   };
@@ -788,6 +818,46 @@ export function createMessageReminders(
       const reminded = await store.sendMessageReminders(run);
       counts.reminded += reminded;
       if (reminded < MESSAGE_REMINDER_BATCH) {
+        return;
+      }
+    }
+  };
+}
+
+/**
+ * 0438 (03 §5.3 X3; l4g/modele.md §6): the nightly cross-check of the logged reads of an agent. One call writes
+ * ONE report; the run counts it by its outcome (`checked`, then the outcome's own key, so an anomaly is visible in
+ * the counts of the run) and the alert AL74 rises from the report until a run answers ok. It signals, never fails
+ * the run: an `unavailable`, a `gap`, a `direct` or a `reset` is a finding, not a fault of the task. The period of
+ * the claim (one run a day) keeps a replay from writing a second report; a run taken back after an hour starts
+ * from the same door. A stop requested leaves the run open for another instance to take back.
+ */
+export function createReadCrosscheck(store: PeriodicStore): PeriodicTaskRunner {
+  return async (run, counts, signal) => {
+    checkNotStopped(signal);
+    const outcome = await store.runReadCrosscheck(run);
+    counts.checked = 1;
+    counts[outcome] = 1;
+  };
+}
+
+/**
+ * 0438 (12 RG23; l4g/modele.md §6): the conversations closed for conversation_archive_after_days move to
+ * `archived`, by bounded calls of 200 at most, each in its own transaction (a full batch: call again). The delay
+ * and the clock are the database's, the archived thread leaves the selection at once and a second pass finds
+ * nothing more to do, so the task replays without a duplicate. No message is written (EC-L4G-A-3). A stop
+ * requested leaves the run open for another instance to take back.
+ */
+export function createConversationArchive(
+  store: PeriodicStore,
+): PeriodicTaskRunner {
+  return async (run, counts, signal) => {
+    counts.archived = 0;
+    for (let batch = 0; batch < CONVERSATION_ARCHIVE_MAX_BATCHES; batch += 1) {
+      checkNotStopped(signal);
+      const archived = await store.archiveClosedConversations(run);
+      counts.archived += archived;
+      if (archived < CONVERSATION_ARCHIVE_BATCH) {
         return;
       }
     }

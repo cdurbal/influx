@@ -120,6 +120,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/l4g-supervision.test.ts": 9,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
+  "db-tests/conversation-supervision-routes.test.ts": 12,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -277,7 +278,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm1-member-consent.test.ts": 9,
   "db-tests/tm1-outbox-claim.test.ts": 74,
   "db-tests/tm1-periodic-runs.test.ts": 33,
-  "db-tests/tm1-periodic-tasks.test.ts": 16,
+  "db-tests/tm1-periodic-tasks.test.ts": 18,
   "db-tests/tm1-privacy-execution.test.ts": 6,
   "db-tests/tm1-storage-purge.test.ts": 7,
   "db-tests/tm1-sync-settings-guard-journal.test.ts": 41,

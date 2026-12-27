@@ -14,39 +14,43 @@
 // The answers: an unknown thread or a forbidden caller, ONE 404; a parameter, a reason, a comment or a read session
 // the base refuses, 400 on its path; `reason_required`, `not_participant`, `conversation_not_writable`, 409 on `id`;
 // over the rate of the account (per minute: list, frame, activity, read 120; send 30), 429 `rate_limited` with
-// `Retry-After` and `retryAfterSeconds`. Pause, closure, addition of an agent and the reading log: L4G 06. A log line
+// `Retry-After` and `retryAfterSeconds`; the gestures (pause, resume, close, reopen, archive, add an agent) 20 a
+// minute: ONE door each, the reason typed and judged by the base, 409 `state_changed` for the loser of a concurrent
+// gesture, `not_participant`, `reopen_forbidden`, `already_participant`. The reading log: conversation-log-routes.ts.
+// A log line
 // names an outcome, never an account, a reason comment nor a text (D60). Every answer is `Cache-Control: no-store`.
 import {
+  addAgentBodySchema,
+  addAgentResponseSchema,
   agentConversationActivityResponseSchema,
   agentConversationListQuerySchema,
   agentConversationListResponseSchema,
   agentConversationResponseSchema,
+  agentGestureBodySchema,
+  agentGestureResponseSchema,
   agentReadBodySchema,
   agentReadResponseSchema,
+  type AddAgentPayload,
+  type AddAgentResponse,
   type AgentConversationActivityResponse,
   type AgentConversationListQuery,
   type AgentConversationListResponse,
   type AgentConversationResponse,
+  type AgentGesturePayload,
+  type AgentGestureResponse,
   type AgentReadPayload,
   type AgentReadResponse,
 } from "@influx/contracts/backoffice-conversations";
 import {
   conversationParamsSchema,
-  RETRY_AFTER_DETAIL_PATH,
   sendMessageBodySchema,
   sentMessageResponseSchema,
   type ConversationParams,
   type SendMessagePayload,
   type SentMessageResponse,
 } from "@influx/contracts/conversations";
-import type { FastifyReply, FastifyRequest } from "fastify";
-import type { ApiDatabase, Transaction } from "../../db/index.ts";
-import { RetryLaterError } from "../../platform/errors.ts";
-import { MinuteCounter } from "../../platform/minute-counter.ts";
-import {
-  withBackofficeSession,
-  type BackofficeContext,
-} from "../identity/backoffice-session.ts";
+import type { FastifyRequest } from "fastify";
+import type { ApiDatabase } from "../../db/index.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import {
   AgentMessageRateLimitedError,
@@ -57,7 +61,15 @@ import {
   sendAgentMessage,
   type AgentSendResult,
 } from "./conversations/agent-conversations.ts";
-import { agentConversationRefusalOf } from "./conversations/refusals.ts";
+import { createAgentGate, rateLimited } from "./conversations/gate.ts";
+import {
+  addConversationAgent,
+  archiveConversation,
+  closeConversation,
+  pauseConversation,
+  reopenConversation,
+  resumeConversation,
+} from "./conversations/gestures/repository.ts";
 
 export type AgentConversationRoutesDependencies = {
   database: ApiDatabase;
@@ -72,75 +84,23 @@ export const AGENT_CONVERSATION_READS_PATH = "/v1/bo/conversations/:id/reads";
 export const AGENT_CONVERSATION_MESSAGES_PATH =
   "/v1/bo/conversations/:id/messages";
 
-type Gesture = "list" | "frame" | "activity" | "read" | "send";
+export const AGENT_CONVERSATION_AGENTS_PATH = "/v1/bo/conversations/:id/agents";
+/** The gestures of a thread that change its state, each its path (modele §7). */
+export const AGENT_CONVERSATION_GESTURE_PATHS = {
+  pause: "/v1/bo/conversations/:id/pause",
+  resume: "/v1/bo/conversations/:id/resume",
+  close: "/v1/bo/conversations/:id/close",
+  reopen: "/v1/bo/conversations/:id/reopen",
+  archive: "/v1/bo/conversations/:id/archive",
+} as const;
 
-/** The calls an account may make per minute (modele §7), counted in the process (one instance, EC J4). */
-export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
-  list: 120,
-  frame: 120,
-  activity: 120,
-  read: 120,
-  send: 30,
-};
-
-function rateLimited(seconds: number): RetryLaterError {
-  return new RetryLaterError("rate_limited", seconds, [
-    { path: RETRY_AFTER_DETAIL_PATH, issue: String(seconds) },
-  ]);
-}
+export { AGENT_CONVERSATION_RATES } from "./conversations/gate.ts";
 
 export function registerAgentConversationRoutes(
   app: IdentityApp,
   dependencies: AgentConversationRoutesDependencies,
 ): void {
-  const { database } = dependencies;
-  const counter = new MinuteCounter(dependencies.now);
-
-  /**
-   * Runs `work` in the backoffice transaction once the account is under its rate for the gesture; a refusal of a
-   * door is its answer, logged by its code. `cursorPath` names the field a refused page key or cursor came in.
-   */
-  async function asAgent<T>(
-    request: FastifyRequest,
-    reply: FastifyReply,
-    gesture: Gesture,
-    cursorPath: string,
-    work: (tx: Transaction, context: BackofficeContext) => Promise<T>,
-  ): Promise<T> {
-    void reply.header("cache-control", "no-store");
-    try {
-      return await withBackofficeSession(
-        database,
-        request,
-        reply,
-        async (tx, context) => {
-          if (
-            !counter.take(
-              `${gesture}:${context.accountId}`,
-              AGENT_CONVERSATION_RATES[gesture],
-            )
-          ) {
-            request.log.info(
-              { outcome: "rate_limited", gesture },
-              "conversations.agent_gesture.refused",
-            );
-            throw rateLimited(counter.secondsLeft());
-          }
-          return work(tx, context);
-        },
-      );
-    } catch (error) {
-      const refusal = agentConversationRefusalOf(error, cursorPath);
-      if (refusal === null) {
-        throw error;
-      }
-      request.log.info(
-        { outcome: refusal.outcome, gesture },
-        "conversations.agent_gesture.refused",
-      );
-      throw refusal.answer;
-    }
-  }
+  const asAgent = createAgentGate(dependencies.database, dependencies.now);
 
   const conversationOf = (request: FastifyRequest): string =>
     (request.params as ConversationParams).id.toLowerCase();
@@ -256,6 +216,79 @@ export function registerAgentConversationRoutes(
       const sent: AgentSendResult = result;
       void reply.code(sent.replayed ? 200 : 201);
       return sent.message;
+    },
+  );
+
+  // The gestures (0437): ONE door each, the thread locked, the state, the reason and the participation judged by
+  // the base (409 `state_changed` for the loser of a concurrent gesture). The comment never leaves the base.
+  for (const [gesture, path] of [
+    ["pause", AGENT_CONVERSATION_GESTURE_PATHS.pause],
+    ["close", AGENT_CONVERSATION_GESTURE_PATHS.close],
+    ["reopen", AGENT_CONVERSATION_GESTURE_PATHS.reopen],
+  ] as const) {
+    const door =
+      gesture === "pause"
+        ? pauseConversation
+        : gesture === "close"
+          ? closeConversation
+          : reopenConversation;
+    app.post(
+      path,
+      {
+        schema: {
+          params: conversationParamsSchema,
+          body: agentGestureBodySchema,
+          response: { 200: agentGestureResponseSchema },
+        },
+      },
+      async (request, reply): Promise<AgentGestureResponse> => {
+        const id = conversationOf(request);
+        const body = request.body as AgentGesturePayload;
+        return asAgent(request, reply, "gesture", "id", (tx) =>
+          door(tx, id, body),
+        );
+      },
+    );
+  }
+
+  for (const [gesture, path] of [
+    ["resume", AGENT_CONVERSATION_GESTURE_PATHS.resume],
+    ["archive", AGENT_CONVERSATION_GESTURE_PATHS.archive],
+  ] as const) {
+    const door =
+      gesture === "resume" ? resumeConversation : archiveConversation;
+    app.post(
+      path,
+      {
+        schema: {
+          params: conversationParamsSchema,
+          response: { 200: agentGestureResponseSchema },
+        },
+      },
+      async (request, reply): Promise<AgentGestureResponse> => {
+        const id = conversationOf(request);
+        return asAgent(request, reply, "gesture", "id", (tx) => door(tx, id));
+      },
+    );
+  }
+
+  app.post(
+    AGENT_CONVERSATION_AGENTS_PATH,
+    {
+      schema: {
+        params: conversationParamsSchema,
+        body: addAgentBodySchema,
+        response: { 201: addAgentResponseSchema },
+      },
+    },
+    async (request, reply): Promise<AddAgentResponse> => {
+      const id = conversationOf(request);
+      const body = request.body as AddAgentPayload;
+      const added = await asAgent(request, reply, "gesture", "id", (tx) =>
+        addConversationAgent(tx, id, body),
+      );
+      void reply.code(201);
+      return added;
     },
   );
 }

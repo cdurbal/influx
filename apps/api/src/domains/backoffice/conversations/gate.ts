@@ -1,0 +1,87 @@
+// The gate of the agent's conversation routes (jalons/l4g/modele.md §7): the backoffice session, the rate of the
+// account per minute and the refusals of the doors read as answers. Shared by the routes of the threads and those of
+// the reading log, so the two count and refuse the same way.
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { ApiDatabase, Transaction } from "../../../db/index.ts";
+import { RetryLaterError } from "../../../platform/errors.ts";
+import { MinuteCounter } from "../../../platform/minute-counter.ts";
+import { RETRY_AFTER_DETAIL_PATH } from "@influx/contracts/conversations";
+import {
+  withBackofficeSession,
+  type BackofficeContext,
+} from "../../identity/backoffice-session.ts";
+import { agentConversationRefusalOf } from "./refusals.ts";
+
+export type Gesture =
+  "list" | "frame" | "activity" | "read" | "send" | "gesture" | "log";
+
+/** The calls an account may make per minute (modele §7), counted in the process (one instance, EC J4). */
+export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
+  list: 120,
+  frame: 120,
+  activity: 120,
+  read: 120,
+  send: 30,
+  gesture: 20,
+  log: 30,
+};
+
+export function rateLimited(seconds: number): RetryLaterError {
+  return new RetryLaterError("rate_limited", seconds, [
+    { path: RETRY_AFTER_DETAIL_PATH, issue: String(seconds) },
+  ]);
+}
+
+export type AgentGate = <T>(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  gesture: Gesture,
+  cursorPath: string,
+  work: (tx: Transaction, context: BackofficeContext) => Promise<T>,
+) => Promise<T>;
+
+/**
+ * Runs `work` in the backoffice transaction once the account is under its rate for the gesture; a refusal of a
+ * door is its answer, logged by its code. `cursorPath` names the field a refused page key or cursor came in.
+ */
+export function createAgentGate(
+  database: ApiDatabase,
+  now: () => Date,
+): AgentGate {
+  const counter = new MinuteCounter(now);
+  return async (request, reply, gesture, cursorPath, work) => {
+    void reply.header("cache-control", "no-store");
+    try {
+      return await withBackofficeSession(
+        database,
+        request,
+        reply,
+        async (tx, context) => {
+          if (
+            !counter.take(
+              `${gesture}:${context.accountId}`,
+              AGENT_CONVERSATION_RATES[gesture],
+            )
+          ) {
+            request.log.info(
+              { outcome: "rate_limited", gesture },
+              "conversations.agent_gesture.refused",
+            );
+            throw rateLimited(counter.secondsLeft());
+          }
+          return work(tx, context);
+        },
+      );
+    } catch (error) {
+      const refusal = agentConversationRefusalOf(error, cursorPath);
+      if (refusal === null) {
+        throw error;
+      }
+      request.log.info(
+        { outcome: refusal.outcome, gesture },
+        "conversations.agent_gesture.refused",
+      );
+      throw refusal.answer;
+    }
+  };
+}

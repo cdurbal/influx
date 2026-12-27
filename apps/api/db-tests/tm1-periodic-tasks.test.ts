@@ -40,8 +40,10 @@ import { createBrevoReads } from "../src/domains/maintenance/brevo-reads.ts";
 import { createBrevoReconciliation } from "../src/domains/maintenance/brevo-reconciliation.ts";
 import {
   createBrevoInboundPurge,
+  createConversationArchive,
   createPeriodicScheduler,
   createPeriodicStore,
+  createReadCrosscheck,
   type PeriodicScheduler,
 } from "../src/domains/maintenance/periodic.ts";
 import { createLogger } from "../src/platform/logger.ts";
@@ -730,5 +732,77 @@ describe("C5.b (J7 commit 7 review, 0125): the hourly pass sets GoTrue back to t
             request.path.endsWith(aligned.authUserId)),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("L4G-R2 the nightly checks of the conversations (03 §5.3 X3, 12 RG23, l4g/modele.md §6)", () => {
+  /** The scheduler with the two tasks of 0438 alone, over the real doors of the worker's pool. */
+  function conversationScheduler(database: WorkerDatabase): PeriodicScheduler {
+    const store = createPeriodicStore(database);
+    return createPeriodicScheduler({
+      store,
+      runners: {
+        read_crosscheck: createReadCrosscheck(store),
+        conversation_archive: createConversationArchive(store),
+      },
+      logger: createLogger(
+        { service: "worker", environment: "staging", version: "test" },
+        logs.destination,
+      ),
+      now: () => Date.now(),
+      reconciliationStartHourUtc: 0,
+    });
+  }
+
+  /** The reports of the cross-check the runs of the period wrote: removed, they would stay on the stack. */
+  async function dropReports(): Promise<void> {
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        delete from messaging.read_crosscheck_runs
+         where periodic_run_id in (select id from ops.periodic_runs
+                                    where task_code = 'read_crosscheck')`;
+    });
+  }
+
+  it("runs the cross-check once a day: one run, one report, an outcome of the closed list in the counts; a second tick of the day writes no second report", async () => {
+    await dropReports();
+    const database = firstWorker();
+    await conversationScheduler(database).tick(signal());
+    const run = await runOf("read_crosscheck");
+    expect(run).toMatchObject({ attempt: 1, outcome: "succeeded" });
+    expect(run.counts.checked).toBe(1);
+    const found = ["ok", "gap", "direct", "reset", "unavailable"].filter(
+      (outcome) => run.counts[outcome] === 1,
+    );
+    expect(found).toHaveLength(1);
+    const reports = await migration<{ outcome: string }[]>`
+      select outcome from messaging.read_crosscheck_runs where periodic_run_id = ${run.id}::uuid`;
+    expect(reports.map((row) => row.outcome)).toEqual(found);
+
+    await conversationScheduler(firstWorker()).tick(signal());
+    const [again] = await migration<{ n: number }[]>`
+      select count(*)::int as n from messaging.read_crosscheck_runs where periodic_run_id = ${run.id}::uuid`;
+    expect(again?.n).toBe(1);
+    expect(
+      (await currentRuns()).filter((r) => r.task_code === "read_crosscheck"),
+    ).toHaveLength(1);
+    await dropReports();
+  });
+
+  it("archives once a day: one run that succeeds with its count, a second tick of the day archives nothing more and opens no second run", async () => {
+    const database = firstWorker();
+    await conversationScheduler(database).tick(signal());
+    const run = await runOf("conversation_archive");
+    expect(run).toMatchObject({ attempt: 1, outcome: "succeeded" });
+    expect(run.counts.archived).toEqual(expect.any(Number));
+
+    await conversationScheduler(firstWorker()).tick(signal());
+    const runs = (await currentRuns()).filter(
+      (r) => r.task_code === "conversation_archive",
+    );
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.attempt).toBe(1);
+    await dropReports();
   });
 });

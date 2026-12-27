@@ -133,6 +133,7 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4G-05: the agent's conversation routes (committed fixtures, 12 cases), in shard 1 with the
     // other L4 files
     "db-tests/agent-conversation-routes.test.ts",
+    "db-tests/conversation-supervision-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",

@@ -4262,6 +4262,24 @@ describe("L4F 03: the conversation routes join the sweeps", () => {
   });
 });
 
+describe("L4G 06: the gesture, log and ranking routes join the sweeps", () => {
+  it("T1.2: the five gestures, the addition of an agent, the reading log and the ranking are in the inventory the sweeps walk", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of [
+      "POST /v1/bo/conversations/:id/pause",
+      "POST /v1/bo/conversations/:id/resume",
+      "POST /v1/bo/conversations/:id/close",
+      "POST /v1/bo/conversations/:id/reopen",
+      "POST /v1/bo/conversations/:id/archive",
+      "POST /v1/bo/conversations/:id/agents",
+      "GET /v1/bo/conversation-reads",
+      "GET /v1/bo/conversation-reads/ranking",
+    ]) {
+      expect(swept, route).toContain(route);
+    }
+  });
+});
+
 describe("L4G 05: the agent's conversation routes join the sweeps", () => {
   it("T1.2: the list, the frame, the activity, the logged read and the agent's send are in the inventory the sweeps walk, whose 401 for a member and contact details are held by agent-conversation-routes", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);
