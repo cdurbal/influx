@@ -393,29 +393,29 @@
 | 72 | 20 | Besoin |  |
 | 92 | 19 | Acteurs |  |
 | 111 | 50 | User stories |  |
-| 161 | 608 | Règles de gestion | RG1–RG160 |
+| 161 | 614 | Règles de gestion | RG1–RG160 |
 | 163 | 81 | ↳ A. Le fil, ses participants et leur affichage | RG1–RG160 |
 | 244 | 67 | ↳ B. Le cycle de vie du fil | RG15–RG26 |
 | 311 | 40 | ↳ C. Ce que chacun voit une fois la conversation ouverte | RG27–RG34 |
-| 351 | 89 | ↳ D. Écrire un message | RG35–RG50 |
-| 440 | 80 | ↳ E. Lire un fil | RG51–RG154 |
-| 520 | 76 | ↳ F. Les documents joints | RG65–RG139 |
-| 596 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
-| 645 | 55 | ↳ H. Les notifications | RG5–RG100 |
-| 700 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
-| 744 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
-| 769 | 36 | Cas limites | RG8–RG109 |
-| 805 | 231 | Critères d'acceptation | RG93–RG103 |
-| 1036 | 78 | Impacts | RG17–RG104 |
-| 1114 | 24 | Hors périmètre | RG28–RG32 |
-| 1138 | 23 | Questions ouvertes | RG22–RG103 |
-| 1161 | 457 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
-| 1214 | 231 | ↳ K. Les apartés | RG2–RG146 |
-| 1445 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
-| 1467 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
-| 1563 | 44 | ↳ Impacts des apartés | RG114–RG146 |
-| 1607 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
-| 1618 | 163 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
+| 351 | 95 | ↳ D. Écrire un message | RG35–RG50 |
+| 446 | 80 | ↳ E. Lire un fil | RG51–RG154 |
+| 526 | 76 | ↳ F. Les documents joints | RG65–RG139 |
+| 602 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
+| 651 | 55 | ↳ H. Les notifications | RG5–RG100 |
+| 706 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
+| 750 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
+| 775 | 36 | Cas limites | RG8–RG109 |
+| 811 | 231 | Critères d'acceptation | RG93–RG103 |
+| 1042 | 78 | Impacts | RG17–RG104 |
+| 1120 | 24 | Hors périmètre | RG28–RG32 |
+| 1144 | 23 | Questions ouvertes | RG22–RG103 |
+| 1167 | 457 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
+| 1220 | 231 | ↳ K. Les apartés | RG2–RG146 |
+| 1451 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
+| 1473 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
+| 1569 | 44 | ↳ Impacts des apartés | RG114–RG146 |
+| 1613 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
+| 1624 | 163 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
 
 ## 13-file-de-validation-et-mise-en-relation.md (~36k tokens)
 

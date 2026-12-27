@@ -396,6 +396,12 @@ contrôle côté navigateur se désactive.
 dans **son propre brouillon**, un texte court expliquant pourquoi INFLUXX le signale, et **deux
 actions : « Modifier » et « Envoyer quand même »**. Le ton n'est jamais une menace : « Les échanges
 se passent ici. En dehors, INFLUXX ne peut plus vous accompagner ni intervenir en cas de problème. »
+*(amendée le 2026-12-27, L4HU-J6)* **Lorsque `url` figure parmi les types repérés, seul ou avec d'autres,**
+une phrase propre aux liens est dite **avant** la phrase ci-dessus, qui reste mot pour mot et vient en second :
+FR « Les liens ne sont pas cliquables ici : l'autre personne devra le copier. » ; EN « Links are not
+clickable here: the other person will have to copy it. » Elle énonce RG41 (D113), sans menace ni sanction ;
+motif du cas : la règle vaut pour chaque lien du message, quels que soient les autres types repérés. Les autres
+types n'ont pas de phrase propre.
 
 **RG44** — **Le contrôle préalable ne stocke rien** : ni le brouillon, ni le texte détecté, ni une
 détection. Un brouillon corrigé avant envoi ne laisse aucune trace, ce qui est la contrepartie
