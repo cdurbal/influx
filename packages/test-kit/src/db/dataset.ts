@@ -1068,6 +1068,16 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
              ${accountIdOf("admin", "a")}::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz
        where not exists (select 1 from messaging.conversation_gestures
                           where id = '00000000-0000-4000-8000-00000000f437'::uuid)`;
+    // 0438 (L4G-04): one balanced X3 report at the reveal, outcome ok, so AL74 serves nothing
+    // (append-only: inserted once, keyed by its run)
+    await tx`
+      insert into messaging.read_crosscheck_runs
+        (periodic_run_id, ran_at, outcome, stats_reset, stats_dealloc, door_calls, logged_reads,
+         door_gap, max_door_gap)
+      select '00000000-0000-4000-8000-00000000f438'::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz,
+             'ok', ${INTRODUCTION_REVEALED_AT}::timestamptz, 0, 0, 0, 0, 0
+       where not exists (select 1 from messaging.read_crosscheck_runs
+                          where periodic_run_id = '00000000-0000-4000-8000-00000000f438'::uuid)`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

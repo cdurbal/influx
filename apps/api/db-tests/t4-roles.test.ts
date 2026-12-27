@@ -151,7 +151,12 @@ describe("T4.3: exact memberships", () => {
           from tree t join pg_catalog.pg_auth_members m on m.member = t.roleid)
       select mem.rolname as member,
              array_agg(distinct grp.rolname order by grp.rolname) as granted,
-             count(*) filter (where t.inherit_option or not t.set_option or t.admin_option)::int
+             -- 0438 (l4g/modele.md §6, EC-L4G-04-1): the one named exception, influx_stats_definer
+             -- holds pg_monitor INHERIT TRUE, SET FALSE (and, through it, its statistics roles), to
+             -- read pg_stat_statements inside its door; its exact options: l4g-supervision.test.ts
+             count(*) filter (where (t.inherit_option or not t.set_option or t.admin_option)
+                                and not (mem.rolname = 'influx_stats_definer'
+                                         and grp.rolname like 'pg\\_%'))::int
                as bad_options
         from tree t
         join pg_catalog.pg_roles mem on mem.oid = t.member

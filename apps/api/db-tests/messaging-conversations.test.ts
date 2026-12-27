@@ -1205,7 +1205,7 @@ describe("L4A-T4 the rights on the conversations (03 I-4, modele §8, 12 RG32)",
 // the catalogue -----------------------------------------------------------------------------------
 
 describe("L4A-T4 the catalogue of 0404 (modele §2, §8; 18 T16)", () => {
-  it("L4A-T4 registers the eight conversation.* codes of the cycle with their severities", async () => {
+  it("L4A-T4 registers the eight conversation.* codes of the cycle and the two of the log (0438) with their severities", async () => {
     const rows = await scenario(
       (tx) => tx<{ entry: string }[]>`
         select code || ':' || domain || ':' || subject_type || ':' || severity || ':' || export_class
@@ -1219,6 +1219,9 @@ describe("L4A-T4 the catalogue of 0404 (modele §2, §8; 18 T16)", () => {
       "conversation.closed:messaging:conversation:sensitive:exported",
       "conversation.opened:messaging:conversation:info:exported",
       "conversation.paused:messaging:conversation:info:exported",
+      // 0438 (L4G line 04, T5.7, 15 RG23): reading the log and the X4 ranking, on the reader
+      "conversation.read_log_read:messaging:account:sensitive:exported",
+      "conversation.read_ranking_read:messaging:account:sensitive:exported",
       "conversation.reopened:messaging:conversation:sensitive:exported",
       "conversation.resumed:messaging:conversation:info:exported",
     ]);

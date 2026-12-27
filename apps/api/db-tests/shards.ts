@@ -127,6 +127,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4G-03: the gestures of an agent on a thread and the addition of an agent (rolled-back
     // transactions, 10 cases, about 1 s locally), in shard 1 with the other L4 files
     "db-tests/l4g-thread-gestures.test.ts",
+    // L4G-04: the reading log, X4, AL13, X3 and the archive (rolled-back transactions, 9 cases,
+    // about 1 s locally; X3 resets pg_stat_statements, files run one after the other)
+    "db-tests/l4g-supervision.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",

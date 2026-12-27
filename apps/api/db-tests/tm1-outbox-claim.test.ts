@@ -1846,7 +1846,10 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "matching.introduction_email_context(bigint,text)",
       "matching.send_acceptance_reminders(uuid,smallint)",
       // 0434 (L4F line 02): E-4, the facts of a message e-mail and the reminders at 24 h
+      // 0438 (L4G line 04): E-4, the archive at 90 days (12 RG23) and the X3 cross-check (03 §5.3)
+      "messaging.archive_closed_conversations(uuid,smallint)",
       "messaging.message_notification_context(bigint,text)",
+      "messaging.run_read_crosscheck(uuid,smallint)",
       "messaging.send_message_reminders(uuid,smallint)",
       // 0147 (J9 commit 8, D60): the admin recipients of the technical alerts, the round of the scope worker
       "ops.admin_alert_recipients()",

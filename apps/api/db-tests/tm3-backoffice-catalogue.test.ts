@@ -760,6 +760,8 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // the owner agent; AL10 (A8), a reveal confirmation failed, for the owner agent and the admins
       ["AL6", "etat", ["owner_agent"]],
       ["AL10", "etat", ["owner_agent", "admin"]],
+      // 0438 (L4G-04, l4g/modele.md §5): AL13, an agent above 40 distinct conversations in 24 h (12 RG61)
+      ["AL13", "evenement", ["admin"]],
       // 0321 (L3E-10): the volume of the creator search (I-9), a state alert for the admins
       ["AL21", "etat", ["admin"]],
       // 0331 (L3G-07): AL22, the brand searches blocked by k (10 RG86)
@@ -798,6 +800,8 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       ["AL65", "etat", ["admin"]],
       // 0433 (L4F-01, l4f/modele.md §3): AL73, the message caps refused in the last 24 hours (12 RG40)
       ["AL73", "etat", ["admin"]],
+      // 0438 (L4G-04, l4g/modele.md §6): AL74, the last X3 cross-check that is not ok (03 §5.3)
+      ["AL74", "etat", ["admin"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
   });

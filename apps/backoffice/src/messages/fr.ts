@@ -2074,6 +2074,8 @@ export const messages = {
           introduction_acceptance_deadlines:
             "Relances et expiration des mises en relation",
           message_reminders: "Rappels des messages non lus",
+          read_crosscheck: "Contrôle croisé des lectures journalisées",
+          conversation_archive: "Archivage des conversations closes",
         },
         outcomes: {
           succeeded: "réussie",

@@ -2997,6 +2997,15 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "gesture",
     expected: {},
   },
+  // 0438 (L4G line 04, l4g/modele.md §6): the reports of the X3 cross-check, written by
+  // influx_stats_definer, read by influx_read_definer for an administrator (AL74); append-only
+  {
+    table: "messaging.read_crosscheck_runs",
+    source:
+      "0438 (l4g/modele.md §6, 03 §5.3 X3): one report per cross-check, never a statement's text; no right for any execution role, the doors alone",
+    probeColumn: "outcome",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -9966,20 +9975,22 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.access_reasons.is_active|SELECT",
     "messaging.access_reasons.requires_comment|SELECT",
     "messaging.access_reasons.requires_participation|SELECT",
+    "messaging.conversation_access_log.accessed_at|SELECT",
     "messaging.conversation_access_log.after_message_id|INSERT",
     "messaging.conversation_access_log.agent_account_id|INSERT,SELECT",
-    "messaging.conversation_access_log.agent_role|INSERT",
+    "messaging.conversation_access_log.agent_role|INSERT,SELECT",
     "messaging.conversation_access_log.before_message_id|INSERT",
-    "messaging.conversation_access_log.channel|INSERT",
+    "messaging.conversation_access_log.channel|INSERT,SELECT",
     "messaging.conversation_access_log.conversation_id|INSERT,SELECT",
-    "messaging.conversation_access_log.message_count_returned|INSERT",
-    "messaging.conversation_access_log.page_limit|INSERT",
+    "messaging.conversation_access_log.id|SELECT",
+    "messaging.conversation_access_log.message_count_returned|INSERT,SELECT",
+    "messaging.conversation_access_log.page_limit|INSERT,SELECT",
     "messaging.conversation_access_log.read_session_id|INSERT,SELECT",
     "messaging.conversation_access_log.reason_code|INSERT,SELECT",
-    "messaging.conversation_access_log.reason_comment|INSERT",
-    "messaging.conversation_access_log.request_id|INSERT",
-    "messaging.conversation_access_log.surface|INSERT",
-    "messaging.conversation_access_log.was_participant|INSERT",
+    "messaging.conversation_access_log.reason_comment|INSERT,SELECT",
+    "messaging.conversation_access_log.request_id|INSERT,SELECT",
+    "messaging.conversation_access_log.surface|INSERT,SELECT",
+    "messaging.conversation_access_log.was_participant|INSERT,SELECT",
     "messaging.conversation_participants.account_id|SELECT",
     "messaging.conversation_participants.conversation_id|SELECT",
     "messaging.conversation_participants.left_at|SELECT",
@@ -10081,6 +10092,80 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "to_state",
     ].map((column) => `messaging.conversation_gestures.${column}|INSERT`),
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0438 (L4G line 04, l4g/modele.md §5, §6): the reading log (agent: his own; admin: all), the X4
+  // ranking and the alerts AL13 and AL74 through four doors of influx_read_definer, journaled by
+  // audit.append; the X3 cross-check of influx_stats_definer and the archive of influx_intro_owner
+  // for influx_worker alone (X1 intact)
+  ...["influx_agent", "influx_admin", "influx_read_definer"].map(
+    (role) =>
+      `${role}|function|messaging.read_access_log(uuid,uuid,bigint,integer)|EXECUTE`,
+  ),
+  ...["influx_admin", "influx_read_definer"].flatMap((role) =>
+    [
+      "messaging.read_access_ranking()",
+      "messaging.read_crosscheck_alerts()",
+      "messaging.read_volume_alerts()",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  "influx_read_definer|function|audit.append(text,text,uuid,jsonb)|EXECUTE",
+  ...["audit", "backoffice"].map(
+    (schema) => `influx_read_definer|schema|${schema}|USAGE`,
+  ),
+  ...[
+    "backoffice.alert_definitions.code|SELECT",
+    "backoffice.alert_definitions.is_active|SELECT",
+    "backoffice.alert_definitions.threshold_value|SELECT",
+    ...[
+      "direct_calls",
+      "door_calls",
+      "door_gap",
+      "excluded_roles",
+      "id",
+      "logged_reads",
+      "max_door_gap",
+      "outcome",
+      "periodic_run_id",
+      "ran_at",
+      "stats_dealloc",
+      "stats_reset",
+      "unavailable_reason",
+    ].map((column) => `messaging.read_crosscheck_runs.${column}|SELECT`),
+  ].map((grant) => `influx_read_definer|column|${grant}`),
+  ...["influx_stats_definer", "influx_worker"].map(
+    (role) =>
+      `${role}|function|messaging.run_read_crosscheck(uuid,smallint)|EXECUTE`,
+  ),
+  "influx_stats_definer|function|influx.current_account_id()|EXECUTE",
+  ...["backoffice", "influx", "messaging", "ops"].map(
+    (schema) => `influx_stats_definer|schema|${schema}|USAGE`,
+  ),
+  ...[
+    "backoffice.alert_definitions.code|SELECT",
+    "backoffice.alert_definitions.threshold_value|SELECT",
+    "messaging.conversation_access_log.accessed_at|SELECT",
+    "messaging.read_crosscheck_runs.id|SELECT",
+    "messaging.read_crosscheck_runs.outcome|INSERT,SELECT",
+    "messaging.read_crosscheck_runs.stats_reset|INSERT,SELECT",
+    ...[
+      "direct_calls",
+      "door_calls",
+      "door_gap",
+      "excluded_roles",
+      "logged_reads",
+      "max_door_gap",
+      "periodic_run_id",
+      "stats_dealloc",
+      "unavailable_reason",
+    ].map((column) => `messaging.read_crosscheck_runs.${column}|INSERT`),
+    ...["attempt", "finished_at", "id", "task_code"].map(
+      (column) => `ops.periodic_runs.${column}|SELECT`,
+    ),
+  ].map((grant) => `influx_stats_definer|column|${grant}`),
+  ...["influx_intro_owner", "influx_worker"].map(
+    (role) =>
+      `${role}|function|messaging.archive_closed_conversations(uuid,smallint)|EXECUTE`,
+  ),
+  "influx_intro_owner|column|messaging.conversations.closed_at|SELECT",
 ];
 
 /**
@@ -10153,6 +10238,18 @@ export const EXPECTED_ROLES: Readonly<
   influx_social_definer: { login: false, memberOf: [] },
   // 0435 (L4G, l4g/modele.md §1): the owner of the logged read of a conversation by an agent
   influx_read_definer: { login: false, memberOf: [] },
+  // 0438 (L4G, l4g/modele.md §6, EC-L4G-04-1): the owner of the X3 cross-check, member of
+  // pg_monitor (INHERIT TRUE, SET FALSE, the named exception of T4.3) and, through it, of the three
+  // statistics roles it holds
+  influx_stats_definer: {
+    login: false,
+    memberOf: [
+      "pg_monitor",
+      "pg_read_all_settings",
+      "pg_read_all_stats",
+      "pg_stat_scan_tables",
+    ],
+  },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -10176,6 +10273,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_intro_owner",
   "influx_social_definer",
   "influx_read_definer",
+  "influx_stats_definer",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */
@@ -10924,4 +11022,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.reopen_conversation(uuid,text,text)": "influx_intro_owner",
   "messaging.archive_conversation(uuid)": "influx_intro_owner",
   "messaging.add_conversation_agent(uuid,uuid,text,text)": "influx_intro_owner",
+  // 0438 (L4G line 04): the reading log, X4, AL13, AL74, the X3 cross-check and the archive
+  "messaging.read_access_log(uuid,uuid,bigint,integer)": "influx_read_definer",
+  "messaging.read_access_ranking()": "influx_read_definer",
+  "messaging.read_volume_alerts()": "influx_read_definer",
+  "messaging.read_crosscheck_alerts()": "influx_read_definer",
+  "messaging.run_read_crosscheck(uuid,smallint)": "influx_stats_definer",
+  "messaging.archive_closed_conversations(uuid,smallint)": "influx_intro_owner",
 };

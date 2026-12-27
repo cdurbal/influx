@@ -12,7 +12,8 @@ import { STORAGE_BUCKETS, type StorageBucket } from "../../platform/storage.ts";
  * badge_lifecycle: 0230, L2F commit 05; campaign_closure: 0309, L3C commit 04, its runner L3C
  * commit 06; supply_counters: 0331, L3G commit 07; application_draft_purge: 0418, L4B line 01;
  * introduction_acceptance_deadlines: 0428, L4D line 03, its runner L4D line 05; message_reminders:
- * 0434, L4F line 02, its runner L4F line 04).
+ * 0434, L4F line 02, its runner L4F line 04; read_crosscheck and conversation_archive: 0438, L4G
+ * line 04, their runners L4G line 06).
  */
 export const PERIODIC_TASKS = [
   "brevo_reconciliation",
@@ -28,6 +29,8 @@ export const PERIODIC_TASKS = [
   "application_draft_purge",
   "introduction_acceptance_deadlines",
   "message_reminders",
+  "read_crosscheck",
+  "conversation_archive",
 ] as const;
 export type PeriodicTask = (typeof PERIODIC_TASKS)[number];
 

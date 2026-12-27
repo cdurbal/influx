@@ -274,6 +274,8 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
         // 0418 (L4B line 01): the inactivity of a draft (l4b/modele §3) and P5 (§1)
         application_draft_retention_days: 30,
         contact_request_max_active_per_advertiser: 10,
+        // 0438 (L4G line 04): a closed conversation archived that long after its closure (12 RG23)
+        conversation_archive_after_days: 90,
         // 0402 (L4A line 02): the caps of the applications and the proposals (l4a/modele §9)
         application_max_active_per_campaign: 30,
         application_max_active_per_creator: 10,

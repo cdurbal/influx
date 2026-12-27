@@ -6,7 +6,7 @@
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | X1: agent/admin hold no right on conversation tables; read_conversation serves one channel per call and logs it before serving |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | Agent list/frame/activity/send via intro_owner doors; metadata from body-free read_definer helpers; X1 intact; send idempotent per channel, caps returned |
 | 03 | 03.md | commit | opus | high | expert-database | fait | Six intro_owner doors, aal2 agent participant or admin; reasons as data, comments in append-only gestures; P9 reopen; system message without reason; audit last |
-| 04 | 04.md | commit | opus | high | expert-database | à faire | |
+| 04 | 04.md | commit | opus | high | expert-database | fait | Log and X4 read through journaled read_definer doors (agent own, admin all); AL13 at 41 in table, nothing blocked; X3 by worker via pg_monitor; archive 90 d |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |

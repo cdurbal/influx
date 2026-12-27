@@ -437,7 +437,13 @@ describe("T2.2 and T2.3: every table of our schemas is declared, protected and a
         join pg_catalog.pg_namespace n on n.oid = e.oid
         join ours r on r.oid = n.nspowner
       order by 1`;
-    expect(rights.map((row) => row.line)).toEqual([]);
+    // 0438 (l4g/modele.md §6, EC-L4G-04-6): the one named exception, USAGE on the schema
+    // extensions for influx_stats_definer, the owner of the X3 door that reads
+    // extensions.pg_stat_statements through pg_monitor; nothing else there, no other role
+    expect(rights.map((row) => row.line)).toEqual([
+      "influx_stats_definer: USAGE on schema extensions",
+      "influx_stats_definer: USAGE on schema extensions",
+    ]);
   });
 
   it("declares every view of our schemas security_invoker (P5)", async () => {
@@ -729,6 +735,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
     // influx_agent_search_definer (0330): the claims and closures of queue 9, from its doors only
     // influx_intro_owner (0407): the facts of an introduction, from its doors only
     // influx_social_definer (0415): social OAuth and retention events, from its doors only
+    // influx_read_definer (0438): the consultations of the reading log and of X4, from its doors only
     expect(appenders.sort()).toEqual([
       "influx_agent_search_definer",
       "influx_audit_writer",
@@ -743,6 +750,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
       "influx_maintenance_definer",
       "influx_moderation_definer",
       "influx_privacy_definer",
+      "influx_read_definer",
       "influx_search_admin_definer",
       "influx_social_definer",
       "influx_verification_definer",

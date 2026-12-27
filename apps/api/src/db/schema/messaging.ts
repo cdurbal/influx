@@ -343,3 +343,29 @@ export const messageCapRefusals = messaging.table(
   },
   (table) => [primaryKey({ columns: [table.accountId, table.scope] })],
 );
+
+/**
+ * 0438 (l4g/modele.md §6; 03 §5.3 X3): one report per run of messaging.run_read_crosscheck(), never
+ * the text of a statement; append-only, written by influx_stats_definer, read by influx_read_definer
+ * for an administrator in aal2 (AL74). No execution role holds a right.
+ */
+export const readCrosscheckRuns = messaging.table("read_crosscheck_runs", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  periodicRunId: uuid("periodic_run_id").notNull(),
+  ranAt: timestamptz("ran_at")
+    .notNull()
+    .default(sql`clock_timestamp()`),
+  outcome: text("outcome").notNull(),
+  unavailableReason: text("unavailable_reason"),
+  statsReset: timestamptz("stats_reset"),
+  statsDealloc: bigint("stats_dealloc", { mode: "number" }),
+  doorCalls: bigint("door_calls", { mode: "number" }),
+  loggedReads: bigint("logged_reads", { mode: "number" }),
+  doorGap: bigint("door_gap", { mode: "number" }),
+  directCalls: jsonb("direct_calls").notNull().default({}),
+  maxDoorGap: integer("max_door_gap").notNull(),
+  excludedRoles: text("excluded_roles")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+});
