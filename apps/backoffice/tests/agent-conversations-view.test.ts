@@ -1,4 +1,4 @@
-// L4G-07: the list of the conversations of an agent in words (12 RG153 to RG155; jalons/l4g/modele.md §2, §7). No excerpt,
+// L4G-07: the list of the conversations of an agent in words (12 RG153 to RG155; archives/jalons/l4g/modele.md §2, §7). No excerpt,
 // the unread messages by space in the order of the selector, the space to open, the cadences of D132, the search the relay
 // can carry.
 import type { AgentConversationSummary } from "@influx/contracts/backoffice-conversations";

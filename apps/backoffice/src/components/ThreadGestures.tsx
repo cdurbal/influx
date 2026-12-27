@@ -1,6 +1,6 @@
 "use client";
 
-// The gestures of an agent on a thread (docs/mvp/12 RG17 to RG25; 13 RG48; 17b §3.4.c; jalons/l4g/modele.md §4, P9;
+// The gestures of an agent on a thread (docs/mvp/12 RG17 to RG25; 13 RG48; 17b §3.4.c; archives/jalons/l4g/modele.md §4, P9;
 // L4G-08): pause, resume, close, reopen, archive, and the addition of an agent. Each one opens a panel that SAYS what it
 // will do before it is made; a gesture with a reason gives the closed list of it (radio buttons, « Autre » asks a
 // comment), the others are confirmed as they are. Nothing is decided here: the base judges, the state offered comes

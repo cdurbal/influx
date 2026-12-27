@@ -1,5 +1,5 @@
 // L4G line 03 — the gestures of an agent on a thread and the addition of an agent, 0437
-// (jalons/l4g/03.md; l4g/modele.md §4, P9; 12 RG15 to RG26, RG32, RG33, limit case 4, CA69, CA71;
+// (archives/jalons/l4g/03.md; l4g/modele.md §4, P9; 12 RG15 to RG26, RG32, RG33, limit case 4, CA69, CA71;
 // 13 RG48; 18 T16).
 //   L4G-T3  pause, resume, close, reopen and archive a closed thread: the reason (autre with its
 //           comment), the system message in common without the reason, the gesture kept with its

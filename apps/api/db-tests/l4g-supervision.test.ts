@@ -1,5 +1,5 @@
 // L4G line 04 — the reading log, the X4 ranking, AL13, the X3 cross-check and the archive at 90 days,
-// 0438 (jalons/l4g/04.md; l4g/modele.md §5, §6; 04 T5.7; 03 §5.3 X3, X4; 12 RG23, RG61, RG134;
+// 0438 (archives/jalons/l4g/04.md; l4g/modele.md §5, §6; 04 T5.7; 03 §5.3 X3, X4; 12 RG23, RG61, RG134;
 // 15 RG23; CA33, CA34; 18 T16).
 //   L4G-T4  T5.7: reading the log is journaled; an administrator reads every row, an agent his own
 //           rows alone (CA34), never a message; the X4 ranking over 7 days is journaled, the asides

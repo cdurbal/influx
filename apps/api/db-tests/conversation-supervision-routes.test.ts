@@ -1,6 +1,6 @@
 // L4G line 06 — the gestures on a thread, the reading log and the X4 ranking through the API, through
 // fastify.inject(), straight to apps/api, the doors of 0437 and 0438 behind (docs/mvp/12 RG19 to RG23, RG58 to
-// RG63, RG134; 03 §5 X4; 17b §3.4.d; 18 T5.7, T14, T16; jalons/l4g/modele.md §4, §5, §7):
+// RG63, RG134; 03 §5 X4; 17b §3.4.d; 18 T5.7, T14, T16; archives/jalons/l4g/modele.md §4, §5, §7):
 //   - L4G-R2: the owner pauses, resumes, closes, reopens and archives a thread, each answered with its new state;
 //     a refused gesture is one named 409 on `id` (`state_changed`, `not_participant`, `reopen_forbidden`,
 //     `already_participant`), a reason out of the list or a missing comment is a 400 on its path, an unknown thread

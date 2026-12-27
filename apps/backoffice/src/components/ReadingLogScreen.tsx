@@ -1,7 +1,7 @@
 "use client";
 
 // The journal of the reads of the conversations and the weekly X4 review (docs/mvp/12 RG58 to RG61, RG134; 15 RG23;
-// 17b §3.4.d; jalons/l4g/modele.md §5, §7; L4G-09). Two views of one screen, « Journal » and « Classement sur 7 jours »;
+// 17b §3.4.d; archives/jalons/l4g/modele.md §5, §7; L4G-09). Two views of one screen, « Journal » and « Classement sur 7 jours »;
 // each opens with « Cette consultation est enregistrée. » because the API journals it (the answer says so). An agent
 // reads his own lines and has no ranking: the scope is the API's. Filters, pages, order and figures are served by the
 // API; this screen words them. Never a message, an extract nor an amount (D48, D78).

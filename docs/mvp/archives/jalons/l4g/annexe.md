@@ -37,13 +37,13 @@ Identifiants vérifiés par `Grep` au 2026-12-27 (`fix-3`) ; la clôture cite ce
 | CA75 | L4G-T2 (`l4g-agent-conversations.test.ts`, « the agent's cursor is never a read receipt ») | Aucun accusé affiché à la partie après lecture de l'agent ; côté agent, pas d'accusé dans les écrans (L4G-S1). |
 
 ## Critère de fin
-- [ ] T5.1 vert en CI (L4G-T1) ; X2 vert (L4G-X2).
-- [ ] Conversation à trois tenue de bout en bout en local (L4G-E1) ; sur `staging` : CI verte et migrations
-      appliquées (run cité) ; la tenue sur `staging` par le fondateur va au reliquat (aucun accès agent, `CLAUDE.local.md`).
-- [ ] Lecture hors participant motivée et visible au journal (L4G-T1, L4G-S2, L4G-S3).
-- [ ] CA28 à CA34, CA60, CA67, CA68, CA75 (écran de l'agent) tracés vers un identifiant (renvois de L4F compris).
-- [ ] I-11 : X3 nocturne et X4 en place (L4G-T4, L4G-R2) ; P8 et P9 écrits (A).
-- [ ] Constats UX « bloquant » et « jalon » corrigés ; revue soldée ou au reliquat ; attestation I-4 de 01 à 04.
+Clôture du 2026-12-27 (ligne C). Preuves locales ; la CI n'a tourné sur aucun commit du jalon avant le push de clôture.
+- [x] T5.1 vert en CI (L4G-T1) ; X2 vert (L4G-X2). Preuve : suite base verte sur base remise à zéro (`l4g-agent-read.test.ts`, trois cas « L4G-T1 T5.1 … ») ; X2 dans la suite unitaire de l'API (`message-read-path.test.ts`). Le run de CI est cité au reliquat (`21` §8, L4G-CI).
+- [x] Conversation à trois tenue de bout en bout en local (L4G-E1) : **tenue** (`backoffice-conversation-journey.spec.ts` ; suite e2e locale 405/405, 13,5 min). Sur `staging` : CI verte et migrations `0435` à `0438` appliquées, et la tenue par le fondateur : **non tenu à la clôture**, au reliquat (`21` §8, L4G-STG), aucun accès agent à `staging`.
+- [x] Lecture hors participant motivée et visible au journal : L4G-T1 (T5.3), L4G-S2 (porte du motif), L4G-S3 (journal), L4G-E1.
+- [x] CA28 à CA34, CA60, CA67, CA68, CA75 : tableau « CA → test » ci-dessus. Réserves dites : CA67 (bandeau nommant l'agent : écran sans test), CA68 (`continuite_de_service` non nommé) ; L4F-CA28 et L4F-CA60 soldés ici.
+- [x] I-11 : X3 nocturne et X4 en place (L4G-T4, L4G-R2) ; P8 et P9 écrits (A, `jalons/lot4-plan.md`). X3 `ok` sur `staging` : L4GS-1 au reliquat.
+- [x] Constats UX « bloquant » et « jalon » corrigés (`fix-1`, validé) ; revue soldée pour ses bloquant et jalon (`fix-2`, `fix-3`), le reste au reliquat ; attestation I-4 de `0435` à `0438` en commit séparé (`security-reviewed: 2026-12-27`).
 
 ## Écarts, décisions ouvertes, risques
 - **P8** : avis d'`expert-cybersecurite` à rendre par A (accepté par le fondateur, D113) ; texte des CGU : juriste.

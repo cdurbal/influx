@@ -1,5 +1,5 @@
 // The list « Conversations » of an agent, in words (docs/mvp/12 RG153 to RG155; 17b §3.4.e; 20 §7.4; D112, D113, D132;
-// jalons/l4g/modele.md §2, §7; L4G-07). Pure functions, outside the components (CLAUDE.md §5). The list is the API's, in
+// archives/jalons/l4g/modele.md §2, §7; L4G-07). Pure functions, outside the components (CLAUDE.md §5). The list is the API's, in
 // the order it served (most recent activity first): nothing is sorted, counted or summed here beyond the grouping the
 // agent asks for. A row says the parties, the campaign, the state when it is not active, the author, the space and the
 // date of the last message and the unread messages by space in the order of the selector; never an excerpt of a message

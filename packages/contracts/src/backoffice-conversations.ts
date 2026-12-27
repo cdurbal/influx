@@ -1,5 +1,5 @@
 // Contract of the conversations of an INFLUXX agent (docs/mvp/12 RG53 to RG57, RG120, RG153 to RG155; 03 §5 X1, X2;
-// 18 T5, T14, T16; D45 to D48, D78, D132; jalons/l4g/modele.md §1 to §3, §7). Shared by apps/api and apps/backoffice.
+// 18 T5, T14, T16; D45 to D48, D78, D132; archives/jalons/l4g/modele.md §1 to §3, §7). Shared by apps/api and apps/backoffice.
 // Backoffice surface, agent or administrator in aal2:
 // - GET  /v1/bo/conversations?q=&awaitingReply=&before=   the threads where the session is an active agent participant,
 //                                                         30 a page, never an excerpt of a message;
@@ -253,7 +253,7 @@ export const agentReadResponseSchema = z.strictObject({
 export type AgentReadResponse = z.infer<typeof agentReadResponseSchema>;
 
 // ---------------------------------------------------------------------------------------------
-// Gestures on a thread and the addition of an agent (0437; jalons/l4g/modele.md §4)
+// Gestures on a thread and the addition of an agent (0437; archives/jalons/l4g/modele.md §4)
 // ---------------------------------------------------------------------------------------------
 
 /** A reason code of a gesture (pause, closure, reopening, addition): data of the base, which alone judges it. */
@@ -296,7 +296,7 @@ export const addAgentResponseSchema = z.strictObject({
 export type AddAgentResponse = z.infer<typeof addAgentResponseSchema>;
 
 // ---------------------------------------------------------------------------------------------
-// The reading log and the X4 ranking (0438; jalons/l4g/modele.md §5)
+// The reading log and the X4 ranking (0438; archives/jalons/l4g/modele.md §5)
 // ---------------------------------------------------------------------------------------------
 
 /** The lines of a page of the log: 50 by default, 100 at most (0438 limit_invalid). */

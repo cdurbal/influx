@@ -1,5 +1,5 @@
 // The journal of the reads of the conversations and the weekly X4 review, in words (docs/mvp/12 RG58 to RG61, RG134;
-// 15 RG23; 17b §3.4.d; jalons/l4g/modele.md §5, §7; L4G-09). Pure functions, outside the components (CLAUDE.md §5). The
+// 15 RG23; 17b §3.4.d; archives/jalons/l4g/modele.md §5, §7; L4G-09). Pure functions, outside the components (CLAUDE.md §5). The
 // API decides who reads what (an administrator every line, an agent his own; the ranking an administrator alone), the
 // order of the lines and of the ranking, and the counts: nothing is sorted, counted or granted here. A line says who,
 // when, which thread, which space, why, whether the reader took part, from which screen, how many messages; never a

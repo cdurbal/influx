@@ -1907,6 +1907,7 @@ test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin en
     m.nav.dashboard,
     railLine(m.nav.queues),
     ...FILES_LINES,
+    m.nav.conversations, // L4G: the agent's own conversations, for every agent
     m.nav.accounts,
     m.nav.creatorSearch,
   ]);
@@ -1941,6 +1942,7 @@ test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin en
   await expect(nav.getByRole("link")).toHaveText([
     m.nav.dashboard,
     railLine(m.nav.queues),
+    m.nav.conversations,
     m.nav.accounts,
     m.nav.signups,
     m.nav.memberInvitations,
@@ -2045,6 +2047,7 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
     await expect(nav.getByRole("link")).toHaveText([
       m.nav.dashboard,
       railLine(m.nav.queues),
+      m.nav.conversations,
       m.nav.accounts,
       m.nav.signups,
       m.nav.memberInvitations,
@@ -2063,7 +2066,7 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
     await expect(mainNavigation(page)).toHaveCount(1);
     // The entries and the sub-entries of Comptes, every one in the window (its lines: TN7).
     const links = nav.getByRole("link");
-    await expect(links).toHaveCount(7);
+    await expect(links).toHaveCount(8);
     for (const link of await links.all()) {
       await expect(link).toBeInViewport();
     }
@@ -2348,6 +2351,7 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01, E04.
   await expect(shellList.locator("dd")).toHaveText([
     m.nav.dashboard,
     m.nav.queues,
+    m.nav.conversations,
     m.nav.accounts,
     m.nav.creatorSearch,
     m.nav.admin,
@@ -2356,7 +2360,7 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01, E04.
     m.shell.help.help,
   ]);
   await expect(shellList.locator("kbd")).toHaveText([
-    ...["g", "t", "g", "f", "g", "c", "g", "s", "g", "a"],
+    ...["g", "t", "g", "f", "g", "m", "g", "c", "g", "s", "g", "a"],
     ...["j", "k", m.shell.help.openKey, m.shell.help.helpKey],
   ]);
   await page.keyboard.press("Escape");

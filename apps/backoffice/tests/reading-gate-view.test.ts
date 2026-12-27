@@ -1,5 +1,5 @@
 // L4G-08: the door of the reason before the first message, for an agent who does not take part (12 RG55 to RG57, RG131,
-// RG132; 17b §3.4.a; jalons/l4g/modele.md §1, §7). The closed list without « suivi de l’affaire », the comment asked for
+// RG132; 17b §3.4.a; archives/jalons/l4g/modele.md §1, §7). The closed list without « suivi de l’affaire », the comment asked for
 // « Autre », what leaves with every read, and the refusals of the base that send the reader back to the door.
 import { describe, expect, it } from "vitest";
 import {

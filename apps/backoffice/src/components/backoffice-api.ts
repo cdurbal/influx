@@ -2032,7 +2032,7 @@ export function readSearchSettings(): Promise<
   );
 }
 
-// --- The conversations of an agent (12 RG53 to RG57, RG153 to RG155; jalons/l4g/modele.md §7; L4G-07) --------------
+// --- The conversations of an agent (12 RG53 to RG57, RG153 to RG155; archives/jalons/l4g/modele.md §7; L4G-07) --------------
 
 /** The conversations of the agent, never an excerpt; a read that is not a reading of a message (RG153). */
 export function searchAgentConversations(query: {

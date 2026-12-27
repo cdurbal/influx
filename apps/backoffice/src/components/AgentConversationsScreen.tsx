@@ -1,7 +1,7 @@
 "use client";
 
 // « Conversations » of an agent, the list on the left of the three columns (docs/mvp/12 RG153 to RG155; 17b §3.4.e;
-// 20 §7.4; D132; jalons/l4g/modele.md §2, §7; L4G-07). A row says the parties, the campaign, the state when it is not
+// 20 §7.4; D132; archives/jalons/l4g/modele.md §2, §7; L4G-07). A row says the parties, the campaign, the state when it is not
 // active, who wrote last, in which space and when, and the unread messages by space; never an excerpt (RG155). The
 // search says it does not read the messages (RG154). The list is polled every 30 s (D132); the thread is the page next
 // to it. No rule here: apps/api decides, the agent reads. No amount, no rate (D48, D78).

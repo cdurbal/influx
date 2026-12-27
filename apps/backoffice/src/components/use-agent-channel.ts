@@ -1,6 +1,6 @@
 "use client";
 
-// ONE channel of a thread, read through the logged door (jalons/l4g/modele.md §2; 12 RG153; D132), outside the components
+// ONE channel of a thread, read through the logged door (archives/jalons/l4g/modele.md §2; 12 RG153; D132), outside the components
 // (CLAUDE.md §5). The screen mounts it for the space on screen only and keys it by the channel, so that a space the agent
 // has not opened is never read. Every read of the channel is a line of the journal of reads: the channel is read once on
 // opening, then again ONLY when the activity (free, polled every 5 s) says that its last message moved, never on a

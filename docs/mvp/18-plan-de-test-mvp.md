@@ -545,6 +545,8 @@ select rolname, rolsuper, rolbypassrls
 | **T5.6** | La fonction refuse : rôle membre, `aal1`, compte suspendu. Une partie suspendue **conserve la lecture et perd l'écriture** (C(23)) |
 | **T5.7** | La lecture de `conversation_access_log` par un `admin` est **elle-même journalisée** — sinon le contrôleur échappe au contrôle |
 
+*(Écrit par L4G, 2026-12-27 : T5.1 à T5.4, T5.6 par `l4g-agent-read.test.ts` (L4G-T1) ; T5.5 = X2, L4G-X2 ; T5.7 par `l4g-supervision.test.ts` (L4G-T4) et `conversation-supervision-routes.test.ts` (L4G-R2) ; T19 d) côté agent : L4G-R3 ; table CA → test : `archives/jalons/l4g/annexe.md`.)*
+
 > **Ce que je refuse de mettre dans la CI : le contrôle X3.** Le rapprochement statistique via
 > `pg_stat_statements` est un excellent **signal nocturne**, mais il n'est pas déterministe (agrégation
 > par requête normalisée, remise à zéro au redémarrage). Un contrôle non déterministe dans une CI

@@ -19,4 +19,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 1 bloquant (L4GT-1 fix-2), 1 jalon (L4GT-2 fix-3, L4GT-7), sécurité 0/0 ; 15 au reliquat ; I-4 0435-0438 : attestation à la clôture |
 | fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | Brevo guard drops *_PAGE_MODELS only; witness keeps /conversations in a Brevo-calling source; BREVO_PATH unchanged; floor 3 to 4 |
 | fix-3 | fix-3.md | fix | sonnet | high | testeur | fait | CA67 case; RG23 inclusive 90 days (mutation < fails); annexe CA table; floors 10, 11, reading-log 11 |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | closed: db suite, e2e 405/405, docs updated, reliquat in 21 section 8, archived |

@@ -1,5 +1,5 @@
 // L4G line 02 — the agent's conversation list, the frame and the activity of a thread, and the agent's
-// send, 0436 (jalons/l4g/02.md; l4g/modele.md §2, §3; 12 RG16, RG35, RG40, RG51, RG53, RG54, RG57,
+// send, 0436 (archives/jalons/l4g/02.md; l4g/modele.md §2, §3; 12 RG16, RG35, RG40, RG51, RG53, RG54, RG57,
 // RG116, RG129, RG133, RG153 to RG155; 18 T5.x).
 //   L4G-T2  the list: active agent participant only, closed and archived included, the search on
 //           names, campaign and references never on the text, 30 per page by (last activity, id),

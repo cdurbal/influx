@@ -1,4 +1,4 @@
-// Routes of the reading log (docs/mvp/12 RG58 to RG63, RG134; 15 RG23; 17b §3.4.d; 18 T5.7; jalons/l4g/modele.md §5,
+// Routes of the reading log (docs/mvp/12 RG58 to RG63, RG134; 15 RG23; 17b §3.4.d; 18 T5.7; archives/jalons/l4g/modele.md §5,
 // §7). Backoffice surface; the aal2 guard of server.ts runs first, then each handler goes through the gate of the
 // agent's conversations (conversations/gate.ts):
 //   GET /v1/bo/conversation-reads          the log, newest first, 50 a page (`before`: the id of the last line;

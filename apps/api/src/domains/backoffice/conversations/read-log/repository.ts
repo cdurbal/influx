@@ -1,4 +1,4 @@
-// The reading log and the X4 ranking (0438; docs/mvp/12 RG58 to RG63, RG134; 15 RG23; 04 T5.7; jalons/l4g/modele.md
+// The reading log and the X4 ranking (0438; docs/mvp/12 RG58 to RG63, RG134; 15 RG23; 04 T5.7; archives/jalons/l4g/modele.md
 // §5). Two doors of influx_read_definer, each journaling its own consultation as its LAST statement
 // (`conversation.read_log_read`, `conversation.read_ranking_read`): a consultation that could not be journaled
 // serves nothing, and none is served without the line. Who may read what is the door's (an administrator every

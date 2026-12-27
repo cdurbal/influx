@@ -1,5 +1,5 @@
 // The door of the reason before the first message, for an agent who does not take part in a thread (docs/mvp/12 RG55 to
-// RG57, RG131, RG132; 17b §3.4.a; jalons/l4g/modele.md §1, §7; L4G-08). Pure functions, outside the components
+// RG57, RG131, RG132; 17b §3.4.a; archives/jalons/l4g/modele.md §1, §7; L4G-08). Pure functions, outside the components
 // (CLAUDE.md §5). The reason is chosen BEFORE any message is requested: a reason chosen afterwards is worth nothing. The
 // list is closed and has no « suivi de l’affaire » (the participant's own, refused to anyone else by the base, 400
 // `reason_not_allowed`); « Autre » asks a comment. The base alone judges a reason: this file only keeps the choice and

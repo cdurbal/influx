@@ -513,6 +513,8 @@ Supabase de lire les messages depuis la console d'administration, sans trace dan
 (`03` §5.3). Ce point est porté au fondateur (question ouverte Q9) ; il ne doit pas être passé sous
 silence dans l'information donnée aux utilisateurs.
 
+*(Écrit par `0435` à `0438`, L4G-T1 à T4 : `messaging.read_conversation()` seule porte de lecture d'un agent, un canal et un motif par appel, ligne de journal avant la première ligne servie (RG55 à RG58, RG130 à RG132) ; X1, aucun droit de lecture d'agent ni d'administrateur sur les tables de la conversation (RG55) ; lecture du journal et classement X4 journalisés (RG59, RG60) ; alerte AL13 à 41 conversations distinctes en 24 h, seuil en table (RG61) ; rapprochement X3 nocturne et alerte AL74 (RG64, `03` §5.3) ; limite de RG64 inchangée.)*
+
 ---
 
 ### F. Les documents joints
@@ -1143,9 +1145,9 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 | **Q4** | **Afficher ou non aux parties que le commercial a lu le fil** (RG54). Transparence renforcée d'un côté, pression et bruit de l'autre | **Ne pas l'afficher** message par message ; annoncer la supervision globalement | `product-owner` + `expert-ux` + `expert-conformite-rgpd` | Lot 4 |
 | **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | **Périmètre tranché (D112, 2026-12-19)** : §F réécrite, images seulement. **Reste** l'absence d'antivirus, risque documenté | **`expert-cybersecurite` (veto)** | Avant de coder les documents |
 | **Q6** | **Seuils** : 14 jours de silence, 90 jours avant archivage, 40 fils distincts par agent et par jour, 20 messages/minute, 5 signalements actifs, 2 e-mails par cycle. Aucun n'est mesuré, tous sont des ordres de grandeur | Valeurs ci-dessus, **paramétrables au backoffice** dès le premier jour | `product-owner` + `chef-de-projet` | Réglage à 3 mois d'exploitation |
-| **Q7** | **Réouverture d'un fil clos** (RG22) : faut-il l'autoriser, ou imposer une nouvelle mise en relation ? Autoriser est plus souple ; imposer produit une preuve d'intermédiation neuve | **Autoriser**, réservée à un agent, avec motif et message système | `product-owner` + **`expert-paiement-facturation`** (une réouverture après clôture `affaire_signee` touche la créance V2) | Lot 4 |
+| **Q7** | **Réouverture d'un fil clos** (RG22) *(écrit par `0437`, L4G-T3 : P9, motif typé, après `affaire_signee` seuls `nouvelle_affaire` et `autre`)* : faut-il l'autoriser, ou imposer une nouvelle mise en relation ? Autoriser est plus souple ; imposer produit une preuve d'intermédiation neuve | **Autoriser**, réservée à un agent, avec motif et message système | `product-owner` + **`expert-paiement-facturation`** (une réouverture après clôture `affaire_signee` touche la créance V2) | Lot 4 |
 | **Q8** | **Sort du fil quand une partie supprime son compte pendant une affaire en cours** : l'hypothèse conservatrice de `messaging-spec` règle 35 (conservation pseudonymisée) est-elle confirmée ? | Conservation pseudonymisée, fil lisible, « Compte supprimé » | **`expert-conformite-rgpd` (veto)** + `expert-paiement-facturation` | Lot 4 |
-| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | **Tranchée (fondateur, 2026-12-19, D113) : limite écrite et assumée**, détenteurs de l'accès limités. **Reste** : ce que les CGU en disent (juriste) ; veto à recueillir | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
+| **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) *(écrit par `0435` et `0438` : X1 et X3 ; P8 : autorisé sous conditions C1 à C3, `jalons/lot4-plan.md`)* : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | **Tranchée (fondateur, 2026-12-19, D113) : limite écrite et assumée**, détenteurs de l'accès limités. **Reste** : ce que les CGU en disent (juriste) ; veto à recueillir | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
 | **Q10** | **Notifications non désabonnables** (RG97) : est-ce tenable au regard du droit de la consommation dans les pays visés, sachant qu'il s'agit d'e-mails de service et que l'adresse est le moyen d'authentification (**D37**) ? | Non désabonnables tant qu'une conversation est ouverte ou active ; choix de cadence seulement | **`expert-conformite-rgpd` (veto)** | Lot 4 |
 | **Q11** | **Blocage entre parties** (renvoi) : qui peut bloquer, avec quel motif, avec quelle information de la partie bloquée, et quel recours ? Question déjà ouverte en **Q11 du document `10`** ; ce document en dépend pour RG86 à RG89 | Blocage silencieux, motif typé, aucune information de la partie bloquée | `product-owner` + `expert-conformite-rgpd` | Lot 3, **avant** le Lot 4 |
 
@@ -1669,6 +1671,8 @@ l'ordre du sélecteur**.
 texte** : un extrait serait une lecture de message hors de la fonction journalisante (RG55). La maquette montre un
 extrait ; il n'entre dans le produit que sur avis d'`expert-cybersecurite`. Les membres voient l'extrait de leurs
 propres canaux.
+
+*(Écrit par `0436`, L4G-T2 : liste de l'agent participant, sans extrait, non-lus par espace, « À répondre » ; portes d'en-tête, d'activité et d'envoi idempotent ; routes et écrans L4G-R1, L4G-S1.)*
 
 #### L3. Le récapitulatif d'accord *(confirmé, D113)*
 

@@ -1,4 +1,4 @@
-// L4G-E1 (docs/mvp/12 RG54, RG55 to RG59, RG130 to RG134; 17b §3.4.a to §3.4.d; D45 to D48, D78; jalons/l4g line 11): a
+// L4G-E1 (docs/mvp/12 RG54, RG55 to RG59, RG130 to RG134; 17b §3.4.a to §3.4.d; D45 to D48, D78; archives/jalons/l4g line 11): a
 // conversation held by the agent, from the backoffice to the two parties. The participating agent opens the thread with
 // no reason, answers in the common space and then in the brand's aparté; the brand and the creator read the common
 // space, only the brand reads the aparté, the raw answers of the API comprised (the creator meets a 404 on the brand's

@@ -1509,6 +1509,8 @@ autres sont des filets.
 redémarrage ni à une réinitialisation. Il ne donne pas une preuve, il donne un **signal de
 divergence**, et c'est déjà beaucoup. La garantie dure, c'est X1.
 
+*(Écrit par `0435` à `0438` (L4G) : X1 par le `REVOKE` de tout droit de lecture d'agent et d'administrateur sur les tables de la conversation, vérifié en CI (T5.1) ; X2 par le balayage statique de `repository.ts` ; X3 par la tâche nocturne du worker via `pg_monitor`, forme dégradée `unavailable` sans ADMIN OPTION ; X4 par `read_access_ranking`.)*
+
 **Honnêteté sur l'ensemble :** aucun de ces contrôles n'empêche un administrateur du projet Supabase
 de lire les messages depuis l'éditeur SQL du tableau de bord, sans laisser de trace dans notre
 journal. Ce point remonte au fondateur (§10).
@@ -2053,7 +2055,7 @@ qui ne s'exécute pas à chaque fois n'existe pas.
 | **I-8** | Fichier du passe-plat modifiable sans geste conscient | Test d'empreinte du fichier (PP-12) | Lot 1 | 1 h |
 | **I-9** | Pas de détection d'exfiltration progressive de l'annuaire | Alerte sur le nombre de profils distincts consultés par compte sur 24 h (C(17)) | Lot 3 | 0,5 j |
 | **I-10** | Pas de visibilité des sessions actives pour un membre | Écran « mes sessions » + déconnexion globale (A-12) | Lot 2 | 0,5 j |
-| **I-11** | Pas de contrôle croisé des lectures de conversation | Contrôle nocturne X3 et revue hebdomadaire X4 (§5.3) | Lot 4 | 1 j |
+| **I-11** | Pas de contrôle croisé des lectures de conversation | Contrôle nocturne X3 et revue hebdomadaire X4 (§5.3) | Lot 4 | 1 j — **traité par L4G** (`0438`, 2026-12-27 : X3 nocturne, AL74, X4 journalisé ; X3 `ok` sur `staging` à relever, `21` §8) |
 | **I-12** | Pas de test de sécurité planifié hors commit | Exécution hebdomadaire de T12 (dépendances) | Lot 0 | 1 h |
 
 ### 9.3 À surveiller — risques acceptés et documentés

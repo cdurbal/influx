@@ -1,5 +1,5 @@
 // The gestures of an agent on a thread, and the addition of an agent (docs/mvp/12 RG17 to RG25; 13 RG48; 17b §3.4.c;
-// jalons/l4g/modele.md §4, P9; L4G-08), outside the components (CLAUDE.md §5): which gestures a state offers, the closed
+// archives/jalons/l4g/modele.md §4, P9; L4G-08), outside the components (CLAUDE.md §5): which gestures a state offers, the closed
 // list of reasons of each (data in base, words here), what is missing before it leaves, and the sentence of a refusal.
 // The base alone judges: this file only keeps the choice, says the consequence before the gesture, and names the refusal.
 // « Autre » asks a comment. System and direct reasons (blocage entre parties, compte supprimé, compte suspendu, demande

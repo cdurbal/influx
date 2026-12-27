@@ -1,4 +1,4 @@
-// L4G-08: the writing zone of a thread in words (12 RG35, RG37, RG39, RG121, RG123; 17b §3.4.b; 20 §7.2; jalons/l4g/modele.md
+// L4G-08: the writing zone of a thread in words (12 RG35, RG37, RG39, RG121, RG123; 17b §3.4.b; 20 §7.2; archives/jalons/l4g/modele.md
 // §2, §7). One draft per space, the idempotency key kept on a retry, the sentence of the readers tied to the space, the
 // character count of an emoji, the refusals worded from their code, the field absent when writing is closed.
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";

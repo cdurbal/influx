@@ -1,5 +1,5 @@
 // L4G line 01 — an agent or an administrator reads a conversation through the logged door alone,
-// 0435 (jalons/l4g/01.md; l4g/modele.md §1; 03 §5 X1; 04 conversation_access_log, access_reasons;
+// 0435 (archives/jalons/l4g/01.md; l4g/modele.md §1; 03 §5 X1; 04 conversation_access_log, access_reasons;
 // 12 RG55 to RG64; 18 T5.1 to T5.4, T5.6).
 //   L4G-T1  T5.1 X1: no right of influx_agent nor influx_admin on the tables of a conversation, the
 //           door alone serves a body; T5.2 one call, one row of log, one channel, the page; T5.3 the

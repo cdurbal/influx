@@ -1,5 +1,5 @@
 // The thread of an agent in three spaces, in words (docs/mvp/12 RG53 to RG57, RG123, RG133, RG153 to RG155; 17b §3.4.b;
-// 20 §7.4, §7.5; D112, D132; jalons/l4g/modele.md §2, §7; L4G-07). Pure functions, outside the components (CLAUDE.md §5).
+// 20 §7.4, §7.5; D112, D132; archives/jalons/l4g/modele.md §2, §7; L4G-07). Pure functions, outside the components (CLAUDE.md §5).
 // What the API served is shown as it came: the order of the messages and the unread numbers are its own. The space a
 // message belongs to is the channel it was read in, never a field of the message. A text is plain text, laid out by the
 // component as text nodes with its line breaks, never as markup; no amount, no rate (D48, D78); no id of an account

@@ -1,7 +1,7 @@
 // L4G line 05 — the conversations of an INFLUXX agent through the API: the list, the frame, the activity, the
 // logged read of one channel and the agent's message, through fastify.inject(), straight to apps/api, the doors of
 // 0435 and 0436 behind (docs/mvp/12 RG53 to RG57, RG120, RG153 to RG155; 03 §5 X1 to X3; 18 T5, T14, T16;
-// D46 to D48, D78; jalons/l4g/modele.md §1 to §3, §7):
+// D46 to D48, D78; archives/jalons/l4g/modele.md §1 to §3, §7):
 //   - L4G-R1: the owner agent lists and frames the thread (dates, authors and unread counts, never an excerpt),
 //     reads ONE channel without a reason; another agent frames it, gives a reason before any message (409
 //     `reason_required` without one, 400 `reason_not_allowed` for `suivi_de_l_affaire`, 400 `comment_required`

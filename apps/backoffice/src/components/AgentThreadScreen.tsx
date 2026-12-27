@@ -1,7 +1,7 @@
 "use client";
 
 // The thread of an agent in three spaces, the page next to the list (docs/mvp/12 RG53 to RG57, RG123, RG153 to RG155;
-// 17b §3.4.b; 20 §7.4, §7.5; D112, D132; jalons/l4g/modele.md §2, §7; L4G-07). Three polls and one read: the frame (free,
+// 17b §3.4.b; 20 §7.4, §7.5; D112, D132; archives/jalons/l4g/modele.md §2, §7; L4G-07). Three polls and one read: the frame (free,
 // 15 s), the activity (free, 5 s) and ONE channel, read through the logged door on opening and again only when the
 // activity says its last message moved. The thread opens on the space that has news. A participant reads without a
 // reason screen: the notice « Lecture enregistrée » tells it. A thread the agent does not take part in shows the door of

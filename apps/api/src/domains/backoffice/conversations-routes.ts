@@ -1,5 +1,5 @@
 // Routes of the conversations of an INFLUXX agent (docs/mvp/12 RG53 to RG57, RG120, RG153 to RG155; 03 §5 X1 to X3;
-// 18 T5, T14, T16; D45 to D48, D78, D132; jalons/l4g/modele.md §1 to §3, §6, §7). Backoffice surface; the aal2 guard
+// 18 T5, T14, T16; D45 to D48, D78, D132; archives/jalons/l4g/modele.md §1 to §3, §6, §7). Backoffice surface; the aal2 guard
 // of server.ts runs first, then each handler goes through withBackofficeSession() (agent and admin alike):
 //   GET  /v1/bo/conversations                the session's threads as an active agent participant, 30 a page
 //        (`q`, `awaitingReply`, `before`: the key given); dates, authors and unread counts, never an excerpt.

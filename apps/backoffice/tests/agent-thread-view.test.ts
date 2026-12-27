@@ -1,4 +1,4 @@
-// L4G-07: the thread of an agent in words (12 RG53 to RG57, RG123, RG153; 17b §3.4.b; jalons/l4g/modele.md §2, §7). The
+// L4G-07: the thread of an agent in words (12 RG53 to RG57, RG123, RG153; 17b §3.4.b; archives/jalons/l4g/modele.md §2, §7). The
 // three tabs, the space that has news, the held messages and their merging, the bubbles with their author and role
 // written, plain text, the notice « Lecture enregistrée », no amount.
 import type {

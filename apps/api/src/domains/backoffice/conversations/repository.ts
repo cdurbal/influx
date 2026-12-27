@@ -1,4 +1,4 @@
-// SQL of the conversations of an INFLUXX agent (0435, 0436; jalons/l4g/modele.md §1 to §3). Each statement runs in
+// SQL of the conversations of an INFLUXX agent (0435, 0436; archives/jalons/l4g/modele.md §1 to §3). Each statement runs in
 // the backoffice transaction, as influx_agent or influx_admin, which hold NO right on `messaging.messages`,
 // `conversations` nor their participants (X1) but EXECUTE on the doors. This file is the ONLY caller of
 // `messaging.read_conversation()`, the one door that serves the text of a message to an agent, and journals it

@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/l4g-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -138,22 +135,22 @@
 | 1268 | 52 | ↳ P8 — L'append-only est réel, pas conventionnel |  |
 | 1320 | 11 | ↳ P9 — Ce que la RLS ne sait pas faire, et qui le fait à sa place |  |
 | 1331 | 47 | ↳ P10 — Les politiques du Storage |  |
-| 1378 | 140 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
-| 1518 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
-| 1520 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
-| 1603 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
-| 1638 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
-| 1658 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
-| 1734 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
-| 1808 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
-| 1833 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
-| 1864 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
-| 1901 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
-| 1944 | 32 | 7. L'isolement du backoffice |  |
-| 1976 | 40 | 8. Les tests de sécurité exigés |  |
-| 2016 | 62 | 9. Verdict d'étape | RG49–RG55 |
-| 2078 | 41 | 10. Ce qui sort de mon périmètre |  |
-| 2119 | 17 | 11. Mises à jour attendues dans les autres documents |  |
+| 1378 | 142 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
+| 1520 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
+| 1522 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
+| 1605 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
+| 1640 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
+| 1660 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
+| 1736 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
+| 1810 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
+| 1835 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
+| 1866 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
+| 1903 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
+| 1946 | 32 | 7. L'isolement du backoffice |  |
+| 1978 | 40 | 8. Les tests de sécurité exigés |  |
+| 2018 | 62 | 9. Verdict d'étape | RG49–RG55 |
+| 2080 | 41 | 10. Ce qui sort de mon périmètre |  |
+| 2121 | 17 | 11. Mises à jour attendues dans les autres documents |  |
 
 ## 04-modele-de-donnees-mvp.md (~171k tokens)
 
@@ -167,27 +164,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 243 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 811 | 4993 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 811 | 4995 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 813 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1261 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1542 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1709 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
 | 2159 | 343 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
 | 2502 | 969 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3471 | 1150 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4621 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4986 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5367 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5761 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5804 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 6011 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6293 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6331 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6467 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6632 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6844 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 7021 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7057 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 3471 | 1152 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4623 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4988 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5369 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5763 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5806 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 6013 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6295 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6333 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6469 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6634 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6846 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7023 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7059 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -393,29 +390,29 @@
 | 72 | 20 | Besoin |  |
 | 92 | 19 | Acteurs |  |
 | 111 | 50 | User stories |  |
-| 161 | 606 | Règles de gestion | RG1–RG160 |
+| 161 | 608 | Règles de gestion | RG1–RG160 |
 | 163 | 81 | ↳ A. Le fil, ses participants et leur affichage | RG1–RG160 |
 | 244 | 67 | ↳ B. Le cycle de vie du fil | RG15–RG26 |
 | 311 | 40 | ↳ C. Ce que chacun voit une fois la conversation ouverte | RG27–RG34 |
 | 351 | 89 | ↳ D. Écrire un message | RG35–RG50 |
-| 440 | 78 | ↳ E. Lire un fil | RG51–RG154 |
-| 518 | 76 | ↳ F. Les documents joints | RG65–RG139 |
-| 594 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
-| 643 | 55 | ↳ H. Les notifications | RG5–RG100 |
-| 698 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
-| 742 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
-| 767 | 36 | Cas limites | RG8–RG109 |
-| 803 | 231 | Critères d'acceptation | RG93–RG103 |
-| 1034 | 78 | Impacts | RG17–RG104 |
-| 1112 | 24 | Hors périmètre | RG28–RG32 |
-| 1136 | 23 | Questions ouvertes | RG22–RG103 |
-| 1159 | 457 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
-| 1212 | 231 | ↳ K. Les apartés | RG2–RG146 |
-| 1443 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
-| 1465 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
-| 1561 | 44 | ↳ Impacts des apartés | RG114–RG146 |
-| 1605 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
-| 1616 | 161 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
+| 440 | 80 | ↳ E. Lire un fil | RG51–RG154 |
+| 520 | 76 | ↳ F. Les documents joints | RG65–RG139 |
+| 596 | 49 | ↳ G. Signalement et blocage | RG28–RG89 |
+| 645 | 55 | ↳ H. Les notifications | RG5–RG100 |
+| 700 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
+| 744 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
+| 769 | 36 | Cas limites | RG8–RG109 |
+| 805 | 231 | Critères d'acceptation | RG93–RG103 |
+| 1036 | 78 | Impacts | RG17–RG104 |
+| 1114 | 24 | Hors périmètre | RG28–RG32 |
+| 1138 | 23 | Questions ouvertes | RG22–RG103 |
+| 1161 | 457 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
+| 1214 | 231 | ↳ K. Les apartés | RG2–RG146 |
+| 1445 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
+| 1467 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
+| 1563 | 44 | ↳ Impacts des apartés | RG114–RG146 |
+| 1607 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
+| 1618 | 163 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
 
 ## 13-file-de-validation-et-mise-en-relation.md (~36k tokens)
 
@@ -585,7 +582,7 @@
 | 2652 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
 | 2698 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
-## 17b-parcours-et-ecrans-backoffice.md (~69k tokens)
+## 17b-parcours-et-ecrans-backoffice.md (~70k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -599,27 +596,27 @@
 | 230 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
 | 274 | 116 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
 | 390 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 650 | 1392 | 3. Écrans clés en détail | RG2–RG165 |
+| 650 | 1394 | 3. Écrans clés en détail | RG2–RG165 |
 | 652 | 129 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
 | 781 | 140 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
 | 921 | 109 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
-| 1030 | 158 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
-| 1188 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1274 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1334 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1397 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1458 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1547 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1626 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1670 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1718 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1824 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 1998 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 2042 | 216 | 4. Composants transverses | RG4–RG129 |
-| 2258 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2304 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2416 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
-| 2498 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
+| 1030 | 160 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
+| 1190 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
+| 1276 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1336 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1399 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1460 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1549 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1628 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1672 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1720 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1826 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 2000 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 2044 | 216 | 4. Composants transverses | RG4–RG129 |
+| 2260 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2306 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2418 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
+| 2500 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~70k tokens)
 
@@ -628,42 +625,42 @@
 | 34 | 23 | 0. Ce qu'il faut retenir si l'on ne lit qu'une page |  |
 | 57 | 41 | 1. En-tête : portée, public, limites |  |
 | 98 | 136 | 2. Les zones critiques, par gravité décroissante |  |
-| 234 | 621 | 3. Les tests exigés par `expert-cybersecurite`, traduits en cas exécutables | RG15–RG148 |
+| 234 | 623 | 3. Les tests exigés par `expert-cybersecurite`, traduits en cas exécutables | RG15–RG148 |
 | 286 | 47 | ↳ T1 — Anonymisation de bout en bout, sur la charge utile brute |  |
 | 333 | 89 | ↳ T2 — RLS par rôle et par table, et échec de la CI sur toute table non déclarée |  |
 | 422 | 56 | ↳ T3 — Inviolabilité du registre et détection d'altération de chaîne |  |
 | 478 | 51 | ↳ T4 — Aucun rôle d'exécution ne porte `BYPASSRLS` |  |
-| 529 | 28 | ↳ T5 — Journalisation des lectures de conversation (A10) |  |
-| 557 | 33 | ↳ T6 — Opérations élevées : la liste fermée est réellement fermée |  |
-| 590 | 26 | ↳ T7 — Le passe-plat |  |
-| 616 | 27 | ↳ T8 — Authentification |  |
-| 643 | 24 | ↳ T9 — Storage (Cloudflare R2 & gardes SQL, `D90`) | RG15 |
-| 667 | 20 | ↳ T10 — En-têtes et politique de sécurité de contenu |  |
-| 687 | 14 | ↳ T11 — Secrets |  |
-| 701 | 13 | ↳ T12 — Dépendances |  |
-| 714 | 17 | ↳ T13 — Messages d'erreur et journaux |  |
-| 731 | 14 | ↳ T14 — Références directes non contrôlées (IDOR) |  |
-| 745 | 14 | ↳ T15 — Limitation de débit |  |
-| 759 | 37 | ↳ T16 — Aucun calcul de commission |  |
-| 796 | 48 | ↳ T17 — Garde-fou `staging` | RG116–RG148 |
-| 844 | 11 | ↳ 3.1 Récapitulatif des contrôles X1 à X4 |  |
-| 855 | 189 | 4. Les tests métier, en complément des 17 | RG160–RG164 |
-| 1044 | 76 | 5. Le sort des gardes existantes de `apps/web` | RG7 |
-| 1120 | 149 | 6. Le corpus de test de la détection de coordonnées |  |
-| 1269 | 43 | 7. Le parcours de bout en bout du Lot 6 |  |
-| 1312 | 31 | 8. Ce qui n'est pas couvert, et pourquoi |  |
-| 1343 | 60 | 9. Ce qui remonte |  |
-| 1403 | 230 | 10. La définition du « prêt à livrer », lot par lot | RG47–RG162 |
-| 1633 | 21 | 11. Verdict |  |
-| 1654 | 425 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG12–RG88 |
-| 1663 | 13 | ↳ 12.1 Les familles TD1 à TD8, 44 cas | RG66 |
-| 1676 | 23 | ↳ 12.2 Matrice axe : largeurs par écran |  |
-| 1699 | 30 | ↳ 12.3 Plan par commit |  |
-| 1729 | 16 | ↳ 12.4 Recette humaine de fin de jalon |  |
-| 1745 | 16 | ↳ 12.5 Points à arbitrer qui conditionnent des tests *(relevés le 2026-10-28)* |  |
-| 1761 | 47 | ↳ 12.6 Les familles TK1 à TK8 du jalon RK (D75) *(ajouté le 2026-10-30)* |  |
-| 1808 | 111 | ↳ 12.7 Traçabilité de `20` §11 : chaque phrase normative a sa preuve (R3) *(ajouté le 2026-10-30, relu phrase à phrase le 2026-11-01, L2A-01)* |  |
-| 1919 | 160 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG12–RG88 |
+| 529 | 30 | ↳ T5 — Journalisation des lectures de conversation (A10) |  |
+| 559 | 33 | ↳ T6 — Opérations élevées : la liste fermée est réellement fermée |  |
+| 592 | 26 | ↳ T7 — Le passe-plat |  |
+| 618 | 27 | ↳ T8 — Authentification |  |
+| 645 | 24 | ↳ T9 — Storage (Cloudflare R2 & gardes SQL, `D90`) | RG15 |
+| 669 | 20 | ↳ T10 — En-têtes et politique de sécurité de contenu |  |
+| 689 | 14 | ↳ T11 — Secrets |  |
+| 703 | 13 | ↳ T12 — Dépendances |  |
+| 716 | 17 | ↳ T13 — Messages d'erreur et journaux |  |
+| 733 | 14 | ↳ T14 — Références directes non contrôlées (IDOR) |  |
+| 747 | 14 | ↳ T15 — Limitation de débit |  |
+| 761 | 37 | ↳ T16 — Aucun calcul de commission |  |
+| 798 | 48 | ↳ T17 — Garde-fou `staging` | RG116–RG148 |
+| 846 | 11 | ↳ 3.1 Récapitulatif des contrôles X1 à X4 |  |
+| 857 | 189 | 4. Les tests métier, en complément des 17 | RG160–RG164 |
+| 1046 | 76 | 5. Le sort des gardes existantes de `apps/web` | RG7 |
+| 1122 | 149 | 6. Le corpus de test de la détection de coordonnées |  |
+| 1271 | 43 | 7. Le parcours de bout en bout du Lot 6 |  |
+| 1314 | 31 | 8. Ce qui n'est pas couvert, et pourquoi |  |
+| 1345 | 60 | 9. Ce qui remonte |  |
+| 1405 | 230 | 10. La définition du « prêt à livrer », lot par lot | RG47–RG162 |
+| 1635 | 21 | 11. Verdict |  |
+| 1656 | 425 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG12–RG88 |
+| 1665 | 13 | ↳ 12.1 Les familles TD1 à TD8, 44 cas | RG66 |
+| 1678 | 23 | ↳ 12.2 Matrice axe : largeurs par écran |  |
+| 1701 | 30 | ↳ 12.3 Plan par commit |  |
+| 1731 | 16 | ↳ 12.4 Recette humaine de fin de jalon |  |
+| 1747 | 16 | ↳ 12.5 Points à arbitrer qui conditionnent des tests *(relevés le 2026-10-28)* |  |
+| 1763 | 47 | ↳ 12.6 Les familles TK1 à TK8 du jalon RK (D75) *(ajouté le 2026-10-30)* |  |
+| 1810 | 111 | ↳ 12.7 Traçabilité de `20` §11 : chaque phrase normative a sa preuve (R3) *(ajouté le 2026-10-30, relu phrase à phrase le 2026-11-01, L2A-01)* |  |
+| 1921 | 160 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG12–RG88 |
 
 ## 20-direction-design.md (~35k tokens)
 
@@ -690,7 +687,7 @@
 | 988 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1105 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~31k tokens)
+## 21-plan-de-developpement.md (~32k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -702,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 198 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 206 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

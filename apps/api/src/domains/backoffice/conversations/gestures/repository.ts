@@ -1,5 +1,5 @@
 // The gestures an agent makes on a thread, and the addition of an agent (0437; docs/mvp/12 RG8, RG9, RG17 to RG25;
-// 13 RG48; jalons/l4g/modele.md §4). Each gesture is ONE door of influx_intro_owner: it locks the thread, judges the
+// 13 RG48; archives/jalons/l4g/modele.md §4). Each gesture is ONE door of influx_intro_owner: it locks the thread, judges the
 // state, the reason and its comment, writes the gesture, the system message (never the comment) and, last, the
 // register. Nothing is decided here: the state, the reason and the participation are the door's, a refusal is its
 // SQLSTATE read by refusals.ts. Instants are rendered by the base, in ISO 8601 UTC with milliseconds.

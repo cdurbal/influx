@@ -447,6 +447,8 @@ describe("L3G-T11 TM12.5 on the routes, TM12.3, T14 (fiche invariants 2, 7, 14)"
         )
         // the person's own copy of his data (RGPD access, /v1/me): no search, no list of anybody
         .filter((route) => !route.url.startsWith("/v1/me/data-export"))
+        // the agent's archiving of a closed conversation (L4G, 12 RG17 to RG25): a state change, not an export
+        .filter((route) => route.url !== "/v1/bo/conversations/:id/archive")
         .map(nameOf),
     ).toEqual([]);
     // the nine routes of the view are the whole of the view: nothing else under their prefixes

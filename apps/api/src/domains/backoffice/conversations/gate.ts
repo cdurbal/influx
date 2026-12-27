@@ -1,4 +1,4 @@
-// The gate of the agent's conversation routes (jalons/l4g/modele.md §7): the backoffice session, the rate of the
+// The gate of the agent's conversation routes (archives/jalons/l4g/modele.md §7): the backoffice session, the rate of the
 // account per minute and the refusals of the doors read as answers. Shared by the routes of the threads and those of
 // the reading log, so the two count and refuse the same way.
 import type { FastifyReply, FastifyRequest } from "fastify";

@@ -1126,6 +1126,8 @@ wireframe ci-dessous montre le fil commun ; ses trois alignements ne valent plus
 | **Alerte sur un montant confié** | Au-dessus du champ, à l'envoi : « Ce montant vient de votre échange privé avec ⟨partie⟩. Ne le transmettez qu'avec son accord écrit. » `[□ Modifier]` `[· Envoyer quand même]` (`12` RG163) |
 | **Coordonnées écrites par l'agent** | Même avertissement que pour un membre, non bloquant (`12` RG43, RG49, D30) |
 
+> **Écarts retenus à la clôture de L4G (2026-12-27)** : l'en-tête et le contexte ne montrent **aucun montant ni taux** (D78) ni le nom réel d'un créateur avant révélation (le wireframe de §3.4.b montre « 2 400,00 EUR » et un « nom réel » : il ne vaut plus) ; **pas d'extrait** dans la liste (`12` RG155) ; le contexte ne passe en colonne qu'à `bo-wide` (1 536 px), en dessous il se replie sous l'en-tête ; le journal des lectures est sous « Conversations » (`/registre/lectures`), non sous Administration › Registre ; raccourci `/` de la recherche non livré (reliquat) ; rappel RG21 et note interne avec le Lot 5.
+
 #### 3.4.c Ajouter un agent au fil
 
 ```

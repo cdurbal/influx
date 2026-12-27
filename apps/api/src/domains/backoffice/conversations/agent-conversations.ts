@@ -1,5 +1,5 @@
 // What an INFLUXX agent reads and writes of the conversations (docs/mvp/12 RG53 to RG57, RG153 to RG155; 18 T5,
-// T14, T16; D46 to D48, D78; jalons/l4g/modele.md §1 to §3, §7). The doors of 0435 and 0436 answer, and each answer is
+// T14, T16; D46 to D48, D78; archives/jalons/l4g/modele.md §1 to §3, §7). The doors of 0435 and 0436 answer, and each answer is
 // checked WHOLE and strict before anything is served: a row is renamed and given its contract, no state, count,
 // cap nor reason is worked out here. Nothing here reads an e-mail, a phone, an amount nor a rate.
 import {

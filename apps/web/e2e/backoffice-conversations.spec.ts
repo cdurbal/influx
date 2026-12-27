@@ -1,4 +1,4 @@
-// L4G-S1 (docs/mvp/12 RG54, RG56, RG123; 17b §3.4.b; 20 §7.4, §7.5; D45 to D48, D58, D78, D132; jalons/l4g line 07), in
+// L4G-S1 (docs/mvp/12 RG54, RG56, RG123; 17b §3.4.b; 20 §7.4, §7.5; D45 to D48, D58, D78, D132; archives/jalons/l4g line 07), in
 // French only (the backoffice has no English before D36): an agent opens « Conversations » in the rail and reads, in
 // the list, the parties, the state, the unread messages of each of the three spaces and « À répondre », and NO excerpt
 // of any message. The thread opens on the space that has news, in a `tablist` of three spaces, with the notice

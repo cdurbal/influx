@@ -1,5 +1,5 @@
 // The refusals of the agent's conversation doors (0435, 0436, the trigger of 0405), as the API answers them
-// (jalons/l4g/modele.md §7). The base says each refusal by its SQLSTATE and its DETAIL; this file reads them and
+// (archives/jalons/l4g/modele.md §7). The base says each refusal by its SQLSTATE and its DETAIL; this file reads them and
 // never a value:
 //   P0002 `not_found`, 42501 `forbidden` (an inactive account the guard let through)  -> the one 404 `not_found`
 //   55000 `reason_required`, `not_participant`, `conversation_not_writable`,

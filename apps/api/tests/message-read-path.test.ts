@@ -1,4 +1,4 @@
-// X2 = 18 T5.5, the uniqueness of the application path to a message (03 §5 X2; jalons/l4g/modele.md §1, §7;
+// X2 = 18 T5.5, the uniqueness of the application path to a message (03 §5 X2; archives/jalons/l4g/modele.md §1, §7;
 // L4G-X2). Static, at every run of the CI:
 //   - in apps/api/src, the string `messaging.messages` appears in the declared repository alone, and each door
 //     that serves the text of a message is called from ONE declared repository: messaging.read_conversation()
