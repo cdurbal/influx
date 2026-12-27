@@ -1885,6 +1885,8 @@ const FILES_LINES = [
   m.nav.rail.campaignReviewQueue,
   m.nav.teamSelectionQueue,
   m.nav.introductionQueue,
+  m.nav.reportsQueue, // L4H
+  m.nav.detectionsQueue, // L4H
   m.nav.syncFailures,
 ].map(railLine);
 
@@ -1910,6 +1912,7 @@ test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin en
     m.nav.conversations, // L4G: the agent's own conversations, for every agent
     m.nav.accounts,
     m.nav.creatorSearch,
+    m.nav.alerts, // L4H: the event alerts, for every agent
   ]);
   await expect(nav.getByRole("link", { name: m.nav.admin })).toHaveCount(0);
   // the total of « Files » is the one served to the role, without the actions awaiting (CA63)
@@ -1947,6 +1950,7 @@ test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin en
     m.nav.signups,
     m.nav.memberInvitations,
     m.nav.creatorSearch,
+    m.nav.alerts,
   ]);
 });
 
@@ -2052,6 +2056,7 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
       m.nav.signups,
       m.nav.memberInvitations,
       m.nav.creatorSearch,
+      m.nav.alerts,
       m.nav.admin,
     ]);
     const box = await nav.boundingBox();
@@ -2354,13 +2359,14 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01, E04.
     m.nav.conversations,
     m.nav.accounts,
     m.nav.creatorSearch,
+    m.nav.alerts,
     m.nav.admin,
     m.shell.help.rows,
     m.shell.help.open,
     m.shell.help.help,
   ]);
   await expect(shellList.locator("kbd")).toHaveText([
-    ...["g", "t", "g", "f", "g", "m", "g", "c", "g", "s", "g", "a"],
+    ...["g", "t", "g", "f", "g", "m", "g", "c", "g", "s", "g", "e", "g", "a"],
     ...["j", "k", m.shell.help.openKey, m.shell.help.helpKey],
   ]);
   await page.keyboard.press("Escape");
