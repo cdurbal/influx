@@ -673,7 +673,7 @@ create policy creator_identity_read_after_reveal
   **Depuis D47, le message système est écrit dans le fil commun et dans chacun des deux apartés**
   (`12` RG128) : chaque partie sait à tout moment qui peut lire ce qu'elle écrit en privé.
 - **C(26)** — La détection stocke **le type de motif et sa position, jamais une copie du texte
-  détecté** (`01-intermediation-courtee.md` §M5). Recopier le numéro de téléphone détecté dans une
+  détecté** (`01-intermediation-courtee.md` §M5). *(Tenu par `0439`, L4H-T2 : colonnes type, positions, version et deux indicateurs ; CA21 et CA23 comptent chaque table.)* Recopier le numéro de téléphone détecté dans une
   table de signalement reviendrait à créer, à côté de la messagerie, un annuaire des coordonnées
   qu'on prétend protéger. C'est aussi un point de minimisation RGPD (§10).
 - **C(27)** — **Un signalement visant un message écrit par un agent n'est jamais instruit par un
@@ -686,7 +686,7 @@ create policy creator_identity_read_after_reveal
   conversation, ni message) ; il est instruit dès qu'un second administrateur existe, par la même
   bascule sans code que PD7 (§1.3). **Limite à dire franchement** : l'administrateur unique apprend
   ainsi qu'un signalement le vise, puisqu'il est le seul auteur possible. La seule protection
-  complète est une seconde personne titulaire du rôle `admin`.
+  complète est une seconde personne titulaire du rôle `admin`. *(Tenu par `0440`, L4H-T3 f) ; limite inchangée.)*
 - **C(41)** — *(L3E, `0317` ; `archives/jalons/l3e/modele.md` §9 ; `10` RG28 à RG31.)*
   `matching.block_reasons` (vide jusqu'au geste) et `matching.party_blocks` sont en RLS forcée
   **sans aucun droit pour un rôle d'exécution** au Lot 3, chacune avec une politique **restrictive**
@@ -697,7 +697,7 @@ create policy creator_identity_read_after_reveal
   le sens ; jamais le motif, le commentaire ni l'auteur (RG30). La porte de recherche de créateurs
   (`0319`) lit la paire par son propre propriétaire. Un blocage naît actif, sa levée est conservée
   (seule modification, une fois), seul l'effacement (`influx_privacy_definer`, `0318`) le supprime.
-  Le geste (membre, agent, administrateur), ses droits et `block.created` / `block.lifted` viennent
+  *(L4H, `0440` : le geste existe ; `block_reasons` est peuplée par côté, les portes `block_conversation_pair` et `lift_conversation_block` écrivent, la lecture de la paire par la recherche reste inchangée, L4H-T3 et CA46.)* Le geste (membre, agent, administrateur), ses droits et `block.created` / `block.lifted` viennent
   au Lot 4.
 - **C(50)** — *(D112, `12` RG147 à RG152)* Un échange direct s'ouvre par une fonction privilégiée dédiée, qui crée la
   conversation **sans mise en relation** et un seul membre participant. Elle ne pose jamais `identity_revealed_at` et ne
@@ -2047,7 +2047,7 @@ qui ne s'exécute pas à chaque fois n'existe pas.
 |---|---|---|---|---|
 | **I-1** | Métadonnées EXIF conservées dans les visuels de portfolio | Ré-encodage et suppression des métadonnées (E1-6) | Lot 2 | 0,5 j |
 | **I-2** | Identifiant public de profil potentiellement séquentiel ou dérivé | `public_ref` aléatoire, distinct de l'identifiant de compte (§4, P5) | Lot 2 | 2 h |
-| **I-3** | Empreinte de tête de la chaîne d'audit jamais publiée hors de la base | Envoi nocturne par e-mail transactionnel (§4, P8) | Lot 4 | 0,5 j |
+| **I-3** | Empreinte de tête de la chaîne d'audit jamais publiée hors de la base | Envoi nocturne par e-mail transactionnel (§4, P8) | Lot 4 | 0,5 j. **Écrit par `0441` (L4H-T4)** : une vérification par nuit (`audit.nightly_chain_checks`), e-mail de tête (statut, séquence, empreinte, instant) hors base, AL36 sur rupture ou trou ; reste la réception sur `staging` (`21` §8) |
 | **I-4** | Dérogation « pas de Pull Request » appliquée aussi aux migrations touchant RLS, `GRANT`, audit et `SECURITY DEFINER` | Contrôle de CI exigeant le marqueur `security-reviewed:` dans le message de commit (§4, P8) ; un commit déjà poussé sans marqueur est couvert par un commit d'attestation ultérieur `security-reviewed: <date> covers <sha>…` (lui-même marqué ; sha ancêtres, inconnu ou ambigu = échec), jamais par réécriture de `main` (fondateur, 2026-10-08). **Bloquant sur la seule branche `production` ; signalé sans échec sur `main` (D71, 2026-10-18).** À défaut, lever la dérogation sur `supabase/migrations/**` | Lot 0 | 2 h |
 | **I-5** | Une seule personne pour `agent` et `admin` sur un compte unique | Deux comptes distincts, ou étape d'élévation avec TOTP et motif (§1.3) | Lot 0 | 1 h |
 | **I-6** | `staging` accessible publiquement | Restriction d'accès + `noindex` (§6.8) | Lot 1 | 2 h |

@@ -441,6 +441,8 @@ portant sur un message d'agent est visible de **l'administrateur**, pas des part
 `faux positif`. Le classement est journalisé. **Le destinataire du message n'est jamais informé**
 qu'une détection a eu lieu : il n'a rien fait.
 
+*(Écrit par `0439` et `0442`, L4H-T1, T2, R1, R3 : détecteur `msg-1` à l'envoi, serveur seul, contrôle préalable sans trace ; détection par motif, type et positions, jamais le texte, dans la transaction d'envoi du membre et de l'agent ; jeton HMAC de l'API qui prouve l'avertissement (`warned_before_send`, `sent_despite_warning`) ; détection d'un message d'agent lue de l'administrateur seul ; classement journalisé une fois ; AL9 close par décision typée (RG40 à RG50).)*
+
 ---
 
 ### E. Lire un fil
@@ -645,6 +647,8 @@ autorité. Précision importante, parce que deux règles voisines sont souvent c
 
 **RG89** — **Le blocage ne supprime rien** : ni le fil, ni l'affaire dans le pipeline, ni la preuve de
 mise en relation, ni ce qui a été révélé. Ce qui a été révélé reste révélé.
+
+*(Écrit par `0440` et `0443`, L4H-T3, R2, R3 : signalement en liste fermée, plafond de cinq actifs en table, file 10 à prise exclusive et décision typée, signalant informé sans la mesure, personne visée sans aucune trace (RG83) ; blocage posé et levé par `block_conversation_pair` et `lift_conversation_block` (motif typé du côté qui bloque, écriture fermée aux deux, lecture conservée, message système `conversation.write_closed_by_block`, fil non clos) ; AL11 et AL75 ; RG79 à RG89.)*
 
 ---
 
@@ -1155,7 +1159,7 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 | **Q8** | **Sort du fil quand une partie supprime son compte pendant une affaire en cours** : l'hypothèse conservatrice de `messaging-spec` règle 35 (conservation pseudonymisée) est-elle confirmée ? | Conservation pseudonymisée, fil lisible, « Compte supprimé » | **`expert-conformite-rgpd` (veto)** + `expert-paiement-facturation` | Lot 4 |
 | **Q9** | **Lecture hors journal par un administrateur du projet Supabase** (RG64) *(écrit par `0435` et `0438` : X1 et X3 ; P8 : autorisé sous conditions C1 à C3, `jalons/lot4-plan.md`)* : que dit-on aux utilisateurs, et quelles mesures d'accompagnement (nombre de détenteurs d'accès, séparation des environnements, journalisation côté hébergeur) ? | **Tranchée (fondateur, 2026-12-19, D113) : limite écrite et assumée**, détenteurs de l'accès limités. **Reste** : ce que les CGU en disent (juriste) ; veto à recueillir | **Fondateur** + `expert-cybersecurite` (veto) | Avant le Lot 4 |
 | **Q10** | **Notifications non désabonnables** (RG97) : est-ce tenable au regard du droit de la consommation dans les pays visés, sachant qu'il s'agit d'e-mails de service et que l'adresse est le moyen d'authentification (**D37**) ? | Non désabonnables tant qu'une conversation est ouverte ou active ; choix de cadence seulement | **`expert-conformite-rgpd` (veto)** | Lot 4 |
-| **Q11** | **Blocage entre parties** (renvoi) : qui peut bloquer, avec quel motif, avec quelle information de la partie bloquée, et quel recours ? Question déjà ouverte en **Q11 du document `10`** ; ce document en dépend pour RG86 à RG89 | Blocage silencieux, motif typé, aucune information de la partie bloquée | `product-owner` + `expert-conformite-rgpd` | Lot 3, **avant** le Lot 4 |
+| **Q11** | **Blocage entre parties** (renvoi) : qui peut bloquer, avec quel motif, avec quelle information de la partie bloquée, et quel recours ? Question déjà ouverte en **Q11 du document `10`** ; ce document en dépend pour RG86 à RG89 | Blocage silencieux, motif typé, aucune information de la partie bloquée | `product-owner` + `expert-conformite-rgpd` | Lot 3, **avant** le Lot 4. **Close le 2026-12-27 (P10, L4H)** : `archives/jalons/l4h/modele.md` §6 ; écrit par `0440` ; hypothèse codée, veto `expert-conformite-rgpd` au Lot 6 |
 
 ---
 
@@ -1390,6 +1394,8 @@ du 2026-09-24, `04` §5.7.1 A3) : le signalement reste en file sans instructeur,
 l'annonce sans aucun détail, et il est instruit dès qu'un second administrateur existe ; le signalant
 est informé que son signalement est en attente. **Limite assumée** : l'administrateur unique apprend
 ainsi qu'un signalement le vise (`03` C(27)).
+
+*(Écrit par `0440`, L4H-T3 f) : `reports.agent_author_account_id` posé par déclencheur ; invisible de `influx_agent` et de l'administrateur auteur ; le signalant ne le lit jamais.)*
 
 #### K7. Information, vocabulaire et droits des personnes
 

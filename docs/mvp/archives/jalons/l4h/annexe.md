@@ -17,18 +17,14 @@ Planchers : L4H-T1 ≥ 8 cas de test ; T2 ≥ 8 ; T3 ≥ 12 ; T4 ≥ 4 ; R1 ≥ 
 **Budget e2e :** L4H-E1 ≤ 10 s ; jalon ≤ 20 s (`lot4-plan.md` § Risques) ; éclats sous 7 min 30.
 
 ## Critère de fin
-- [ ] Corpus vert : L4H-T1 en CI, seuils bloquants tenus ; rappel global et par obfuscation consigné dans `18` §6.5
-      (preuve : sortie de L4H-T1, ligne datée dans `18`).
-- [ ] Une détection n'existe qu'à l'envoi, sans texte (L4H-T2, L4H-R1, CA21, CA23).
-- [ ] Un signalement suit son parcours : émis, en file 10, instruit, signalant informé, visé jamais informé
-      (L4H-R2, L4H-R3, L4H-E1).
-- [ ] T19 f) vert (L4H-T3).
-- [ ] Blocage : écriture fermée aux deux, commercial alerté, exclusion de recherche inchangée (L4H-T3, CA46 par les
-      tests de 0319).
-- [ ] I-3 : tâche verte en local (L4H-T4) ; e-mail de tête reçu sur `staging` après configuration du destinataire
-      par le fondateur (reliquat sinon, mot pour mot).
-- [ ] P10 close dans `lot4-plan.md` ; `10` Q11 et `12` Q11 renvoient à `l4h/modele.md`.
-- [ ] `pnpm check` et `pnpm test:e2e` verts ; CI verte après le push de clôture.
+- [x] Corpus vert : L4H-T1 (`messaging-contact-detection.test.ts`), seuils bloquants tenus ; rappel 100,0 % (94/94) consigné dans `18` §6.5 le 2026-12-27.
+- [x] L4H-T2, L4H-R1 (`contact-detections`, `contact-check-routes`, CA21 sur toutes les tables des cinq schémas, CA23) verts en base.
+- [x] L4H-R2, L4H-R3, L4H-E1 verts (e2e : signalement décidé, signalant informé).
+- [x] T19 f) vert (L4H-T3, `reports-blocks`).
+- [x] L4H-T3 et L4H-R2 (CA46, exclusion de recherche inchangée), tests de 0319.
+- [ ] I-3 : tâche verte en local (L4H-T4, `audit-head`) ; e-mail de tête reçu sur `staging` non constaté : reliquat `L4H-I3` de `21` §8.
+- [x] P10 close dans `lot4-plan.md` ; `10` Q11 et `12` Q11 renvoient à `modele.md`.
+- [ ] `pnpm check` et `pnpm test:e2e` verts (voir `run.md` ligne C) ; CI verte après le push de clôture : run à citer.
 
 ## Écarts, décisions ouvertes, risques
 - **P10** (`10` Q11, `12` Q11) : tranché par A au titre de `product-owner` ; veto `expert-conformite-rgpd` au Lot 6

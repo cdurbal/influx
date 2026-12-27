@@ -3416,6 +3416,8 @@ comment on table matching.party_blocks is
    (audit : block.created / block.lifted).';
 ```
 
+> **Peuplée par `0440` (L4H, P10).**
+
 `matching.block_reasons` : `code` **PK**, `label_key`, `available_to_side`
 (`advertiser` · `creator` · `influx` · `any`), `requires_comment`, `is_active`. Une liste **par
 partie** : les motifs qu'une marque invoque ne sont pas ceux qu'un créateur invoque.
@@ -3827,6 +3829,8 @@ et le même déclencheur. **À confirmer par `expert-cybersecurite` et `expert-c
 
 #### `messaging.contact_detections`
 
+> **Écrit par `0439` (L4H).** Une ligne par motif détecté, écrite dans la transaction d'envoi seule : type, `match_start`, `match_end`, `detector_version`, `warned_before_send`, `sent_despite_warning`, classement unique ; jamais le texte. `backoffice.alert_closure_reasons` et `alert_instances` (AL9, AL11, AL36, AL75) viennent de `0439` et `0440` ; `0443` nomme le fil d'une alerte par identifiants seuls.
+
 | Colonne | Type | Contrainte |
 |---|---|---|
 | `id` | `uuid` | PK |
@@ -3885,6 +3889,8 @@ create index contact_detections_pending_idx
 ```
 
 #### `messaging.reports`
+
+> **Écrit par `0440` (L4H).** `report_reasons` (liste fermée), `reports` (plafond de cinq actifs lu en table, `agent_author_account_id` posé par déclencheur, C(27)), file 10 `reports`, `matching.block_reasons` peuplée par côté (`advertiser`, `creator`, `influx`, `any`) et `matching.block_lift_reasons` (motif de levée). `0441` : `audit.nightly_chain_checks` (une ligne par nuit, I-3). `0442` : `messaging.message_brand_context()` (marque de la conversation pour le détecteur).
 
 `id`, `conversation_id`, `message_id` (nullable), `reporter_account_id`, `reason_code`
 (FK `messaging.report_reasons`), `comment`, `status`, `claimed_by_agent_id`, `decided_at`,

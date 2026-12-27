@@ -976,6 +976,8 @@ qu'elle est rouge, ces étapes se vérifient en local.
 | TM7.3 | **Aucune régression** : un cas détecté par la version précédente du détecteur reste détecté |
 | TM7.4 | La détection stocke **le type et la position, jamais le texte** (C(26), R-6), et porte sa `detector_version` |
 
+*(Écrit par L4H-T1, `packages/domain/tests/messaging-contact-detection.test.ts` : corpus figé de 120 cas verrouillés par empreinte, détecteur `msg-1`.)*
+
 ### TM8 — Envoi d'e-mails depuis le backoffice (6 cas)
 
 | Cas | Ce qu'il vérifie |
@@ -1265,6 +1267,8 @@ sans elle, le détecteur criera sur chaque brief et sera désactivé en deux sem
 > signal. On mesure d'abord, on décide ensuite, et on ne descend jamais. C'est la seule zone de ce
 > plan où j'assume un seuil différé — parce que la détection est la cinquième et dernière des
 > protections, pas la première.
+
+**Mesure du 2026-12-27** (L4H-T1, détecteur `msg-1`, corpus de 120 cas) : rappel global **100,0 %** (94/94) ; aucune 48/48, ponctuation 15/15, mots écrits 9/9, espacement 6/6, chiffres-lettres 4/4, raccourcisseur 2/2, invitation 10/10, image décrite sans cas. Zéro faux positif, zéro régression, type juste à 100 %. Corpus écrit avec le détecteur sous les yeux : un 100 % ne vaut pas un rappel réel (L4HT-15, avant production) ; seuil du rappel global à fixer sur un corpus élargi.
 
 ---
 

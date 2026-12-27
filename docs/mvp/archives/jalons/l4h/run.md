@@ -28,4 +28,4 @@
 | fix-9 | fix-9.md | fix | sonnet | medium | testeur | fait | failure paths of audit tasks tested; no address/hash in logs |
 | fix-10 | fix-10.md | fix | sonnet | high | testeur | fait | CA21 counts every table of 5 schemas; T3 races (5 active, 1 block) and R2 CA46 search and feed exclusion; floors 13 and 8 |
 | fix-11 | fix-11.md | fix | sonnet | low | — | fait | I-4 scope lists 0442 and fix-1; founder action for MESSAGE_WARNING_KEY before push |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | L4H closed: db 4928 green, e2e rerun after nav spec fix; attestation separate; founder key pending |
