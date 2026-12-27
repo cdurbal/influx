@@ -128,3 +128,15 @@ export function warningIntroOf(
   );
   return say("warning.intro", { kinds });
 }
+
+/**
+ * What the screen reader is told when the warning appears: two sentences, the title and the introduction with its
+ * kinds (« Avant d'envoyer. Votre message contient … »). Never the draft, which is read on demand in its own group.
+ */
+export function warningAnnouncementOf(
+  warning: ContactWarning,
+  say: Say,
+  list: (items: readonly string[]) => string,
+): string {
+  return `${say("warning.title")}. ${warningIntroOf(warning, say, list)}`;
+}

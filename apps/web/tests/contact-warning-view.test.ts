@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   segmentsOf,
   typesOf,
+  warningAnnouncementOf,
   warningIntroOf,
   warningOf,
 } from "@/components/conversations/contact-warning-view";
@@ -200,5 +201,19 @@ describe("the sentences", () => {
         /sanction|suspen|interdit|banni|penalt|ban(ned)?\b|forbidden|violat|infraction/i,
       );
     }
+  });
+
+  it("announce two sentences, the title and the introduction, and never the draft", () => {
+    const draft = "Appelez-moi au 06 12 34 56 78 ce soir";
+    const announced = warningAnnouncementOf(warning, FR, list);
+    expect(announced).toBe(
+      "Avant d'envoyer. Votre message contient ce qui ressemble à une adresse e-mail et un numéro de téléphone.",
+    );
+    expect(announced.split(/(?<=\.)\s/)).toHaveLength(2);
+    expect(announced).not.toContain("06 12");
+    expect(announced).not.toContain(draft);
+    expect(warningAnnouncementOf(warning, EN, list)).toMatch(
+      /^[^.]+\. [^.]+\.$/,
+    );
   });
 });

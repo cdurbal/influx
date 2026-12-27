@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/class-names";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
@@ -26,7 +27,11 @@ import {
   warningOnScreenOf,
   type SpaceDraft,
 } from "./composer-view";
-import { segmentsOf, warningIntroOf } from "./contact-warning-view";
+import {
+  segmentsOf,
+  warningAnnouncementOf,
+  warningIntroOf,
+} from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
 import {
   THREAD_AUDIENCE_CLASSES,
@@ -90,6 +95,16 @@ export function Composer({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
   const wasWarned = useRef(false);
+  const announce = useAnnouncer();
+  // What the page's live region says when the warning appears: two sentences, never the draft (it is read on demand,
+  // in its own group).
+  const announcement =
+    warning === null ? null : warningAnnouncementOf(warning, say, list);
+  useEffect(() => {
+    if (announcement !== null) {
+      announce(announcement);
+    }
+  }, [announcement, announce]);
   // The focus follows the warning (17 §4.7): onto its safest action when it appears, back to the field when it goes.
   useEffect(() => {
     if (warned && !wasWarned.current) {
@@ -151,7 +166,7 @@ export function Composer({
       ) : (
         <div
           ref={panelRef}
-          role="alert"
+          role="group"
           className={THREAD_WARNING_CLASSES}
           aria-labelledby={warningTitleId}
           data-thread-warning=""

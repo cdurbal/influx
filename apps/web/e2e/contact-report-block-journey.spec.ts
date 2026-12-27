@@ -207,6 +207,11 @@ test("L4H-E1: a creator writes a number, sees the warning, sends anyway; the bra
     await creatorPage.locator("[data-thread-send='common']").click();
     const warning = creatorPage.locator("[data-thread-warning]");
     await expect(warning).toBeVisible();
+    // announced in two sentences by the page's live region, not by the panel (which holds the draft)
+    const announced = creatorPage.locator("[data-announcer]");
+    await expect(announced).toContainText(THREAD.warning.title);
+    await expect(announced).not.toContainText(NUMBER);
+    await expect(warning).not.toHaveAttribute("role", "alert");
     await expect(warning.locator("[data-thread-passage]")).toHaveText(
       new RegExp(`^${NUMBER}`),
     );
