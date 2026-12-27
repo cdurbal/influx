@@ -12,9 +12,15 @@ Grille `dev-react-node` (sonnet, medium). Lit `l4h-fiche.md`, `l4h/annexe.md`, `
    `ux.md`.
    Y reporter, mot pour mot, la puce `L4HU-J3` de l'annexe § Écarts (blocage posé et levé par un agent depuis le fil),
    échéance « Lot 5 ».
+   Y ajouter aussi : `MESSAGE_WARNING_KEY` de `production`, valeur propre, à poser à l'ouverture de `production`.
 5. Attestation `security-reviewed: <date> covers <sha>…` si la revue est soldée (commit séparé, jamais de réécriture) ;
-   sha de 02 à 04 et des `fix` qui touchent une migration.
+   la liste reprend mot pour mot les 16 sha de L4HS-1 : `c4b258ec 947b3ec1 28287d19 c29e559d c30eeb5c 0c25d6fb 56e44bcb f7ccfdf5 5ad53957 985a998b 08e7727e db5d38d3 0146ab2b a79e4742 00d38782 45c683b5` ; un sha de fix-7 à fix-10 s'y ajoute seulement s'il touche une migration, une politique, un `GRANT` ou `audit.*`.
 6. `node .claude/scripts/jalon.mjs usage l4h --write` (`conso.md`, commité avec la clôture).
 7. Déplacer `l4h-fiche.md` et `l4h/` dans `docs/mvp/archives/jalons/` ; références mises à jour.
+**Action FONDATEUR (avant l'étape 8)** : `MESSAGE_WARNING_KEY` est obligatoire ; absente de `staging`, l'api ne démarre
+pas après le push de clôture. `openssl rand -base64 32`, valeur distincte des autres secrets, posée sur le seul service
+api de `staging`, jamais recopiée. Aucun agent ne la pose. Sans confirmation du fondateur que la clé est posée :
+`ETAT: arret fondateur` avant le push.
+
 8. Push de clôture, selon l'accord permanent de `CLAUDE.local.md` et lui seul ; suivre la CI en arrière-plan ;
    CI rouge : skill `ci-repair`.

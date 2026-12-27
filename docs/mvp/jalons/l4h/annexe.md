@@ -39,7 +39,7 @@ Planchers : L4H-T1 ≥ 8 cas de test ; T2 ≥ 8 ; T3 ≥ 12 ; T4 ≥ 4 ; R1 ≥ 
   connus de la marque de la conversation.
 - **Invitation à changer de canal** : sans coordonnée, hors des types de `detection_type` ; A fixe son type.
 - **Suspension de compte** : table du Lot 5 ; la décision `suspension_de_compte` est tracée, son effet selon A.
-- Commits I-4 : 02, 03, 04 (portes, `GRANT`, `audit.*`) ; marqueur `security-reviewed:` à la clôture.
+- Commits I-4 : 02, 03, 04, 05 (0442, `c30eeb5c` : `SECURITY DEFINER`, `GRANT` de colonne sur `profiles.advertiser_profiles`) et fix-1 (0443) (portes, `GRANT`, `audit.*`) ; marqueur `security-reviewed:` à la clôture.
 - **L4HU-J3** : Blocage posé et levé par un agent depuis le fil : routes `POST /v1/bo/conversations/:id/block` et `…/block/lift` (`modele.md` §8, non livrées), gestes d'en-tête du fil agent, motifs `influx` et `lift_reason_code` ; portes 0440 prêtes (L4H-T3) ; d'ici là, un blocage `influx` n'est levable par personne dans l'application. Échéance : Lot 5.
 
 ## Revue
