@@ -71,6 +71,14 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/me/conversations/:id/messages": 120,
   "PUT /v1/me/conversations/:id/read": 120,
   "POST /v1/me/conversations/:id/messages": 30,
+  // L4H 06 (l4h/modele.md §8): a party reports and blocks from a thread. The caps that count are the base's (5
+  // active reports, one block a pair); the bound per address is a minute's, a gesture a person makes seldom
+  "POST /v1/me/conversations/:id/reports": 10,
+  "GET /v1/me/reports": 30,
+  "GET /v1/me/safety-reasons": 30,
+  "GET /v1/me/conversations/:id/block": 60,
+  "POST /v1/me/conversations/:id/block": 5,
+  "POST /v1/me/conversations/:id/block/lift": 5,
   // L4F 04 (l4f/modele.md §6): the notice, read once per screen and acknowledged once per version
   "GET /v1/me/supervision-notice": 60,
   "POST /v1/me/supervision-notice/acknowledgement": 10,

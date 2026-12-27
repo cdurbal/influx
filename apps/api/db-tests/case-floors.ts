@@ -130,6 +130,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/l4h-audit-head.test.ts": 5,
   // L4H-05 (L4H-R1: CA20 1, CA21 1, CA22 2, N3 1, CA23 1, CA24 1, N2 1, CA25 2): the pre-send check and the detections at sending
   "db-tests/l4h-contact-check-routes.test.ts": 10,
+  // L4H-06 (L4H-R2: CA42 1, CA43 1, CA44 1, refusals 1, CA45 1, reasons 1, logs and 401 1): the reports and the blocks of a party
+  "db-tests/l4h-report-block-routes.test.ts": 7,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,
@@ -229,7 +231,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 52,
+  "db-tests/t1-anonymisation.test.ts": 53,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

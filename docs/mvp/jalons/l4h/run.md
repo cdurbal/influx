@@ -8,7 +8,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | C(27) in the base: no agent reads a report on an agent's message; a block closes common writing only, deletes and closes nothing |
 | 04 | 04.md | commit | opus | high | expert-database | fait | worker reads no audit row; one check per nightly run via 0441 doors; head e-mail = status, seq, hash, instant; AL36 on broken/gap; no recipient: not claimed |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Server detector at member and agent sends; 409 contact_warning + HMAC token proves the warning; brand read from base (0442), never the client |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Personne visée jamais informée (RG83) ; 5 signalements actifs au plus |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Reports and blocks by routes only: the person reported reads byte-identical answers (RG83); report_limit, pair_blocked and the 5 active cap are the base's |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | File 10, détections, alertes ; C(27) à la route |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Ton de RG43 mot pour mot, aucune sanction ; la marque ne voit rien |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | File 10 au gabarit 17b §2 |

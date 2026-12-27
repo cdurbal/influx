@@ -255,3 +255,138 @@ export const acknowledgeNoticeBodySchema = z.strictObject({
 export type AcknowledgeNoticePayload = z.infer<
   typeof acknowledgeNoticeBodySchema
 >;
+
+// ---------------------------------------------------------------------------------------------------------
+// Reports and blocks from a thread (L4H, docs/mvp/12 RG79 to RG89; 04 §5.7.1; jalons/l4h/modele.md §5, §6, §8).
+// Through the doors of 0440 and nothing else. The person reported is never told that a report exists (RG83): no
+// route of hers names one, and the answers she reads are those of a thread with none. A reporter learns that a
+// report is `handled`, never the measure taken, the agent, nor the author of a reported agent message (RG84).
+// ---------------------------------------------------------------------------------------------------------
+
+/** The closed list of the reasons of a report (12 RG80); `autre` needs a comment. */
+export const REPORT_REASON_CODES = [
+  "contenu_deplace_ou_agressif",
+  "tentative_de_sortie_de_plateforme",
+  "soupcon_usurpation",
+  "contenu_illicite",
+  "autre",
+] as const;
+export const reportReasonCodeSchema = z.enum(REPORT_REASON_CODES);
+export type ReportReasonCode = z.infer<typeof reportReasonCodeSchema>;
+
+/** The reasons a party blocks for, and those INFLUXX alone may give (0440; the door filters by side). */
+export const BLOCK_REASON_CODES = [
+  "inappropriate_behaviour",
+  "off_platform_request",
+  "not_interested",
+  "other",
+  "policy_breach",
+  "fraud_suspicion",
+] as const;
+export const blockReasonCodeSchema = z.enum(BLOCK_REASON_CODES);
+export type BlockReasonCode = z.infer<typeof blockReasonCodeSchema>;
+
+export const LIFT_REASON_CODES = [
+  "resolved",
+  "posed_in_error",
+  "mediation_succeeded",
+] as const;
+export const liftReasonCodeSchema = z.enum(LIFT_REASON_CODES);
+export type LiftReasonCode = z.infer<typeof liftReasonCodeSchema>;
+
+/** The comment of a report or a block: trimmed and bounded (1 000 characters) by the base, plain text. */
+const safetyCommentSchema = z.string().max(4000);
+
+/** The issues of the 409 of a report or a block, on `id`: a closed list, each with its own sentence. */
+export const SAFETY_CONFLICT_ISSUES = [
+  "report_limit",
+  "already_blocked",
+  "not_blocked",
+] as const;
+export type SafetyConflictIssue = (typeof SAFETY_CONFLICT_ISSUES)[number];
+/** The issues of a 400 on `comment` or `messageId` the base names. */
+export const COMMENT_REQUIRED_ISSUE = "comment_required";
+export const COMMENT_TOO_LONG_ISSUE = "comment_too_long";
+export const REASON_INVALID_ISSUE = "reason_invalid";
+export const REPORT_OWN_MESSAGE_ISSUE = "report_own_message";
+
+/** POST /v1/me/conversations/:id/reports: the thread, or one member message of a channel the party reads. */
+export const reportBodySchema = z.strictObject({
+  messageId: z.uuid().optional(),
+  reasonCode: reportReasonCodeSchema,
+  comment: safetyCommentSchema.optional(),
+});
+export type ReportPayload = z.infer<typeof reportBodySchema>;
+
+/**
+ * 201: the confirmation of RG81 (the sentence, with the reminder that the thread is supervised, is the
+ * screen's). Never an instant of examination, a measure nor a queue.
+ */
+export const reportCreatedResponseSchema = z.strictObject({
+  reportId: z.uuid(),
+  createdAt: z.iso.datetime(),
+  state: z.literal("pending"),
+});
+export type ReportCreatedResponse = z.infer<typeof reportCreatedResponseSchema>;
+
+export const reportStateSchema = z.enum(["pending", "handled"]);
+
+/** One report of the session's own: handled or not, never the outcome (RG84). */
+export const ownReportSchema = z.strictObject({
+  reportId: z.uuid(),
+  conversationId: z.uuid(),
+  messageId: z.uuid().nullable(),
+  reasonCode: reportReasonCodeSchema,
+  state: reportStateSchema,
+  createdAt: z.iso.datetime(),
+  handledAt: z.iso.datetime().nullable(),
+});
+export type OwnReport = z.infer<typeof ownReportSchema>;
+
+/** GET /v1/me/reports, 200: the 200 most recent, newest first. */
+export const ownReportsResponseSchema = z.strictObject({
+  reports: z.array(ownReportSchema),
+});
+export type OwnReportsResponse = z.infer<typeof ownReportsResponseSchema>;
+
+/** POST /v1/me/conversations/:id/block: the reason of the side of the party; `other` needs a comment. */
+export const blockBodySchema = z.strictObject({
+  reasonCode: blockReasonCodeSchema,
+  comment: safetyCommentSchema.optional(),
+});
+export type BlockPayload = z.infer<typeof blockBodySchema>;
+
+/** 201: the pair is blocked; the party learns nothing else, nobody is told who nor why (RG86, RG87). */
+export const blockCreatedResponseSchema = z.strictObject({
+  createdAt: z.iso.datetime(),
+});
+export type BlockCreatedResponse = z.infer<typeof blockCreatedResponseSchema>;
+
+/** POST /v1/me/conversations/:id/block/lift: 204, the party's own block only. */
+export const liftBlockBodySchema = z.strictObject({
+  liftReasonCode: liftReasonCodeSchema,
+});
+export type LiftBlockPayload = z.infer<typeof liftBlockBodySchema>;
+
+/**
+ * GET /v1/me/conversations/:id/block, 200: whether the pair is blocked, and whether the session may lift it.
+ * A party never learns the side, the reason nor the date (modele §6).
+ */
+export const blockStateResponseSchema = z.strictObject({
+  blocked: z.boolean(),
+  liftAllowed: z.boolean(),
+});
+export type BlockStateResponse = z.infer<typeof blockStateResponseSchema>;
+
+export const safetyReasonSchema = z.strictObject({
+  code: z.string().min(1),
+  commentRequired: z.boolean(),
+});
+
+/** GET /v1/me/safety-reasons, 200: the active reasons of each list for the session's side, in screen order. */
+export const safetyReasonsResponseSchema = z.strictObject({
+  report: z.array(safetyReasonSchema),
+  block: z.array(safetyReasonSchema),
+  lift: z.array(safetyReasonSchema),
+});
+export type SafetyReasonsResponse = z.infer<typeof safetyReasonsResponseSchema>;

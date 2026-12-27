@@ -212,3 +212,107 @@ export async function callAcknowledgeSupervisionNotice(
     sql`select messaging.acknowledge_supervision_notice(${versionId}::uuid)`,
   );
 }
+
+export type ReportCreatedRow = { report_id: string; created_at: string };
+
+/** messaging.report_conversation(): a thread, or one member message, with a closed reason (0440). */
+export async function callReportConversation(
+  tx: Transaction,
+  conversationId: string,
+  messageId: string | null,
+  reasonCode: string,
+  comment: string | null,
+): Promise<ReportCreatedRow | null> {
+  const rows = await tx.execute<ReportCreatedRow>(
+    sql`select r.report_id::text as report_id,
+               to_char(r.created_at at time zone 'UTC', ${ISO_UTC}::text) as created_at
+          from messaging.report_conversation(
+                 ${conversationId}::uuid, ${messageId}::uuid, ${reasonCode}::text, ${comment}::text) r`,
+  );
+  return rows[0] ?? null;
+}
+
+export type OwnReportRow = {
+  report_id: string;
+  conversation_id: string;
+  message_id: string | null;
+  reason_code: string;
+  state: string;
+  created_at: string;
+  handled_at: string | null;
+};
+
+/** messaging.list_my_reports(): the session's own, handled or pending, never the outcome. */
+export async function callListMyReports(
+  tx: Transaction,
+): Promise<OwnReportRow[]> {
+  const rows = await tx.execute<OwnReportRow>(
+    sql`select r.report_id::text as report_id, r.conversation_id::text as conversation_id,
+               r.message_id::text as message_id, r.reason_code, r.state,
+               to_char(r.created_at at time zone 'UTC', ${ISO_UTC}::text) as created_at,
+               to_char(r.handled_at at time zone 'UTC', ${ISO_UTC}::text) as handled_at
+          from messaging.list_my_reports() r`,
+  );
+  return [...rows];
+}
+
+export type SafetyReasonRow = {
+  list: string;
+  code: string;
+  requires_comment: boolean;
+};
+
+/** messaging.list_safety_reasons(): the active reasons of the reports, the blocks of the side, the lifts. */
+export async function callListSafetyReasons(
+  tx: Transaction,
+): Promise<SafetyReasonRow[]> {
+  const rows = await tx.execute<SafetyReasonRow>(
+    sql`select s.list, s.code, s.requires_comment
+          from messaging.list_safety_reasons() s`,
+  );
+  return [...rows];
+}
+
+export type BlockCreatedRow = { created_at: string };
+
+/** messaging.block_conversation_pair(): the pair of the thread, with a reason of the party's side. */
+export async function callBlockConversationPair(
+  tx: Transaction,
+  conversationId: string,
+  reasonCode: string,
+  comment: string | null,
+): Promise<BlockCreatedRow | null> {
+  const rows = await tx.execute<BlockCreatedRow>(
+    sql`select to_char(b.created_at at time zone 'UTC', ${ISO_UTC}::text) as created_at
+          from messaging.block_conversation_pair(
+                 ${conversationId}::uuid, ${reasonCode}::text, ${comment}::text) b`,
+  );
+  return rows[0] ?? null;
+}
+
+/** messaging.lift_conversation_block(): the party's own block, with a lift reason; the answer is not served. */
+export async function callLiftConversationBlock(
+  tx: Transaction,
+  conversationId: string,
+  liftReasonCode: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select l.lifted_at
+          from messaging.lift_conversation_block(
+                 ${conversationId}::uuid, ${liftReasonCode}::text) l`,
+  );
+}
+
+export type BlockStateRow = { blocked: boolean; lift_allowed: boolean };
+
+/** messaging.read_conversation_block(): blocked or not, may lift or not; a party reads nothing else. */
+export async function callReadConversationBlock(
+  tx: Transaction,
+  conversationId: string,
+): Promise<BlockStateRow | null> {
+  const rows = await tx.execute<BlockStateRow>(
+    sql`select b.blocked, b.lift_allowed
+          from messaging.read_conversation_block(${conversationId}::uuid) b`,
+  );
+  return rows[0] ?? null;
+}

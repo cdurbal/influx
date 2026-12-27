@@ -4262,6 +4262,22 @@ describe("L4F 03: the conversation routes join the sweeps", () => {
   });
 });
 
+describe("L4H 06: the report and block routes join the sweeps", () => {
+  it("T1.2: the report, the block, its lift and state, the own reports and the reasons are in the inventory the sweeps walk, their 404 and silence held by l4h-report-block-routes", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of [
+      "POST /v1/me/conversations/:id/reports",
+      "GET /v1/me/reports",
+      "GET /v1/me/safety-reasons",
+      "GET /v1/me/conversations/:id/block",
+      "POST /v1/me/conversations/:id/block",
+      "POST /v1/me/conversations/:id/block/lift",
+    ]) {
+      expect(swept, route).toContain(route);
+    }
+  });
+});
+
 describe("L4G 06: the gesture, log and ranking routes join the sweeps", () => {
   it("T1.2: the five gestures, the addition of an agent, the reading log and the ranking are in the inventory the sweeps walk", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);

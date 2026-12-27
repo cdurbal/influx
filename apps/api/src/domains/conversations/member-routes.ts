@@ -12,6 +12,7 @@
 //                                                  text of the version in force in the member's language (0434);
 // - POST /v1/me/supervision-notice/acknowledgement {versionId}: the acknowledgement, idempotent (204); a version not
 //                                                  in force is a 400 on `versionId`.
+// The reports and the blocks of a party, from a thread, are safety-routes.ts's (L4H 06).
 // Through the five doors of 0433 and nothing else: no table is read, no count, cap or state is worked out
 // in Node. The answers:
 // - an unknown thread, one of another member, the other party's aparté, a thread of another role or surface,
@@ -33,20 +34,15 @@ import {
   conversationListResponseSchema,
   conversationParamsSchema,
   conversationResponseSchema,
-  CURSOR_NOT_FOUND_ISSUE,
   acknowledgeNoticeBodySchema,
   messagesQuerySchema,
   messagesResponseSchema,
-  MESSAGE_BODY_INVALID_ISSUE,
-  NOTICE_VERSION_NOT_IN_FORCE_ISSUE,
-  PAGE_KEY_INVALID_ISSUE,
   readCursorBodySchema,
   RETRY_AFTER_DETAIL_PATH,
   sendMemberMessageBodySchema,
   sentMessageResponseSchema,
   supervisionNoticeResponseSchema,
   type AcknowledgeNoticePayload,
-  type ConversationConflictIssue,
   type ConversationListQuery,
   type ConversationListResponse,
   type ConversationParams,
@@ -58,15 +54,10 @@ import {
   type SentMessageResponse,
   type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import * as z from "zod";
-import type { ApiDatabase, Transaction } from "../../db/index.ts";
-import { sqlDetailOf, sqlStateOf } from "../../db/sql-state.ts";
-import { ApiError, RetryLaterError } from "../../platform/errors.ts";
-import {
-  withMemberSession,
-  type MemberContext,
-} from "../identity/member-session.ts";
+import type { ApiDatabase } from "../../db/index.ts";
+import { RetryLaterError } from "../../platform/errors.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import { checkMemberBody, createWarningTokens } from "./contact-check.ts";
 import {
@@ -80,6 +71,8 @@ import {
   sendMessage,
   type SendResult,
 } from "./conversations.ts";
+import { createPartyRunner } from "./party-session.ts";
+import { registerSafetyRoutes } from "./safety-routes.ts";
 
 export type ConversationRoutesDependencies = {
   database: ApiDatabase;
@@ -96,149 +89,16 @@ export const NOTICE_ROUTE = "/v1/me/supervision-notice";
 export const NOTICE_ACKNOWLEDGEMENT_ROUTE =
   "/v1/me/supervision-notice/acknowledgement";
 
-const MEMBER_ROLES: readonly string[] = ["advertiser", "creator"];
-
-/** The 409 of the matrix of RG39 and of the notice, by the base's own detail. */
-const CONFLICT_DETAILS: ReadonlySet<string> =
-  new Set<ConversationConflictIssue>([
-    "conversation_paused",
-    "pair_blocked",
-    "conversation_not_writable",
-    "notice_required",
-  ]);
-
-type Gesture = "read" | "send" | "acknowledge";
-
-/** A refusal a door raised, as the answer of the API, with the outcome it logs; else null (a fault). */
-function refusalOf(
-  error: unknown,
-  gesture: Gesture,
-  cursorPath: string,
-): { answer: Error; outcome: string; forbiddenChannel: boolean } | null {
-  const state = sqlStateOf(error);
-  const detail = sqlDetailOf(error);
-  if (state === null || detail === null) {
-    // a missing GRANT is 42501 too, without a DETAIL: a fault, never a refusal
-    return null;
-  }
-  const notFound = (forbiddenChannel: boolean) => ({
-    answer: new ApiError("not_found"),
-    outcome: detail,
-    forbiddenChannel,
-  });
-  const invalid = (path: string, issue: string) => ({
-    answer: new ApiError("validation_failed", [{ path, issue }]),
-    outcome: detail,
-    forbiddenChannel: false,
-  });
-  const conflict = (issue: ConversationConflictIssue) => ({
-    answer: new ApiError("conflict", [{ path: "id", issue }]),
-    outcome: detail,
-    forbiddenChannel: false,
-  });
-  if (state === "42501") {
-    if (detail === "channel_forbidden") {
-      return notFound(true);
-    }
-    if (detail === "conversation_not_found") {
-      return notFound(false);
-    }
-    if (gesture === "send" && detail === "account_suspended") {
-      return conflict("account_suspended");
-    }
-    if (gesture === "send" && detail === "message_not_allowed") {
-      // a party that left the thread: it can no longer write (RG39), it is no stranger to it
-      return conflict("conversation_not_writable");
-    }
-    if (detail === "account_suspended") {
-      // the session guard refuses a suspended caller first; the same answer as an unknown thread
-      return notFound(false);
-    }
-    return null;
-  }
-  if (state === "55000" && CONFLICT_DETAILS.has(detail)) {
-    return conflict(detail as ConversationConflictIssue);
-  }
-  if (state === "22023") {
-    switch (detail) {
-      case "channel_required":
-        return invalid("channel", detail);
-      case "body_invalid":
-        return invalid("body", MESSAGE_BODY_INVALID_ISSUE);
-      case "idempotency_key_required":
-        return invalid("idempotencyKey", detail);
-      case "limit_invalid":
-        return invalid("limit", detail);
-      case "page_key_invalid":
-        return invalid(cursorPath, PAGE_KEY_INVALID_ISSUE);
-      case "cursor_not_found":
-        return invalid(cursorPath, CURSOR_NOT_FOUND_ISSUE);
-      case "notice_version_not_in_force":
-        return invalid("versionId", NOTICE_VERSION_NOT_IN_FORCE_ISSUE);
-      default:
-        return null;
-    }
-  }
-  return null;
-}
-
 export function registerConversationRoutes(
   app: IdentityApp,
   dependencies: ConversationRoutesDependencies,
 ): void {
   const { database, now, messageWarningKey } = dependencies;
   const warningTokens = createWarningTokens(messageWarningKey, now);
+  const asParty = createPartyRunner(database, now);
 
-  /**
-   * Runs `work` in the transaction of a member: another role is "no such route", before any door and
-   * before the terms gate; a refusal of a door is its answer. `cursorPath` names the field a refused
-   * cursor is reported on.
-   */
-  async function asParty<T>(
-    request: FastifyRequest,
-    reply: FastifyReply,
-    gesture: Gesture,
-    cursorPath: string,
-    work: (tx: Transaction, context: MemberContext) => Promise<T>,
-  ): Promise<T> {
-    void reply.header("cache-control", "no-store");
-    try {
-      return await withMemberSession(
-        database,
-        request,
-        reply,
-        now,
-        async (tx, context: MemberContext) => {
-          if (!MEMBER_ROLES.includes(context.role)) {
-            throw new ApiError("not_found");
-          }
-          if (context.termsToAccept !== null) {
-            throw new ApiError("terms_acceptance_required");
-          }
-          return work(tx, context);
-        },
-        { terms: "exempt" },
-      );
-    } catch (error) {
-      const refusal = refusalOf(error, gesture, cursorPath);
-      if (refusal === null) {
-        throw error;
-      }
-      if (refusal.forbiddenChannel) {
-        // RG120, cas limite 5: the attempt on the other party's aparté, without an account nor a text
-        request.log.warn(
-          { route: request.routeOptions.url, gesture },
-          "security.message_channel_forbidden",
-        );
-      } else {
-        request.log.info(
-          { outcome: refusal.outcome },
-          "conversations.member_gesture.refused",
-        );
-      }
-      throw refusal.answer;
-    }
-  }
+  // the reports and the blocks of a thread, neighbours of these routes (safety-routes.ts)
+  registerSafetyRoutes(app, asParty);
 
   const conversationOf = (request: FastifyRequest): string =>
     (request.params as ConversationParams).id.toLowerCase();

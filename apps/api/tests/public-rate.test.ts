@@ -119,6 +119,13 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/conversations/:id/messages",
   "PUT /v1/me/conversations/:id/read",
   "POST /v1/me/conversations/:id/messages",
+  // L4H 06: a party reports and blocks from a thread
+  "POST /v1/me/conversations/:id/reports",
+  "GET /v1/me/reports",
+  "GET /v1/me/safety-reasons",
+  "GET /v1/me/conversations/:id/block",
+  "POST /v1/me/conversations/:id/block",
+  "POST /v1/me/conversations/:id/block/lift",
   // L4F 04: the supervision notice, read and acknowledged
   "GET /v1/me/supervision-notice",
   "POST /v1/me/supervision-notice/acknowledgement",
