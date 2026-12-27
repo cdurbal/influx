@@ -42,3 +42,30 @@ Planchers : L4H-T1 ≥ 8 cas de test ; T2 ≥ 8 ; T3 ≥ 12 ; T4 ≥ 4 ; R1 ≥ 
 - Commits I-4 : 02, 03, 04 (portes, `GRANT`, `audit.*`) ; marqueur `security-reviewed:` à la clôture.
 
 ## Revue
+### UX (`l4h/ux.md`, ligne U ; le fondateur approuve, le 2026-12-27, la correction par des lignes `fix`)
+- **L4HU-B1** (bloquant) : la file « Coordonnées détectées » ne mène ni au message ni au fil
+  (`DetectionsQueueScreen.tsx:111-138` ; `messageId` porté, jamais utilisé) : classement RG50 à l'aveugle. → fix-1
+  (identifiants du fil servis par `backoffice.list_event_alerts()`), fix-2 (colonne « Fil », lien ancré).
+- **L4HU-J1** : AL75 et AL36 ne montrent que 8 caractères d'un UUID (`EventAlertsScreen.tsx:242`) ; AL75 n'ouvre pas le
+  fil que RG87 demande de trancher. → fix-1, fix-2 (« Blocage · MER-… » en lien ; AL36 « Chaîne d'audit », sans lien).
+- **L4HU-J2** : un signalement de message ouvre le fil, pas le message (`reports-view.ts:154-158`). → fix-2
+  (`#message-<id>`, défilement, filet, « Message signalé »).
+- **L4HU-J3** : aucun geste du backoffice pour poser ou lever un blocage ; les routes `POST /v1/bo/conversations/:id/block`
+  et `…/block/lift` de `modele.md` §8 n'ont pas été livrées par 07 ; un blocage `influx` (`blocage_impose`) n'est
+  donc levable par personne dans l'application. **Proposé au Lot 5** (fix-5, à valider), plutôt qu'une route et un
+  écran neufs maintenant : (1) aucun membre réel avant l'ouverture de `production` (Lot 6), l'impasse ne touche que les
+  données synthétiques de `staging` ; (2) `block_conversation_pair` et `lift_conversation_block` (0440) acceptent déjà
+  agent et admin et sont prouvées (L4H-T3) : le Lot 5 n'ajoute que deux routes et l'écran, sans migration ; (3) le Lot 5
+  porte l'autre mesure du backoffice, `suspension_de_compte` (`modele.md` §6) : les deux se conçoivent ensemble ;
+  (4) maintenant, deux lignes de plus (routes privilégiées, gestes d'en-tête du fil agent), au-delà de 6 fichiers.
+  Refus du fondateur : fix-5 `ignoré`, et deux lignes `fix` à écrire (routes, écran).
+- **L4HU-J4** : « Signaler » et « Bloquer » sont derrière « Voir la fiche » (`ThreadScreen.tsx:313-338, 556-566`).
+  → fix-3 (lien d'en-tête « Un souci ? » vers la section).
+- **L4HU-J5** : `role="alert"` sur tout le panneau d'avertissement lit le brouillon (`Composer.tsx:152-158`). → fix-4.
+- **L4HU-J6** : l'avertissement « lien » ne dit pas que les liens ne sont pas cliquables (RG41). → A2 (`product-owner`
+  amende RG43 pour le type `url`, à valider), fix-6 (le texte arrêté, FR et EN).
+- **L4HU-P1 à P4** (avant production) : panneau trop haut sur petit téléphone ; contraste du surlignage 4,7:1 ; focus
+  perdu après un classement ; dialogue de signalement sans rappel du message. → `21` §8 à la clôture.
+- **L4HU-L1 à L5** (plus tard) : filtres et tri ; `lead` repliés ; poids des deux actions (fondateur) ; « Annuler »
+  dix secondes ; « Vous avez bloqué cet échange ». → `21` §8 à la clôture.
+- I-4 : fix-1 redéfinit une porte `SECURITY DEFINER` (`DROP`, `GRANT EXECUTE`) : son sha entre dans l'attestation.

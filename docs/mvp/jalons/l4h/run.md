@@ -15,5 +15,12 @@
 | 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Detections shown by type and position only, no text copy or masking; classified once in 3 outcomes; AL75 closed by typed reason, comment required for other |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | L4H-E1: number warned, sent anyway, brand sees no sign, report decided, block closes writing both sides; 8.0 s ≤ 10 s |
 | U | U.md | ux | sonnet | high | expert-ux | fait | constats UX transformés en lignes fix, validés par le fondateur |
+| fix-1 | fix-1.md | fix | opus | high | expert-database | à faire | L4HU-B1, J1 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | L4HU-B1, J1, J2 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | L4HU-J4 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à faire | L4HU-J5 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-5 | fix-5.md | fix | sonnet | low | — | à valider | L4HU-J3 proposé au Lot 5 (routes bo block/lift, gestes du fil agent) ; refus : ignoré, deux lignes fix à écrire |
+| A2 | A2.md | arbitrage | sonnet | high | product-owner | à valider | L4HU-J6 : phrase propre aux liens, amende RG43 (à valider par le fondateur, ux.md) |
+| fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | à valider | L4HU-J6 : texte et cas arrêtés par A2 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
