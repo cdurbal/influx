@@ -19,15 +19,25 @@ import {
   AGENTS_LIST_CLASSES,
   BACK_LINK_CLASSES,
   CONTEXT_CLASSES,
+  CONTEXT_COLUMN_CLASSES,
+  CONTEXT_FOLD_BODY_CLASSES,
+  CONTEXT_FOLD_CLASSES,
+  CONTEXT_SUMMARY_CLASSES,
   CONTEXT_TITLE_CLASSES,
   THREAD_CLASSES,
+  THREAD_COLUMN_CLASSES,
   THREAD_GRID_CLASSES,
   THREAD_HEAD_CLASSES,
   THREAD_PARTIES_CLASSES,
+  THREAD_TITLE_ROW_CLASSES,
   THREAD_TITLE_CLASSES,
 } from "./agent-conversations-classes";
 import { AGENT_CONVERSATIONS_LIST, POLL_MS } from "./agent-conversations-view";
-import { composerAvailabilityOf, draftFlagsOf } from "./agent-composer-view";
+import {
+  composerAvailabilityOf,
+  draftFlagsOf,
+  spaceAnnouncementOf,
+} from "./agent-composer-view";
 import {
   agentNamesOf,
   contextOf,
@@ -49,7 +59,8 @@ import { useMe } from "./Shell";
 import { ThreadGestures } from "./ThreadGestures";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
-import { ChevronLeftIcon } from "./ui/icons";
+import { ChevronLeftIcon, LockIcon } from "./ui/icons";
+import { useAnnouncer } from "./ui/Announcer";
 import { PropertyList } from "./ui/PropertyList";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { Skeleton } from "./ui/Skeleton";
@@ -119,40 +130,63 @@ export function AgentThreadScreen({
   );
 }
 
-function ThreadContext({ frame }: { frame: AgentConversationFrame }) {
+/**
+ * The properties of the thread. From `bo-wide` it is a column beside the thread (an `aside`); below, the same
+ * properties are folded under the head (`folded`), so that the thread keeps the width (L4G-fix-1 J1).
+ */
+function ThreadContext({
+  frame,
+  folded,
+}: {
+  frame: AgentConversationFrame;
+  folded: boolean;
+}) {
   const names = agentNamesOf(frame);
+  const list = (
+    <PropertyList
+      size="sm"
+      labelWidth="compact"
+      items={[
+        ...contextOf(frame),
+        {
+          label: t.context.agents,
+          value:
+            names.length === 0 ? (
+              t.context.noAgent
+            ) : (
+              <ul className={AGENTS_LIST_CLASSES}>
+                {names.map((name, index) => (
+                  <li key={name}>
+                    {index === 0 && frame.ownerAgentFirstName !== null
+                      ? `${name} (${t.context.owner.toLowerCase()})`
+                      : name}
+                  </li>
+                ))}
+              </ul>
+            ),
+        },
+      ]}
+    />
+  );
+  if (folded) {
+    return (
+      <details className={CONTEXT_FOLD_CLASSES} data-thread-context-fold="">
+        <summary className={CONTEXT_SUMMARY_CLASSES}>{t.context.title}</summary>
+        <div className={CONTEXT_FOLD_BODY_CLASSES}>{list}</div>
+      </details>
+    );
+  }
   return (
-    <aside aria-label={t.context.label} className={CONTEXT_CLASSES}>
-      <h2 className={CONTEXT_TITLE_CLASSES}>{t.context.title}</h2>
-      <PropertyList
-        size="sm"
-        labelWidth="compact"
-        items={[
-          ...contextOf(frame),
-          {
-            label: t.context.agents,
-            value:
-              names.length === 0 ? (
-                t.context.noAgent
-              ) : (
-                <ul className={AGENTS_LIST_CLASSES}>
-                  {names.map((name, index) => (
-                    <li key={name}>
-                      {index === 0 && frame.ownerAgentFirstName !== null
-                        ? `${name} (${t.context.owner.toLowerCase()})`
-                        : name}
-                    </li>
-                  ))}
-                </ul>
-              ),
-          },
-        ]}
-      />
-    </aside>
+    <div className={CONTEXT_COLUMN_CLASSES}>
+      <aside aria-label={t.context.label} className={CONTEXT_CLASSES}>
+        <h2 className={CONTEXT_TITLE_CLASSES}>{t.context.title}</h2>
+        {list}
+      </aside>
+    </div>
   );
 }
 
-/** The head, the body of the thread and the column of context. */
+/** The head, the body of the thread and the context (beside it from `bo-wide`, folded under the head below). */
 function ThreadFrame({
   frame,
   gestures,
@@ -165,21 +199,25 @@ function ThreadFrame({
   const head = headerOf(frame);
   return (
     <div className={THREAD_GRID_CLASSES}>
-      <div className={THREAD_CLASSES}>
+      <div className={THREAD_COLUMN_CLASSES}>
         <BackLink />
         <div className={THREAD_HEAD_CLASSES}>
-          <h2 className={THREAD_TITLE_CLASSES}>{head.title}</h2>
-          <p className={THREAD_PARTIES_CLASSES}>{head.parties}</p>
-          <div>
+          <div className={THREAD_TITLE_ROW_CLASSES}>
+            <h2 className={THREAD_TITLE_CLASSES}>{head.title}</h2>
             <StatusBadge tone={stateToneOf(frame.state)}>
               {messages.agentConversations.row.states[frame.state]}
             </StatusBadge>
           </div>
+          <p className={THREAD_PARTIES_CLASSES}>
+            <span>{head.parties}</span>
+            {head.followedBy === null ? null : <span>{head.followedBy}</span>}
+          </p>
         </div>
+        <ThreadContext frame={frame} folded />
         {gestures}
         {children}
       </div>
-      <ThreadContext frame={frame} />
+      <ThreadContext frame={frame} folded={false} />
     </div>
   );
 }
@@ -246,6 +284,7 @@ function ThreadSpaces({
   onChanged: () => void;
 }) {
   const me = useMe();
+  const announce = useAnnouncer();
   const panelId = useId();
   const [opened, setOpened] = useState<MessageChannel | null>(initialSpace);
   const readActivity = useCallback(
@@ -291,9 +330,19 @@ function ThreadSpaces({
         options={tabsOf(activity, draftFlagsOf(memory.drafts)).map((tab) => ({
           ...tab,
           controls: panelId,
+          icon: tab.isPrivate ? (
+            <LockIcon
+              aria-hidden="true"
+              className="size-(--size-icon-sm) shrink-0"
+            />
+          ) : undefined,
         }))}
         onChange={(value) => {
           if (isSpace(value)) {
+            if (value !== space) {
+              // 20 §7.8: the change of space is said, with who reads what is written there.
+              announce(spaceAnnouncementOf(value, frame, availability.open));
+            }
             setOpened(value);
           }
         }}

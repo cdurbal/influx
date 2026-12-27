@@ -17,7 +17,7 @@ import {
   CHECK_INPUT_CLASSES,
   CHECK_ROW_CLASSES,
   CHOICES_CLASSES,
-  CONVERSATIONS_GRID_CLASSES,
+  conversationsGridClasses,
   GROUP_CLASSES,
   GROUP_TITLE_CLASSES,
   HINT_CLASSES,
@@ -71,8 +71,13 @@ export function AgentConversationsFrame({ children }: { children: ReactNode }) {
   const open = threadOfPath(pathname);
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} />
-      <div className={CONVERSATIONS_GRID_CLASSES}>
+      {/* With a thread open the head gives its height to the thread from lg (J2): still the one h1, read, not drawn. */}
+      <PageHeader
+        title={t.title}
+        lead={t.lead}
+        className={open === null ? undefined : "lg:sr-only"}
+      />
+      <div className={conversationsGridClasses(open !== null)}>
         <AgentConversationsList currentId={open?.id ?? null} />
         <div className={centreColumnClasses(open !== null)}>{children}</div>
       </div>

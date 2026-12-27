@@ -23,7 +23,11 @@ import {
   loggedWords,
   mergeEarlier,
   mergeLatest,
+  newsWords,
   NO_MESSAGES,
+  isAtBottom,
+  scrollPlanOf,
+  snapshotOf,
   openingSpaceOf,
   stateBandOf,
   stateToneOf,
@@ -109,9 +113,21 @@ function message(over: Partial<AgentThreadMessage> = {}): AgentThreadMessage {
 describe("L4G-07: the three tabs", () => {
   it("lists them in the order of the selector, a number only where a message waits", () => {
     expect(tabsOf(activity([0, 3, 1]))).toEqual([
-      { value: "advertiser_private", label: "Marque" },
-      { value: "common", label: "À trois", count: 3 },
-      { value: "creator_private", label: "Créateur", count: 1 },
+      { value: "advertiser_private", label: "Marque", isPrivate: true },
+      {
+        value: "common",
+        label: "À trois",
+        count: 3,
+        countWords: "3 non lus",
+        isPrivate: false,
+      },
+      {
+        value: "creator_private",
+        label: "Créateur",
+        count: 1,
+        countWords: "1 non lu",
+        isPrivate: true,
+      },
     ]);
   });
 
@@ -383,8 +399,12 @@ describe("L4G-07: the notices, the band and the context", () => {
     expect(headerOf(frame())).toEqual({
       title: "MER-0042 · Conversation",
       parties: "Maison Dupont · Créateur 1234",
+      followedBy: "Suivi par : Alice, Lina",
     });
     expect(headerOf(frame({ reference: null })).title).toBe("Conversation");
+    expect(
+      headerOf(frame({ ownerAgentFirstName: null, agents: [] })).followedBy,
+    ).toBeNull();
   });
 
   it("flags a tab with a draft only where a text is held, the others unchanged (L4G-08)", () => {
@@ -417,5 +437,61 @@ describe("L4G-07: the notices, the band and the context", () => {
       "motif « contrôle qualité »",
     );
     expect(loggedWords("Alice", at)).toContain("motif « suivi de l’affaire »");
+  });
+});
+
+describe("L4G-fix-1 J3: the scroll of the messages never jumps without the agent", () => {
+  const ids = (list: string[]) =>
+    snapshotOf(list.map((messageId) => ({ messageId })));
+
+  it("goes to the foot at the first draw and stays when nothing changed", () => {
+    expect(scrollPlanOf(null, ids(["a", "b"]), true, false)).toEqual({
+      action: "bottom",
+    });
+    expect(scrollPlanOf(ids([]), ids(["a"]), false, false)).toEqual({
+      action: "bottom",
+    });
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["a", "b"]), false, false),
+    ).toEqual({ action: "stay" });
+    expect(scrollPlanOf(ids(["a"]), ids([]), true, false)).toEqual({
+      action: "stay",
+    });
+  });
+
+  it("keeps the position when older messages come in at the head", () => {
+    expect(
+      scrollPlanOf(ids(["c", "d"]), ids(["a", "b", "c", "d"]), false, false),
+    ).toEqual({ action: "keep-position" });
+    expect(
+      scrollPlanOf(ids(["c", "d"]), ids(["a", "b", "c", "d"]), true, false),
+    ).toEqual({ action: "keep-position" });
+  });
+
+  it("follows the news at the tail only from the foot, or when the agent wrote it; else counts it", () => {
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["a", "b", "c"]), true, false),
+    ).toEqual({ action: "bottom" });
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["a", "b", "c"]), false, true),
+    ).toEqual({ action: "bottom" });
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["a", "b", "c"]), false, false),
+    ).toEqual({ action: "news", added: 1 });
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["a", "b", "c", "d"]), false, false),
+    ).toEqual({ action: "news", added: 2 });
+    // A page that replaces the held ones (a long absence) is news too, never a jump.
+    expect(
+      scrollPlanOf(ids(["a", "b"]), ids(["x", "y", "z"]), false, false),
+    ).toEqual({ action: "news", added: 1 });
+  });
+
+  it("calls « at the bottom » within about a line, and words the counter", () => {
+    expect(isAtBottom(576, 400, 1000)).toBe(true);
+    expect(isAtBottom(600, 400, 1000)).toBe(true);
+    expect(isAtBottom(500, 400, 1000)).toBe(false);
+    expect(newsWords(1)).toBe("1 nouveau message ↓");
+    expect(newsWords(3)).toBe("3 nouveaux messages ↓");
   });
 });

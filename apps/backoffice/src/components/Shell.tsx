@@ -58,6 +58,7 @@ import {
   useShellShortcuts,
   type ScreenKeys,
 } from "./BoShortcuts";
+import { threadOfPath } from "./agent-conversations-view";
 import { ErrorNotice } from "./ErrorNotice";
 import { AnnouncerProvider } from "./ui/Announcer";
 import { Button } from "./ui/Button";
@@ -79,7 +80,7 @@ import {
   FOOT_KEY_CLASSES,
   FRAME_CLASSES,
   IDENTITY_CLASSES,
-  MAIN_CLASSES,
+  mainClasses,
   PRODUCT_CLASSES,
   RAIL_CLASSES,
   RAIL_FOOT_CLASSES,
@@ -478,7 +479,7 @@ function Frame({
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className={MAIN_CLASSES}
+          className={mainClasses(threadOfPath(pathname) !== null)}
           onInput={() => setTyped(true)}
         >
           <BoCrumbs

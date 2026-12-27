@@ -19,7 +19,9 @@ import {
 import {
   bodiesOf,
   removeConversationsOf,
+  say,
   seedConversation,
+  type SeededMessage,
 } from "./support/conversations";
 import { removeIntroductionsOf } from "./support/introductions";
 import { expect, test } from "./support/journey";
@@ -29,6 +31,16 @@ import { withSql } from "./support/verification-cycle";
 
 const L = bo.agentConversations;
 const T = bo.agentThread;
+
+/** Below `bo-wide` (1 536 px) the context is folded under the head: open it, then read it (L4G-fix-1 J1). */
+async function openContext(page: Page) {
+  await expect(
+    page.getByRole("complementary", { name: bo.agentThread.context.label }),
+  ).toHaveCount(0);
+  const fold = page.locator("details[data-thread-context-fold]");
+  await fold.locator("summary").click();
+  return fold;
+}
 
 const accounts: string[] = [];
 const introductions: string[] = [];
@@ -174,7 +186,8 @@ test("L4G-S1, L4G-07: the list shows the unread messages of each space and no ex
     await expect(page.getByText(bo.readingGate.title)).toHaveCount(0);
     expect(reads).toEqual(["advertiser_private"]);
     // The context column names the parties, the reference and the agents.
-    const context = page.getByRole("complementary", { name: T.context.label });
+    // At 1 440 px the context is folded under the head (L4G-fix-1 J1): the column only comes from `bo-wide`.
+    const context = await openContext(page);
     await expect(context).toContainText(thread.reference);
     await expect(context).toContainText("Alice");
     await expectNoAxeViolation(page, "L4G-S1 thread");
@@ -227,6 +240,7 @@ async function seedParties(
   browser: Browser,
   agentName: string,
   withMessages = true,
+  custom?: readonly SeededMessage[],
 ) {
   const brandContext = await browser.newContext();
   const creatorContext = await browser.newContext();
@@ -252,15 +266,16 @@ async function seedParties(
     };
     const thread = await seedConversation(
       parties,
-      withMessages
-        ? [
-            {
-              author: "advertiser",
-              channel: "advertiser_private",
-              seconds: -60,
-            },
-          ]
-        : [],
+      custom ??
+        (withMessages
+          ? [
+              {
+                author: "advertiser",
+                channel: "advertiser_private",
+                seconds: -60,
+              },
+            ]
+          : []),
     );
     introductions.push(thread.introductionId);
     return { parties, thread };
@@ -485,7 +500,7 @@ test("L4G-S2, L4G-08: an administrator who does not take part meets the door of 
       .getByRole("radio", { name: G.reasons.addAgent.continuite_de_service })
       .check();
     await panel.getByRole("button", { name: G.buttons.addAgent }).click();
-    const context = page.getByRole("complementary", { name: T.context.label });
+    const context = await openContext(page);
     await expect(context).toContainText("Marcelin");
     expectNoPrice(await page.locator("body").innerText(), "L4G-S2 gate");
   } finally {
@@ -609,4 +624,153 @@ test("L4G-S3, L4G-09: the reads of a thread appear in the journal with their rea
   } finally {
     await agentContext.close();
   }
+});
+
+test("L4G-fix-1 J1 to J5: the thread keeps its width at 1 024, 1 280 and 1 440 px, its writing zone stays in view with 30 messages, the scroll never jumps, the change of space is said, the aparté is told by a padlock and a frame (20 §7.4, §7.5, §7.8)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const many: SeededMessage[] = Array.from({ length: 30 }, (_, index) => ({
+    author:
+      index % 3 === 0 ? "agent" : index % 2 === 0 ? "creator" : "advertiser",
+    channel: "common",
+    seconds: -3_000 + index * 10,
+  }));
+  const { parties, thread } = await seedParties(
+    page,
+    browser,
+    "Alice",
+    true,
+    many,
+  );
+  const C = bo.agentComposer;
+  const url = `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`;
+  const widths: Record<number, number> = {};
+  for (const [width, minimum] of [
+    [1024, 650],
+    [1280, 600],
+    [1440, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(url);
+    const panel = page.getByRole("tabpanel");
+    await expect(panel).toBeVisible();
+    const box = await panel.boundingBox();
+    widths[width] = Math.round(box?.width ?? 0);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(minimum);
+    // J2: with 30 messages the writing zone stays in the window, the messages scroll in their own region, at the foot.
+    const field = page.getByRole("textbox", {
+      name: C.label(L.spaces.common),
+    });
+    await expect(field).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole("button", { name: C.send.common, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+    const region = page.getByRole("region", {
+      name: T.messagesLabel(L.spaces.common),
+    });
+    const metrics = await region.evaluate((element) => ({
+      scrollable: element.scrollHeight > element.clientHeight,
+      gap: element.scrollHeight - element.scrollTop - element.clientHeight,
+    }));
+    expect(metrics.scrollable).toBe(true);
+    expect(metrics.gap).toBeLessThanOrEqual(24);
+    // The head keeps what the folded context hides: the reference, the state and the agents.
+    await expect(
+      page.getByRole("heading", { name: new RegExp(thread.reference) }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(T.header.followedBy("Alice"), { exact: true }),
+    ).toBeVisible();
+    // J1: no column of context below `bo-wide`; the fold is there, closed.
+    await expect(
+      page.getByRole("complementary", { name: T.context.label }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator("details[data-thread-context-fold]"),
+    ).toBeVisible();
+    // No horizontal scroll of the page.
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  }
+  expect(widths[1440]).toBeGreaterThan(widths[1280] ?? 0);
+
+  // From `bo-wide` the context is a column beside the thread and the fold is gone.
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect(
+    page.getByRole("complementary", { name: T.context.label }),
+  ).toBeVisible();
+  await expect(page.locator("details[data-thread-context-fold]")).toBeHidden();
+
+  // J3: the agent reads higher up; a message arrives (the poll of 5 s): the view stays, a counter says it.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const region = page.getByRole("region", {
+    name: T.messagesLabel(L.spaces.common),
+  });
+  await expect(region).toBeVisible();
+  await region.evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await expect.poll(() => region.evaluate((e) => e.scrollTop)).toBe(0);
+  await say(parties, thread.conversationId, {
+    author: "creator",
+    channel: "common",
+    seconds: 0,
+  });
+  const news = page.locator("[data-thread-news]");
+  await expect(news).toHaveText(T.newMessages(1), { timeout: 20_000 });
+  expect(await region.evaluate((element) => element.scrollTop)).toBe(0);
+  await news.click();
+  await expect(news).toHaveCount(0);
+  expect(
+    await region.evaluate(
+      (element) =>
+        element.scrollHeight - element.scrollTop - element.clientHeight,
+    ),
+  ).toBeLessThanOrEqual(24);
+
+  // J4: the change of space is announced with who reads; the tabs carry their unread count in their name.
+  const tabs = page.getByRole("tablist", { name: T.tabsLabel });
+  await tabs
+    .getByRole("tab", { name: new RegExp(T.tabs.creator_private) })
+    .click();
+  await expect(page.locator("[data-announcer]")).toContainText(
+    `Vous écrivez maintenant dans l’espace ${L.spaces.creator_private}.`,
+  );
+  await expect(page.locator("[data-announcer]")).toContainText(
+    "ne le verra pas",
+  );
+
+  // J5: the aparté has a padlock in its tab and its audience line, and its field a frame of 2 px in the private colour.
+  await expect(
+    tabs
+      .getByRole("tab", { name: new RegExp(T.tabs.creator_private) })
+      .locator("svg"),
+  ).toHaveCount(1);
+  await expect(
+    tabs.getByRole("tab", { name: new RegExp(T.tabs.common) }).locator("svg"),
+  ).toHaveCount(0);
+  const privateField = page.getByRole("textbox", {
+    name: C.label(L.spaces.creator_private),
+  });
+  expect(
+    await privateField.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.borderTopWidth, style.borderTopStyle];
+    }),
+  ).toEqual(["2px", "solid"]);
+  await tabs.getByRole("tab", { name: new RegExp(T.tabs.common) }).click();
+  const commonField = page.getByRole("textbox", {
+    name: C.label(L.spaces.common),
+  });
+  expect(
+    await commonField.evaluate(
+      (element) => getComputedStyle(element).borderTopWidth,
+    ),
+  ).toBe("1px");
 });

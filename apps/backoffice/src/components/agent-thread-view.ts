@@ -99,6 +99,10 @@ export type TabOption = {
   value: MessageChannel;
   label: string;
   count?: number;
+  /** « 3 non lus »: what a screen reader hears of the count, in the name of the tab (20 §7.8). */
+  countWords?: string;
+  /** An aparté: its tab carries the padlock (20 §7.5). */
+  isPrivate: boolean;
 };
 
 /** The three tabs in the order of the selector; a number only where a message waits. */
@@ -114,7 +118,16 @@ export function tabsOf(
       drafts?.[space] === true
         ? `${t.tabs[space]} · ${t.draftMarker}`
         : t.tabs[space];
-    return count > 0 ? { value: space, label, count } : { value: space, label };
+    const isPrivate = space !== "common";
+    return count > 0
+      ? {
+          value: space,
+          label,
+          count,
+          countWords: unreadWords(count),
+          isPrivate,
+        }
+      : { value: space, label, isPrivate };
   });
 }
 
@@ -126,6 +139,77 @@ export function isSpace(value: string): value is MessageChannel {
 /** What a screen reader hears of the unread messages of a space, which the tab shows as a number. */
 export function unreadWords(count: number): string {
   return t.unreadCount(count);
+}
+
+/** The messages of a space reduced to what the scroll needs: how many, the first and the last (J3). */
+export type ThreadSnapshot = {
+  count: number;
+  firstId: string | null;
+  lastId: string | null;
+};
+
+export function snapshotOf(
+  held: readonly Pick<AgentThreadMessage, "messageId">[],
+): ThreadSnapshot {
+  return {
+    count: held.length,
+    firstId: held[0]?.messageId ?? null,
+    lastId: held[held.length - 1]?.messageId ?? null,
+  };
+}
+
+/** How near the foot counts as « at the bottom »: about one line of text, in pixels. */
+export const BOTTOM_TOLERANCE_PX = 24;
+
+export function isAtBottom(
+  scrollTop: number,
+  clientHeight: number,
+  scrollHeight: number,
+): boolean {
+  return scrollHeight - scrollTop - clientHeight <= BOTTOM_TOLERANCE_PX;
+}
+
+/** What the view does when the messages of a space change (J3): never a jump the agent did not ask for. */
+export type ScrollPlan =
+  | { action: "stay" }
+  | { action: "bottom" }
+  | { action: "keep-position" }
+  | { action: "news"; added: number };
+
+/**
+ * First draw: the foot. Messages added at the head (« Messages plus anciens »): the position is kept. Messages added at
+ * the tail: the foot if the agent was there or wrote the last one himself, otherwise the position stays and the news is
+ * counted for « n nouveaux messages ↓ ».
+ */
+export function scrollPlanOf(
+  before: ThreadSnapshot | null,
+  after: ThreadSnapshot,
+  wasAtBottom: boolean,
+  lastIsOwn: boolean,
+): ScrollPlan {
+  if (after.count === 0) {
+    return { action: "stay" };
+  }
+  if (before === null || before.count === 0) {
+    return { action: "bottom" };
+  }
+  const tailMoved = after.lastId !== before.lastId;
+  const headMoved = after.firstId !== before.firstId;
+  if (!tailMoved && !headMoved) {
+    return { action: "stay" };
+  }
+  if (headMoved && !tailMoved) {
+    return { action: "keep-position" };
+  }
+  if (wasAtBottom || lastIsOwn) {
+    return { action: "bottom" };
+  }
+  return { action: "news", added: Math.max(1, after.count - before.count) };
+}
+
+/** « 1 nouveau message ↓ »: the button that brings the agent to the foot. */
+export function newsWords(count: number): string {
+  return t.newMessages(count);
 }
 
 /** Who reads a space, in one sentence (20 §7.5): the common thread by the two parties, an aparté by one only. */
@@ -516,12 +600,17 @@ export function agentNamesOf(
 export function headerOf(frame: AgentConversationFrame): {
   title: string;
   parties: string;
+  /** « Suivi par : Alice, Bruno », or null when no agent is named: the head keeps it when the context is folded. */
+  followedBy: string | null;
 } {
   const { brand, creator } = partiesOf(frame);
   const reference = wordsOrNull(frame.reference);
+  const names = agentNamesOf(frame);
   return {
     title:
       reference === null ? t.header.noReference : t.header.title(reference),
     parties: t.header.parties(brand, creator),
+    followedBy:
+      names.length === 0 ? null : t.header.followedBy(names.join(", ")),
   };
 }

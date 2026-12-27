@@ -19,6 +19,7 @@ import {
   refusalOf,
   refusalTextOf,
   sendWordsOf,
+  spaceAnnouncementOf,
   staleFrameRefusal,
 } from "../src/components/agent-composer-view";
 
@@ -198,5 +199,19 @@ describe("agent composer view", () => {
       open: false,
       words: "La conversation n’accepte plus de message.",
     });
+  });
+});
+
+describe("L4G-fix-1 J4: the change of space is said", () => {
+  it("names the space and its readers when writing is open there, the space alone when it is not", () => {
+    expect(spaceAnnouncementOf("creator_private", named, true)).toBe(
+      "Vous écrivez maintenant dans l’espace Créateur. Envoyé à Créateur 1234 seulement. Maison Dupont ne le verra pas.",
+    );
+    expect(spaceAnnouncementOf("common", named, true)).toContain(
+      "Lu par Maison Dupont, Créateur 1234 et Alice (INFLUXX).",
+    );
+    expect(spaceAnnouncementOf("advertiser_private", named, false)).toBe(
+      "Espace Marque.",
+    );
   });
 });

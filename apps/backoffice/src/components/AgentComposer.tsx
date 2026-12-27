@@ -29,6 +29,7 @@ import {
   COMPOSER_FOOT_CLASSES,
   COMPOSER_HINT_CLASSES,
   COMPOSER_ICON_CLASSES,
+  PRIVATE_FIELD_CLASSES,
   composerCounterClasses,
 } from "./agent-conversations-classes";
 import { ErrorNotice } from "./ErrorNotice";
@@ -92,7 +93,11 @@ export function AgentComposer({
         placeholder={placeholderOf(space, frame)}
         value={draft.text}
         rows={3}
-        className={memberTextAreaClasses(false)}
+        className={
+          space === "common"
+            ? memberTextAreaClasses(false)
+            : PRIVATE_FIELD_CLASSES
+        }
         onChange={(event) =>
           onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
         }

@@ -267,8 +267,17 @@ export const CRUMB_LINK_CLASSES =
  * (a table region at Tab): taller than the zone with that margin, it would never be brought into view
  * (EC-RUC-fix-1-2).
  */
-export const MAIN_CLASSES = cn(
-  "flex min-h-(--size-header-glow) w-full max-w-(--container-max) flex-col gap-5",
-  "bg-header-glow bg-no-repeat px-page-gutter py-6",
-  "lg:*:not-focus:scroll-mt-(--size-bo-zone-h)",
-);
+export function mainClasses(workSurface: boolean): string {
+  return cn(
+    "flex min-h-(--size-header-glow) w-full flex-col gap-5",
+    // A thread of « Conversations » is a work surface, not a page (L4G-fix-1 J1, J2): no ceiling on its width, and from
+    // lg it is as high as the work zone, so that its columns fill it and the writing zone stays in view.
+    workSurface
+      ? "max-w-none lg:h-(--size-bo-zone-h)"
+      : "max-w-(--container-max)",
+    "bg-header-glow bg-no-repeat px-page-gutter py-6",
+    "lg:*:not-focus:scroll-mt-(--size-bo-zone-h)",
+  );
+}
+
+export const MAIN_CLASSES = mainClasses(false);

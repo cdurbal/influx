@@ -6643,6 +6643,13 @@ export const messages = {
       creator_private: "Créateur",
     },
     unreadCount: (count: number) => `${count} non lu${count > 1 ? "s" : ""}`,
+    /** The button over the foot of the messages when news came while the agent read higher up (L4G-fix-1 J3). */
+    newMessages: (count: number) =>
+      count === 1 ? "1 nouveau message ↓" : `${count} nouveaux messages ↓`,
+    /** Said at each change of space (20 §7.8): the space, then who reads what the agent writes there. */
+    switchedTo: (space: string, readers: string) =>
+      `Vous écrivez maintenant dans l’espace ${space}. ${readers}`,
+    switchedToReadOnly: (space: string) => `Espace ${space}.`,
     unknownBrand: "la marque",
     unknownCreator: "le créateur",
     header: {
@@ -6651,6 +6658,7 @@ export const messages = {
       parties: (brand: string, creator: string) => `${brand} · ${creator}`,
       owner: (name: string) => `INFLUXX ${name}`,
       you: " (vous)",
+      followedBy: (names: string) => `Suivi par : ${names}`,
     },
     logged: (name: string, date: string) =>
       `Lecture enregistrée : ${name}, motif « suivi de l’affaire », ${date}.`,

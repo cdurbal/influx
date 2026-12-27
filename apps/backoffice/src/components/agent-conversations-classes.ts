@@ -8,26 +8,62 @@ const RING_CLASSES = cn(
   "focus-visible:outline-offset-(--focus-ring-offset)",
 );
 
-/** The list, then the rest, from `xl`. Below, one column at a time (D58). */
-export const CONVERSATIONS_GRID_CLASSES = cn(
-  "grid min-w-0 grid-cols-1 items-start gap-6",
-  "xl:grid-cols-(--grid-bo-identified)",
+/**
+ * The list, then the rest, from `xl`. Below, one column at a time (D58). With a thread open, from `lg` the grid takes
+ * what is left of the work zone under the head (one row of that height), so that the thread fills the zone and its
+ * writing zone stays in view (L4G-fix-1 J2).
+ */
+export function conversationsGridClasses(threadOpen: boolean): string {
+  return cn(
+    "grid min-w-0 grid-cols-1 gap-6",
+    "xl:grid-cols-(--grid-bo-identified)",
+    threadOpen
+      ? "items-start lg:min-h-0 lg:flex-1 lg:grid-rows-1 lg:items-stretch"
+      : "items-start",
+  );
+}
+
+/** The thread; from `bo-wide` its context is a column beside it (J1), below it folds under the head. */
+export const THREAD_GRID_CLASSES = cn(
+  "grid min-h-0 min-w-0 grid-cols-1 items-start gap-6",
+  "lg:h-full lg:grid-rows-1 lg:items-stretch",
+  "bo-wide:grid-cols-(--grid-bo-panel)",
 );
 
-/** The thread and its context. */
-export const THREAD_GRID_CLASSES = cn(
-  "grid min-w-0 grid-cols-1 items-start gap-6",
-  "xl:grid-cols-(--grid-bo-panel)",
+/** The column of the thread: the head and the spaces fixed, the panel of the space taking the rest of the height. */
+export const THREAD_COLUMN_CLASSES =
+  "flex min-h-0 min-w-0 flex-col gap-3 lg:h-full";
+
+/** The context beside the thread: shown from `bo-wide` only (a wrapper, so that no display class fights another). */
+export const CONTEXT_COLUMN_CLASSES = "hidden self-start bo-wide:block";
+
+/** The context folded under the head, below `bo-wide`. */
+export const CONTEXT_FOLD_CLASSES = cn(
+  "min-w-0 rounded-md bo-wide:hidden",
+  "border-(length:--border-width-thin) border-border-default bg-surface-card",
 );
+
+export const CONTEXT_SUMMARY_CLASSES = cn(
+  "cursor-pointer rounded-md px-4 py-3 text-sm font-semibold text-text-primary",
+  RING_CLASSES,
+);
+
+export const CONTEXT_FOLD_BODY_CLASSES = "px-4 pb-4";
 
 /** The list column; hidden below `xl` when a thread is open, so that the thread takes the whole width. */
 export function listColumnClasses(threadOpen: boolean): string {
-  return cn("flex min-w-0 flex-col gap-4", threadOpen && "max-xl:hidden");
+  return cn(
+    "flex min-w-0 flex-col gap-4",
+    threadOpen && "max-xl:hidden xl:min-h-0 xl:overflow-y-auto",
+  );
 }
 
 /** The centre of the grid: the thread or the placeholder; hidden below `xl` while no thread is open. */
 export function centreColumnClasses(threadOpen: boolean): string {
-  return cn("flex min-w-0 flex-col gap-4", !threadOpen && "max-xl:hidden");
+  return cn(
+    "flex min-w-0 flex-col gap-4",
+    threadOpen ? "lg:min-h-0" : "max-xl:hidden",
+  );
 }
 
 /** The tools above the list: the search and the choices. */
@@ -107,7 +143,12 @@ export const THREAD_HEAD_CLASSES = "flex min-w-0 flex-col gap-1";
 export const THREAD_TITLE_CLASSES =
   "text-title-section font-display font-bold text-text-primary break-words";
 
-export const THREAD_PARTIES_CLASSES = "text-sm text-text-secondary break-words";
+export const THREAD_TITLE_ROW_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-1";
+
+/** The parties and, beside them, who follows the thread: one line while it fits. */
+export const THREAD_PARTIES_CLASSES =
+  "flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary break-words";
 
 export const BACK_LINK_CLASSES = cn(
   "inline-flex w-fit items-center gap-1 text-sm font-semibold text-text-brand xl:hidden",
@@ -115,12 +156,12 @@ export const BACK_LINK_CLASSES = cn(
   RING_CLASSES,
 );
 
-/** The panel of a space: a column that scrolls past a height, the private ones on their own ground (D112). */
+/** The panel of a space: a column that takes the height left by the head; its messages scroll, its notices and its writing zone stay (J2); the private ones on their own ground (D112). */
 export function panelClasses(
   channel: "common" | "advertiser_private" | "creator_private",
 ): string {
   return cn(
-    "flex min-w-0 flex-col gap-3 rounded-md p-4",
+    "flex min-h-0 min-w-0 flex-col gap-3 rounded-md p-4 lg:flex-1",
     "border-(length:--border-width-thin)",
     channel === "common"
       ? "border-border-default bg-surface-card"
@@ -130,10 +171,38 @@ export function panelClasses(
 
 export const AUDIENCE_CLASSES = "text-sm text-text-secondary";
 
+/** The sentence of an empty space: it takes the height, so that the writing zone stays at the bottom. */
+export const EMPTY_SPACE_CLASSES = cn(AUDIENCE_CLASSES, "flex-1");
+
+/** The audience line of an aparté carries its padlock (20 §7.5): the icon and the sentence side by side. */
+export const AUDIENCE_PRIVATE_CLASSES = cn(
+  AUDIENCE_CLASSES,
+  "inline-flex items-start gap-2",
+);
+
+/** The messages: from `lg` they take the height left (the zone is bounded); below, a viewport at most. */
 export const MESSAGES_CLASSES = cn(
-  "flex max-h-(--size-bo-panel-max-h) min-h-0 flex-col gap-3 overflow-y-auto",
+  "flex min-h-0 flex-col gap-3 overflow-y-auto max-lg:max-h-dvh lg:min-h-(--size-bo-thumb-min) lg:flex-1",
   RING_CLASSES,
 );
+
+/** The messages and the counter of the news below them. */
+export const MESSAGES_FRAME_CLASSES =
+  "relative flex min-h-0 min-w-0 flex-col gap-2 lg:flex-1";
+
+/** « 1 nouveau message ↓ »: a button over the foot of the messages, a word and an arrow, never the colour alone. */
+export const NEWS_BUTTON_CLASSES = cn(
+  "absolute bottom-3 left-1/2 -translate-x-1/2 rounded-pill px-4 py-2",
+  "border-(length:--border-width-thin) border-border-strong bg-surface-raised text-sm font-semibold text-text-primary",
+  "hover:bg-surface-hover",
+  RING_CLASSES,
+);
+
+/** The writing zone, or the sentence that closes it: pinned under the messages. */
+export const PINNED_CLASSES = "shrink-0";
+
+/** The announcement of the space: read, never seen. */
+export const ANNOUNCE_CLASSES = "sr-only";
 
 export const DAY_CLASSES =
   "self-center text-xs font-semibold text-text-secondary";
@@ -182,6 +251,26 @@ export const AGENTS_LIST_CLASSES =
 export const CENTRE_PLACEHOLDER_CLASSES = "flex min-w-0 flex-col max-xl:hidden";
 
 // ------------------------------------------------------------------ the writing zone, the gestures and the gate (L4G-08)
+
+// What the thicker frame takes from the inside of the field is given back to its padding, so that the text does not
+// move between the spaces (PT1). Plain strings: the lint forbids `[` inside `cn()` (CA22).
+const PRIVATE_FIELD_INSET_X =
+  "px-[calc(var(--spacing-2)-var(--border-width-thick)+var(--border-width-thin))]";
+const PRIVATE_FIELD_INSET_Y =
+  "py-[calc(var(--spacing-2)-var(--border-width-thick)+var(--border-width-thin))]";
+
+/**
+ * The field of an aparté (20 §7.5, L4G-fix-1 J5): the same field in a frame of 2 px in `chat-private-border`, the shape
+ * that survives a cropped capture; the colour only reinforces it.
+ */
+export const PRIVATE_FIELD_CLASSES = cn(
+  "min-h-(--size-input) w-full rounded-md",
+  PRIVATE_FIELD_INSET_X,
+  PRIVATE_FIELD_INSET_Y,
+  "bg-surface-page text-sm text-text-primary transition-colors",
+  "border-(length:--border-width-thick) border-chat-private-border",
+  "disabled:bg-surface-raised disabled:text-text-secondary",
+);
 
 /** The writing zone of a space: a quiet block under the messages. */
 export const COMPOSER_CLASSES = "flex min-w-0 flex-col gap-2";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/components/ui/class-names";
 import {
   SEGMENT_COUNT_CLASSES,
@@ -23,6 +23,10 @@ type SegmentedOption = {
   href?: string;
   /** `tabs`: the id of the panel the tab shows. */
   controls?: string;
+  /** `tabs`: a mark drawn before the text (a padlock), decorative: the text says the same. */
+  icon?: ReactNode;
+  /** `tabs`: what a screen reader hears of the count (« 3 non lus »), added to the name of the tab. */
+  countWords?: string;
 };
 
 type SegmentedCommon = {
@@ -172,11 +176,17 @@ function TabSegments({
           id={`${base}-tab-${option.value}`}
           aria-selected={option.value === value}
           aria-controls={option.controls}
+          aria-label={
+            option.countWords === undefined
+              ? undefined
+              : `${option.label}, ${option.countWords}`
+          }
           tabIndex={index === stop ? 0 : -1}
           onClick={() => onChange(option.value)}
           onKeyDown={move}
           className={segmentClasses("tabs", option.value === value)}
         >
+          {option.icon}
           {option.label}
           <Count count={option.count} />
         </button>

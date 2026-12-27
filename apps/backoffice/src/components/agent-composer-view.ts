@@ -203,6 +203,21 @@ export function composerAudienceOf(
   return t.audience.private(to, other);
 }
 
+/**
+ * What a screen reader hears when the agent changes space (20 §7.8): the space and, when writing is open there, who
+ * reads what he writes. Said again at each change, whatever the space it comes back to.
+ */
+export function spaceAnnouncementOf(
+  space: MessageChannel,
+  frame: Parameters<typeof composerAudienceOf>[1],
+  writable: boolean,
+): string {
+  const name = messages.agentConversations.spaces[space];
+  return writable
+    ? messages.agentThread.switchedTo(name, composerAudienceOf(space, frame))
+    : messages.agentThread.switchedToReadOnly(name);
+}
+
 /** The text of the button: « Envoyer » in the common space, « Envoyer à ⟨partie⟩ seulement » in an aparté. */
 export function sendWordsOf(
   space: MessageChannel,

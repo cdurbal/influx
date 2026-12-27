@@ -4,18 +4,24 @@
 // it, the notice « Lecture enregistrée », the messages in plain text with their author and their role written on each, the
 // older ones on request. The component is keyed by its channel: a space the agent has not opened is never read. The
 // reader's own messages are on the right. Every text is a text node (never markup), its line breaks kept by the style.
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import {
   AUDIENCE_CLASSES,
+  AUDIENCE_PRIVATE_CLASSES,
   BUBBLE_AUTHOR_CLASSES,
   BUBBLE_BODY_CLASSES,
   BUBBLE_HEAD_CLASSES,
   BUBBLE_ROLE_CLASSES,
   BUBBLE_TIME_CLASSES,
+  COMPOSER_ICON_CLASSES,
   DAY_CLASSES,
+  EMPTY_SPACE_CLASSES,
   MESSAGES_CLASSES,
+  MESSAGES_FRAME_CLASSES,
+  NEWS_BUTTON_CLASSES,
+  PINNED_CLASSES,
   SYSTEM_CLASSES,
   bubbleClasses,
   panelClasses,
@@ -26,17 +32,21 @@ import {
   emptyChannelWords,
   entriesOf,
   loggedWords,
+  newsWords,
   stateBandOf,
   type MessageChannel,
 } from "./agent-thread-view";
 import { reasonShortOf, type ReadAccess } from "./reading-gate-view";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
+import { LockIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
 import { Skeleton } from "./ui/Skeleton";
 import { useAgentChannel } from "./use-agent-channel";
+import { useThreadScroll } from "./use-thread-scroll";
 
 const t = messages.agentThread;
+const NO_HELD: readonly { messageId: string; author: string | null }[] = [];
 const systemLabel = `${t.system.label} : `;
 
 function systemText(text: string, time: string): string {
@@ -75,14 +85,9 @@ export function AgentThreadChannel({
     access,
     onRefused,
   });
-  const scroller = useRef<HTMLDivElement | null>(null);
-  const count = state.phase === "ready" ? state.held.messages.length : 0;
-  useEffect(() => {
-    const element = scroller.current;
-    if (element !== null) {
-      element.scrollTop = element.scrollHeight;
-    }
-  }, [count]);
+  const { scroller, news, onScroll, toBottom } = useThreadScroll(
+    state.phase === "ready" ? state.held.messages : NO_HELD,
+  );
 
   let body;
   if (state.phase === "loading") {
@@ -124,49 +129,62 @@ export function AgentThreadChannel({
           </Button>
         ) : null}
         {entries.length === 0 ? (
-          <p className={AUDIENCE_CLASSES}>
+          <p className={EMPTY_SPACE_CLASSES}>
             {emptyChannelWords(channel, frame)}
           </p>
         ) : (
-          <div
-            ref={scroller}
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable (18 §12)
-            tabIndex={0}
-            role="region"
-            aria-label={t.messagesLabel(
-              messages.agentConversations.spaces[channel],
+          <div className={MESSAGES_FRAME_CLASSES}>
+            <div
+              ref={scroller}
+              onScroll={onScroll}
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable (18 §12)
+              tabIndex={0}
+              role="region"
+              aria-label={t.messagesLabel(
+                messages.agentConversations.spaces[channel],
+              )}
+              className={MESSAGES_CLASSES}
+            >
+              {entries.map((entry) => {
+                if (entry.kind === "day") {
+                  return (
+                    <p key={entry.key} className={DAY_CLASSES}>
+                      {entry.label}
+                    </p>
+                  );
+                }
+                if (entry.kind === "system") {
+                  return (
+                    <p key={entry.key} className={SYSTEM_CLASSES}>
+                      <span className="sr-only">{systemLabel}</span>
+                      {systemText(entry.text, entry.time)}
+                    </p>
+                  );
+                }
+                return (
+                  <div key={entry.key} className={bubbleClasses(entry.side)}>
+                    <p className={BUBBLE_HEAD_CLASSES}>
+                      <span className={BUBBLE_AUTHOR_CLASSES}>
+                        {entry.author}
+                      </span>
+                      <span className={BUBBLE_ROLE_CLASSES}>{entry.role}</span>
+                      <span className={BUBBLE_TIME_CLASSES}>{entry.time}</span>
+                    </p>
+                    <p className={BUBBLE_BODY_CLASSES}>{entry.body}</p>
+                  </div>
+                );
+              })}
+            </div>
+            {news === 0 ? null : (
+              <button
+                type="button"
+                className={NEWS_BUTTON_CLASSES}
+                onClick={toBottom}
+                data-thread-news=""
+              >
+                {newsWords(news)}
+              </button>
             )}
-            className={MESSAGES_CLASSES}
-          >
-            {entries.map((entry) => {
-              if (entry.kind === "day") {
-                return (
-                  <p key={entry.key} className={DAY_CLASSES}>
-                    {entry.label}
-                  </p>
-                );
-              }
-              if (entry.kind === "system") {
-                return (
-                  <p key={entry.key} className={SYSTEM_CLASSES}>
-                    <span className="sr-only">{systemLabel}</span>
-                    {systemText(entry.text, entry.time)}
-                  </p>
-                );
-              }
-              return (
-                <div key={entry.key} className={bubbleClasses(entry.side)}>
-                  <p className={BUBBLE_HEAD_CLASSES}>
-                    <span className={BUBBLE_AUTHOR_CLASSES}>
-                      {entry.author}
-                    </span>
-                    <span className={BUBBLE_ROLE_CLASSES}>{entry.role}</span>
-                    <span className={BUBBLE_TIME_CLASSES}>{entry.time}</span>
-                  </p>
-                  <p className={BUBBLE_BODY_CLASSES}>{entry.body}</p>
-                </div>
-              );
-            })}
           </div>
         )}
       </>
@@ -180,9 +198,16 @@ export function AgentThreadChannel({
       aria-label={messages.agentConversations.spaces[channel]}
       className={panelClasses(channel)}
     >
-      <p className={AUDIENCE_CLASSES}>{audienceOf(channel, frame)}</p>
+      {channel === "common" ? (
+        <p className={AUDIENCE_CLASSES}>{audienceOf(channel, frame)}</p>
+      ) : (
+        <p className={AUDIENCE_PRIVATE_CLASSES}>
+          <LockIcon aria-hidden="true" className={COMPOSER_ICON_CLASSES} />
+          <span>{audienceOf(channel, frame)}</span>
+        </p>
+      )}
       {body}
-      {composer}
+      <div className={PINNED_CLASSES}>{composer}</div>
     </div>
   );
 }
