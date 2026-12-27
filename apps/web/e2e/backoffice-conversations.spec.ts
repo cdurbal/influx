@@ -492,3 +492,121 @@ test("L4G-S2, L4G-08: an administrator who does not take part meets the door of 
     await agentContext.close();
   }
 });
+
+test("L4G-S3, L4G-09: the reads of a thread appear in the journal with their reason, the reader's participation, the space and the screen, never a message; the ranking isolates the apartés read by a non-participant with their reason; each view says « Cette consultation est enregistrée. »; an agent reads his own lines and has no ranking (12 RG58 to RG61, RG134; 15 RG23; 17b §3.4.d)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const agentContext = await browser.newContext();
+  try {
+    const agentPage = await agentContext.newPage();
+    await agentPage.setViewportSize({ width: 1440, height: 900 });
+    const { thread } = await seedParties(agentPage, browser, "Alice");
+    const admin = await seedInternal(page, "admin", "Lou");
+    expect(admin.accountId).not.toBe("");
+    const R = bo.readingGate;
+    const J = bo.readingLog;
+    const T = bo.agentThread;
+
+    // The participant reads without a reason screen: a line with « Suivi de l'affaire » and « Oui ».
+    await agentPage.goto(
+      `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`,
+    );
+    await expect(
+      agentPage.getByRole("tablist", { name: T.tabsLabel }),
+    ).toBeVisible();
+
+    // The administrator, who does not take part, chooses a reason and reads one private space.
+    await page.goto(
+      `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`,
+    );
+    const gate = page.getByRole("region", { name: R.title });
+    await gate.getByRole("radio", { name: R.reasons.controle_qualite }).check();
+    await gate.getByRole("button", { name: R.open }).click();
+    await expect(
+      page.getByRole("tablist", { name: T.tabsLabel }),
+    ).toBeVisible();
+    // Then the brand's private space: the read the weekly review isolates.
+    const privateRead = page.waitForResponse(
+      (response) =>
+        /\/reads(\?|$)/.test(response.url()) &&
+        (response.request().postDataJSON() as { channel?: string } | null)
+          ?.channel === "advertiser_private",
+    );
+    await page
+      .getByRole("tab", { name: new RegExp(`^${T.tabs.advertiser_private}`) })
+      .click();
+    expect((await privateRead).ok()).toBe(true);
+
+    // The journal, in the rail, within the budget: the announcement first, then the lines.
+    const startedAt = Date.now();
+    await page
+      .getByRole("navigation", { name: bo.nav.label })
+      .getByRole("link", { name: bo.nav.readingLog })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(J.title);
+    await expect(page.getByText(J.recorded)).toBeVisible();
+    const table = page.getByRole("table", { name: J.table });
+    const adminRow = table
+      .getByRole("row")
+      .filter({ hasText: "Lou" })
+      .filter({ hasText: J.reasons.controle_qualite });
+    await expect(adminRow.first()).toBeVisible();
+    expect(Date.now() - startedAt).toBeLessThan(3000);
+    await expect(adminRow.first()).toContainText(bo.roles.admin);
+    await expect(adminRow.first()).toContainText(J.no);
+    await expect(adminRow.first()).toContainText("Conversations");
+    const participantRow = table
+      .getByRole("row")
+      .filter({ hasText: "Alice" })
+      .filter({ hasText: J.reasons.suivi_de_l_affaire });
+    await expect(participantRow.first()).toContainText(J.yes);
+    // The journal holds no message: the body of the seeded message is nowhere on the screen.
+    const bodies = await bodiesOf(thread.conversationId, "advertiser_private");
+    expect(bodies).not.toHaveLength(0);
+    for (const body of bodies) {
+      await expect(page.locator("main")).not.toContainText(body);
+    }
+
+    // The ranking: the announcement again, the agent by his reads, and the private spaces read outside participation.
+    await page.getByRole("radio", { name: J.rankingView }).click();
+    await expect(page.getByText(J.recorded)).toBeVisible();
+    await expect(
+      page.getByRole("table", { name: J.ranking.table }),
+    ).toContainText("Lou");
+    const aparts = page.locator("[data-reading-aparts]");
+    await expect(aparts).toContainText(J.ranking.apartsTitle);
+    await expect(aparts).toContainText("Lou");
+    await expect(aparts).toContainText(
+      J.ranking.reasonCount("Contrôle qualité", 1),
+    );
+    expectNoPrice(await page.locator("body").innerText(), "L4G-S3");
+    await expectNoAxeViolation(page, "L4G-S3 ranking");
+
+    // An agent reads his own lines only and has no ranking.
+    const agentCalls: string[] = [];
+    agentPage.on("request", (request) => {
+      if (/\/v1\/bo\/conversation-reads/.test(request.url())) {
+        agentCalls.push(request.url().replace(/^.*\/v1\/bo\//, ""));
+      }
+    });
+    await agentPage.goto(`${BACKOFFICE_ORIGIN}/registre/lectures`);
+    await expect(agentPage.getByText(J.recorded)).toBeVisible();
+    await expect(agentPage.getByText(J.leadOwn)).toBeVisible();
+    const own = agentPage.getByRole("table", { name: J.table });
+    await expect(own).toContainText("Alice");
+    await expect(own).not.toContainText("Lou");
+    await expect(
+      agentPage.getByRole("radio", { name: J.rankingView }),
+    ).toHaveCount(0);
+    expect(agentCalls.some((call) => call.includes("ranking"))).toBe(false);
+    await agentPage.goto(
+      `${BACKOFFICE_ORIGIN}/registre/lectures?vue=classement`,
+    );
+    await expect(agentPage.getByText(J.rankingForbidden)).toBeVisible();
+  } finally {
+    await agentContext.close();
+  }
+});

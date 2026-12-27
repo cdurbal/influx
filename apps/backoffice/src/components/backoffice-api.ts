@@ -267,6 +267,8 @@ import {
   agentConversationResponseSchema,
   agentGestureResponseSchema,
   agentReadResponseSchema,
+  readLogResponseSchema,
+  readRankingResponseSchema,
   type AddAgentPayload,
   type AddAgentResponse,
   type AgentConversationActivityResponse,
@@ -276,6 +278,8 @@ import {
   type AgentGestureResponse,
   type AgentReadPayload,
   type AgentReadResponse,
+  type ReadLogResponse,
+  type ReadRankingResponse,
 } from "@influx/contracts/backoffice-conversations";
 import {
   sentMessageResponseSchema,
@@ -2138,5 +2142,42 @@ export function addAgentToConversation(
     `/v1/bo/conversations/${idSegment(id)}/agents`,
     addAgentResponseSchema,
     body,
+  );
+}
+
+// --- The reading log and the weekly X4 review (12 RG58 to RG61, RG134; 15 RG23; l4g/modele.md §5, §7; L4G-09) ---------
+
+/**
+ * One page of the log of the reads, newest first: an administrator every line, an agent his own. The filters and the
+ * cursor are the API's; the consultation is itself journaled by the base (the answer says so).
+ */
+export function readConversationReads(query: {
+  agentAccountId?: string;
+  before?: string;
+}): Promise<RelayResult<ReadLogResponse>> {
+  const plain: Record<string, string> = {};
+  if (query.agentAccountId !== undefined) {
+    plain.agentAccountId = query.agentAccountId;
+  }
+  if (query.before !== undefined) {
+    plain.before = query.before;
+  }
+  return callRelay(
+    "GET",
+    "/v1/bo/conversation-reads",
+    readLogResponseSchema,
+    undefined,
+    Object.keys(plain).length === 0 ? undefined : plain,
+  );
+}
+
+/** The X4 ranking over 7 days, an administrator alone; the consultation is journaled by the base. */
+export function readConversationReadRanking(): Promise<
+  RelayResult<ReadRankingResponse>
+> {
+  return callRelay(
+    "GET",
+    "/v1/bo/conversation-reads/ranking",
+    readRankingResponseSchema,
   );
 }

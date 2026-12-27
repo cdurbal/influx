@@ -4,6 +4,7 @@
 import type { Alert } from "@influx/contracts/backoffice-actions";
 import { messages } from "@/messages/fr";
 import { INTRODUCTION_LIST } from "./introduction-queue-view";
+import { RANKING_VIEW, READING_LOG_HREF, VIEW_KEY } from "./reading-log-view";
 import { SEARCH_SETTINGS_HREF } from "./search-settings-view";
 import { TEAM_SELECTION_LIST } from "./team-selection-view";
 import { formatDateTime } from "./view-model";
@@ -56,6 +57,13 @@ export function alertLink(
         href: SEARCH_SETTINGS_HREF,
         label: messages.alert.openSearchSettings,
       };
+    case "AL13":
+      return {
+        href: `${READING_LOG_HREF}?${VIEW_KEY}=${RANKING_VIEW}`,
+        label: messages.alert.openReadRanking,
+      };
+    case "AL74":
+      return { href: READING_LOG_HREF, label: messages.alert.openReadingLog };
     default:
       return null;
   }

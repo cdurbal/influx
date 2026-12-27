@@ -152,6 +152,7 @@ export const messages = {
     accounts: "Comptes",
     conversations: "Conversations",
     agentConversations: "Mes conversations",
+    readingLog: "Journal des lectures",
     creatorSearch: "Créateurs",
     identifiedSearch: "Recherche de créateurs",
     deals: "Affaires",
@@ -610,6 +611,18 @@ export const messages = {
         `${count} mise${count > 1 ? "s" : ""} en relation hors délai depuis le seuil d’escalade : à répartir dans l’équipe.`,
       introduction_claim_orphaned: (_destination: string, count: number) =>
         `${count} prise${count > 1 ? "s" : ""} en charge de mise en relation échue${count > 1 ? "s" : ""} sans décision ni main rendue.`,
+      // AL13 (12 RG61): an agent who read many threads; nothing is blocked, the weekly review decides
+      read_volume_high: (_destination: string, count: number) =>
+        `Un agent a lu ${count} conversations distinctes en 24 heures, au-delà du seuil. Rien n’est bloqué : regardez le classement des lectures.`,
+      // AL74 (03 §5.3 X3): the nightly cross-check of the logged reads
+      read_crosscheck_gap: (_destination: string, count: number) =>
+        `Le contrôle croisé de la nuit a trouvé ${count} lecture${count > 1 ? "s" : ""} de conversation sans ligne au journal.`,
+      read_crosscheck_direct: (_destination: string, count: number) =>
+        `Le contrôle croisé de la nuit a trouvé ${count} lecture${count > 1 ? "s" : ""} directe${count > 1 ? "s" : ""} des messages, hors du journal.`,
+      read_crosscheck_reset: () =>
+        "Le contrôle croisé de la nuit n’a pas pu comparer les lectures : les statistiques de la base ont été remises à zéro.",
+      read_crosscheck_unavailable: () =>
+        "Le contrôle croisé de la nuit n’a pas pu mesurer les lectures de conversations.",
     } as Readonly<
       Record<
         string,
@@ -620,6 +633,8 @@ export const messages = {
     openTeamSelection: "Ouvrir la file",
     openIntroductionQueue: "Ouvrir la file des mises en relation",
     openSearchSettings: "Réglages de la recherche",
+    openReadRanking: "Ouvrir le classement des lectures",
+    openReadingLog: "Ouvrir le journal des lectures",
     line: (code: string, text: string, since: string | null) =>
       `Alerte ${code} — ${text}${since === null ? "" : ` (depuis le ${since})`}`,
     /**
@@ -6934,6 +6949,104 @@ export const messages = {
       commentMissing: "Le commentaire est obligatoire pour « Autre ».",
       refused:
         "Ce motif n’a pas été accepté : aucun message n’a été lu. Choisissez-en un autre.",
+    },
+  },
+  /**
+   * The journal of the reads of the conversations and the weekly X4 review (12 RG58 to RG61, RG134; 15 RG23; 17b §3.4.d;
+   * L4G-09): who read which thread, in which space, why; never a message. Each consultation is itself journaled.
+   */
+  readingLog: {
+    title: "Lectures de conversations",
+    leadAll:
+      "Toutes les lectures de conversations par les commerciaux et les administrateurs, de la plus récente à la plus ancienne.",
+    leadOwn:
+      "Vos lectures de conversations, de la plus récente à la plus ancienne. Le classement des agents est réservé aux administrateurs.",
+    recorded: "Cette consultation est enregistrée.",
+    recordedDetail:
+      "Votre nom et la date de cette consultation sont inscrits au journal ; aucun message n’y figure jamais.",
+    views: "Vues du journal",
+    logView: "Journal",
+    rankingView: "Classement sur 7 jours",
+    loading: "Chargement du journal",
+    loadingRanking: "Chargement du classement",
+    failed: "Le journal n’a pas pu être chargé.",
+    rankingFailed: "Le classement n’a pas pu être chargé.",
+    rankingForbidden:
+      "Le classement des agents est réservé aux administrateurs.",
+    retry: "Réessayer",
+    toolbar: "Filtres du journal",
+    agentFilter: "Agent",
+    allAgents: "Tous",
+    noFirstName: "Agent sans prénom",
+    empty: "Aucune lecture au journal.",
+    emptyFiltered: "Aucune lecture pour ce filtre.",
+    table: "Journal des lectures de conversations",
+    columns: {
+      agent: "Agent",
+      role: "Rôle",
+      date: "Date",
+      conversation: "Conversation",
+      channel: "Espace",
+      reason: "Motif",
+      participant: "Participant",
+      surface: "Écran d’origine",
+      messages: "Messages",
+    },
+    conversation: (id: string) => `Fil ${id.slice(0, 8)}`,
+    conversationLink: (id: string) => `Ouvrir le fil ${id.slice(0, 8)}`,
+    yes: "Oui",
+    no: "Non",
+    comment: (text: string) => `« ${text} »`,
+    reasons: {
+      suivi_de_l_affaire: "Suivi de l’affaire",
+      continuite_de_service: "Continuité de service",
+      reprise_de_dossier: "Reprise de dossier",
+      instruction_signalement: "Instruction d’un signalement",
+      litige_ou_contestation: "Litige ou contestation",
+      controle_qualite: "Contrôle qualité",
+      demande_rgpd: "Demande relative aux données personnelles",
+      incident_de_securite: "Incident de sécurité",
+      autre: "Autre",
+    } as Readonly<Record<string, string>>,
+    surfaces: {
+      backoffice_conversations: "Conversations",
+      backoffice_introduction: "Mise en relation",
+      backoffice_account: "Fiche inscrit",
+      backoffice_deal: "Affaire",
+      backoffice_reports: "Signalements",
+    } as Readonly<Record<string, string>>,
+    pager: {
+      label: "Pages du journal",
+      previous: "Page précédente",
+      next: "Page suivante",
+      summary: (page: number) => `Page ${page}`,
+    },
+    ranking: {
+      lead: (days: number) =>
+        `Les agents par nombre de conversations distinctes lues sur ${days} jours, tous espaces confondus. Revue hebdomadaire des administrateurs.`,
+      table: "Classement des agents par conversations lues",
+      empty: "Aucune lecture sur la période.",
+      columns: {
+        agent: "Agent",
+        conversations: "Conversations distinctes",
+        sessions: "Ouvertures",
+        pages: "Pages lues",
+        outside: "Hors participation",
+        last: "Dernière lecture",
+      },
+      apartsTitle: "Apartés lus par un non-participant",
+      apartsLead:
+        "Les lectures d’un espace privé d’une conversation à laquelle l’agent ne participe pas, avec leur motif.",
+      apartsTable: "Apartés lus par un non-participant",
+      apartsEmpty: "Aucun aparté lu par un non-participant sur la période.",
+      apartsColumns: {
+        agent: "Agent",
+        conversations: "Conversations",
+        reads: "Lectures",
+        reasons: "Motifs",
+      },
+      reasonCount: (reason: string, count: number) => `${reason} (${count})`,
+      seeReads: (name: string) => `Voir les lectures de ${name}`,
     },
   },
 } as const;

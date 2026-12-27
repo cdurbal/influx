@@ -317,6 +317,8 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "teamSelectionQueue",
       "introductionQueue",
       "syncFailures",
+      "agentConversations",
+      "readingLog",
       "signups",
       "memberInvitations",
     ]);

@@ -413,6 +413,7 @@ export const BACKOFFICE_PAGE_MODELS: readonly string[] = [
   "/inscrits/:id",
   "/inscrits/campagnes/:id",
   "/invitations",
+  "/registre/lectures",
   "/reglages/apollo",
   "/reglages/recherche",
   "/reglages/sources-registre",

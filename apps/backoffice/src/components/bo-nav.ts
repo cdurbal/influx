@@ -36,6 +36,7 @@ export type SectionKey =
   | "teamSelectionQueue"
   | "introductionQueue"
   | "agentConversations"
+  | "readingLog"
   | "syncFailures"
   | "signups"
   | "memberInvitations"
@@ -165,6 +166,9 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
     key: "conversations",
     sections: [
       { key: "agentConversations", href: "/conversations", adminOnly: false },
+      // the journal of the reads (17b §3.4.d; 12 RG58 to RG61): an administrator reads all of it and the X4 ranking, an
+      // agent his own lines (the API decides); here, not under Administration, which an agent does not see (CA63)
+      { key: "readingLog", href: "/registre/lectures", adminOnly: false },
     ],
   },
   {

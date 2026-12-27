@@ -162,6 +162,9 @@ const ALERT_ORDER: readonly Alert["code"][] = [
   "AL3",
   "AL22",
   "AL65",
+  // the reads of the conversations (12 RG61; 03 §5.3 X3)
+  "AL13",
+  "AL74",
 ];
 
 export type AlertGroup = {
@@ -198,7 +201,8 @@ export function alertGroupsOf(alerts: readonly Alert[]): AlertGroup[] {
       ? group.count + alert.count
       : Math.max(group.count, alert.count);
     group.since = oldestOf([group.since, alert.since]);
-    if (alert.accountId !== undefined) {
+    // AL13's account is an agent, not a member account: no link to a member record
+    if (alert.accountId !== undefined && alert.code !== "AL13") {
       group.accounts.push({
         id: alert.accountId,
         name: alert.brandName ?? null,
