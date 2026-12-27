@@ -445,6 +445,15 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   },
   "GET /v1/bo/conversation-reads": {},
   "GET /v1/bo/conversation-reads/ranking": {},
+  // L4H 07: queue 10 (the reports, 0440), the detections to classify and the event alerts (0439)
+  "GET /v1/bo/reports": {},
+  "POST /v1/bo/reports/:id/open": {},
+  "POST /v1/bo/reports/:id/release": {},
+  "POST /v1/bo/reports/:id/decision": { body: { outcomeCode: "sans_suite" } },
+  "GET /v1/bo/messages/:id/detections": {},
+  "POST /v1/bo/detections/:id/review": { body: { outcome: "legitimate" } },
+  "GET /v1/bo/event-alerts": {},
+  "POST /v1/bo/event-alerts/:id/close": { body: { reasonCode: "traitee" } },
 };
 
 let database: ApiDatabase;
@@ -1033,6 +1042,25 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/conversations/:id/reopen",
         "POST /v1/bo/conversations/:id/archive",
         "POST /v1/bo/conversations/:id/agents",
+      ].map((route) => [
+        route,
+        async () => [
+          { who: agent, id: await heldIntroduction() },
+          { who: admin, id: await heldIntroduction() },
+        ],
+      ]),
+    ),
+    // L4H 07: the doors of 0439 and 0440 decide what the session sees (C(27), RG49), so an id that is no report, no
+    // message, no detection nor alert (an introduction here) answers like an unknown one, on every route; a report on
+    // an agent's message, a detection of one and an alert not received are tried in l4h-backoffice-routes (L4H-R3).
+    ...Object.fromEntries(
+      [
+        "POST /v1/bo/reports/:id/open",
+        "POST /v1/bo/reports/:id/release",
+        "POST /v1/bo/reports/:id/decision",
+        "GET /v1/bo/messages/:id/detections",
+        "POST /v1/bo/detections/:id/review",
+        "POST /v1/bo/event-alerts/:id/close",
       ].map((route) => [
         route,
         async () => [

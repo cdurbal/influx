@@ -57,6 +57,9 @@ import { registerBackofficeCampaignPhotoRoutes } from "./campaign-photo-routes.t
 import { registerCampaignQueueRoutes } from "./campaign-queue-routes.ts";
 import { registerCreatorQueueRoutes } from "./creator-queues-routes.ts";
 import { registerBackofficeQueueOverviewRoutes } from "./queues-overview-routes.ts";
+import { registerContactDetectionsRoutes } from "./contact-detections-routes.ts";
+import { registerEventAlertsRoutes } from "./event-alerts-routes.ts";
+import { registerReportsQueueRoutes } from "./reports-queue-routes.ts";
 import { registerTeamSelectionQueueRoutes } from "./team-selection-queue-routes.ts";
 import { registerIntroductionQueueRoutes } from "./introduction-queue-routes.ts";
 import { registerIntroductionQueueDecisionRoutes } from "./introduction-queue-decision-routes.ts";
@@ -267,6 +270,10 @@ export function registerBackofficeQueueRoutes(
   registerIntroductionQueueDecisionRoutes(app, dependencies);
   // The INFLUXX proposal, the panel's context and the batch (L4E 03): proposals-routes.ts
   registerProposalRoutes(app, dependencies);
+  // Queue 10, the reports (L4H 07): reports-queue-routes.ts; the detections to classify and the event alerts
+  registerReportsQueueRoutes(app, dependencies);
+  registerContactDetectionsRoutes(app, dependencies);
+  registerEventAlertsRoutes(app, dependencies);
   // The reads across the nine queues (RUD-01): overview and attention, queues-overview-routes.ts
   registerBackofficeQueueOverviewRoutes(app, dependencies);
 

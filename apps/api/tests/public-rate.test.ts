@@ -290,6 +290,15 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/bo/conversation-reads",
   "GET /v1/bo/conversation-reads/ranking",
   "GET /v1/bo/agents",
+  // L4H 07: queue 10 (the reports), the detections to classify and the event alerts, behind the session
+  "GET /v1/bo/reports",
+  "POST /v1/bo/reports/:id/open",
+  "POST /v1/bo/reports/:id/release",
+  "POST /v1/bo/reports/:id/decision",
+  "GET /v1/bo/messages/:id/detections",
+  "POST /v1/bo/detections/:id/review",
+  "GET /v1/bo/event-alerts",
+  "POST /v1/bo/event-alerts/:id/close",
   // RUD-05: the active logo of a brand account, behind the backoffice session
   "GET /v1/bo/accounts/:id/brand-logo",
   // L2G 11: queue 2 (the creator profiles) and queue 3 (the visuals of the portfolios)
