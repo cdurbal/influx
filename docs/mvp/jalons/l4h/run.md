@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | C(27) held in the doors; reports queue exclusive claim, typed decision; detections as type and positions only; AL9/AL11 close by decision alone; no content |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | warning highlights passages (API token, send anyway), report/block/lift dialogs; no right decided by the screen |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Queue 10 screen: typed RG84 decision, block reason+comment only for blocage_impose, thread link via L4G read, no author (C(27)), no figure |
-| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Type et position sous le message, jamais une copie |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Detections shown by type and position only, no text copy or masking; classified once in 3 outcomes; AL75 closed by typed reason, comment required for other |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | L4H-E1 ≤ 10 s |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

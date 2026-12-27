@@ -68,15 +68,25 @@ import {
   type MemberInvitationsResponse,
 } from "@influx/contracts/backoffice-invitations";
 import {
+  closeEventAlertResponseSchema,
   decideReportResponseSchema,
+  eventAlertsResponseSchema,
+  messageDetectionsResponseSchema,
   openReportResponseSchema,
   releaseReportResponseSchema,
   reportsResponseSchema,
+  reviewDetectionResponseSchema,
+  type CloseEventAlertPayload,
+  type CloseEventAlertResponse,
   type DecideReportPayload,
   type DecideReportResponse,
+  type EventAlertsResponse,
+  type MessageDetectionsResponse,
   type OpenReportResponse,
   type ReleaseReportResponse,
   type ReportsResponse,
+  type ReviewDetectionPayload,
+  type ReviewDetectionResponse,
 } from "@influx/contracts/backoffice-safety";
 import {
   opsErrorDetailResponseSchema,
@@ -1929,6 +1939,53 @@ export function decideReport(
     "POST",
     `${REPORTS}/${idSegment(id)}/decision`,
     decideReportResponseSchema,
+    body,
+  );
+}
+
+// --- The detections to classify and the event alerts (12 RG45 to RG50; 15 RG64, RG69; l4h/modele.md §3, §4, §8; L4H-10) ---
+
+/**
+ * The detections of a member message: type and range, never a character of the text (C(26)). The read is journaled by
+ * the door; a message the session may not read answers like an address that does not exist.
+ */
+export function readMessageDetections(
+  messageId: string,
+): Promise<RelayResult<MessageDetectionsResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/messages/${idSegment(messageId)}/detections`,
+    messageDetectionsResponseSchema,
+  );
+}
+
+/** The classification of RG50, once; the last one of a message closes its AL9. */
+export function reviewDetection(
+  detectionId: string,
+  body: ReviewDetectionPayload,
+): Promise<RelayResult<ReviewDetectionResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/detections/${idSegment(detectionId)}/review`,
+    reviewDetectionResponseSchema,
+    body,
+  );
+}
+
+/** The open event alerts the session receives (AL9, AL11, AL75, AL36), newest first. */
+export function readEventAlerts(): Promise<RelayResult<EventAlertsResponse>> {
+  return callRelay("GET", "/v1/bo/event-alerts", eventAlertsResponseSchema);
+}
+
+/** The typed closure of RG69; AL9 and AL11 close by the decision of their subject (409 otherwise). */
+export function closeEventAlert(
+  id: string,
+  body: CloseEventAlertPayload,
+): Promise<RelayResult<CloseEventAlertResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/event-alerts/${idSegment(id)}/close`,
+    closeEventAlertResponseSchema,
     body,
   );
 }

@@ -60,6 +60,7 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
       "conversations",
       "accounts",
       "creatorSearch",
+      "alerts",
     ]);
     expect(navItemsOf("agent", SEVEN).map((item) => item.key)).not.toContain(
       "admin",
@@ -76,6 +77,7 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
       "conversations",
       "accounts",
       "creatorSearch",
+      "alerts",
       "admin",
     ]);
     expect(navItemsOf("admin", SEVEN).map((item) => item.key)).toEqual(ORDER);
@@ -89,9 +91,10 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
       "/conversations",
       "/inscrits",
       "/createurs/recherche",
+      "/alertes",
       "/comptes-internes",
     ]);
-    expect(admin[5]?.sections.map((section) => section.key)).toEqual([
+    expect(admin[6]?.sections.map((section) => section.key)).toEqual([
       "internalAccounts",
       "apollo",
       "searchSettings",
@@ -175,6 +178,8 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
     ["/files/mises-en-relation/abc", "queues", "introductionQueue"],
     ["/reglages/sources-registre", "admin", "registrySources"],
     ["/sante-technique", "admin", "health"],
+    ["/files/detections", "queues", "detectionsQueue"],
+    ["/alertes", "alerts", "eventAlerts"],
   ];
 
   for (const [pathname, entry, section] of cases) {
@@ -234,6 +239,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "teamSelectionQueue",
       "introductionQueue",
       "reportsQueue",
+      "detectionsQueue",
       "syncFailures",
       "dualControl",
     ]);
@@ -250,6 +256,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/selections-equipe",
       "/files/mises-en-relation",
       "/files/signalements",
+      "/files/detections",
       "/files/echecs-synchronisation",
       "/double-validation",
     ]);
@@ -319,6 +326,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "teamSelectionQueue",
       "introductionQueue",
       "reportsQueue",
+      "detectionsQueue",
       "syncFailures",
       "agentConversations",
       "readingLog",
@@ -391,6 +399,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       "m",
       "c",
       "s",
+      "e",
     ]);
     expect(goTargetsOf(navItemsOf("admin"))).toEqual(
       navItemsOf("admin").map(({ key, href }) => ({
@@ -457,7 +466,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
-      ["matching", 2],
+      ["matching", 3],
       ["operations", 1],
       ["controls", 1],
     ]);
@@ -492,8 +501,8 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     const queues = navItemsOf("admin").find((item) => item.key === "queues");
     expect(Object.keys(figures.sections).sort()).toEqual(
       (queues?.sections.map((section) => section.key) ?? [])
-        // the overview serves no figure for queue 10: the screen counts its own rows (L4H-09)
-        .filter((key) => key !== "reportsQueue")
+        // the overview serves no figure for queue 10 nor for the detections: the screens count their own rows (L4H-09, L4H-10)
+        .filter((key) => key !== "reportsQueue" && key !== "detectionsQueue")
         .sort(),
     );
     expect(figures.sections.brandReviewQueue).toEqual({ count: 0, late: 1 });

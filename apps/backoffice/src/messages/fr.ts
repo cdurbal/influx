@@ -145,6 +145,8 @@ export const messages = {
     teamSelectionQueue: "Sélections par l’équipe",
     introductionQueue: "Mises en relation",
     reportsQueue: "Signalements",
+    detectionsQueue: "Coordonnées détectées",
+    eventAlerts: "Alertes d’événement",
     verificationCreators: "Vérifications créateurs",
     verificationBrands: "Vérifications marques",
     verificationDisputes: "Contestations",
@@ -6755,6 +6757,146 @@ export const messages = {
       title: "Choisissez une conversation",
       body: "Le fil s’ouvre au centre, dans l’espace qui a du nouveau.",
     },
+  },
+  /**
+   * L4H-10 (12 RG45 to RG50; 17b §3.4.b « Coordonnées détectées »; 03 C(26); 15 RG64, RG69, RG70; l4h/modele.md §3, §4,
+   * §8): the detections of a contact under a message, the list of those to classify, and the event alerts. A detection
+   * says its type and its position, never a copy of what it covers; nothing is masked, blocked nor sanctioned (D30).
+   * French alone (D36). No amount, no rate (D48, D78).
+   */
+  contactDetections: {
+    /** Under a message: « Coordonnées détectées », one line per detection. */
+    title: "Coordonnées détectées",
+    listLabel: "Coordonnées détectées dans ce message",
+    types: {
+      email: "adresse e-mail",
+      phone: "numéro de téléphone",
+      url: "lien web",
+      social_handle: "identifiant de réseau social",
+      messaging_link: "lien de messagerie",
+      iban: "IBAN",
+    } as Readonly<Record<string, string>>,
+    /** « Caractères 12 à 31 » (the range is counted in characters, the first one being 1). */
+    position: (first: number, last: number) =>
+      first === last ? `caractère ${first}` : `caractères ${first} à ${last}`,
+    line: (type: string, position: string) => `${type}, ${position}`,
+    sentDespite: "Envoyé malgré l’avertissement",
+    warned: "Averti avant l’envoi",
+    notWarned: "Sans avertissement avant l’envoi",
+    detectedAt: (date: string) => `Détecté le ${date}`,
+    outcomes: {
+      legitimate: "Légitime",
+      circumvention_suspected: "Suspicion de contournement",
+      false_positive: "Faux positif",
+    } as Readonly<Record<string, string>>,
+    reviewed: (outcome: string, date: string) =>
+      `Classé « ${outcome} » le ${date}`,
+    toClassify: "À classer",
+    classifyGroup: (type: string) => `Classer la détection : ${type}`,
+    classifying: "Classement…",
+    closedAlert: {
+      traitee:
+        "Toutes les détections du message sont classées : l’alerte AL9 est fermée.",
+      faux_positif:
+        "Toutes les détections du message sont classées « faux positif » : l’alerte AL9 est fermée comme telle.",
+    } as Readonly<Record<string, string>>,
+    loadFailed: "Les coordonnées détectées n’ont pas pu être lues.",
+    retry: "Réessayer",
+    refused: "Ce message n’est pas accessible pour ce classement.",
+    reviewFailed: "Le classement n’a pas été enregistré.",
+    alreadyReviewed: "Cette détection est déjà classée.",
+    rateLimited: "Trop de demandes en peu de temps. Réessayez dans un instant.",
+    note: "La personne qui a écrit le message et celle qui le lit n’en savent rien. Rien n’est masqué, bloqué ni sanctionné.",
+  },
+  detectionsQueue: {
+    lead: "Les coordonnées repérées à l’envoi dans les messages des marques et des créateurs. Celles envoyées malgré l’avertissement viennent d’abord. Classez chacune : légitime, suspicion de contournement ou faux positif. Le texte du message se lit dans le fil, à la ligne « Coordonnées détectées » sous le message ; jamais ici.",
+    tableLabel: "Détections à classer",
+    columns: {
+      type: "Type",
+      position: "Position",
+      warning: "Avertissement",
+      detectedAt: "Détectée le",
+      classify: "Classement",
+    },
+    empty: "Aucune détection à classer.",
+    emptyHint:
+      "Les coordonnées détectées à l’envoi apparaissent ici, avec leur alerte AL9.",
+    loading: "Chargement des détections",
+    failed: "Les détections n’ont pas pu être chargées.",
+    partial: (count: number) =>
+      count === 1
+        ? "Un message n’a pas pu être lu : sa liste est incomplète."
+        : `${count} messages n’ont pas pu être lus : la liste est incomplète.`,
+    capped: (count: number) =>
+      `Les ${count} alertes les plus récentes sont lues ; les autres suivent après le classement.`,
+    summary: (count: number, despite: number) =>
+      despite === 0
+        ? `${count} à classer`
+        : `${count} à classer, dont ${despite} envoyée${despite > 1 ? "s" : ""} malgré l’avertissement`,
+    classified: (outcome: string) => `Classée « ${outcome} ».`,
+  },
+  eventAlertsScreen: {
+    lead: "Les alertes d’événement qui vous reviennent : coordonnées détectées (AL9), signalements (AL11), blocages posés dans un fil (AL75) et ruptures de la chaîne d’audit (AL36). Une alerte se classe avec un motif typé ; le commentaire est obligatoire pour « Autre ». Aucune ne part vers Brevo ni Apollo.",
+    tableLabel: "Alertes d’événement ouvertes",
+    columns: {
+      alert: "Alerte",
+      subject: "Objet",
+      openedAt: "Ouverte le",
+      closing: "Classement",
+    },
+    codes: {
+      AL9: "Coordonnées détectées dans un message",
+      AL11: "Signalement à instruire",
+      AL36: "Rupture de la chaîne d’audit",
+      AL75: "Blocage posé dans un fil",
+    } as Readonly<Record<string, string>>,
+    unknownCode: "Alerte d’événement",
+    subjects: {
+      message: "Un message",
+      report: "Un signalement",
+      party_block: "Un blocage",
+      chain_check: "Une vérification de la chaîne",
+    } as Readonly<Record<string, string>>,
+    acknowledged: (date: string) => `Prise en compte le ${date}`,
+    byDecision: {
+      AL9: "Se ferme au classement de la dernière détection du message.",
+      AL11: "Se ferme à la décision du signalement.",
+    } as Readonly<Record<string, string>>,
+    openDetections: "Classer les détections",
+    openReports: "Ouvrir les signalements",
+    close: "Classer l’alerte",
+    closeOf: (code: string) => `Classer l’alerte ${code}`,
+    panel: {
+      legend: "Motif du classement",
+      reasons: {
+        traitee: "Traitée",
+        sans_suite: "Sans suite",
+        faux_positif: "Faux positif",
+        doublon: "Doublon",
+        other: "Autre",
+      } as Readonly<Record<string, string>>,
+      commentLabel: (max: number) =>
+        `Commentaire (obligatoire pour « Autre », ${max} caractères au plus)`,
+      commentHelp:
+        "Interne : il n’est montré à personne d’autre que les équipes INFLUXX.",
+      reasonRequired: "Choisissez un motif.",
+      commentRequired:
+        "Le commentaire est obligatoire pour le motif « Autre ».",
+      commentTooLong: (max: number) =>
+        `Le commentaire dépasse ${max} caractères.`,
+      confirm: "Classer",
+      busy: "Classement…",
+      cancel: "Annuler",
+    },
+    closedNotice: (code: string, reason: string) =>
+      `Alerte ${code} classée : ${reason.toLowerCase()}.`,
+    empty: "Aucune alerte d’événement ouverte.",
+    loading: "Chargement des alertes",
+    failed: "Les alertes n’ont pas pu être chargées.",
+    closeFailed: "Le classement n’a pas été enregistré.",
+    closedByDecision:
+      "Cette alerte se ferme par la décision de son objet, pas ici.",
+    alreadyClosed: "Cette alerte est déjà classée.",
   },
   /** The thread of an agent in three spaces (17b §3.4.b; 20 §7.4, §7.5; 12 RG54, RG56, RG123; L4G-07). */
   agentThread: {

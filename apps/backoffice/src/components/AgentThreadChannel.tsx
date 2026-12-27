@@ -36,17 +36,25 @@ import {
   stateBandOf,
   type MessageChannel,
 } from "./agent-thread-view";
+import { MessageDetections } from "./ContactDetections";
+import { detectableIds } from "./contact-detections-view";
 import { reasonShortOf, type ReadAccess } from "./reading-gate-view";
+import { useMe } from "./Shell";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
 import { LockIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
 import { Skeleton } from "./ui/Skeleton";
 import { useAgentChannel } from "./use-agent-channel";
+import { useMessageDetections } from "./use-message-detections";
 import { useThreadScroll } from "./use-thread-scroll";
 
 const t = messages.agentThread;
-const NO_HELD: readonly { messageId: string; author: string | null }[] = [];
+const NO_HELD: readonly {
+  messageId: string;
+  kind: "member" | "system";
+  author: "self" | "advertiser" | "creator" | "agent" | null;
+}[] = [];
 const systemLabel = `${t.system.label} : `;
 
 function systemText(text: string, time: string): string {
@@ -87,6 +95,15 @@ export function AgentThreadChannel({
   });
   const { scroller, news, onScroll, toBottom } = useThreadScroll(
     state.phase === "ready" ? state.held.messages : NO_HELD,
+  );
+  // « Coordonnées détectées » under the messages (L4H-10): asked for the member messages the reader may read the
+  // detections of, once each; an agent's message only for an administrator (12 RG49)
+  const me = useMe();
+  const detections = useMessageDetections(
+    detectableIds(
+      state.phase === "ready" ? state.held.messages : NO_HELD,
+      me.role,
+    ),
   );
 
   let body;
@@ -171,6 +188,12 @@ export function AgentThreadChannel({
                       <span className={BUBBLE_TIME_CLASSES}>{entry.time}</span>
                     </p>
                     <p className={BUBBLE_BODY_CLASSES}>{entry.body}</p>
+                    <MessageDetections
+                      messageId={entry.key}
+                      state={detections.byMessage[entry.key]}
+                      onRetry={detections.retry}
+                      onReviewed={detections.reviewed}
+                    />
                   </div>
                 );
               })}

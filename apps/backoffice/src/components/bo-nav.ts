@@ -36,6 +36,8 @@ export type SectionKey =
   | "teamSelectionQueue"
   | "introductionQueue"
   | "reportsQueue"
+  | "detectionsQueue"
+  | "eventAlerts"
   | "agentConversations"
   | "readingLog"
   | "syncFailures"
@@ -154,6 +156,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
         adminOnly: false,
         group: "matching",
       },
+      // the detections of a contact to classify (12 RG50; l4h/modele.md §3; L4H-10)
+      {
+        key: "detectionsQueue",
+        href: "/files/detections",
+        adminOnly: false,
+        group: "matching",
+      },
       // the failed synchronisations, a queue of their own (E21.1; RUK F0 1)
       {
         key: "syncFailures",
@@ -198,7 +207,11 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
     ],
   },
   { key: "deals", sections: [] }, // Lot 5
-  { key: "alerts", sections: [] },
+  {
+    // the event alerts: AL9, AL11, the blocks (15 RG64, RG69; l4h/modele.md §4, §8; L4H-10)
+    key: "alerts",
+    sections: [{ key: "eventAlerts", href: "/alertes", adminOnly: false }],
+  },
   {
     key: "admin",
     sections: [
