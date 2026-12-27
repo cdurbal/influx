@@ -14,6 +14,7 @@
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Journal des lectures et classement X4 : /registre/lectures, annonce en tête des deux vues, API seule décide ordre, comptes, droits |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Agent reads, cursor, aparté message, reasoned reads and log consultation leave member raw answers identical (R3, both sides) |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | L4G-E1: participant answers common then aparté with no reason, parties read only theirs, non-participant motivated before any read, journal lines; 4.9 s of 8 |
-| U | U.md | ux | sonnet | high | expert-ux | arrêt | 5 constats UX « jalon » (J1 à J5) à corriger : voir l4g/ux.md |
+| U | U.md | ux | sonnet | high | expert-ux | fait | J1 à J5 repris par fix-1 (validé fondateur) |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | Constats UX J1 à J5 (fondateur : « je valide les fix l4g », 2026-12-27) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
