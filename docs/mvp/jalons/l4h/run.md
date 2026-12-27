@@ -1,7 +1,7 @@
 # Exécution du jalon L4H
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P10 (10 Q11) : hypothèse codée, veto RGPD au Lot 6 ; indicateurs non forgeables ; C(26) positions seules |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | modele.md: warned_before_send proven by an api HMAC token bound to the body, never by the client; no detected text copied; P10 closed; F.md Q1 (I-3 recipient) |
 | F | F.md | fondateur | — | — | — | à faire | questions de A §9, sinon ignoré |
 | 01 | 01.md | commit | opus | high | dev-react-node | à faire | Corpus figé de 120 cas ; 0 faux positif, 0 régression, 100 % sans obfuscation (18 §6.5) |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | Détection écrite à l'envoi seulement, jamais le texte (C(26)) ; alertes d'événement classées ; I-4 |
