@@ -1,4 +1,6 @@
 {
   "extends": "./tsconfig.json",
+  // The frozen corpus of the contact detector is read as JSON (L4H-T1).
+  "compilerOptions": { "resolveJsonModule": true },
   "include": ["tests", "*.config.ts"]
 }

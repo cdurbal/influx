@@ -7,6 +7,7 @@
     "./brand-profile": "./src/brand-profile/index.ts",
     "./campaign": "./src/campaign/index.ts",
     "./creator-profile": "./src/creator-profile/index.ts",
+    "./messaging": "./src/messaging/index.ts",
     "./verification": "./src/verification/index.ts"
   },
   "scripts": {

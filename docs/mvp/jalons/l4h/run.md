@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele.md: warned_before_send proven by an api HMAC token bound to the body, never by the client; no detected text copied; P10 closed; F.md Q1 (I-3 recipient) |
 | F | F.md | fondateur | — | — | — | fait | Q1 : option (b) approuvée par le fondateur |
-| 01 | 01.md | commit | opus | high | dev-react-node | à faire | Corpus figé de 120 cas ; 0 faux positif, 0 régression, 100 % sans obfuscation (18 §6.5) |
+| 01 | 01.md | commit | opus | high | dev-react-node | fait | pure detector msg-1, never the text; 120 frozen synthetic cases (sha256 lock); 0 FP allow list, types 100 %, recall 100 % plain; N2-N4 by brand context |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | Détection écrite à l'envoi seulement, jamais le texte (C(26)) ; alertes d'événement classées ; I-4 |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | C(27), T19 f) ; blocage ferme l'écriture aux deux, rien supprimé (RG87, RG89) ; I-4 |
 | 04 | 04.md | commit | opus | high | expert-database | à faire | I-3 : tête de chaîne par e-mail chaque nuit, destinataire hors base en configuration ; I-4 |

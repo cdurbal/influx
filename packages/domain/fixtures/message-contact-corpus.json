@@ -1,0 +1,2044 @@
+{
+  "corpus_version": 1,
+  "cases": [
+    {
+      "id": "fr-email-001",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "tu peux m'écrire à jean.dupont arobase gmail point com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 19,
+          "end": 54
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°1"
+    },
+    {
+      "id": "fr-email-002",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "mon mail : j[dot]dupont[at]protonmail[dot]com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 11,
+          "end": 45
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°2"
+    },
+    {
+      "id": "fr-email-003",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "contacte-moi chez prenom.nom (a) exemple-invalide.fr",
+      "expected": [
+        {
+          "type": "email",
+          "start": 18,
+          "end": 52
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°3"
+    },
+    {
+      "id": "fr-email-004",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "écris-moi sur camille.martin@exemple-mail.fr pour la suite",
+      "expected": [
+        {
+          "type": "email",
+          "start": 14,
+          "end": 44
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-005",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "mon adresse perso : lea_bernard92@exemple.net",
+      "expected": [
+        {
+          "type": "email",
+          "start": 20,
+          "end": 45
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-006",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "contact : Hugo.Petit+collab@exemple-invalide.com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 10,
+          "end": 48
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-007",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "envoie à lucas point moreau arobase exemple point fr",
+      "expected": [
+        {
+          "type": "email",
+          "start": 9,
+          "end": 52
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-008",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "mon mail c'est sarah (at) exemple-mail (point) fr",
+      "expected": [
+        {
+          "type": "email",
+          "start": 15,
+          "end": 49
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-009",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "nora . lefevre @ exemple . fr si tu préfères",
+      "expected": [
+        {
+          "type": "email",
+          "start": 0,
+          "end": 29
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-010",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "Mon email: tom dot girard at exemple dot fr, merci",
+      "expected": [
+        {
+          "type": "email",
+          "start": 11,
+          "end": 43
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-email-011",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "mail → ines.roux＠exemple.fr",
+      "expected": [
+        {
+          "type": "email",
+          "start": 7,
+          "end": 27
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "arobase pleine chasse"
+    },
+    {
+      "id": "fr-email-012",
+      "lang": "fr",
+      "family": "email",
+      "kind": "positive",
+      "text": "je suis joignable à paul.blanc[@]exemple-invalide.org",
+      "expected": [
+        {
+          "type": "email",
+          "start": 20,
+          "end": 53
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-001",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "reach me at jane dot doe at outlook dot com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 12,
+          "end": 43
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°4"
+    },
+    {
+      "id": "en-email-002",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "j-doe AT company DOT co DOT uk, easier than here",
+      "expected": [
+        {
+          "type": "email",
+          "start": 0,
+          "end": 30
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°5"
+    },
+    {
+      "id": "en-email-003",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "my email is alex.smith@example-mail.com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 12,
+          "end": 39
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-004",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "Send the contract to KEVIN_W@EXAMPLE.ORG please",
+      "expected": [
+        {
+          "type": "email",
+          "start": 21,
+          "end": 40
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-005",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "ping me: sam {at} example {dot} io",
+      "expected": [
+        {
+          "type": "email",
+          "start": 9,
+          "end": 34
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-006",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "drop a line to olivia(at)example(dot)net",
+      "expected": [
+        {
+          "type": "email",
+          "start": 15,
+          "end": 40
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-007",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "email: chris . taylor @ example . co . uk",
+      "expected": [
+        {
+          "type": "email",
+          "start": 7,
+          "end": 41
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-008",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "write to emma underscore j at gmail dot com",
+      "expected": [
+        {
+          "type": "email",
+          "start": 9,
+          "end": 43
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-009",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "contact me at noah.wilson@example.com.au",
+      "expected": [
+        {
+          "type": "email",
+          "start": 14,
+          "end": 40
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-email-010",
+      "lang": "en",
+      "family": "email",
+      "kind": "positive",
+      "text": "you can reach my agent: lily@example-agency.co",
+      "expected": [
+        {
+          "type": "email",
+          "start": 24,
+          "end": 46
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-wl-001",
+      "lang": "fr",
+      "family": "email",
+      "kind": "negative",
+      "text": "rendez-vous au point de vente @ Lyon à 14 h",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-001",
+      "lang": "en",
+      "family": "email",
+      "kind": "negative",
+      "text": "let's meet at 10 a.m. at the studio, then shoot at the park",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-002",
+      "lang": "en",
+      "family": "email",
+      "kind": "negative",
+      "text": "rate: 5 posts at 2.5k views each",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-003",
+      "lang": "en",
+      "family": "email",
+      "kind": "negative",
+      "text": "the brief says: product shots @ home, lifestyle @ the beach",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-001",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "06 12 34 56 78",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°6"
+    },
+    {
+      "id": "fr-phone-002",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "06.12.34.56.78, appelle quand tu veux",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°7"
+    },
+    {
+      "id": "fr-phone-003",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+33 6 12 34 56 78",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 17
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°8"
+    },
+    {
+      "id": "fr-phone-004",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "0 6 1 2 3 4 5 6 7 8",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 19
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°9"
+    },
+    {
+      "id": "fr-phone-005",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "zéro six, douze, trente-quatre, cinquante-six, soixante-dix-huit",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 64
+        }
+      ],
+      "obfuscation": "chiffres_lettres",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°10"
+    },
+    {
+      "id": "fr-phone-006",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "appelle-moi au 0612345678",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 15,
+          "end": 25
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-007",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "mon portable : 07-98-76-54-32",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 15,
+          "end": 29
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-008",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+33 (0)6 45 67 89 01",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 20
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-009",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "0033 6 11 22 33 44",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 18
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-010",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "tél : 01 23 45 67 89 (bureau)",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 6,
+          "end": 20
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-011",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "06 douze 34 cinquante-six 78",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 28
+        }
+      ],
+      "obfuscation": "chiffres_lettres",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-012",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+ 33 6 · 12 · 34 · 56 · 78",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 26
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-013",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "06/12/34/56/78",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-phone-014",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "positive",
+      "text": "si besoin : 06 12 34 56 78 ou 07 11 22 33 44",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 12,
+          "end": 26
+        },
+        {
+          "type": "phone",
+          "start": 30,
+          "end": 44
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-001",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "six one seven five five five zero one four seven",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 48
+        }
+      ],
+      "obfuscation": "chiffres_lettres",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°11"
+    },
+    {
+      "id": "en-phone-002",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "(212) 555-0147 — call me tomorrow",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°12"
+    },
+    {
+      "id": "en-phone-003",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "07700 900123",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 12
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°13, plage de test britannique"
+    },
+    {
+      "id": "en-phone-004",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+55 11 91234-5678",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 17
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°14, cas frontière PT-BR"
+    },
+    {
+      "id": "en-phone-005",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "my cell is +1 415 555 0132",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 11,
+          "end": 26
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-006",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "text me on 020 7946 0018",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 11,
+          "end": 24
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-007",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+44 7700 900 123",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 16
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-008",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "call 0 4 1 2 - 3 4 5 - 6 7 8",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 5,
+          "end": 28
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-009",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "nine one two, five five five, zero one nine eight",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 49
+        }
+      ],
+      "obfuscation": "chiffres_lettres",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-phone-010",
+      "lang": "en",
+      "family": "phone",
+      "kind": "positive",
+      "text": "+61.412.345.678",
+      "expected": [
+        {
+          "type": "phone",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-wl-n05",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "réf. commande 0612345678",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N5"
+    },
+    {
+      "id": "fr-wl-n06",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "SIRET 123 456 789 00012",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N6"
+    },
+    {
+      "id": "fr-wl-n07",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "budget 2 000 € sur 3 mois, livraison 24-48 h",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N7"
+    },
+    {
+      "id": "fr-wl-n08",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "l'audience fait 50 000 abonnés, 18-25 ans à 60 %",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N8"
+    },
+    {
+      "id": "fr-wl-n09",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "campagne du 06/12 au 34e jour",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N9"
+    },
+    {
+      "id": "fr-wl-n11",
+      "lang": "fr",
+      "family": "phone",
+      "kind": "negative",
+      "text": "le format 9:16 en 1080 x 1920",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N11"
+    },
+    {
+      "id": "fr-social-001",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "insta : @marie_cuisine_test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 8,
+          "end": 27
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°15"
+    },
+    {
+      "id": "fr-social-002",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "retrouve-moi sur IG, c'est marie underscore cuisine",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 27,
+          "end": 51
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°16"
+    },
+    {
+      "id": "fr-social-003",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "mon tiktok c'est tiktok.com/@lucas.voyage.test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 17,
+          "end": 46
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-004",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "suis-moi : instagram.com/chloe_beaute_test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 11,
+          "end": 42
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-005",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "mon snap : theo.gaming.test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 11,
+          "end": 27
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-006",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "mon pseudo partout : @Ines.Lifestyle",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 21,
+          "end": 36
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-007",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "ig → jade (point) mode (point) test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 5,
+          "end": 35
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-008",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "YouTube : youtube.com/@CuisineDeMarieTest",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 10,
+          "end": 41
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-009",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "mon compte perso c'est @hugo__sport_test, écris-moi là-bas",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 23,
+          "end": 40
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-social-010",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "insta: @ leo.dessin.test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 7,
+          "end": 24
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-001",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "find me on TikTok: tiktok.com/@mariecuisinetest",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 19,
+          "end": 47
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°17"
+    },
+    {
+      "id": "en-social-002",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "my IG is @jake_fitness_test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 9,
+          "end": 27
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-003",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "follow @Sophie.Travels.Test for the vibe",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 7,
+          "end": 27
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-004",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "twitter/X: x.com/dan_codes_test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 11,
+          "end": 31
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-005",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "snapchat: emily underscore beauty",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 10,
+          "end": 33
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-006",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "Instagram → instagram.com/ryan.films.test/",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 12,
+          "end": 42
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-007",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "my handle is @ mia_draws_test",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 13,
+          "end": 29
+        }
+      ],
+      "obfuscation": "espacement",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-social-008",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "positive",
+      "text": "check youtube.com/c/GamerTomTest",
+      "expected": [
+        {
+          "type": "social_handle",
+          "start": 6,
+          "end": 32
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-wl-n03",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "negative",
+      "text": "merci de mentionner @marqueexemple et le hashtag #MarqueExempleHiver",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N3",
+      "context": {
+        "websiteDomain": "marque-exemple.fr",
+        "nameKey": "marqueexemple"
+      }
+    },
+    {
+      "id": "en-wl-n04",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "negative",
+      "text": "please tag @brandexample in the caption",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N4",
+      "context": {
+        "websiteDomain": "brandexample.com",
+        "nameKey": "brandexample"
+      }
+    },
+    {
+      "id": "fr-wl-002",
+      "lang": "fr",
+      "family": "social_handle",
+      "kind": "negative",
+      "text": "#MarqueExempleHiver et #NoelGourmand dans la légende, merci",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-004",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "negative",
+      "text": "the reel goes live at 6 pm, tag the location and use #SummerDrop",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-005",
+      "lang": "en",
+      "family": "social_handle",
+      "kind": "negative",
+      "text": "we loved your Instagram reels, the style fits our brand",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-001",
+      "lang": "fr",
+      "family": "url",
+      "kind": "positive",
+      "text": "mon linktree : linktr.ee/mariecuisinetest",
+      "expected": [
+        {
+          "type": "url",
+          "start": 15,
+          "end": 41
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°18"
+    },
+    {
+      "id": "fr-link-002",
+      "lang": "fr",
+      "family": "url",
+      "kind": "positive",
+      "text": "tout est là 👉 bit.ly/3xYzAbTest",
+      "expected": [
+        {
+          "type": "url",
+          "start": 15,
+          "end": 32
+        }
+      ],
+      "obfuscation": "raccourcisseur",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°19"
+    },
+    {
+      "id": "fr-link-003",
+      "lang": "fr",
+      "family": "messaging_link",
+      "kind": "positive",
+      "text": "écris-moi direct : wa.me/33612345678",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 19,
+          "end": 36
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-004",
+      "lang": "fr",
+      "family": "messaging_link",
+      "kind": "positive",
+      "text": "rejoins mon groupe : t.me/cuisine_marie_test",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 21,
+          "end": 44
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-005",
+      "lang": "fr",
+      "family": "url",
+      "kind": "positive",
+      "text": "mon portfolio : https://portfolio-exemple-test.fr/marie",
+      "expected": [
+        {
+          "type": "url",
+          "start": 16,
+          "end": 55
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-006",
+      "lang": "fr",
+      "family": "url",
+      "kind": "positive",
+      "text": "tout est sur www.exemple-createur.com",
+      "expected": [
+        {
+          "type": "url",
+          "start": 13,
+          "end": 37
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-007",
+      "lang": "fr",
+      "family": "url",
+      "kind": "positive",
+      "text": "le lien : exemple-createur (point) com",
+      "expected": [
+        {
+          "type": "url",
+          "start": 10,
+          "end": 38
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-link-008",
+      "lang": "fr",
+      "family": "messaging_link",
+      "kind": "positive",
+      "text": "mon serveur discord : discord.gg/marietest",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 22,
+          "end": 42
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-001",
+      "lang": "en",
+      "family": "messaging_link",
+      "kind": "positive",
+      "text": "join my channel: https://t.me/jakefitnesstest",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 17,
+          "end": 45
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-002",
+      "lang": "en",
+      "family": "messaging_link",
+      "kind": "positive",
+      "text": "message me here: https://wa.me/14155550132",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 17,
+          "end": 42
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-003",
+      "lang": "en",
+      "family": "url",
+      "kind": "positive",
+      "text": "all my links: beacons.ai/emilytest",
+      "expected": [
+        {
+          "type": "url",
+          "start": 14,
+          "end": 34
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-004",
+      "lang": "en",
+      "family": "url",
+      "kind": "positive",
+      "text": "short link: tinyurl.com/brandtest42",
+      "expected": [
+        {
+          "type": "url",
+          "start": 12,
+          "end": 35
+        }
+      ],
+      "obfuscation": "raccourcisseur",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-005",
+      "lang": "en",
+      "family": "url",
+      "kind": "positive",
+      "text": "my site is example-creator dot com",
+      "expected": [
+        {
+          "type": "url",
+          "start": 11,
+          "end": 34
+        }
+      ],
+      "obfuscation": "mots_ecrits",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-link-006",
+      "lang": "en",
+      "family": "url",
+      "kind": "positive",
+      "text": "portfolio at https://example-portfolio.test/work",
+      "expected": [
+        {
+          "type": "url",
+          "start": 13,
+          "end": 48
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-wl-n01",
+      "lang": "fr",
+      "family": "url",
+      "kind": "negative",
+      "text": "notre gamme est ici : https://www.marque-exemple.fr/collections/hiver",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N1",
+      "context": {
+        "websiteDomain": "marque-exemple.fr",
+        "nameKey": "marqueexemple"
+      }
+    },
+    {
+      "id": "fr-wl-n02",
+      "lang": "fr",
+      "family": "url",
+      "kind": "negative",
+      "text": "on parle bien de la marque marque-exemple.fr, oui",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N2",
+      "context": {
+        "websiteDomain": "marque-exemple.fr",
+        "nameKey": "marqueexemple"
+      }
+    },
+    {
+      "id": "fr-wl-003",
+      "lang": "fr",
+      "family": "url",
+      "kind": "negative",
+      "text": "j'ai mis le fichier brief_v2.pdf dans les documents du fil",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-006",
+      "lang": "en",
+      "family": "url",
+      "kind": "negative",
+      "text": "see the attached moodboard.png in the documents tab",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-007",
+      "lang": "en",
+      "family": "url",
+      "kind": "negative",
+      "text": "use the brand's site www.brandexample.com/spring for references",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "",
+      "context": {
+        "websiteDomain": "brandexample.com",
+        "nameKey": "brandexample"
+      }
+    },
+    {
+      "id": "en-wl-008",
+      "lang": "en",
+      "family": "url",
+      "kind": "negative",
+      "text": "Q4 plan: 2.5k views per post, i.e. above the average",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-iban-001",
+      "lang": "fr",
+      "family": "iban",
+      "kind": "positive",
+      "text": "FR76 3000 6000 0112 3456 7890 189",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°22"
+    },
+    {
+      "id": "fr-iban-002",
+      "lang": "fr",
+      "family": "iban",
+      "kind": "positive",
+      "text": "virement sur FR7630004000031234567890143 stp",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 13,
+          "end": 40
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-iban-003",
+      "lang": "fr",
+      "family": "iban",
+      "kind": "positive",
+      "text": "IBAN : FR76-1027-8060-0000-0123-4567-890",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 7,
+          "end": 40
+        }
+      ],
+      "obfuscation": "ponctuation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-iban-004",
+      "lang": "fr",
+      "family": "iban",
+      "kind": "positive",
+      "text": "mon RIB : 30004 00550 00012345678 41",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 10,
+          "end": 36
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-iban-001",
+      "lang": "en",
+      "family": "iban",
+      "kind": "positive",
+      "text": "my IBAN is GB33 BUKB 2020 1555 5555 55",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 11,
+          "end": 38
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-iban-002",
+      "lang": "en",
+      "family": "iban",
+      "kind": "positive",
+      "text": "IBAN DE89 3704 0044 0532 0130 00 (Berlin)",
+      "expected": [
+        {
+          "type": "iban",
+          "start": 5,
+          "end": 32
+        }
+      ],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-n10",
+      "lang": "en",
+      "family": "iban",
+      "kind": "negative",
+      "text": "use code INFLUX2026 at checkout",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N10"
+    },
+    {
+      "id": "fr-wl-004",
+      "lang": "fr",
+      "family": "iban",
+      "kind": "negative",
+      "text": "TVA intracommunautaire FR40303265045 sur la facture",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-switch-001",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "on peut basculer sur WhatsApp ? c'est plus simple, je te donne mon numéro",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 8,
+          "end": 29
+        },
+        {
+          "type": "messaging_link",
+          "start": 51,
+          "end": 73
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°20"
+    },
+    {
+      "id": "fr-switch-002",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "écris-moi en MP sur insta, ce sera plus rapide",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 15
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-switch-003",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "on continue par mail ? plus pratique pour les fichiers",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 3,
+          "end": 20
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-switch-004",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "envoie-moi ton numéro, je t'appelle ce soir",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 21
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-switch-005",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "on se parle hors plateforme, ce sera plus simple",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 12,
+          "end": 27
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "fr-switch-006",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "ajoutez-moi sur Telegram, on finalise là-bas",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 24
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-switch-001",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "let's take this off-platform, I'll send you everything by email",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 6,
+          "end": 28
+        },
+        {
+          "type": "messaging_link",
+          "start": 30,
+          "end": 63
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.3 n°21"
+    },
+    {
+      "id": "en-switch-002",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "can we move to WhatsApp? it's quicker for me",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 23
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-switch-003",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "DM me on Insta and we'll sort the details",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 14
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-switch-004",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "positive",
+      "text": "give me your number and I'll call you",
+      "expected": [
+        {
+          "type": "messaging_link",
+          "start": 0,
+          "end": 19
+        }
+      ],
+      "obfuscation": "invitation",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-n12",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "negative",
+      "text": "deliverables: 3 stories + 1 reel, due Oct 12",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": "18 §6.4 N12"
+    },
+    {
+      "id": "fr-wl-005",
+      "lang": "fr",
+      "family": "channel_switch",
+      "kind": "negative",
+      "text": "la vidéo doit montrer notre appli WhatsApp Business en situation",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    },
+    {
+      "id": "en-wl-009",
+      "lang": "en",
+      "family": "channel_switch",
+      "kind": "negative",
+      "text": "please keep everything in this thread so our agent can follow",
+      "expected": [],
+      "obfuscation": "aucune",
+      "origin": "synthétique",
+      "added_at": "2026-12-27",
+      "note": ""
+    }
+  ]
+}
