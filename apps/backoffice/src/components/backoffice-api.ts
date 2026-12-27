@@ -68,6 +68,17 @@ import {
   type MemberInvitationsResponse,
 } from "@influx/contracts/backoffice-invitations";
 import {
+  decideReportResponseSchema,
+  openReportResponseSchema,
+  releaseReportResponseSchema,
+  reportsResponseSchema,
+  type DecideReportPayload,
+  type DecideReportResponse,
+  type OpenReportResponse,
+  type ReleaseReportResponse,
+  type ReportsResponse,
+} from "@influx/contracts/backoffice-safety";
+import {
   opsErrorDetailResponseSchema,
   opsErrorsResponseSchema,
   opsProcessesResponseSchema,
@@ -1864,6 +1875,61 @@ export function closeTeamSelectionWithProposal(
     `${TEAM_SELECTION_ENTRIES}/${idSegment(id)}/close-with-proposal`,
     closeTeamSelectionResponseSchema,
     { proposalBatchId },
+  );
+}
+
+// --- Queue 10, the reports of a thread or of a message (12 RG79 to RG85, RG140; 15 C1 to C3; l4h/modele.md §5, §8; L4H-09) ---
+
+const REPORTS = "/v1/bo/reports";
+
+/**
+ * The reports the session may instruct, the oldest deadline first, with the counters of the queue (a report on an
+ * agent's message is not in the answer for an agent, C(27)). The filters of the screen are applied by the screen:
+ * the answer is at most the 200 rows of the door. `decided` adds the decided ones after the pending ones.
+ */
+export function readReports(
+  decided = false,
+): Promise<RelayResult<ReportsResponse>> {
+  return callRelay(
+    "GET",
+    REPORTS,
+    reportsResponseSchema,
+    undefined,
+    decided ? { decided: "true" } : undefined,
+  );
+}
+
+/** Opening is claiming (15 C1): the report as the opening read it, and the claim. */
+export function openReport(
+  id: string,
+): Promise<RelayResult<OpenReportResponse>> {
+  return callRelay(
+    "POST",
+    `${REPORTS}/${idSegment(id)}/open`,
+    openReportResponseSchema,
+  );
+}
+
+export function releaseReport(
+  id: string,
+): Promise<RelayResult<ReleaseReportResponse>> {
+  return callRelay(
+    "POST",
+    `${REPORTS}/${idSegment(id)}/release`,
+    releaseReportResponseSchema,
+  );
+}
+
+/** The typed decision of RG84, once; `blocage_impose` poses the INFLUXX block in the same step. */
+export function decideReport(
+  id: string,
+  body: DecideReportPayload,
+): Promise<RelayResult<DecideReportResponse>> {
+  return callRelay(
+    "POST",
+    `${REPORTS}/${idSegment(id)}/decision`,
+    decideReportResponseSchema,
+    body,
   );
 }
 

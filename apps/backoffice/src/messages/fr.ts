@@ -144,6 +144,7 @@ export const messages = {
     campaignReviewQueue: "Campagnes à valider",
     teamSelectionQueue: "Sélections par l’équipe",
     introductionQueue: "Mises en relation",
+    reportsQueue: "Signalements",
     verificationCreators: "Vérifications créateurs",
     verificationBrands: "Vérifications marques",
     verificationDisputes: "Contestations",
@@ -6353,6 +6354,130 @@ export const messages = {
           closed: "Cette mise en relation ne peut plus être réattribuée.",
         },
       },
+    },
+  },
+  /**
+   * L4H-09 (12 RG79 to RG85, RG140; 15 file 10, RG26 to RG28, C5; 17b §2.7; l4h/modele.md §5, §8): queue 10, the reports
+   * of a thread or of a message. The list shows the reference of the thread, the reason, the SIDE of the reporter,
+   * the date and the delay: never an account, an e-mail nor a phone (D46), never the author of a message of an
+   * agent (03 C(27)). French alone (D36). No amount, no rate (D48, D78).
+   */
+  reportsQueue: {
+    lead: "Les signalements des marques et des créateurs sur un fil ou sur un message. Prenez un signalement en charge, lisez son motif et le commentaire de la personne qui l’a fait, ouvrez le fil si besoin (la lecture est journalisée), puis rendez une décision. La personne visée n’est jamais informée.",
+    tableLabel: "Signalements à instruire",
+    columns: {
+      reference: "Fil",
+      due: "Échéance",
+      reason: "Motif",
+      side: "Signalant",
+      createdAt: "Signalé le",
+      target: "Objet",
+      holder: "Verrou",
+    },
+    filters: { reason: "Motif", side: "Signalant" },
+    reasons: {
+      contenu_deplace_ou_agressif: "Contenu déplacé ou agressif",
+      tentative_de_sortie_de_plateforme: "Tentative de sortie de la plateforme",
+      soupcon_usurpation: "Soupçon d’usurpation d’identité",
+      contenu_illicite: "Contenu illicite",
+      autre: "Autre",
+    } as Readonly<Record<string, string>>,
+    sides: { advertiser: "Marque", creator: "Créateur" },
+    sideUnknown: "Non renseigné",
+    directExchange: "Échange direct",
+    targetThread: "Le fil entier",
+    targetMessage: "Un message du fil",
+    sortWords: "triés par échéance, hors délai en tête",
+    openEntryOf: (reference: string, reason: string) =>
+      `Ouvrir le signalement du fil ${reference} : ${reason}`,
+  },
+  reportsReview: {
+    subtitle: (reason: string, side: string, createdAt: string) =>
+      `${reason} · signalant : ${side} · signalé le ${createdAt}`,
+    sections: {
+      report: "Signalement",
+      comment: "Commentaire du signalant",
+      effects: "Ce que chacun apprend",
+    },
+    reference: "Fil",
+    target: "Objet",
+    reason: "Motif",
+    side: "Signalant",
+    createdAt: "Signalé le",
+    deadline: "Échéance",
+    openThread: "Ouvrir le fil",
+    openThreadHelp:
+      "Le fil s’ouvre dans vos conversations. La lecture d’un fil dont vous n’êtes pas partie est journalisée, avec son motif.",
+    commentNone: "Le signalant n’a pas écrit de commentaire.",
+    commentHelp:
+      "Texte brut, tel que le signalant l’a écrit : aucun lien ni aucune mise en forme n’est interprété.",
+    effectsReporter:
+      "Le signalant lit seulement que son signalement est traité, jamais la mesure prise (12 RG84).",
+    effectsReported:
+      "La personne visée n’est pas informée du signalement et ne le voit nulle part (12 RG83).",
+    decided: {
+      line: (at: string, outcome: string) =>
+        `Décidé le ${at} — décision : ${outcome}.`,
+    },
+    decision: {
+      open: "Rendre une décision",
+      panelTitle: "Décision sur le signalement",
+      panelLead:
+        "Choisissez une décision de la liste. Elle est journalisée et se prend une seule fois ; le signalant apprend seulement que le signalement est traité.",
+      outcomeLegend: "Décision",
+      outcomes: {
+        sans_suite: "Sans suite",
+        avertissement: "Avertissement",
+        cloture_du_fil: "Clôture du fil",
+        suspension_de_compte: "Suspension de compte",
+        blocage_impose: "Blocage imposé",
+      } as Readonly<Record<string, string>>,
+      outcomeHelps: {
+        sans_suite: "Le signalement est clos sans mesure.",
+        avertissement:
+          "Décision tracée, sans effet automatique : la mesure auprès de la personne visée se prend hors de cet écran.",
+        cloture_du_fil:
+          "Décision tracée, sans effet automatique : le fil se clôt depuis sa page.",
+        suspension_de_compte:
+          "Décision tracée, sans effet automatique : la suspension d’un compte relève du backoffice des comptes.",
+        blocage_impose:
+          "Pose un blocage INFLUXX sur la paire : l’écriture est fermée pour les deux parties, la lecture reste, le fil n’est pas clos. Seul un fil de mise en relation peut être bloqué.",
+      } as Readonly<Record<string, string>>,
+      blockReasonLegend: "Motif du blocage",
+      blockReasons: {
+        policy_breach: "Manquement aux règles",
+        fraud_suspicion: "Soupçon de fraude",
+        other: "Autre (commentaire obligatoire)",
+      } as Readonly<Record<string, string>>,
+      commentLabel: (max: number) =>
+        `Commentaire du blocage (${max} caractères au plus, obligatoire pour « Autre »)`,
+      commentHelp:
+        "Visible des seuls agents INFLUXX : jamais des parties, ni dans l’e-mail.",
+      confirm: "Enregistrer la décision",
+      busy: "Enregistrement…",
+      outcomeRequired: "Choisissez une décision.",
+      blockReasonRequired: "Choisissez le motif du blocage.",
+      commentRequired: "Écrivez un commentaire pour le motif « Autre ».",
+      commentTooLong: (max: number) =>
+        `Le commentaire dépasse ${max} caractères.`,
+      refusals: {
+        alreadyDecided:
+          "Ce signalement a déjà reçu une décision : rien de plus n’a été enregistré.",
+        blockNotApplicable:
+          "Un échange direct ne se bloque pas d’ici : choisissez une autre décision.",
+        reasonInvalid:
+          "Le motif du blocage n’est pas permis : rien n’a été enregistré.",
+        commentInvalid:
+          "Le commentaire est refusé (trop long ou obligatoire pour ce motif) : rien n’a été enregistré.",
+        outcomeInvalid:
+          "La décision n’est pas dans la liste : rien n’a été enregistré.",
+      },
+      decidedNotice: (reference: string, outcome: string) =>
+        `Signalement du fil ${reference} traité : ${outcome}.`,
+    },
+    shortcuts: {
+      keys: "‹r› ouvre la décision · ‹l› rend la main · ‹?› raccourcis",
+      decide: "ouvrir la décision : elle ne se confirme jamais d’un raccourci",
     },
   },
   teamSelectionReview: {

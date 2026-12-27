@@ -290,7 +290,9 @@ export type FieldName =
   | "opinion"
   | "owner"
   // queue 9 (L3G-13): the note of a closure « Autre »
-  | "note";
+  | "note"
+  // queue 10 (L4H-09): the reason of the block a decision imposes
+  | "blockReason";
 
 /** D83 A-bis: how the agent proves the domain, when the base offers the login address; a choice, not typed work. */
 export type DomainProof = "login" | "code";

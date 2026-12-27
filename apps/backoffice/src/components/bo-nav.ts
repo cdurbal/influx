@@ -35,6 +35,7 @@ export type SectionKey =
   | "campaignReviewQueue"
   | "teamSelectionQueue"
   | "introductionQueue"
+  | "reportsQueue"
   | "agentConversations"
   | "readingLog"
   | "syncFailures"
@@ -143,6 +144,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
       {
         key: "introductionQueue",
         href: "/files/mises-en-relation",
+        adminOnly: false,
+        group: "matching",
+      },
+      // queue 10, the reports of a thread or of a message (12 RG79 to RG85; 15 file 10; 17b §2.7; L4H-09)
+      {
+        key: "reportsQueue",
+        href: "/files/signalements",
         adminOnly: false,
         group: "matching",
       },

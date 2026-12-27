@@ -294,7 +294,8 @@ export type ClaimedQueue =
   | "portfolio"
   | "campaign"
   | "teamSelection"
-  | "introduction";
+  | "introduction"
+  | "report";
 
 /**
  * What a refused call of these queues means: a lost claim, a stale version or a closed entry read the
@@ -351,6 +352,39 @@ export function claimedRefusalOf(
           text: messages.teamSelectionReview.decision.noteInvalid,
           field: "note",
         };
+      }
+    }
+    if (queue === "report") {
+      // queue 10 (L4H-09): a report already decided (409 `entry`), what the base refused of the decision (400)
+      const words = messages.reportsReview.decision.refusals;
+      if (result.code === "conflict" && issues.includes("already_decided")) {
+        return { kind: "text", text: words.alreadyDecided, field: null };
+      }
+      if (result.code === "validation_failed") {
+        if (issues.includes("block_not_applicable")) {
+          return {
+            kind: "text",
+            text: words.blockNotApplicable,
+            field: "reason",
+          };
+        }
+        if (issues.includes("invalid_outcome")) {
+          return { kind: "text", text: words.outcomeInvalid, field: "reason" };
+        }
+        if (issues.includes("invalid_reason")) {
+          return {
+            kind: "text",
+            text: words.reasonInvalid,
+            field: "blockReason",
+          };
+        }
+        if (
+          issues.includes("comment_required") ||
+          issues.includes("comment_invalid") ||
+          issues.includes("comment_too_long")
+        ) {
+          return { kind: "text", text: words.commentInvalid, field: "note" };
+        }
       }
     }
     if (queue === "introduction") {

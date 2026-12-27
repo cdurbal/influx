@@ -233,6 +233,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "campaignReviewQueue",
       "teamSelectionQueue",
       "introductionQueue",
+      "reportsQueue",
       "syncFailures",
       "dualControl",
     ]);
@@ -248,6 +249,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/campagnes",
       "/files/selections-equipe",
       "/files/mises-en-relation",
+      "/files/signalements",
       "/files/echecs-synchronisation",
       "/double-validation",
     ]);
@@ -316,6 +318,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "campaignReviewQueue",
       "teamSelectionQueue",
       "introductionQueue",
+      "reportsQueue",
       "syncFailures",
       "agentConversations",
       "readingLog",
@@ -454,7 +457,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
-      ["matching", 1],
+      ["matching", 2],
       ["operations", 1],
       ["controls", 1],
     ]);
@@ -488,7 +491,10 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(figures.total).toEqual({ count: 46, late: 4 });
     const queues = navItemsOf("admin").find((item) => item.key === "queues");
     expect(Object.keys(figures.sections).sort()).toEqual(
-      (queues?.sections.map((section) => section.key) ?? []).sort(),
+      (queues?.sections.map((section) => section.key) ?? [])
+        // the overview serves no figure for queue 10: the screen counts its own rows (L4H-09)
+        .filter((key) => key !== "reportsQueue")
+        .sort(),
     );
     expect(figures.sections.brandReviewQueue).toEqual({ count: 0, late: 1 });
     expect(figures.sections.teamSelectionQueue).toEqual({ count: 8, late: 0 });
