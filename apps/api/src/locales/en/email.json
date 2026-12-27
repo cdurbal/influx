@@ -607,6 +607,23 @@
             "action": "Complete and close it: the legal deadline runs."
           }
         }
+      },
+      "auditHead": {
+        "subject": "Audit register head",
+        "heading": "INFLUXX audit register head",
+        "status": "Status of the last verification: {status}",
+        "sequence": "Sequence: {sequence}",
+        "hash": "Hash (SHA-256, hexadecimal): {hash}",
+        "checkedAt": "Instant of the verification (UTC): {checkedAt}"
+      },
+      "auditChainAlert": {
+        "subject": "AL36: audit register not intact",
+        "heading": "INFLUXX alert AL36",
+        "status": "Status of the verification: {status}",
+        "sequence": "Sequence: {sequence}",
+        "hash": "Hash (SHA-256, hexadecimal): {hash}",
+        "checkedAt": "Instant of the verification (UTC): {checkedAt}",
+        "action": "Treat it as a security incident: the alert is open in the event alerts of the backoffice."
       }
     },
     "introduction": {

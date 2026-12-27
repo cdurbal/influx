@@ -1775,6 +1775,18 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
     if (checks?.count === "0") {
       await tx`select * from audit.verify_chain()`;
     }
+    // 0441 (L4H-04): a nightly run linked to a verification not yet linked (append-only: inserted
+    // once, keyed by its run)
+    await tx`
+      insert into audit.nightly_chain_checks (periodic_run_id, chain_check_id)
+      select '00000000-0000-4000-8000-00000000f441'::uuid, c.id
+        from audit.chain_checks c
+       where not exists (select 1 from audit.nightly_chain_checks n
+                          where n.chain_check_id = c.id)
+         and not exists (select 1 from audit.nightly_chain_checks n
+                          where n.periodic_run_id = '00000000-0000-4000-8000-00000000f441'::uuid)
+       order by c.id desc
+       limit 1`;
     return { accounts };
   });
 }

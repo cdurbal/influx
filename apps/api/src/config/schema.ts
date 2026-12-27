@@ -529,6 +529,30 @@ function checkAlertRecipients(
   }
 }
 
+/**
+ * AUDIT_HEAD_RECIPIENTS (03 I-3; l4h/modele.md §7; l4h/F.md Q1 answer b), worker only, distinct from
+ * OPS_ALERT_RECIPIENTS: the box outside INFLUXX, held by the founder alone, that receives the head of
+ * the audit register every night and the AL36 of a broken chain. Set by the founder, never in the
+ * code. Optional: empty, the publication is never claimed (the verification still runs).
+ */
+const auditHeadEnvShape = {
+  AUDIT_HEAD_RECIPIENTS: commaSeparated(
+    z.email({ error: "must list e-mail addresses" }),
+  ),
+};
+
+function auditHeadOf(env: {
+  AUDIT_HEAD_RECIPIENTS: string[];
+}): AuditHeadConfig {
+  return {
+    recipients: [
+      ...new Set(
+        env.AUDIT_HEAD_RECIPIENTS.map((address) => address.toLowerCase()),
+      ),
+    ],
+  };
+}
+
 function alertingOf(env: { OPS_ALERT_RECIPIENTS: string[] }): AlertingConfig {
   return {
     onCallRecipients: [
@@ -1331,6 +1355,14 @@ export type AlertingConfig = {
 };
 
 /**
+ * The publication of the head of the audit register (03 I-3; l4h/modele.md §7): AUDIT_HEAD_RECIPIENTS,
+ * never an address in base nor in a log line; empty, the task audit_head_publication is never claimed.
+ */
+export type AuditHeadConfig = {
+  recipients: readonly string[];
+};
+
+/**
  * What the worker probes every minute (02 §20.5, "Sonde interne"): the home pages FR and EN and
  * the sign-in page of the backoffice by their public origin, the /health of the api on the
  * private network. Required in a deployed environment; null in development when unset.
@@ -1485,6 +1517,8 @@ export type WorkerConfig = BaseConfig & {
   probe: ProbeOrigins | null;
   /** The on-call recipients of the availability alerts the worker sends (15 RG165). */
   alerting: AlertingConfig;
+  /** The recipients of the nightly head of the audit register (03 I-3), the worker's alone. */
+  auditHead: AuditHeadConfig;
   /** Cloudflare R2 object storage configuration (D90, 23 §5.1); null when unset in development. */
   r2: R2Config | null;
   /** Social APIs OAuth & token encryption configuration (02 §4.1, §4.3; SAA-04). */
@@ -1823,6 +1857,7 @@ export const workerEnvSchema = z
     ...brevoWebhookShape,
     ...databaseEnvShape,
     ...alertingEnvShape,
+    ...auditHeadEnvShape,
     // 02 §20.5: the targets of the probe, by the way a visitor reaches them (web, backoffice) and
     // by the private network (api).
     INFLUX_PUBLIC_SITE_URL: optionalOrigin,
@@ -2016,6 +2051,7 @@ export const workerEnvSchema = z
           }
         : null,
     alerting: alertingOf(env),
+    auditHead: auditHeadOf(env),
     r2: r2ConfigOf(env),
     social: socialConfigOf(env),
   }));

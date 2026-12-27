@@ -31,6 +31,10 @@
 //                          rises while its outcome is not ok (03 §5.3; 0438, L4G line 04; its runner, line 06)
 //   conversation_archive   daily: the conversations closed for conversation_archive_after_days (90) move to
 //                          archived, the closure kept, no message (12 RG23; 0438; its runner, line 06)
+//   audit_chain_check      daily from 02:00 UTC: the verification of the audit chain, AL36 when it is not ok
+//                          (03 I-3; 0441, L4H line 04; its store here, its runner in audit-head.ts)
+//   audit_head_publication daily from 02:30 UTC: the head of the last ok check e-mailed to AUDIT_HEAD_RECIPIENTS,
+//                          never claimed without one (03 I-3; 0441, L4H line 04; audit-head.ts)
 //
 // A task without its key in this process (no Brevo key, no GoTrue key) is never claimed. A task
 // that fails closes its run `failed` with the counts reached and a closed code in pino (D60): the
@@ -61,6 +65,10 @@ import {
   CONVERSATION_ARCHIVE_BATCH,
   runReadCrosscheck,
   claimStoragePurges,
+  auditAlertAdmins,
+  latestOkChainHead,
+  runNightlyChainCheck,
+  type ChainHead,
   completeStoragePurges,
   expireUnansweredIntroductions,
   expireVerificationRequests,
@@ -455,15 +463,80 @@ export function periodKeyOf(task: PeriodicTask, now: number): string {
   return HOURLY_TASKS.has(task) ? iso.slice(0, 13) : iso.slice(0, 10);
 }
 
-/** Whether a task may run at `now` (the reconciliation waits for its hour). */
+/**
+ * 0441 (l4h/modele.md §7): the minute of the UTC day from which a nightly audit task runs: the
+ * verification at 02:00, the publication of the head at 02:30, after it.
+ */
+export const AUDIT_TASK_START_MINUTE_UTC: Readonly<
+  Partial<Record<PeriodicTask, number>>
+> = {
+  audit_chain_check: 2 * 60,
+  audit_head_publication: 2 * 60 + 30,
+};
+
+/**
+ * The E-4 calls of the two audit tasks (0441), each its own short elevated transaction; their runners
+ * live in audit-head.ts.
+ */
+export type AuditHeadStore = {
+  /** 0441: the check of the run (recorded once), AL36 opened by the base when it is not ok. */
+  runNightlyChainCheck(run: PeriodicRun): Promise<ChainHead>;
+  /** 0441: the head of the last ok check, with the status of the last check; null: never ok. */
+  latestOkChainHead(run: PeriodicRun): Promise<ChainHead | null>;
+  /** 0147: the active admins, the break-glass account excluded; kept for one sending only. */
+  adminRecipients(): Promise<string[]>;
+};
+
+export function createAuditHeadStore(database: WorkerDatabase): AuditHeadStore {
+  return {
+    runNightlyChainCheck: (run) =>
+      withElevatedTransaction(
+        database,
+        "maintenance.run_periodic",
+        randomUUID(),
+        async (tx) => ({
+          value: await runNightlyChainCheck(tx, run),
+          // a check is written: the register line of the run (EC-52)
+          auditSubject: run.runId,
+        }),
+      ),
+    latestOkChainHead: (run) =>
+      withElevatedTransaction(
+        database,
+        "maintenance.run_periodic",
+        randomUUID(),
+        async (tx) => ({
+          value: await latestOkChainHead(tx, run),
+          auditSubject: null,
+        }),
+      ),
+    adminRecipients: () =>
+      withElevatedTransaction(
+        database,
+        "maintenance.run_periodic",
+        randomUUID(),
+        async (tx) => ({
+          value: await auditAlertAdmins(tx),
+          auditSubject: null,
+        }),
+      ),
+  };
+}
+
+/** Whether a task may run at `now` (the reconciliation and the audit tasks wait for their time). */
 export function isDue(
   task: PeriodicTask,
   now: number,
   reconciliationStartHourUtc: number,
 ): boolean {
+  const at = new Date(now);
+  if (task === "brevo_reconciliation") {
+    return at.getUTCHours() >= reconciliationStartHourUtc;
+  }
+  const startMinute = AUDIT_TASK_START_MINUTE_UTC[task];
   return (
-    task !== "brevo_reconciliation" ||
-    new Date(now).getUTCHours() >= reconciliationStartHourUtc
+    startMinute === undefined ||
+    at.getUTCHours() * 60 + at.getUTCMinutes() >= startMinute
   );
 }
 

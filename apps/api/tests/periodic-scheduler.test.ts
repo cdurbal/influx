@@ -190,6 +190,16 @@ describe("periods and hours (decision 3)", () => {
     expect(isDue("auth_orphan_purge", AT_0259, 3)).toBe(true);
     expect(isDue("brevo_inbound_purge", AT_0259, 3)).toBe(true);
   });
+
+  it("starts the audit chain check at 02:00 UTC and the publication of its head at 02:30 (0441)", () => {
+    const at = (time: string) => Date.parse(`2026-10-13T${time}.000Z`);
+    expect(isDue("audit_chain_check", at("01:59:59"), 3)).toBe(false);
+    expect(isDue("audit_chain_check", at("02:00:00"), 3)).toBe(true);
+    expect(isDue("audit_head_publication", at("02:29:59"), 3)).toBe(false);
+    expect(isDue("audit_head_publication", at("02:30:00"), 3)).toBe(true);
+    expect(periodKeyOf("audit_chain_check", AT_0259)).toBe("2026-10-13");
+    expect(periodKeyOf("audit_head_publication", AT_0259)).toBe("2026-10-13");
+  });
 });
 
 describe("the scheduler", () => {

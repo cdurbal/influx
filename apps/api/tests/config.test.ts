@@ -743,6 +743,8 @@ describe("worker configuration", () => {
       // 02 §20.5: no probe without its targets in development, and nobody to alert
       probe: null,
       alerting: { onCallRecipients: [] },
+      // 03 I-3 (l4h/F.md Q1): nobody to receive the audit head, the publication is not claimed
+      auditHead: { recipients: [] },
       r2: null,
       social: {
         tokenEncryptionKeys: null,
@@ -773,6 +775,26 @@ describe("worker configuration", () => {
     expect(config.alerting).toEqual({
       onCallRecipients: ["ops@influxx-app.com", "dev@influxx-app.com"],
     });
+  });
+
+  it("reads the boxes of the audit head, lower case, once each; refuses one that is not an address (03 I-3)", () => {
+    const config = loadWorkerConfig({
+      ...VALID_WORKER_ENV,
+      AUDIT_HEAD_RECIPIENTS:
+        "Founder@Example.test, other@example.test,founder@example.test",
+    });
+    expect(config.auditHead).toEqual({
+      recipients: ["founder@example.test", "other@example.test"],
+    });
+    const issues = refusal(() =>
+      loadWorkerConfig({
+        ...VALID_WORKER_ENV,
+        AUDIT_HEAD_RECIPIENTS: "not-an-address",
+      }),
+    );
+    expect(
+      issues.some((issue) => issue.startsWith("AUDIT_HEAD_RECIPIENTS")),
+    ).toBe(true);
   });
 
   it("takes the three targets of the probe together, or none", () => {

@@ -27,6 +27,9 @@ export const API_TRANSACTIONAL_TEMPLATES = [
   "auth.email_change_confirm_old",
   "auth.email_change_confirm_new",
   "internal.technical_alert",
+  // 03 I-3 (L4H line 04): the nightly head of the audit register, and AL36 of a broken chain (worker)
+  "internal.audit_head",
+  "internal.audit_chain_alert",
 ] as const;
 export type ApiTransactionalTemplate =
   (typeof API_TRANSACTIONAL_TEMPLATES)[number];

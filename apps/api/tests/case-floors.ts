@@ -29,7 +29,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-07 (RUD-T12): the pure function of the compared facts of RU-25
   "tests/compared-facts.test.ts": 16,
   // SAA-04 (SAA-T4): +41 social APIs env config, D70 deployed & secret-distinctness cases
-  "tests/config.test.ts": 292,
+  "tests/config.test.ts": 293,
   "tests/creator-decision-email.test.ts": 74,
   "tests/creator-queue-refusals.test.ts": 15,
   "tests/critical-alert-email.test.ts": 3,
@@ -75,7 +75,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-05 (L4D-W2): +6, introduction_acceptance_deadlines, its hour, idempotence, bounds, failure, stop
   // L4F-04 (L4F-R2): +4, message_reminders, its hour, batches, idempotence, bounds, stop
   // L4G-06 (L4G-R2): +7, read_crosscheck (report, outcomes, stop, failure) and conversation_archive (batches, replay, bounds)
-  "tests/periodic-scheduler.test.ts": 66,
+  "tests/periodic-scheduler.test.ts": 67,
   "tests/postgres-unsafe.test.ts": 12,
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,

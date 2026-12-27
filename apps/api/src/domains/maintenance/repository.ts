@@ -13,7 +13,7 @@ import { STORAGE_BUCKETS, type StorageBucket } from "../../platform/storage.ts";
  * commit 06; supply_counters: 0331, L3G commit 07; application_draft_purge: 0418, L4B line 01;
  * introduction_acceptance_deadlines: 0428, L4D line 03, its runner L4D line 05; message_reminders:
  * 0434, L4F line 02, its runner L4F line 04; read_crosscheck and conversation_archive: 0438, L4G
- * line 04, their runners L4G line 06).
+ * line 04, their runners L4G line 06; audit_chain_check and audit_head_publication: 0441, L4H line 04).
  */
 export const PERIODIC_TASKS = [
   "brevo_reconciliation",
@@ -31,6 +31,8 @@ export const PERIODIC_TASKS = [
   "message_reminders",
   "read_crosscheck",
   "conversation_archive",
+  "audit_chain_check",
+  "audit_head_publication",
 ] as const;
 export type PeriodicTask = (typeof PERIODIC_TASKS)[number];
 
@@ -485,4 +487,85 @@ export async function gotrueRealignmentCandidates(
     authUserId: row.auth_user_id,
     email: row.email,
   }));
+}
+
+/** The statuses of audit.chain_checks (0006). */
+export const CHAIN_CHECK_STATUSES = ["ok", "broken", "gap"] as const;
+export type ChainCheckStatus = (typeof CHAIN_CHECK_STATUSES)[number];
+
+/** What the doors of 0441 return: never a register row. */
+export type ChainHead = {
+  status: ChainCheckStatus;
+  /** The last sequence of the chain at check time (a bigint, as text). */
+  sequence: string;
+  /** Its row hash, 64 hexadecimal characters. */
+  hashHex: string;
+  checkedAt: Date;
+};
+
+type ChainHeadRow = {
+  status: string;
+  seq: string;
+  hash_hex: string;
+  checked_at: string;
+};
+
+function chainHeadOf(row: ChainHeadRow): ChainHead {
+  if (!(CHAIN_CHECK_STATUSES as readonly string[]).includes(row.status)) {
+    throw new Error("unexpected chain check status");
+  }
+  return {
+    status: row.status as ChainCheckStatus,
+    sequence: row.seq,
+    hashHex: row.hash_hex,
+    checkedAt: new Date(row.checked_at),
+  };
+}
+
+/**
+ * 0441 (03 I-3; l4h/modele.md §7): the verification of the global chain of the run, recorded once per
+ * run (a run taken back returns the same check), AL36 opened by the base when it is not ok.
+ */
+export async function runNightlyChainCheck(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<ChainHead> {
+  const rows = await tx.execute<ChainHeadRow>(
+    sql`select status, seq::text as seq, encode(head_row_hash, 'hex') as hash_hex,
+               to_char(checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as checked_at
+          from audit.run_nightly_chain_check(${run.runId}::uuid, ${run.attempt}::smallint)`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    throw new Error("the nightly chain check returned no row");
+  }
+  return chainHeadOf(row);
+}
+
+/**
+ * 0441: the head to publish (the last ok check, with the status of the last check); null when no
+ * check was ever ok.
+ */
+export async function latestOkChainHead(
+  tx: Transaction,
+  run: PeriodicRun,
+): Promise<ChainHead | null> {
+  const rows = await tx.execute<ChainHeadRow>(
+    sql`select status, seq::text as seq, encode(head_row_hash, 'hex') as hash_hex,
+               to_char(checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as checked_at
+          from audit.latest_ok_chain_head(${run.runId}::uuid, ${run.attempt}::smallint)`,
+  );
+  const row = rows[0];
+  return row === undefined ? null : chainHeadOf(row);
+}
+
+/**
+ * 0147: the active admins to alert of an AL36, the break-glass account excluded (the door of the
+ * technical alerts, EXECUTE for influx_worker); addresses read for one sending, never written.
+ */
+export async function auditAlertAdmins(tx: Transaction): Promise<string[]> {
+  const rows = await tx.execute<{ email: string }>(
+    sql`select email from ops.admin_alert_recipients() order by account_id`,
+  );
+  return rows.map((row) => row.email);
 }

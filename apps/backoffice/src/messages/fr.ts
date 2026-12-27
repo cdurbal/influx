@@ -2093,6 +2093,8 @@ export const messages = {
           message_reminders: "Rappels des messages non lus",
           read_crosscheck: "Contrôle croisé des lectures journalisées",
           conversation_archive: "Archivage des conversations closes",
+          audit_chain_check: "Vérification de la chaîne d’audit",
+          audit_head_publication: "Publication de la tête du registre d’audit",
         },
         outcomes: {
           succeeded: "réussie",

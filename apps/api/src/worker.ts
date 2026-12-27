@@ -62,6 +62,7 @@ import type {
   WorkerStart,
 } from "./domains/leads/repository.ts";
 import { checkSettingsAtStart } from "./domains/leads/start-check.ts";
+import { auditRunnersOf } from "./domains/maintenance/audit-head.ts";
 import { createAuthOrphanPurge } from "./domains/maintenance/auth-orphan-purge.ts";
 import {
   createHeartbeat,
@@ -71,6 +72,7 @@ import { createBrevoReads } from "./domains/maintenance/brevo-reads.ts";
 import { createBrevoReconciliation } from "./domains/maintenance/brevo-reconciliation.ts";
 import {
   createApplicationDraftPurge,
+  createAuditHeadStore,
   createIntroductionAcceptanceDeadlines,
   createMessageReminders,
   createConversationArchive,
@@ -101,7 +103,10 @@ import {
   createSocialSyncWorker,
   type SocialSyncWorker,
 } from "./domains/social/sync-worker.ts";
-import { createTransactionalSender } from "./platform/brevo-transactional.ts";
+import {
+  createTransactionalSender,
+  type TransactionalSender,
+} from "./platform/brevo-transactional.ts";
 import { createLogger } from "./platform/logger.ts";
 import { createObjectStore, type ObjectStore } from "./platform/storage.ts";
 import {
@@ -194,11 +199,21 @@ function periodicSchedulerOf(
   database: WorkerDatabase,
   directory: GoTrueUserDirectory | null,
   objects: ObjectStore | null,
+  sender: TransactionalSender,
   logger: PeriodicLogger,
 ): PeriodicScheduler {
   const store = createPeriodicStore(database);
   const now = () => Date.now();
   const runners: Partial<Record<PeriodicTask, PeriodicTaskRunner>> = {
+    // 0441: the nightly verification of the audit chain, and the publication of its head when
+    // AUDIT_HEAD_RECIPIENTS is set (03 I-3; l4h/modele.md §7)
+    ...auditRunnersOf({
+      store: createAuditHeadStore(database),
+      sender,
+      environment: config.environment,
+      recipients: config.auditHead.recipients,
+      logger,
+    }),
     brevo_inbound_purge: createBrevoInboundPurge(store),
     data_export_purge: createDataExportPurge(store),
     // 0147: the roll-up and the purges of the monitoring of D60 (02 §20.5, §20.8)
@@ -439,11 +454,24 @@ async function main(): Promise<void> {
       ? null
       : createGoTrueUserDirectory(config.supabase);
   const objects = config.r2 === null ? null : createObjectStore(config.r2);
+  // The worker's own transactional sender, on its key (never the queue): the technical alerts of the
+  // monitor and the nightly audit e-mails (02 §20.5; 03 I-3).
+  const sender = createTransactionalSender(
+    {
+      mode: config.brevo.mode,
+      testRecipients: config.brevo.testRecipients,
+      apiKey: config.brevoTransport.apiKey,
+      baseUrl: config.brevoTransport.baseUrl,
+      senderEmail: config.brevoTransport.senderTransactional,
+    },
+    { logger },
+  );
   const periodic = periodicSchedulerOf(
     config,
     database,
     directory,
     objects,
+    sender,
     logger,
   );
   // E-5 between two turns, after the periodic tasks: an approved request waits a minute at most.
@@ -470,16 +498,7 @@ async function main(): Promise<void> {
   const monitor = createWorkerMonitor({
     database,
     probe: config.probe,
-    sender: createTransactionalSender(
-      {
-        mode: config.brevo.mode,
-        testRecipients: config.brevo.testRecipients,
-        apiKey: config.brevoTransport.apiKey,
-        baseUrl: config.brevoTransport.baseUrl,
-        senderEmail: config.brevoTransport.senderTransactional,
-      },
-      { logger },
-    ),
+    sender,
     onCallRecipients: config.alerting.onCallRecipients,
     instance: config.instance,
     logger,

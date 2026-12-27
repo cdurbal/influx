@@ -1808,6 +1808,9 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
        order by 1`;
     expect(functions.map((row) => row.name)).toEqual([
       "audit.append_elevated(text,uuid)",
+      // 0441 (L4H line 04): the nightly verification of the chain and its head, E-4
+      "audit.latest_ok_chain_head(uuid,smallint)",
+      "audit.run_nightly_chain_check(uuid,smallint)",
       // 0139 (D68), 0140 (D69): the Brevo list ids of the environment, at start
       "leads.apply_brevo_ids_from_environment(jsonb)",
       "leads.begin_outbox_attempt(bigint,text)",

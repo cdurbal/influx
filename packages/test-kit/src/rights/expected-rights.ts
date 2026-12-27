@@ -3059,6 +3059,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "code",
     expected: {},
   },
+  // 0441 (L4H line 04, 03 I-3, l4h/modele.md §7): one verification per nightly run, written by the
+  // door of influx_maintenance_definer alone; no right for any execution role
+  {
+    table: "audit.nightly_chain_checks",
+    source:
+      "0441 (03 I-3, l4h/modele.md §7): the link of a nightly run to its verification; no right for any execution role, the doors alone",
+    // append-only by its triggers, asserted by 0441 §5 (as 0438, 0439, 0440: T3.1 lists Lots 0 to 2)
+    probeColumn: "periodic_run_id",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -10368,6 +10378,38 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       (column) => `matching.party_blocks.${column}|SELECT,UPDATE`,
     ),
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0441 (L4H line 04, 03 I-3, l4h/modele.md §7): the nightly chain check and the audit head, doors
+  // of influx_maintenance_definer executed by influx_worker (03 P7); the worker reads no audit row
+  "influx_maintenance_definer|table|audit.audit_events|SELECT",
+  "influx_maintenance_definer|table|audit.chain_checks|SELECT",
+  ...[
+    "anomaly",
+    "broken_at_seq",
+    "chain_key",
+    "duration_ms",
+    "from_seq",
+    "head_row_hash",
+    "is_full",
+    "status",
+    "to_seq",
+  ].map(
+    (column) =>
+      `influx_maintenance_definer|column|audit.chain_checks.${column}|INSERT`,
+  ),
+  "influx_maintenance_definer|table|audit.nightly_chain_checks|INSERT,SELECT",
+  ...["alert_code", "subject_id", "subject_type"].map(
+    (column) =>
+      `influx_maintenance_definer|column|backoffice.alert_instances.${column}|INSERT`,
+  ),
+  "influx_maintenance_definer|function|audit.verify_chain(text,boolean,boolean)|EXECUTE",
+  "influx_maintenance_definer|function|audit.payload_hash(text,bigint,timestamp with time zone,timestamp with time zone,text,audit.actor_type,uuid,text,uuid,jsonb,text)|EXECUTE",
+  ...[
+    "audit.run_nightly_chain_check(uuid,smallint)",
+    "audit.latest_ok_chain_head(uuid,smallint)",
+  ].flatMap((fn) => [
+    `influx_maintenance_definer|function|${fn}|EXECUTE`,
+    `influx_worker|function|${fn}|EXECUTE`,
+  ]),
 ];
 
 /**
@@ -11252,4 +11294,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.lift_conversation_block(uuid,text)": "influx_intro_owner",
   "messaging.read_conversation_block(uuid)": "influx_intro_owner",
   "messaging.count_reports_without_instructor()": "influx_intro_owner",
+  // 0441 (L4H line 04): the nightly chain check and the audit head
+  "audit.run_nightly_chain_check(uuid,smallint)": "influx_maintenance_definer",
+  "audit.latest_ok_chain_head(uuid,smallint)": "influx_maintenance_definer",
 };

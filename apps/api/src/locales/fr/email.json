@@ -607,6 +607,23 @@
             "action": "Achever et clore : le délai légal court."
           }
         }
+      },
+      "auditHead": {
+        "subject": "INFLUXX [{environment}] — Tête du registre d'audit",
+        "heading": "Tête du registre d'audit INFLUXX",
+        "status": "Statut de la dernière vérification : {status}",
+        "sequence": "Séquence : {sequence}",
+        "hash": "Empreinte (SHA-256, hexadécimal) : {hash}",
+        "checkedAt": "Instant de la vérification (UTC) : {checkedAt}"
+      },
+      "auditChainAlert": {
+        "subject": "INFLUXX [{environment}] — AL36 : registre d'audit non intègre",
+        "heading": "Alerte AL36 INFLUXX",
+        "status": "Statut de la vérification : {status}",
+        "sequence": "Séquence : {sequence}",
+        "hash": "Empreinte (SHA-256, hexadécimal) : {hash}",
+        "checkedAt": "Instant de la vérification (UTC) : {checkedAt}",
+        "action": "Traitez-la comme un incident de sécurité : l'alerte est ouverte dans les alertes d'événement du backoffice."
       }
     },
     "introduction": {

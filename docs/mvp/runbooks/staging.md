@@ -144,6 +144,15 @@ alertes y partent vraiment) ; sur `worker`, les cibles de la sonde : `INFLUX_PUB
 les liens d'invitation (équipe et membres). **Jamais un domaine de `production`** (incident du
 2026-11-24, `incidents.md`).
 
+**Tête du registre d'audit** (`03` I-3, `l4h/modele.md` §7, L4H ligne 04) : `AUDIT_HEAD_RECIPIENTS`
+sur `worker` seul, distincte d'`OPS_ALERT_RECIPIENTS` : la boîte tierce tenue par le fondateur seul
+(`l4h/F.md` Q1, option b), **posée par lui**, jamais par un agent ni dans le code. Chaque nuit, la
+tâche `audit_chain_check` (dès 02:00 UTC) vérifie la chaîne et ouvre AL36 si elle n'est pas `ok`
+(e-mail immédiat aux administrateurs et à cette boîte) ; `audit_head_publication` (dès 02:30 UTC)
+y envoie séquence, empreinte hexadécimale, instant et statut. Variable vide : la publication n'est
+pas réclamée et le worker l'annonce au démarrage (`audit.head_publication.no_recipient`) ; la
+vérification tourne quand même.
+
 - Secrets de 32 octets : `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`,
   **une valeur différente pour chacun**, sinon `api` refuse de démarrer.
 - **Cloudflare R2 (`D90`, `23` §5.1, §8.1)** sur `api` et `worker` uniquement (jamais sur `web` ni
@@ -187,7 +196,7 @@ code ne les lisant encore (`R2_*` entre dans le tableau ci-dessous au commit `R2
 | Service | Exigées | Facultatives |
 |---|---|---|
 | `api` | `INFLUX_ENV`, `PORT`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_SECRET_WEB`, `INFLUX_API_INTERNAL_SECRET_BACKOFFICE`, `AUTH_TOKEN_SIGNING_SECRET`, `AUTH_THROTTLE_PEPPER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `DATABASE_URL`, `AUTH_DATABASE_URL`, `OPS_DATABASE_URL`, `DATABASE_CA_CERT`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_WEBHOOK_PATH_TOKEN_CURRENT`, `BREVO_WEBHOOK_SECRET_CURRENT`, `OPS_ALERT_RECIPIENTS`, `RAILPACK_NODE_VERSION` | `BREVO_WEBHOOK_PATH_TOKEN_PREVIOUS`, `BREVO_WEBHOOK_SECRET_PREVIOUS` (rotation seulement) ; `SOCIAL_YOUTUBE_MODE`, `SOCIAL_TOKEN_ENCRYPTION_KEYS`, `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` (API sociales, D118 à D127 : posées ensemble, au passage en direct seulement) |
-| `worker` | `INFLUX_ENV`, `WORKER_DATABASE_URL`, `PRIVACY_DATABASE_URL`, `DATABASE_CA_CERT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `SYNC_MODE`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_LIST_ID_ADVERTISERS`, `BREVO_LIST_ID_CREATORS`, `APOLLO_API_KEY`, `OPS_ALERT_RECIPIENTS`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_URL`, `RAILPACK_NODE_VERSION` | `BREVO_SUPPRESSION_LIST_ID` ; `SOCIAL_YOUTUBE_MODE`, `SOCIAL_TOKEN_ENCRYPTION_KEYS`, `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` (API sociales, D118 à D127 : posées ensemble, au passage en direct seulement) |
+| `worker` | `INFLUX_ENV`, `WORKER_DATABASE_URL`, `PRIVACY_DATABASE_URL`, `DATABASE_CA_CERT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PREFIX`, `SYNC_MODE`, `BREVO_MODE`, `BREVO_API_KEY`, `BREVO_API_BASE_URL`, `BREVO_SENDER_TRANSACTIONAL`, `BREVO_LIST_ID_ADVERTISERS`, `BREVO_LIST_ID_CREATORS`, `APOLLO_API_KEY`, `OPS_ALERT_RECIPIENTS`, `INFLUX_PUBLIC_SITE_URL`, `INFLUX_PUBLIC_BACKOFFICE_URL`, `INFLUX_API_INTERNAL_URL`, `RAILPACK_NODE_VERSION` | `BREVO_SUPPRESSION_LIST_ID` ; `AUDIT_HEAD_RECIPIENTS` (`03` I-3, posée par le fondateur seul, `l4h/F.md` Q1 ; vide : la publication nocturne de la tête n'est pas réclamée) ; `SOCIAL_YOUTUBE_MODE`, `SOCIAL_TOKEN_ENCRYPTION_KEYS`, `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` (API sociales, D118 à D127 : posées ensemble, au passage en direct seulement) |
 | `web` | `INFLUX_ENV`, `INFLUX_API_INTERNAL_URL`, `INFLUX_API_INTERNAL_SECRET`, `RAILPACK_NODE_VERSION` | — |
 | `backoffice` | `INFLUX_ENV`, `INFLUX_API_INTERNAL_URL`, `INFLUX_API_INTERNAL_SECRET`, `RAILPACK_NODE_VERSION` | — |
 <!-- staging-check:end -->
