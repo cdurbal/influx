@@ -115,9 +115,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4G-02 (L4G-T2: list 6, frame and activity 3, send 4, refusals and rights 2): the agent's
   // list, frame, activity and send, 0436
   "db-tests/l4g-agent-conversations.test.ts": 15,
-  "db-tests/l4g-thread-gestures.test.ts": 10,
-  // L4G-04 (L4G-T4: log 2, X4 1, AL13 2, X3 2, archive 2): the reading log, X4, AL13, X3, 0438
-  "db-tests/l4g-supervision.test.ts": 9,
+  // L4G fix-3: +1 CA67 (an agent added reads the earlier message of the private channel)
+  "db-tests/l4g-thread-gestures.test.ts": 11,
+  // L4G-04 (L4G-T4: log 2, X4 1, AL13 2, X3 2, archive 3 with fix-3 inclusive 90 days): the reading log, X4, AL13, X3, 0438
+  "db-tests/l4g-supervision.test.ts": 10,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,

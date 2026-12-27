@@ -5,8 +5,8 @@
 |---|---|---|---|
 | L4G-T1 | base | T5.1 (= X1 : aucun `SELECT` d'agent ni d'admin), T5.2 (une ligne par appel), T5.3 (participation enregistrée, jamais condition), T5.4 (aucun contenu), T5.6 (membre, `aal1`, suspendu refusés) ; TA5 et T19 a) sur `conversation_access_log.channel` ; motif préalable, `suivi_de_l_affaire` refusé au non-participant (CA29 à CA32, CA67, CA68) | 01 |
 | L4G-T2 | base | Liste : participant actif seulement, recherche sans texte de message, dernier message sans extrait, non-lus par espace, « À répondre » ; curseur d'agent jamais accusé (CA28) ; envoi idempotent dans les trois espaces (RG153 à RG155, RG52, RG116) | 02 |
-| L4G-T3 | base | Gestes : pause, reprise, clôture, réouverture, archivage, motif, message système, transition journalisée, refus d'une partie ; écriture selon l'état (CA69, CA71) ; ajout d'un agent nommé ; P9 selon A | 03 |
-| L4G-T4 | base | T5.7 (lecture du journal journalisée) ; classement X4 journalisé, apartés non participants isolés (RG134) ; alerte à 41 conversations sur 24 h, seuil en table (CA33) ; rapprochement X3 rendu ; archivage à 90 jours | 04 |
+| L4G-T3 | base | Gestes : pause, reprise, clôture, réouverture, archivage, motif, message système, transition journalisée, refus d'une partie ; écriture selon l'état (CA69, CA71) ; ajout d'un agent nommé ; CA67 (l'agent ajouté lit l'aparté, message antérieur compris, une ligne de journal à ce canal) ; P9 selon A | 03 |
+| L4G-T4 | base | T5.7 (lecture du journal journalisée) ; classement X4 journalisé, apartés non participants isolés (RG134) ; alerte à 41 conversations sur 24 h, seuil en table (CA33) ; rapprochement X3 rendu ; archivage à 90 jours, bornes comprises (90 jours exacts archivé, 90 jours moins une minute en attente) | 04 |
 | L4G-R1 | route | Liste, fil, lecture par canal, curseur, envoi : `aal2`, 404 unique, 400 sans canal ou sans motif, `read_session_id`, `no-store`, aucune coordonnée ni montant (T1, T14, T16) | 05 |
 | L4G-X2 | statique | T5.5 (= X2) : `messaging.messages` n'apparaît que dans le `repository.ts` déclaré et la liste fermée des fonctions SQL | 05 |
 | L4G-R2 | route | Gestes, ajout, journal, X4 : motifs fermés, 409 par état, admin et agent ; tâches X3, RG61 et archivage dans `periodic.ts` | 06 |
@@ -19,6 +19,22 @@
 Planchers : T1, T14, T16, T18 et T19 restent verts ; `t1-anonymisation` reçoit l'inventaire des routes neuves ;
 `expected-rights.ts` suit chaque droit retiré ou ajouté. Budget e2e : **20 s** (07 : 4 s, 08 : 5 s, 09 : 3 s, 11 :
 8 s), mesuré en suite et noté au `run.md` ; éclats sous 7 min 30.
+
+## CA → test (critère de fin : CA28 à CA34, CA60, CA67, CA68, CA75)
+Identifiants vérifiés par `Grep` au 2026-12-27 (`fix-3`) ; la clôture cite ce tableau.
+| CA | Preuve (identifiant) ou renvoi | Note |
+|---|---|---|
+| CA28 | L4G-R3 (`t19-member-routes.test.ts`, « L4G-R3 T19 d) … ») ; L4G-T2 (`l4g-agent-conversations.test.ts`, « the agent's cursor is never a read receipt ») | Octets bruts des routes membres avant et après lecture d'agent ; au niveau base, le curseur d'agent ne change pas le cadre de la partie. |
+| CA29 | L4G-T1 (T5.1 : trois cas « L4G-T1 T5.1 … » de `l4g-agent-read.test.ts`) | Aucun droit de lecture de `influx_agent` ni `influx_admin` ; en CI. |
+| CA30 | L4G-T1 (T5.3, « forces suivi_de_l_affaire on the participant ») ; L4G-S1 (`backoffice-conversations.spec.ts`) | Base : motif retenu ; écran : aucun écran de motif pour le participant. |
+| CA31 | L4G-T1 (T5.3, motif préalable, commentaire pour `autre`) ; L4G-S2 (`backoffice-conversations.spec.ts`, porte du motif) | Base : motif exigé, `autre` sans commentaire refusé ; écran : porte avant tout message. |
+| CA32 | L4G-T1 (T5.4, « has no column of content ») | Colonnes de la ligne et absence de tout extrait. |
+| CA33 | L4G-T4 (« L4G-T4 CA33 … », deux cas) | 40 sans alerte, 41e avec AL13, accès servi, seuil lu en table. |
+| CA34 | L4G-T4 (« L4G-T4 CA34 … ») ; L4G-R2 (`conversation-supervision-routes.test.ts`, « an administrator reads every line, an agent his own ») ; L4G-S3 | L'administrateur lit tout, l'agent les siennes. |
+| CA60 | L4G-S1 (`backoffice-conversations.spec.ts` : message de la marque en aparté, ouverture par le participant sans écran, lecture du seul canal `advertiser_private`) ; L4G-T1 (T5.2, ligne de journal portant le canal et `suivi_de_l_affaire`) | La preuve citée au départ, L4G-E1, fait écrire l'agent dans l'aparté ; la marque écrit d'abord dans S1 et T1. |
+| CA67 | L4G-T3 (« L4G-T3 CA67 … », `l4g-thread-gestures.test.ts`) ; message système : L4G-T3 (« adds an agent … ») | Cas neuf de `fix-3` : message de l'aparté créateur, ajout de B, B le lit, une ligne de journal à ce canal, participation enregistrée. Le bandeau nommant l'agent est un écran, non prouvé par un test de ce jalon. |
+| CA68 | L4G-T1 (T5.2, « serves the participant the ONE channel asked, … exactly one row per call » ; T5.3, « keeps a read session … across the channels of one thread ») ; L4G-S2 (porte du motif) | Un appel, un canal, une ligne ; le non-participant motivé lit le commun puis l'aparté : une ligne par canal. Les cas de base emploient `controle_qualite` ; `continuite_de_service` (même liste, même règle) n'y est pas nommé. |
+| CA75 | L4G-T2 (`l4g-agent-conversations.test.ts`, « the agent's cursor is never a read receipt ») | Aucun accusé affiché à la partie après lecture de l'agent ; côté agent, pas d'accusé dans les écrans (L4G-S1). |
 
 ## Critère de fin
 - [ ] T5.1 vert en CI (L4G-T1) ; X2 vert (L4G-X2).

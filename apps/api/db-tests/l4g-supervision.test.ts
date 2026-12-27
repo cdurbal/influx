@@ -207,6 +207,7 @@ async function closedExchanges(
   tx: Tx,
   count: number,
   closedDaysAgo: number,
+  minutesLess = 0,
 ): Promise<string[]> {
   const member = await newAccount(tx, "advertiser");
   const rows = await tx<{ id: string }[]>`
@@ -214,7 +215,7 @@ async function closedExchanges(
       (kind, direct_account_id, subject, state, opened_at, created_at, closed_at,
        closure_reason_code, closed_by_account_id)
     select 'direct', ${member}, 'L4G T4 subject', 'closed', now() - interval '400 days',
-           now() - interval '400 days', now() - make_interval(days => ${closedDaysAgo}::int),
+           now() - interval '400 days', now() - make_interval(days => ${closedDaysAgo}::int, mins => ${-minutesLess}::int),
            'demande_traitee', ${agentA}
       from generate_series(1, ${count}::int)
     returning id::text`;
@@ -979,6 +980,45 @@ describe("L4G-T4 the archive at 90 days (12 RG23, l4g/modele.md §6)", () => {
       gestures: 0,
       messages: 0,
       agent: INSUFFICIENT_PRIVILEGE,
+    });
+  });
+
+  it("L4G-T4 RG23 the 90 days are inclusive: a thread closed at exactly 90 days (the closure dated by the same now() as the call) is archived, one closed a minute short of 90 days waits", async () => {
+    const outcome = await scenario(async (tx) => {
+      const [exact] = await closedExchanges(tx, 1, 90);
+      const [short] = await closedExchanges(tx, 1, 90, 1);
+      if (exact === undefined || short === undefined)
+        throw new Error("no exchange");
+      const [setting] = await tx<{ days: string }[]>`
+        select value #>> '{}' as days from backoffice.operational_settings
+         where key = 'conversation_archive_after_days'`;
+      // the call dates itself by the transaction's now(), the closures by the same now()
+      const [dates] = await tx<{ exact: number; short: number }[]>`
+        select extract(epoch from now() - (select closed_at from messaging.conversations where id = ${exact}))::int as exact,
+               extract(epoch from now() - (select closed_at from messaging.conversations where id = ${short}))::int as short`;
+      const runId = await openRun(tx, "conversation_archive");
+      const archived = await asWorker(
+        tx,
+        "select messaging.archive_closed_conversations($1::uuid, 1::smallint) as n",
+        [runId],
+      );
+      const states = await tx<{ id: string; state: string }[]>`
+        select id::text as id, state::text as state from messaging.conversations
+         where id in (${exact}, ${short})`;
+      return {
+        days: setting?.days,
+        dates,
+        counted: Number(rowsOf(archived)[0]?.n) >= 1,
+        exact: states.find((row) => row.id === exact)?.state,
+        short: states.find((row) => row.id === short)?.state,
+      };
+    });
+    expect(outcome).toEqual({
+      days: "90",
+      dates: { exact: 90 * 86400, short: 90 * 86400 - 60 },
+      counted: true,
+      exact: "archived",
+      short: "closed",
     });
   });
 

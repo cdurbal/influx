@@ -1141,6 +1141,74 @@ describe("L4G-T3 the gestures of an agent on a thread (0437)", () => {
     ]);
   });
 
+  it("L4G-T3 CA67 an agent added after a message of the creator's private channel reads that earlier message there, through one logged read of that channel recording his participation", async () => {
+    const outcome = await scenario(async (tx) => {
+      const t = await openThread(tx);
+      const c = t.conversation;
+      const earlier = "A message written before the agent joined";
+      const sent = sendOf(
+        await asMember(tx, "creator", t.creator, MEMBER_SEND, [
+          c,
+          "creator_private",
+          earlier,
+          randomUUID(),
+        ]),
+      );
+      const added = stateOf(
+        await asInternal(tx, ADD, [c, agentB, "continuite_de_service", null]),
+      );
+      const logBefore = await tx<{ n: number }[]>`
+        select count(*)::int as n from messaging.conversation_access_log
+         where conversation_id = ${c} and agent_account_id = ${agentB}`;
+      const read = await asInternal(
+        tx,
+        "select body, kind::text as kind, system_event_code from messaging.read_conversation" +
+          "($1::uuid, 'creator_private', 'backoffice_conversations', $2::uuid, null, null, null, null, 50)",
+        [c, randomUUID()],
+        { account: agentB },
+      );
+      const log = await tx<
+        {
+          channel: string;
+          reason: string;
+          participant: boolean;
+          returned: number;
+        }[]
+      >`
+        select channel::text as channel, reason_code as reason,
+               was_participant as participant, message_count_returned as returned
+          from messaging.conversation_access_log
+         where conversation_id = ${c} and agent_account_id = ${agentB}`;
+      return {
+        sent,
+        added,
+        logBefore: logBefore[0]?.n,
+        read:
+          read.outcome === "rows"
+            ? read.rows.map((row) => [row.kind, row.body])
+            : detailOf(read),
+        log,
+      };
+    });
+    expect(outcome.sent).toBe("sent");
+    expect(outcome.added).toBe(agentB);
+    expect(outcome.logBefore).toBe(0);
+    // the message written before the addition comes back, whole, among the rows of that channel
+    expect(outcome.read).toContainEqual([
+      "member",
+      "A message written before the agent joined",
+    ]);
+    // exactly one log line, of that channel, the participation recorded (never a condition)
+    expect(outcome.log).toEqual([
+      {
+        channel: "creator_private",
+        reason: "suivi_de_l_affaire",
+        participant: true,
+        returned: Array.isArray(outcome.read) ? outcome.read.length : -1,
+      },
+    ]);
+  });
+
   it("L4G-T3 no deletion for anyone: a gesture is append-only, a thread and its participants are kept, no execution role reads the gestures", async () => {
     const outcome = await scenario(async (tx) => {
       const { conversation: c } = await openThread(tx);
