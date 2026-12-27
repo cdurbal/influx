@@ -5,7 +5,9 @@
 // - GET  /v1/me/conversations/:id                  the frame of a thread;
 // - GET  /v1/me/conversations/:id/messages         a channel's messages, `channel` mandatory, `after` or `before`;
 // - PUT  /v1/me/conversations/:id/read             {channel, messageId}: the cursor, forward only (204);
-// - POST /v1/me/conversations/:id/messages         {channel, body, idempotencyKey}: 201, 200 when it replays;
+// - POST /v1/me/conversations/:id/messages         {channel, body, idempotencyKey, warningToken?}: 201, 200 when it
+//                                                  replays; a body holding contact details is a 409 with its
+//                                                  warning until the token is sent back (contact-check.ts);
 // - GET  /v1/me/supervision-notice                 {required, version}: due before the first message or not, the
 //                                                  text of the version in force in the member's language (0434);
 // - POST /v1/me/supervision-notice/acknowledgement {versionId}: the acknowledgement, idempotent (204); a version not
@@ -18,6 +20,8 @@
 //   any account nor text (RG120, cas limite 5);
 // - a channel absent or off the list, a body the base refuses, a cursor that names no message: 400 with its
 //   path, before the session when the contract refuses it;
+// - a body that holds contact details, first time: 409 `contact_warning` (types, positions, token), nothing
+//   written; the same body with the token goes through, detections written by the door (L4H, RG42 to RG45);
 // - a write the matrix of RG39 refuses (pause, block, closure, suspension) or the notice not yet
 //   acknowledged: 409 on `id` with a closed issue, the draft is the screen's;
 // - a cap reached (RG40): 429 `rate_limited` with `Retry-After` and `retryAfterSeconds` in `details`, the
@@ -38,7 +42,7 @@ import {
   PAGE_KEY_INVALID_ISSUE,
   readCursorBodySchema,
   RETRY_AFTER_DETAIL_PATH,
-  sendMessageBodySchema,
+  sendMemberMessageBodySchema,
   sentMessageResponseSchema,
   supervisionNoticeResponseSchema,
   type AcknowledgeNoticePayload,
@@ -50,7 +54,7 @@ import {
   type MessagesQuery,
   type MessagesResponse,
   type ReadCursorPayload,
-  type SendMessagePayload,
+  type SendMemberMessagePayload,
   type SentMessageResponse,
   type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
@@ -64,6 +68,7 @@ import {
   type MemberContext,
 } from "../identity/member-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
+import { checkMemberBody, createWarningTokens } from "./contact-check.ts";
 import {
   acknowledgeSupervisionNotice,
   listConversations,
@@ -79,6 +84,8 @@ import {
 export type ConversationRoutesDependencies = {
   database: ApiDatabase;
   now: () => Date;
+  /** MESSAGE_WARNING_KEY: signs the tokens of the contact warning, nothing else. */
+  messageWarningKey: string;
 };
 
 export const CONVERSATIONS_ROUTE = "/v1/me/conversations";
@@ -179,7 +186,8 @@ export function registerConversationRoutes(
   app: IdentityApp,
   dependencies: ConversationRoutesDependencies,
 ): void {
-  const { database, now } = dependencies;
+  const { database, now, messageWarningKey } = dependencies;
+  const warningTokens = createWarningTokens(messageWarningKey, now);
 
   /**
    * Runs `work` in the transaction of a member: another role is "no such route", before any door and
@@ -313,7 +321,7 @@ export function registerConversationRoutes(
     {
       schema: {
         params: conversationParamsSchema,
-        body: sendMessageBodySchema,
+        body: sendMemberMessageBodySchema,
         response: {
           200: sentMessageResponseSchema,
           201: sentMessageResponseSchema,
@@ -322,15 +330,35 @@ export function registerConversationRoutes(
     },
     async (request, reply): Promise<SentMessageResponse> => {
       const id = conversationOf(request);
-      const body = request.body as SendMessagePayload;
+      const body = request.body as SendMemberMessagePayload;
       // a cap is RETURNED by the door and answered after the commit: the refusal row and its audit line stay
       const result = await asParty(
         request,
         reply,
         "send",
         "idempotencyKey",
-        (tx) =>
-          sendMessage(tx, id, body.channel, body.body, body.idempotencyKey),
+        async (tx, context) => {
+          // the contact check is the server's, before the door: a warning is answered with nothing written
+          const detections = await checkMemberBody(
+            tx,
+            warningTokens,
+            {
+              accountId: context.accountId,
+              conversationId: id,
+              channel: body.channel,
+              body: body.body,
+            },
+            body.warningToken,
+          );
+          return sendMessage(
+            tx,
+            id,
+            body.channel,
+            body.body,
+            body.idempotencyKey,
+            detections,
+          );
+        },
       );
       if (result instanceof MessageRateLimitedError) {
         request.log.info({ outcome: "rate_limited" }, "conversations.send");

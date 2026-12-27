@@ -25,7 +25,7 @@ import {
 } from "./campaign-review-kit.ts";
 import { sendAsMember } from "./creator-search-kit.ts";
 import { BACKOFFICE_ORIGIN, BACKOFFICE_SECRET } from "../tests/helpers.ts";
-import { localSuperuser, testDataSet } from "./support.ts";
+import { letterName, localSuperuser, testDataSet } from "./support.ts";
 
 const BASE = "/v1/bo/conversations";
 const INTRODUCTIONS = "/v1/me/introductions";
@@ -396,7 +396,7 @@ afterAll(async () => {
 describe("L4G-R1 the list, the frame and the activity of the agent (12 RG153 to RG155, D132)", () => {
   it("lists the owner's thread with its parties, the last message's channel and author, the unread by space and « à répondre », never a text; a colleague lists nothing of it; the search and the filter narrow it", async () => {
     const thread = await newThread();
-    const text = `Bonjour, voici notre première question ${randomUUID()}`;
+    const text = `Bonjour, voici notre première question ${letterName(randomUUID().slice(0, 12))}`;
     await memberSays(thread.brand, thread, "common", text);
 
     const response = await bo(owner, "GET", BASE);

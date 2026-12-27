@@ -17,6 +17,7 @@ chaque variable. En cas d'écart, le runbook et `apps/api/src/config/schema.ts` 
 | `INFLUX_API_INTERNAL_SECRET_WEB`, `INFLUX_API_INTERNAL_SECRET_BACKOFFICE` (D64) | api | **Secrètes** | Un secret interne par front, liant `/v1/bo/…` au backoffice ; valeurs distinctes entre elles et des autres secrets |
 | `INFLUX_API_INTERNAL_SECRET` (D64) | web · backoffice | **Secrète**, **seule** valeur sensible d'un front : prouve l'appel interne, ne donne accès à aucun service tiers | Valeur de `_WEB` sur `web`, de `_BACKOFFICE` sur `backoffice` |
 | `AUTH_TOKEN_SIGNING_SECRET` (ex-`SESSION_COOKIE_SECRET`, EC-24) | api | **Secrète**, ≥ 32 octets | Valeurs distinctes. Signe les seuls jetons courts (cookie de parcours, jeton d'inscription), **jamais l'identifiant de session**. Refus de démarrage si égale à un autre secret du processus. Rotation = parcours de connexion en cours perdus (15 à 30 min), sessions intactes |
+| `MESSAGE_WARNING_KEY` (L4H, `l4h/modele.md` §2) | api | **Secrète**, ≥ 32 octets | Valeur distincte de tous les autres secrets. Signe les seuls jetons d'avertissement de coordonnées (30 min, liés au corps du message) ; refus de démarrage si absente ou égale à un autre secret. Rotation = avertissements en cours redemandés, rien d'autre |
 | `AUTH_THROTTLE_PEPPER` | api | **Secrète**, ≥ 32 octets | Valeurs distinctes. Clé HMAC des empreintes de limitation de débit, de l'adresse pseudonyme transmise à GoTrue et de l'anti-rejeu TOTP (étiquettes distinctes). Rotation = compteurs remis à zéro |
 
 ## Supabase — aucune de ces variables n'atteint le navigateur

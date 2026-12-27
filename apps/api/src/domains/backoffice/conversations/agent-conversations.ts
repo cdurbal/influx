@@ -24,6 +24,7 @@ import {
 import * as z from "zod";
 import type { Transaction } from "../../../db/index.ts";
 import { ApiError } from "../../../platform/errors.ts";
+import { detectAgentBody } from "../../conversations/contact-check.ts";
 import {
   callListAgentConversations,
   callReadAgentConversation,
@@ -328,12 +329,15 @@ export async function sendAgentMessage(
   body: string,
   idempotencyKey: string,
 ): Promise<AgentSendResult | AgentMessageRateLimitedError> {
+  // RG49, 17b: the agent's body is detected like a member's, never warned and never held back
+  const detections = await detectAgentBody(tx, conversationId, body);
   const row = await callSendAgentMessage(
     tx,
     conversationId,
     channel,
     body,
     idempotencyKey,
+    detections,
   );
   if (row === null) {
     throw new Error("send_agent_message returned nothing");

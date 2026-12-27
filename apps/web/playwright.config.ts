@@ -169,6 +169,7 @@ export default defineConfig({
             AUTH_THROTTLE_PEPPER: "e2e-throttle-pepper-0123456789abcdef0123",
             AUTH_TOKEN_SIGNING_SECRET:
               "e2e-token-signing-secret-0123456789abcd",
+            MESSAGE_WARNING_KEY: "e2e-message-warning-key-0123456789abcd",
             BREVO_MODE: "redirect",
             BREVO_API_BASE_URL: `${DOUBLE_ORIGIN}/v3`,
             BREVO_API_KEY: "e2e-brevo-double-key",

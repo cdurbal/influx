@@ -20,6 +20,7 @@ import {
 import * as z from "zod";
 import type { Transaction } from "../../db/index.ts";
 import { ApiError } from "../../platform/errors.ts";
+import type { SendDetections } from "./contact-check.ts";
 import {
   callAcknowledgeSupervisionNotice,
   callListMyConversations,
@@ -285,6 +286,7 @@ export async function sendMessage(
   channel: string,
   body: string,
   idempotencyKey: string,
+  detections: SendDetections,
 ): Promise<SendResult | MessageRateLimitedError> {
   const row = await callSendMessage(
     tx,
@@ -292,6 +294,7 @@ export async function sendMessage(
     channel,
     body,
     idempotencyKey,
+    detections,
   );
   if (row === null) {
     throw new Error("send_message returned nothing");

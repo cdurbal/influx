@@ -707,6 +707,7 @@ export function buildServer(
   registerConversationRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
+    messageWarningKey: config.messageWarningKey,
   });
 
   // The creator profile: read and autosave of blocks 1, 2 and 5 (docs/mvp/07; jalon L2D commit 08); its

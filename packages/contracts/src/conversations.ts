@@ -106,6 +106,28 @@ export const sendMessageBodySchema = z.strictObject({
 });
 export type SendMessagePayload = z.infer<typeof sendMessageBodySchema>;
 
+/**
+ * A member's send: the same body, and the token of a contact warning once it was given (L4H, l4h/modele.md
+ * §2). The token only proves the warning; the detection is the server's, never the client's.
+ */
+export const sendMemberMessageBodySchema = sendMessageBodySchema.extend({
+  warningToken: z.string().min(1).max(400).optional(),
+});
+export type SendMemberMessagePayload = z.infer<
+  typeof sendMemberMessageBodySchema
+>;
+
+/**
+ * The 409 of a body that holds contact details (12 RG42, RG43), in the details of the error envelope:
+ * `{path: "body", issue: "contact_warning"}`, one `{path: "detections.<n>", issue: "<type>:<start>:<end>"}` per
+ * passage (UTF-16 units of the body as sent, never the text), and `{path: "warningToken", issue: <token>}`
+ * to send back with the same body to send it anyway.
+ */
+export const CONTACT_WARNING_ISSUE = "contact_warning";
+export const CONTACT_WARNING_BODY_PATH = "body";
+export const CONTACT_WARNING_TOKEN_PATH = "warningToken";
+export const CONTACT_WARNING_DETECTION_PATH_PREFIX = "detections.";
+
 /** One line of the list: only what the session's two channels hold (RG118, RG146). */
 export const conversationSummarySchema = z.strictObject({
   conversationId: z.uuid(),

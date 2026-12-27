@@ -135,6 +135,26 @@ export async function callMarkChannelRead(
   );
 }
 
+export type BrandContextRow = {
+  website_domain: string | null;
+  legal_name: string | null;
+};
+
+/**
+ * messaging.message_brand_context(): the website domain and the legal name of the brand of a thread (0442), for
+ * the contact detector; no row for a thread the session does not see.
+ */
+export async function callMessageBrandContext(
+  tx: Transaction,
+  conversationId: string,
+): Promise<BrandContextRow | null> {
+  const rows = await tx.execute<BrandContextRow>(
+    sql`select b.website_domain, b.legal_name
+          from messaging.message_brand_context(${conversationId}::uuid) b`,
+  );
+  return rows[0] ?? null;
+}
+
 export type SendRow = {
   outcome: string;
   message_id: string | null;
@@ -142,13 +162,14 @@ export type SendRow = {
   retry_after_seconds: number | null;
 };
 
-/** messaging.send_message(): sent, replayed, or rate_limited (returned, never raised: modele §3). */
+/** messaging.send_message(): sent, replayed, or rate_limited (returned, never raised: modele §3), with the detections of the body (0439). */
 export async function callSendMessage(
   tx: Transaction,
   conversationId: string,
   channel: string,
   body: string,
   idempotencyKey: string,
+  detections: { json: string; warned: boolean },
 ): Promise<SendRow | null> {
   const rows = await tx.execute<SendRow>(
     sql`select s.outcome, s.message_id::text as message_id,
@@ -157,7 +178,8 @@ export async function callSendMessage(
           from messaging.send_message(
                  ${conversationId}::uuid,
                  ${channel}::messaging.message_channel,
-                 ${body}::text, ${idempotencyKey}::uuid) s`,
+                 ${body}::text, ${idempotencyKey}::uuid,
+                 ${detections.json}::jsonb, ${detections.warned}::boolean) s`,
   );
   return rows[0] ?? null;
 }

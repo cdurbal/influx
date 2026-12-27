@@ -9716,6 +9716,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "campaigns.campaign_published_snapshots.campaign_id|SELECT",
     "campaigns.campaign_published_snapshots.payload|SELECT",
     "profiles.advertiser_profiles.legal_name|SELECT",
+    // 0442 (L4H line 05): the website of the brand of a conversation, for the contact detector
+    "profiles.advertiser_profiles.website_domain|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
   ...["max_applications", "active_applications_count"].map(
     (column) =>
@@ -10239,6 +10241,16 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "backoffice.list_event_alerts()",
       "backoffice.close_event_alert(uuid,text,text)",
     ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  // 0442 (L4H line 05): the brand of a conversation, read by the two send routes
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+    "influx_intro_owner",
+  ].map(
+    (role) => `${role}|function|messaging.message_brand_context(uuid)|EXECUTE`,
   ),
   ...[
     "messaging.rebase_detections(text,jsonb)",
@@ -11240,6 +11252,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0439 (L4H line 02) recreated it with its detections
   "messaging.send_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)":
     "influx_intro_owner",
+  // 0442 (L4H line 05): the brand of a conversation, for the contact detector
+  "messaging.message_brand_context(uuid)": "influx_intro_owner",
   "messaging.message_cap_alerts()": "influx_intro_owner",
   // 0434 (L4F line 02): the trigger of the message e-mails, their context and reminders, the notice
   "messaging.notify_member_message()": "influx_intro_owner",

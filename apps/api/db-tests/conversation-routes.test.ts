@@ -36,7 +36,7 @@ import {
 } from "../src/domains/conversations/message-email.ts";
 import type { ClaimedLine } from "../src/domains/leads/repository.ts";
 import { readMessageNotificationOf } from "../src/domains/leads/queue.ts";
-import { localSuperuser, testDataSet } from "./support.ts";
+import { letterName, localSuperuser, testDataSet } from "./support.ts";
 
 const BASE = "/v1/me/conversations";
 const INTRODUCTIONS = "/v1/me/introductions";
@@ -618,7 +618,7 @@ describe("L4F-R1 a thread by channel: the common one is shared, an aparté is it
 describe("L4F-R1 the 404 of a thread a member does not read (12 RG120, cas limite 5; 18 T14.3, T14.4)", () => {
   it("answers the body of an address that does not exist for the other party's aparté on a read, a mark and a send, for a thread of another and for an unknown thread; the attempt leaves a line without an account nor a text", async () => {
     const thread = await newThread();
-    const secretText = `texte-prive-${randomUUID()}`;
+    const secretText = `texte-prive-${letterName(randomUUID().slice(0, 12))}`;
     const privateMessage = await sent(
       thread.creator,
       thread,
@@ -1084,8 +1084,20 @@ describe("L4F-R2 the supervision notice: due, served in the member's language, a
 
   it("L4F-R2 the e-mail of a sent message, through the real chain: the line the send queued, the worker's read of it and the render name the author, the campaign and the reference and link the thread, never a character of the message", async () => {
     const thread = await newThread();
-    const secretText = `Confidential offer ${randomUUID()} call +33 6 12 34 56 78`;
-    await sent(thread.brand, thread, "common", secretText);
+    const secretText = `Confidential offer ${letterName(randomUUID().slice(0, 12))} call +33 6 12 34 56 78`;
+    // the number is a contact detail (L4H-05): the member is warned first, then sends it knowingly with the token
+    const warned = await say(thread.brand, thread, "common", secretText);
+    expect(warned.statusCode, warned.body).toBe(409);
+    const warningToken = (
+      warned.json() as { error: { details: { path: string; issue: string }[] } }
+    ).error.details.find((detail) => detail.path === "warningToken")?.issue;
+    const knowing = await send(thread.brand, "POST", urls(thread).messages, {
+      channel: "common",
+      body: secretText,
+      idempotencyKey: randomUUID(),
+      warningToken,
+    });
+    expect(knowing.statusCode, knowing.body).toBe(201);
     const [row] = await localSuperuser()<
       {
         id: string;

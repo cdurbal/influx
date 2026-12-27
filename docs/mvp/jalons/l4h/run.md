@@ -7,7 +7,7 @@
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | detections written in the send tx only (type, range), never a character of the body; review once, journaled; agent message: admin only; AL9 closed typed |
 | 03 | 03.md | commit | opus | high | expert-database | fait | C(27) in the base: no agent reads a report on an agent's message; a block closes common writing only, deletes and closes nothing |
 | 04 | 04.md | commit | opus | high | expert-database | fait | worker reads no audit row; one check per nightly run via 0441 doors; head e-mail = status, seq, hash, instant; AL36 on broken/gap; no recipient: not claimed |
-| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Contrôle préalable sans trace (RG44) ; destinataire jamais informé (RG50) |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Server detector at member and agent sends; 409 contact_warning + HMAC token proves the warning; brand read from base (0442), never the client |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Personne visée jamais informée (RG83) ; 5 signalements actifs au plus |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | File 10, détections, alertes ; C(27) à la route |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Ton de RG43 mot pour mot, aucune sanction ; la marque ne voit rien |

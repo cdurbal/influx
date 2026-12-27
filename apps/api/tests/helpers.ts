@@ -8,6 +8,7 @@ export const WEB_SECRET = "web-internal-secret-for-tests-0123456789";
 export const BACKOFFICE_SECRET = "backoffice-internal-secret-for-tests-01234";
 export const THROTTLE_PEPPER = "throttle-pepper-for-tests-0123456789abcdef";
 export const TOKEN_SIGNING_SECRET = "token-signing-secret-for-tests-0123456789";
+export const MESSAGE_WARNING_KEY = "message-warning-key-for-tests-0123456789ab";
 /** Shaped like the local stack's values; never reached by the unit tests. */
 export const TEST_SUPABASE_URL = "http://127.0.0.1:54321";
 export const TEST_SUPABASE_SECRET_KEY = "sb_secret_fake-key-for-unit-tests";
@@ -43,6 +44,7 @@ export function testApiConfig(): ApiConfig {
     INFLUX_PUBLIC_BACKOFFICE_URL: BACKOFFICE_ORIGIN,
     AUTH_THROTTLE_PEPPER: THROTTLE_PEPPER,
     AUTH_TOKEN_SIGNING_SECRET: TOKEN_SIGNING_SECRET,
+    MESSAGE_WARNING_KEY,
     SUPABASE_URL: TEST_SUPABASE_URL,
     SUPABASE_SECRET_KEY: TEST_SUPABASE_SECRET_KEY,
     R2_ENDPOINT: TEST_R2_ENDPOINT,

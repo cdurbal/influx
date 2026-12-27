@@ -128,6 +128,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-04 (L4H-T4: one check per period 1, replay 1, e-mail 1, broken and AL36 1, no recipient 1):
   // the nightly verification and the audit head, 0441
   "db-tests/l4h-audit-head.test.ts": 5,
+  // L4H-05 (L4H-R1: CA20 1, CA21 1, CA22 2, N3 1, CA23 1, CA24 1, N2 1, CA25 2): the pre-send check and the detections at sending
+  "db-tests/l4h-contact-check-routes.test.ts": 10,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,

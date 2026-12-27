@@ -1399,6 +1399,8 @@ export type ApiConfig = BaseConfig & {
    * session identifier is never signed.
    */
   authTokenSigningSecret: string;
+  /** Signs the contact warning tokens of the send routes (l4h/modele.md §2); nothing else. */
+  messageWarningKey: string;
   /** GoTrue of the Supabase project, reached with the secret key only (21 J3-C, EC-46). */
   supabase: {
     url: string;
@@ -1543,6 +1545,7 @@ export const apiEnvSchema = z
     INFLUX_PUBLIC_BACKOFFICE_URL: publicOrigin,
     AUTH_THROTTLE_PEPPER: secretOf32Bytes,
     AUTH_TOKEN_SIGNING_SECRET: secretOf32Bytes,
+    MESSAGE_WARNING_KEY: secretOf32Bytes,
     SUPABASE_URL: supabaseUrl,
     SUPABASE_SECRET_KEY: supabaseSecretKey,
     ...r2EnvShape,
@@ -1646,6 +1649,20 @@ export const apiEnvSchema = z
           "must differ from AUTH_THROTTLE_PEPPER and from the internal secrets",
       });
     }
+    // l4h/modele.md §2: the key of the contact warning tokens signs nothing else, and no front may hold it.
+    if (
+      env.MESSAGE_WARNING_KEY === env.AUTH_TOKEN_SIGNING_SECRET ||
+      env.MESSAGE_WARNING_KEY === env.AUTH_THROTTLE_PEPPER ||
+      env.MESSAGE_WARNING_KEY === env.INFLUX_API_INTERNAL_SECRET_WEB ||
+      env.MESSAGE_WARNING_KEY === env.INFLUX_API_INTERNAL_SECRET_BACKOFFICE
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["MESSAGE_WARNING_KEY"],
+        message:
+          "must differ from AUTH_TOKEN_SIGNING_SECRET, AUTH_THROTTLE_PEPPER and the internal secrets",
+      });
+    }
     // Each surface is told apart by its origin: the backoffice is a host of its own (D12).
     if (env.INFLUX_PUBLIC_SITE_URL === env.INFLUX_PUBLIC_BACKOFFICE_URL) {
       context.addIssue({
@@ -1690,6 +1707,7 @@ export const apiEnvSchema = z
     },
     authThrottlePepper: env.AUTH_THROTTLE_PEPPER,
     authTokenSigningSecret: env.AUTH_TOKEN_SIGNING_SECRET,
+    messageWarningKey: env.MESSAGE_WARNING_KEY,
     supabase: {
       url: env.SUPABASE_URL,
       secretKey: env.SUPABASE_SECRET_KEY,

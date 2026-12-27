@@ -66,6 +66,8 @@ const REDACTED_KEYS: readonly string[] = [
   "recoveryCode",
   "enrollmentToken",
   "matchingPhrase",
+  // The token of a contact warning (L4H, l4h/modele.md §2): binds a body; never in a journal.
+  "warningToken",
   "apikey",
   "sb-forwarded-for",
   // The signed journey of a member re-authentication (J7 commit 7 review, C4.a): never logged.

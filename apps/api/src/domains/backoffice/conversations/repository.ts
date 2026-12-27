@@ -193,6 +193,7 @@ export async function callSendAgentMessage(
   channel: string,
   body: string,
   idempotencyKey: string,
+  detections: { json: string; warned: boolean },
 ): Promise<AgentSendRow | null> {
   const rows = await tx.execute<AgentSendRow>(
     sql`select s.outcome, s.message_id::text as message_id,
@@ -201,7 +202,8 @@ export async function callSendAgentMessage(
           from messaging.send_agent_message(
                  ${conversationId}::uuid,
                  ${channel}::messaging.message_channel,
-                 ${body}::text, ${idempotencyKey}::uuid) s`,
+                 ${body}::text, ${idempotencyKey}::uuid,
+                 ${detections.json}::jsonb, ${detections.warned}::boolean) s`,
   );
   return rows[0] ?? null;
 }

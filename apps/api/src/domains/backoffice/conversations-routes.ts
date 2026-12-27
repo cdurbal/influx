@@ -11,6 +11,8 @@
 //        answer leaves after the commit (X3).
 //   POST …/:id/messages                      {channel, body, idempotencyKey}: 201, 200 when the key of the channel
 //        replays; a cap of the base (RG40) is a 429 answered after the commit of its refusal row.
+//        The body is detected on the server (RG49, 17b): the detections go to the door, both flags false; the agent
+//        is never warned nor held back.
 // The answers: an unknown thread or a forbidden caller, ONE 404; a parameter, a reason, a comment or a read session
 // the base refuses, 400 on its path; `reason_required`, `not_participant`, `conversation_not_writable`, 409 on `id`;
 // over the rate of the account (per minute: list, frame, activity, read 120; send 30), 429 `rate_limited` with

@@ -17,6 +17,7 @@ export const BROWSER_FORBIDDEN_NAMES: readonly string[] = [
   // (03 T11, EC-24).
   "AUTH_THROTTLE_PEPPER",
   "AUTH_TOKEN_SIGNING_SECRET",
+  "MESSAGE_WARNING_KEY",
   // The prefix of a Supabase secret key VALUE (EC-46): a key read on the wrong side is caught
   // even under another variable name.
   "sb_secret_",

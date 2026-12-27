@@ -16,6 +16,7 @@ import type { Environment } from "../src/config/schema.ts";
 import {
   BACKOFFICE_ORIGIN,
   BACKOFFICE_SECRET,
+  MESSAGE_WARNING_KEY,
   TEST_DATABASE_URLS,
   TEST_R2_ACCESS_KEY_ID,
   TEST_R2_BUCKET_PREFIX,
@@ -52,6 +53,7 @@ const VALID_API_ENV = {
   INFLUX_PUBLIC_BACKOFFICE_URL: BACKOFFICE_ORIGIN,
   AUTH_THROTTLE_PEPPER: THROTTLE_PEPPER,
   AUTH_TOKEN_SIGNING_SECRET: TOKEN_SIGNING_SECRET,
+  MESSAGE_WARNING_KEY,
   SUPABASE_URL: TEST_SUPABASE_URL,
   SUPABASE_SECRET_KEY: TEST_SUPABASE_SECRET_KEY,
   R2_ENDPOINT: TEST_R2_ENDPOINT,
@@ -173,6 +175,7 @@ describe("api configuration", () => {
       publicOrigins: { web: WEB_ORIGIN, backoffice: BACKOFFICE_ORIGIN },
       authThrottlePepper: THROTTLE_PEPPER,
       authTokenSigningSecret: TOKEN_SIGNING_SECRET,
+      messageWarningKey: MESSAGE_WARNING_KEY,
       supabase: { url: TEST_SUPABASE_URL, secretKey: TEST_SUPABASE_SECRET_KEY },
       database: {
         app: { url: APP_URL, role: "influx_app", tls: false },
@@ -470,6 +473,26 @@ describe("api configuration", () => {
       "a token signing secret equal to the backoffice internal secret (EC-24)",
       { ...VALID_API_ENV, AUTH_TOKEN_SIGNING_SECRET: BACKOFFICE_SECRET },
       "AUTH_TOKEN_SIGNING_SECRET must differ from AUTH_THROTTLE_PEPPER and from the internal secrets",
+    ],
+    [
+      "no contact warning key (L4H, l4h/modele.md §2)",
+      { ...VALID_API_ENV, MESSAGE_WARNING_KEY: undefined },
+      "MESSAGE_WARNING_KEY is required",
+    ],
+    [
+      "a contact warning key under 32 bytes",
+      { ...VALID_API_ENV, MESSAGE_WARNING_KEY: "short-warning-key" },
+      "MESSAGE_WARNING_KEY must be at least 32 bytes",
+    ],
+    [
+      "a contact warning key equal to the token signing secret",
+      { ...VALID_API_ENV, MESSAGE_WARNING_KEY: TOKEN_SIGNING_SECRET },
+      "MESSAGE_WARNING_KEY must differ from AUTH_TOKEN_SIGNING_SECRET, AUTH_THROTTLE_PEPPER and the internal secrets",
+    ],
+    [
+      "a contact warning key equal to the web internal secret",
+      { ...VALID_API_ENV, MESSAGE_WARNING_KEY: WEB_SECRET },
+      "MESSAGE_WARNING_KEY must differ from AUTH_TOKEN_SIGNING_SECRET, AUTH_THROTTLE_PEPPER and the internal secrets",
     ],
     [
       "no Supabase URL",
@@ -1546,6 +1569,7 @@ describe("process start", () => {
       INFLUX_PUBLIC_BACKOFFICE_URL: BACKOFFICE_ORIGIN,
       AUTH_THROTTLE_PEPPER: THROTTLE_PEPPER,
       AUTH_TOKEN_SIGNING_SECRET: TOKEN_SIGNING_SECRET,
+      MESSAGE_WARNING_KEY,
       SUPABASE_URL: TEST_SUPABASE_URL,
       SUPABASE_SECRET_KEY: TEST_SUPABASE_SECRET_KEY,
     });
