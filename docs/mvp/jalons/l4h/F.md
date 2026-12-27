@@ -18,4 +18,4 @@ registre d'audit (I-3) doit-il partir ? »
   posée sur `staging` puis sur `production` par le fondateur. Tant qu'elle manque, la vérification nocturne tourne et
   ouvre AL36 en cas de rupture. La publication, elle, n'est pas réclamée et le signale par un code pino fermé.
 
-Réponse du fondateur : à venir.
+Réponse du fondateur (2026-12-27) : approuvé tel que proposé, soit l'option (b), boîte dédiée chez un fournisseur tiers détenue par le fondateur seul. L'adresse reste à poser par lui dans `AUDIT_HEAD_RECIPIENTS`.
