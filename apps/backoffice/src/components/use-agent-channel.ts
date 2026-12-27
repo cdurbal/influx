@@ -14,6 +14,11 @@ import {
 } from "@influx/contracts/conversations";
 import { readAgentConversationChannel } from "./backoffice-api";
 import {
+  accessFieldsOf,
+  isReasonRefusal,
+  type ReadAccess,
+} from "./reading-gate-view";
+import {
   earlierKeyOf,
   mergeEarlier,
   mergeLatest,
@@ -41,8 +46,13 @@ export function useAgentChannel(input: {
   readSessionId: string;
   /** The date of the last message of the channel, as the activity served it: a change reads the channel again. */
   lastMessageAt: string | null;
+  /** The reason a reader who does not take part gave: sent with every read. Null for a participant (the API forces his own). */
+  access: ReadAccess | null;
+  /** The base did not accept the reason: nothing was read, the screen shows the door again. */
+  onRefused: () => void;
 }): AgentChannel {
-  const { conversationId, channel, readSessionId, lastMessageAt } = input;
+  const { conversationId, channel, readSessionId, lastMessageAt, access } =
+    input;
   const router = useRouter();
   const [state, setState] = useState<ChannelState>({ phase: "loading" });
   const [earlierBusy, setEarlierBusy] = useState(false);
@@ -52,6 +62,11 @@ export function useAgentChannel(input: {
   const busy = useRef(false);
   const live = useRef(true);
   const forced = useRef(0);
+  const refused = useRef(input.onRefused);
+
+  useEffect(() => {
+    refused.current = input.onRefused;
+  }, [input.onRefused]);
 
   useEffect(() => {
     latestAt.current = lastMessageAt;
@@ -80,6 +95,7 @@ export function useAgentChannel(input: {
           channel,
           surface: "backoffice_conversations",
           readSessionId,
+          ...accessFieldsOf(access),
           limit: MESSAGE_PAGE_MAX,
         });
         if (!live.current) {
@@ -87,6 +103,10 @@ export function useAgentChannel(input: {
         }
         if (result.kind === "unauthenticated") {
           router.replace("/");
+          break;
+        }
+        if (result.kind === "failed" && isReasonRefusal(result)) {
+          refused.current();
           break;
         }
         if (result.kind === "ok") {
@@ -107,7 +127,15 @@ export function useAgentChannel(input: {
       } while (live.current && seen.current !== latestAt.current);
       busy.current = false;
     })();
-  }, [conversationId, channel, readSessionId, lastMessageAt, attempt, router]);
+  }, [
+    conversationId,
+    channel,
+    readSessionId,
+    lastMessageAt,
+    attempt,
+    access,
+    router,
+  ]);
 
   const loadEarlier = useCallback(() => {
     if (state.phase !== "ready" || earlierBusy) {
@@ -122,6 +150,7 @@ export function useAgentChannel(input: {
       channel,
       surface: "backoffice_conversations",
       readSessionId,
+      ...accessFieldsOf(access),
       before,
       limit: MESSAGE_PAGE_MAX,
     }).then((result) => {
@@ -131,6 +160,10 @@ export function useAgentChannel(input: {
       setEarlierBusy(false);
       if (result.kind === "unauthenticated") {
         router.replace("/");
+        return;
+      }
+      if (result.kind === "failed" && isReasonRefusal(result)) {
+        refused.current();
         return;
       }
       if (result.kind === "ok") {
@@ -146,7 +179,15 @@ export function useAgentChannel(input: {
         );
       }
     });
-  }, [state, earlierBusy, conversationId, channel, readSessionId, router]);
+  }, [
+    state,
+    earlierBusy,
+    conversationId,
+    channel,
+    readSessionId,
+    access,
+    router,
+  ]);
 
   const retry = useCallback(() => {
     setState({ phase: "loading" });

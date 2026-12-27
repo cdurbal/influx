@@ -6,7 +6,10 @@
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-activity-view.test.ts": 3,
   "tests/agent-conversations-view.test.ts": 17,
-  "tests/agent-thread-view.test.ts": 21,
+  "tests/agent-thread-view.test.ts": 23,
+  "tests/agent-composer-view.test.ts": 9,
+  "tests/reading-gate-view.test.ts": 6,
+  "tests/thread-gestures-view.test.ts": 9,
   "tests/account-anonymous-view.test.ts": 6,
   "tests/account-badges-view.test.ts": 15,
   "tests/account-opening-view.test.ts": 9,

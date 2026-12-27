@@ -6641,10 +6641,12 @@ export const messages = {
       `Lecture enregistrée : ${name}, motif « suivi de l’affaire », ${date}.`,
     loggedAnonymous: (date: string) =>
       `Lecture enregistrée : motif « suivi de l’affaire », ${date}.`,
-    notParticipant: {
-      title: "Vous ne participez pas à cette conversation",
-      body: "Elle se lit avec un motif, depuis sa mise en relation ou la fiche d’un compte, par « Lire ce fil (lecture journalisée) ». Rien n’a été lu.",
-    },
+    /** The notice of a reader who does not take part: the reason he chose, named (L4G-08). */
+    loggedWith: (name: string, reason: string, date: string) =>
+      `Lecture enregistrée : ${name}, motif « ${reason} », ${date}.`,
+    loggedWithAnonymous: (reason: string, date: string) =>
+      `Lecture enregistrée : motif « ${reason} », ${date}.`,
+    draftMarker: "brouillon",
     audience: {
       common: (brand: string, creator: string) =>
         `Fil commun : lu par ${brand} et ${creator}.`,
@@ -6711,6 +6713,227 @@ export const messages = {
       agents: "Agents de la conversation",
       owner: "Responsable",
       noAgent: "Aucun agent nommé",
+    },
+  },
+
+  /**
+   * The writing zone of an agent (12 RG35, RG37, RG39, RG121; 17b §3.4.b; 20 §7.2, §7.4, §7.7; D112, D113; L4G-08): it names
+   * its readers above the field and the exception on its button, writes in the space on screen only and nowhere else.
+   * Emojis are typed with the system keyboard, counted in characters (no picker, L4F). Note and documents are other lines.
+   */
+  agentComposer: {
+    label: (space: string) => `Message, ${space}`,
+    audience: {
+      common: (brand: string, creator: string, agents: string | null) =>
+        agents === null
+          ? `Lu par ${brand} et ${creator}.`
+          : `Lu par ${brand}, ${creator} et ${agents}.`,
+      private: (party: string, other: string) =>
+        `Envoyé à ${party} seulement. ${other} ne le verra pas.`,
+    },
+    placeholder: {
+      common: "Écrire dans le fil commun…",
+      private: (party: string) => `Écrire à ${party} seulement…`,
+    },
+    send: {
+      common: "Envoyer",
+      private: (party: string) => `Envoyer à ${party} seulement`,
+    },
+    sending: "Envoi…",
+    counter: (count: number, max: number) => `${count} / ${max} caractères`,
+    hintEmpty: "Écrivez un message pour l’envoyer.",
+    offline:
+      "Vous êtes hors connexion : le message partira au retour du réseau.",
+    notSent: "Message non envoyé.",
+    retry: "Renvoyer",
+    refused: {
+      conversation_not_writable: "La conversation n’accepte plus de message.",
+      state_changed:
+        "L’état de la conversation a changé. Relisez-la avant d’écrire.",
+      not_participant: "Vous ne participez pas à cette conversation.",
+      reason_required: "Un motif de lecture est demandé avant d’écrire.",
+      rate: "Trop de messages envoyés. Réessayez dans un instant.",
+      rateWait: (seconds: number) =>
+        `Trop de messages envoyés. Réessayez dans ${seconds} s.`,
+      invalid: "Le message est vide ou trop long (10 000 caractères au plus).",
+      missing: "Cette conversation n’existe plus ou n’est plus accessible.",
+      failed:
+        "L’envoi n’a pas abouti. Le texte est gardé : vous pouvez le renvoyer.",
+    },
+    closed: {
+      closed: "Écriture fermée : la conversation est close.",
+      archived: "Écriture fermée : la conversation est archivée.",
+      notParticipant:
+        "Vous lisez sans participer : vous n’écrivez pas ici. Un administrateur peut s’ajouter à la conversation pour y écrire.",
+    },
+  },
+  /**
+   * The gestures of an agent on a thread and the addition of an agent (12 RG17 to RG25; 17b §3.4.c; modele §4, P9; L4G-08):
+   * a closed reason, the consequence said before the gesture, a comment for « Autre ». French alone (D36).
+   */
+  threadGestures: {
+    label: "Gestes sur la conversation",
+    buttons: {
+      pause: "Mettre en pause",
+      resume: "Reprendre",
+      close: "Clore",
+      reopen: "Rouvrir",
+      archive: "Archiver",
+      addAgent: "Ajouter un agent",
+    },
+    titles: {
+      pause: "Mettre la conversation en pause",
+      resume: "Reprendre la conversation",
+      close: "Clore la conversation",
+      reopen: "Rouvrir la conversation",
+      archive: "Archiver la conversation",
+      addAgent: "Ajouter un agent à cette conversation",
+    },
+    consequences: {
+      pause:
+        "Le fil commun se ferme aux parties ; les apartés restent ouverts. Les deux parties voient un message système, jamais votre commentaire.",
+      resume:
+        "Le fil commun se rouvre aux parties. Un message système en informe les deux parties.",
+      close:
+        "Plus personne n’écrit, parties comprises. Les deux parties voient un message système. La conversation peut se rouvrir ; elle est archivée d’elle-même après 90 jours.",
+      reopen:
+        "La conversation redevient active et les deux parties voient un message système. L’affaire signée n’est jamais modifiée. Après une affaire signée, seuls « Nouvelle affaire » et « Autre » rouvrent le fil.",
+      archive:
+        "La conversation reste lisible mais plus personne n’y écrit. Aucun message n’est ajouté au fil ; rien n’est supprimé.",
+      addAgent:
+        "Les deux parties verront un message système nommant l’agent ajouté. On n’ajoute jamais un interlocuteur en silence.",
+    },
+    legends: {
+      pause: "Motif de la pause",
+      close: "Motif de la clôture",
+      reopen: "Motif de la réouverture",
+      addAgent: "Motif de l’ajout",
+    },
+    reasons: {
+      pause: {
+        attente_element_marque: "En attente d’un élément de la marque",
+        attente_element_createur: "En attente d’un élément du créateur",
+        verification_en_cours: "Vérification en cours",
+        instruction_signalement: "Instruction d’un signalement",
+        mediation: "Médiation",
+        autre: "Autre — commentaire obligatoire",
+      },
+      close: {
+        affaire_signee: "Affaire signée",
+        refus_marque: "Refus de la marque",
+        refus_createur: "Refus du créateur",
+        sans_reponse: "Sans réponse",
+        desaccord_budget: "Désaccord commercial",
+        hors_sujet: "Hors sujet",
+        ouverture_erronee: "Ouverture erronée",
+        signalement_fonde: "Signalement fondé",
+        autre: "Autre — commentaire obligatoire",
+      },
+      reopen: {
+        reprise_des_echanges: "Reprise des échanges",
+        nouvelle_affaire: "Nouvelle affaire",
+        cloture_erronee: "Clôture erronée",
+        autre: "Autre — commentaire obligatoire",
+      },
+      addAgent: {
+        continuite_de_service: "Continuité de service",
+        reprise_de_dossier: "Reprise de dossier",
+        litige_ou_contestation: "Litige ou contestation",
+        controle_qualite: "Contrôle qualité",
+        autre: "Autre — commentaire obligatoire",
+      },
+    },
+    comment: "Commentaire",
+    commentHelp:
+      "Obligatoire pour « Autre ». Il reste interne : ni les parties ni le fil ne le montrent.",
+    commentCount: (count: number, max: number) =>
+      `${count} / ${max} caractères`,
+    agent: {
+      label: "Agent",
+      placeholder: "Choisir un agent",
+      loading: "Chargement des agents",
+      none: "Aucun autre agent actif à ajouter.",
+      failed: "La liste des agents n’a pas pu être chargée.",
+      unnamed: "Agent sans prénom",
+    },
+    problems: {
+      reasonMissing: "Choisissez un motif.",
+      commentMissing: "Le commentaire est obligatoire pour « Autre ».",
+      agentMissing: "Choisissez l’agent à ajouter.",
+    },
+    refused: {
+      state_changed:
+        "L’état de la conversation a changé entre-temps : rien n’a été fait. Relisez-la.",
+      reopen_forbidden:
+        "Une conversation dont un compte a été supprimé ne se rouvre pas.",
+      already_participant: "Cet agent participe déjà à la conversation.",
+      conversation_not_writable:
+        "La conversation est archivée : ce geste n’est plus possible.",
+      not_participant: "Vous ne participez pas à cette conversation.",
+      reason_not_allowed:
+        "Ce motif n’est pas accepté pour ce geste. Après une affaire signée, seuls « Nouvelle affaire » et « Autre » rouvrent le fil.",
+      comment_required: "Le commentaire est obligatoire pour « Autre ».",
+      agent_unavailable: "Cet agent n’est pas disponible.",
+      rate: "Trop de gestes en peu de temps. Réessayez dans un instant.",
+      failed: "Le geste n’a pas abouti. Rien n’a été modifié.",
+    },
+    done: {
+      pause: "La conversation est en pause.",
+      resume: "La conversation a repris.",
+      close: "La conversation est close.",
+      reopen: "La conversation est rouverte.",
+      archive: "La conversation est archivée.",
+      addAgent: "L’agent a été ajouté ; les deux parties en sont informées.",
+    },
+    confirmBusy: "En cours…",
+    cancel: "Annuler",
+  },
+  /**
+   * The door of the reason before any message for an agent who does not take part (12 RG55 to RG57; 17b §3.4.a; L4G-08):
+   * nothing is read before the reason is chosen; « Suivi de l’affaire » is the participant's own and is not offered.
+   */
+  readingGate: {
+    readThread: "Lire ce fil (lecture journalisée)",
+    title: "Lire une conversation à laquelle vous ne participez pas",
+    owner: (name: string) => `Commercial responsable : ${name}`,
+    noOwner: "Commercial responsable : non nommé",
+    notice:
+      "Cette lecture sera enregistrée : votre nom, la date, le motif choisi, le nombre de messages affichés. Le commercial responsable ne le voit pas ; un administrateur, oui.",
+    invite: "Aucun message ne s’affiche avant que le motif soit choisi.",
+    legend: "Motif de lecture",
+    reasons: {
+      continuite_de_service:
+        "Continuité de service — le responsable est absent",
+      reprise_de_dossier: "Reprise de dossier — réattribution en cours",
+      instruction_signalement: "Instruction d’un signalement",
+      litige_ou_contestation: "Litige ou contestation",
+      controle_qualite: "Contrôle qualité — revue interne d’échantillon",
+      demande_rgpd: "Demande relative aux données personnelles",
+      autre: "Autre — commentaire obligatoire",
+    },
+    /** The reason as the notice of the thread names it. */
+    reasonShort: {
+      continuite_de_service: "continuité de service",
+      reprise_de_dossier: "reprise de dossier",
+      instruction_signalement: "instruction d’un signalement",
+      litige_ou_contestation: "litige ou contestation",
+      controle_qualite: "contrôle qualité",
+      demande_rgpd: "demande relative aux données personnelles",
+      autre: "autre",
+    },
+    comment: "Commentaire",
+    commentHelp:
+      "Obligatoire pour « Autre ». Il est enregistré avec la lecture.",
+    commentCount: (count: number, max: number) =>
+      `${count} / ${max} caractères`,
+    open: "Ouvrir le fil",
+    opening: "Ouverture…",
+    cancel: "Renoncer",
+    problems: {
+      reasonMissing: "Choisissez un motif avant d’ouvrir le fil.",
+      commentMissing: "Le commentaire est obligatoire pour « Autre ».",
+      refused:
+        "Ce motif n’a pas été accepté : aucun message n’a été lu. Choisissez-en un autre.",
     },
   },
 } as const;

@@ -4,15 +4,18 @@
 // 17b §3.4.b; 20 §7.4, §7.5; D112, D132; jalons/l4g/modele.md §2, §7; L4G-07). Three polls and one read: the frame (free,
 // 15 s), the activity (free, 5 s) and ONE channel, read through the logged door on opening and again only when the
 // activity says its last message moved. The thread opens on the space that has news. A participant reads without a
-// reason screen: the notice « Lecture enregistrée » tells it. A thread the agent does not take part in is not read here
-// (the reason is asked by the door of L4G-08): the screen says so and calls no channel. Composing and the gestures
-// are not here (L4G-08). No amount, no rate (D48, D78).
+// reason screen: the notice « Lecture enregistrée » tells it. A thread the agent does not take part in shows the door of
+// the reason first and calls NO channel and no activity before the choice (L4G-08); the reason then rides on every read.
+// Writing is in the space on screen only, one draft per space kept above the spaces; the gestures sit under the head.
+// The internal note, the documents and the alerts are other lines. No amount, no rate (D48, D78).
 import Link from "next/link";
 import { useCallback, useId, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
+import { AgentComposer } from "./AgentComposer";
 import { AgentThreadChannel } from "./AgentThreadChannel";
 import {
+  COMPOSER_HINT_CLASSES,
   AGENTS_LIST_CLASSES,
   BACK_LINK_CLASSES,
   CONTEXT_CLASSES,
@@ -24,6 +27,7 @@ import {
   THREAD_TITLE_CLASSES,
 } from "./agent-conversations-classes";
 import { AGENT_CONVERSATIONS_LIST, POLL_MS } from "./agent-conversations-view";
+import { composerAvailabilityOf, draftFlagsOf } from "./agent-composer-view";
 import {
   agentNamesOf,
   contextOf,
@@ -39,7 +43,10 @@ import {
   readAgentConversationActivity,
   readAgentConversationFrame,
 } from "./backoffice-api";
+import { ReadingReasonGate } from "./ReadingReasonGate";
+import { type ReadAccess } from "./reading-gate-view";
 import { useMe } from "./Shell";
+import { ThreadGestures } from "./ThreadGestures";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
 import { ChevronLeftIcon } from "./ui/icons";
@@ -47,6 +54,7 @@ import { PropertyList } from "./ui/PropertyList";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
+import { useAgentComposer } from "./use-agent-composer";
 import { useAgentPoll } from "./use-agent-poll";
 
 const t = messages.agentThread;
@@ -69,7 +77,10 @@ export function AgentThreadScreen({
   space: MessageChannel | null;
 }) {
   const readFrame = useCallback(() => readAgentConversationFrame(id), [id]);
-  const { load, reload } = useAgentPoll(readFrame, POLL_MS.conversation);
+  const { load, reload, refresh } = useAgentPoll(
+    readFrame,
+    POLL_MS.conversation,
+  );
 
   if (load.phase === "ready") {
     return (
@@ -77,6 +88,7 @@ export function AgentThreadScreen({
         key={id}
         frame={load.value.conversation}
         initialSpace={space}
+        onChanged={refresh}
       />
     );
   }
@@ -143,9 +155,11 @@ function ThreadContext({ frame }: { frame: AgentConversationFrame }) {
 /** The head, the body of the thread and the column of context. */
 function ThreadFrame({
   frame,
+  gestures,
   children,
 }: {
   frame: AgentConversationFrame;
+  gestures: ReactNode;
   children: ReactNode;
 }) {
   const head = headerOf(frame);
@@ -162,6 +176,7 @@ function ThreadFrame({
             </StatusBadge>
           </div>
         </div>
+        {gestures}
         {children}
       </div>
       <ThreadContext frame={frame} />
@@ -172,42 +187,63 @@ function ThreadFrame({
 function AgentThreadBody({
   frame,
   initialSpace,
+  onChanged,
 }: {
   frame: AgentConversationFrame;
   initialSpace: MessageChannel | null;
+  onChanged: () => void;
 }) {
   // The read session is the one of the opening: the reads of this thread all carry it.
   const [readSessionId] = useState(frame.readSessionId);
-  if (!frame.isParticipant) {
+  // The reason of a reader who does not take part: asked before any read, kept in memory for this screen only.
+  const [access, setAccess] = useState<ReadAccess | null>(null);
+  const [refused, setRefused] = useState(false);
+  const gestures = <ThreadGestures frame={frame} onChanged={onChanged} />;
+  if (!frame.isParticipant && access === null) {
     return (
-      <ThreadFrame frame={frame}>
-        <EmptyState
-          kind="closed"
-          title={t.notParticipant.title}
-          body={t.notParticipant.body}
+      <ThreadFrame frame={frame} gestures={gestures}>
+        <ReadingReasonGate
+          frame={frame}
+          refused={refused}
+          onOpen={(chosen) => {
+            setRefused(false);
+            setAccess(chosen);
+          }}
         />
       </ThreadFrame>
     );
   }
   return (
-    <ThreadFrame frame={frame}>
-      <ParticipantSpaces
+    <ThreadFrame frame={frame} gestures={gestures}>
+      <ThreadSpaces
         frame={frame}
         readSessionId={readSessionId}
         initialSpace={initialSpace}
+        access={frame.isParticipant ? null : access}
+        onRefused={() => {
+          setAccess(null);
+          setRefused(true);
+        }}
+        onChanged={onChanged}
       />
     </ThreadFrame>
   );
 }
 
-function ParticipantSpaces({
+function ThreadSpaces({
   frame,
   readSessionId,
   initialSpace,
+  access,
+  onRefused,
+  onChanged,
 }: {
   frame: AgentConversationFrame;
   readSessionId: string;
   initialSpace: MessageChannel | null;
+  access: ReadAccess | null;
+  onRefused: () => void;
+  onChanged: () => void;
 }) {
   const me = useMe();
   const panelId = useId();
@@ -216,7 +252,12 @@ function ParticipantSpaces({
     () => readAgentConversationActivity(frame.conversationId),
     [frame.conversationId],
   );
-  const { load, reload } = useAgentPoll(readActivity, POLL_MS.channel);
+  const { load, online, reload, refresh } = useAgentPoll(
+    readActivity,
+    POLL_MS.channel,
+  );
+  // The drafts live above the spaces: a text stays where it was written when the agent changes space.
+  const memory = useAgentComposer(frame.conversationId, refresh, onChanged);
 
   if (load.phase !== "ready") {
     return load.phase === "loading" ? (
@@ -240,13 +281,14 @@ function ParticipantSpaces({
   if (opened === null) {
     setOpened(space);
   }
+  const availability = composerAvailabilityOf(frame);
   return (
     <>
       <SegmentedControl
         kind="tabs"
         label={t.tabsLabel}
         value={space}
-        options={tabsOf(activity).map((tab) => ({
+        options={tabsOf(activity, draftFlagsOf(memory.drafts)).map((tab) => ({
           ...tab,
           controls: panelId,
         }))}
@@ -264,6 +306,24 @@ function ParticipantSpaces({
         lastMessageAt={lastMessageAtOf(activity, space)}
         viewerName={me.displayName}
         panelId={panelId}
+        access={access}
+        onRefused={onRefused}
+        composer={
+          availability.open ? (
+            <AgentComposer
+              space={space}
+              frame={frame}
+              draft={memory.drafts[space]}
+              online={online}
+              onEdit={(text) => memory.edit(space, text)}
+              onSend={() => void memory.send(space)}
+            />
+          ) : (
+            <p className={COMPOSER_HINT_CLASSES} data-composer-closed="">
+              {availability.words}
+            </p>
+          )
+        }
       />
     </>
   );

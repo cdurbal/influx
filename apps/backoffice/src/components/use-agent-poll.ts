@@ -23,6 +23,8 @@ export type AgentPoll<Value> = {
   online: boolean;
   /** Reads again at once and goes back to loading (the retry of a failed first read). */
   reload: () => void;
+  /** Reads again at once and keeps what is shown meanwhile (after a gesture or a send). */
+  refresh: () => void;
 };
 
 /** Whether the browser says it is online. */
@@ -141,7 +143,12 @@ export function useAgentPoll<Value>(
     setRun((count) => count + 1);
   }, []);
 
+  const refresh = useCallback(() => {
+    setRun((count) => count + 1);
+  }, []);
+
   return {
+    refresh,
     load:
       settled === null || settled.answerTo !== read
         ? { phase: "loading" }

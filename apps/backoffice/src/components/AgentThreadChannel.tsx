@@ -4,7 +4,7 @@
 // it, the notice « Lecture enregistrée », the messages in plain text with their author and their role written on each, the
 // older ones on request. The component is keyed by its channel: a space the agent has not opened is never read. The
 // reader's own messages are on the right. Every text is a text node (never markup), its line breaks kept by the style.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import {
@@ -29,6 +29,7 @@ import {
   stateBandOf,
   type MessageChannel,
 } from "./agent-thread-view";
+import { reasonShortOf, type ReadAccess } from "./reading-gate-view";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
 import { Notice } from "./ui/Notice";
@@ -49,6 +50,9 @@ export function AgentThreadChannel({
   lastMessageAt,
   viewerName,
   panelId,
+  access,
+  onRefused,
+  composer,
 }: {
   frame: AgentConversationFrame;
   channel: MessageChannel;
@@ -56,12 +60,20 @@ export function AgentThreadChannel({
   lastMessageAt: string | null;
   viewerName: string | null;
   panelId: string;
+  /** The reason of a reader who does not take part; null for a participant. */
+  access: ReadAccess | null;
+  /** The base did not accept that reason: nothing was read, the screen shows the door again. */
+  onRefused: () => void;
+  /** The writing zone of this space, or the sentence that says writing is closed; drawn after the messages. */
+  composer: ReactNode;
 }) {
   const { state, loadEarlier, earlierBusy, retry } = useAgentChannel({
     conversationId: frame.conversationId,
     channel,
     readSessionId,
     lastMessageAt,
+    access,
+    onRefused,
   });
   const scroller = useRef<HTMLDivElement | null>(null);
   const count = state.phase === "ready" ? state.held.messages.length : 0;
@@ -93,7 +105,13 @@ export function AgentThreadChannel({
     const band = stateBandOf(frame, closedAtOf(state.held.messages));
     body = (
       <>
-        <Notice tone="info">{loggedWords(viewerName, state.readAt)}</Notice>
+        <Notice tone="info">
+          {loggedWords(
+            viewerName,
+            state.readAt,
+            access === null ? undefined : reasonShortOf(access),
+          )}
+        </Notice>
         {band === null ? null : <Notice tone={band.tone}>{band.text}</Notice>}
         {state.held.mayHaveEarlier ? (
           <Button
@@ -164,6 +182,7 @@ export function AgentThreadChannel({
     >
       <p className={AUDIENCE_CLASSES}>{audienceOf(channel, frame)}</p>
       {body}
+      {composer}
     </div>
   );
 }

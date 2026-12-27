@@ -261,16 +261,27 @@ import {
   type VerificationRegistrySourcesResponse,
 } from "@influx/contracts/verification";
 import {
+  addAgentResponseSchema,
   agentConversationActivityResponseSchema,
   agentConversationListResponseSchema,
   agentConversationResponseSchema,
+  agentGestureResponseSchema,
   agentReadResponseSchema,
+  type AddAgentPayload,
+  type AddAgentResponse,
   type AgentConversationActivityResponse,
   type AgentConversationListResponse,
   type AgentConversationResponse,
+  type AgentGesturePayload,
+  type AgentGestureResponse,
   type AgentReadPayload,
   type AgentReadResponse,
 } from "@influx/contracts/backoffice-conversations";
+import {
+  sentMessageResponseSchema,
+  type SendMessagePayload,
+  type SentMessageResponse,
+} from "@influx/contracts/conversations";
 import {
   approveIntroductionResponseSchema,
   introductionQueueCountersResponseSchema,
@@ -2071,6 +2082,61 @@ export function readAgentConversationChannel(
     "POST",
     `/v1/bo/conversations/${idSegment(id)}/reads`,
     agentReadResponseSchema,
+    body,
+  );
+}
+
+/**
+ * A message of the agent in ONE space (201, 200 when the key replays): the channel is the space on screen, given by the
+ * caller at the gesture; the key of an attempt is kept for its retry (12 RG37).
+ */
+export function sendAgentConversationMessage(
+  id: string,
+  body: SendMessagePayload,
+): Promise<RelayResult<SentMessageResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/messages`,
+    sentMessageResponseSchema,
+    body,
+  );
+}
+
+/** The gestures with a typed reason (modele §4): pause, closure, reopening; the loser of a concurrent gesture gets 409. */
+export function gestureAgentConversation(
+  id: string,
+  gesture: "pause" | "close" | "reopen",
+  body: AgentGesturePayload,
+): Promise<RelayResult<AgentGestureResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/${gesture}`,
+    agentGestureResponseSchema,
+    body,
+  );
+}
+
+/** The gestures without a reason: resumption, archiving. */
+export function quietGestureAgentConversation(
+  id: string,
+  gesture: "resume" | "archive",
+): Promise<RelayResult<AgentGestureResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/${gesture}`,
+    agentGestureResponseSchema,
+  );
+}
+
+/** An agent joins the conversation: a typed reason, and a system message that names him to both parties (13 RG48). */
+export function addAgentToConversation(
+  id: string,
+  body: AddAgentPayload,
+): Promise<RelayResult<AddAgentResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/agents`,
+    addAgentResponseSchema,
     body,
   );
 }

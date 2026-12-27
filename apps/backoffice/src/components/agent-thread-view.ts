@@ -104,13 +104,17 @@ export type TabOption = {
 /** The three tabs in the order of the selector; a number only where a message waits. */
 export function tabsOf(
   activity: AgentConversationActivityResponse,
+  /** The spaces where a text is held: their tab says so (20 §7.2), the others are unchanged. */
+  drafts?: Readonly<Record<MessageChannel, boolean>>,
 ): TabOption[] {
   const unread = unreadOf(activity);
   return AGENT_SPACES.map((space) => {
     const count = unread[space] ?? 0;
-    return count > 0
-      ? { value: space, label: t.tabs[space], count }
-      : { value: space, label: t.tabs[space] };
+    const label =
+      drafts?.[space] === true
+        ? `${t.tabs[space]} · ${t.draftMarker}`
+        : t.tabs[space];
+    return count > 0 ? { value: space, label, count } : { value: space, label };
   });
 }
 
@@ -432,9 +436,19 @@ export function stateBandOf(
  * The notice « Lecture enregistrée » (RG153): said to the agent who reads, never a screen of reason to a participant.
  * The first name is the reader's own, which the session served.
  */
-export function loggedWords(viewerName: string | null, readAt: string): string {
+export function loggedWords(
+  viewerName: string | null,
+  readAt: string,
+  /** The reason a reader who does not take part chose; absent for a participant (« suivi de l’affaire »). */
+  reason?: string,
+): string {
   const name = wordsOrNull(viewerName);
   const date = `${formatDate(readAt)} ${formatTime(readAt)}`;
+  if (reason !== undefined) {
+    return name === null
+      ? t.loggedWithAnonymous(reason, date)
+      : t.loggedWith(name, reason, date);
+  }
   return name === null ? t.loggedAnonymous(date) : t.logged(name, date);
 }
 

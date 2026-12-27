@@ -180,3 +180,52 @@ export const AGENTS_LIST_CLASSES =
 
 /** The centre column while no thread is open: it holds the message and is hidden on a phone, where the list is the page. */
 export const CENTRE_PLACEHOLDER_CLASSES = "flex min-w-0 flex-col max-xl:hidden";
+
+// ------------------------------------------------------------------ the writing zone, the gestures and the gate (L4G-08)
+
+/** The writing zone of a space: a quiet block under the messages. */
+export const COMPOSER_CLASSES = "flex min-w-0 flex-col gap-2";
+
+export const COMPOSER_AUDIENCE_CLASSES =
+  "inline-flex items-start gap-2 text-sm font-semibold text-text-primary";
+
+export const COMPOSER_ICON_CLASSES =
+  "mt-0.5 size-(--size-icon-sm) shrink-0 text-text-secondary";
+
+export const COMPOSER_FOOT_CLASSES =
+  "flex flex-wrap items-center justify-between gap-3";
+
+export function composerCounterClasses(due: boolean): string {
+  return cn(
+    "text-xs",
+    due ? "font-semibold text-text-primary" : "text-text-secondary",
+  );
+}
+
+export const COMPOSER_HINT_CLASSES = "text-xs text-text-secondary";
+
+export const COMPOSER_FAILED_CLASSES = "flex flex-wrap items-center gap-3";
+
+/** The line of gestures under the head of a thread, and the panel one of them opens. */
+export const GESTURES_CLASSES = "flex flex-wrap items-center gap-2";
+
+export const GESTURE_PANEL_CLASSES = cn(
+  "flex min-w-0 flex-col gap-3 rounded-md p-4",
+  "border-(length:--border-width-thin) border-border-default bg-surface-card",
+);
+
+export const GESTURE_TITLE_CLASSES =
+  "text-md font-display font-bold text-text-primary";
+
+export const GESTURE_CONSEQUENCE_CLASSES = "text-sm text-text-secondary";
+
+/** The door of the reason: a panel before any message, in the colour of the cards. */
+export const GATE_CLASSES = cn(
+  "flex min-w-0 flex-col gap-3 rounded-md p-4",
+  "border-(length:--border-width-thin) border-border-default bg-surface-card",
+);
+
+export const GATE_TITLE_CLASSES =
+  "text-md font-display font-bold text-text-primary break-words";
+
+export const GATE_LINE_CLASSES = "text-sm text-text-secondary break-words";

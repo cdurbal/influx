@@ -386,4 +386,36 @@ describe("L4G-07: the notices, the band and the context", () => {
     });
     expect(headerOf(frame({ reference: null })).title).toBe("Conversation");
   });
+
+  it("flags a tab with a draft only where a text is held, the others unchanged (L4G-08)", () => {
+    const tabs = tabsOf(activity([0, 2, 0]), {
+      advertiser_private: false,
+      common: true,
+      creator_private: false,
+    });
+    expect(tabs.map((tab) => tab.label)).toEqual([
+      "Marque",
+      "À trois · brouillon",
+      "Créateur",
+    ]);
+    expect(tabs[1]?.count).toBe(2);
+    expect(tabsOf(activity([0, 0, 0]))).toEqual(
+      tabsOf(activity([0, 0, 0]), {
+        advertiser_private: false,
+        common: false,
+        creator_private: false,
+      }),
+    );
+  });
+
+  it("names the reason a reader who does not take part chose, « suivi de l’affaire » staying the participant's", () => {
+    const at = "2026-05-05T09:42:00.000Z";
+    expect(loggedWords("Alice", at, "litige ou contestation")).toContain(
+      "motif « litige ou contestation »",
+    );
+    expect(loggedWords(null, at, "contrôle qualité")).toContain(
+      "motif « contrôle qualité »",
+    );
+    expect(loggedWords("Alice", at)).toContain("motif « suivi de l’affaire »");
+  });
 });

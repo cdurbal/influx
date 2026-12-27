@@ -7,11 +7,17 @@
 // holds markup is shown as text. A colleague who is not in the conversation reads nothing: a locked state, no read.
 // No amount, no tariff, no commission anywhere (D48, D78). The brand, the creator, the agent, the introduction and the
 // messages are written by the base (the reveal and the sending are other journeys).
+import type { Browser, Page } from "@playwright/test";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { retireInternals, seedInternal } from "./support/backoffice";
 import {
+  retireInternals,
+  seedColleague,
+  seedInternal,
+} from "./support/backoffice";
+import {
+  bodiesOf,
   removeConversationsOf,
   seedConversation,
 } from "./support/conversations";
@@ -36,7 +42,7 @@ test.afterAll(async () => {
 /** What a brand wrote: markup stays text. */
 const MARKUP = "Bonjour <b>équipe</b> & merci";
 
-test("L4G-S1, L4G-07: the list shows the unread messages of each space and no excerpt, the thread opens on the space with news in three tabs with « Lecture enregistrée » and no reason screen, one channel at a time, a stranger reads nothing (12 RG54, RG56; 17b §3.4.b; 20 §7.4)", async ({
+test("L4G-S1, L4G-07: the list shows the unread messages of each space and no excerpt, the thread opens on the space with news in three tabs with « Lecture enregistrée » and no reason screen, one channel at a time, a stranger meets the door of the reason and reads nothing (12 RG54, RG56; 17b §3.4.b; 20 §7.4)", async ({
   page,
   browser,
 }) => {
@@ -158,8 +164,14 @@ test("L4G-S1, L4G-07: the list shows the unread messages of each space and no ex
     await expect(page.getByText(/Lecture enregistrée/)).toBeVisible();
     await expect(page.getByText(/suivi de l’affaire/)).toBeVisible();
     await expect(page.getByLabel(/motif/i)).toHaveCount(0);
-    await expect(page.getByRole("textbox")).toHaveCount(0);
-    await expect(page.getByText(T.notParticipant.title)).toHaveCount(0);
+    // L4G-08: a participant writes, in the space on screen only, and no door of reason stands in front of the thread.
+    await expect(
+      page.getByRole("textbox", {
+        name: bo.agentComposer.label(L.spaces.advertiser_private),
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveCount(1);
+    await expect(page.getByText(bo.readingGate.title)).toHaveCount(0);
     expect(reads).toEqual(["advertiser_private"]);
     // The context column names the parties, the reference and the agents.
     const context = page.getByRole("complementary", { name: T.context.label });
@@ -186,7 +198,7 @@ test("L4G-S1, L4G-07: the list shows the unread messages of each space and no ex
     // The list and the thread hold no price.
     expectNoPrice(await page.locator("body").innerText(), "L4G-S1");
 
-    // A colleague who is not in the conversation: the thread is locked, no channel is read.
+    // A colleague who is not in the conversation: the door of the reason stands in front of the thread, no channel is read.
     const strangerContext = await browser.newContext();
     const stranger = await strangerContext.newPage();
     await stranger.setViewportSize({ width: 1440, height: 900 });
@@ -200,11 +212,283 @@ test("L4G-S1, L4G-07: the list shows the unread messages of each space and no ex
     await stranger.goto(
       `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`,
     );
-    await expect(stranger.getByText(T.notParticipant.title)).toBeVisible();
+    await expect(stranger.getByText(bo.readingGate.title)).toBeVisible();
     await expect(stranger.getByText(SECRET)).toHaveCount(0);
     expect(strangerReads).toEqual([]);
   } finally {
     await creatorContext.close();
     await otherContext.close();
+  }
+});
+
+/** The room of the second journey: a brand, a creator, an agent in the thread. */
+async function seedParties(
+  page: Page,
+  browser: Browser,
+  agentName: string,
+  withMessages = true,
+) {
+  const brandContext = await browser.newContext();
+  const creatorContext = await browser.newContext();
+  try {
+    const brand = await seedMember(await brandContext.newPage(), {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    const creator = await seedMember(await creatorContext.newPage(), {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["firefox.linux"],
+    });
+    accounts.push(brand.accountId, creator.accountId);
+    const agent = await seedInternal(page, "agent", agentName);
+    const parties = {
+      brand: brand.accountId,
+      creator: creator.accountId,
+      agent: agent.accountId,
+    };
+    const thread = await seedConversation(
+      parties,
+      withMessages
+        ? [
+            {
+              author: "advertiser",
+              channel: "advertiser_private",
+              seconds: -60,
+            },
+          ]
+        : [],
+    );
+    introductions.push(thread.introductionId);
+    return { parties, thread };
+  } finally {
+    await brandContext.close();
+    await creatorContext.close();
+  }
+}
+
+test("L4G-S2, L4G-08: an agent writes in the space on screen only, with the sentence of its readers tied to the field, one draft per space, an emoji kept, then pauses, resumes, closes with a comment for « Autre » and reopens, the consequence said before each gesture (12 RG17 to RG25, RG35, RG37; 17b §3.4.b, §3.4.c; 20 §7.2)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { thread } = await seedParties(page, browser, "Alice");
+  const states = bo.agentConversations.row.states;
+  const G = bo.threadGestures;
+  const C = bo.agentComposer;
+
+  const startedAt = Date.now();
+  await page.goto(
+    `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}/marque`,
+  );
+  const tabs = page.getByRole("tablist", { name: T.tabsLabel });
+  const brandField = page.getByRole("textbox", {
+    name: C.label(L.spaces.advertiser_private),
+  });
+  await expect(brandField).toBeVisible();
+  // The sentence of the readers is tied to the field (its accessible description), and says who does NOT see an aparté.
+  await expect(brandField).toHaveAccessibleDescription(/seulement\./);
+  await expect(brandField).toHaveAccessibleDescription(/ne le verra pas/);
+
+  // One draft per space: a text written in the aparté stays there, the common tab says it holds a draft.
+  await brandField.fill("Brouillon pour la marque 😀");
+  await tabs.getByRole("tab", { name: new RegExp(T.tabs.common) }).click();
+  const commonField = page.getByRole("textbox", {
+    name: C.label(L.spaces.common),
+  });
+  await expect(commonField).toHaveValue("");
+  await expect(commonField).toHaveAccessibleDescription(/Lu par /);
+  await commonField.fill("Texte du fil commun");
+  await expect(
+    tabs.getByRole("tab", { name: new RegExp(T.draftMarker) }),
+  ).toHaveCount(2);
+  await tabs
+    .getByRole("tab", { name: new RegExp(T.tabs.advertiser_private) })
+    .click();
+  await expect(brandField).toHaveValue("Brouillon pour la marque 😀");
+
+  // Sent in the space on screen only: the aparté of the brand, nowhere else; the emoji is kept as typed.
+  await page.locator('[data-agent-send="advertiser_private"]').click();
+  await expect(
+    page.getByRole("region", {
+      name: T.messagesLabel(L.spaces.advertiser_private),
+    }),
+  ).toContainText("Brouillon pour la marque 😀");
+  await expect(brandField).toHaveValue("");
+  expect(await bodiesOf(thread.conversationId, "advertiser_private")).toContain(
+    "Brouillon pour la marque 😀",
+  );
+  expect(await bodiesOf(thread.conversationId, "common")).toEqual([]);
+  expect(await bodiesOf(thread.conversationId, "creator_private")).toEqual([]);
+  // The draft of the common space is still there, and unsent.
+  await tabs.getByRole("tab", { name: new RegExp(T.tabs.common) }).click();
+  await expect(commonField).toHaveValue("Texte du fil commun");
+
+  // L4G-S2 budget: opening the thread, writing and sending take 5 s at most.
+  const writtenIn = Date.now() - startedAt;
+  expect(writtenIn).toBeLessThan(5_000);
+
+  // Pause: the consequence is said before the gesture, a reason from the closed list, the state follows the base.
+  const badge = (label: string) =>
+    page.getByText(label, { exact: true }).first();
+  await page.locator('[data-thread-gesture="pause"]').click();
+  const pausePanel = page.locator('[data-thread-gesture-panel="pause"]');
+  await expect(pausePanel).toContainText(G.consequences.pause);
+  await expect(pausePanel.getByRole("radio")).toHaveCount(6);
+  await pausePanel.getByRole("button", { name: G.buttons.pause }).click();
+  await expect(pausePanel.getByText(G.problems.reasonMissing)).toBeVisible();
+  await pausePanel
+    .getByRole("radio", { name: G.reasons.pause.mediation })
+    .check();
+  await pausePanel.getByRole("button", { name: G.buttons.pause }).click();
+  await expect(badge(states.paused)).toBeVisible();
+  // An agent still writes during a pause (0405).
+  await expect(commonField).toBeVisible();
+
+  // Resume: confirmed without a reason, the consequence said.
+  await page.locator('[data-thread-gesture="resume"]').click();
+  const resumePanel = page.locator('[data-thread-gesture-panel="resume"]');
+  await expect(resumePanel).toContainText(G.consequences.resume);
+  await resumePanel.getByRole("button", { name: G.buttons.resume }).click();
+  await expect(page.locator('[data-thread-gesture="pause"]')).toBeVisible();
+
+  // Closure: « Autre » asks a comment; once closed there is no field, only a sentence.
+  await page.locator('[data-thread-gesture="close"]').click();
+  const closePanel = page.locator('[data-thread-gesture-panel="close"]');
+  await expect(closePanel).toContainText(G.consequences.close);
+  await closePanel.getByRole("radio", { name: G.reasons.close.autre }).check();
+  await closePanel.getByRole("button", { name: G.buttons.close }).click();
+  await expect(closePanel.getByText(G.problems.commentMissing)).toBeVisible();
+  await closePanel
+    .getByRole("textbox")
+    .fill("Échange terminé à la demande des parties");
+  await closePanel.getByRole("button", { name: G.buttons.close }).click();
+  await expect(page.locator("[data-composer-closed]")).toContainText(
+    C.closed.closed,
+  );
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+
+  // Reopening: its own list of reasons, the consequence said, the field is back.
+  await page.locator('[data-thread-gesture="reopen"]').click();
+  const reopenPanel = page.locator('[data-thread-gesture-panel="reopen"]');
+  await expect(reopenPanel).toContainText(G.consequences.reopen);
+  await expect(reopenPanel.getByRole("radio")).toHaveCount(4);
+  await reopenPanel
+    .getByRole("radio", { name: G.reasons.reopen.reprise_des_echanges })
+    .check();
+  await reopenPanel.getByRole("button", { name: G.buttons.reopen }).click();
+  await expect(commonField).toBeVisible();
+
+  expectNoPrice(await page.locator("body").innerText(), "L4G-S2");
+  await expectNoAxeViolation(page, "L4G-S2 thread");
+});
+
+test("L4G-S2, L4G-08: an administrator who does not take part meets the door of the reason before any message, with no read before the choice and « suivi de l’affaire » absent, « Autre » asking a comment; it reads without writing, then adds an agent, the two parties told by a system message (12 RG55 to RG57, RG131; 17b §3.4.a, §3.4.c)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const agentContext = await browser.newContext();
+  try {
+    const { thread } = await seedParties(
+      await agentContext.newPage(),
+      browser,
+      "Alice",
+    );
+    const colleague = await seedColleague("agent", "Marcelin");
+    const admin = await seedInternal(page, "admin", "Lou");
+    expect(admin.accountId).not.toBe(colleague.accountId);
+    const G = bo.threadGestures;
+    const R = bo.readingGate;
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      if (
+        /\/v1\/bo\/conversations\/[^/]+\/(reads|activity)/.test(request.url())
+      ) {
+        requests.push(
+          `${request.method()} ${request.url().replace(/^.*\/v1\/bo\//, "")}`,
+        );
+      }
+    });
+    const readBodies: { reason?: string; comment?: string }[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && /\/reads(\?|$)/.test(request.url())) {
+        readBodies.push(
+          request.postDataJSON() as { reason?: string; comment?: string },
+        );
+      }
+    });
+
+    await page.goto(
+      `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`,
+    );
+    // The door first: the reference and the parties, who is in charge, the notice; the reasons, never the participant's.
+    const gate = page.getByRole("region", { name: R.title });
+    await expect(gate).toBeVisible();
+    await expect(gate).toContainText(R.owner("Alice"));
+    await expect(gate).toContainText(R.notice);
+    await expect(gate.getByRole("radio")).toHaveCount(7);
+    await expect(gate.getByRole("radio", { name: /suivi de l/i })).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("tablist", { name: T.tabsLabel })).toHaveCount(
+      0,
+    );
+    expect(requests).toEqual([]);
+
+    // No reason, no message; « Autre » asks a comment; nothing is read meanwhile.
+    await gate.getByRole("button", { name: R.open }).click();
+    await expect(gate.getByText(R.problems.reasonMissing)).toBeVisible();
+    await gate.getByRole("radio", { name: R.reasons.autre }).check();
+    await gate.getByRole("button", { name: R.open }).click();
+    await expect(gate.getByText(R.problems.commentMissing)).toBeVisible();
+    expect(requests).toEqual([]);
+    await gate.getByRole("textbox").fill("Contrôle d’un échantillon de fils");
+    await gate.getByRole("button", { name: R.open }).click();
+
+    // The thread opens, its reads carry the reason and the comment, the notice names the reason, there is no field.
+    await expect(
+      page.getByRole("tablist", { name: T.tabsLabel }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Lecture enregistrée : .*motif « autre »/),
+    ).toBeVisible();
+    expect(readBodies.length).toBeGreaterThan(0);
+    for (const body of readBodies) {
+      expect(body.reason).toBe("autre");
+      expect(body.comment).toBe("Contrôle d’un échantillon de fils");
+    }
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.locator("[data-composer-closed]")).toContainText(
+      bo.agentComposer.closed.notParticipant,
+    );
+
+    // Adding an agent: the agent, the reason, and the sentence of the two parties told by a system message.
+    await page.locator('[data-thread-gesture="addAgent"]').click();
+    const panel = page.locator('[data-thread-gesture-panel="addAgent"]');
+    await expect(panel).toContainText(
+      "Les deux parties verront un message système",
+    );
+    await panel.getByRole("button", { name: G.buttons.addAgent }).click();
+    await expect(panel.getByText(G.problems.agentMissing)).toBeVisible();
+    await panel
+      .getByRole("combobox", { name: G.agent.label, exact: true })
+      .selectOption({ label: "Marcelin" });
+    await panel.getByRole("button", { name: G.buttons.addAgent }).click();
+    await expect(panel.getByText(G.problems.reasonMissing)).toBeVisible();
+    await panel
+      .getByRole("radio", { name: G.reasons.addAgent.continuite_de_service })
+      .check();
+    await panel.getByRole("button", { name: G.buttons.addAgent }).click();
+    const context = page.getByRole("complementary", { name: T.context.label });
+    await expect(context).toContainText("Marcelin");
+    expectNoPrice(await page.locator("body").innerText(), "L4G-S2 gate");
+  } finally {
+    await agentContext.close();
   }
 });

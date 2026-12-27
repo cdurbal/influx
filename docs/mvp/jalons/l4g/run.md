@@ -10,7 +10,7 @@
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | agent reads messages only via read_conversation (logged, request id, X2 guard); reason first for a non-participant; send idempotent per channel |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Gestures: named 409 per state; log and ranking read once through the logging door (consultationLogged); X3 and archive replayable; alerts carry no content |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | List without excerpt, three-space thread read by a participant with no reason screen, one channel at a time, plain text, no amount |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Write only in the displayed space, one draft per space, key kept on retry; gestures say consequence first; non-participant: reason before any read |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | |
