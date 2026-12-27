@@ -1,0 +1,19 @@
+# Exécution du jalon L4H
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P10 (10 Q11) : hypothèse codée, veto RGPD au Lot 6 ; indicateurs non forgeables ; C(26) positions seules |
+| F | F.md | fondateur | — | — | — | à faire | questions de A §9, sinon ignoré |
+| 01 | 01.md | commit | opus | high | dev-react-node | à faire | Corpus figé de 120 cas ; 0 faux positif, 0 régression, 100 % sans obfuscation (18 §6.5) |
+| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | Détection écrite à l'envoi seulement, jamais le texte (C(26)) ; alertes d'événement classées ; I-4 |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | C(27), T19 f) ; blocage ferme l'écriture aux deux, rien supprimé (RG87, RG89) ; I-4 |
+| 04 | 04.md | commit | opus | high | expert-database | à faire | I-3 : tête de chaîne par e-mail chaque nuit, destinataire hors base en configuration ; I-4 |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Contrôle préalable sans trace (RG44) ; destinataire jamais informé (RG50) |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Personne visée jamais informée (RG83) ; 5 signalements actifs au plus |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | File 10, détections, alertes ; C(27) à la route |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Ton de RG43 mot pour mot, aucune sanction ; la marque ne voit rien |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | File 10 au gabarit 17b §2 |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Type et position sous le message, jamais une copie |
+| 11 | 11.md | commit | sonnet | high | testeur | à faire | L4H-E1 ≤ 10 s |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
