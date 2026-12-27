@@ -167,6 +167,29 @@ export async function removeConversationsOf(
         delete from leads.outbox_events
          where event_type in ('message.notification', 'message.private_notification')
            and payload ->> 'conversation_id' = any(${ids}::text[])`;
+      // what L4H adds to a thread (reports, party blocks, detections, event alerts, the keys of sending) leaves too
+      const reports = await tx<{ id: string }[]>`
+        select id::text from messaging.reports where conversation_id = any(${ids}::uuid[])`;
+      const blocks = await tx<{ id: string }[]>`
+        select b.id::text from matching.party_blocks b
+          join matching.introductions i
+            on i.advertiser_account_id = b.advertiser_account_id
+           and i.creator_account_id = b.creator_account_id
+         where i.id = any(${introductions}::uuid[])`;
+      const messages = await tx<{ id: string }[]>`
+        select id::text from messaging.messages where conversation_id = any(${ids}::uuid[])`;
+      await tx`
+        delete from backoffice.alert_instances
+         where subject_id = any(${[...reports, ...blocks, ...messages].map((row) => row.id)}::text[])`;
+      await tx`delete from messaging.reports where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from matching.party_blocks where id = any(${blocks.map((row) => row.id)}::uuid[])`;
+      await tx`
+        delete from leads.outbox_events where payload ->> 'conversation_id' = any(${ids}::text[])`;
+      await tx`delete from messaging.conversation_access_log where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.message_send_keys where conversation_id = any(${ids}::uuid[])`;
+      await tx`
+        delete from messaging.contact_detections
+         where message_id = any(${messages.map((row) => row.id)}::uuid[])`;
       await tx`delete from messaging.messages where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_reads where conversation_id = any(${ids}::uuid[])`;
