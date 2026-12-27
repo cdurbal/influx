@@ -21,6 +21,6 @@
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | Warning panel is a group; the page's live region says two sentences (title, intro), never the draft |
 | fix-5 | fix-5.md | fix | sonnet | low | — | fait | J3 carried to Lot 5 in annexe and cloture step 4 |
 | A2 | A2.md | arbitrage | sonnet | high | product-owner | fait | RG43 amended: url sentence (alone or among types) before the rule; FR/EN fixed |
-| fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | à faire | valider tout (accord du fondateur) |
+| fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | fait | url among detected types: link sentence (RG43/A2) first, rule unchanged |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

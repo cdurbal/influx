@@ -228,6 +228,7 @@
       },
       "draftLabel": "Your draft, with the passages found highlighted",
       "passageMark": "(passage found)",
+      "urlNote": "Links are not clickable here: the other person will have to copy it.",
       "rule": "Conversations happen here. Outside INFLUXX, we can no longer support you or step in if something goes wrong.",
       "amend": "Edit my message",
       "sendAnyway": "Send anyway"

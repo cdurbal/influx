@@ -10,6 +10,7 @@ import {
   warningAnnouncementOf,
   warningIntroOf,
   warningOf,
+  warningUrlNoteOf,
 } from "@/components/conversations/contact-warning-view";
 import type { Say } from "@/components/conversations/thread-view";
 import en from "@/locales/en/conversations.json";
@@ -201,6 +202,30 @@ describe("the sentences", () => {
         /sanction|suspen|interdit|banni|penalt|ban(ned)?\b|forbidden|violat|infraction/i,
       );
     }
+  });
+
+  it("say links are not clickable, first, when url is among the kinds, alone or not", () => {
+    const withUrl = {
+      token: "t",
+      passages: [
+        { type: "phone", start: 0, end: 3 },
+        { type: "url", start: 5, end: 9 },
+      ],
+    };
+    expect(warningUrlNoteOf(withUrl, FR)).toBe(
+      "Les liens ne sont pas cliquables ici : l'autre personne devra le copier.",
+    );
+    expect(warningUrlNoteOf(withUrl, EN)).toBe(
+      "Links are not clickable here: the other person will have to copy it.",
+    );
+    expect(
+      warningUrlNoteOf({ token: "t", passages: [withUrl.passages[1]!] }, FR),
+    ).not.toBeNull();
+  });
+
+  it("say nothing about links for the other kinds", () => {
+    expect(warningUrlNoteOf(warning, FR)).toBeNull();
+    expect(warningUrlNoteOf(warning, EN)).toBeNull();
   });
 
   it("announce two sentences, the title and the introduction, and never the draft", () => {

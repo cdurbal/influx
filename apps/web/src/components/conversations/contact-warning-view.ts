@@ -129,6 +129,16 @@ export function warningIntroOf(
   return say("warning.intro", { kinds });
 }
 
+/** The sentence proper to links (RG43, amended by L4HU-J6), shown before the rule when `url` is among the kinds found. */
+export function warningUrlNoteOf(
+  warning: ContactWarning,
+  say: Say,
+): string | null {
+  return warning.passages.some((passage) => passage.type === "url")
+    ? say("warning.urlNote")
+    : null;
+}
+
 /**
  * What the screen reader is told when the warning appears: two sentences, the title and the introduction with its
  * kinds (« Avant d'envoyer. Votre message contient … »). Never the draft, which is read on demand in its own group.

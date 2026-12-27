@@ -30,6 +30,7 @@ import {
 import {
   segmentsOf,
   warningAnnouncementOf,
+  warningUrlNoteOf,
   warningIntroOf,
 } from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
@@ -204,6 +205,11 @@ export function Composer({
               ),
             )}
           </div>
+          {warningUrlNoteOf(warning, say) === null ? null : (
+            <p data-thread-warning-url-note="">
+              {warningUrlNoteOf(warning, say)}
+            </p>
+          )}
           <p id={warningRuleId} data-thread-warning-rule="">
             {t("warning.rule")}
           </p>

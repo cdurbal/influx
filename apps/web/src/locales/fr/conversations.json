@@ -228,6 +228,7 @@
       },
       "draftLabel": "Votre brouillon, avec les passages repérés surlignés",
       "passageMark": "(passage repéré)",
+      "urlNote": "Les liens ne sont pas cliquables ici : l'autre personne devra le copier.",
       "rule": "Les échanges se passent ici. En dehors, INFLUXX ne peut plus vous accompagner ni intervenir en cas de problème.",
       "amend": "Modifier mon message",
       "sendAnyway": "Envoyer quand même"
