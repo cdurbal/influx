@@ -150,6 +150,8 @@ export const messages = {
     identifierChanges: "Identifiants modifiés",
     syncFailures: "Échecs de synchronisation",
     accounts: "Comptes",
+    conversations: "Conversations",
+    agentConversations: "Mes conversations",
     creatorSearch: "Créateurs",
     identifiedSearch: "Recherche de créateurs",
     deals: "Affaires",
@@ -6532,6 +6534,183 @@ export const messages = {
       refused:
         "La valeur est refusée : rien n’a été demandé. Vérifiez la saisie.",
       unchanged: "La valeur est déjà celle de la base : rien à demander.",
+    },
+  },
+  /**
+   * « Conversations » of an agent (12 RG153 to RG155; 17b §3.4.b, §3.4.e; 20 §7.4; D112, D113; L4G-07): the list, its search
+   * that says it does not read the messages, the three spaces of a thread. French alone (D36). A last message names its
+   * author, its space and its date, never a word of its text (RG155).
+   */
+  agentConversations: {
+    title: "Conversations",
+    lead: "Les conversations dont vous êtes participant. Les autres se lisent depuis leur mise en relation, avec un motif.",
+    listLabel: "Vos conversations",
+    loading: "Chargement des conversations",
+    failed: "Les conversations n’ont pas pu être chargées.",
+    retry: "Réessayer",
+    empty: {
+      title: "Aucune conversation ici",
+      body: "Une conversation s’ouvre quand une mise en relation est acceptée par les deux parties.",
+    },
+    noResult: {
+      title: (term: string) => `Aucune conversation pour « ${term} »`,
+      clear: "Effacer la recherche",
+    },
+    search: {
+      label: "Rechercher une conversation",
+      placeholder: "Marque, créateur, campagne, référence",
+      hint: "La recherche porte sur la marque, le créateur, la campagne et la référence, jamais sur le texte des messages.",
+      plainOnly:
+        "La recherche accepte les lettres sans accent, les chiffres, le tiret et le tiret bas, sans espace : rien n’a été cherché.",
+    },
+    awaiting: {
+      filter: "À répondre seulement",
+      badge: "À répondre",
+      since: (date: string) => `depuis le ${date}`,
+    },
+    group: {
+      label: "Regroupement",
+      byDate: "Par date",
+      byCampaign: "Par campagne",
+      noCampaign: "Hors campagne",
+    },
+    morePage: (count: number) =>
+      `La liste montre les ${count} conversations les plus récentes. Pour une autre, cherchez sa marque, son créateur, sa campagne ou sa référence.`,
+    row: {
+      noReference: "Sans référence",
+      unknownBrand: "Marque inconnue",
+      unknownCreator: "Créateur inconnu",
+      untitledCampaign: "Campagne sans titre",
+      states: {
+        open: "Ouverte",
+        active: "Active",
+        paused: "En pause",
+        closed: "Close",
+        archived: "Archivée",
+      },
+      lastMessage: (author: string, space: string, date: string) =>
+        `Dernier message de ${author}, ${space}, ${date}`,
+      noMessage: "Aucun message",
+      authors: {
+        self: "vous",
+        advertiser: "la marque",
+        creator: "le créateur",
+        unknown: "un participant",
+        agent: (name: string) => `${name} (INFLUXX)`,
+        agentUnnamed: "INFLUXX",
+      },
+      unreadLabel: "Messages non lus par espace",
+      unread: (space: string, count: number) =>
+        `${space} : ${count} non lu${count > 1 ? "s" : ""}`,
+      open: (reference: string) => `Ouvrir la conversation ${reference}`,
+    },
+    spaces: {
+      advertiser_private: "Marque",
+      common: "À trois",
+      creator_private: "Créateur",
+    },
+    placeholder: {
+      title: "Choisissez une conversation",
+      body: "Le fil s’ouvre au centre, dans l’espace qui a du nouveau.",
+    },
+  },
+  /** The thread of an agent in three spaces (17b §3.4.b; 20 §7.4, §7.5; 12 RG54, RG56, RG123; L4G-07). */
+  agentThread: {
+    back: "Retour à la liste",
+    loading: "Chargement de la conversation",
+    failed: "La conversation n’a pas pu être chargée.",
+    retry: "Réessayer",
+    notFound: "Cette conversation n’existe pas ou n’est pas accessible.",
+    tabsLabel: "Espaces de la conversation",
+    tabs: {
+      advertiser_private: "Marque",
+      common: "À trois",
+      creator_private: "Créateur",
+    },
+    unreadCount: (count: number) => `${count} non lu${count > 1 ? "s" : ""}`,
+    unknownBrand: "la marque",
+    unknownCreator: "le créateur",
+    header: {
+      title: (reference: string) => `${reference} · Conversation`,
+      noReference: "Conversation",
+      parties: (brand: string, creator: string) => `${brand} · ${creator}`,
+      owner: (name: string) => `INFLUXX ${name}`,
+      you: " (vous)",
+    },
+    logged: (name: string, date: string) =>
+      `Lecture enregistrée : ${name}, motif « suivi de l’affaire », ${date}.`,
+    loggedAnonymous: (date: string) =>
+      `Lecture enregistrée : motif « suivi de l’affaire », ${date}.`,
+    notParticipant: {
+      title: "Vous ne participez pas à cette conversation",
+      body: "Elle se lit avec un motif, depuis sa mise en relation ou la fiche d’un compte, par « Lire ce fil (lecture journalisée) ». Rien n’a été lu.",
+    },
+    audience: {
+      common: (brand: string, creator: string) =>
+        `Fil commun : lu par ${brand} et ${creator}.`,
+      advertiser_private: (brand: string, creator: string) =>
+        `Aparté avec ${brand} : ${creator} ne voit ni ces messages ni leur existence.`,
+      creator_private: (brand: string, creator: string) =>
+        `Aparté avec ${creator} : ${brand} ne voit ni ces messages ni leur existence.`,
+    },
+    emptyChannel: {
+      common: "La conversation est ouverte. Personne n’a encore écrit.",
+      private: (party: string) =>
+        `Aucun message dans cet aparté avec ${party}.`,
+    },
+    channelLoading: "Chargement des messages",
+    channelFailed: "Les messages n’ont pas pu être chargés.",
+    earlier: "Messages plus anciens",
+    earlierBusy: "Chargement…",
+    messagesLabel: (space: string) => `Messages, ${space}`,
+    bubble: {
+      self: "Vous",
+      roleAgent: "INFLUXX",
+      roleBrand: "Marque",
+      roleCreator: "Créateur",
+      agent: (name: string) => `${name} — INFLUXX`,
+      agentUnnamed: "INFLUXX",
+    },
+    system: {
+      label: "Système",
+      unknown: "Un événement du système a eu lieu.",
+      opened: "La mise en relation est ouverte.",
+      agentJoined: (agent: string) =>
+        `${agent} (INFLUXX) rejoint cette conversation.`,
+      agentLeft: (agent: string) =>
+        `${agent} (INFLUXX) quitte cette conversation.`,
+      ownerChanged: "La conversation est confiée à un autre agent.",
+      paused: "La conversation est mise en pause.",
+      resumed: "La conversation reprend.",
+      closed: "La conversation est close.",
+      reopened: "La conversation est rouverte.",
+      archived: "La conversation est archivée.",
+      writeDisabled: (party: string) =>
+        `L’écriture est fermée pour ${party}. La lecture reste possible.`,
+      accountDeleted: "Un compte de la conversation a été supprimé.",
+      closedByBlock: "L’écriture est fermée dans le fil commun.",
+      parties: { advertiser: "la marque", creator: "le créateur" },
+    },
+    state: {
+      paused: "Conversation en pause : le fil commun est fermé aux parties.",
+      closed: (date: string) =>
+        `Conversation close depuis le ${date} : aucune écriture.`,
+      archived: "Conversation archivée : aucune écriture.",
+    },
+    context: {
+      label: "Contexte de la conversation",
+      title: "Contexte",
+      reference: "Référence",
+      brand: "Marque",
+      creator: "Créateur",
+      campaign: "Campagne",
+      noCampaign: "Hors campagne",
+      state: "État",
+      openedAt: "Ouverte le",
+      lastActivity: "Dernière activité",
+      agents: "Agents de la conversation",
+      owner: "Responsable",
+      noAgent: "Aucun agent nommé",
     },
   },
 } as const;

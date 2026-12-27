@@ -9,7 +9,7 @@
 | 04 | 04.md | commit | opus | high | expert-database | fait | Log and X4 read through journaled read_definer doors (agent own, admin all); AL13 at 41 in table, nothing blocked; X3 by worker via pg_monitor; archive 90 d |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | agent reads messages only via read_conversation (logged, request id, X2 guard); reason first for a non-participant; send idempotent per channel |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Gestures: named 409 per state; log and ranking read once through the logging door (consultationLogged); X3 and archive replayable; alerts carry no content |
-| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | List without excerpt, three-space thread read by a participant with no reason screen, one channel at a time, plain text, no amount |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | |

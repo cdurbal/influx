@@ -24,10 +24,11 @@ import {
 } from "../src/components/bo-nav";
 import { messages } from "../src/messages/fr";
 
-/** The seven entries of 17b §1.2, in its order. */
+/** The entries of 17b §1.2, in its order; « Conversations » sits after the files (L4G-07). */
 const ORDER: readonly RailKey[] = [
   "dashboard",
   "queues",
+  "conversations",
   "accounts",
   "creatorSearch",
   "deals",
@@ -48,7 +49,7 @@ const SEVEN: readonly RailEntry[] = ORDER.map((key, index) => ({
 }));
 
 describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
-  it("declares the seven entries of 17b §1.2 in their fixed order", () => {
+  it("declares the entries of 17b §1.2 in their fixed order", () => {
     expect(RAIL_ENTRIES.map((entry) => entry.key)).toEqual(ORDER);
   });
 
@@ -56,6 +57,7 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
     expect(navItemsOf("agent").map((item) => item.key)).toEqual([
       "dashboard",
       "queues",
+      "conversations",
       "accounts",
       "creatorSearch",
     ]);
@@ -67,10 +69,11 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
     ).not.toContainEqual(expect.objectContaining({ adminOnly: true }));
   });
 
-  it("gives an admin every entry that holds a screen, in order: seven once all are shipped", () => {
+  it("gives an admin every entry that holds a screen, in order: all of them once all are shipped", () => {
     expect(navItemsOf("admin").map((item) => item.key)).toEqual([
       "dashboard",
       "queues",
+      "conversations",
       "accounts",
       "creatorSearch",
       "admin",
@@ -83,11 +86,12 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
     expect(admin.map((item) => item.href)).toEqual([
       "/accueil",
       "/files/profils-marque",
+      "/conversations",
       "/inscrits",
       "/createurs/recherche",
       "/comptes-internes",
     ]);
-    expect(admin[4]?.sections.map((section) => section.key)).toEqual([
+    expect(admin[5]?.sections.map((section) => section.key)).toEqual([
       "internalAccounts",
       "apollo",
       "searchSettings",
@@ -147,6 +151,8 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
       "verificationDisputes",
     ],
     ["/files/identifiants-modifies", "queues", "identifierChanges"],
+    ["/conversations", "conversations", "agentConversations"],
+    ["/conversations/abc/marque", "conversations", "agentConversations"],
     ["/inscrits", "accounts", "signups"],
     ["/inscrits/7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22", "accounts", "signups"],
     [
@@ -377,6 +383,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(goTargetsOf(navItemsOf("agent")).map((t) => t.letter)).toEqual([
       "t",
       "f",
+      "m",
       "c",
       "s",
     ]);

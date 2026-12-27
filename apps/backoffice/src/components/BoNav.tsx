@@ -28,6 +28,7 @@ import {
   FlagIcon,
   InboxIcon,
   LayoutDashboardIcon,
+  MessageSquareIcon,
   SearchIcon,
   SettingsIcon,
   UsersRoundIcon,
@@ -58,6 +59,7 @@ import {
 const ENTRY_ICONS: Record<RailKey, typeof InboxIcon> = {
   dashboard: LayoutDashboardIcon,
   queues: InboxIcon,
+  conversations: MessageSquareIcon,
   accounts: UsersRoundIcon,
   creatorSearch: SearchIcon,
   deals: BriefcaseIcon,

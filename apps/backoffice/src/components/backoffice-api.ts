@@ -261,6 +261,17 @@ import {
   type VerificationRegistrySourcesResponse,
 } from "@influx/contracts/verification";
 import {
+  agentConversationActivityResponseSchema,
+  agentConversationListResponseSchema,
+  agentConversationResponseSchema,
+  agentReadResponseSchema,
+  type AgentConversationActivityResponse,
+  type AgentConversationListResponse,
+  type AgentConversationResponse,
+  type AgentReadPayload,
+  type AgentReadResponse,
+} from "@influx/contracts/backoffice-conversations";
+import {
   approveIntroductionResponseSchema,
   introductionQueueCountersResponseSchema,
   introductionQueueMeasuresResponseSchema,
@@ -2003,5 +2014,63 @@ export function readSearchSettings(): Promise<
     "GET",
     "/v1/bo/settings/search",
     searchSettingsResponseSchema,
+  );
+}
+
+// --- The conversations of an agent (12 RG53 to RG57, RG153 to RG155; jalons/l4g/modele.md §7; L4G-07) --------------
+
+/** The conversations of the agent, never an excerpt; a read that is not a reading of a message (RG153). */
+export function searchAgentConversations(query: {
+  q?: string;
+  awaitingReply?: boolean;
+}): Promise<RelayResult<AgentConversationListResponse>> {
+  const plain: Record<string, string> = {};
+  if (query.q !== undefined && query.q !== "") {
+    plain.q = query.q;
+  }
+  if (query.awaitingReply === true) {
+    plain.awaitingReply = "true";
+  }
+  return callRelay(
+    "GET",
+    "/v1/bo/conversations",
+    agentConversationListResponseSchema,
+    undefined,
+    Object.keys(plain).length === 0 ? undefined : plain,
+  );
+}
+
+/** The frame of a thread: no message, not journaled, a read session for the reads that follow. */
+export function readAgentConversationFrame(
+  id: string,
+): Promise<RelayResult<AgentConversationResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/conversations/${idSegment(id)}`,
+    agentConversationResponseSchema,
+  );
+}
+
+/** Per channel, the date of the last message (D132 polling): dates only, not journaled. */
+export function readAgentConversationActivity(
+  id: string,
+): Promise<RelayResult<AgentConversationActivityResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/conversations/${idSegment(id)}/activity`,
+    agentConversationActivityResponseSchema,
+  );
+}
+
+/** ONE channel through the logged door: the API writes the line of the journal before any message leaves (X2). */
+export function readAgentConversationChannel(
+  id: string,
+  body: AgentReadPayload,
+): Promise<RelayResult<AgentReadResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/reads`,
+    agentReadResponseSchema,
+    body,
   );
 }

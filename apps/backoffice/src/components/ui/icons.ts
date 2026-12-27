@@ -32,6 +32,7 @@ export {
   LayoutDashboard as LayoutDashboardIcon,
   Lock as LockIcon,
   LogOut as LogOutIcon,
+  MessageSquare as MessageSquareIcon,
   Pencil as PencilIcon,
   Plus as PlusIcon,
   RefreshCw as RefreshCwIcon,

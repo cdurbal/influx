@@ -15,6 +15,7 @@ export type InternalRole = BackofficeMeResponse["role"];
 export type RailKey =
   | "dashboard"
   | "queues"
+  | "conversations"
   | "accounts"
   | "creatorSearch"
   | "deals"
@@ -34,6 +35,7 @@ export type SectionKey =
   | "campaignReviewQueue"
   | "teamSelectionQueue"
   | "introductionQueue"
+  | "agentConversations"
   | "syncFailures"
   | "signups"
   | "memberInvitations"
@@ -156,6 +158,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
         adminOnly: true,
         group: "controls",
       },
+    ],
+  },
+  {
+    // « Conversations » (17b §1.2 entry 2 bis; D112): the conversations the agent takes part in; `g` then `m`
+    key: "conversations",
+    sections: [
+      { key: "agentConversations", href: "/conversations", adminOnly: false },
     ],
   },
   {
@@ -428,6 +437,7 @@ export function crumbsOf(
 export const RAIL_LETTERS: Readonly<Record<RailKey, string>> = {
   dashboard: "t",
   queues: "f",
+  conversations: "m",
   accounts: "c",
   creatorSearch: "s",
   deals: "d",
