@@ -2,7 +2,8 @@
 // fastify.inject(), straight to apps/api, the doors of 0439 and 0442 behind (docs/mvp/12 RG42 to RG50; 15 AL9;
 // 17b; 18 T16; jalons/l4h/modele.md §1, §2):
 //   - L4H-R1, CA20: a member's body with a phone number is answered 409 `contact_warning` with the types, the
-//     positions and a token, and NOTHING is written (no message, no send key, no detection, no alert);
+//     positions and a token, and NOTHING is written: the count of every table of messaging, audit, backoffice,
+//     leads and matching is the same before and after (L4HT-7);
 //   - CA21: the body edited, the message is sent with no detection;
 //   - CA22: the same body with the token is sent unchanged, one `phone` detection (range, `msg-1`), both flags true;
 //     the token is bound to the body, the account, the channel and the signature: any other is a new 409;
@@ -204,7 +205,7 @@ async function newThread(): Promise<Thread> {
   };
 }
 
-async function written(thread: Thread): Promise<{
+async function writtenIn(thread: Thread): Promise<{
   messages: number;
   keys: number;
   detections: number;
@@ -225,6 +226,43 @@ async function written(thread: Thread): Promise<{
              where a.subject_type = 'message' and m.conversation_id = ${thread.conversation}) as alerts`;
   if (row === undefined) throw new Error("no count");
   return row;
+}
+
+/** The schemas whose every table the snapshot counts (CA21: nothing written, anywhere those doors reach). */
+const SNAPSHOT_SCHEMAS = [
+  "messaging",
+  "audit",
+  "backoffice",
+  "leads",
+  "matching",
+];
+
+/**
+ * CA21, L4HT-7: `count(*)` of EVERY table of the schemas above, read from the catalog (a table of a later
+ * migration is counted without a change here), by `schema.table`. Equal before and after a 409: no row
+ * written by the check, in any table.
+ */
+async function written(): Promise<Record<string, number>> {
+  const sql = localSuperuser();
+  const [built] = await sql<{ statement: string | null }[]>`
+    select string_agg(
+             format('select %L as table_name, count(*)::int as n from %s', t.name, t.name),
+             ' union all ' order by t.name) as statement
+      from (select format('%I.%I', n.nspname, c.relname) as name
+              from pg_catalog.pg_class c
+              join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = any(${SNAPSHOT_SCHEMAS}::text[])
+               and c.relkind in ('r', 'p') and not c.relispartition) t`;
+  if (built?.statement == null) throw new Error("no table to count");
+  const rows = await sql.unsafe<{ table_name: string; n: number }[]>(
+    built.statement,
+  );
+  const counts = Object.fromEntries(rows.map((row) => [row.table_name, row.n]));
+  // the schemas hold tables: an empty catalog read would make every equality true
+  expect(Object.keys(counts).length).toBeGreaterThan(50);
+  expect(counts["messaging.messages"]).toEqual(expect.any(Number));
+  expect(counts["audit.audit_events"]).toEqual(expect.any(Number));
+  return counts;
 }
 
 async function detectionsOf(message: string): Promise<DetectionRow[]> {
@@ -328,7 +366,7 @@ afterAll(async () => {
 describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", () => {
   it("CA20 answers a body with a phone number 409 `contact_warning` with the type, the range and a token, and writes nothing: no message, no key, no detection, no alert", async () => {
     const thread = await newThread();
-    const before = await written(thread);
+    const before = await written();
     const body = bodyWithNumber();
     const response = await sendOf(thread.creator, thread, "common", body);
     expect(response.statusCode, response.body).toBe(409);
@@ -346,7 +384,7 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
     // the answer carries positions and a token, never the text nor the number
     expect(response.body).not.toContain(NUMBER);
     expect(response.body).not.toContain(body);
-    expect(await written(thread)).toEqual(before);
+    expect(await written()).toEqual(before);
   });
 
   it("CA21 sends the message with no detection once the number is edited out, with no token", async () => {
@@ -363,7 +401,7 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
       await sendOf(thread.creator, thread, "common", clean),
     );
     expect(await detectionsOf(id)).toEqual([]);
-    expect((await written(thread)).alerts).toBe(0);
+    expect((await writtenIn(thread)).alerts).toBe(0);
   });
 
   it("CA22 sends the same body with its token unchanged, one `phone` detection with its range and `msg-1`, both flags true, an alert opened", async () => {
@@ -397,7 +435,7 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
     const thread = await newThread();
     const body = bodyWithNumber();
     const token = tokenOf(await sendOf(thread.creator, thread, "common", body));
-    const before = await written(thread);
+    const before = await written();
     const [, , signature = ""] = token.split(".");
     const attempts: [string, Member, Channel, string, string][] = [
       ["another body", thread.creator, "common", `${body} !`, token],
@@ -429,7 +467,7 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
         issue: "contact_warning",
       });
     }
-    expect(await written(thread)).toEqual(before);
+    expect(await written()).toEqual(before);
   });
 
   it("N3 refuses a brand context given by the client: the body takes no such key, and a token alone proves the warning", async () => {
@@ -442,7 +480,7 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
       warned: true,
     });
     expect(response.statusCode, response.body).toBe(400);
-    expect((await written(thread)).messages).toBe(0);
+    expect((await writtenIn(thread)).messages).toBe(0);
   });
 
   it("CA23 keeps the number and the token out of the detection, the alert, the audit and the logs", async () => {

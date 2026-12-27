@@ -126,14 +126,19 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-03 (L4H-T3: reasons 1, report 1, refusals 1, cap 1, queue 1, T19 f) 1, AL76 1, block 1,
   // lift 1, blocage_impose 1): the reports, queue 10 and the blocks from a thread, 0440
   // L4H fix-1 (AL75 of the owner and of the most recent introduction, AL11 1): the thread of an alert, 0443
-  "db-tests/l4h-reports-blocks.test.ts": 11,
+  // L4H fix-10 (L4HT-11: two reports at the fourth, at once 1, two blocks of a pair, at once 1): the races of 0440
+  "db-tests/l4h-reports-blocks.test.ts": 13,
   // L4H-04 (L4H-T4: one check per period 1, replay 1, e-mail 1, broken and AL36 1, no recipient 1):
   // the nightly verification and the audit head, 0441
   "db-tests/l4h-audit-head.test.ts": 5,
   // L4H-05 (L4H-R1: CA20 1, CA21 1, CA22 2, N3 1, CA23 1, CA24 1, N2 1, CA25 2): the pre-send check and the detections at sending
+  // L4H fix-10 (L4HT-7: the 409 of CA20 and of CA22 write no row in any table of messaging, audit, backoffice, leads
+  // and matching: cases unchanged, the count of the base's tables replaces the four counts of the thread)
   "db-tests/l4h-contact-check-routes.test.ts": 10,
   // L4H-06 (L4H-R2: CA42 1, CA43 1, CA44 1, refusals 1, CA45 1, reasons 1, logs and 401 1): the reports and the blocks of a party
-  "db-tests/l4h-report-block-routes.test.ts": 7,
+  // L4H fix-10 (L4HT-13, CA46: after the block of a creator the brand's search and her feed no longer hold her nor the
+  // campaign, back with the lift 1)
+  "db-tests/l4h-report-block-routes.test.ts": 8,
   // L4H-07 (L4H-R3: queue 10 claim and decision 3, C(27) 1, detections 3, event alerts 2): the reports queue, the detections to classify and the event alerts
   // L4H fix-1 (the thread of AL9, AL11 and AL75 in the answer 1)
   "db-tests/l4h-backoffice-routes.test.ts": 10,

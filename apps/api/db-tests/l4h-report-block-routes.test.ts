@@ -14,6 +14,8 @@
 //   - the reasons are those of the side (a party never gives a reason of INFLUXX); `other` needs a comment; a
 //     second block is a 409 `already_blocked`, a lift of nothing a 409 `not_blocked`; a thread that is not the
 //     party's is the 404 of an address that does not exist, body included;
+//   - CA46, 10 RG28 to RG31: once a creator has blocked the brand, the brand's search no longer finds her (no card, no
+//     count) and she no longer sees its campaign; both are back once the block is lifted;
 //   - D60: no comment of a report or a block in the logs.
 // Accounts and introductions COMMITTED (the server reads through its own connections), removed with what the doors
 // wrote when the file ends.
@@ -26,7 +28,22 @@ import {
   type Internal,
   type ReviewKit,
 } from "./campaign-review-kit.ts";
-import { sendAsMember } from "./creator-search-kit.ts";
+import type { OpenCampaignsResponse } from "@influx/contracts/open-campaigns";
+import {
+  closeSearch,
+  HERE,
+  openSearch,
+  postSearch,
+  searchableCreator,
+  searchableCreators,
+  sendAsMember,
+} from "./creator-search-kit.ts";
+import {
+  brandCampaign,
+  closeFeed,
+  publishedBrand,
+  URL_FEED,
+} from "./open-campaigns-kit.ts";
 import { letterName, localSuperuser, testDataSet } from "./support.ts";
 
 const BASE = "/v1/me/conversations";
@@ -81,9 +98,11 @@ function words(): string {
   return `Merci ${letterName(randomUUID().slice(0, 10))}`;
 }
 
-async function newThread(): Promise<Thread> {
-  const brand = await kit.newBrand();
-  const creator = await kit.fx.newMember("creator");
+async function newThread(
+  given: { brand?: Member; creator?: Member } = {},
+): Promise<Thread> {
+  const brand = given.brand ?? (await kit.newBrand());
+  const creator = given.creator ?? (await kit.fx.newMember("creator"));
   const introduction = await localSuperuser().begin(async (tx) => {
     const [row] = await tx<{ id: string }[]>`
       insert into matching.introductions
@@ -306,6 +325,10 @@ afterAll(async () => {
     await tx`delete from matching.interest_submissions where introduction_id = any(${ids}::uuid[])`;
     await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
   });
+  if (kit !== undefined) {
+    await closeFeed(kit.fx);
+    await closeSearch(kit.fx);
+  }
   await kit?.close();
 });
 
@@ -730,6 +753,70 @@ describe("L4H-R2 a party reports and blocks from a thread (12 RG79 to RG89; mode
     );
     expect(unlifted.statusCode).toBe(400);
     expect((await lift(t.brand, t, "posed_in_error")).statusCode).toBe(204);
+  });
+
+  it("CA46 takes the creator out of the brand's search (no card, no count) and the brand's campaign out of her feed after her block, and brings both back with the lift", async () => {
+    // ten creators searchable in the same country: the band of the count moves from 10_24 to 5_9 and back
+    await openSearch(kit.fx);
+    await closeFeed(kit.fx);
+    const brand = await publishedBrand(kit.fx, kit.server);
+    const campaign = await brandCampaign(kit.fx, kit.server, brand);
+    const blocker = await searchableCreator(kit.fx);
+    await searchableCreators(kit.fx, 9);
+    const t = await newThread({ brand, creator: blocker });
+    const found = async () => {
+      const response = await postSearch(
+        kit.server,
+        brand,
+        { filters: HERE },
+        freshAddress(),
+      );
+      expect(response.statusCode, response.body).toBe(200);
+      const page = response.json() as {
+        countBand: string;
+        cards: { creator: { alias: string } }[];
+      };
+      return {
+        band: page.countBand,
+        cards: page.cards.length,
+        listed: page.cards.some((card) => card.creator.alias === blocker.alias),
+        body: response.body,
+      };
+    };
+    const feedTotal = async () => {
+      const response = await call(blocker, "GET", URL_FEED);
+      expect(response.statusCode, response.body).toBe(200);
+      const page = response.json() as OpenCampaignsResponse;
+      return {
+        total: page.total,
+        seen: page.items.some((item) => item.id === campaign.id),
+      };
+    };
+
+    expect(await found()).toMatchObject({
+      band: "10_24",
+      cards: 10,
+      listed: true,
+    });
+    expect(await feedTotal()).toEqual({ total: 1, seen: true });
+
+    const blocked = await block(blocker, t, { reasonCode: "not_interested" });
+    expect(blocked.statusCode, blocked.body).toBe(201);
+
+    // absent, with no grey slot and no message: one card fewer, the count of the others
+    const after = await found();
+    expect(after).toMatchObject({ band: "5_9", cards: 9, listed: false });
+    expect(after.body).not.toContain(blocker.alias);
+    expect(await feedTotal()).toEqual({ total: 0, seen: false });
+
+    const lifted = await lift(blocker, t, "mediation_succeeded");
+    expect(lifted.statusCode, lifted.body).toBe(204);
+    expect(await found()).toMatchObject({
+      band: "10_24",
+      cards: 10,
+      listed: true,
+    });
+    expect(await feedTotal()).toEqual({ total: 1, seen: true });
   });
 
   it("keeps the comments of a report and of a block out of the logs, and answers a caller without a session 401 on each route", async () => {

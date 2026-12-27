@@ -8,16 +8,27 @@
 //           his own (T19 f)); a block of the pair from a thread closes the common writing of both
 //           parties, keeps the reading, the private channels and the agents' writing, deletes nothing,
 //           closes nothing; lifted by the side that posed it with a typed reason; AL75.
-// Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures.
-import { accountIdOf, inRolledBackTransaction } from "@influx/test-kit/db";
+//   L4H-T3  the races (L4HT-11): two connections that commit, no fixed wait: two reports beyond the fourth leave five
+//           active at most (the advisory lock of the reporter), two blocks of one pair leave one active (the unique
+//           index of 0317). The doors of reports and blocks take no idempotency key (the replay of a key belongs to
+//           the send of a message, L4H-R1): none to replay here.
+// Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures; the races alone
+// commit theirs and remove them when the file ends.
+import {
+  accountIdOf,
+  connectAsLocalSuperuser,
+  inRolledBackTransaction,
+} from "@influx/test-kit/db";
 import { randomInt, randomUUID } from "node:crypto";
 import type postgres from "postgres";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   actAs,
   actAsInternal,
   actAsMember,
+  backendPid,
   localSuperuser,
+  lockWaitersBehind,
   testDataSet,
 } from "./support.ts";
 
@@ -1318,5 +1329,152 @@ describe("L4H-T3 the block of a pair from a thread (0440; 12 RG86, RG87, RG89, R
       agentBState: NOT_FOUND,
       ownerLift: 1,
     });
+  });
+});
+
+// L4H-T3 the races: two connections that commit ----------------------------------------------------------
+
+/** The holder of the lock the racers wait behind, and the two racers, each committing on its own connection. */
+const holder = connectAsLocalSuperuser({ max: 1 });
+const racers = [
+  connectAsLocalSuperuser({ max: 1 }),
+  connectAsLocalSuperuser({ max: 1 }),
+] as const;
+/** What the races commit, removed when the file ends (the accounts stay, as in the other committing files). */
+const committed = {
+  introductions: [] as string[],
+  conversations: [] as string[],
+};
+
+afterAll(async () => {
+  await Promise.all([holder, ...racers].map((sql) => sql.end({ timeout: 1 })));
+  if (committed.introductions.length === 0) return;
+  const ids = committed.introductions;
+  const threads = committed.conversations;
+  await localSuperuser().begin(async (tx) => {
+    await tx.unsafe("set local session_replication_role = replica");
+    const reports = await tx<{ id: string }[]>`
+      select id::text from messaging.reports where conversation_id = any(${threads}::uuid[])`;
+    const blocks = await tx<{ id: string }[]>`
+      select b.id::text from matching.party_blocks b
+        join matching.introductions i
+          on i.advertiser_account_id = b.advertiser_account_id
+         and i.creator_account_id = b.creator_account_id
+       where i.id = any(${ids}::uuid[])`;
+    const messages = await tx<{ id: string }[]>`
+      select id::text from messaging.messages where conversation_id = any(${threads}::uuid[])`;
+    await tx`
+      delete from backoffice.alert_instances
+       where subject_id = any(${[...reports, ...blocks, ...messages].map((row) => row.id)}::text[])`;
+    await tx`delete from messaging.reports where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from matching.party_blocks where id = any(${blocks.map((row) => row.id)}::uuid[])`;
+    await tx`
+      delete from leads.outbox_events
+       where payload ->> 'conversation_id' = any(${threads}::text[])`;
+    await tx`delete from messaging.conversation_access_log where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.messages where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_reads where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_participants where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversations where id = any(${threads}::uuid[])`;
+    await tx`delete from backoffice.ownership_assignments where introduction_id = any(${ids}::uuid[])`;
+    await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
+  });
+});
+
+/** A thread written and COMMITTED, for the racers to read. */
+async function committedThread(): Promise<Thread> {
+  const thread = await localSuperuser().begin((tx) => openThread(tx));
+  committed.introductions.push(thread.introduction);
+  committed.conversations.push(thread.conversation);
+  return thread;
+}
+
+describe("L4H-T3 the races of the reports and of the blocks (0440; 12 RG85, RG86; CA44; L4HT-11)", () => {
+  it("L4H-T3 two reports of a party at the fourth, at once: one is taken, the other is refused 23514 report_limit, five active at most", async () => {
+    const t = await committedThread();
+    await localSuperuser().begin(async (tx) => {
+      for (let index = 0; index < 4; index += 1) {
+        valueOf(await report(tx, t, "advertiser", null), "report_id");
+      }
+    });
+    let pending: Promise<string>[] = [];
+    let waiting = 0;
+    // both racers wait behind the advisory lock of the reporter, the first one released counts and writes
+    await holder.begin(async (held) => {
+      await held`
+        select pg_catalog.pg_advisory_xact_lock(
+          pg_catalog.hashtextextended(${`messaging.report:${t.advertiser}`}::text, 0))`;
+      pending = racers.map((sql) =>
+        sql.begin(async (tx) =>
+          detailOf(await report(tx, t, "advertiser", null)),
+        ),
+      );
+      waiting = await lockWaitersBehind(
+        localSuperuser(),
+        await backendPid(held),
+        2,
+      );
+    });
+    const answers = (await Promise.all(pending)).sort();
+    expect(waiting).toBe(2);
+    expect(answers).toEqual(["23514 report_limit", "ok"]);
+    const [row] = await localSuperuser()<{ active: number }[]>`
+      select count(*)::int as active from messaging.reports
+       where reporter_account_id = ${t.advertiser} and status in ('open', 'in_review')`;
+    expect(row).toEqual({ active: 5 });
+  });
+
+  it("L4H-T3 two blocks of one pair, one by each party, at once: one is posed, the other is refused, one active block, one system message", async () => {
+    const t = await committedThread();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let posed!: () => void;
+    const started = new Promise<void>((resolve) => {
+      posed = resolve;
+    });
+    let firstPid = 0;
+    // the brand's block is posed and not committed: the creator's waits behind its row of the unique index
+    const first = racers[0].begin(async (tx) => {
+      try {
+        firstPid = await backendPid(tx);
+        return detailOf(
+          await asMember(tx, "advertiser", t.advertiser, BLOCK, [
+            t.conversation,
+            "not_interested",
+            null,
+          ]),
+        );
+      } finally {
+        posed();
+        await gate;
+      }
+    });
+    await started;
+    const second = racers[1].begin(async (tx) =>
+      detailOf(
+        await asMember(tx, "creator", t.creator, BLOCK, [
+          t.conversation,
+          "not_interested",
+          null,
+        ]),
+      ),
+    );
+    const waiting = await lockWaitersBehind(localSuperuser(), firstPid, 1);
+    release();
+    const answers = (await Promise.all([first, second])).sort();
+    expect(waiting).toBe(1);
+    expect(answers[0]).toBe("23505 party_blocks_active_idx");
+    expect(answers[1]).toBe("ok");
+    const [row] = await localSuperuser()<{ active: number; notes: number }[]>`
+      select (select count(*)::int from matching.party_blocks b
+               where b.advertiser_account_id = ${t.advertiser}
+                 and b.creator_account_id = ${t.creator} and b.lifted_at is null) as active,
+             (select count(*)::int from messaging.messages
+               where conversation_id = ${t.conversation}
+                 and system_event_code = 'conversation.write_closed_by_block') as notes`;
+    expect(row).toEqual({ active: 1, notes: 1 });
   });
 });

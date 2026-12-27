@@ -26,6 +26,6 @@
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | fait | L4H files in shards (gap 29 s, check-shards green); L3E-T4 counts a gap of 0 in its tx; T9.6-A one x-real-ip address per call |
 | fix-8 | fix-8.md | fix | opus | high | dev-react-node | fait | detector linear on blanks (first char before look-behinds), api detects on trimmed body, ranges in received text; corpus outputs identical, msg-1 kept |
 | fix-9 | fix-9.md | fix | sonnet | medium | testeur | fait | failure paths of audit tasks tested; no address/hash in logs |
-| fix-10 | fix-10.md | fix | sonnet | high | testeur | à faire | validé par le fondateur (ja valide tous les fix) |
+| fix-10 | fix-10.md | fix | sonnet | high | testeur | fait | CA21 counts every table of 5 schemas; T3 races (5 active, 1 block) and R2 CA46 search and feed exclusion; floors 13 and 8 |
 | fix-11 | fix-11.md | fix | sonnet | low | — | à faire | validé par le fondateur (ja valide tous les fix) |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
