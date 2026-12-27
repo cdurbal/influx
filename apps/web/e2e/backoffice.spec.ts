@@ -2069,9 +2069,9 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
   for (const width of [MD, LG - 1]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(mainNavigation(page)).toHaveCount(1);
-    // The entries and the sub-entries of Comptes, every one in the window (its lines: TN7).
+    // The entries and the sub-entries of Comptes, with the alerts of L4H, every one in the window (its lines: TN7).
     const links = nav.getByRole("link");
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(9);
     for (const link of await links.all()) {
       await expect(link).toBeInViewport();
     }
