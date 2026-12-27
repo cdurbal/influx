@@ -8,6 +8,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/apollo-connector.test.ts": 39,
   "tests/apollo-guard.test.ts": 2,
   // SAB-03 (SAB-T3): 5th cookie __Host-influx-social-oauth (SameSite=Lax) + signed social_oauth token
+  // L4H-fix-9 (L4HT-5): the failure paths of the two nightly audit tasks
+  "tests/audit-head.test.ts": 5,
   "tests/auth-cookies.test.ts": 23,
   "tests/auth-tokens.test.ts": 22,
   // L4G-06: +3, AL13 and AL74 raised from the base's reports, counts and dates only
