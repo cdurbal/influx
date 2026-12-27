@@ -408,7 +408,9 @@ describe("L4H-R1 the pre-send check of a member (12 RG42 to RG46; modele §2)", 
         thread.creator,
         "common",
         body,
-        `v1.${Math.floor(Date.now() / 1000)}.${signature.slice(0, -1)}${signature.endsWith("A") ? "B" : "A"}`,
+        // the first character carries six significant bits (the last one of a 43-character digest carries
+        // four, and "A" to "D" decode alike: a change there was a valid signature one run in sixteen)
+        `v1.${Math.floor(Date.now() / 1000)}.${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`,
       ],
       ["a malformed token", thread.creator, "common", body, "not-a-token"],
       [

@@ -776,19 +776,25 @@ describe("L3E-T4 the blocked pair absent from the creator's read of the open cam
 });
 
 describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
-  it("L3E-T4 keeps block.created and block.lifted excluded from the export, with no writer at Lot 3; its reasons are loaded at Lot 4 (0440, l4h line 03)", async () => {
+  it("L3E-T4 keeps block.created and block.lifted excluded from the export; the scenario writes no row of them, the writers existing since 0440 (l4h line 03)", async () => {
     const outcome = await scenario(async (tx) => {
+      // the register is append-only and the route tests of the line 06 commit such rows: the count
+      // is the scenario's own, before and after, in its transaction (a gap of 0), not an absolute
+      const blockRows = async (): Promise<number> => {
+        const [row] = await tx<{ count: number }[]>`
+          select count(*)::int as count from audit.audit_events
+           where event_type in ('block.created', 'block.lifted')`;
+        return row?.count ?? -1;
+      };
+      const before = await blockRows();
       const codes = await tx<Row[]>`
         select code, domain, subject_type, severity, export_class
           from audit.event_types where code in ('block.created', 'block.lifted') order by code`;
-      const [written] = await tx<{ count: number }[]>`
-        select count(*)::int as count from audit.audit_events
-         where event_type in ('block.created', 'block.lifted')`;
       const reasons = await tx<{ code: string }[]>`
         select code from matching.block_reasons order by code`;
       return {
         codes,
-        written: written?.count,
+        written: (await blockRows()) - before,
         reasons: reasons.map((r) => r.code),
       };
     });

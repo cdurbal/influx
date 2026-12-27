@@ -273,6 +273,7 @@ async function call(
   session: string | null,
   body?: Body,
   surface: "web" | "backoffice" = "web",
+  address?: string,
 ): Promise<LightMyRequestResponse> {
   const payload =
     body === undefined
@@ -288,6 +289,8 @@ async function call(
       "x-request-id": randomUUID(),
       origin: surface === "web" ? WEB_ORIGIN : BACKOFFICE_ORIGIN,
       "sec-fetch-site": "same-origin",
+      // the client address the edge relays (client-address.ts reads x-real-ip, never remoteAddress)
+      ...(address === undefined ? {} : { "x-real-ip": address }),
       ...(payload === undefined ? {} : { "content-type": payload.type }),
       ...(session === null
         ? {}
@@ -801,6 +804,19 @@ type SweepResult = {
   compared: Set<string>;
 };
 
+let sweepAddresses = 0;
+
+/**
+ * A client address no other call of the sweep has used (10.0.0.0/8, one /32 each): the per-address
+ * ceilings of member-rate.ts (5 a minute on the block gestures) count each call alone, so the piece
+ * and its control are compared on the handler's answer, not on a ceiling the sweep itself reaches.
+ */
+function nextSweepAddress(): string {
+  sweepAddresses += 1;
+  const n = sweepAddresses;
+  return `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}`;
+}
+
 async function sweep(
   server: Server,
   caller: Member,
@@ -825,6 +841,8 @@ async function sweep(
             request.url,
             await newSession(caller.accountId),
             request.body === undefined ? undefined : { json: request.body },
+            "web",
+            nextSweepAddress(),
           ),
         );
       }

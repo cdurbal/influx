@@ -20,6 +20,13 @@
 // four files were moved (44.7 s with the new one of the line): shard 1 about 364.5 s, shard 2 about
 // 377.8 s, both far from 7:00. Slowest now: t1-anonymisation (134.9 s), t9-evidence-unreachable
 // (57.6 s), verification-privacy (34.4 s), t2-rls-matrix and t8-backoffice-sign-in (33.8 s).
+// L4H fix-7: the six l4h-* files were in no shard (job db-merge red). A full local run of 2026-12-27 (212
+// files, the two shards one after the other, same host) took 504 s (133 files) and 446 s (79 files): a 58 s
+// gap, the 1.3 s of start-up per file weighing on the longer list. The six files were dealt three and three
+// (about 4.4 s of file time each side) and t8-backoffice-sign-in (31 to 36 s) went to shard 2: 495 s
+// (132 files, 311.8 s of file time) and 524 s (80 files, 405.6 s), a 29 s gap. Local durations are noisy
+// (shard 2 alone varied by 70 s between two runs) and longer than the CI jobs (5:14 and 6:24 at the last CI
+// measure), which run on a stack that is up; the 7:30 limit is read in CI, the next CI measure re-checks the gap.
 // Rule (EC-L3F-3): re-balance, from a new full local run, when one shard nears 7 min 30 s in CI
 // (L3A invariant 3) or when the CI durations of the two shards differ by more than 30 s (L3GT-10:
 // the second condition holds at the end of L3G, the re-balance is listed in the 21 section 8 backlog).
@@ -133,6 +140,12 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4G-05: the agent's conversation routes (committed fixtures, 12 cases), in shard 1 with the
     // other L4 files
     "db-tests/agent-conversation-routes.test.ts",
+    // L4H fix-7: three of the six files of the line (rolled-back transactions and committed fixtures), each in
+    // one shard only, from the local run of 2026-12-27 (shard 1 and 2): l4h-audit-head (5 cases, 0.2 s),
+    // l4h-backoffice-routes (10 cases, 2.7 s), l4h-contact-check-routes (10 cases, 1.5 s)
+    "db-tests/l4h-audit-head.test.ts",
+    "db-tests/l4h-backoffice-routes.test.ts",
+    "db-tests/l4h-contact-check-routes.test.ts",
     "db-tests/conversation-supervision-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
@@ -196,7 +209,6 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t2-rls-matrix.test.ts",
     "db-tests/t3-audit-chain.test.ts",
     "db-tests/t8-account-actions.test.ts",
-    "db-tests/t8-backoffice-sign-in.test.ts",
     "db-tests/t8-demo-accounts.test.ts",
     "db-tests/t8-dual-control-service.test.ts",
     "db-tests/t8-gotrue-findings.test.ts",
@@ -317,6 +329,13 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/t8-privacy-execution.test.ts",
     "db-tests/t8-reauth-email-change.test.ts",
     "db-tests/t9-evidence-unreachable.test.ts",
+    // L4H fix-7: the three other files of the line, from the same run: l4h-contact-detections (12 cases, 1.3 s),
+    // l4h-report-block-routes (7 cases, 2.1 s), l4h-reports-blocks (11 cases, 0.9 s); t8-backoffice-sign-in
+    // (35.5 s) came here from shard 1 to even the two out
+    "db-tests/t8-backoffice-sign-in.test.ts",
+    "db-tests/l4h-contact-detections.test.ts",
+    "db-tests/l4h-report-block-routes.test.ts",
+    "db-tests/l4h-reports-blocks.test.ts",
     "db-tests/tm1-apollo-connector.test.ts",
     "db-tests/tm1-brevo-ids-from-environment.test.ts",
     "db-tests/tm1-brevo-webhook-route.test.ts",
