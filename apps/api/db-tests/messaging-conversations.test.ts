@@ -1224,6 +1224,8 @@ describe("L4A-T4 the catalogue of 0404 (modele §2, §8; 18 T16)", () => {
       "conversation.read_ranking_read:messaging:account:sensitive:exported",
       "conversation.reopened:messaging:conversation:sensitive:exported",
       "conversation.resumed:messaging:conversation:info:exported",
+      // 0440 (L4H line 03, 12 RG87): the common writing of a thread closed by a block, without who nor why
+      "conversation.write_closed_by_block:messaging:conversation:sensitive:exported",
     ]);
   });
 

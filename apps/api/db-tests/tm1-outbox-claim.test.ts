@@ -1848,6 +1848,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       // 0434 (L4F line 02): E-4, the facts of a message e-mail and the reminders at 24 h
       // 0438 (L4G line 04): E-4, the archive at 90 days (12 RG23) and the X3 cross-check (03 §5.3)
       "messaging.archive_closed_conversations(uuid,smallint)",
+      // 0440 (L4H line 03): AL76, a number of reports outside any session, nothing on a table
+      "messaging.count_reports_without_instructor()",
       "messaging.message_notification_context(bigint,text)",
       "messaging.run_read_crosscheck(uuid,smallint)",
       "messaging.send_message_reminders(uuid,smallint)",

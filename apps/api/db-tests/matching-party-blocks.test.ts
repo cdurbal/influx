@@ -776,7 +776,7 @@ describe("L3E-T4 the blocked pair absent from the creator's read of the open cam
 });
 
 describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
-  it("L3E-T4 keeps block.created and block.lifted excluded from the export, with no writer at Lot 3, and loads no reason (modele §9)", async () => {
+  it("L3E-T4 keeps block.created and block.lifted excluded from the export, with no writer at Lot 3; its reasons are loaded at Lot 4 (0440, l4h line 03)", async () => {
     const outcome = await scenario(async (tx) => {
       const codes = await tx<Row[]>`
         select code, domain, subject_type, severity, export_class
@@ -809,8 +809,17 @@ describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
       },
     ]);
     expect(outcome.written).toBe(0);
-    // the data set's reason only (T2 needs a row): the migration loads none
-    expect(outcome.reasons).toEqual(["dataset_probe"]);
+    // the data set's reason (T2 needs a row) and, since 0440 (L4H line 03), the reasons of the
+    // gesture: four for a party, two for INFLUXX
+    expect(outcome.reasons).toEqual([
+      "dataset_probe",
+      "fraud_suspicion",
+      "inappropriate_behaviour",
+      "not_interested",
+      "off_platform_request",
+      "other",
+      "policy_breach",
+    ]);
   });
 
   it("L3E-T4 declares every table of the schema matching with exactly its columns", async () => {
@@ -836,7 +845,7 @@ describe("L3E-T4 the codes and the declaration (F3; 18 TM11)", () => {
     );
     // the two tables of 0317, the five of 0401 (L4A line 01), the five of 0402 (L4A line 02), the
     // one of 0406 (L4A line 06), the two of 0407 (L4A line 07), the one of 0418 (L4B line 01) and
-    // the one of 0431 (L4E line 01)
-    expect(Object.keys(declared)).toHaveLength(17);
+    // the one of 0431 (L4E line 01) and the one of 0440 (L4H line 03)
+    expect(Object.keys(declared)).toHaveLength(18);
   });
 });

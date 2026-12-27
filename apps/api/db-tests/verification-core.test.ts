@@ -321,6 +321,8 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
         proposal_max_per_agent_day: 60,
         rejection_cap_count: 3,
         rejection_cap_window_days: 30,
+        // 0440 (L4H line 03): the active reports of a party (12 RG85)
+        report_max_active_per_account: 5,
         request_retry_hours: 24,
         verification_code_validity_days: 7,
       },

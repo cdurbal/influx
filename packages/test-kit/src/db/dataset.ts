@@ -1099,6 +1099,22 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               ${accountIdOf("agent", "a")}::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz,
               ${INTRODUCTION_REVEALED_AT}::timestamptz, 'traitee')
       on conflict do nothing`;
+    // 0440 (L4H-03): creator B's report on advertiser A's common message, claimed and decided
+    // sans_suite by agent A at the reveal (append-only: inserted once, keyed by its id)
+    await tx`
+      insert into messaging.reports
+        (id, conversation_id, message_id, reporter_account_id, reason_code, status,
+         claimed_by_agent_id, claimed_at, claim_expires_at, decided_at, outcome_code, sla_due_at,
+         created_at)
+      values ('00000000-0000-4000-8000-00000000f440'::uuid, ${CONVERSATION_IDS.revealed}::uuid,
+              ${MESSAGE_IDS.revealedCommon}::uuid, ${accountIdOf("creator", "b")}::uuid,
+              'contenu_deplace_ou_agressif', 'decided', ${accountIdOf("agent", "a")}::uuid,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(mins => 30),
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, 'sans_suite',
+              ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(days => 1),
+              ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict (id) do nothing`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

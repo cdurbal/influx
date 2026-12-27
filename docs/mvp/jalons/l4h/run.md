@@ -5,7 +5,7 @@
 | F | F.md | fondateur | — | — | — | fait | Q1 : option (b) approuvée par le fondateur |
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | pure detector msg-1, never the text; 120 frozen synthetic cases (sha256 lock); 0 FP allow list, types 100 %, recall 100 % plain; N2-N4 by brand context |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | detections written in the send tx only (type, range), never a character of the body; review once, journaled; agent message: admin only; AL9 closed typed |
-| 03 | 03.md | commit | opus | high | expert-database | à faire | C(27), T19 f) ; blocage ferme l'écriture aux deux, rien supprimé (RG87, RG89) ; I-4 |
+| 03 | 03.md | commit | opus | high | expert-database | fait | C(27) in the base: no agent reads a report on an agent's message; a block closes common writing only, deletes and closes nothing |
 | 04 | 04.md | commit | opus | high | expert-database | à faire | I-3 : tête de chaîne par e-mail chaque nuit, destinataire hors base en configuration ; I-4 |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | Contrôle préalable sans trace (RG44) ; destinataire jamais informé (RG50) |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Personne visée jamais informée (RG83) ; 5 signalements actifs au plus |

@@ -1443,6 +1443,10 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       // 0431 (l4e/modele §2): an administrator's authorisation of a renewal, an internal act
       "introduction.renewal_authorised",
       "introduction.reviewed",
+      // 0440 (l4h/modele.md §5, 12 RG83): a report and its decision, never served to the person
+      // reported nor, through an export, to the reporter's counterpart
+      "report.created",
+      "report.decided",
     ],
   };
   const EXCLUDED = Object.values(EXCLUDED_BY_CLASS).flat();

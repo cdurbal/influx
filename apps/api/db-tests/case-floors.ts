@@ -122,6 +122,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-02 (L4H-T2: party send 1, refusals 1, agent send 1, CA25 1, review 1, CA23 1, append-only 1,
   // alert list 1, closure 1, send outcomes 1): the detections and the event alerts, 0439
   "db-tests/l4h-contact-detections.test.ts": 10,
+  // L4H-03 (L4H-T3: reasons 1, report 1, refusals 1, cap 1, queue 1, T19 f) 1, AL76 1, block 1,
+  // lift 1, blocage_impose 1): the reports, queue 10 and the blocks from a thread, 0440
+  "db-tests/l4h-reports-blocks.test.ts": 10,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,

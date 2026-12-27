@@ -58,6 +58,14 @@ export const partyBlocks = matchingSchema.table("party_blocks", {
   liftReasonCode: text("lift_reason_code"),
 });
 
+/** 0440 (l4h/modele.md §6; EC-L4H-03-3): why a block is lifted, a typed code checked by the lift door. */
+export const blockLiftReasons = matchingSchema.table("block_lift_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: smallint("sort_order").notNull(),
+});
+
 /** 0401: on whose initiative the introduction was opened. */
 export const introductionOrigin = matchingSchema.enum("introduction_origin", [
   "brand_contact_request",

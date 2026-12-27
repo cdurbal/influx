@@ -406,3 +406,35 @@ export const contactDetections = messaging.table("contact_detections", {
   reviewOutcome: reviewOutcome("review_outcome"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
+
+/** 0440 (04; 12 RG80; EC-L4H-03-1): the closed list of the reasons of a report, autre with a comment. */
+export const reportReasons = messaging.table("report_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: smallint("sort_order").notNull(),
+});
+
+/**
+ * 0440 (04; 12 RG79-RG85; 03 C(27); l4h/modele.md §5): a report of a thread or of a message by a
+ * party, never visible to the person reported; queue 10. agent_author_account_id is set by a trigger
+ * from the reported message; no execution role holds a right, the doors of influx_intro_owner alone.
+ */
+export const reports = messaging.table("reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull(),
+  messageId: uuid("message_id"),
+  reporterAccountId: uuid("reporter_account_id").notNull(),
+  reasonCode: text("reason_code").notNull(),
+  comment: text("comment"),
+  status: text("status").notNull().default("open"),
+  claimedByAgentId: uuid("claimed_by_agent_id"),
+  claimedAt: timestamptz("claimed_at"),
+  claimExpiresAt: timestamptz("claim_expires_at"),
+  decidedAt: timestamptz("decided_at"),
+  outcomeCode: text("outcome_code"),
+  slaDueAt: timestamptz("sla_due_at").notNull(),
+  agentAuthorAccountId: uuid("agent_author_account_id"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});

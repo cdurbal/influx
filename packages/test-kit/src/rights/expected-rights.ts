@@ -3036,6 +3036,29 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "alert_code",
     expected: {},
   },
+  // 0440 (L4H line 03, l4h/modele.md §5, §6): the reports and their reasons, the lift reasons of a
+  // block; no right for any execution role, the doors of influx_intro_owner alone (X1 extended)
+  {
+    table: "messaging.report_reasons",
+    source:
+      "0440 (04, 12 RG80): the closed list of the reasons of a report; served by messaging.list_safety_reasons() alone",
+    probeColumn: "code",
+    expected: {},
+  },
+  {
+    table: "messaging.reports",
+    source:
+      "0440 (04, 12 RG79-RG85, 03 C(27)): a report, never visible to the person reported; no right for any execution role, the doors alone",
+    probeColumn: "reason_code",
+    expected: {},
+  },
+  {
+    table: "matching.block_lift_reasons",
+    source:
+      "0440 (l4h/modele.md §6, EC-L4H-03-3): why a block is lifted; served by messaging.list_safety_reasons() alone",
+    probeColumn: "code",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -9144,11 +9167,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ),
   "influx_intro_owner|column|messaging.conversation_channel_activity.last_message_at|INSERT,SELECT,UPDATE",
   // the SELECT of 0405 on introductions.id, advertiser_account_id and creator_account_id became
-  // INSERT,SELECT with 0407 (listed in its block)
-  ...["advertiser_account_id", "creator_account_id", "lifted_at"].map(
-    (column) =>
-      `influx_intro_owner|column|matching.party_blocks.${column}|SELECT`,
-  ),
+  // INSERT,SELECT with 0407 (listed in its block); its SELECT on party_blocks (advertiser_account_id,
+  // creator_account_id, lifted_at) is widened by 0440 (listed in its block)
   "influx_intro_owner|schema|identity|USAGE",
   ...["id", "status"].map(
     (column) => `influx_intro_owner|column|identity.accounts.${column}|SELECT`,
@@ -10255,6 +10275,99 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "closure_reason_code",
     ].map((column) => `backoffice.alert_instances.${column}|SELECT,UPDATE`),
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0440 (L4H line 03, l4h/modele.md §5, §6; 12 RG79-RG89, RG126; 03 C(27)): the reports, their
+  // queue and the blocks from a thread, doors of influx_intro_owner; no execution role holds a right
+  // on a report or a reason list (X1 extended); the person reported reads nothing (RG83)
+  ...[
+    "influx_advertiser",
+    "influx_creator",
+    "influx_agent",
+    "influx_admin",
+  ].flatMap((role) =>
+    [
+      "messaging.list_safety_reasons()",
+      "messaging.block_conversation_pair(uuid,text,text)",
+      "messaging.lift_conversation_block(uuid,text)",
+      "messaging.read_conversation_block(uuid)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  ...["influx_advertiser", "influx_creator"].flatMap((role) =>
+    [
+      "messaging.report_conversation(uuid,uuid,text,text)",
+      "messaging.list_my_reports()",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  ...["influx_agent", "influx_admin"].flatMap((role) =>
+    [
+      "messaging.list_reports(boolean)",
+      "messaging.open_report(uuid)",
+      "messaging.release_report(uuid)",
+      "messaging.decide_report(uuid,text,text,text)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  "influx_worker|function|messaging.count_reports_without_instructor()|EXECUTE",
+  ...[
+    "messaging.list_safety_reasons()",
+    "messaging.block_reason_allowed(text,text,text)",
+    "messaging.report_conversation(uuid,uuid,text,text)",
+    "messaging.list_my_reports()",
+    "messaging.list_reports(boolean)",
+    "messaging.open_report(uuid)",
+    "messaging.release_report(uuid)",
+    "messaging.pose_pair_block(uuid,text,text,text,text)",
+    "messaging.internal_thread_introduction(identity.account_role,uuid,uuid)",
+    "messaging.decide_report(uuid,text,text,text)",
+    "messaging.block_conversation_pair(uuid,text,text)",
+    "messaging.lift_conversation_block(uuid,text)",
+    "messaging.read_conversation_block(uuid)",
+    "messaging.count_reports_without_instructor()",
+    "messaging.set_report_agent_author()",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...[
+    ...["code", "is_active", "requires_comment", "sort_order"].map(
+      (column) => `messaging.report_reasons.${column}|SELECT`,
+    ),
+    ...["code", "is_active", "sort_order"].map(
+      (column) => `matching.block_lift_reasons.${column}|SELECT`,
+    ),
+    ...["available_to_side", "code", "is_active", "requires_comment"].map(
+      (column) => `matching.block_reasons.${column}|SELECT`,
+    ),
+    ...[
+      "comment",
+      "conversation_id",
+      "message_id",
+      "reason_code",
+      "reporter_account_id",
+      "sla_due_at",
+    ].map((column) => `messaging.reports.${column}|INSERT,SELECT`),
+    ...["agent_author_account_id", "created_at", "id"].map(
+      (column) => `messaging.reports.${column}|SELECT`,
+    ),
+    ...[
+      "claim_expires_at",
+      "claimed_at",
+      "claimed_by_agent_id",
+      "decided_at",
+      "outcome_code",
+      "status",
+    ].map((column) => `messaging.reports.${column}|SELECT,UPDATE`),
+    // the SELECT of 0405 on advertiser_account_id, creator_account_id and lifted_at is widened here
+    ...[
+      "advertiser_account_id",
+      "blocked_by_account_id",
+      "blocked_by_side",
+      "creator_account_id",
+      "reason_code",
+    ].map((column) => `matching.party_blocks.${column}|INSERT,SELECT`),
+    "matching.party_blocks.comment|INSERT",
+    ...["created_at", "id"].map(
+      (column) => `matching.party_blocks.${column}|SELECT`,
+    ),
+    ...["lift_reason_code", "lifted_at", "lifted_by_account_id"].map(
+      (column) => `matching.party_blocks.${column}|SELECT,UPDATE`,
+    ),
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -11127,4 +11240,16 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   "backoffice.list_event_alerts()": "influx_intro_owner",
   "backoffice.close_event_alert(uuid,text,text)": "influx_intro_owner",
+  // 0440 (L4H line 03): the reasons, the reports and their queue, the blocks from a thread, AL76
+  "messaging.list_safety_reasons()": "influx_intro_owner",
+  "messaging.report_conversation(uuid,uuid,text,text)": "influx_intro_owner",
+  "messaging.list_my_reports()": "influx_intro_owner",
+  "messaging.list_reports(boolean)": "influx_intro_owner",
+  "messaging.open_report(uuid)": "influx_intro_owner",
+  "messaging.release_report(uuid)": "influx_intro_owner",
+  "messaging.decide_report(uuid,text,text,text)": "influx_intro_owner",
+  "messaging.block_conversation_pair(uuid,text,text)": "influx_intro_owner",
+  "messaging.lift_conversation_block(uuid,text)": "influx_intro_owner",
+  "messaging.read_conversation_block(uuid)": "influx_intro_owner",
+  "messaging.count_reports_without_instructor()": "influx_intro_owner",
 };

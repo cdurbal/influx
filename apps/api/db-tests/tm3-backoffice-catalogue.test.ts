@@ -162,6 +162,16 @@ describe("backoffice.queues: the closed catalogue of the J8 queues (15 RG26, RG2
         is_active: true,
         retired_at: null,
       },
+      // 0440 (L4H line 03): queue 10, 12 RG82-RG84, a lock, no bulk action
+      {
+        code: "reports",
+        label_key: "queue.reports",
+        roles: ["agent", "admin"],
+        bulk: false,
+        lock: true,
+        is_active: true,
+        retired_at: null,
+      },
       // 0325 (L3F): queue 9, 10 RG61, a lock, no bulk action; its claim and closure at L3G
       {
         code: "team_selection",
@@ -339,6 +349,17 @@ describe("backoffice.sla_policies: one delay per queue, as data (D39, 15 RG29, R
         decision: 480,
         business_hours: D39_BUSINESS_HOURS,
         escalate: 960,
+        is_provisional: false,
+        is_active: true,
+      },
+      // 0440 (L4H line 03): queue 10, 12 RG82, 1 business day, claim within 4 business hours, the
+      // default escalation
+      {
+        queue_code: "reports",
+        claim: 240,
+        decision: 480,
+        business_hours: D39_BUSINESS_HOURS,
+        escalate: 480,
         is_provisional: false,
         is_active: true,
       },
@@ -763,6 +784,8 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // agent, or the admins for an agent's message
       ["AL9", "evenement", ["owner_agent", "admin"]],
       ["AL10", "etat", ["owner_agent", "admin"]],
+      // 0440 (L4H line 03, l4h/modele.md §4-§5): AL11, a report filed, for every agent (15 AL11)
+      ["AL11", "evenement", ["agent", "admin"]],
       // 0438 (L4G-04, l4g/modele.md §5): AL13, an agent above 40 distinct conversations in 24 h (12 RG61)
       ["AL13", "evenement", ["admin"]],
       // 0321 (L3E-10): the volume of the creator search (I-9), a state alert for the admins
@@ -805,6 +828,10 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       ["AL73", "etat", ["admin"]],
       // 0438 (L4G-04, l4g/modele.md §6): AL74, the last X3 cross-check that is not ok (03 §5.3)
       ["AL74", "etat", ["admin"]],
+      // 0440 (L4H line 03): AL75, a block posed, for the owner agent; AL76, reports whose message
+      // author is the only agent of the thread and no admin instructs (l4h/modele.md §4)
+      ["AL75", "evenement", ["owner_agent", "admin"]],
+      ["AL76", "etat", ["founder"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
   });
