@@ -25,3 +25,28 @@ export const ownershipAssignments = backoffice.table("ownership_assignments", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });
+
+/** 0439 (04; 15 RG69): why an event alert is closed; other requires a comment. */
+export const alertClosureReasons = backoffice.table("alert_closure_reasons", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+/**
+ * 0439 (04; 15 RG64, RG69, RG70; l4h/modele.md §4): the event alerts, one per alert and subject,
+ * closed once with a typed reason; written by the doors of influx_intro_owner alone.
+ */
+export const alertInstances = backoffice.table("alert_instances", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  alertCode: text("alert_code").notNull(),
+  subjectType: text("subject_type").notNull(),
+  subjectId: text("subject_id").notNull(),
+  openedAt: timestamptz("opened_at").notNull().defaultNow(),
+  acknowledgedByAccountId: uuid("acknowledged_by_account_id"),
+  acknowledgedAt: timestamptz("acknowledged_at"),
+  closedAt: timestamptz("closed_at"),
+  closureReasonCode: text("closure_reason_code"),
+  closureComment: text("closure_comment"),
+});

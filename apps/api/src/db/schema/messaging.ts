@@ -369,3 +369,40 @@ export const readCrosscheckRuns = messaging.table("read_crosscheck_runs", {
     .notNull()
     .default(sql`'{}'`),
 });
+
+/** 0439 (l4h/modele.md §1): what the detector found; a channel invitation is a messaging_link. */
+export const detectionType = messaging.enum("detection_type", [
+  "email",
+  "phone",
+  "social_handle",
+  "messaging_link",
+  "iban",
+  "url",
+]);
+
+/** 0439 (l4h/modele.md §3; 12 RG49): the review of a detection. */
+export const reviewOutcome = messaging.enum("review_outcome", [
+  "legitimate",
+  "circumvention_suspected",
+  "false_positive",
+]);
+
+/**
+ * 0439 (04; l4h/modele.md §3; CA23, CA25): a contact detected in a member message, its type and its
+ * range in the trimmed body, never a character of it; written by the send doors in the message's
+ * transaction, append-only but for the review, set once; no execution role holds a right.
+ */
+export const contactDetections = messaging.table("contact_detections", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  messageId: uuid("message_id").notNull(),
+  detectionType: detectionType("detection_type").notNull(),
+  matchStart: integer("match_start").notNull(),
+  matchEnd: integer("match_end").notNull(),
+  detectorVersion: text("detector_version").notNull(),
+  warnedBeforeSend: boolean("warned_before_send").notNull(),
+  sentDespiteWarning: boolean("sent_despite_warning").notNull(),
+  reviewedByAgentId: uuid("reviewed_by_agent_id"),
+  reviewedAt: timestamptz("reviewed_at"),
+  reviewOutcome: reviewOutcome("review_outcome"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});

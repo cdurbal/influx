@@ -3006,6 +3006,36 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "outcome",
     expected: {},
   },
+  // 0439 (L4H line 02, l4h/modele.md §3, §4): the detections of a message, written by the send
+  // doors and reviewed through a door; the event alerts, opened and closed by doors; no right for any
+  // execution role on either; the closure reasons read by agent and admin in aal2
+  {
+    table: "messaging.contact_detections",
+    source:
+      "0439 (04, l4h/modele.md §3, CA23, CA25): a type and a range of a member message, never a character of it; no right for any execution role, the doors alone",
+    probeColumn: "detection_type",
+    expected: {},
+  },
+  {
+    table: "backoffice.alert_closure_reasons",
+    source:
+      "0439 (04, 15 RG69, l4h/modele.md §4): why an event alert is closed (five codes)",
+    probeColumn: "code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0439 (l4h/modele.md §4): agent and admin read the list in aal2",
+      },
+    }),
+  },
+  {
+    table: "backoffice.alert_instances",
+    source:
+      "0439 (04, 15 RG64, RG69, l4h/modele.md §4): the event alerts, closed once with a typed reason; no right for any execution role, the doors alone",
+    probeColumn: "alert_code",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -9875,7 +9905,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.mark_channel_read(uuid,messaging.message_channel,uuid)",
     "messaging.read_channel_messages(uuid,messaging.message_channel,uuid,uuid,integer)",
     "messaging.read_my_conversation(uuid)",
-    "messaging.send_message(uuid,messaging.message_channel,text,uuid)",
+    // 0439 (L4H line 02) recreated it with its detections
+    "messaging.send_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)",
   ].flatMap((name) => [
     `influx_advertiser|function|${name}|EXECUTE`,
     `influx_creator|function|${name}|EXECUTE`,
@@ -10022,7 +10053,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       "messaging.list_agent_conversations(text,boolean,timestamp with time zone,uuid)",
       "messaging.read_agent_conversation(uuid)",
       "messaging.read_agent_conversation_activity(uuid)",
-      "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid)",
+      // 0439 (L4H line 02) recreated it with its detections
+      "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)",
     ].map((name) => `${role}|function|${name}|EXECUTE`),
   ),
   "influx_intro_owner|function|messaging.require_internal_session()|EXECUTE",
@@ -10166,6 +10198,63 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `${role}|function|messaging.archive_closed_conversations(uuid,smallint)|EXECUTE`,
   ),
   "influx_intro_owner|column|messaging.conversations.closed_at|SELECT",
+  // 0439 (L4H line 02, l4h/modele.md §2 to §4): the detections and AL9 written by the send doors,
+  // the logged read and the review of the detections, the list and the closure of the event alerts,
+  // four doors of influx_intro_owner for agents and admins; the facts of a message without its body
+  // from a helper of influx_read_definer; the closure reasons read by agents and admins (X1 intact)
+  ...["influx_agent", "influx_admin", "influx_intro_owner"].flatMap((role) =>
+    [
+      "messaging.read_message_detections(uuid)",
+      "messaging.review_contact_detection(uuid,messaging.review_outcome)",
+      "backoffice.list_event_alerts()",
+      "backoffice.close_event_alert(uuid,text,text)",
+    ].map((name) => `${role}|function|${name}|EXECUTE`),
+  ),
+  ...[
+    "messaging.rebase_detections(text,jsonb)",
+    "messaging.detection_visible(identity.account_role,uuid,uuid,messaging.participant_role)",
+    "backoffice.event_alert_visible(identity.account_role,uuid,text,text,text)",
+  ].map((name) => `influx_intro_owner|function|${name}|EXECUTE`),
+  ...["influx_intro_owner", "influx_read_definer"].map(
+    (role) =>
+      `${role}|function|messaging.detection_message_facts(uuid[])|EXECUTE`,
+  ),
+  ...["influx_agent", "influx_admin"].map(
+    (role) => `${role}|table|backoffice.alert_closure_reasons|SELECT`,
+  ),
+  ...[
+    ...["code", "is_active", "requires_comment"].map(
+      (column) => `backoffice.alert_closure_reasons.${column}|SELECT`,
+    ),
+    ...[
+      "detection_type",
+      "detector_version",
+      "match_end",
+      "match_start",
+      "message_id",
+      "sent_despite_warning",
+      "warned_before_send",
+    ].map((column) => `messaging.contact_detections.${column}|INSERT,SELECT`),
+    ...["created_at", "id"].map(
+      (column) => `messaging.contact_detections.${column}|SELECT`,
+    ),
+    ...["review_outcome", "reviewed_at", "reviewed_by_agent_id"].map(
+      (column) => `messaging.contact_detections.${column}|SELECT,UPDATE`,
+    ),
+    ...["alert_code", "subject_id", "subject_type"].map(
+      (column) => `backoffice.alert_instances.${column}|INSERT,SELECT`,
+    ),
+    ...["id", "opened_at"].map(
+      (column) => `backoffice.alert_instances.${column}|SELECT`,
+    ),
+    ...[
+      "acknowledged_at",
+      "acknowledged_by_account_id",
+      "closed_at",
+      "closure_comment",
+      "closure_reason_code",
+    ].map((column) => `backoffice.alert_instances.${column}|SELECT,UPDATE`),
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -10993,7 +11082,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   "messaging.mark_channel_read(uuid,messaging.message_channel,uuid)":
     "influx_intro_owner",
-  "messaging.send_message(uuid,messaging.message_channel,text,uuid)":
+  // 0439 (L4H line 02) recreated it with its detections
+  "messaging.send_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)":
     "influx_intro_owner",
   "messaging.message_cap_alerts()": "influx_intro_owner",
   // 0434 (L4F line 02): the trigger of the message e-mails, their context and reminders, the notice
@@ -11010,7 +11100,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_intro_owner",
   "messaging.read_agent_conversation(uuid)": "influx_intro_owner",
   "messaging.read_agent_conversation_activity(uuid)": "influx_intro_owner",
-  "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid)":
+  // 0439 (L4H line 02) recreated it with its detections
+  "messaging.send_agent_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)":
     "influx_intro_owner",
   "messaging.agent_channel_metadata(uuid[])": "influx_read_definer",
   "messaging.agent_first_names(uuid[])": "influx_read_definer",
@@ -11029,4 +11120,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.read_crosscheck_alerts()": "influx_read_definer",
   "messaging.run_read_crosscheck(uuid,smallint)": "influx_stats_definer",
   "messaging.archive_closed_conversations(uuid,smallint)": "influx_intro_owner",
+  // 0439 (L4H line 02): the detections of a message, their review, the event alerts
+  "messaging.detection_message_facts(uuid[])": "influx_read_definer",
+  "messaging.read_message_detections(uuid)": "influx_intro_owner",
+  "messaging.review_contact_detection(uuid,messaging.review_outcome)":
+    "influx_intro_owner",
+  "backoffice.list_event_alerts()": "influx_intro_owner",
+  "backoffice.close_event_alert(uuid,text,text)": "influx_intro_owner",
 };

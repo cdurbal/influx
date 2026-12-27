@@ -1078,6 +1078,27 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
              'ok', ${INTRODUCTION_REVEALED_AT}::timestamptz, 0, 0, 0, 0, 0
        where not exists (select 1 from messaging.read_crosscheck_runs
                           where periodic_run_id = '00000000-0000-4000-8000-00000000f438'::uuid)`;
+    // 0439 (L4H-02): a detection on advertiser A's common message, sent despite the warning, reviewed
+    // legitimate by agent A, and its AL9 closed by that review (append-only: inserted once, keyed)
+    await tx`
+      insert into messaging.contact_detections
+        (id, message_id, detection_type, match_start, match_end, detector_version,
+         warned_before_send, sent_despite_warning, reviewed_by_agent_id, reviewed_at,
+         review_outcome, created_at)
+      values ('00000000-0000-4000-8000-00000000f439'::uuid, ${MESSAGE_IDS.revealedCommon}::uuid,
+              'url', 0, 1, 'msg-1', true, true, ${accountIdOf("agent", "a")}::uuid,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, 'legitimate',
+              ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict (id) do nothing`;
+    await tx`
+      insert into backoffice.alert_instances
+        (id, alert_code, subject_type, subject_id, opened_at, acknowledged_by_account_id,
+         acknowledged_at, closed_at, closure_reason_code)
+      values ('00000000-0000-4000-8000-00000000f439'::uuid, 'AL9', 'message',
+              ${MESSAGE_IDS.revealedCommon}, ${INTRODUCTION_REVEALED_AT}::timestamptz,
+              ${accountIdOf("agent", "a")}::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, 'traitee')
+      on conflict do nothing`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

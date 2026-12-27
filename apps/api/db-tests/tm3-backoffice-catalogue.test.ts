@@ -759,6 +759,9 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // 0428 (L4D line 03, l4d/modele.md §5): AL6 (A4), a silent party past a reminder stage, for
       // the owner agent; AL10 (A8), a reveal confirmation failed, for the owner agent and the admins
       ["AL6", "etat", ["owner_agent"]],
+      // 0439 (L4H-02, l4h/modele.md §4): AL9 (A7), a contact detected in a message, for the owner
+      // agent, or the admins for an agent's message
+      ["AL9", "evenement", ["owner_agent", "admin"]],
       ["AL10", "etat", ["owner_agent", "admin"]],
       // 0438 (L4G-04, l4g/modele.md §5): AL13, an agent above 40 distinct conversations in 24 h (12 RG61)
       ["AL13", "evenement", ["admin"]],

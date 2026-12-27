@@ -29,10 +29,11 @@ const MESSAGE_DOORS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The SQL functions whose body names `messaging.messages`, as of 0438: the logged agent's read (0435), the
+ * The SQL functions whose body names `messaging.messages`, as of 0439: the logged agent's read (0435), the
  * member's doors (0433), the e-mail of a message (0434), the agent's doors without a body (0436) and his gestures
  * (0437), the reveal and the reassignment (system messages, 0408, 0410, 0424), the export and the erasure of a
- * member's own data (0411, 0412, 0425). Adding one is a decision of the line that does, written here.
+ * member's own data (0411, 0412, 0425), the thread and the sender of a message for its detections, never its body
+ * (0439, L4H line 02). Adding one is a decision of the line that does, written here.
  */
 const SQL_FUNCTIONS_ON_MESSAGES = [
   "matching.reassign_introduction",
@@ -41,6 +42,7 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   "messaging.agent_channel_metadata",
   "messaging.agent_message_cap_counts",
   "messaging.close_conversation",
+  "messaging.detection_message_facts",
   "messaging.list_my_conversations",
   "messaging.mark_channel_read",
   "messaging.member_unread_count",

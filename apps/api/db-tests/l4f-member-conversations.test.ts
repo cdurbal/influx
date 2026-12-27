@@ -1883,7 +1883,8 @@ describe("L4F the catalogue of 0433 (modele §2, §3; 18 T16)", () => {
         definer("influx_advertiser,influx_creator"),
       "messaging.mark_channel_read(uuid,messaging.message_channel,uuid)":
         definer("influx_advertiser,influx_creator"),
-      "messaging.send_message(uuid,messaging.message_channel,text,uuid)":
+      // 0439 (L4H-02) recreated it with its detections (p_detections, p_warned)
+      "messaging.send_message(uuid,messaging.message_channel,text,uuid,jsonb,boolean)":
         definer("influx_advertiser,influx_creator"),
       "messaging.message_cap_alerts()": definer("influx_admin"),
     });
