@@ -15,7 +15,7 @@
 | 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Detections shown by type and position only, no text copy or masking; classified once in 3 outcomes; AL75 closed by typed reason, comment required for other |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | L4H-E1: number warned, sent anyway, brand sees no sign, report decided, block closes writing both sides; 8.0 s ≤ 10 s |
 | U | U.md | ux | sonnet | high | expert-ux | fait | constats UX transformés en lignes fix, validés par le fondateur |
-| fix-1 | fix-1.md | fix | opus | high | expert-database | à faire | L4HU-B1, J1 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-1 | fix-1.md | fix | opus | high | expert-database | fait | list_event_alerts names the thread by ids only (AL9 channel, AL11, AL75 seen intro, common); rows unchanged; detection_message_facts + channel |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | L4HU-B1, J1, J2 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | L4HU-J4 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à faire | L4HU-J5 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |

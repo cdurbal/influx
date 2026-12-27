@@ -65,6 +65,9 @@ function alert(over: Partial<EventAlertRow> = {}): EventAlertRow {
     acknowledgedBy: null,
     acknowledgedAt: null,
     closedByDecisionOnly: true,
+    conversationId: null,
+    introductionReference: null,
+    messageChannel: null,
     ...over,
   };
 }

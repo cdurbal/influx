@@ -61,6 +61,11 @@ const BLOCK_STATE =
   "from messaging.read_conversation_block($1::uuid)";
 const ALERTS =
   "select alert_code, subject_id from backoffice.list_event_alerts()";
+// the thread an alert names, by identifiers alone (0443, l4h fix-1)
+const ALERTS_THREAD =
+  "select alert_id::text as alert_id, alert_code, subject_id, " +
+  "conversation_id::text as conversation_id, introduction_reference, " +
+  "message_channel::text as message_channel from backoffice.list_event_alerts()";
 const WITHOUT_INSTRUCTOR =
   "select messaging.count_reports_without_instructor() as count";
 const MEMBER_SEND =
@@ -488,12 +493,15 @@ describe("L4H-T3 the reasons and the report of a party (0440; 12 RG79 to RG85)",
         mine:
           typeof mine === "string"
             ? mine
-            : mine.map((row) => ({
-                keys: Object.keys(row).sort(),
-                report: row.report_id === onMessage ? "message" : "thread",
-                state: row.state,
-                handled_at: row.handled_at,
-              })),
+            : mine
+                .map((row) => ({
+                  keys: Object.keys(row).sort(),
+                  report: row.report_id === onMessage ? "message" : "thread",
+                  state: row.state,
+                  handled_at: row.handled_at,
+                }))
+                // both reports share created_at (one transaction): the door breaks the tie by a random id
+                .sort((a, b) => b.report.localeCompare(a.report)),
         stored,
         audit: (await auditOf(tx, "report.created", onMessage)).map((row) => ({
           actor: row.actor === t.creator,
@@ -1047,6 +1055,104 @@ describe("L4H-T3 the block of a pair from a thread (0440; 12 RG86, RG87, RG89, R
       ],
       closedAudit: [{}],
       al75: { agentA: [`AL75:${blockId}`], agentB: [] },
+    });
+  });
+
+  it("L4H-fix-1 names the thread of an AL75 and of an AL11 (0443): AL75, the introduction of the pair the session sees (its owner agent: his; an administrator: the most recent), its conversation, common; AL11, the thread of the report, no channel; one row per alert", async () => {
+    const outcome = await scenario(async (tx) => {
+      const t = await openThread(tx);
+      // a second, more recent introduction of the same pair, owned by agent B, with its conversation
+      const [campaign] = await tx<{ id: string }[]>`
+        insert into campaigns.campaigns (advertiser_account_id, title)
+        values (${t.advertiser}, 'L4H fix-1 Campagne')
+        returning id::text`;
+      const [second] = await tx<{ id: string; reference: string }[]>`
+        insert into matching.introductions
+          (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
+           owner_agent_id, advertiser_country_at_intro, creator_country_at_intro,
+           advertiser_terms_version_id, creator_terms_version_id, advertiser_accepted_at,
+           creator_accepted_at, identity_revealed_at, status, created_at)
+        select ${nextReference()}, 'influx_proposal', 'A written reason of the agent',
+               ${t.advertiser}, ${t.creator}, ${campaign?.id ?? null}, ${agentB}, 'FR', 'FR', v.id,
+               v.id, now(), now(), now(), 'approved', now() + interval '1 minute'
+          from (select id from identity.terms_versions
+                 where effective_to is null and effective_from <= now()
+                 order by effective_from desc limit 1) v
+        returning id::text, reference`;
+      if (second === undefined) throw new Error("no second introduction");
+      const opened = await asIntroOwner<{ id: string }>(
+        tx,
+        "insert into messaging.conversations (kind, introduction_id) " +
+          "values ('introduction', $1) returning id::text",
+        [second.id],
+      );
+      if (opened.outcome !== "rows") throw new Error(detailOf(opened));
+      const secondConversation = String(opened.rows[0]?.id);
+      const [first] = await tx<{ reference: string }[]>`
+        select reference from matching.introductions where id = ${t.introduction}`;
+      const reported = valueOf(
+        await report(tx, t, "advertiser", null),
+        "report_id",
+      );
+      const block = valueOf(
+        await asMember(tx, "creator", t.creator, BLOCK, [
+          t.conversation,
+          "not_interested",
+          null,
+        ]),
+        "party_block_id",
+      );
+      const threads: Record<string, string> = {
+        [t.conversation]: "first",
+        [secondConversation]: "second",
+      };
+      const references: Record<string, string> = {
+        [first?.reference ?? "-"]: "first",
+        [second.reference]: "second",
+      };
+      const named = async (session: Internal) => {
+        const rows = rowsOf(await asInternal(tx, ALERTS_THREAD, [], session));
+        if (typeof rows === "string") return rows;
+        const of = (code: string, subject: string) =>
+          rows
+            .filter(
+              (row) => row.alert_code === code && row.subject_id === subject,
+            )
+            .map((row) => [
+              threads[String(row.conversation_id)] ?? row.conversation_id,
+              references[String(row.introduction_reference)] ??
+                row.introduction_reference,
+              row.message_channel,
+            ]);
+        return {
+          distinct:
+            new Set(rows.map((row) => row.alert_id)).size === rows.length,
+          al75: of("AL75", block),
+          al11: of("AL11", reported),
+        };
+      };
+      return {
+        owner: await named({}),
+        secondOwner: await named(AGENT_B),
+        admin: await named(ADMIN_A),
+      };
+    });
+    expect(outcome).toEqual({
+      owner: {
+        distinct: true,
+        al75: [["first", "first", "common"]],
+        al11: [["first", "first", null]],
+      },
+      secondOwner: {
+        distinct: true,
+        al75: [["second", "second", "common"]],
+        al11: [["first", "first", null]],
+      },
+      admin: {
+        distinct: true,
+        al75: [["second", "second", "common"]],
+        al11: [["first", "first", null]],
+      },
     });
   });
 

@@ -49,6 +49,11 @@ const LIST =
   "select alert_code, subject_id from backoffice.list_event_alerts()";
 const CLOSE =
   "select closure_reason_code from backoffice.close_event_alert($1::uuid, $2, $3)";
+// the thread an alert names, by identifiers alone (0443, l4h fix-1)
+const LIST_THREAD =
+  "select alert_id::text as alert_id, alert_code, subject_id, " +
+  "conversation_id::text as conversation_id, introduction_reference, " +
+  "message_channel::text as message_channel from backoffice.list_event_alerts()";
 
 // the body a party sends: two leading spaces, then a character beyond U+FFFF (two UTF-16 units)
 const MARKER = "zq7l4hmarker";
@@ -1088,6 +1093,94 @@ describe("L4H-T2 the event alerts (0439)", () => {
       aal1: FORBIDDEN,
       member: INSUFFICIENT_PRIVILEGE,
     });
+  });
+
+  it("L4H-fix-1 names the thread of an AL9 by identifiers alone (0443): the conversation, its reference and the channel of a message of an aside, for the owner agent and the administrators; another agent still receives nothing; one row per alert", async () => {
+    const outcome = await scenario(async (tx) => {
+      const t = await openThread(tx);
+      const aside = messageOf(
+        await asMember(tx, "advertiser", t.advertiser, MEMBER_SEND, [
+          t.conversation,
+          "advertiser_private",
+          BODY,
+          randomUUID(),
+          JSON.stringify([EMAIL]),
+          true,
+        ]),
+      );
+      const [thread] = await tx<{ reference: string }[]>`
+        select i.reference
+          from messaging.conversations c
+          join matching.introductions i on i.id = c.introduction_id
+         where c.id = ${t.conversation}`;
+      const named = async (session: Internal) => {
+        const rows = rowsOf(await asInternal(tx, LIST_THREAD, [], session));
+        if (typeof rows === "string") return rows;
+        return {
+          distinct:
+            new Set(rows.map((row) => row.alert_id)).size === rows.length,
+          thread: rows
+            .filter(
+              (row) => row.alert_code === "AL9" && row.subject_id === aside,
+            )
+            .map((row) => ({
+              conversation: row.conversation_id === t.conversation,
+              reference: row.introduction_reference === thread?.reference,
+              channel: row.message_channel,
+              keys: Object.keys(row).sort(),
+            })),
+        };
+      };
+      return {
+        owner: await named({}),
+        admin: await named(ADMIN),
+        otherAgent: await named(AGENT_B),
+      };
+    });
+    const named = {
+      conversation: true,
+      reference: true,
+      channel: "advertiser_private",
+      keys: [
+        "alert_code",
+        "alert_id",
+        "conversation_id",
+        "introduction_reference",
+        "message_channel",
+        "subject_id",
+      ],
+    };
+    expect(outcome).toEqual({
+      owner: { distinct: true, thread: [named] },
+      admin: { distinct: true, thread: [named] },
+      otherAgent: { distinct: true, thread: [] },
+    });
+  });
+
+  it("L4H-fix-1 leaves the thread of an AL36 null (0443): a chain check names no conversation, no reference, no channel; the administrators alone receive it", async () => {
+    const outcome = await scenario(async (tx) => {
+      const subject = String(randomInt(1, 2_000_000_000));
+      await tx`
+        insert into backoffice.alert_instances (alert_code, subject_type, subject_id)
+        values ('AL36', 'chain_check', ${subject})`;
+      const found = async (session: Internal) => {
+        const rows = rowsOf(await asInternal(tx, LIST_THREAD, [], session));
+        return typeof rows === "string"
+          ? rows
+          : rows
+              .filter(
+                (row) =>
+                  row.alert_code === "AL36" && row.subject_id === subject,
+              )
+              .map((row) => [
+                row.conversation_id,
+                row.introduction_reference,
+                row.message_channel,
+              ]);
+      };
+      return { admin: await found(ADMIN), agent: await found({}) };
+    });
+    expect(outcome).toEqual({ admin: [[null, null, null]], agent: [] });
   });
 
   it("L4H-T2 closes an event alert once by a typed reason of the list, its comment kept and never journaled; AL9 closes by the review of its detections alone; an alert the session does not receive is not found; a closed alert frozen", async () => {

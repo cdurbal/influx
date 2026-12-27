@@ -22,7 +22,7 @@ import {
   openOutcomeSchema,
   queuePolicySchema,
 } from "./backoffice-queues.ts";
-import { REPORT_REASON_CODES } from "./conversations.ts";
+import { REPORT_REASON_CODES, messageChannelSchema } from "./conversations.ts";
 
 const instantSchema = z.iso.datetime();
 
@@ -257,6 +257,15 @@ export const eventAlertRowSchema = z.strictObject({
   acknowledgedAt: instantSchema.nullable(),
   /** AL9 and AL11 close by the classification or the decision of their subject, never by the generic closure. */
   closedByDecisionOnly: z.boolean(),
+  /**
+   * The thread the alert concerns, by identifiers alone (RG70, L4HU-B1, L4HU-J1): AL9 the thread of the message, AL11
+   * the thread of the report, AL75 the thread of the introduction of the pair the session sees; null otherwise (AL36).
+   */
+  conversationId: z.uuid().nullable(),
+  /** The reference of the introduction (MER-…) of that thread, null for a direct exchange or without a thread. */
+  introductionReference: z.string().nullable(),
+  /** The space of the message: AL9 its channel, AL75 `common`; null otherwise (AL11, AL36). */
+  messageChannel: messageChannelSchema.nullable(),
 });
 export type EventAlertRow = z.infer<typeof eventAlertRowSchema>;
 

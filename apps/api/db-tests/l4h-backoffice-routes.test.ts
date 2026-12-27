@@ -74,6 +74,9 @@ type AlertItem = {
   subjectType: string;
   subjectId: string;
   closedByDecisionOnly: boolean;
+  conversationId: string | null;
+  introductionReference: string | null;
+  messageChannel: string | null;
 };
 
 let kit: ReviewKit;
@@ -1031,5 +1034,64 @@ describe("L4H-R3 the event alerts (15 RG64, RG69, RG70; modele §4, §8)", () =>
       closure_reason_code: "other",
       has_comment: true,
     });
+  });
+
+  it("names the thread each alert concerns by identifiers alone (fix-1): AL9 its thread and the channel of an aside's message, AL11 the reported thread, AL75 the thread of the owner's introduction in common; an agent outside the thread receives none of them", async () => {
+    const t = await newThread();
+    const words1 = words();
+    const body = `${words1}, mon numéro ${NUMBER}`;
+    const warned = await memberSend(
+      t.brand,
+      t,
+      body,
+      undefined,
+      "advertiser_private",
+    );
+    expect(warned.statusCode, warned.body).toBe(409);
+    const token = issues(warned).find((i) => i.path === "warningToken")?.issue;
+    const message = await sentId(
+      await memberSend(t.brand, t, body, token, "advertiser_private"),
+    );
+    const reportId = await reportOf(t.creator, t, {
+      reasonCode: "contenu_deplace_ou_agressif",
+    });
+    const blocked = await call(
+      t.creator,
+      "POST",
+      `${BASE}/${t.conversation}/block`,
+      { reasonCode: "inappropriate_behaviour" },
+    );
+    expect(blocked.statusCode, blocked.body).toBe(201);
+    const [introduction] = await localSuperuser()<{ reference: string }[]>`
+      select reference from matching.introductions where id = ${t.introduction}`;
+
+    const list = await bo(owner, "GET", "/v1/bo/event-alerts");
+    expect(list.statusCode, list.body).toBe(200);
+    expect(list.body).not.toContain(words1);
+    expect(list.body).not.toContain(NUMBER);
+    const items = (list.json() as { items: AlertItem[] }).items;
+    const thread = {
+      conversationId: t.conversation,
+      introductionReference: introduction?.reference,
+    };
+    expect(
+      items.find((a) => a.alertCode === "AL9" && a.subjectId === message),
+    ).toMatchObject({ ...thread, messageChannel: "advertiser_private" });
+    expect(
+      items.find((a) => a.alertCode === "AL11" && a.subjectId === reportId),
+    ).toMatchObject({ ...thread, messageChannel: null });
+    expect(
+      items.filter(
+        (a) => a.alertCode === "AL75" && a.conversationId === t.conversation,
+      ),
+    ).toMatchObject([{ ...thread, messageChannel: "common" }]);
+
+    const theirs = await alertsOf(outsider);
+    expect(theirs.some((a) => a.subjectId === message)).toBe(false);
+    expect(
+      theirs.some(
+        (a) => a.alertCode === "AL75" && a.conversationId === t.conversation,
+      ),
+    ).toBe(false);
   });
 });

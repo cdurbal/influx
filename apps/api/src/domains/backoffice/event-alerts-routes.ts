@@ -67,6 +67,10 @@ export function registerEventAlertsRoutes(
             acknowledgedBy: alert.acknowledgedBy,
             acknowledgedAt: alert.acknowledgedAt,
             closedByDecisionOnly: CLOSED_BY_DECISION.has(alert.alertCode),
+            conversationId: alert.conversationId,
+            introductionReference: alert.introductionReference,
+            messageChannel:
+              alert.messageChannel as EventAlertRow["messageChannel"],
           })),
         };
       }),

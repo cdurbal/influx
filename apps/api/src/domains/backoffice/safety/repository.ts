@@ -321,6 +321,10 @@ export type EventAlertListed = {
   openedAt: string;
   acknowledgedBy: NamedRef | null;
   acknowledgedAt: Instant;
+  /** The thread the alert concerns, by identifiers alone (0443): AL9, AL11, AL75; null otherwise. */
+  conversationId: string | null;
+  introductionReference: string | null;
+  messageChannel: string | null;
 };
 
 /** The open event alerts the session RECEIVES (the door decides by code and subject), at most 200, newest first. */
@@ -337,12 +341,16 @@ export async function listEventAlerts(
     acknowledged_by: string | null;
     acknowledged_name: string | null;
     acknowledged_at: Instant;
+    conversation_id: string | null;
+    introduction_reference: string | null;
+    message_channel: string | null;
   }>(sql`
     select to_char(now() at time zone 'UTC', ${ISO_UTC}) as as_of,
            e.alert_id, e.alert_code, e.subject_type, e.subject_id,
            to_char(e.opened_at at time zone 'UTC', ${ISO_UTC}) as opened_at,
            e.acknowledged_by_account_id as acknowledged_by, a.display_name as acknowledged_name,
-           to_char(e.acknowledged_at at time zone 'UTC', ${ISO_UTC}) as acknowledged_at
+           to_char(e.acknowledged_at at time zone 'UTC', ${ISO_UTC}) as acknowledged_at,
+           e.conversation_id, e.introduction_reference, e.message_channel::text as message_channel
       from backoffice.list_event_alerts() e
       left join identity.accounts a on a.id = e.acknowledged_by_account_id
      order by e.opened_at desc, e.alert_id`);
@@ -358,6 +366,9 @@ export async function listEventAlerts(
         openedAt: row.opened_at,
         acknowledgedBy: refOf(row.acknowledged_by, row.acknowledged_name),
         acknowledgedAt: row.acknowledged_at,
+        conversationId: row.conversation_id,
+        introductionReference: row.introduction_reference,
+        messageChannel: row.message_channel,
       })),
     };
   }

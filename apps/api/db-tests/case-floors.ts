@@ -121,10 +121,12 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/l4g-supervision.test.ts": 10,
   // L4H-02 (L4H-T2: party send 1, refusals 1, agent send 1, CA25 1, review 1, CA23 1, append-only 1,
   // alert list 1, closure 1, send outcomes 1): the detections and the event alerts, 0439
-  "db-tests/l4h-contact-detections.test.ts": 10,
+  // L4H fix-1 (AL9 of an aside named by its thread 1, AL36 null 1): the thread of an alert, 0443
+  "db-tests/l4h-contact-detections.test.ts": 12,
   // L4H-03 (L4H-T3: reasons 1, report 1, refusals 1, cap 1, queue 1, T19 f) 1, AL76 1, block 1,
   // lift 1, blocage_impose 1): the reports, queue 10 and the blocks from a thread, 0440
-  "db-tests/l4h-reports-blocks.test.ts": 10,
+  // L4H fix-1 (AL75 of the owner and of the most recent introduction, AL11 1): the thread of an alert, 0443
+  "db-tests/l4h-reports-blocks.test.ts": 11,
   // L4H-04 (L4H-T4: one check per period 1, replay 1, e-mail 1, broken and AL36 1, no recipient 1):
   // the nightly verification and the audit head, 0441
   "db-tests/l4h-audit-head.test.ts": 5,
@@ -133,7 +135,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-06 (L4H-R2: CA42 1, CA43 1, CA44 1, refusals 1, CA45 1, reasons 1, logs and 401 1): the reports and the blocks of a party
   "db-tests/l4h-report-block-routes.test.ts": 7,
   // L4H-07 (L4H-R3: queue 10 claim and decision 3, C(27) 1, detections 3, event alerts 2): the reports queue, the detections to classify and the event alerts
-  "db-tests/l4h-backoffice-routes.test.ts": 9,
+  // L4H fix-1 (the thread of AL9, AL11 and AL75 in the answer 1)
+  "db-tests/l4h-backoffice-routes.test.ts": 10,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,
