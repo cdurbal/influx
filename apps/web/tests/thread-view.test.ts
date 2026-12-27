@@ -518,6 +518,11 @@ describe("L4F-06 the words", () => {
     expect(keys(fr.thread)).toEqual(keys(en.thread));
   });
 
+  it("words the header link to the safety section in both languages (L4HU-J4)", () => {
+    expect(fr.thread.safety.headerLink).toBe("Un souci ?");
+    expect(en.thread.safety.headerLink).toBe("A problem?");
+  });
+
   it("never promises a lawyer's proof, never says « seuls vous et », « confidentiel », « secret » or « strictement privé » (RG105, RG142)", () => {
     expect(TEXTS).not.toMatch(
       /preuve légale|horodatage certifié|valeur probante|legal proof|certified time|seuls vous|confidenti|secret|strictement privé|strictly private|only you and/i,

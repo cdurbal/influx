@@ -234,6 +234,7 @@
     },
     "safety": {
       "heading": "Un souci avec cet échange ?",
+      "headerLink": "Un souci ?",
       "cancel": "Annuler",
       "close": "Fermer",
       "required": "obligatoire",

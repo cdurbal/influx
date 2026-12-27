@@ -234,6 +234,7 @@
     },
     "safety": {
       "heading": "A problem with this exchange?",
+      "headerLink": "A problem?",
       "cancel": "Cancel",
       "close": "Close",
       "required": "required",

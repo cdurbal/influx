@@ -12,6 +12,9 @@ import {
 } from "./thread-classes";
 import type { Safety } from "./use-safety";
 
+/** The title of the section: the « Un souci ? » link of the header opens the sheet and puts the focus here. */
+export const SAFETY_HEADING_ID = "thread-safety-heading";
+
 export function SafetySection({
   conversationId,
   safety,
@@ -26,7 +29,13 @@ export function SafetySection({
   const counts = reportCountsOf(safety.reports, conversationId);
   return (
     <div className={THREAD_SAFETY_CLASSES} data-thread-safety="">
-      <p className="font-semibold text-text-primary">{t("safety.heading")}</p>
+      <p
+        id={SAFETY_HEADING_ID}
+        tabIndex={-1}
+        className="font-semibold text-text-primary"
+      >
+        {t("safety.heading")}
+      </p>
       <div className={THREAD_SAFETY_ACTIONS_CLASSES}>
         <ActionLink
           aria-haspopup="dialog"

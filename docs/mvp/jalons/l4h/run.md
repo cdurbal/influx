@@ -17,7 +17,7 @@
 | U | U.md | ux | sonnet | high | expert-ux | fait | constats UX transformés en lignes fix, validés par le fondateur |
 | fix-1 | fix-1.md | fix | opus | high | expert-database | fait | list_event_alerts names the thread by ids only (AL9 channel, AL11, AL75 seen intro, common); rows unchanged; detection_message_facts + channel |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | queues and alerts open the thread on the message: #message-<id> anchor, Fil column, AL75 Blocage · MER, AL36 Chaîne d’audit, Message signalé; no truncated id |
-| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | L4HU-J4 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
+| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | fait | Lien d'en-tête « Un souci ? » ouvre la fiche et focalise le titre de sécurité; aucun droit décidé par l'écran |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à faire | L4HU-J5 ; fondateur 2026-12-27 : constats U corrigés par des lignes fix |
 | fix-5 | fix-5.md | fix | sonnet | low | — | à valider | L4HU-J3 proposé au Lot 5 (routes bo block/lift, gestes du fil agent) ; refus : ignoré, deux lignes fix à écrire |
 | A2 | A2.md | arbitrage | sonnet | high | product-owner | à valider | L4HU-J6 : phrase propre aux liens, amende RG43 (à valider par le fondateur, ux.md) |

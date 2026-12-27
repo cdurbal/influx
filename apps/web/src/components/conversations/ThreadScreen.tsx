@@ -80,7 +80,7 @@ import {
 import { Composer } from "./Composer";
 import { ThreadHeader } from "./ThreadHeader";
 import { SafetyDialog, type SafetyTarget } from "./SafetyDialog";
-import { SafetySection } from "./SafetySection";
+import { SAFETY_HEADING_ID, SafetySection } from "./SafetySection";
 import type { SafetyMode } from "./safety-view";
 import { useSafety, type Safety } from "./use-safety";
 import { audienceOf, draftFlagsOf } from "./composer-view";
@@ -233,6 +233,11 @@ function Thread({
   const notice = useSupervisionNotice();
   const { reload: reloadNotice } = notice;
   const [sheetOpen, setSheetOpen] = useState(false);
+  // the « Un souci ? » link of the header: opens the sheet, then the focus goes to the title of the safety section
+  const [safetyFocus, setSafetyFocus] = useState(0);
+  useEffect(() => {
+    if (safetyFocus > 0) document.getElementById(SAFETY_HEADING_ID)?.focus();
+  }, [safetyFocus]);
 
   const other = otherPartyOf(frame, viewer, say);
   const agents = agentsLineOf(frame, say, words.list);
@@ -311,15 +316,27 @@ function Thread({
           </StatusBadge>
         }
         actions={
-          <Button
-            variant="secondary"
-            aria-expanded={sheetOpen}
-            aria-controls={SHEET_ID}
-            onClick={() => setSheetOpen((open) => !open)}
-            data-thread-sheet-toggle=""
-          >
-            {t(sheetOpen ? "sheet.close" : "sheet.open")}
-          </Button>
+          <>
+            <ActionLink
+              aria-controls={SHEET_ID}
+              onClick={() => {
+                setSheetOpen(true);
+                setSafetyFocus((n) => n + 1);
+              }}
+              data-thread-safety-link=""
+            >
+              {t("safety.headerLink")}
+            </ActionLink>
+            <Button
+              variant="secondary"
+              aria-expanded={sheetOpen}
+              aria-controls={SHEET_ID}
+              onClick={() => setSheetOpen((open) => !open)}
+              data-thread-sheet-toggle=""
+            >
+              {t(sheetOpen ? "sheet.close" : "sheet.open")}
+            </Button>
+          </>
         }
         meta={facts}
       />
