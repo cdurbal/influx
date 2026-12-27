@@ -1912,7 +1912,7 @@ test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin en
     m.nav.conversations, // L4G: the agent's own conversations, for every agent
     m.nav.accounts,
     m.nav.creatorSearch,
-    m.nav.alerts, // L4H: the event alerts entry
+    m.nav.alerts, // L4H: the event alerts entry, for every agent
   ]);
   await expect(nav.getByRole("link", { name: m.nav.admin })).toHaveCount(0);
   // the total of « Files » is the one served to the role, without the actions awaiting (CA63)
@@ -2069,7 +2069,7 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
   for (const width of [MD, LG - 1]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(mainNavigation(page)).toHaveCount(1);
-    // The entries and the sub-entries of Comptes, every one in the window (its lines: TN7).
+    // The entries and the sub-entries of Comptes, with the alerts of L4H, every one in the window (its lines: TN7).
     const links = nav.getByRole("link");
     await expect(links).toHaveCount(9);
     for (const link of await links.all()) {
