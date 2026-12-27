@@ -70,6 +70,12 @@ const AFTER = String.raw`(?![\p{L}\p{N}_])`;
  * chain that starts before (`a . b` too), and on a long text the retries would cost the square of its length.
  */
 const NOT_INSIDE_CHAIN = String.raw`(?<!(?:dot|point|underscore|tiret|bas|dash|hyphen)\s+)(?<![\[({<]\s*(?:dot|point|\.)\s*[\])}>]\s*)(?<!\s\.\s+)`;
+/**
+ * The look-behinds of NOT_INSIDE_CHAIN read back across a whole run of blanks: tried at every blank of a
+ * long run, they would cost the square of its length (L4HT-4). A chain only starts on a character of its
+ * first token, so that character is checked first, and the look-behinds run once per run of blanks at most.
+ */
+const STARTS_ON = (first: string): string => String.raw`(?=${first})`;
 
 // --- E-mail: plain, or written to dodge a filter (`[at]`, `arobase`, `dot`, `point`, spaces). ---
 const E_TOKEN = String.raw`[\p{L}\p{N}_%+\-]+`;
@@ -83,7 +89,7 @@ const E_HOST = String.raw`${E_TOKEN}(?:${E_DOT}${E_TOKEN})*${E_DOT}\p{L}{2,24}(?
 /** A following ` at host.tld` means this host was the local part of the real address. */
 const emailPattern = (at: string): RegExp =>
   new RegExp(
-    String.raw`(?<![\p{L}\p{N}_%+\-.@])${NOT_INSIDE_CHAIN}${E_TOKEN}(?:(?:${E_DOT}|${E_JOIN})${E_TOKEN})*${at}${E_HOST}(?!\s+(?:at|arobase)\s+${E_HOST})`,
+    String.raw`${STARTS_ON(String.raw`[\p{L}\p{N}_%+\-]`)}(?<![\p{L}\p{N}_%+\-.@])${NOT_INSIDE_CHAIN}${E_TOKEN}(?:(?:${E_DOT}|${E_JOIN})${E_TOKEN})*${at}${E_HOST}(?!\s+(?:at|arobase)\s+${E_HOST})`,
     "giu",
   );
 const EMAIL = emailPattern(E_AT);
@@ -101,7 +107,7 @@ const MESSENGER_SCHEME =
 const SPELLED_URL_DOT = String.raw`(?:\s*[\[({<]\s*(?:dot|point|\.)\s*[\])}>]\s*|\s+(?:dot|point)\s+)`;
 /** A spelled dot is an ordinary word: only before a common suffix does it make an address. */
 const SPELLED_URL = new RegExp(
-  String.raw`(?<![\p{L}\p{N}_.@\-])${NOT_INSIDE_CHAIN}${LABEL}(?:(?:\.|${SPELLED_URL_DOT})${LABEL})*${SPELLED_URL_DOT}(?:com|net|org|fr|io|co|uk|be|ch|eu|biz|app|shop|tv)${AFTER}`,
+  String.raw`${STARTS_ON(String.raw`[\p{L}\p{N}]`)}(?<![\p{L}\p{N}_.@\-])${NOT_INSIDE_CHAIN}${LABEL}(?:(?:\.|${SPELLED_URL_DOT})${LABEL})*${SPELLED_URL_DOT}(?:com|net|org|fr|io|co|uk|be|ch|eu|biz|app|shop|tv)${AFTER}`,
   "giu",
 );
 const TRAILING_PUNCTUATION = /[.,;:!?)\]}»"'’…]+$/u;

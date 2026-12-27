@@ -31,8 +31,9 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAA-04 (SAA-T4): +41 social APIs env config, D70 deployed & secret-distinctness cases
   // L4H-05: +4 MESSAGE_WARNING_KEY (absent, short, equal to the token secret, equal to the web secret)
   "tests/config.test.ts": 297,
-  // L4H-05: the tokens of the contact warning (issue, 30 minutes, skew, binding, key, malformed)
-  "tests/contact-check.test.ts": 6,
+  // L4H-05: the tokens of the contact warning (issue, 30 minutes, skew, binding, key, malformed);
+  // L4HT-4: the trimmed body (a megabyte of blanks, the member's ranges, the 10 000 bound)
+  "tests/contact-check.test.ts": 9,
   "tests/creator-decision-email.test.ts": 74,
   "tests/creator-queue-refusals.test.ts": 15,
   "tests/critical-alert-email.test.ts": 3,

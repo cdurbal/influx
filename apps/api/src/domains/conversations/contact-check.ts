@@ -65,8 +65,8 @@ async function findingsOf(
   conversationId: string,
   body: string,
 ): Promise<readonly MessageContactFinding[]> {
-  const trimmed = body.trim().length;
-  if (trimmed < 1 || trimmed > MAX_BODY_CHARACTERS) {
+  const trimmed = body.trim();
+  if (trimmed.length < 1 || trimmed.length > MAX_BODY_CHARACTERS) {
     return [];
   }
   const brand = await brandOf(tx, conversationId);
@@ -74,7 +74,16 @@ async function findingsOf(
     // a thread the session does not see: the door of the send refuses it as it always did, 404 before any warning
     return [];
   }
-  return detectMessageContacts(body, brand).slice(0, MAX_FINDINGS);
+  // The detector reads the trimmed body, the one the door bounds (L4HT-4): a megabyte of blanks around it costs
+  // nothing more. Its ranges are moved by the leading blanks, so that they stay ranges of the body as received.
+  const lead = body.length - body.trimStart().length;
+  return detectMessageContacts(trimmed, brand)
+    .slice(0, MAX_FINDINGS)
+    .map((finding) => ({
+      type: finding.type,
+      start: finding.start + lead,
+      end: finding.end + lead,
+    }));
 }
 
 /** What the door of the send is given: the detections of the body, and whether the author was warned. */

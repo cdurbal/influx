@@ -1,10 +1,15 @@
 // L4H line 05 — the tokens of the contact warning (jalons/l4h/modele.md §2): signed with MESSAGE_WARNING_KEY alone,
 // bound to the account, the thread, the channel, the instant and the exact body, valid thirty minutes.
 import { describe, expect, it } from "vitest";
+import { detectMessageContacts } from "@influx/domain/messaging";
 import {
+  checkMemberBody,
   createWarningTokens,
+  detectAgentBody,
   WARNING_TOKEN_TTL_SECONDS,
 } from "../src/domains/conversations/contact-check.ts";
+import type { Transaction } from "../src/db/index.ts";
+import { ApiError } from "../src/platform/errors.ts";
 import { MESSAGE_WARNING_KEY } from "./helpers.ts";
 
 const START = new Date("2026-12-01T10:00:00.000Z");
@@ -103,5 +108,76 @@ describe("the tokens of the contact warning", () => {
     ]) {
       expect(tokens.isValid(given, FIELDS), given).toBe(false);
     }
+  });
+});
+
+// L4HT-4: the detector reads the trimmed body the door bounds, never the megabyte of blanks around it.
+/** The one read of the check, the brand of the thread: a thread without a brand. */
+const NO_BRAND_TX = {
+  execute: () => Promise.resolve([{ website_domain: null, legal_name: null }]),
+} as unknown as Transaction;
+const NUMBER = "06 12 34 56 78";
+/** About 9 000 hostile characters with a number among them, under the door's 10 000. */
+const CORE = `Merci${" ".repeat(4_000)}${"a @ ".repeat(500)}appelle-moi au ${NUMBER}${" ".repeat(3_000)}a dot b`;
+const LEAD = " ".repeat(1_000_000);
+
+describe("the contact check reads the trimmed body (L4HT-4)", () => {
+  it("costs no more with a megabyte of leading blanks, and its ranges are those of the body as received", async () => {
+    const body = `${LEAD}${CORE}${"\n".repeat(30_000)}`;
+    expect(body.length).toBeLessThanOrEqual(1_048_576);
+    const started = performance.now();
+    const detections = await detectAgentBody(
+      NO_BRAND_TX,
+      FIELDS.conversationId,
+      body,
+    );
+    expect(performance.now() - started).toBeLessThan(1_000);
+    const found = JSON.parse(detections.json) as {
+      type: string;
+      start: number;
+      end: number;
+      version: string;
+    }[];
+    expect(detections.warned).toBe(false);
+    expect(found.map((item) => [item.type, item.start, item.end])).toEqual(
+      detectMessageContacts(CORE).map((item) => [
+        item.type,
+        item.start + LEAD.length,
+        item.end + LEAD.length,
+      ]),
+    );
+    const phone = found.find((item) => item.type === "phone");
+    expect(phone && body.slice(phone.start, phone.end)).toBe(NUMBER);
+  });
+
+  it("warns a member with the ranges of the body as received, leading blanks counted", async () => {
+    const lead = " \t\n".repeat(200_000);
+    const body = `${lead}${CORE}`;
+    const fields = { ...FIELDS, body };
+    let warning: unknown;
+    try {
+      await checkMemberBody(
+        NO_BRAND_TX,
+        createWarningTokens(MESSAGE_WARNING_KEY, at(0)),
+        fields,
+        undefined,
+      );
+    } catch (error) {
+      warning = error;
+    }
+    expect(warning).toBeInstanceOf(ApiError);
+    const start = body.indexOf(NUMBER);
+    expect(
+      (warning as ApiError).details?.map((detail) => detail.issue),
+    ).toContain(`phone:${start}:${start + NUMBER.length}`);
+  });
+
+  it("still leaves to the door a trimmed body beyond 10 000 characters, whatever the blanks around it", async () => {
+    const beyond = `${LEAD}${"x".repeat(10_001 - NUMBER.length)}${NUMBER}${LEAD}`;
+    const within = `${LEAD}${"x".repeat(9_000)} ${NUMBER}${LEAD}`;
+    const detected = async (body: string): Promise<string> =>
+      (await detectAgentBody(NO_BRAND_TX, FIELDS.conversationId, body)).json;
+    expect(await detected(beyond)).toBe("[]");
+    expect(await detected(within)).not.toBe("[]");
   });
 });

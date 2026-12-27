@@ -380,3 +380,39 @@ describe("L4H-T1 the contact detector on its frozen corpus (18 §6, TM7)", () =>
     expect(findings[0]?.start).toBe(text.indexOf("ines"));
   });
 });
+
+/** 10 000 characters of a repeated unit: the length the door of the send accepts. */
+const hostile = (unit: string): string =>
+  unit.repeat(Math.ceil(10_000 / unit.length)).slice(0, 10_000);
+
+describe("L4HT-4 the detector stays linear on runs of blanks (no quadratic retry)", () => {
+  it.each([
+    ["blanks then `a`", `${" ".repeat(9_999)}a`],
+    ["`a dot ` repeated", hostile("a dot ")],
+    ["`a @ ` repeated", hostile("a @ ")],
+    ["`[at]` repeated", hostile("[at]")],
+    [
+      "a mix of spelled separators and runs of blanks",
+      hostile("a dot   [at] b @ c . d \t underscore e\n point   (dot)  "),
+    ],
+  ])("reads 10 000 hostile characters in less than a second: %s", (_, text) => {
+    expect(text).toHaveLength(10_000);
+    const started = performance.now();
+    detectMessageContacts(text);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
+  it("keeps its ranges in the text as received after thousands of blanks of any kind", () => {
+    const text = `${" \t\u00a0\u3000\n".repeat(1_800)}écris à ines.roux@exemple.fr ou au 06 12 34 56 78${" ".repeat(500)}`;
+    const started = performance.now();
+    const findings = detectMessageContacts(text);
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(
+      findings.map((found) => [found.type, text.slice(found.start, found.end)]),
+    ).toEqual([
+      ["email", "ines.roux@exemple.fr"],
+      ["phone", "06 12 34 56 78"],
+    ]);
+    expect(findings[0]?.start).toBe(text.indexOf("ines"));
+  });
+});
