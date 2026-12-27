@@ -15,6 +15,10 @@
 //   Both directions: the brand observes and the creator writes; the creator observes and the brand writes.
 //   No notification line goes to the party that does not hold the channel (RG138); T19 e) at the route: an
 //   aparté message leaves the served state `open`, a common one makes it `active`.
+// L4G line 10 — the same proof against the routes of the AGENT (L4G-R3; 12 RG54, RG133; 03 CA28): the member's
+//   answers do not move by one octet when an agent reads each channel (the cursor of the agent moving), writes in
+//   the other party's aparté, when a non-participant reads by a reason (an agent, an administrator) and when the
+//   reading log and the ranking are consulted; no notification line goes to the party without the channel.
 // Accounts, introductions and one supervision notice version are COMMITTED (the server reads through its own
 // connections) and removed with what the doors wrote when the file ends.
 import type { LightMyRequestResponse } from "fastify";
@@ -27,11 +31,14 @@ import {
   type ReviewKit,
 } from "./campaign-review-kit.ts";
 import { sendAsMember } from "./creator-search-kit.ts";
+import { BACKOFFICE_ORIGIN, BACKOFFICE_SECRET } from "../tests/helpers.ts";
 import { localSuperuser, testDataSet } from "./support.ts";
 
 const BASE = "/v1/me/conversations";
 const INTRODUCTIONS = "/v1/me/introductions";
 const NOTICE = "/v1/me/supervision-notice";
+const AGENT_BASE = "/v1/bo/conversations";
+const AGENT_READS = "/v1/bo/conversation-reads";
 const PITCH =
   "Bonjour, notre marque aimerait construire avec vous une série de contenus autour de nos produits, " +
   "pour une campagne de printemps sur deux réseaux (L4F-09).";
@@ -58,6 +65,8 @@ const PRIVATE: Record<Side, Channel> = {
 
 let kit: ReviewKit;
 let agent: Internal;
+let colleague: Internal;
+let admin: Internal;
 let terms: string;
 const introductions: string[] = [];
 const published: string[] = [];
@@ -284,10 +293,86 @@ async function notificationsOf(
   return [...rows];
 }
 
+/** A backoffice call, as the relay of the backoffice makes it (the agent's session, the internal secret). */
+function bo(
+  who: Internal,
+  method: "GET" | "POST",
+  url: string,
+  body?: object,
+): Promise<LightMyRequestResponse> {
+  return kit.server.inject({
+    method,
+    url,
+    headers: {
+      "x-influx-internal": BACKOFFICE_SECRET,
+      origin: BACKOFFICE_ORIGIN,
+      "x-request-id": randomUUID(),
+      cookie: `__Host-influx-ops-session=${who.session}`,
+    },
+    ...(body === undefined ? {} : { payload: body }),
+  });
+}
+
+/** The logged read of ONE channel by an agent, through his route; a non-participant gives a reason. */
+async function agentReads(
+  who: Internal,
+  thread: Thread,
+  channel: Channel,
+  options: { reason?: string; after?: string } = {},
+): Promise<{ ids: string[] }> {
+  const frame = await bo(who, "GET", `${AGENT_BASE}/${thread.conversation}`);
+  expect(frame.statusCode, frame.body).toBe(200);
+  const { readSessionId } = (
+    frame.json() as { conversation: { readSessionId: string } }
+  ).conversation;
+  const read = await bo(
+    who,
+    "POST",
+    `${AGENT_BASE}/${thread.conversation}/reads`,
+    {
+      channel,
+      surface: "backoffice_conversations",
+      readSessionId,
+      ...(options.reason === undefined ? {} : { reason: options.reason }),
+      ...(options.after === undefined ? {} : { after: options.after }),
+    },
+  );
+  expect(read.statusCode, read.body).toBe(200);
+  return {
+    ids: (read.json() as { messages: { messageId: string }[] }).messages.map(
+      (m) => m.messageId,
+    ),
+  };
+}
+
+async function agentWrites(
+  who: Internal,
+  thread: Thread,
+  channel: Channel,
+  body: string,
+): Promise<void> {
+  const sent = await bo(
+    who,
+    "POST",
+    `${AGENT_BASE}/${thread.conversation}/messages`,
+    { channel, body, idempotencyKey: randomUUID() },
+  );
+  expect(sent.statusCode, sent.body).toBe(201);
+}
+
+const logLines = async (conversation: string): Promise<number> => {
+  const [row] = await localSuperuser()<{ n: number }[]>`
+    select count(*)::int as n from messaging.conversation_access_log
+     where conversation_id = ${conversation}::uuid`;
+  return row?.n ?? 0;
+};
+
 beforeAll(async () => {
   await testDataSet();
   kit = await openReviewKit();
   agent = await kit.newInternal("agent", "Capucine");
+  colleague = await kit.newInternal("agent", "Baptiste");
+  admin = await kit.newInternal("admin", "Hortense");
   const [row] = await localSuperuser()<{ id: string }[]>`
     select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
   if (row === undefined) throw new Error("no CGU version in force");
@@ -305,6 +390,9 @@ afterAll(async () => {
     await tx`
       delete from leads.outbox_events
        where payload ->> 'conversation_id' = any(${conversationIds}::text[])`;
+    await tx`
+      delete from messaging.conversation_access_log
+       where conversation_id = any(${conversationIds}::uuid[])`;
     await tx`delete from messaging.message_send_keys where conversation_id = any(${conversationIds}::uuid[])`;
     await tx`
       delete from messaging.message_cap_refusals
@@ -498,6 +586,178 @@ describe.each([
         ).filter((n) => n.recipient === observer.accountId);
         expect(toObserver.map((n) => n.channel)).toContain("common");
         expect(toObserver.map((n) => n.channel)).not.toContain(adversePrivate);
+      } finally {
+        await withdrawNotice();
+      }
+    });
+  },
+);
+
+// L4G-R3 T19 d) at the agent's routes ---------------------------------------------------------------------------------
+
+describe.each([
+  ["the brand", "advertiser"],
+  ["the creator", "creator"],
+] as const)(
+  "L4G-R3 T19 d) %s is served the same octets when an agent reads, writes in the other aparté, reads by a reason and the log is consulted (12 RG54, RG133; CA28)",
+  (_name, observerSide) => {
+    it("compares the raw list, frame, common thread, own aparté thread and notice state before and after each gesture of the agent's routes, and queues nothing toward the party without the channel", async () => {
+      const adverseSide: Side =
+        observerSide === "advertiser" ? "creator" : "advertiser";
+      const make = (side: Side) =>
+        side === "advertiser" ? newBrand() : newCreator();
+      const observer = await make(observerSide);
+      const adverse = await make(adverseSide);
+      const third = await make(adverseSide);
+      const pair = (a: Party, b: Party) =>
+        a.side === "advertiser" ? newThread(a, b) : newThread(b, a);
+      const thread = await pair(observer, adverse);
+      const other = await pair(observer, third);
+      const adversePrivate = PRIVATE[adverseSide];
+      const observerPrivate = PRIVATE[observerSide];
+
+      // the shared past: both apartés and the common channel hold messages the agent will read
+      await say(observer, thread, "common", "Bonjour, ravis d'échanger");
+      await say(adverse, thread, "common", "Bonjour, avec plaisir");
+      await say(observer, thread, observerPrivate, "Question à INFLUXX");
+      await say(adverse, thread, adversePrivate, "Question de l'autre partie");
+      await agentSays(thread, observerPrivate, "Réponse à l'observateur");
+      await say(third, other, "common", "Plus récent, dans l'autre fil");
+
+      await publishNotice();
+      try {
+        await acknowledge(adverse);
+        const baseline = await served(observer, thread);
+        const baselineOther = await served(observer, other);
+        const list = JSON.parse(baseline.list?.body ?? "{}") as {
+          conversations: {
+            conversationId: string;
+            unreadCommon: number;
+            unreadPrivate: number;
+          }[];
+        };
+        // the comparison sees something: unread counters are real, the other conversation heads the list
+        expect(list.conversations.map((c) => c.conversationId)).toEqual([
+          other.conversation,
+          thread.conversation,
+        ]);
+        expect(list.conversations[1]).toMatchObject({
+          unreadCommon: 1,
+          unreadPrivate: 1,
+        });
+        const noticesBefore = await notificationsOf([
+          thread.conversation,
+          other.conversation,
+        ]);
+        const linesBefore = await logLines(thread.conversation);
+
+        const same = async (step: string) => {
+          expectSame(await served(observer, thread), baseline, step);
+          expectSame(await served(observer, other), baselineOther, step);
+        };
+
+        // 1. the participant agent reads each channel, one logged call each, and moves his own cursor
+        let lastIds: string[] = [];
+        for (const channel of [
+          "common",
+          observerPrivate,
+          adversePrivate,
+        ] as const) {
+          const read = await agentReads(agent, thread, channel);
+          expect(read.ids.length, channel).toBeGreaterThan(0);
+          lastIds = read.ids;
+          await same(`agent reads ${channel}`);
+        }
+        // the cursor of the agent advances: a read after the last message served is empty and still unseen
+        const lastId = lastIds[lastIds.length - 1];
+        if (lastId === undefined) throw new Error("no message read");
+        const onwards = await agentReads(agent, thread, adversePrivate, {
+          after: lastId,
+        });
+        expect(onwards.ids).toEqual([]);
+        await same("agent cursor advances");
+
+        // 2. the agent writes in the other party's aparté
+        await agentWrites(
+          agent,
+          thread,
+          adversePrivate,
+          "Réponse de l'agent, en privé",
+        );
+        await same("agent writes in the other aparté");
+
+        // 3. a non-participant reads by a reason: an agent, then an administrator, every channel
+        for (const channel of [
+          "common",
+          observerPrivate,
+          adversePrivate,
+        ] as const) {
+          await agentReads(colleague, thread, channel, {
+            reason: "controle_qualite",
+          });
+        }
+        await same("non-participant agent reads");
+        await agentReads(admin, thread, adversePrivate, {
+          reason: "controle_qualite",
+        });
+        await agentReads(admin, thread, observerPrivate, {
+          reason: "controle_qualite",
+        });
+        await same("administrator reads");
+
+        // 4. the reading log and the ranking are consulted (CA28): administrator, then the agent's own lines
+        for (const [who, url] of [
+          [admin, `${AGENT_READS}?conversationId=${thread.conversation}`],
+          [admin, `${AGENT_READS}/ranking`],
+          [agent, `${AGENT_READS}?conversationId=${thread.conversation}`],
+        ] as const) {
+          const consulted = await bo(who, "GET", url);
+          expect(consulted.statusCode, consulted.body).toBe(200);
+          for (const marker of [observer.accountId, adverse.accountId]) {
+            expect(consulted.body).not.toContain(marker);
+          }
+        }
+        await same("the log is consulted");
+
+        // the gestures did happen: every read is one line of the journal; the agent's message is in the aparté
+        expect(await logLines(thread.conversation)).toBe(
+          linesBefore + 3 + 1 + 3 + 2,
+        );
+        const adverseBodies = (
+          JSON.parse(
+            (
+              await send(
+                adverse,
+                "GET",
+                `${messagesUrl(thread)}?channel=${adversePrivate}`,
+              )
+            ).body,
+          ) as { messages: { body: string | null }[] }
+        ).messages.map((m) => m.body);
+        expect(adverseBodies).toContain("Réponse de l'agent, en privé");
+
+        // RG138: nothing queued toward the observer, nothing of the adverse aparté toward anyone but its owner
+        const noticesAfter = await notificationsOf([
+          thread.conversation,
+          other.conversation,
+        ]);
+        const toObserver = (lines: NotificationLine[]) =>
+          lines.filter((n) => n.recipient === observer.accountId);
+        expect(toObserver(noticesAfter)).toEqual(toObserver(noticesBefore));
+        expect(
+          noticesAfter.filter(
+            (n) =>
+              n.channel === adversePrivate && n.recipient !== adverse.accountId,
+          ),
+        ).toEqual([]);
+
+        // the counter-test: a COMMON message of the other party does change the observer's answers
+        await say(adverse, thread, "common", "Un message du fil commun");
+        const changed = await served(observer, thread);
+        expect(changed.list).not.toEqual(baseline.list);
+        expect(changed.frame).not.toEqual(baseline.frame);
+        expect(changed.common).not.toEqual(baseline.common);
+        expect(changed.ownPrivate).toEqual(baseline.ownPrivate);
       } finally {
         await withdrawNotice();
       }

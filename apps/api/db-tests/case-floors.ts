@@ -108,7 +108,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4F-04 (L4F-R2): +2, the supervision notice routes and the e-mail of a sent message through the chain
   "db-tests/conversation-routes.test.ts": 13,
   // L4F-09 (L4F-R3): T19 d) in both directions and T19 e) at the member routes
-  "db-tests/t19-member-routes.test.ts": 3,
+  "db-tests/t19-member-routes.test.ts": 5,
   // L4G-01 (L4G-T1: T5.1 3, T5.2 2, T5.3 4, T5.4 3, T5.6 2): an agent reads a conversation only
   // through the logged door, 0435
   "db-tests/l4g-agent-read.test.ts": 14,

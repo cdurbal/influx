@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | List without excerpt, three-space thread read by a participant with no reason screen, one channel at a time, plain text, no amount |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Write only in the displayed space, one draft per space, key kept on retry; gestures say consequence first; non-participant: reason before any read |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Journal des lectures et classement X4 : /registre/lectures, annonce en tête des deux vues, API seule décide ordre, comptes, droits |
-| 10 | 10.md | commit | sonnet | high | testeur | à faire | |
+| 10 | 10.md | commit | sonnet | high | testeur | fait | Agent reads, cursor, aparté message, reasoned reads and log consultation leave member raw answers identical (R3, both sides) |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
