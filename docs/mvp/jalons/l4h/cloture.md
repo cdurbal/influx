@@ -10,6 +10,8 @@ Grille `dev-react-node` (sonnet, medium). Lit `l4h-fiche.md`, `l4h/annexe.md`, `
    mesuré, daté) et TM7 ; `lot4-plan.md` : L4H ✅, P10 close ou hypothèse codée.
 4. `21` §8 : une ligne de clôture, sans récit ; constats « avant production » et « plus tard » de la revue et de
    `ux.md`.
+   Y reporter, mot pour mot, la puce `L4HU-J3` de l'annexe § Écarts (blocage posé et levé par un agent depuis le fil),
+   échéance « Lot 5 ».
 5. Attestation `security-reviewed: <date> covers <sha>…` si la revue est soldée (commit séparé, jamais de réécriture) ;
    sha de 02 à 04 et des `fix` qui touchent une migration.
 6. `node .claude/scripts/jalon.mjs usage l4h --write` (`conso.md`, commité avec la clôture).

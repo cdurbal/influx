@@ -19,8 +19,8 @@
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | queues and alerts open the thread on the message: #message-<id> anchor, Fil column, AL75 Blocage · MER, AL36 Chaîne d’audit, Message signalé; no truncated id |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | fait | Lien d'en-tête « Un souci ? » ouvre la fiche et focalise le titre de sécurité; aucun droit décidé par l'écran |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | Warning panel is a group; the page's live region says two sentences (title, intro), never the draft |
-| fix-5 | fix-5.md | fix | sonnet | low | — | à valider | L4HU-J3 proposé au Lot 5 (routes bo block/lift, gestes du fil agent) ; refus : ignoré, deux lignes fix à écrire |
-| A2 | A2.md | arbitrage | sonnet | high | product-owner | à valider | L4HU-J6 : phrase propre aux liens, amende RG43 (à valider par le fondateur, ux.md) |
-| fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | à valider | L4HU-J6 : texte et cas arrêtés par A2 |
+| fix-5 | fix-5.md | fix | sonnet | low | — | fait | J3 carried to Lot 5 in annexe and cloture step 4 |
+| A2 | A2.md | arbitrage | sonnet | high | product-owner | à faire | valider tout (accord du fondateur) |
+| fix-6 | fix-6.md | fix | sonnet | medium | dev-react-node | à faire | valider tout (accord du fondateur) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
