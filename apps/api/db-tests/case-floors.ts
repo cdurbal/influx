@@ -118,6 +118,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/l4g-thread-gestures.test.ts": 10,
   // L4G-04 (L4G-T4: log 2, X4 1, AL13 2, X3 2, archive 2): the reading log, X4, AL13, X3, 0438
   "db-tests/l4g-supervision.test.ts": 9,
+  // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
+  "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
   "db-tests/profiles-brand-decision.test.ts": 64,
@@ -214,7 +216,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 51,
+  "db-tests/t1-anonymisation.test.ts": 52,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

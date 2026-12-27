@@ -267,6 +267,12 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/team-selection/entries/:id/close-with-proposal",
   // RUD-04: the campaigns « Liée à » may name and the first names of the team, behind the session
   "POST /v1/bo/campaigns/linkable/search",
+  // L4G 05: the agent's conversations
+  "GET /v1/bo/conversations",
+  "GET /v1/bo/conversations/:id",
+  "GET /v1/bo/conversations/:id/activity",
+  "POST /v1/bo/conversations/:id/reads",
+  "POST /v1/bo/conversations/:id/messages",
   "GET /v1/bo/agents",
   // RUD-05: the active logo of a brand account, behind the backoffice session
   "GET /v1/bo/accounts/:id/brand-logo",

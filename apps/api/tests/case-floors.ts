@@ -64,6 +64,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/matching-phrase.test.ts": 9,
   // L4F-04 (L4F-R2): the render of the two message e-mails and their Brevo connector
   "tests/message-email.test.ts": 13,
+  // L4G-05 (L4G-X2): only the declared repository reads messaging.messages
+  "tests/message-read-path.test.ts": 7,
   "tests/new-device-email.test.ts": 6,
   "tests/ops-health.test.ts": 14,
   "tests/ops-scrub.test.ts": 40,
@@ -80,7 +82,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
   // D129 (3): +1, POST /v1/open-campaigns/search
-  "tests/public-rate.test.ts": 293,
+  "tests/public-rate.test.ts": 298,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

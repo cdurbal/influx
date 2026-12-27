@@ -417,6 +417,21 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/member-invitations/:id/revoke": {
     body: { reasonCode: "no_longer_needed" },
   },
+  // L4G 05: the agent's conversations, the logged read of one channel and the agent's message
+  "GET /v1/bo/conversations": {},
+  "GET /v1/bo/conversations/:id": {},
+  "GET /v1/bo/conversations/:id/activity": {},
+  "POST /v1/bo/conversations/:id/reads": {
+    body: {
+      channel: "common",
+      surface: "backoffice_conversations",
+      readSessionId: NIL,
+      reason: "controle_qualite",
+    },
+  },
+  "POST /v1/bo/conversations/:id/messages": {
+    body: { channel: "common", body: "T14 inventory", idempotencyKey: NIL },
+  },
 };
 
 let database: ApiDatabase;
@@ -990,6 +1005,23 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     "POST /v1/bo/member-invitations/:id/revoke": async () => [
       { who: otherAgent, id: await memberInvitation() },
     ],
+    // L4G 05: any agent reads the frame of any thread (modele §2) and a non-participant reads it by a reason, so
+    // no thread is "another's"; an id of an object that is not a conversation (an introduction) answers like an
+    // unknown one, on every route.
+    ...Object.fromEntries(
+      [
+        "GET /v1/bo/conversations/:id",
+        "GET /v1/bo/conversations/:id/activity",
+        "POST /v1/bo/conversations/:id/reads",
+        "POST /v1/bo/conversations/:id/messages",
+      ].map((route) => [
+        route,
+        async () => [
+          { who: agent, id: await heldIntroduction() },
+          { who: admin, id: await heldIntroduction() },
+        ],
+      ]),
+    ),
   };
 
   /**

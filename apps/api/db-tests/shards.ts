@@ -130,6 +130,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // L4G-04: the reading log, X4, AL13, X3 and the archive (rolled-back transactions, 9 cases,
     // about 1 s locally; X3 resets pg_stat_statements, files run one after the other)
     "db-tests/l4g-supervision.test.ts",
+    // L4G-05: the agent's conversation routes (committed fixtures, 12 cases), in shard 1 with the
+    // other L4 files
+    "db-tests/agent-conversation-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
     "db-tests/rud-queue-overview-route.test.ts",

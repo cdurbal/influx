@@ -31,6 +31,7 @@ import { registerVerificationRoutes } from "./domains/verification/routes.ts";
 import { registerBrandVerificationRoutes } from "./domains/verification/brand-routes.ts";
 import { registerVerificationBadgesRoutes } from "./domains/backoffice/verification-badges-routes.ts";
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
+import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
 import { registerVerificationRegistryRoutes } from "./domains/backoffice/verification-registry-routes.ts";
 import { registerCampaignRoutes } from "./domains/campaigns/routes.ts";
 import { registerCreatorSearchRoutes } from "./domains/search/creator-search/routes.ts";
@@ -802,6 +803,12 @@ export function buildServer(
   // administrator confirms (docs/mvp/08 RG73 to RG76; jalon L2F commit 13).
   registerVerificationBadgesRoutes(app, { database });
   registerVerificationOpeningRoutes(app, { database });
+
+  // The agent's conversations: list, frame, activity, the logged read of one channel, sending (L4G 05).
+  registerAgentConversationRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+  });
 
   // Browser errors of the connected spaces (D60, 02 §20.5).
   registerOpsRoutes(app, {
