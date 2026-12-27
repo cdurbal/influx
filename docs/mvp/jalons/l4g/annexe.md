@@ -41,3 +41,72 @@ Planchers : T1, T14, T16, T18 et T19 restent verts ; `t1-anonymisation` reçoit 
 - **Risque** : retirer un droit lu par un écran existant casse le backoffice ; 01 le vérifie avant le `REVOKE`.
 
 ## Revue
+
+UX (ligne U) : `l4g/ux.md` ; J1 à J5 soldés par `fix-1` (validé par le fondateur).
+
+### L4GR — `testeur` et `expert-cybersecurite`, ligne R (2026-12-27), plage `a0092df5..78c657ce`
+`testeur` : non prêt à clore ; 1 bloquant, 1 jalon, 4 avant production, 3 plus tard. `expert-cybersecurite` :
+0 bloquant, 0 jalon, 3 avant production, 6 plus tard ; `main` et `staging` : rien ne bloque ; `production` autorisée
+sous L4GS-1 à L4GS-3, C2 et C3 (P8). Correctifs : `fix-2` (L4GT-1) et `fix-3` (L4GT-2, avec L4GT-7), à valider par le
+fondateur ; le reste au reliquat (`21` §8, à la clôture).
+Contrôles tenus (sécurité) : I-4 de 0435 à 0438 (propriétaires NOLOGIN, NOINHERIT, sans BYPASSRLS ;
+`SECURITY DEFINER` à `search_path` vide ; aucune exécution `PUBLIC`) ; A10 et X1 ; journal écrit avant la première
+ligne servie, append-only ; T5.6, T5.7 ; D47, RG54, RG133 ; D46, D78 ; T14, T15 ; l'avis P8 tient.
+- L4GT-1 · **bloquant** · `fix-2` : `pnpm test:unit` rouge depuis L4G (`c331eb95`, ligne 07).
+  `apps/api/tests/brevo-guard.test.ts` l. 62-64 : la regex `BREVO_PATH` (l. 22) compte `conversations` parmi les
+  segments de l'API Brevo ; `BACKOFFICE_PAGE_MODELS` de `packages/contracts/src/route-models.ts` (l. 384-387) a reçu
+  quatre chemins d'écran (`/conversations`, `/conversations/:id`, `/conversations/:id/createur`,
+  `/conversations/:id/marque`), atteignables depuis `main.ts` et pris pour des appels Brevo. Les notes des lignes 10
+  et 11 (« brevo-guard » préexistant) sont fausses. Correctif : retirer l'inventaire des pages front du balayage, ou
+  ne tester que les chaînes passées à `fetch` ; un cas témoin prouve que `/conversations` reste trouvé dans un
+  fichier qui appelle Brevo ; la route d'écran n'est pas renommée.
+- L4GT-2 · **jalon** · `fix-3` : (a) traçabilité : CA29, CA30, CA31, CA32, CA60, CA67, CA75 ne sont nommés dans
+  aucun test L4G. Ils sont couverts sous d'autres noms (CA29 : T5.1, L4G-T1 ; CA30, CA31 : T5.3 ; CA32 : T5.4 ;
+  CA60 : L4G-E1 ; CA75 : `l4g-agent-conversations.test.ts` l. 1038, L4G-T2), sauf CA67, couvert à moitié : aucun cas
+  « message dans un aparté, puis ajout de l'agent B ; B lit l'aparté, reçoit le message antérieur, une ligne de
+  journal porte ce canal ». Correctif : un tableau CA → identifiant pour la case « CA28 à CA34, CA60, CA67, CA68,
+  CA75 » du critère de fin, et ce cas (`l4g-thread-gestures.test.ts` ou `l4g-agent-read.test.ts`). (b) archivage à
+  90 jours exacts : `l4g-supervision.test.ts` l. 880-985 n'essaie que 91 et 60 jours ; l'opérateur
+  `closed_at <= now() - make_interval(days => v_days)` (0438 l. 826) n'est épinglé par aucun cas. Correctif : un fil
+  fermé à exactement 90 jours (archivé) et un à 90 jours moins une minute (attend).
+- L4GT-3 · avant production : budgets e2e à l'horloge murale (`backoffice-conversations.spec.ts` l. 171, 347-348,
+  572 ; `backoffice-conversation-journey.spec.ts` l. 367), instables sur runner lent ; n'asserter en CI que le plafond
+  de 20 s.
+- L4GT-4 · avant production : RG61, fenêtre exacte (23 h 59 et 24 h 01) et « distinctes » (40 conversations lues
+  trois fois ne lèvent pas AL13) non épinglées (`l4g-supervision.test.ts` l. 641).
+- L4GT-5 · avant production : la CI n'a tourné sur aucun commit du jalon ; éclats sous 7 min 30 non prouvés, à
+  vérifier au premier run qui suit le push de clôture.
+- L4GT-6 · avant production : T5.1 ne regarde que les fonctions portant `body` dans `proargnames` et une liste
+  `SEALED` écrite en dur (`l4g-agent-read.test.ts` l. 51, 450) ; préférer un test générique par le catalogue.
+- L4GT-7 · plus tard, soldé par `fix-3` : plancher `reading-log-view` à 9 dans `apps/backoffice/tests/case-floors.ts`
+  pour 11 cas.
+- L4GT-8 · plus tard : le détecteur SQL de X2 ne voit ni les corps `as '…'` ni les identifiants entre guillemets.
+- L4GT-9 · plus tard : T19 d) ne compare pas le refus d'un membre qui demande l'aparté de l'autre partie.
+- L4GS-1 · avant production : sans ADMIN OPTION de `postgres` sur `pg_monitor` (0438 l. 194-207), X3 répond
+  `unavailable` en permanence sur l'hébergé ; après le push de clôture, vérifier l'absence du NOTICE « holds no ADMIN
+  OPTION » au journal de migration de la CI, et que le premier rapport nocturne de `staging` est `ok` (relevé par le
+  fondateur).
+- L4GS-2 · avant production : le détecteur de lecture directe de X3 (0438 l. 721-722) est ancré sur `select`, `with`,
+  `copy` et sur `messaging.messages` qualifié ; lui échappent `TABLE messaging.messages`, `EXPLAIN ANALYZE`,
+  `DECLARE CURSOR`, `INSERT … SELECT`, `CREATE TABLE AS`, le nom non qualifié et les blocs `DO`. Correctif : retirer
+  l'ancrage sur le verbe, compter toute instruction de premier niveau qui nomme `messages` sauf `INSERT … VALUES`,
+  documenter le reste au runbook.
+- L4GS-3 · avant production : les conditions C1 à C3 de P8 (`jalons/lot4-plan.md` l. 17 : C1 X3 et AL74 actifs ;
+  C2 accès Supabase et Railway de production limités à deux personnes nommées sous MFA ; C3 CGU du juriste) manquent
+  au §8 de `21`, et C2 n'est écrite dans aucun runbook ; les reporter mot pour mot au reliquat comme porte
+  `production`.
+- L4GS-4 · plus tard : `stats_dealloc` non pris dans l'issue de X3 (0438 l. 735-745).
+- L4GS-5 · plus tard : un agent ajouté, ou un administrateur qui s'ajoute, lit ensuite en participant, hors des
+  colonnes de X4 (0437 l. 602-668) ; colonne d'ajouts à prévoir.
+- L4GS-6 · plus tard : `before` accepte 19 chiffres au-delà du bigint maximal, réponse 500
+  (`packages/contracts/src/backoffice-conversations.ts` l. 309-312).
+- L4GS-7 · plus tard : cadre et activité, non journalisés, donnent la date du dernier message de chaque aparté
+  (0436 l. 535-686 ; choix de `l4g/modele.md` §2, D132).
+- L4GS-8 · plus tard : `surface` et `read_session_id` fournis par le client (0435 l. 457-465).
+- L4GS-9 · plus tard : rétention de trois ans sans purge, AL13 jamais poussée (0435 l. 146-205) ; e-mail au Lot 5,
+  purge au Lot 6.
+- I-4 · clôture, commit séparé : `security-reviewed: 2026-12-27 covers e406702f e4b15ee1 d395cb47 561bc4b9 8af3830a
+  a75912cb c331eb95 db36ca52 daeda026 f3086bc8 37f330ac 78c657ce` (vérifiés par `git rev-parse`) ; `fix-2` et
+  `fix-3`, tests et documentation seuls, n'y entrent pas.
+- Reliquat (`21` §8, clôture) : L4GT-3 à 6, L4GT-8, L4GT-9, L4GS-1 à 9 (L4GS-3 : C1 à C3 mot pour mot), une ligne
+  chacun ; L4GT-7 soldé par `fix-3`.
