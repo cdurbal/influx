@@ -17,6 +17,6 @@
 | U | U.md | ux | sonnet | high | expert-ux | fait | J1 à J5 repris par fix-1 (validé fondateur) |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | J1-J5: context at bo-wide only, flex-col thread, scroll plan, announce, padlock and 2px aparté frame; e2e 1024/1280/1440 green |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 1 bloquant (L4GT-1 fix-2), 1 jalon (L4GT-2 fix-3, L4GT-7), sécurité 0/0 ; 15 au reliquat ; I-4 0435-0438 : attestation à la clôture |
-| fix-2 | fix-2.md | fix | sonnet | high | testeur | à valider | L4GT-1 (bloquant) : brevo-guard rouge depuis c331eb95, chemins d'écran de route-models.ts |
-| fix-3 | fix-3.md | fix | sonnet | high | testeur | à valider | L4GT-2 (jalon) : table CA → test, CA67 agent ajouté, archivage à 90 j exacts ; plancher reading-log-view 11 (L4GT-7) |
+| fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | Brevo guard drops *_PAGE_MODELS only; witness keeps /conversations in a Brevo-calling source; BREVO_PATH unchanged; floor 3 to 4 |
+| fix-3 | fix-3.md | fix | sonnet | high | testeur | à faire | accord fondateur : valider tout |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

@@ -20,7 +20,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/badge-notice-email.test.ts": 12,
   "tests/brand-decision-email.test.ts": 23,
   "tests/brevo-connector.test.ts": 143,
-  "tests/brevo-guard.test.ts": 3,
+  "tests/brevo-guard.test.ts": 4,
   "tests/brevo-transactional.test.ts": 18,
   "tests/brevo-webhook.test.ts": 53,
   "tests/campaign-decision-email.test.ts": 61,
