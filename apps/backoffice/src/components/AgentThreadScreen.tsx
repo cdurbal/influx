@@ -49,6 +49,7 @@ import {
   tabsOf,
   type MessageChannel,
 } from "./agent-thread-view";
+import { parseMessageAnchor, type MessageAnchor } from "./message-anchor-view";
 import {
   readAgentConversationActivity,
   readAgentConversationFrame,
@@ -286,7 +287,19 @@ function ThreadSpaces({
   const me = useMe();
   const announce = useAnnouncer();
   const panelId = useId();
-  const [opened, setOpened] = useState<MessageChannel | null>(initialSpace);
+  // The message the address names (`#message-<id>`): the space it opens on is the one of the address, or « À trois ». The
+  // hash survives the door of the reason (it is still in the address when this body mounts, after the frame is read).
+  const [anchor] = useState<MessageAnchor | null>(() =>
+    typeof window === "undefined"
+      ? null
+      : parseMessageAnchor(window.location.hash),
+  );
+  const [anchorSpace] = useState<MessageChannel | null>(() =>
+    anchor === null ? null : (initialSpace ?? "common"),
+  );
+  const [opened, setOpened] = useState<MessageChannel | null>(
+    initialSpace ?? anchorSpace,
+  );
   const readActivity = useCallback(
     () => readAgentConversationActivity(frame.conversationId),
     [frame.conversationId],
@@ -356,6 +369,7 @@ function ThreadSpaces({
         viewerName={me.displayName}
         panelId={panelId}
         access={access}
+        anchor={space === anchorSpace ? anchor : null}
         onRefused={onRefused}
         composer={
           availability.open ? (

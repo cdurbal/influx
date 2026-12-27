@@ -6811,7 +6811,13 @@ export const messages = {
   detectionsQueue: {
     lead: "Les coordonnées repérées à l’envoi dans les messages des marques et des créateurs. Celles envoyées malgré l’avertissement viennent d’abord. Classez chacune : légitime, suspicion de contournement ou faux positif. Le texte du message se lit dans le fil, à la ligne « Coordonnées détectées » sous le message ; jamais ici.",
     tableLabel: "Détections à classer",
+    /** The link of the column « Fil » when the thread has no reference, and its name for a screen reader. */
+    openThread: "Ouvrir le fil",
+    openThreadOf: (reference: string) =>
+      `Ouvrir le fil ${reference}, au message concerné`,
+    noThread: "Fil introuvable",
     columns: {
+      thread: "Fil",
       type: "Type",
       position: "Position",
       warning: "Avertissement",
@@ -6857,6 +6863,13 @@ export const messages = {
       party_block: "Un blocage",
       chain_check: "Une vérification de la chaîne",
     } as Readonly<Record<string, string>>,
+    /** What an alert is about, before the reference of its thread (« Blocage · MER-… »; L4HU-J1). */
+    messageSubject: "Message",
+    reportSubject: "Signalement",
+    blockSubject: "Blocage",
+    chainSubject: "Chaîne d’audit",
+    /** The accessible name of the link of a subject: where it opens. */
+    openSubject: (words: string) => `Ouvrir le fil : ${words}`,
     acknowledged: (date: string) => `Prise en compte le ${date}`,
     byDecision: {
       AL9: "Se ferme au classement de la dernière détection du message.",
@@ -6957,6 +6970,11 @@ export const messages = {
     earlier: "Messages plus anciens",
     earlierBusy: "Chargement…",
     messagesLabel: (space: string) => `Messages, ${space}`,
+    /** The words on the message a report names (fix-2 L4HU-J2), and the sentence when it is not in the space opened. */
+    reportedMessage: "Message signalé",
+    anchorMissing:
+      "Le message visé n’est pas dans cet espace. Il se trouve peut-être dans un autre espace du fil.",
+    anchorSearching: "Recherche du message visé dans les messages antérieurs.",
     bubble: {
       self: "Vous",
       roleAgent: "INFLUXX",

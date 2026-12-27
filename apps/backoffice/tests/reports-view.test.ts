@@ -32,6 +32,7 @@ import {
   targetWords,
   threadAddressOf,
 } from "../src/components/reports-view";
+import { parseMessageAnchor } from "../src/components/message-anchor-view";
 import { messages } from "../src/messages/fr";
 
 const ID = "7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22";
@@ -167,9 +168,23 @@ describe("L4H-09: the list of queue 10", () => {
     ).not.toEqual(
       expect.arrayContaining(["authorId", "author", "email", "phone"]),
     );
-    expect(threadAddressOf({ conversationId: THREAD })).toBe(
+    expect(threadAddressOf({ conversationId: THREAD, messageId: null })).toBe(
       `/conversations/${THREAD}`,
     );
+  });
+
+  it("ends the address of a report on a message with that message, and leaves a report on a thread without anchor (L4HU-J2)", () => {
+    expect(threadAddressOf({ conversationId: THREAD, messageId: ID })).toBe(
+      `/conversations/${THREAD}#reported-message-${ID}`,
+    );
+    expect(
+      parseMessageAnchor(
+        new URL(
+          threadAddressOf({ conversationId: THREAD, messageId: ID }),
+          "https://x.test",
+        ).hash,
+      ),
+    ).toEqual({ messageId: ID, origin: "report" });
   });
 });
 

@@ -4,7 +4,7 @@
 // it, the notice « Lecture enregistrée », the messages in plain text with their author and their role written on each, the
 // older ones on request. The component is keyed by its channel: a space the agent has not opened is never read. The
 // reader's own messages are on the right. Every text is a text node (never markup), its line breaks kept by the style.
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import {
@@ -37,6 +37,11 @@ import {
   type MessageChannel,
 } from "./agent-thread-view";
 import { MessageDetections } from "./ContactDetections";
+import {
+  anchorLabelOf,
+  messageDomId,
+  type MessageAnchor,
+} from "./message-anchor-view";
 import { detectableIds } from "./contact-detections-view";
 import { reasonShortOf, type ReadAccess } from "./reading-gate-view";
 import { useMe } from "./Shell";
@@ -45,7 +50,10 @@ import { EmptyState } from "./ui/EmptyState";
 import { LockIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
 import { Skeleton } from "./ui/Skeleton";
+import { StatusBadge } from "./ui/StatusBadge";
+import { TriangleAlertIcon } from "./ui/icons";
 import { useAgentChannel } from "./use-agent-channel";
+import { useMessageAnchor } from "./use-message-anchor";
 import { useMessageDetections } from "./use-message-detections";
 import { useThreadScroll } from "./use-thread-scroll";
 
@@ -69,6 +77,7 @@ export function AgentThreadChannel({
   viewerName,
   panelId,
   access,
+  anchor,
   onRefused,
   composer,
 }: {
@@ -80,6 +89,8 @@ export function AgentThreadChannel({
   panelId: string;
   /** The reason of a reader who does not take part; null for a participant. */
   access: ReadAccess | null;
+  /** The message the address names in THIS space, or null: the thread then opens on its foot (fix-2). */
+  anchor: MessageAnchor | null;
   /** The base did not accept that reason: nothing was read, the screen shows the door again. */
   onRefused: () => void;
   /** The writing zone of this space, or the sentence that says writing is closed; drawn after the messages. */
@@ -96,6 +107,21 @@ export function AgentThreadChannel({
   const { scroller, news, onScroll, toBottom } = useThreadScroll(
     state.phase === "ready" ? state.held.messages : NO_HELD,
   );
+  // the message an address names: older pages are read, by the reading that exists, until it is held (fix-2)
+  const heldMessages = state.phase === "ready" ? state.held.messages : NO_HELD;
+  const heldIds = useMemo(
+    () => heldMessages.map((message) => message.messageId),
+    [heldMessages],
+  );
+  const anchorStatus = useMessageAnchor({
+    anchor,
+    ready: state.phase === "ready",
+    heldIds,
+    mayHaveEarlier: state.phase === "ready" && state.held.mayHaveEarlier,
+    earlierBusy,
+    loadEarlier,
+  });
+  const anchorLabel = anchorLabelOf(anchor);
   // « Coordonnées détectées » under the messages (L4H-10): asked for the member messages the reader may read the
   // detections of, once each; an agent's message only for an administrator (12 RG49)
   const me = useMe();
@@ -135,6 +161,14 @@ export function AgentThreadChannel({
           )}
         </Notice>
         {band === null ? null : <Notice tone={band.tone}>{band.text}</Notice>}
+        {anchorStatus === "missing" ? (
+          <Notice tone="warning">{t.anchorMissing}</Notice>
+        ) : null}
+        {anchorStatus === "searching" ? (
+          <p role="status" className={EMPTY_SPACE_CLASSES}>
+            {t.anchorSearching}
+          </p>
+        ) : null}
         {state.held.mayHaveEarlier ? (
           <Button
             variant="secondary"
@@ -178,14 +212,27 @@ export function AgentThreadChannel({
                     </p>
                   );
                 }
+                const targeted =
+                  anchor !== null && anchor.messageId === entry.key;
                 return (
-                  <div key={entry.key} className={bubbleClasses(entry.side)}>
+                  <div
+                    key={entry.key}
+                    id={messageDomId(entry.key)}
+                    tabIndex={targeted ? -1 : undefined}
+                    data-message-targeted={targeted ? anchor.origin : undefined}
+                    className={bubbleClasses(entry.side, targeted)}
+                  >
                     <p className={BUBBLE_HEAD_CLASSES}>
                       <span className={BUBBLE_AUTHOR_CLASSES}>
                         {entry.author}
                       </span>
                       <span className={BUBBLE_ROLE_CLASSES}>{entry.role}</span>
                       <span className={BUBBLE_TIME_CLASSES}>{entry.time}</span>
+                      {targeted && anchorLabel !== null ? (
+                        <StatusBadge tone="warning" icon={TriangleAlertIcon}>
+                          {anchorLabel}
+                        </StatusBadge>
+                      ) : null}
                     </p>
                     <p className={BUBBLE_BODY_CLASSES}>{entry.body}</p>
                     <MessageDetections

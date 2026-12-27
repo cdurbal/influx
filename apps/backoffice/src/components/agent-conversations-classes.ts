@@ -210,14 +210,20 @@ export const DAY_CLASSES =
 export const SYSTEM_CLASSES =
   "self-center text-center text-xs text-text-secondary break-words";
 
-/** A bubble: the reader's on the right, the others on the left; its author and role are written above its text. */
-export function bubbleClasses(side: "self" | "other"): string {
+/**
+ * A bubble: the reader's on the right, the others on the left; its author and role are written above its text. The
+ * message an address names (`marked`) takes a thick warning edge: the words that go with it are written, never the edge alone.
+ */
+export function bubbleClasses(side: "self" | "other", marked = false): string {
   return cn(
     "flex w-fit max-w-4/5 min-w-0 flex-col gap-1 rounded-md p-3",
-    "border-(length:--border-width-thin)",
-    side === "self"
-      ? "self-end border-brand-subtle-border bg-brand-subtle-bg"
-      : "self-start border-border-default bg-surface-raised",
+    marked
+      ? "border-(length:--border-width-thick) border-feedback-warning-border"
+      : "border-(length:--border-width-thin)",
+    side === "self" ? "self-end" : "self-start",
+    !marked && side === "self" && "border-brand-subtle-border",
+    !marked && side === "other" && "border-border-default",
+    side === "self" ? "bg-brand-subtle-bg" : "bg-surface-raised",
   );
 }
 

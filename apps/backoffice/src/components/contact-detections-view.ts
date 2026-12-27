@@ -9,6 +9,7 @@
 // door answered. A detection is never told to the author nor to the reader of the message (RG50). The words are French
 // alone (D36). No amount, no rate (D48, D78).
 import type { AgentThreadMessage } from "@influx/contracts/backoffice-conversations";
+import type { MessageChannel } from "@influx/contracts/conversations";
 import {
   ALERT_CLOSURE_REASON_CODES,
   DETECTION_REVIEW_OUTCOMES,
@@ -19,6 +20,8 @@ import {
   type EventAlertRow,
 } from "@influx/contracts/backoffice-safety";
 import { messages } from "@/messages/fr";
+import { threadHref } from "./agent-conversations-view";
+import { anchoredHref } from "./message-anchor-view";
 import { plainText } from "./team-selection-view";
 
 const t = messages.contactDetections;
@@ -161,17 +164,75 @@ export function detectionMessagesOf(
   return { ids: unique.slice(0, max), capped: unique.length > max };
 }
 
-/** One line of the list of the detections to classify: the detection and the message it belongs to. */
-export type DetectionListRow = DetectionRow & { messageId: string };
+/** Where a message is, by identifiers alone (RG70): the thread, its reference (MER-…) and the space of the message. */
+export type MessagePlace = {
+  conversationId: string;
+  introductionReference: string | null;
+  channel: MessageChannel;
+};
+
+/** The thread of a detection as the list shows it: the reference as the link text, the address anchored on the message. */
+export type DetectionThread = { reference: string | null; href: string };
+
+/** One line of the list of the detections to classify: the detection, the message it belongs to and the thread it is in. */
+export type DetectionListRow = DetectionRow & {
+  messageId: string;
+  thread: DetectionThread | null;
+};
+
+/** The place of the message of each open AL9 (a message the alerts do not place has none: its line has no link). */
+export function messagePlacesOf(
+  alerts: readonly EventAlertRow[],
+): Record<string, MessagePlace> {
+  const places: Record<string, MessagePlace> = {};
+  for (const alert of alerts) {
+    if (
+      alert.alertCode === "AL9" &&
+      alert.subjectType === "message" &&
+      alert.conversationId !== null
+    ) {
+      places[alert.subjectId] = {
+        conversationId: alert.conversationId,
+        introductionReference: alert.introductionReference,
+        channel: alert.messageChannel ?? "common",
+      };
+    }
+  }
+  return places;
+}
+
+/** The thread of a message and its address, ending on the message in the space it was written in (L4HU-B1). */
+export function detectionThreadOf(
+  messageId: string,
+  places: Readonly<Record<string, MessagePlace>>,
+): DetectionThread | null {
+  const place = places[messageId];
+  if (place === undefined) {
+    return null;
+  }
+  return {
+    reference:
+      place.introductionReference === null
+        ? null
+        : plainText(place.introductionReference),
+    href: anchoredHref(
+      threadHref(place.conversationId, place.channel),
+      messageId,
+      "detection",
+    ),
+  };
+}
 
 /** The detections still to classify of every message read, the ones sent despite the warning first. */
 export function listRowsOf(
   reads: readonly { messageId: string; detections: readonly DetectionRow[] }[],
+  places: Readonly<Record<string, MessagePlace>> = {},
 ): DetectionListRow[] {
   const rows = reads.flatMap((read) =>
     toClassify(read.detections).map((row) => ({
       ...row,
       messageId: read.messageId,
+      thread: detectionThreadOf(read.messageId, places),
     })),
   );
   return rows.sort((left, right) => {
@@ -250,10 +311,56 @@ export const CLOSURE_OPTIONS = ALERT_CLOSURE_REASON_CODES.map((code) => ({
   label: closureReasonWords(code),
 }));
 
-/** The identifier of an alert is shown as its short form, enough to tell two apart on a screen reader's list. */
-export function subjectShort(subjectId: string): string {
-  const clean = plainText(subjectId);
-  return clean.length > 8 ? clean.slice(0, 8) : clean;
+/**
+ * What an alert is about, in words and, when it has one, the thread it opens (L4HU-J1): identifiers served by the door,
+ * never a content (RG70) and never a truncated identifier. AL9 opens the message in its space, AL75 the common thread
+ * of the pair; AL11 and AL36 name their subject and open nothing here (the decision screen, or no thread).
+ */
+export function alertSubjectOf(
+  row: Pick<
+    EventAlertRow,
+    | "alertCode"
+    | "subjectType"
+    | "subjectId"
+    | "conversationId"
+    | "introductionReference"
+    | "messageChannel"
+  >,
+): { text: string; href: string | null } {
+  const reference =
+    row.introductionReference === null
+      ? null
+      : plainText(row.introductionReference);
+  const named = (words: string) =>
+    reference === null ? words : `${words} · ${reference}`;
+  switch (row.subjectType) {
+    case "chain_check":
+      return { text: a.chainSubject, href: null };
+    case "party_block":
+      return {
+        text: named(a.blockSubject),
+        href:
+          row.conversationId === null
+            ? null
+            : threadHref(row.conversationId, row.messageChannel ?? "common"),
+      };
+    case "message":
+      return {
+        text: named(a.messageSubject),
+        href:
+          row.conversationId === null
+            ? null
+            : anchoredHref(
+                threadHref(row.conversationId, row.messageChannel ?? "common"),
+                row.subjectId,
+                "detection",
+              ),
+      };
+    case "report":
+      return { text: named(a.reportSubject), href: null };
+    default:
+      return { text: subjectWords(row.subjectType), href: null };
+  }
 }
 
 export type ClosureProblem = { field: "reason" | "comment"; text: string };

@@ -6,6 +6,7 @@
 // person who wrote it nor who reads it. The three issues of RG50 are on the line; the last one of a message closes
 // its AL9. The message itself is read in the thread, under which the same lines stand. It only draws: apps/api says
 // which messages the session reads, the database refuses the rest.
+import Link from "next/link";
 import { useState } from "react";
 import { messages } from "@/messages/fr";
 import { ReviewButtons } from "./ContactDetections";
@@ -33,6 +34,7 @@ import { formatDateTime } from "./view-model";
 const t = messages.detectionsQueue;
 
 const COLUMNS = [
+  { id: "thread", label: t.columns.thread },
   { id: "type", label: t.columns.type },
   { id: "position", label: t.columns.position },
   { id: "warning", label: t.columns.warning },
@@ -113,6 +115,25 @@ export function DetectionsQueueScreen() {
                 tone: row.sentDespiteWarning ? "warning" : undefined,
                 attributes: { "data-detection-row": row.type },
                 cells: [
+                  row.thread === null ? (
+                    <span key="thread" className="text-text-secondary">
+                      {t.noThread}
+                    </span>
+                  ) : (
+                    <Link
+                      key="thread"
+                      href={row.thread.href}
+                      data-detection-thread=""
+                      aria-label={
+                        row.thread.reference === null
+                          ? undefined
+                          : t.openThreadOf(row.thread.reference)
+                      }
+                      className="text-sm font-semibold text-text-primary underline"
+                    >
+                      {row.thread.reference ?? t.openThread}
+                    </Link>
+                  ),
                   typeWords(row.type),
                   positionWords(row),
                   warningWords(row),

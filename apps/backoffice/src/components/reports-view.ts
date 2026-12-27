@@ -19,6 +19,7 @@ import { REPORT_REASON_CODES } from "@influx/contracts/conversations";
 import { messages } from "@/messages/fr";
 import type { ClaimedView } from "./claimed-entry-view";
 import { threadHref } from "./agent-conversations-view";
+import { anchoredHref } from "./message-anchor-view";
 import type { QueueFigures } from "./queue-view-model";
 import { plainText } from "./team-selection-view";
 import type { Checked } from "./verification-decision-view";
@@ -150,11 +151,19 @@ export function targetWords(row: Pick<ReportRow, "messageId">): string {
   return row.messageId === null ? t.targetThread : t.targetMessage;
 }
 
-/** The thread of the report: the opening of an agent in three spaces, whose read is journaled (12 RG58). */
+/**
+ * The thread of the report: the opening of an agent in three spaces, whose read is journaled (12 RG58). A report on a
+ * message ends on that message (`#reported-message-<id>`: the thread scrolls to it and says « Message signalé »,
+ * L4HU-J2); a report on the whole thread has no anchor.
+ */
 export function threadAddressOf(
-  row: Pick<ReportRow, "conversationId">,
+  row: Pick<ReportRow, "conversationId" | "messageId">,
 ): string {
-  return threadHref(row.conversationId, "common");
+  return anchoredHref(
+    threadHref(row.conversationId, "common"),
+    row.messageId,
+    "report",
+  );
 }
 
 /** The first column of a row: the reference of the thread, then what is reported. */

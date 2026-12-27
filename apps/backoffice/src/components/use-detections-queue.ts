@@ -12,6 +12,7 @@ import { readEventAlerts, readMessageDetections } from "./backoffice-api";
 import {
   detectionMessagesOf,
   listRowsOf,
+  messagePlacesOf,
   type DetectionListRow,
 } from "./contact-detections-view";
 import { DETECTION_READ_PARALLEL } from "./use-message-detections";
@@ -57,6 +58,7 @@ export function useDetectionsQueue(): {
         return;
       }
       const { ids, capped } = detectionMessagesOf(alerts.data.items);
+      const places = messagePlacesOf(alerts.data.items);
       const reads: {
         messageId: string;
         detections: readonly DetectionRow[];
@@ -91,7 +93,12 @@ export function useDetectionsQueue(): {
         router.replace("/");
         return;
       }
-      setQueue({ phase: "ready", rows: listRowsOf(reads), unreadable, capped });
+      setQueue({
+        phase: "ready",
+        rows: listRowsOf(reads, places),
+        unreadable,
+        capped,
+      });
     })();
     return () => {
       live = false;

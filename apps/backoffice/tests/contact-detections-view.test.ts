@@ -15,6 +15,7 @@ import {
   REVIEW_OPTIONS,
   alertClosedWords,
   alertDecisionLink,
+  alertSubjectOf,
   alertTitle,
   closureCheck,
   closureFailureWords,
@@ -24,6 +25,7 @@ import {
   detectionMessagesOf,
   failureWords,
   listRowsOf,
+  messagePlacesOf,
   positionWords,
   reviewedRow,
   reviewedWords,
@@ -185,6 +187,121 @@ describe("L4H-10: the order and the list (RG47)", () => {
     const read = detectionMessagesOf(many);
     expect(read.ids).toHaveLength(DETECTION_MESSAGES_MAX);
     expect(read.capped).toBe(true);
+  });
+});
+
+describe("L4HU-B1: the list names the thread of each detection", () => {
+  const THREAD = "5c3a8d20-7b11-4e6f-9a02-1d4c6b8e0f33";
+
+  it("reads the place of each open AL9 from its identifiers: thread, reference and space", () => {
+    const placed = alert({
+      conversationId: THREAD,
+      introductionReference: "MER-2026-0042",
+      messageChannel: "advertiser_private",
+    });
+    const unplaced = alert();
+    const report = alert({
+      alertCode: "AL11",
+      subjectType: "report",
+      conversationId: THREAD,
+    });
+    expect(messagePlacesOf([placed, unplaced, report])).toEqual({
+      [placed.subjectId]: {
+        conversationId: THREAD,
+        introductionReference: "MER-2026-0042",
+        channel: "advertiser_private",
+      },
+    });
+  });
+
+  it("gives each line the reference and the address ending on its message, in the space it was written in", () => {
+    const first = detection({ sentDespiteWarning: true });
+    const second = detection();
+    const message = "11111111-0000-4000-8000-000000000001";
+    const lone = "11111111-0000-4000-8000-000000000002";
+    const rows = listRowsOf(
+      [
+        { messageId: message, detections: [first, second] },
+        { messageId: lone, detections: [detection()] },
+      ],
+      {
+        [message]: {
+          conversationId: THREAD,
+          introductionReference: "MER-2026-0042",
+          channel: "creator_private",
+        },
+      },
+    );
+    const placed = rows.filter((row) => row.messageId === message);
+    expect(placed).toHaveLength(2);
+    // the order of the line is unchanged: the one sent despite the warning stays first
+    expect(placed[0]?.id).toBe(first.id);
+    for (const row of placed) {
+      expect(row.thread).toEqual({
+        reference: "MER-2026-0042",
+        href: `/conversations/${THREAD}/createur#message-${message}`,
+      });
+    }
+    expect(rows.find((row) => row.messageId === lone)?.thread).toBeNull();
+  });
+});
+
+describe("L4HU-J1: an alert names its subject and opens the thread", () => {
+  const THREAD = "5c3a8d20-7b11-4e6f-9a02-1d4c6b8e0f33";
+  const BLOCK = "a1b2c3d4-0000-4000-8000-000000000009";
+
+  it("says « Blocage · MER-… » for AL75, linked to the common thread, with no truncated identifier", () => {
+    const subject = alertSubjectOf(
+      alert({
+        alertCode: "AL75",
+        subjectType: "party_block",
+        subjectId: BLOCK,
+        closedByDecisionOnly: false,
+        conversationId: THREAD,
+        introductionReference: "MER-2026-0042",
+        messageChannel: "common",
+      }),
+    );
+    expect(subject).toEqual({
+      text: "Blocage · MER-2026-0042",
+      href: `/conversations/${THREAD}`,
+    });
+    expect(subject.text).not.toContain("a1b2c3d4");
+  });
+
+  it("says « Chaîne d’audit » for AL36 and links nothing; a block without thread links nothing either", () => {
+    expect(
+      alertSubjectOf(
+        alert({
+          alertCode: "AL36",
+          subjectType: "chain_check",
+          subjectId: "42",
+          closedByDecisionOnly: false,
+        }),
+      ),
+    ).toEqual({ text: "Chaîne d’audit", href: null });
+    expect(
+      alertSubjectOf(
+        alert({
+          alertCode: "AL75",
+          subjectType: "party_block",
+          subjectId: BLOCK,
+          closedByDecisionOnly: false,
+        }),
+      ),
+    ).toEqual({ text: "Blocage", href: null });
+  });
+
+  it("opens the message of an AL9 in its own space", () => {
+    const row = alert({
+      conversationId: THREAD,
+      introductionReference: "MER-2026-0042",
+      messageChannel: "advertiser_private",
+    });
+    expect(alertSubjectOf(row)).toEqual({
+      text: "Message · MER-2026-0042",
+      href: `/conversations/${THREAD}/marque#message-${row.subjectId}`,
+    });
   });
 });
 

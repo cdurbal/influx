@@ -21,12 +21,11 @@ import {
   CLOSURE_OPTIONS,
   alertByDecisionWords,
   alertDecisionLink,
+  alertSubjectOf,
   alertTitle,
   closureCheck,
   closureFailureWords,
   closureReasonWords,
-  subjectShort,
-  subjectWords,
   type ClosureProblem,
 } from "./contact-detections-view";
 import { ErrorNotice } from "./ErrorNotice";
@@ -224,6 +223,7 @@ export function EventAlertsScreen() {
           columns={COLUMNS}
           rows={load.items.map((alert) => {
             const link = alertDecisionLink(alert);
+            const subject = alertSubjectOf(alert);
             const heading = `${alert.alertCode} · ${alertTitle(alert.alertCode)}`;
             return {
               id: alert.id,
@@ -239,7 +239,21 @@ export function EventAlertsScreen() {
                     </span>
                   )}
                 </span>,
-                `${subjectWords(alert.subjectType)} (${subjectShort(alert.subjectId)})`,
+                subject.href === null ? (
+                  <span key="subject" data-alert-subject="">
+                    {subject.text}
+                  </span>
+                ) : (
+                  <Link
+                    key="subject"
+                    href={subject.href}
+                    data-alert-subject=""
+                    aria-label={t.openSubject(subject.text)}
+                    className="text-sm font-semibold text-text-primary underline"
+                  >
+                    {subject.text}
+                  </Link>
+                ),
                 <span key="at" className="tabular-nums">
                   {formatDateTime(alert.openedAt)}
                 </span>,
