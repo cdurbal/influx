@@ -213,6 +213,100 @@
       "titleCommon": "Who can read this conversation?",
       "titlePrivate": "Who can read this private exchange?",
       "close": "Close"
+    },
+    "warning": {
+      "title": "Before you send",
+      "intro": "Your message contains what looks like {kinds}.",
+      "types": {
+        "email": "an email address",
+        "phone": "a phone number",
+        "social_handle": "a social media handle",
+        "messaging_link": "a messaging link",
+        "iban": "bank details",
+        "url": "a link",
+        "other": "contact details"
+      },
+      "draftLabel": "Your draft, with the passages found highlighted",
+      "passageMark": "(passage found)",
+      "rule": "Conversations happen here. Outside INFLUXX, we can no longer support you or step in if something goes wrong.",
+      "amend": "Edit my message",
+      "sendAnyway": "Send anyway"
+    },
+    "safety": {
+      "heading": "A problem with this exchange?",
+      "cancel": "Cancel",
+      "close": "Close",
+      "required": "required",
+      "commentLabel": "Tell us in a few words",
+      "commentHelp": "Your INFLUXX sales contact reads this text; the other side does not.",
+      "reasonsLoading": "Loading the reasons…",
+      "reasonsFailed": "The reasons could not be loaded. Try again.",
+      "hintChoose": "Choose a reason to continue.",
+      "hintComment": "This reason needs a few words: write them to continue.",
+      "reports": {
+        "pending": "{count, plural, one {# report being reviewed} other {# reports being reviewed}}",
+        "handled": "{count, plural, one {# report handled} other {# reports handled}}"
+      },
+      "report": {
+        "open": "Report this conversation",
+        "openMessage": "Report",
+        "openMessageLabel": "Report this message from {author}",
+        "title": "Report this conversation",
+        "titleMessage": "Report this message",
+        "intro": "Tell us what is wrong. This conversation is supervised: an INFLUXX agent will review your report. The other side is not told about it.",
+        "legend": "Reason for the report",
+        "submit": "Send the report",
+        "done": "Your report has been received. This conversation is supervised: an INFLUXX agent will review it. The other side is not told about it."
+      },
+      "block": {
+        "open": "Block this exchange",
+        "title": "Block this exchange",
+        "intro": "If you block: neither you nor the other side will be able to write in the three-way conversation. You can still read it and write to INFLUXX in private. Your INFLUXX sales contact is told. The other side is not told your reason. You can lift the block.",
+        "legend": "Reason for the block",
+        "submit": "Block",
+        "done": "The exchange is blocked: writing is closed in the three-way conversation. Your INFLUXX sales contact is told."
+      },
+      "lift": {
+        "open": "Lift the block",
+        "title": "Lift the block",
+        "intro": "The block will be lifted: writing will be possible again in the three-way conversation.",
+        "legend": "Reason for lifting",
+        "submit": "Lift the block",
+        "done": "The block is lifted: writing is possible again in the three-way conversation."
+      },
+      "reasons": {
+        "unknown": "Other reason",
+        "report": {
+          "contenu_deplace_ou_agressif": "Inappropriate or aggressive content",
+          "tentative_de_sortie_de_plateforme": "Attempt to leave the platform",
+          "soupcon_usurpation": "Suspected impersonation",
+          "contenu_illicite": "Illegal content",
+          "autre": "Other"
+        },
+        "block": {
+          "inappropriate_behaviour": "Inappropriate behaviour",
+          "off_platform_request": "Request to continue outside the platform",
+          "not_interested": "I am no longer interested in this exchange",
+          "other": "Other",
+          "policy_breach": "Other reason",
+          "fraud_suspicion": "Other reason"
+        },
+        "lift": {
+          "resolved": "The matter is settled",
+          "posed_in_error": "The block was placed by mistake",
+          "mediation_succeeded": "A mediation succeeded"
+        }
+      },
+      "refused": {
+        "limit": "You have reached the number of reports being reviewed. You can make another once they have been handled. Meanwhile, you can write to your INFLUXX sales contact in private.",
+        "already_blocked": "This exchange is already blocked.",
+        "not_blocked": "This exchange is no longer blocked.",
+        "comment": "This reason needs a few words: write them in the field above.",
+        "rate": "You made many requests in a short time. Wait a moment, then try again.",
+        "missing": "This conversation is no longer available.",
+        "forbidden": "You cannot lift this block.",
+        "failed": "The request could not be completed. Nothing has changed; try again."
+      }
     }
   },
   "notice": {

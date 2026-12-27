@@ -108,6 +108,32 @@ describe("callRelay answers", () => {
     });
   });
 
+  it("hands over the structured details apart from the plain issues: a range and a signed token (L4H-08)", async () => {
+    stubFetch(409, {
+      error: {
+        code: "conflict",
+        details: [
+          { path: "body", issue: "contact_warning" },
+          { path: "detections.0", issue: "phone:12:30" },
+          { path: "warningToken", issue: "v1.1798300000.AbC-_dEf0123" },
+          { path: "detections.1", issue: "has a space:1:2" },
+          { path: "x y", issue: "email:1:2" },
+        ],
+      },
+    });
+    expect(
+      await callRelay("POST", "/v1/me/conversations/x/messages", anySchema, {}),
+    ).toEqual({
+      kind: "failed",
+      code: "conflict",
+      issues: ["contact_warning"],
+      details: [
+        { path: "detections.0", issue: "phone:12:30" },
+        { path: "warningToken", issue: "v1.1798300000.AbC-_dEf0123" },
+      ],
+    });
+  });
+
   it("hands over the delay of Retry-After, whole seconds only (L2E 18, 08 RG60)", async () => {
     const envelope = {
       error: {

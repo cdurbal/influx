@@ -18,6 +18,7 @@ import {
   refusalOf,
   refusalTextOf,
   sendKeyOf,
+  warningOnScreenOf,
   type Attempt,
 } from "@/components/conversations/composer-view";
 import type { Say } from "@/components/conversations/thread-view";
@@ -200,5 +201,40 @@ describe("L4F-07 the audience and the button", () => {
     expect(FR(sendKeyOf("common"))).toBe("Envoyer");
     expect(FR(sendKeyOf("private"))).toBe("Envoyer en privé");
     expect(EN(sendKeyOf("private"))).toBe("Send privately");
+  });
+});
+
+// L4H-08 (RG43): a warned attempt keeps its key for the same text, so « send anyway » is the same message.
+describe("the warned attempt", () => {
+  const warning = {
+    token: "v1.1.x",
+    passages: [{ type: "phone", start: 0, end: 4 }],
+  };
+  const warned: Attempt = {
+    phase: "warned",
+    key: "k1",
+    text: "0601 call me",
+    warning,
+  };
+
+  it("keeps its key for the same text and renews it for another", () => {
+    expect(attemptKeyOf(warned, "0601 call me", () => "new")).toBe("k1");
+    expect(attemptKeyOf(warned, "call me", () => "new")).toBe("new");
+  });
+
+  it("shows the warning while it waits for a choice and while « send anyway » is in flight, never otherwise", () => {
+    expect(warningOnScreenOf(warned)).toBe(warning);
+    expect(
+      warningOnScreenOf({
+        phase: "sending",
+        key: "k1",
+        text: "0601 call me",
+        warning,
+      }),
+    ).toBe(warning);
+    expect(
+      warningOnScreenOf({ phase: "sending", key: "k2", text: "hi" }),
+    ).toBeNull();
+    expect(warningOnScreenOf({ phase: "idle" })).toBeNull();
   });
 });

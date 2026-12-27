@@ -240,3 +240,38 @@ export const THREAD_FAILED_CLASSES = "flex flex-col items-start gap-2";
 /** The word « brouillon » of a tab that holds one, with its icon: never colour alone. */
 export const THREAD_DRAFT_MARK_CLASSES =
   "inline-flex items-center gap-1 text-xs font-bold text-text-secondary";
+
+/**
+ * The warning before sending (12 RG43; 17 §4.7): the warning tone of the notices (never the error fill, nothing is
+ * refused), its title, the draft with its passages, and the two choices. Tokens only.
+ */
+export const THREAD_WARNING_CLASSES =
+  "flex flex-col gap-3 rounded-md border-(length:--border-width-thin) border-feedback-warning-border bg-feedback-warning-bg px-4 py-3 text-sm text-text-primary";
+
+export const THREAD_WARNING_TITLE_CLASSES =
+  "flex items-center gap-2 text-md font-semibold text-feedback-warning-text";
+
+export const THREAD_WARNING_ACTIONS_CLASSES =
+  "flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end";
+
+/** The draft read back with its passages marked: the frame of the field, a box that scrolls when the text is long. */
+export const THREAD_HIGHLIGHT_FIELD_CLASSES =
+  "max-h-(--size-thread-field-max) min-h-(--size-thread-field-min) w-full overflow-y-auto whitespace-pre-wrap break-words rounded-md border-(length:--border-width-thin) border-border-default bg-surface-raised px-3 py-2 text-md text-text-primary";
+
+/** A passage: a fill and an underline, so that the colour is never the only mark. */
+export const THREAD_PASSAGE_CLASSES =
+  "rounded-md bg-feedback-warning-border px-1 text-text-primary underline decoration-2 underline-offset-2";
+
+/** The line of actions on a bubble (« Signaler »). */
+export const THREAD_BUBBLE_ACTIONS_CLASSES = "ml-auto flex items-center gap-2";
+
+/** The safety block of the sheet of the other party: report and block, and what was already reported. */
+export const THREAD_SAFETY_CLASSES =
+  "flex flex-col gap-2 border-t-(length:--border-width-thin) border-border-default pt-3";
+
+export const THREAD_SAFETY_ACTIONS_CLASSES =
+  "flex flex-wrap items-center gap-3";
+
+/** The body of a dialog of safety: the consequence told before the choice, then the choice. */
+export const THREAD_SAFETY_BODY_CLASSES =
+  "flex flex-col gap-3 text-sm text-text-secondary";

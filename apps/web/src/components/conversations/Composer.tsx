@@ -5,13 +5,13 @@
 // nowhere else, keeps the text when a send fails and says why. The text and the attempt belong to the thread's memory
 // (use-composer.ts); nothing is decided here. Documents are L4I's: there is no button for them. Emojis are typed with the
 // system keyboard and counted in characters, as the base counts them.
-import { useId, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/class-names";
 import { Button } from "@/components/member/ui/Button";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { LockIcon } from "@/components/ui/icons";
+import { LockIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import {
   countCharacters,
   limitCharacters,
@@ -23,8 +23,10 @@ import {
   isSendable,
   refusalTextOf,
   sendKeyOf,
+  warningOnScreenOf,
   type SpaceDraft,
 } from "./composer-view";
+import { segmentsOf, warningIntroOf } from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
 import {
   THREAD_AUDIENCE_CLASSES,
@@ -32,7 +34,12 @@ import {
   THREAD_COMPOSER_FOOT_CLASSES,
   THREAD_COUNTER_CLASSES,
   THREAD_FAILED_CLASSES,
+  THREAD_HIGHLIGHT_FIELD_CLASSES,
   THREAD_ICON_CLASSES,
+  THREAD_PASSAGE_CLASSES,
+  THREAD_WARNING_ACTIONS_CLASSES,
+  THREAD_WARNING_CLASSES,
+  THREAD_WARNING_TITLE_CLASSES,
   threadCounterClasses,
   threadFieldClasses,
 } from "./thread-classes";
@@ -44,8 +51,11 @@ export function Composer({
   draft,
   online,
   say,
+  list,
   onEdit,
   onSend,
+  onAmend,
+  onSendAnyway,
 }: {
   space: ConversationSpace;
   /** « Lu par … », already written for this space (composer-view.ts `audienceOf`). */
@@ -53,8 +63,14 @@ export function Composer({
   draft: SpaceDraft;
   online: boolean;
   say: Say;
+  /** Joins the kinds of passages found into a sentence, in the language of the reader. */
+  list: (items: readonly string[]) => string;
   onEdit: (text: string) => void;
   onSend: () => void;
+  /** « Modifier mon message »: the warning is dropped, the text is kept. */
+  onAmend: () => void;
+  /** « Envoyer quand même »: the same text, with the proof of the warning. */
+  onSendAnyway: () => void;
 }) {
   const t = useTranslations("conversations.thread");
   const ids = useId();
@@ -65,6 +81,26 @@ export function Composer({
   const sendable = isSendable(draft.text);
   const count = countCharacters(draft.text);
   const failed = draft.attempt.phase === "failed" ? draft.attempt : null;
+  const warning = warningOnScreenOf(draft.attempt);
+  const warned = warning !== null;
+  const warningId = `${ids}-warning`;
+  const warningTitleId = `${warningId}-title`;
+  const warningIntroId = `${warningId}-intro`;
+  const warningRuleId = `${warningId}-rule`;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const fieldRef = useRef<HTMLTextAreaElement | null>(null);
+  const wasWarned = useRef(false);
+  // The focus follows the warning (17 §4.7): onto its safest action when it appears, back to the field when it goes.
+  useEffect(() => {
+    if (warned && !wasWarned.current) {
+      panelRef.current
+        ?.querySelector<HTMLElement>("[data-thread-warning-amend]")
+        ?.focus();
+    } else if (!warned && wasWarned.current) {
+      fieldRef.current?.focus();
+    }
+    wasWarned.current = warned;
+  }, [warned]);
   // Why the button cannot be used right now, in words (17 §1.3 rule 4): offline first, then nothing to send.
   const reason = !online
     ? t("composer.offline")
@@ -96,20 +132,91 @@ export function Composer({
         ) : null}
         <span>{audience}</span>
       </p>
-      <textarea
-        name={`message-${space}`}
-        aria-label={t(`composer.label.${space}`)}
-        aria-describedby={`${audienceId} ${counterId}`}
-        placeholder={t(`composer.placeholder.${space}`)}
-        value={draft.text}
-        rows={2}
-        className={threadFieldClasses(space)}
-        onChange={(event) =>
-          onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
-        }
-        onKeyDown={onKeyDown}
-        data-thread-field={space}
-      />
+      {warning === null ? (
+        <textarea
+          ref={fieldRef}
+          name={`message-${space}`}
+          aria-label={t(`composer.label.${space}`)}
+          aria-describedby={`${audienceId} ${counterId}`}
+          placeholder={t(`composer.placeholder.${space}`)}
+          value={draft.text}
+          rows={2}
+          className={threadFieldClasses(space)}
+          onChange={(event) =>
+            onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
+          }
+          onKeyDown={onKeyDown}
+          data-thread-field={space}
+        />
+      ) : (
+        <div
+          ref={panelRef}
+          role="alert"
+          className={THREAD_WARNING_CLASSES}
+          aria-labelledby={warningTitleId}
+          data-thread-warning=""
+        >
+          <p id={warningTitleId} className={THREAD_WARNING_TITLE_CLASSES}>
+            <TriangleAlertIcon
+              aria-hidden="true"
+              className={THREAD_ICON_CLASSES}
+            />
+            {t("warning.title")}
+          </p>
+          <p id={warningIntroId} data-thread-warning-intro="">
+            {warningIntroOf(warning, say, list)}
+          </p>
+          <div
+            role="group"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling box is reached by keyboard (WCAG 2.1.1)
+            tabIndex={0}
+            aria-label={t("warning.draftLabel")}
+            className={THREAD_HIGHLIGHT_FIELD_CLASSES}
+            data-thread-highlight=""
+          >
+            {segmentsOf(draft.text, warning.passages).map((segment, at) =>
+              segment.marked ? (
+                <mark
+                  key={at}
+                  className={THREAD_PASSAGE_CLASSES}
+                  data-thread-passage=""
+                >
+                  {segment.text}
+                  <span className="sr-only"> {t("warning.passageMark")} </span>
+                </mark>
+              ) : (
+                <span key={at}>{segment.text}</span>
+              ),
+            )}
+          </div>
+          <p id={warningRuleId} data-thread-warning-rule="">
+            {t("warning.rule")}
+          </p>
+          <div className={THREAD_WARNING_ACTIONS_CLASSES}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                if (!sending) {
+                  onAmend();
+                }
+              }}
+              data-thread-warning-amend=""
+            >
+              {t("warning.amend")}
+            </Button>
+            <Button
+              variant="primary"
+              busy={sending}
+              busyLabel={t("composer.sending")}
+              onClick={onSendAnyway}
+              disabledReason={online ? undefined : reasonId}
+              data-thread-warning-send=""
+            >
+              {t("warning.sendAnyway")}
+            </Button>
+          </div>
+        </div>
+      )}
       {failed === null ? null : (
         <div className={THREAD_FAILED_CLASSES} data-thread-failed="">
           <ErrorNotice>
@@ -127,27 +234,29 @@ export function Composer({
           ) : null}
         </div>
       )}
-      <div className={THREAD_COMPOSER_FOOT_CLASSES}>
-        <p
-          id={counterId}
-          className={threadCounterClasses(isCounterDue(count))}
-          data-thread-counter=""
-        >
-          {t("composer.counter", { count, max: MESSAGE_MAX_CHARACTERS })}
-        </p>
-        <Button
-          variant="primary"
-          busy={sending}
-          busyLabel={t("composer.sending")}
-          disabledReason={
-            sending ? undefined : reason === undefined ? undefined : reasonId
-          }
-          onClick={submit}
-          data-thread-send={space}
-        >
-          {say(sendKeyOf(space))}
-        </Button>
-      </div>
+      {warned ? null : (
+        <div className={THREAD_COMPOSER_FOOT_CLASSES}>
+          <p
+            id={counterId}
+            className={threadCounterClasses(isCounterDue(count))}
+            data-thread-counter=""
+          >
+            {t("composer.counter", { count, max: MESSAGE_MAX_CHARACTERS })}
+          </p>
+          <Button
+            variant="primary"
+            busy={sending}
+            busyLabel={t("composer.sending")}
+            disabledReason={
+              sending ? undefined : reason === undefined ? undefined : reasonId
+            }
+            onClick={submit}
+            data-thread-send={space}
+          >
+            {say(sendKeyOf(space))}
+          </Button>
+        </div>
+      )}
       {reason === undefined || sending ? null : (
         <p
           id={reasonId}

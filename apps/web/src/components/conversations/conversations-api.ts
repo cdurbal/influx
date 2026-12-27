@@ -3,15 +3,28 @@
 // rule lives here: apps/api and the base say which conversations are the member's, which channels it sees, how many
 // messages are unread in each and in which order the list stands. The account is always the session's.
 import {
+  blockCreatedResponseSchema,
+  blockStateResponseSchema,
   conversationListResponseSchema,
   conversationResponseSchema,
   messagesResponseSchema,
+  ownReportsResponseSchema,
+  reportCreatedResponseSchema,
+  safetyReasonsResponseSchema,
   sentMessageResponseSchema,
   supervisionNoticeResponseSchema,
+  type BlockCreatedResponse,
+  type BlockPayload,
+  type BlockStateResponse,
   type ConversationListResponse,
   type ConversationResponse,
   type MessageChannel,
   type MessagesResponse,
+  type LiftBlockPayload,
+  type OwnReportsResponse,
+  type ReportCreatedResponse,
+  type ReportPayload,
+  type SafetyReasonsResponse,
   type SentMessageResponse,
   type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
@@ -83,18 +96,85 @@ export function markChannelRead(
 /**
  * A message sent in one channel (RG35, RG37, RG120): the channel is always named, the key is the attempt's (the same key
  * replays the same message, a new one never does). The text goes as typed; the base trims it and judges its length.
+ * `warningToken` is the one the API gave with a contact warning, sent back with the same body to send it anyway (RG43):
+ * it only proves the warning, the screen never says what was detected.
  */
 export function sendChannelMessage(
   conversationId: string,
   channel: MessageChannel,
   body: string,
   idempotencyKey: string,
+  warningToken?: string,
 ): Promise<RelayResult<SentMessageResponse>> {
   return callRelay(
     "POST",
     `${CONVERSATIONS_PATH}/${conversationId}/messages`,
     sentMessageResponseSchema,
-    { channel, body, idempotencyKey },
+    warningToken === undefined
+      ? { channel, body, idempotencyKey }
+      : { channel, body, idempotencyKey, warningToken },
+  );
+}
+
+/** The closed lists of reasons (report, block, lift) of the session's side, in screen order (modele §6). */
+export function readSafetyReasons(): Promise<
+  RelayResult<SafetyReasonsResponse>
+> {
+  return callRelay("GET", "/v1/me/safety-reasons", safetyReasonsResponseSchema);
+}
+
+/** The session's own reports: pending or handled, never the measure (RG84). */
+export function readOwnReports(): Promise<RelayResult<OwnReportsResponse>> {
+  return callRelay("GET", "/v1/me/reports", ownReportsResponseSchema);
+}
+
+/** A report of the thread, or of one message of it (RG79 to RG81); 201 is the confirmation. */
+export function reportThread(
+  conversationId: string,
+  payload: ReportPayload,
+): Promise<RelayResult<ReportCreatedResponse>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/${conversationId}/reports`,
+    reportCreatedResponseSchema,
+    payload,
+  );
+}
+
+/** Whether the pair is blocked, and whether the session may lift it: nothing of the side, the reason, the date. */
+export function readBlockState(
+  conversationId: string,
+): Promise<RelayResult<BlockStateResponse>> {
+  return callRelay(
+    "GET",
+    `${CONVERSATIONS_PATH}/${conversationId}/block`,
+    blockStateResponseSchema,
+  );
+}
+
+/** The block of a thread by a party (RG86, RG87): 201. */
+export function blockThread(
+  conversationId: string,
+  payload: BlockPayload,
+): Promise<RelayResult<BlockCreatedResponse>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/${conversationId}/block`,
+    blockCreatedResponseSchema,
+    payload,
+  );
+}
+
+/** The lifting of the party's own block: 204. */
+export function liftThreadBlock(
+  conversationId: string,
+  payload: LiftBlockPayload,
+): Promise<RelayResult<undefined>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/${conversationId}/block/lift`,
+    noBodySchema,
+    payload,
   );
 }
 

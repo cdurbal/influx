@@ -17,6 +17,7 @@ import {
   type Drafts,
   type SpaceDraft,
 } from "./composer-view";
+import { warningOf } from "./contact-warning-view";
 import { sendChannelMessage } from "./conversations-api";
 import type { ConversationSpace } from "./conversations-view";
 
@@ -26,6 +27,13 @@ export type Composer = {
   edit: (space: ConversationSpace, text: string) => void;
   /** Sends the text of `space` in `channel` (the channel of that space, given at the gesture); true once it is accepted. */
   send: (space: ConversationSpace, channel: MessageChannel) => Promise<boolean>;
+  /** « Envoyer quand même »: the same text with the token of the warning it was given (RG43); true once accepted. */
+  sendAnyway: (
+    space: ConversationSpace,
+    channel: MessageChannel,
+  ) => Promise<boolean>;
+  /** « Modifier mon message »: the warning is dropped, the text stays, nothing was sent. */
+  amend: (space: ConversationSpace) => void;
 };
 
 export function useComposer(
@@ -52,18 +60,46 @@ export function useComposer(
 
   const edit = useCallback(
     (space: ConversationSpace, text: string) =>
-      change(space, (current) => ({ ...current, text })),
+      change(space, (current) => ({
+        text,
+        // a warning belongs to the exact text it was given for: another text has none
+        attempt:
+          current.attempt.phase === "warned" && current.attempt.text !== text
+            ? { phase: "idle" }
+            : current.attempt,
+      })),
     [change],
   );
 
-  const send = useCallback(
+  const amend = useCallback(
+    (space: ConversationSpace) =>
+      change(space, (current) =>
+        current.attempt.phase === "warned"
+          ? { ...current, attempt: { phase: "idle" } }
+          : current,
+      ),
+    [change],
+  );
+
+  const attempt = useCallback(
     async (
       space: ConversationSpace,
       channel: MessageChannel,
+      anyway: boolean,
     ): Promise<boolean> => {
       const current = draftsRef.current[space];
       // one attempt at a time per space; nothing to send is not sent
       if (flying.current.has(space) || !isSendable(current.text)) {
+        return false;
+      }
+      // « send anyway » is only the answer to a warning given for this very text
+      const given =
+        anyway &&
+        current.attempt.phase === "warned" &&
+        current.attempt.text === current.text
+          ? current.attempt.warning
+          : undefined;
+      if (anyway && given === undefined) {
         return false;
       }
       flying.current.add(space);
@@ -73,13 +109,17 @@ export function useComposer(
       );
       change(space, (draft) => ({
         ...draft,
-        attempt: { phase: "sending", key, text },
+        attempt:
+          given === undefined
+            ? { phase: "sending", key, text }
+            : { phase: "sending", key, text, warning: given },
       }));
       const result = await sendChannelMessage(
         conversationId,
         channel,
         text,
         key,
+        given?.token,
       );
       flying.current.delete(space);
       if (result.kind === "ok") {
@@ -95,6 +135,15 @@ export function useComposer(
         signedOut(null);
         return false;
       }
+      const warning = warningOf(result);
+      if (warning !== null) {
+        // nothing was written: the passages are shown, and the writer chooses (RG43)
+        change(space, (draft) => ({
+          ...draft,
+          attempt: { phase: "warned", key, text, warning },
+        }));
+        return false;
+      }
       const refusal = refusalOf(result);
       change(space, (draft) => ({
         ...draft,
@@ -108,5 +157,16 @@ export function useComposer(
     [change, conversationId, onRefused, signedOut],
   );
 
-  return { drafts, edit, send };
+  const send = useCallback(
+    (space: ConversationSpace, channel: MessageChannel) =>
+      attempt(space, channel, false),
+    [attempt],
+  );
+  const sendAnyway = useCallback(
+    (space: ConversationSpace, channel: MessageChannel) =>
+      attempt(space, channel, true),
+    [attempt],
+  );
+
+  return { drafts, edit, send, sendAnyway, amend };
 }

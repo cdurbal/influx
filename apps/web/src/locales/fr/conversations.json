@@ -213,6 +213,100 @@
       "titleCommon": "Qui peut lire cette conversation ?",
       "titlePrivate": "Qui peut lire cet échange privé ?",
       "close": "Fermer"
+    },
+    "warning": {
+      "title": "Avant d'envoyer",
+      "intro": "Votre message contient ce qui ressemble à {kinds}.",
+      "types": {
+        "email": "une adresse e-mail",
+        "phone": "un numéro de téléphone",
+        "social_handle": "un identifiant de réseau social",
+        "messaging_link": "un lien de messagerie",
+        "iban": "des coordonnées bancaires",
+        "url": "un lien",
+        "other": "des coordonnées"
+      },
+      "draftLabel": "Votre brouillon, avec les passages repérés surlignés",
+      "passageMark": "(passage repéré)",
+      "rule": "Les échanges se passent ici. En dehors, INFLUXX ne peut plus vous accompagner ni intervenir en cas de problème.",
+      "amend": "Modifier mon message",
+      "sendAnyway": "Envoyer quand même"
+    },
+    "safety": {
+      "heading": "Un souci avec cet échange ?",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "required": "obligatoire",
+      "commentLabel": "Précisez en quelques mots",
+      "commentHelp": "Votre commercial INFLUXX lit ce texte ; l'autre partie ne le lit pas.",
+      "reasonsLoading": "Chargement des motifs…",
+      "reasonsFailed": "Les motifs n'ont pas pu être chargés. Réessayez.",
+      "hintChoose": "Choisissez un motif pour continuer.",
+      "hintComment": "Ce motif demande une précision : écrivez-la pour continuer.",
+      "reports": {
+        "pending": "{count, plural, one {# signalement en cours d'examen} other {# signalements en cours d'examen}}",
+        "handled": "{count, plural, one {# signalement traité} other {# signalements traités}}"
+      },
+      "report": {
+        "open": "Signaler cette conversation",
+        "openMessage": "Signaler",
+        "openMessageLabel": "Signaler ce message de {author}",
+        "title": "Signaler cette conversation",
+        "titleMessage": "Signaler ce message",
+        "intro": "Dites-nous ce qui ne va pas. Cette conversation est supervisée : un agent INFLUXX examinera votre signalement. L'autre partie n'en est pas informée.",
+        "legend": "Motif du signalement",
+        "submit": "Envoyer le signalement",
+        "done": "Votre signalement est pris en compte. Cette conversation est supervisée : un agent INFLUXX l'examinera. L'autre partie n'en est pas informée."
+      },
+      "block": {
+        "open": "Bloquer cet échange",
+        "title": "Bloquer cet échange",
+        "intro": "Si vous bloquez : ni vous ni l'autre partie ne pourrez plus écrire dans la conversation à trois. La lecture reste possible et vous pouvez toujours écrire en privé à INFLUXX. Votre commercial INFLUXX en est prévenu. L'autre partie n'est pas informée de votre motif. Vous pourrez lever le blocage.",
+        "legend": "Motif du blocage",
+        "submit": "Bloquer",
+        "done": "L'échange est bloqué : l'écriture est fermée dans la conversation à trois. Votre commercial INFLUXX en est prévenu."
+      },
+      "lift": {
+        "open": "Lever le blocage",
+        "title": "Lever le blocage",
+        "intro": "Le blocage sera levé : l'écriture sera de nouveau possible dans la conversation à trois.",
+        "legend": "Motif de la levée",
+        "submit": "Lever le blocage",
+        "done": "Le blocage est levé : l'écriture est de nouveau possible dans la conversation à trois."
+      },
+      "reasons": {
+        "unknown": "Autre motif",
+        "report": {
+          "contenu_deplace_ou_agressif": "Contenu déplacé ou agressif",
+          "tentative_de_sortie_de_plateforme": "Tentative de sortie de la plateforme",
+          "soupcon_usurpation": "Soupçon d'usurpation d'identité",
+          "contenu_illicite": "Contenu illicite",
+          "autre": "Autre"
+        },
+        "block": {
+          "inappropriate_behaviour": "Comportement inapproprié",
+          "off_platform_request": "Demande de poursuivre hors de la plateforme",
+          "not_interested": "Cet échange ne m'intéresse plus",
+          "other": "Autre",
+          "policy_breach": "Autre motif",
+          "fraud_suspicion": "Autre motif"
+        },
+        "lift": {
+          "resolved": "Le sujet est réglé",
+          "posed_in_error": "Le blocage a été posé par erreur",
+          "mediation_succeeded": "Une médiation a abouti"
+        }
+      },
+      "refused": {
+        "limit": "Vous avez atteint le nombre de signalements en cours d'examen. Vous pourrez en faire un autre quand ils auront été traités. En attendant, vous pouvez écrire en privé à votre commercial INFLUXX.",
+        "already_blocked": "Cet échange est déjà bloqué.",
+        "not_blocked": "Cet échange n'est plus bloqué.",
+        "comment": "Ce motif demande une précision : écrivez-la dans le champ ci-dessus.",
+        "rate": "Vous avez fait beaucoup de demandes en peu de temps. Patientez un instant, puis réessayez.",
+        "missing": "Cette conversation n'est plus disponible.",
+        "forbidden": "Vous ne pouvez pas lever ce blocage.",
+        "failed": "La demande n'a pas pu aboutir. Rien n'a changé ; réessayez."
+      }
     }
   },
   "notice": {

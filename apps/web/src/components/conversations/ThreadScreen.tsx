@@ -48,6 +48,7 @@ import { threadPageOf, type ConversationSpace } from "./conversations-view";
 import {
   THREAD_BANNER_CLASSES,
   THREAD_BODY_CLASSES,
+  THREAD_BUBBLE_ACTIONS_CLASSES,
   THREAD_BUBBLE_FOOT_CLASSES,
   THREAD_BUBBLE_HEAD_CLASSES,
   THREAD_DAY_CLASSES,
@@ -78,6 +79,10 @@ import {
 } from "./thread-classes";
 import { Composer } from "./Composer";
 import { ThreadHeader } from "./ThreadHeader";
+import { SafetyDialog, type SafetyTarget } from "./SafetyDialog";
+import { SafetySection } from "./SafetySection";
+import type { SafetyMode } from "./safety-view";
+import { useSafety, type Safety } from "./use-safety";
 import { audienceOf, draftFlagsOf } from "./composer-view";
 import { useComposer, type Composer as ComposerMemory } from "./use-composer";
 import {
@@ -237,6 +242,21 @@ function Thread({
     reloadNotice();
   }, [refresh, reloadNotice]);
   const composer = useComposer(id, onRefused);
+  const safety = useSafety(id, frame.commonWriteRefusal, refresh);
+  const [target, setTarget] = useState<SafetyTarget>({
+    opening: 0,
+    mode: "report",
+  });
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const askSafety = (mode: SafetyMode, messageId?: string) => {
+    safety.loadReasons();
+    setTarget((current) => ({
+      opening: current.opening + 1,
+      mode,
+      ...(messageId === undefined ? {} : { messageId }),
+    }));
+    setSafetyOpen(true);
+  };
   const tabs = tabsOf(frame, draftFlagsOf(composer.drafts), say);
 
   const select = (next: ConversationSpace, focus: boolean) => {
@@ -308,6 +328,13 @@ function Thread({
         introductionId={frame.introductionId}
         otherName={frame.otherPartyName}
         open={sheetOpen}
+        safety={
+          <SafetySection
+            conversationId={id}
+            safety={safety}
+            onAsk={(mode) => askSafety(mode)}
+          />
+        }
       />
       {online ? null : (
         <Notice tone="warning" data-thread-offline="">
@@ -402,8 +429,10 @@ function Thread({
           id={id}
           agents={agents}
           composer={composer}
+          safety={safety}
           online={online}
           onRead={refresh}
+          onAsk={askSafety}
           toPrivate={() => select("private", false)}
           banner={
             space === "private" ? (
@@ -450,6 +479,12 @@ function Thread({
         open={whoOpen !== null}
         onClose={() => setWhoOpen(null)}
       />
+      <SafetyDialog
+        target={target}
+        open={safetyOpen}
+        onClose={() => setSafetyOpen(false)}
+        safety={safety}
+      />
       <SupervisionNotice
         version={notice.due}
         busy={notice.busy}
@@ -466,11 +501,14 @@ function PartySheet({
   introductionId,
   otherName,
   open,
+  safety,
 }: {
   id: string;
   introductionId: string;
   otherName: string | null;
   open: boolean;
+  /** What the party may do about this exchange (report, block): under the sheet once it is read. */
+  safety: ReactNode;
 }) {
   const t = useTranslations("conversations.thread");
   const tAcceptance = useTranslations("introductions.acceptance");
@@ -523,6 +561,7 @@ function PartySheet({
       data-thread-sheet=""
     >
       {body}
+      {safety}
     </div>
   );
 }
@@ -558,8 +597,10 @@ function ChannelPane({
   id,
   agents,
   composer,
+  safety,
   online,
   onRead,
+  onAsk,
   toPrivate,
   banner,
 }: {
@@ -569,8 +610,11 @@ function ChannelPane({
   id: string;
   agents: string;
   composer: ComposerMemory;
+  safety: Safety;
   online: boolean;
   onRead: () => void;
+  /** Opens the dialog of a report (of a message when its id is given), of a block or of a lifting. */
+  onAsk: (mode: SafetyMode, messageId?: string) => void;
   toPrivate: () => void;
   /** The banner of the aparté, inside the frame of its room (20 §7.5); none in the common space. */
   banner: ReactNode;
@@ -593,9 +637,12 @@ function ChannelPane({
   );
   const encart = encartOf(frame, space, closedAtOf(held.messages), clock);
   const words = useApplicationWords();
-  const send = async () => {
+  const send = async (anyway: boolean) => {
     // the channel of the send is the channel of the space on screen, taken here, at the gesture (RG121)
-    if (await composer.send(space, channel)) {
+    const accepted = anyway
+      ? await composer.sendAnyway(space, channel)
+      : await composer.send(space, channel);
+    if (accepted) {
       messages.refresh();
       onRead();
     }
@@ -660,7 +707,11 @@ function ChannelPane({
         <div role="log">
           <ol className={THREAD_LIST_CLASSES} data-thread-list="">
             {entries.map((entry) => (
-              <EntryLine key={entry.key} entry={entry} />
+              <EntryLine
+                key={entry.key}
+                entry={entry}
+                onReport={(messageId) => onAsk("report", messageId)}
+              />
             ))}
           </ol>
         </div>
@@ -705,14 +756,28 @@ function ChannelPane({
             size="strip"
             data-thread-encart={encart.kind}
             action={
-              encart.toPrivate ? (
-                <ActionLink
-                  variant="go"
-                  onClick={toPrivate}
-                  data-thread-encart-private=""
-                >
-                  {t("encart.toPrivate")}
-                </ActionLink>
+              encart.toPrivate ||
+              (encart.kind === "blocked" && safety.block?.liftAllowed) ? (
+                <span className="flex flex-wrap items-center gap-3">
+                  {encart.kind === "blocked" && safety.block?.liftAllowed ? (
+                    <ActionLink
+                      aria-haspopup="dialog"
+                      onClick={() => onAsk("lift")}
+                      data-thread-encart-lift=""
+                    >
+                      {t("safety.lift.open")}
+                    </ActionLink>
+                  ) : null}
+                  {encart.toPrivate ? (
+                    <ActionLink
+                      variant="go"
+                      onClick={toPrivate}
+                      data-thread-encart-private=""
+                    >
+                      {t("encart.toPrivate")}
+                    </ActionLink>
+                  ) : null}
+                </span>
               ) : undefined
             }
           >
@@ -742,8 +807,11 @@ function ChannelPane({
           draft={composer.drafts[space]}
           online={online}
           say={say}
+          list={words.list}
           onEdit={(text) => composer.edit(space, text)}
-          onSend={() => void send()}
+          onSend={() => void send(false)}
+          onAmend={() => composer.amend(space)}
+          onSendAnyway={() => void send(true)}
         />
       ) : null}
     </>
@@ -751,7 +819,14 @@ function ChannelPane({
 }
 
 /** One line of the thread: a day, a message of the system (no bubble), or a bubble. */
-function EntryLine({ entry }: { entry: ThreadEntry }) {
+function EntryLine({
+  entry,
+  onReport,
+}: {
+  entry: ThreadEntry;
+  /** « Signaler » on a message of the other party or of an agent (RG79); the reader's own has none. */
+  onReport: (messageId: string) => void;
+}) {
   const t = useTranslations("conversations.thread");
   if (entry.kind === "day") {
     return (
@@ -797,6 +872,20 @@ function EntryLine({ entry }: { entry: ThreadEntry }) {
             {t("bubble.read")}
           </span>
         ) : null}
+        {entry.side === "self" ? null : (
+          <span className={THREAD_BUBBLE_ACTIONS_CLASSES}>
+            <ActionLink
+              aria-haspopup="dialog"
+              aria-label={t("safety.report.openMessageLabel", {
+                author: entry.author,
+              })}
+              onClick={() => onReport(entry.key)}
+              data-thread-report-message=""
+            >
+              {t("safety.report.openMessage")}
+            </ActionLink>
+          </span>
+        )}
       </div>
     </li>
   );

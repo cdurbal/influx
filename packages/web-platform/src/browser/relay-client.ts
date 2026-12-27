@@ -53,9 +53,18 @@ export type RelayResult<Value> =
       kind: "failed";
       code?: string;
       issues?: readonly string[];
+      /**
+       * Only when the envelope carries structured values that are not plain words (a contact warning of the
+       * messaging: `email:12:30` on `detections.0`, a signed token on `warningToken`, L4H-08): the path and the
+       * value of each such detail, in the plain characters of a token. The screen reads them by their path.
+       */
+      details?: readonly RelayDetail[];
       /** The delay the API asked to wait (`Retry-After`, whole seconds), when it named one. */
       retryAfterSeconds?: number;
     };
+
+/** One detail of an error envelope whose value is structured, not a word (`path`, `issue`). */
+export type RelayDetail = { readonly path: string; readonly issue: string };
 
 /** The methods of the relay (03 PP-3); GET and DELETE carry no body. */
 export type RelayMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -74,8 +83,46 @@ function retryAfterOf(response: Response): { retryAfterSeconds?: number } {
   return { retryAfterSeconds: Number(header) };
 }
 
+/** The path of a structured detail: words and dots (`detections.0`). */
+const DETAIL_PATH_PATTERN = /^[a-zA-Z][a-zA-Z0-9_.]{0,63}$/;
+
+/** The value of a structured detail: the characters of a range or a signed token, 300 at most. */
+const DETAIL_VALUE_PATTERN = /^[A-Za-z0-9_.:-]{1,300}$/;
+
+/** At most this many structured details are read (a body with more passages than that is cut). */
+const DETAILS_MAX = 100;
+
+/** The details whose value is not a plain word, apart from `issues`; none when there is none. */
+function structuredDetailsOf(details: unknown): RelayDetail[] {
+  if (!Array.isArray(details)) {
+    return [];
+  }
+  const kept: RelayDetail[] = [];
+  for (const detail of details as unknown[]) {
+    if (typeof detail !== "object" || detail === null) {
+      continue;
+    }
+    const { path, issue } = detail as { path?: unknown; issue?: unknown };
+    if (
+      typeof path === "string" &&
+      typeof issue === "string" &&
+      !ERROR_WORD_PATTERN.test(issue) &&
+      DETAIL_PATH_PATTERN.test(path) &&
+      DETAIL_VALUE_PATTERN.test(issue) &&
+      kept.length < DETAILS_MAX
+    ) {
+      kept.push({ path, issue });
+    }
+  }
+  return kept;
+}
+
 /** The code and the issues of an error envelope; nothing when the body is not one. */
-function errorOf(payload: unknown): { code?: string; issues?: string[] } {
+function errorOf(payload: unknown): {
+  code?: string;
+  issues?: string[];
+  details?: RelayDetail[];
+} {
   if (typeof payload !== "object" || payload === null) {
     return {};
   }
@@ -98,7 +145,10 @@ function errorOf(payload: unknown): { code?: string; issues?: string[] } {
           : [];
       })
     : [];
-  return { code, issues };
+  const structured = structuredDetailsOf(details);
+  return structured.length === 0
+    ? { code, issues }
+    : { code, issues, details: structured };
 }
 
 /**

@@ -9,6 +9,7 @@ import {
 } from "@influx/contracts/conversations";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { countCharacters } from "@/components/member/ui/text-limits";
+import type { ContactWarning } from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
 import {
   agentsLineOf,
@@ -33,8 +34,11 @@ export function isCounterDue(count: number): boolean {
 /** What the writer has in a space: the text, and what the last attempt to send it came to. */
 export type Attempt =
   | { phase: "idle" }
-  | { phase: "sending"; key: string; text: string }
-  | { phase: "failed"; key: string; text: string; refusal: SendRefusal };
+  /** `warning` is set while a send that goes on despite the warning is in flight: the warning stays on screen. */
+  | { phase: "sending"; key: string; text: string; warning?: ContactWarning }
+  | { phase: "failed"; key: string; text: string; refusal: SendRefusal }
+  /** The API found contact details in `text`: nothing was written, the writer chooses (RG43). */
+  | { phase: "warned"; key: string; text: string; warning: ContactWarning };
 
 export type SpaceDraft = { text: string; attempt: Attempt };
 
@@ -60,15 +64,24 @@ export function draftFlagsOf(
   };
 }
 
-/** The key of an attempt: the failed attempt's own when the text is the same (the same message), a new one otherwise. */
+/** The key of an attempt: the failed or warned attempt's own when the text is the same (the same message), else a new one. */
 export function attemptKeyOf(
   attempt: Attempt,
   text: string,
   newKey: () => string,
 ): string {
-  return attempt.phase === "failed" && attempt.text === text
+  return (attempt.phase === "failed" || attempt.phase === "warned") &&
+    attempt.text === text
     ? attempt.key
     : newKey();
+}
+
+/** The warning on screen for a space: the one waiting for a choice, or the one whose « send anyway » is in flight. */
+export function warningOnScreenOf(attempt: Attempt): ContactWarning | null {
+  if (attempt.phase === "warned") {
+    return attempt.warning;
+  }
+  return attempt.phase === "sending" ? (attempt.warning ?? null) : null;
 }
 
 /** Why a send came back, as the screen says it (RG39, RG40): a sentence of its own for each, the text kept. */
