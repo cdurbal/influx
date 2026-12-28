@@ -145,6 +145,7 @@ export const messages = {
     teamSelectionQueue: "Sélections par l’équipe",
     introductionQueue: "Mises en relation",
     reportsQueue: "Signalements",
+    documentsQueue: "Documents à contrôler",
     detectionsQueue: "Coordonnées détectées",
     eventAlerts: "Alertes d’événement",
     verificationCreators: "Vérifications créateurs",
@@ -6356,6 +6357,252 @@ export const messages = {
           closed: "Cette mise en relation ne peut plus être réattribuée.",
         },
       },
+    },
+  },
+  /**
+   * L4I-06 (12 RG65 to RG75; 15 file 11; 17 §4.8; 17b §2.8; l4i/modele.md §5, §8): the documents of a thread as an agent
+   * reads them, the deposit of an agent, and queue 11. The original name of a file is the agent's alone (RG69): it is
+   * written on the card of the agent and nowhere else. No account, e-mail or phone (D46); no amount (D48, D78). French
+   * alone (D36).
+   */
+  agentDocuments: {
+    labels: {
+      brief: "Brief",
+      moodboard: "Moodboard",
+      exemple_de_contenu: "Exemple de contenu",
+      charte_de_marque: "Charte de marque",
+      planning: "Planning",
+      autre: "Autre",
+    } as Readonly<Record<string, string>>,
+    reasons: {
+      illisible: "Illisible",
+      hors_sujet: "Hors sujet",
+      coordonnees_dans_le_document: "Coordonnées dans le document",
+      format_non_conforme: "Format non conforme",
+      contenu_contractuel: "Contenu contractuel",
+      autre: "Autre",
+    } as Readonly<Record<string, string>>,
+    roles: {
+      advertiser: "la marque",
+      creator: "le créateur",
+      agent: "INFLUXX",
+    } as Readonly<Record<string, string>>,
+    titleWithComment: (label: string, comment: string) =>
+      `${label} : ${comment}`,
+    card: {
+      toCheck: "À contrôler",
+      available: "Disponible",
+      rejected: "Refusé",
+      by: (who: string, day: string) => `Déposé par ${who}, ${day}`,
+      fileName: (name: string) => `Fichier d’origine : ${name}`,
+      fileNameUnknown: "Fichier d’origine : nom inconnu",
+      pendingLine: (party: string) =>
+        `Pas encore lisible par ${party} : à vous de le contrôler.`,
+      transmitted: (party: string, by: string | null, at: string) =>
+        by === null
+          ? `Transmis à ${party} le ${at}.`
+          : `Transmis à ${party} par ${by} le ${at}.`,
+      readableAtOnce: "Déposé par INFLUXX : lisible aussitôt.",
+      rejectedLine: (reason: string, by: string | null, at: string | null) =>
+        `Refusé : ${reason}${by === null ? "" : `, par ${by}`}${at === null ? "" : `, le ${at}`}. Le déposant lit ce motif seul.`,
+      transmit: (party: string) => `Transmettre à ${party}`,
+      transmitNamed: (party: string, title: string) =>
+        `Transmettre à ${party} : ${title}`,
+      refuse: "Refuser",
+      refuseNamed: (title: string) => `Refuser : ${title}`,
+      open: "Voir l’image",
+      openNamed: (title: string) => `Voir l’image : ${title}`,
+      busy: "Enregistrement…",
+      transmitted_notice: (party: string) => `Document transmis à ${party}.`,
+      refused_notice: "Document refusé : le déposant lit le motif.",
+    },
+    refuse: {
+      title: "Refuser le document",
+      lead: "Choisissez le motif dans la liste : le déposant le lit, lui seul, et le document n’est jamais transmis. Un refus se prend une seule fois.",
+      legend: "Motif du refus",
+      confirm: "Refuser le document",
+      cancel: "Annuler",
+      reasonRequired: "Choisissez un motif.",
+    },
+    conflict: {
+      alreadyDecided: (
+        decision: string,
+        by: string | null,
+        at: string | null,
+      ) =>
+        `Ce document a déjà été ${decision}${by === null ? "" : ` par ${by}`}${at === null ? "" : ` à ${at}`} : rien de plus n’a été enregistré.`,
+      approvedWord: "transmis",
+      rejectedWord: "refusé",
+      claimedByOther:
+        "Un collègue contrôle ce document en ce moment : rien n’a été enregistré.",
+      closed: "Ce document n’est plus à contrôler : rien n’a été enregistré.",
+      unavailable:
+        "Le contrôle n’a pas pu être enregistré. Réessayez dans un instant.",
+      reasonInvalid:
+        "Ce motif n’est pas dans la liste : rien n’a été enregistré.",
+    },
+    viewer: {
+      loading: "Chargement de l’image…",
+      failed: "L’image n’a pas pu être lue.",
+      retry: "Réessayer",
+      close: "Fermer",
+      download: "Télécharger",
+      alt: (title: string) => `Document : ${title}`,
+      readNotice:
+        "Cette lecture est journalisée avec le motif de votre accès au fil.",
+    },
+    list: {
+      loading: "Chargement des documents…",
+      failed: "Les documents n’ont pas pu être lus.",
+      retry: "Réessayer",
+    },
+    add: {
+      button: "Ajouter un document",
+      busy: "Un document est déjà joint à cet espace : déposez-le ou retirez-le d’abord.",
+      title: "Ajouter un document",
+      phrase: (audience: string) =>
+        `Le document sera lisible aussitôt par ${audience} : vous êtes l’agent INFLUXX du fil.`,
+      choose: "Choisir une image",
+      change: "Changer d’image",
+      none: "Aucune image choisie.",
+      chosen: "Image choisie.",
+      help: "PNG, JPEG ou WebP, 8 Mio au plus. Un autre format est refusé.",
+      label: "Nature du document",
+      required: "obligatoire",
+      comment: "Précisez la nature du document",
+      commentRequired: "Précisez la nature du document (obligatoire)",
+      commentCounter: (count: number, max: number) => `${count} / ${max}`,
+      confirm: "Joindre",
+      cancel: "Annuler",
+      missingImage: "Choisissez une image.",
+      missingLabel: "Choisissez la nature du document.",
+      missingComment: "Précisez la nature du document pour « Autre ».",
+    },
+    draft: {
+      region: "Document joint",
+      thumb: "Aperçu du document joint",
+      progress: "Envoi du document",
+      uploading: (percent: number) => `Envoi en cours : ${percent} %`,
+      cancel: "Annuler l’envoi",
+      deposit: "Déposer le document",
+      retry: "Réessayer le dépôt",
+      remove: "Retirer",
+      offline: "Vous êtes hors ligne : le dépôt reprendra à la reconnexion.",
+    },
+    failure: {
+      type: "Seuls les formats PNG, JPEG et WebP sont acceptés.",
+      size: "L’image dépasse 8 Mio.",
+      dimensions: "L’image est trop grande en pixels.",
+      unreadable: "Ce fichier n’est pas une image lisible.",
+      cap: "Ce déposant a déjà joint le nombre maximal de documents à ce fil.",
+      inProgress: "Ce dépôt est déjà en cours.",
+      retryNew: "Le dépôt précédent a échoué : réessayez, il repart à neuf.",
+      quota: "Le nombre de dépôts du jour est atteint.",
+      rate: "Trop de dépôts à la suite : attendez un instant.",
+      rateWait: (seconds: number) =>
+        `Trop de dépôts à la suite : réessayez dans ${seconds} s.`,
+      invalid: "La nature du document ou son commentaire est refusé.",
+      closed: "L’état du fil ne permet plus de joindre un document.",
+      missing: "Ce fil n’existe plus.",
+      cancelled: "Envoi annulé : l’image reste choisie.",
+      unavailable: "Le dépôt n’a pas abouti. Réessayez.",
+    },
+  },
+  documentsQueue: {
+    lead: "Les documents déposés par les marques et les créateurs dans l’espace commun d’un fil : aucun n’est lisible de l’autre partie avant votre contrôle. Prenez un document en charge, regardez l’image, puis transmettez-le ou refusez-le avec un motif. La lecture est journalisée.",
+    tableLabel: "Documents à contrôler",
+    columns: {
+      document: "Document",
+      thread: "Fil",
+      depositor: "Déposé par",
+      due: "Échéance",
+      depositedAt: "Déposé le",
+      thread_state: "Fil",
+      holder: "Verrou",
+    },
+    threadClosed: "Fil clos",
+    threadOpen: "Fil ouvert",
+    sortWords: "triés par échéance, hors délai en tête",
+    directExchange: "Échange direct",
+    filters: { depositor: "Déposant" },
+    openEntryOf: (reference: string, label: string) =>
+      `Ouvrir le document du fil ${reference} : ${label}`,
+    vignette: "Vignette du document (l’image se lit à l’ouverture)",
+  },
+  documentsReview: {
+    subtitle: (label: string, who: string, at: string) =>
+      `${label} · déposé par ${who} · le ${at}`,
+    sections: {
+      document: "Document",
+      image: "Image",
+      effects: "Ce que chacun apprend",
+    },
+    reference: "Fil",
+    label: "Nature",
+    comment: "Précision du déposant",
+    commentNone: "Aucune précision.",
+    depositor: "Déposé par",
+    depositedAt: "Déposé le",
+    deadline: "Échéance",
+    fileName: "Nom d’origine du fichier",
+    fileNameNone: "Non renseigné",
+    size: "Poids",
+    dimensions: "Dimensions",
+    threadState: "Fil",
+    openThread: "Ouvrir le fil",
+    openThreadHelp:
+      "Le fil s’ouvre dans vos conversations. La lecture d’un fil dont vous n’êtes pas partie est journalisée, avec son motif.",
+    imageLoading: "Chargement de l’image…",
+    imageFailed: "L’image n’a pas pu être lue.",
+    imageRetry: "Réessayer",
+    imageAlt: (label: string) => `Document à contrôler : ${label}`,
+    imageHelp:
+      "L’image se lit une fois le document pris en charge ; chaque lecture est journalisée (12 RG75).",
+    effectsApproved:
+      "Transmis : l’autre partie le lit dans l’espace commun, sous la nature indiquée.",
+    effectsRejected:
+      "Refusé : le déposant lit le motif choisi, lui seul ; l’autre partie ne voit rien.",
+    closedTitle: "Document décidé",
+    title: (label: string, reference: string) => `${label} · fil ${reference}`,
+    decided: {
+      closed: (at: string) =>
+        `Ce document n’est plus à contrôler : il a été décidé (lu le ${at}). Rien de plus n’est demandé.`,
+    },
+    decision: {
+      approve: "Transmettre",
+      approvePanelTitle: "Transmettre le document",
+      approvePanelLead:
+        "Le document devient lisible par l’autre partie dans l’espace commun. La décision se prend une seule fois.",
+      approveConfirm: "Transmettre le document",
+      refuse: "Refuser",
+      panelTitle: "Refuser le document",
+      panelLead:
+        "Choisissez le motif dans la liste : le déposant le lit, lui seul, et le document n’est jamais transmis.",
+      legend: "Motif du refus",
+      confirm: "Refuser le document",
+      busy: "Enregistrement…",
+      reasonRequired: "Choisissez un motif.",
+      cancel: "Annuler",
+      decidedNotice: (reference: string, decision: string) =>
+        `Document du fil ${reference} : ${decision}.`,
+      approvedWord: "transmis",
+      rejectedWord: "refusé",
+      refusals: {
+        alreadyDecided: (
+          decision: string,
+          by: string | null,
+          at: string | null,
+        ) =>
+          `Ce document a déjà été ${decision}${by === null ? "" : ` par ${by}`}${at === null ? "" : ` à ${at}`} : rien de plus n’a été enregistré.`,
+        reasonInvalid:
+          "Ce motif n’est pas dans la liste : rien n’a été enregistré.",
+      },
+    },
+    shortcuts: {
+      keys: "‹v› ouvre la transmission · ‹r› ouvre le refus · ‹l› rend la main · ‹?› raccourcis",
+      approve:
+        "ouvrir la transmission : elle ne se confirme jamais d’un raccourci",
+      refuse: "ouvrir le refus : il ne se confirme jamais d’un raccourci",
     },
   },
   /**

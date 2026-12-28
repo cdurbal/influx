@@ -324,3 +324,57 @@ export const GATE_TITLE_CLASSES =
   "text-md font-display font-bold text-text-primary break-words";
 
 export const GATE_LINE_CLASSES = "text-sm text-text-secondary break-words";
+
+// ------------------------------------------------------------------ the documents (L4I-06; 17b §2.8)
+
+/** A document in the thread: a card of the line of the thread, full width, with its status under the title. */
+export const DOCUMENT_CARD_CLASSES = cn(
+  "flex w-full min-w-0 flex-col gap-2 rounded-md p-3 text-sm text-text-primary",
+  "border-(length:--border-width-thin) border-border-default bg-surface-card",
+);
+
+export const DOCUMENT_HEAD_CLASSES = "flex flex-wrap items-center gap-2";
+
+export const DOCUMENT_TITLE_CLASSES =
+  "flex min-w-0 items-start gap-2 font-semibold break-words";
+
+export const DOCUMENT_LINE_CLASSES = "text-xs text-text-secondary break-words";
+
+/** The original name of the file: the agent's alone (RG69), kept whole, long names broken. */
+export const DOCUMENT_FILE_CLASSES = cn(DOCUMENT_LINE_CLASSES, "break-all");
+
+export const DOCUMENT_STATUS_CLASSES = "text-sm text-text-secondary";
+
+export const DOCUMENT_ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
+
+export const DOCUMENT_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/** The body of the dialogs of the menu, of the refusal and of the image in large. */
+export const DOCUMENT_DIALOG_CLASSES =
+  "flex flex-col gap-3 text-sm text-text-secondary";
+
+export const DOCUMENT_LARGE_CLASSES = cn(
+  "max-h-(--size-overlay-max) w-full rounded-md object-contain",
+  "border-(length:--border-width-thin) border-border-default bg-surface-page",
+);
+
+export const DOCUMENT_ROW_CLASSES = "flex items-center gap-3";
+
+/** The thumbnail of the image chosen: a square, the image contained, never stretched. */
+export const DOCUMENT_THUMB_CLASSES = cn(
+  "size-(--size-thumb) shrink-0 rounded-md object-contain",
+  "border-(length:--border-width-thin) border-border-default bg-surface-page",
+);
+
+/** The document chosen, over the field: its preview, its label, what it came to and the gestures of the moment. */
+export const DOCUMENT_DRAFT_CLASSES = cn(
+  "flex flex-col gap-2 rounded-md px-3 py-2 text-sm text-text-primary",
+  "border-(length:--border-width-thin) border-border-default bg-surface-raised",
+);
+
+/** The progress of an upload: a track and its fill, the percentage written beside it (never the bar alone). */
+export const DOCUMENT_TRACK_CLASSES = cn(
+  "h-2 w-full overflow-hidden rounded-pill accent-action-primary-bg",
+);
+
+export const DOCUMENT_ADD_ROW_CLASSES = "flex flex-wrap items-center gap-3";

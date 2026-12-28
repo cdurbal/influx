@@ -15,19 +15,24 @@ import {
   useRef,
   useState,
 } from "react";
-import { readQueueOverview } from "./backoffice-api";
+import { readDocumentsQueue, readQueueOverview } from "./backoffice-api";
 
 export type QueueOverviewState = {
   /** The last answer served; null before the first. */
   overview: QueueOverviewResponse | null;
   /** The last read failed: `overview` is older, its instant says of when. */
   failed: boolean;
+  /** The figures of queue 11, which the overview does not carry (L4I-06); null before the first read or when it failed. */
+  documents: DocumentsFigures | null;
   /** Reads again; the answer, or null when the read failed or a later one overtook it. */
   refresh: () => Promise<QueueOverviewResponse | null>;
   flashed: Flashed;
   /** Lights these figures, until the next refresh or the next page. */
   flash: (keys: ReadonlySet<string>) => void;
 };
+
+/** What the rail shows of queue 11: the pending documents and the overdue ones, as the door counts them. */
+export type DocumentsFigures = { pending: number; overdue: number };
 
 /** The figures to light, by name; `run` counts the refreshes, so that the light plays again. */
 export type Flashed = { run: number; keys: ReadonlySet<string> };
@@ -37,6 +42,7 @@ export const NOTHING_FLASHED: Flashed = { run: 0, keys: new Set<string>() };
 export const QueueOverviewContext = createContext<QueueOverviewState>({
   overview: null,
   failed: false,
+  documents: null,
   refresh: () => Promise.resolve(null),
   flashed: NOTHING_FLASHED,
   flash: () => undefined,
@@ -55,7 +61,8 @@ export function useQueueOverviewRead(
   const [answer, setAnswer] = useState<{
     overview: QueueOverviewResponse | null;
     failed: boolean;
-  }>({ overview: null, failed: false });
+    documents: DocumentsFigures | null;
+  }>({ overview: null, failed: false, documents: null });
   const [flashed, setFlashed] = useState<Flashed>(NOTHING_FLASHED);
   const [flashedPath, setFlashedPath] = useState(pathname);
   if (flashedPath !== pathname) {
@@ -68,15 +75,26 @@ export function useQueueOverviewRead(
   const refresh = useCallback(async () => {
     turn.current += 1;
     const own = turn.current;
-    const result = await readQueueOverview();
+    const [result, documentsResult] = await Promise.all([
+      readQueueOverview(),
+      readDocumentsQueue(),
+    ]);
     // The read of the session sends an ended session back to sign-in.
     if (own !== turn.current || result.kind === "unauthenticated") {
       return null;
     }
+    // queue 11 counts beside the overview: a failed read of it leaves its entry without a number, nothing more
+    const documents =
+      documentsResult.kind === "ok" && documentsResult.data.counters !== null
+        ? {
+            pending: documentsResult.data.counters.pending,
+            overdue: documentsResult.data.counters.overdue,
+          }
+        : null;
     setAnswer((last) =>
       result.kind === "ok"
-        ? { overview: result.data, failed: false }
-        : { overview: last.overview, failed: true },
+        ? { overview: result.data, failed: false, documents }
+        : { overview: last.overview, failed: true, documents: last.documents },
     );
     return result.kind === "ok" ? result.data : null;
   }, []);

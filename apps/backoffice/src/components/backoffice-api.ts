@@ -331,7 +331,34 @@ import {
   type RejectIntroductionRequest,
   type RejectIntroductionResponse,
 } from "@influx/contracts/backoffice-introductions";
-import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
+import {
+  agentDocumentListResponseSchema,
+  agentDocumentUploadResponseSchema,
+  decideDocumentResponseSchema,
+  documentsQueueResponseSchema,
+  openDocumentReviewResponseSchema,
+  releaseDocumentReviewResponseSchema,
+  type AgentDocumentListResponse,
+  type AgentDocumentUploadResponse,
+  type DecideDocumentPayload,
+  type DecideDocumentResponse,
+  type DocumentsQueueResponse,
+  type OpenDocumentReviewResponse,
+  type ReleaseDocumentReviewResponse,
+} from "@influx/contracts/backoffice-documents";
+import {
+  DOCUMENT_COMMENT_HEADER,
+  DOCUMENT_FILENAME_HEADER,
+  documentImageResponseSchema,
+  type DocumentImageResponse,
+  type DocumentLabel,
+} from "@influx/contracts/message-document";
+import {
+  callRelay,
+  uploadRelay,
+  type RelayResult,
+  type UploadProgress,
+} from "@influx/web-platform/relay-client";
 import {
   portfolioViewOf,
   type PortfolioReviewView,
@@ -2302,5 +2329,128 @@ export function readConversationReadRanking(): Promise<
     "GET",
     "/v1/bo/conversation-reads/ranking",
     readRankingResponseSchema,
+  );
+}
+
+// --- The documents of a thread and queue 11 (12 RG65 to RG75; 15 file 11, C1 to C3; l4i/modele.md §5, §7, §8; L4I-06) ---
+
+const DOCUMENTS = "/v1/bo/documents";
+
+/**
+ * The documents of ONE channel, every state, with the original name (the agent's alone). A reader who does not take
+ * part names the read session of the logged read of that channel; the base refuses (409) without it, never an empty list.
+ */
+export function readAgentDocuments(
+  conversationId: string,
+  channel: string,
+  readSessionId: string | null,
+): Promise<RelayResult<AgentDocumentListResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/conversations/${idSegment(conversationId)}/documents`,
+    agentDocumentListResponseSchema,
+    undefined,
+    readSessionId === null
+      ? { channel }
+      : { channel, readSessionId: idSegment(readSessionId) },
+  );
+}
+
+/** One document relayed as JSON in base64: the line of download is written first (RG75, C(51)). */
+export function readAgentDocumentImage(
+  documentId: string,
+  readSessionId: string | null,
+): Promise<RelayResult<DocumentImageResponse>> {
+  return callRelay(
+    "GET",
+    `${DOCUMENTS}/${idSegment(documentId)}/image`,
+    documentImageResponseSchema,
+    undefined,
+    readSessionId === null
+      ? undefined
+      : { readSessionId: idSegment(readSessionId) },
+  );
+}
+
+/**
+ * The deposit of ONE image by an agent who takes part in the thread, in ONE channel: the raw bytes, the label and the key
+ * in the query, the comment of `autre` and the original name percent-encoded in the two headers. Available at once.
+ */
+export function depositAgentDocument(
+  conversationId: string,
+  deposit: {
+    channel: string;
+    label: DocumentLabel;
+    key: string;
+    file: Blob;
+    /** Percent-encoded UTF-8 (the caller encodes it), or null. */
+    comment: string | null;
+    filename: string | null;
+  },
+  options: { onProgress: UploadProgress; signal: AbortSignal },
+): Promise<RelayResult<AgentDocumentUploadResponse>> {
+  const headers: Record<string, string> = {};
+  if (deposit.comment !== null) {
+    headers[DOCUMENT_COMMENT_HEADER] = deposit.comment;
+  }
+  if (deposit.filename !== null) {
+    headers[DOCUMENT_FILENAME_HEADER] = deposit.filename;
+  }
+  return uploadRelay(
+    "PUT",
+    `/v1/bo/conversations/${idSegment(conversationId)}/documents`,
+    agentDocumentUploadResponseSchema,
+    deposit.file,
+    {
+      query: {
+        channel: deposit.channel,
+        label: deposit.label,
+        key: deposit.key,
+      },
+      headers,
+      onProgress: options.onProgress,
+      signal: options.signal,
+    },
+  );
+}
+
+/** Queue 11, the pending documents of the common channel, the oldest deadline first, with the counters. */
+export function readDocumentsQueue(): Promise<
+  RelayResult<DocumentsQueueResponse>
+> {
+  return callRelay("GET", DOCUMENTS, documentsQueueResponseSchema);
+}
+
+/** Opening is claiming (15 C1): the document as the opening read it, and the claim. */
+export function openDocumentReview(
+  id: string,
+): Promise<RelayResult<OpenDocumentReviewResponse>> {
+  return callRelay(
+    "POST",
+    `${DOCUMENTS}/${idSegment(id)}/claim`,
+    openDocumentReviewResponseSchema,
+  );
+}
+
+export function releaseDocumentReview(
+  id: string,
+): Promise<RelayResult<ReleaseDocumentReviewResponse>> {
+  return callRelay(
+    "POST",
+    `${DOCUMENTS}/${idSegment(id)}/release`,
+    releaseDocumentReviewResponseSchema,
+  );
+}
+
+/** « Mettre à disposition » or « Refuser » with a typed reason, once (RG73). */
+export function decideDocument(
+  id: string,
+  body: DecideDocumentPayload,
+): Promise<RelayResult<DecideDocumentResponse>> {
+  return callRelay(
+    "POST",
+    `${DOCUMENTS}/${idSegment(id)}/decision`,
+    decideDocumentResponseSchema,
+    body,
   );
 }

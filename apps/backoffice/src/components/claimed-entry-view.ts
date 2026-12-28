@@ -10,6 +10,7 @@ import type {
 } from "@influx/contracts/backoffice-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
+import { decisionRefusalOf } from "./agent-document-view";
 import type { ChangeSet } from "./queue-review-facts";
 import { holdingFacts, REMIND_BEFORE_MS } from "./queue-review-view";
 import {
@@ -285,7 +286,8 @@ const ISSUE_TEXT: Readonly<Record<string, string>> = {
  * 3 (one visual of a portfolio: an approval, or a refusal with a reason of the grid of 07 RG79) and, since
  * L3C-08, 7 (a campaign: a publication, the opinion of an enhanced review's first examination, or a refusal)
  * and, since L3G-13, 9 (a request for a selection by the team: its closure with a reason of the closed list)
- * and, since L4C-05, 8 (an introduction: an approval, a reveal confirmed, or a refusal with a reason, L4C-06).
+ * and, since L4C-05, 8 (an introduction: an approval, a reveal confirmed, or a refusal with a reason, L4C-06)
+ * and, since L4I-06, 11 (a document: its transmission, or a refusal with a typed reason).
  */
 export type ClaimedQueue =
   | "dispute"
@@ -295,7 +297,8 @@ export type ClaimedQueue =
   | "campaign"
   | "teamSelection"
   | "introduction"
-  | "report";
+  | "report"
+  | "document";
 
 /**
  * What a refused call of these queues means: a lost claim, a stale version or a closed entry read the
@@ -385,6 +388,29 @@ export function claimedRefusalOf(
         ) {
           return { kind: "text", text: words.commentInvalid, field: "note" };
         }
+      }
+    }
+    if (queue === "document") {
+      // queue 11 (L4I-06): the loser of two reviews is told who decided and when (12, edge case 4); another's claim
+      // reads the document again; a reason the base refused (400 on `reasonCode`) stays on the picker
+      if (result.code === "conflict") {
+        if (issues.includes("claimed_by_other")) {
+          return { kind: "reopen", why: "heldByOther" };
+        }
+        if (issues.includes("already_decided")) {
+          return {
+            kind: "text",
+            text: decisionRefusalOf(result).text,
+            field: null,
+          };
+        }
+      }
+      if (result.code === "validation_failed") {
+        return {
+          kind: "text",
+          text: messages.documentsReview.decision.refusals.reasonInvalid,
+          field: "reason",
+        };
       }
     }
     if (queue === "introduction") {

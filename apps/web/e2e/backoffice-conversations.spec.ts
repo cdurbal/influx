@@ -7,7 +7,9 @@
 // holds markup is shown as text. A colleague who is not in the conversation reads nothing: a locked state, no read.
 // No amount, no tariff, no commission anywhere (D48, D78). The brand, the creator, the agent, the introduction and the
 // messages are written by the base (the reveal and the sending are other journeys).
+import { fileURLToPath } from "node:url";
 import type { Browser, Page } from "@playwright/test";
+import frConversations from "@/locales/fr/conversations.json" with { type: "json" };
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -21,10 +23,11 @@ import {
   removeConversationsOf,
   say,
   seedConversation,
+  takeNoteOfSupervisionNotice,
   type SeededMessage,
 } from "./support/conversations";
 import { removeIntroductionsOf } from "./support/introductions";
-import { expect, test } from "./support/journey";
+import { expect, open, test } from "./support/journey";
 import { expectNoPrice } from "./support/no-price";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
@@ -773,4 +776,176 @@ test("L4G-fix-1 J1 to J5: the thread keeps its width at 1 024, 1 280 and 1 440 p
       (element) => getComputedStyle(element).borderTopWidth,
     ),
   ).toBe("1px");
+});
+
+const DOCUMENT_FIXTURE = fileURLToPath(
+  new URL("../../api/tests/fixtures/logo-geotagged.jpg", import.meta.url),
+);
+const MEMBER_DOCUMENTS = frConversations.thread.documents;
+
+/** A member joins the fixture to the common space of the thread and deposits it (the web screen of L4I-05). */
+async function depositAsMember(page: Page, url: string) {
+  await open(page, url);
+  await page.locator("[data-thread-document-add='common']").click();
+  const menu = page.locator("[data-thread-document-menu='common']");
+  await menu.getByLabel(MEMBER_DOCUMENTS.menu.label).selectOption("moodboard");
+  await menu
+    .locator("[data-thread-document-input]")
+    .setInputFiles(DOCUMENT_FIXTURE);
+  await menu.locator("[data-thread-document-menu-confirm]").click();
+  await page
+    .locator(
+      "[data-thread-document-draft='common'] [data-thread-document-deposit]",
+    )
+    .click();
+}
+
+test("L4I-T6: a document deposited by a member waits « À contrôler » in the thread of the agent, which shows the file name and transmits it to the other party; the next one is reviewed from queue 11, the image read once it is taken in charge, refused with a typed reason the depositor reads (12 RG65 to RG75; 15 file 11; 17b §2.8; D46)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const brandContext = await browser.newContext();
+  const creatorContext = await browser.newContext();
+  try {
+    const brandPage = await brandContext.newPage();
+    const creatorPage = await creatorContext.newPage();
+    const brand = await seedMember(brandPage, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    const creator = await seedMember(creatorPage, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["firefox.linux"],
+    });
+    accounts.push(brand.accountId, creator.accountId);
+    await takeNoteOfSupervisionNotice(brandPage);
+    await takeNoteOfSupervisionNotice(creatorPage);
+    const agent = await seedInternal(page, "agent", "Elio");
+    const thread = await seedConversation(
+      {
+        brand: brand.accountId,
+        creator: creator.accountId,
+        agent: agent.accountId,
+      },
+      [{ author: "agent", channel: "common", seconds: -300 }],
+    );
+    introductions.push(thread.introductionId);
+    const memberUrl = `/fr/mises-en-relation/conversations/${thread.conversationId}`;
+    const D = bo.agentDocuments;
+
+    // the brand deposits: its own card waits for the check
+    await depositAsMember(brandPage, memberUrl);
+    await expect(
+      brandPage.locator("[data-thread-list] [data-thread-document='pending']"),
+    ).toHaveCount(1);
+
+    // the agent of the thread: the card « À contrôler », the file name of the depositor on it, the two gestures
+    await page.goto(
+      `${BACKOFFICE_ORIGIN}/conversations/${thread.conversationId}`,
+    );
+    const card = page.locator("[data-agent-document='pending']");
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText(D.card.toCheck);
+    await expect(card).toContainText(D.labels["moodboard"] ?? "");
+    await expect(card.locator("[data-agent-document-file]")).toHaveText(
+      D.card.fileName("logo-geotagged.jpg"),
+    );
+    await expect(card.locator("[data-agent-document-transmit]")).toBeVisible();
+    await expect(card.locator("[data-agent-document-refuse]")).toBeVisible();
+    await expectNoAxeViolation(page, "L4I-T6: the card to check");
+    expectNoPrice(await page.locator("body").innerText(), "L4I-T6 card");
+
+    // the other party reads nothing before the transmission
+    await open(creatorPage, memberUrl);
+    await expect(creatorPage.locator("[data-thread-document]")).toHaveCount(0);
+
+    // « Transmettre »: the card says it is transmitted, and the creator now reads it
+    await card.locator("[data-agent-document-transmit]").click();
+    await expect(page.locator("[data-agent-document='available']")).toHaveCount(
+      1,
+    );
+    await expect(page.locator("[data-agent-document-status]")).toContainText(
+      "Transmis",
+    );
+    await open(creatorPage, memberUrl);
+    await expect(
+      creatorPage.locator(
+        "[data-thread-list] [data-thread-document='available']",
+      ),
+    ).toHaveCount(1);
+    // the original file name goes to neither member
+    await expect(creatorPage.getByText("logo-geotagged")).toHaveCount(0);
+    await expect(brandPage.getByText("logo-geotagged")).toHaveCount(0);
+
+    // a second deposit, reviewed from the queue
+    await depositAsMember(brandPage, memberUrl);
+    await page.goto(`${BACKOFFICE_ORIGIN}/files/documents`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      bo.nav.documentsQueue,
+    );
+    const row = page
+      .getByRole("link", { name: new RegExp(thread.reference) })
+      .first();
+    await expect(row).toBeVisible();
+    await expect(
+      page.locator("[data-document-vignette]").first(),
+    ).toBeVisible();
+    await expect(
+      page.locator("[data-document-thread-state='open']").first(),
+    ).toHaveText(bo.documentsQueue.threadOpen);
+    // the list names no file
+    await expect(page.getByText("logo-geotagged")).toHaveCount(0);
+    await expectNoAxeViolation(page, "L4I-T6: queue 11");
+    await row.click();
+
+    // the screen of the document: taken in charge, the image read, the name of the file written
+    await expect(page.locator("[data-document-image]")).toBeVisible();
+    await expect(page.locator("[data-review-block='document']")).toContainText(
+      "logo-geotagged.jpg",
+    );
+    await expectNoAxeViolation(page, "L4I-T6: the document of queue 11");
+    await page.locator("[data-document-refuse]").click();
+    // a refusal without a reason is told and sends nothing
+    await page
+      .getByRole("button", { name: bo.documentsReview.decision.confirm })
+      .click();
+    await expect(
+      page.getByText(bo.documentsReview.decision.reasonRequired),
+    ).toBeVisible();
+    await page
+      .getByRole("radio", {
+        name: bo.agentDocuments.reasons["hors_sujet"] ?? "",
+      })
+      .check();
+    await page
+      .getByRole("button", { name: bo.documentsReview.decision.confirm })
+      .click();
+    await expect(page.locator("[data-decision-done]")).toContainText(
+      bo.documentsReview.decision.rejectedWord,
+    );
+
+    // the depositor reads the refusal, the creator never saw the document
+    await open(brandPage, memberUrl);
+    await expect(
+      brandPage.locator("[data-thread-list] [data-thread-document='rejected']"),
+    ).toHaveCount(1);
+    await expect(
+      creatorPage.locator("[data-thread-document='pending']"),
+    ).toHaveCount(0);
+
+    // the queue is empty of it
+    await page.goto(`${BACKOFFICE_ORIGIN}/files/documents`);
+    await expect(
+      page.getByRole("link", { name: new RegExp(thread.reference) }),
+    ).toHaveCount(0);
+  } finally {
+    await brandContext.close();
+    await creatorContext.close();
+  }
 });

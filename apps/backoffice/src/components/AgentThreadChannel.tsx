@@ -4,9 +4,14 @@
 // it, the notice « Lecture enregistrée », the messages in plain text with their author and their role written on each, the
 // older ones on request. The component is keyed by its channel: a space the agent has not opened is never read. The
 // reader's own messages are on the right. Every text is a text node (never markup), its line breaks kept by the style.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
+import {
+  documentEntriesOf,
+  threadLinesOf,
+  type AgentDocumentEntry,
+} from "./agent-document-view";
 import {
   AUDIENCE_CLASSES,
   AUDIENCE_PRIVATE_CLASSES,
@@ -36,6 +41,7 @@ import {
   stateBandOf,
   type MessageChannel,
 } from "./agent-thread-view";
+import { AgentDocumentCard, AgentDocumentViewer } from "./AgentDocumentCard";
 import { MessageDetections } from "./ContactDetections";
 import {
   anchorLabelOf,
@@ -53,6 +59,7 @@ import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
 import { TriangleAlertIcon } from "./ui/icons";
 import { useAgentChannel } from "./use-agent-channel";
+import { useAgentDocuments } from "./use-agent-documents";
 import { useMessageAnchor } from "./use-message-anchor";
 import { useMessageDetections } from "./use-message-detections";
 import { useThreadScroll } from "./use-thread-scroll";
@@ -78,6 +85,7 @@ export function AgentThreadChannel({
   panelId,
   access,
   anchor,
+  documentsRevision,
   onRefused,
   composer,
 }: {
@@ -91,6 +99,8 @@ export function AgentThreadChannel({
   access: ReadAccess | null;
   /** The message the address names in THIS space, or null: the thread then opens on its foot (fix-2). */
   anchor: MessageAnchor | null;
+  /** Counts the deposits of the agent in this thread: each one reads the documents of the space again. */
+  documentsRevision: number;
   /** The base did not accept that reason: nothing was read, the screen shows the door again. */
   onRefused: () => void;
   /** The writing zone of this space, or the sentence that says writing is closed; drawn after the messages. */
@@ -122,6 +132,17 @@ export function AgentThreadChannel({
     loadEarlier,
   });
   const anchorLabel = anchorLabelOf(anchor);
+  // the documents of the space (RG65 to RG75): read once the space is read, as a reader who does not take part
+  // names the reason of that logged read
+  const documents = useAgentDocuments({
+    conversationId: frame.conversationId,
+    channel,
+    readSessionId: access === null ? null : readSessionId,
+    enabled: state.phase === "ready",
+    revision: documentsRevision,
+    lastMessageAt,
+  });
+  const [viewing, setViewing] = useState<AgentDocumentEntry | null>(null);
   // « Coordonnées détectées » under the messages (L4H-10): asked for the member messages the reader may read the
   // detections of, once each; an agent's message only for an administrator (12 RG49)
   const me = useMe();
@@ -149,7 +170,15 @@ export function AgentThreadChannel({
       />
     );
   } else {
-    const entries = entriesOf(state.held.messages, frame, viewerName);
+    const cards =
+      documents.state.phase === "ready"
+        ? documentEntriesOf(documents.state.documents, channel, frame)
+        : [];
+    const entries = threadLinesOf(
+      entriesOf(state.held.messages, frame, viewerName),
+      state.held.messages,
+      cards,
+    );
     const band = stateBandOf(frame, closedAtOf(state.held.messages));
     body = (
       <>
@@ -168,6 +197,14 @@ export function AgentThreadChannel({
           <p role="status" className={EMPTY_SPACE_CLASSES}>
             {t.anchorSearching}
           </p>
+        ) : null}
+        {documents.state.phase === "failed" ? (
+          <Notice tone="warning">
+            {messages.agentDocuments.list.failed}{" "}
+            <Button variant="secondary" onClick={documents.reload}>
+              {messages.agentDocuments.list.retry}
+            </Button>
+          </Notice>
         ) : null}
         {state.held.mayHaveEarlier ? (
           <Button
@@ -202,6 +239,16 @@ export function AgentThreadChannel({
                     <p key={entry.key} className={DAY_CLASSES}>
                       {entry.label}
                     </p>
+                  );
+                }
+                if (entry.kind === "document") {
+                  return (
+                    <AgentDocumentCard
+                      key={entry.key}
+                      entry={entry}
+                      onOpen={setViewing}
+                      onDecided={documents.reload}
+                    />
                   );
                 }
                 if (entry.kind === "system") {
@@ -277,6 +324,11 @@ export function AgentThreadChannel({
         </p>
       )}
       {body}
+      <AgentDocumentViewer
+        entry={viewing}
+        readSessionId={access === null ? null : readSessionId}
+        onClose={() => setViewing(null)}
+      />
       <div className={PINNED_CLASSES}>{composer}</div>
     </div>
   );

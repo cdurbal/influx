@@ -239,6 +239,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "teamSelectionQueue",
       "introductionQueue",
       "reportsQueue",
+      "documentsQueue",
       "detectionsQueue",
       "syncFailures",
       "dualControl",
@@ -256,6 +257,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/selections-equipe",
       "/files/mises-en-relation",
       "/files/signalements",
+      "/files/documents",
       "/files/detections",
       "/files/echecs-synchronisation",
       "/double-validation",
@@ -326,6 +328,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "teamSelectionQueue",
       "introductionQueue",
       "reportsQueue",
+      "documentsQueue",
       "detectionsQueue",
       "syncFailures",
       "agentConversations",
@@ -466,7 +469,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
-      ["matching", 3],
+      ["matching", 4],
       ["operations", 1],
       ["controls", 1],
     ]);
@@ -501,8 +504,14 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     const queues = navItemsOf("admin").find((item) => item.key === "queues");
     expect(Object.keys(figures.sections).sort()).toEqual(
       (queues?.sections.map((section) => section.key) ?? [])
-        // the overview serves no figure for queue 10 nor for the detections: the screens count their own rows (L4H-09, L4H-10)
-        .filter((key) => key !== "reportsQueue" && key !== "detectionsQueue")
+        // the overview serves no figure for queues 10 and 11 nor for the detections: the screens count their own rows
+        // (L4H-09, L4H-10); queue 11 is read beside the overview and given to the rail (L4I-06, tested below)
+        .filter(
+          (key) =>
+            key !== "reportsQueue" &&
+            key !== "documentsQueue" &&
+            key !== "detectionsQueue",
+        )
         .sort(),
     );
     expect(figures.sections.brandReviewQueue).toEqual({ count: 0, late: 1 });
@@ -517,5 +526,27 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(agent.sections).not.toHaveProperty("dualControl");
     // a queue the answer does not serve gets no figure, never a made-up zero
     expect(agent.sections).not.toHaveProperty("portfolioQueue");
+  });
+
+  it("gives queue 11 its figure from its own read, beside the overview, and none when that read gave nothing (L4I-06)", () => {
+    const overview = {
+      asOf: "2026-03-02T10:00:00.000Z",
+      queues: [],
+      syncFailures: { brevo: 0, apollo: 0 },
+      dualControl: null,
+      totals: { pending: 5, overdue: 1 },
+    } as unknown as Parameters<typeof railCountersOf>[0];
+    expect(
+      railCountersOf(overview, { pending: 3, overdue: 1 }).sections
+        .documentsQueue,
+    ).toEqual({ count: 3, late: 1 });
+    expect(railCountersOf(overview, null).sections).not.toHaveProperty(
+      "documentsQueue",
+    );
+    // « Files » stays the served total: nothing of queue 11 is added to it here
+    expect(railCountersOf(overview, { pending: 3, overdue: 1 }).total).toEqual({
+      count: 5,
+      late: 1,
+    });
   });
 });

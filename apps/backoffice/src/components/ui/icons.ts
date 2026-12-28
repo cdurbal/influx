@@ -27,6 +27,8 @@ export {
   Heart as HeartIcon,
   Hourglass as HourglassIcon,
   ImageOff as ImageOffIcon,
+  ImagePlus as ImagePlusIcon,
+  Images as ImagesIcon,
   Inbox as InboxIcon,
   Info as InfoIcon,
   LayoutDashboard as LayoutDashboardIcon,

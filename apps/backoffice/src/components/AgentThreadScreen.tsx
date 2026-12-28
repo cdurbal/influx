@@ -7,14 +7,16 @@
 // reason screen: the notice « Lecture enregistrée » tells it. A thread the agent does not take part in shows the door of
 // the reason first and calls NO channel and no activity before the choice (L4G-08); the reason then rides on every read.
 // Writing is in the space on screen only, one draft per space kept above the spaces; the gestures sit under the head.
-// The internal note, the documents and the alerts are other lines. No amount, no rate (D48, D78).
+// Documents: the cards of the space and the deposit of an agent who takes part (L4I-06). The internal note and the alerts are other lines. No amount, no rate (D48, D78).
 import Link from "next/link";
 import { useCallback, useId, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import { AgentComposer } from "./AgentComposer";
+import { AgentDocumentAdd, AgentDocumentDraft } from "./AgentDocumentAdd";
 import { AgentThreadChannel } from "./AgentThreadChannel";
 import {
+  COMPOSER_CLASSES,
   COMPOSER_HINT_CLASSES,
   AGENTS_LIST_CLASSES,
   BACK_LINK_CLASSES,
@@ -67,6 +69,7 @@ import { SegmentedControl } from "./ui/SegmentedControl";
 import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
 import { useAgentComposer } from "./use-agent-composer";
+import { useAgentDocumentDrafts } from "./use-agent-document-drafts";
 import { useAgentPoll } from "./use-agent-poll";
 
 const t = messages.agentThread;
@@ -310,6 +313,17 @@ function ThreadSpaces({
   );
   // The drafts live above the spaces: a text stays where it was written when the agent changes space.
   const memory = useAgentComposer(frame.conversationId, refresh, onChanged);
+  // The deposit of a document by the agent (L4I-06): every accepted one reads the documents of the spaces again.
+  const [documentsRevision, setDocumentsRevision] = useState(0);
+  const bumpDocuments = useCallback(() => {
+    setDocumentsRevision((count) => count + 1);
+    refresh();
+  }, [refresh]);
+  const documents = useAgentDocumentDrafts(
+    frame.conversationId,
+    bumpDocuments,
+    onChanged,
+  );
 
   if (load.phase !== "ready") {
     return load.phase === "loading" ? (
@@ -370,17 +384,38 @@ function ThreadSpaces({
         panelId={panelId}
         access={access}
         anchor={space === anchorSpace ? anchor : null}
+        documentsRevision={documentsRevision}
         onRefused={onRefused}
         composer={
           availability.open ? (
-            <AgentComposer
-              space={space}
-              frame={frame}
-              draft={memory.drafts[space]}
-              online={online}
-              onEdit={(text) => memory.edit(space, text)}
-              onSend={() => void memory.send(space)}
-            />
+            <div className={COMPOSER_CLASSES}>
+              {documents.drafts[space].phase === "none" ? null : (
+                <AgentDocumentDraft
+                  space={space}
+                  draft={documents.drafts[space]}
+                  online={online}
+                  onDeposit={() => void documents.deposit(space)}
+                  onRemove={() => documents.remove(space)}
+                  onCancel={() => documents.cancel(space)}
+                />
+              )}
+              <AgentComposer
+                space={space}
+                frame={frame}
+                draft={memory.drafts[space]}
+                online={online}
+                onEdit={(text) => memory.edit(space, text)}
+                onSend={() => void memory.send(space)}
+              />
+              <div>
+                <AgentDocumentAdd
+                  space={space}
+                  frame={frame}
+                  disabled={documents.drafts[space].phase !== "none"}
+                  onAttach={(choice) => documents.attach(space, choice)}
+                />
+              </div>
+            </div>
           ) : (
             <p className={COMPOSER_HINT_CLASSES} data-composer-closed="">
               {availability.words}

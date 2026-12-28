@@ -36,6 +36,7 @@ export type SectionKey =
   | "teamSelectionQueue"
   | "introductionQueue"
   | "reportsQueue"
+  | "documentsQueue"
   | "detectionsQueue"
   | "eventAlerts"
   | "agentConversations"
@@ -153,6 +154,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
       {
         key: "reportsQueue",
         href: "/files/signalements",
+        adminOnly: false,
+        group: "matching",
+      },
+      // queue 11, the documents of a thread to review (12 RG65 to RG75; 15 file 11; 17b §2.8; L4I-06)
+      {
+        key: "documentsQueue",
+        href: "/files/documents",
         adminOnly: false,
         group: "matching",
       },
@@ -390,7 +398,10 @@ export function pairCountOf(pairs: { brevo: number; apollo: number }): number {
  * made here; the failures are the pairs in failure of Brevo and of Apollo, the one sum, in the rule of
  * that total (05 RG100); the actions awaiting are absent when the answer says nothing of them (CA63).
  */
-export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
+export function railCountersOf(
+  overview: QueueOverviewResponse,
+  documents: { pending: number; overdue: number } | null = null,
+): QueueCounters {
   const sections: Partial<Record<SectionKey, QueueCount>> = {};
   for (const { queue, pending, overdue } of overview.queues) {
     if (isRailQueue(queue)) {
@@ -401,6 +412,13 @@ export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
     count: pairCountOf(overview.syncFailures),
     late: null,
   };
+  // queue 11 is not in the overview: its own figures, read beside it (L4I-06); « Files » is not summed here
+  if (documents !== null) {
+    sections.documentsQueue = {
+      count: documents.pending,
+      late: documents.overdue,
+    };
+  }
   if (overview.dualControl !== null) {
     sections.dualControl = { count: overview.dualControl.pending, late: null };
   }

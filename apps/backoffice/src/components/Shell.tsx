@@ -370,7 +370,7 @@ function Frame({
   useMountHold(typed);
   const items = navItemsOf(me.role);
   const targets = goTargetsOf(items);
-  const { overview, failed, flashed } = useQueueOverview();
+  const { overview, failed, documents, flashed } = useQueueOverview();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [screenKeys, setScreenKeys] = useState<ScreenKeys | null>(null);
   const [crumb, setCrumb] = useState<PageCrumb | null>(null);
@@ -452,7 +452,9 @@ function Frame({
           place={activePlaceOf(pathname)}
           // A failed read leaves the whole rail, without a number.
           counters={
-            failed || overview === null ? undefined : railCountersOf(overview)
+            failed || overview === null
+              ? undefined
+              : railCountersOf(overview, documents)
           }
           flashed={flashed}
           LinkComponent={Link}
