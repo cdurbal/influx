@@ -142,6 +142,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-07 (L4H-R3: queue 10 claim and decision 3, C(27) 1, detections 3, event alerts 2): the reports queue, the detections to classify and the event alerts
   // L4H fix-1 (the thread of AL9, AL11 and AL75 in the answer 1)
   "db-tests/l4h-backoffice-routes.test.ts": 10,
+  // L4I-01 (L4I-T1: CA41 labels 1, autre 1, reservation and replay 1, confirmation 1, TB1 CA37 CA82 1,
+  // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
+  // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444
+  "db-tests/l4i-documents.test.ts": 17,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,

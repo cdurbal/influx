@@ -1115,6 +1115,35 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               ${INTRODUCTION_REVEALED_AT}::timestamptz + make_interval(days => 1),
               ${INTRODUCTION_REVEALED_AT}::timestamptz)
       on conflict (id) do nothing`;
+    // 0444 (L4I-01): creator B's document in its aparté, available at its deposit, and its download
+    await tx`
+      insert into messaging.document_uploads
+        (id, conversation_id, channel, uploaded_by_account_id, uploader_role, idempotency_key,
+         state, received_bytes, label_code, created_at, updated_at)
+      values ('00000000-0000-4000-8000-00000000f444'::uuid, ${CONVERSATION_IDS.revealed}::uuid,
+              'creator_private', ${accountIdOf("creator", "b")}::uuid, 'creator',
+              '00000000-0000-4000-8000-00000000f444'::uuid, 'stored', 2048, 'brief',
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict (id) do nothing`;
+    await tx`
+      insert into messaging.documents
+        (id, conversation_id, channel, uploaded_by_account_id, uploader_role, label_code,
+         content_type, byte_size, width, height, sha256, available_at, created_at, updated_at)
+      values ('00000000-0000-4000-8000-00000000f444'::uuid, ${CONVERSATION_IDS.revealed}::uuid,
+              'creator_private', ${accountIdOf("creator", "b")}::uuid, 'creator', 'brief',
+              'image/png', 1024, 64, 64, repeat('a', 64),
+              ${INTRODUCTION_REVEALED_AT}::timestamptz, ${INTRODUCTION_REVEALED_AT}::timestamptz,
+              ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict (id) do nothing`;
+    await tx`
+      insert into messaging.document_downloads
+        (document_id, conversation_id, channel, downloaded_by_account_id, downloader_role, purpose,
+         downloaded_at)
+      select '00000000-0000-4000-8000-00000000f444'::uuid, ${CONVERSATION_IDS.revealed}::uuid,
+             'creator_private', ${accountIdOf("creator", "b")}::uuid, 'creator', 'member',
+             ${INTRODUCTION_REVEALED_AT}::timestamptz
+       where not exists (select 1 from messaging.document_downloads
+                          where document_id = '00000000-0000-4000-8000-00000000f444'::uuid)`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

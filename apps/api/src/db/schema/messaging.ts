@@ -438,3 +438,123 @@ export const reports = messaging.table("reports", {
   agentAuthorAccountId: uuid("agent_author_account_id"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
+
+/** 0444 (l4i/modele.md §3): the states of the line written before the object of a document. */
+export const documentUploadState = messaging.enum("document_upload_state", [
+  "uploading",
+  "stored",
+  "purging",
+  "purged",
+]);
+
+/** 0444 (04 §5.7.2 (2)): the review of a party's document in common; NULL outside a review. */
+export const moderationStatus = messaging.enum("moderation_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+/** 0444 (04; 12 RG69, RG70; CA41): the six labels of a document, never contrat, devis nor facture. */
+export const documentLabels = messaging.table("document_labels", {
+  code: text("code").primaryKey(),
+  labelKey: text("label_key").notNull(),
+  requiresComment: boolean("requires_comment").notNull().default(false),
+  sortOrder: smallint("sort_order").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+/** 0444 (04; 12 RG73): why a document is refused, notified to its depositor alone. */
+export const documentRejectionReasons = messaging.table(
+  "document_rejection_reasons",
+  {
+    code: text("code").primaryKey(),
+    labelKey: text("label_key").notNull(),
+    messageKey: text("message_key").notNull(),
+    requiresComment: boolean("requires_comment").notNull().default(false),
+    sortOrder: smallint("sort_order").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+);
+
+/**
+ * 0444 (l4i/modele.md §3): the line written BEFORE the object of a document, its key generated
+ * <conversation_id>/<id>.webp; at most 10 uploading or stored per conversation and depositor (12
+ * RG68, trigger). No execution role holds a right: the member doors of influx_intro_owner alone.
+ */
+export const documentUploads = messaging.table("document_uploads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull(),
+  channel: messageChannel("channel").notNull(),
+  uploadedByAccountId: uuid("uploaded_by_account_id").notNull(),
+  uploaderRole: participantRole("uploader_role").notNull(),
+  idempotencyKey: uuid("idempotency_key").notNull(),
+  state: documentUploadState("state").notNull().default("uploading"),
+  receivedBytes: integer("received_bytes").notNull(),
+  labelCode: text("label_code").notNull(),
+  labelComment: text("label_comment"),
+  originalFilename: text("original_filename"),
+  objectKey: text("object_key")
+    .notNull()
+    .generatedAlwaysAs(
+      sql`(conversation_id::text || '/' || id::text || '.webp')`,
+    ),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * 0444 (04 §5.7, §5.7.2 (2); 12 RG66 to RG75): a document in ONE immutable channel, born at storage
+ * with the id of its upload. available_at is the one date the other party's policy reads;
+ * original_filename is never served to a member (12 RG69).
+ */
+export const documents = messaging.table("documents", {
+  id: uuid("id").primaryKey(),
+  conversationId: uuid("conversation_id").notNull(),
+  channel: messageChannel("channel").notNull(),
+  uploadedByAccountId: uuid("uploaded_by_account_id").notNull(),
+  uploaderRole: participantRole("uploader_role").notNull(),
+  objectKey: text("object_key")
+    .notNull()
+    .generatedAlwaysAs(
+      sql`(conversation_id::text || '/' || id::text || '.webp')`,
+    ),
+  labelCode: text("label_code").notNull(),
+  labelComment: text("label_comment"),
+  originalFilename: text("original_filename"),
+  contentType: text("content_type").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  sha256: text("sha256").notNull(),
+  moderationStatus: moderationStatus("moderation_status"),
+  moderatedByAgentId: uuid("moderated_by_agent_id"),
+  moderatedAt: timestamptz("moderated_at"),
+  rejectionReasonCode: text("rejection_reason_code"),
+  availableAt: timestamptz("available_at"),
+  reviewDueAt: timestamptz("review_due_at"),
+  claimedByAgentId: uuid("claimed_by_agent_id"),
+  claimedAt: timestamptz("claimed_at"),
+  claimExpiresAt: timestamptz("claim_expires_at"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * 0444 (04; 12 RG75): one download, written before its key is served; append-only, never a URL nor
+ * an expiry.
+ */
+export const documentDownloads = messaging.table("document_downloads", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  documentId: uuid("document_id").notNull(),
+  conversationId: uuid("conversation_id").notNull(),
+  channel: messageChannel("channel").notNull(),
+  downloadedByAccountId: uuid("downloaded_by_account_id").notNull(),
+  downloaderRole: participantRole("downloader_role").notNull(),
+  purpose: text("purpose").notNull(),
+  reasonCode: text("reason_code"),
+  sessionId: uuid("session_id"),
+  requestId: text("request_id"),
+  downloadedAt: timestamptz("downloaded_at")
+    .notNull()
+    .default(sql`clock_timestamp()`),
+});

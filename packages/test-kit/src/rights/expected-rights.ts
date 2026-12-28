@@ -3069,6 +3069,43 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "periodic_run_id",
     expected: {},
   },
+  // 0444 (L4I line 01, l4i/modele.md §3 to §5): the documents of a conversation, their lists, the
+  // line before the object and the downloads; no right for any execution role, the doors alone
+  {
+    table: "messaging.document_labels",
+    source:
+      "0444 (04, 12 RG69, RG70, CA41): the six labels of a document, never contrat, devis nor facture; read by the doors alone",
+    probeColumn: "code",
+    expected: {},
+  },
+  {
+    table: "messaging.document_rejection_reasons",
+    source:
+      "0444 (04, 12 RG73): why a document is refused; read by the doors alone",
+    probeColumn: "code",
+    expected: {},
+  },
+  {
+    table: "messaging.document_uploads",
+    source:
+      "0444 (l4i/modele.md §3): the line written before the object, its key generated; no right for any execution role, the doors alone",
+    probeColumn: "state",
+    expected: {},
+  },
+  {
+    table: "messaging.documents",
+    source:
+      "0444 (04 §5.7.2 (2), 12 RG66-RG75, CA37): a document in one channel, read by the other party once available_at is set; the doors alone",
+    probeColumn: "available_at",
+    expected: {},
+  },
+  {
+    table: "messaging.document_downloads",
+    source:
+      "0444 (04, 12 RG75): one download written before its key is served; append-only, never a URL nor an expiry; the doors alone",
+    probeColumn: "purpose",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -10422,6 +10459,81 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_maintenance_definer|function|${fn}|EXECUTE`,
     `influx_worker|function|${fn}|EXECUTE`,
   ]),
+  // 0444 (L4I line 01, l4i/modele.md §2 to §6; 04 §5.7.2 (2)): the documents of a conversation. Six
+  // member doors; influx_intro_owner never reads documents.original_filename (TB7), never changes a
+  // document nor a download; the session of the request on the download line (EC-L4I-01-4)
+  ...[
+    "messaging.begin_document_upload(uuid,messaging.message_channel,text,text,text,integer,uuid)",
+    "messaging.discard_document_upload(uuid)",
+    "messaging.fail_document_upload(uuid)",
+    "messaging.store_document(uuid,text,integer,integer,integer,text)",
+    "messaging.list_my_documents(uuid,messaging.message_channel)",
+    "messaging.open_my_document(uuid)",
+  ].flatMap((fn) => [
+    `influx_advertiser|function|${fn}|EXECUTE`,
+    `influx_creator|function|${fn}|EXECUTE`,
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+  ]),
+  "influx_intro_owner|function|influx.current_session_id()|EXECUTE",
+  "influx_intro_owner|table|messaging.document_uploads|DELETE",
+  ...[
+    "messaging.document_downloads.channel|INSERT",
+    "messaging.document_downloads.conversation_id|INSERT",
+    "messaging.document_downloads.document_id|INSERT",
+    "messaging.document_downloads.downloaded_by_account_id|INSERT",
+    "messaging.document_downloads.downloader_role|INSERT",
+    "messaging.document_downloads.purpose|INSERT",
+    "messaging.document_downloads.request_id|INSERT",
+    "messaging.document_downloads.session_id|INSERT",
+    ...["code", "is_active", "requires_comment", "sort_order"].flatMap(
+      (column) => [
+        `messaging.document_labels.${column}|SELECT`,
+        `messaging.document_rejection_reasons.${column}|SELECT`,
+      ],
+    ),
+    "messaging.document_uploads.channel|INSERT,SELECT",
+    "messaging.document_uploads.conversation_id|INSERT,SELECT",
+    "messaging.document_uploads.created_at|SELECT",
+    "messaging.document_uploads.idempotency_key|INSERT,SELECT",
+    "messaging.document_uploads.id|SELECT",
+    "messaging.document_uploads.label_code|INSERT,SELECT",
+    "messaging.document_uploads.label_comment|INSERT,SELECT,UPDATE",
+    "messaging.document_uploads.object_key|SELECT",
+    "messaging.document_uploads.original_filename|INSERT,SELECT,UPDATE",
+    "messaging.document_uploads.received_bytes|INSERT,SELECT",
+    "messaging.document_uploads.state|SELECT,UPDATE",
+    "messaging.document_uploads.uploaded_by_account_id|INSERT,SELECT",
+    "messaging.document_uploads.uploader_role|INSERT,SELECT",
+    "messaging.documents.available_at|INSERT,SELECT",
+    "messaging.documents.byte_size|INSERT,SELECT",
+    "messaging.documents.channel|INSERT,SELECT",
+    "messaging.documents.content_type|INSERT,SELECT",
+    "messaging.documents.conversation_id|INSERT,SELECT",
+    "messaging.documents.created_at|SELECT",
+    "messaging.documents.height|INSERT,SELECT",
+    "messaging.documents.id|INSERT,SELECT",
+    "messaging.documents.label_code|INSERT,SELECT",
+    "messaging.documents.label_comment|INSERT,SELECT",
+    "messaging.documents.moderation_status|INSERT,SELECT",
+    "messaging.documents.object_key|SELECT",
+    // TB7: written at storage, never read back by the member doors
+    "messaging.documents.original_filename|INSERT",
+    "messaging.documents.rejection_reason_code|SELECT",
+    "messaging.documents.review_due_at|INSERT",
+    "messaging.documents.sha256|INSERT",
+    "messaging.documents.uploaded_by_account_id|INSERT,SELECT",
+    "messaging.documents.uploader_role|INSERT,SELECT",
+    "messaging.documents.width|INSERT,SELECT",
+    // modele §2: the quota of message-documents and the session's daily usage of it
+    "profiles.storage_daily_usage.account_id|INSERT,SELECT",
+    "profiles.storage_daily_usage.bucket_id|INSERT,SELECT",
+    "profiles.storage_daily_usage.received_bytes|SELECT,UPDATE",
+    "profiles.storage_daily_usage.upload_count|SELECT,UPDATE",
+    "profiles.storage_daily_usage.usage_day|INSERT,SELECT",
+    "profiles.storage_quotas.bucket_id|SELECT",
+    "profiles.storage_quotas.max_bytes_per_day|SELECT",
+    "profiles.storage_quotas.max_uploads_per_day|SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
 ];
 
 /**
@@ -11311,4 +11423,14 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0441 (L4H line 04): the nightly chain check and the audit head
   "audit.run_nightly_chain_check(uuid,smallint)": "influx_maintenance_definer",
   "audit.latest_ok_chain_head(uuid,smallint)": "influx_maintenance_definer",
+  // 0444 (L4I line 01): the member doors of the documents
+  "messaging.begin_document_upload(uuid,messaging.message_channel,text,text,text,integer,uuid)":
+    "influx_intro_owner",
+  "messaging.discard_document_upload(uuid)": "influx_intro_owner",
+  "messaging.fail_document_upload(uuid)": "influx_intro_owner",
+  "messaging.store_document(uuid,text,integer,integer,integer,text)":
+    "influx_intro_owner",
+  "messaging.list_my_documents(uuid,messaging.message_channel)":
+    "influx_intro_owner",
+  "messaging.open_my_document(uuid)": "influx_intro_owner",
 };

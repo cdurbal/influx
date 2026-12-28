@@ -83,6 +83,16 @@ describe("backoffice.queues: the closed catalogue of the J8 queues (15 RG26, RG2
         is_active: true,
         retired_at: null,
       },
+      // 0444 (L4I-01): queue 11, the documents of the common channel (12 RG71 to RG74)
+      {
+        code: "documents",
+        label_key: "queue.documents",
+        roles: ["agent", "admin"],
+        bulk: false,
+        lock: true,
+        is_active: true,
+        retired_at: null,
+      },
       {
         code: "dual_control_pending",
         label_key: "queue.dual_control_pending",
@@ -269,6 +279,16 @@ describe("backoffice.sla_policies: one delay per queue, as data (D39, 15 RG29, R
         queue_code: "data_subject_requests",
         claim: 480,
         decision: 4800,
+        business_hours: D39_BUSINESS_HOURS,
+        escalate: 480,
+        is_provisional: false,
+        is_active: true,
+      },
+      // 0444 (L4I-01, 12 RG71): one business day, claim within 4 business hours (l4i/modele.md §7)
+      {
+        queue_code: "documents",
+        claim: 240,
+        decision: 480,
         business_hours: D39_BUSINESS_HOURS,
         escalate: 480,
         is_provisional: false,
