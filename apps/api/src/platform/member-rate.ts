@@ -71,6 +71,11 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/me/conversations/:id/messages": 120,
   "PUT /v1/me/conversations/:id/read": 120,
   "POST /v1/me/conversations/:id/messages": 30,
+  // L4I 03 (l4i/modele.md §8): a party deposits an image now and then (its quota of 20 a day is the base's), the
+  // list follows the thread, and a screen reads each image of it once per view
+  "PUT /v1/me/conversations/:id/documents": 10,
+  "GET /v1/me/conversations/:id/documents": 60,
+  "GET /v1/me/documents/:documentId/image": 240,
   // L4H 06 (l4h/modele.md §8): a party reports and blocks from a thread. The caps that count are the base's (5
   // active reports, one block a pair); the bound per address is a minute's, a gesture a person makes seldom
   "POST /v1/me/conversations/:id/reports": 10,

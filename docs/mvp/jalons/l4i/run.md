@@ -5,7 +5,7 @@
 | F | F.md | fondateur | — | — | — | fait | Q1 (a) oui, fondateur 2026-12-28 |
 | 01 | 01.md | commit | opus | xhigh | expert-database | fait | other party reads a document by available_at alone; no member read of original_filename; cap 10 per depositor under lock; download logged before key |
 | 02 | 02.md | commit | opus | high | expert-database | fait | Single review under row lock, first agent wins; a refusal writes no message, counter nor e-mail; every agent download logged before its key |
-| 03 | 03.md | commit | opus | high | dev-react-node | à faire | bytes relayed, sniffed, re-encoded without metadata; no URL, host or key; filename never served |
+| 03 | 03.md | commit | opus | high | dev-react-node | fait | row before object, WebP re-encoded without metadata, download line before bytes, one 404, original name never served, no host or key out |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | agent review from thread and queue 11; second agent gets 409 named |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | composer attach, written progress, card states; no right decided by the screen |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | card to review in the agent thread; queue 11 screen |

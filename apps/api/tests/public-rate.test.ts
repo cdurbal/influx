@@ -119,6 +119,10 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/conversations/:id/messages",
   "PUT /v1/me/conversations/:id/read",
   "POST /v1/me/conversations/:id/messages",
+  // L4I 03: a party deposits an image in a thread, lists the documents of its channels and reads one
+  "PUT /v1/me/conversations/:id/documents",
+  "GET /v1/me/conversations/:id/documents",
+  "GET /v1/me/documents/:documentId/image",
   // L4H 06: a party reports and blocks from a thread
   "POST /v1/me/conversations/:id/reports",
   "GET /v1/me/reports",

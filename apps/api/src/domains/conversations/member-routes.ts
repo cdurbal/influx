@@ -12,7 +12,8 @@
 //                                                  text of the version in force in the member's language (0434);
 // - POST /v1/me/supervision-notice/acknowledgement {versionId}: the acknowledgement, idempotent (204); a version not
 //                                                  in force is a 400 on `versionId`.
-// The reports and the blocks of a party, from a thread, are safety-routes.ts's (L4H 06).
+// The reports and the blocks of a party, from a thread, are safety-routes.ts's (L4H 06); its documents are
+// documents-routes.ts's (L4I 03).
 // Through the five doors of 0433 and nothing else: no table is read, no count, cap or state is worked out
 // in Node. The answers:
 // - an unknown thread, one of another member, the other party's aparté, a thread of another role or surface,
@@ -71,6 +72,9 @@ import {
   sendMessage,
   type SendResult,
 } from "./conversations.ts";
+import type { ImageSlots } from "../../platform/images.ts";
+import type { ObjectStore } from "../../platform/storage.ts";
+import { registerDocumentRoutes } from "./documents-routes.ts";
 import { createPartyRunner } from "./party-session.ts";
 import { registerSafetyRoutes } from "./safety-routes.ts";
 
@@ -79,6 +83,10 @@ export type ConversationRoutesDependencies = {
   now: () => Date;
   /** MESSAGE_WARNING_KEY: signs the tokens of the contact warning, nothing else. */
   messageWarningKey: string;
+  /** The bucket message-documents, with the api service's own token (D90). */
+  store: ObjectStore;
+  /** The two slots of re-encoding of the process, shared with the logo, the pieces and the visuals. */
+  slots: ImageSlots;
 };
 
 export const CONVERSATIONS_ROUTE = "/v1/me/conversations";
@@ -93,12 +101,14 @@ export function registerConversationRoutes(
   app: IdentityApp,
   dependencies: ConversationRoutesDependencies,
 ): void {
-  const { database, now, messageWarningKey } = dependencies;
+  const { database, now, messageWarningKey, store, slots } = dependencies;
   const warningTokens = createWarningTokens(messageWarningKey, now);
   const asParty = createPartyRunner(database, now);
 
   // the reports and the blocks of a thread, neighbours of these routes (safety-routes.ts)
   registerSafetyRoutes(app, asParty);
+  // the documents of a thread, its images deposited and read (documents-routes.ts, L4I 03)
+  registerDocumentRoutes(app, asParty, { store, slots, now });
 
   const conversationOf = (request: FastifyRequest): string =>
     (request.params as ConversationParams).id.toLowerCase();

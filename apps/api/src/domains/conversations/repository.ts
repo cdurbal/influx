@@ -316,3 +316,130 @@ export async function callReadConversationBlock(
   );
   return rows[0] ?? null;
 }
+
+// The documents of a member (0444; jalons/l4i/modele.md §3, §5). The key of an object is the base's, read here to
+// reach the bucket only: it never leaves apps/api (T9.2, T9.9). The original name is written, never read back.
+
+export type DocumentUploadRow = {
+  outcome: "begun" | "replayed";
+  upload_id: string;
+  object_key: string;
+  document_id: string | null;
+};
+
+/** messaging.begin_document_upload(): the quota counted, the cap checked, the line before the object. */
+export async function callBeginDocumentUpload(
+  tx: Transaction,
+  input: {
+    conversationId: string;
+    channel: string;
+    label: string;
+    comment: string | null;
+    originalFilename: string | null;
+    receivedBytes: number;
+    idempotencyKey: string;
+  },
+): Promise<DocumentUploadRow | null> {
+  const rows = await tx.execute<DocumentUploadRow>(
+    sql`select b.outcome, b.upload_id::text as upload_id, b.object_key,
+               b.document_id::text as document_id
+          from messaging.begin_document_upload(
+                 ${input.conversationId}::uuid, ${input.channel}::messaging.message_channel,
+                 ${input.label}::text, ${input.comment}::text, ${input.originalFilename}::text,
+                 ${input.receivedBytes}::integer, ${input.idempotencyKey}::uuid) b`,
+  );
+  return rows[0] ?? null;
+}
+
+/** messaging.discard_document_upload(): the bytes refused, the line deleted (the quota stays counted). */
+export async function callDiscardDocumentUpload(
+  tx: Transaction,
+  uploadId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select messaging.discard_document_upload(${uploadId}::uuid)`,
+  );
+}
+
+/** messaging.fail_document_upload(): the write failed, or may have: purging, the worker purges it. */
+export async function callFailDocumentUpload(
+  tx: Transaction,
+  uploadId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select messaging.fail_document_upload(${uploadId}::uuid)`,
+  );
+}
+
+/** messaging.store_document(): the document born from the WebP written (type received, sides, SHA-256). */
+export async function callStoreDocument(
+  tx: Transaction,
+  uploadId: string,
+  stored: {
+    contentType: string;
+    byteSize: number;
+    width: number;
+    height: number;
+    sha256: string;
+  },
+): Promise<void> {
+  await tx.execute(
+    sql`select s.outcome
+          from messaging.store_document(
+                 ${uploadId}::uuid, ${stored.contentType}::text, ${stored.byteSize}::integer,
+                 ${stored.width}::integer, ${stored.height}::integer, ${stored.sha256}::text) s`,
+  );
+}
+
+export type MemberDocumentRow = {
+  document_id: string;
+  channel: string;
+  uploader_role: string;
+  is_mine: boolean;
+  state: string;
+  label_code: string;
+  label_comment: string | null;
+  rejection_reason_code: string | null;
+  byte_size: number;
+  width: number;
+  height: number;
+  deposited_at: string | null;
+  available_at: string | null;
+};
+
+/** messaging.list_my_documents(): its own deposits, another's once available, in the session's channels. */
+export async function callListMyDocuments(
+  tx: Transaction,
+  conversationId: string,
+  channel: string | null,
+): Promise<MemberDocumentRow[]> {
+  const rows = await tx.execute<MemberDocumentRow>(
+    sql`select d.document_id::text as document_id, d.channel::text as channel,
+               d.uploader_role::text as uploader_role, d.is_mine, d.state, d.label_code,
+               d.label_comment, d.rejection_reason_code, d.byte_size, d.width, d.height,
+               to_char(d.deposited_at at time zone 'UTC', ${ISO_UTC}::text) as deposited_at,
+               to_char(d.available_at at time zone 'UTC', ${ISO_UTC}::text) as available_at
+          from messaging.list_my_documents(
+                 ${conversationId}::uuid, ${channel}::messaging.message_channel) d`,
+  );
+  return [...rows];
+}
+
+export type OpenedDocumentRow = {
+  object_key: string;
+  byte_size: number;
+  width: number;
+  height: number;
+};
+
+/** messaging.open_my_document(): the download line written FIRST, then the key of the object. */
+export async function callOpenMyDocument(
+  tx: Transaction,
+  documentId: string,
+): Promise<OpenedDocumentRow | null> {
+  const rows = await tx.execute<OpenedDocumentRow>(
+    sql`select o.object_key, o.byte_size, o.width, o.height
+          from messaging.open_my_document(${documentId}::uuid) o`,
+  );
+  return rows[0] ?? null;
+}

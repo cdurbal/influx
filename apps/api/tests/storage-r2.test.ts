@@ -1,7 +1,7 @@
 // R2B-T1 (docs/mvp/archives/jalons/r2b/annexe.md, 23-migration-cloudflare-r2.md RG6-RG9, RG15, RG22):
 // Unit proof of the native S3 SigV4 adapter in src/platform/storage.ts:
 // - Official AWS SigV4 test vectors matched character-for-character.
-// - PUT / GET / DELETE across all three buckets against startS3Double().
+// - PUT / GET / DELETE across all four buckets against startS3Double().
 // - isObjectKey checked before URL construction or network call (T9.3, T9.9).
 // - If-None-Match: "*" -> 412 PreconditionFailed (RG8).
 // - Stream-bounded read() per bucket with Content-Length, lying Content-Length, and chunked stream (RG9).
@@ -165,7 +165,7 @@ describe("R2B-T1: AWS SigV4 signer (official vectors)", () => {
 });
 
 describe("R2B-T1: ObjectStore against startS3Double()", () => {
-  it("writes, reads and removes WebP objects across all three buckets", async () => {
+  it("writes, reads and removes WebP objects across all four buckets", async () => {
     const { double, config } = await openDouble("r2b-");
     const store = createObjectStore(config);
     const bytes = new Uint8Array(
@@ -327,6 +327,44 @@ describe("R2B-T1: ObjectStore against startS3Double()", () => {
       `/test-portfolio/${key}`,
       `/test-portfolio/${key}`,
     ]);
+  });
+
+  it("L4I 03: takes a document of a conversation, <conversation>/<document>.webp, in message-documents alone (0444; T9.3, T9.9)", async () => {
+    const { double, config } = await openDouble();
+    const store = createObjectStore(config);
+    const key = validKey("message-documents");
+    expect(isObjectKey("message-documents", key)).toBe(true);
+    const name = randomUUID();
+    const badKeys: [StorageBucket, string][] = [
+      ["message-documents", `${randomUUID()}/${randomUUID()}/${name}.webp`],
+      ["message-documents", `${randomUUID()}/${name}.png`],
+      ["message-documents", `${randomUUID()}/brief.webp`],
+      ["message-documents", `campaign/${name}.webp`],
+      ["message-documents", `${randomUUID()}/../${name}.webp`],
+      ["message-documents", `/${randomUUID()}/${name}.webp`],
+      ["message-documents", key.toUpperCase().replace(".WEBP", ".webp")],
+      ["message-documents", `${key}\n`],
+      ["message-documents", `${name}.webp`],
+    ];
+    for (const [bucket, bad] of badKeys) {
+      expect(isObjectKey(bucket, bad), `${bucket} ${bad}`).toBe(false);
+      expect(await store.read(bucket, bad)).toEqual({
+        ok: false,
+        reason: "rejected",
+        status: null,
+        errorCode: "invalid_key",
+      });
+    }
+    expect(double.requests).toEqual([]);
+
+    const bytes = new Uint8Array([4, 5, 6]);
+    expect(
+      await store.write("message-documents", key, bytes, "image/webp"),
+    ).toEqual({ ok: true, value: null });
+    expect(double.requests.map((request) => request.path)).toEqual([
+      `/test-message-documents/${key}`,
+    ]);
+    expect(STORAGE_READ_MAX_BYTES["message-documents"]).toBe(8_388_608);
   });
 
   it("refuses overwriting an existing object with 412 PreconditionFailed (If-None-Match: '*')", async () => {

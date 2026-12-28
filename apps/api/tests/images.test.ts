@@ -15,6 +15,7 @@ import {
   IMAGE_MAX_CONCURRENT,
   reencodeEvidence,
   reencodeLogo,
+  reencodeMessageDocument,
   reencodePortfolio,
   sniffImageType,
 } from "../src/platform/images.ts";
@@ -465,6 +466,78 @@ describe("a visual of the portfolio: the chain of a piece (D82 (7); 07 RG80; T9.
       reason: "too_small",
     });
     expect(await reencodePortfolio(await png(4097, 4096))).toEqual({
+      ok: false,
+      reason: "too_many_pixels",
+    });
+  });
+});
+
+describe("a document of a conversation: the same pixels as a WebP, no metadata (l4i/modele.md §1; 12 RG65; T9.4, T9.5)", () => {
+  it.each(FIXTURES)(
+    "%s: a WebP without EXIF, GPS, XMP, ICC nor text, read in its bytes (T9.5)",
+    async (name) => {
+      const outcome = await reencodeMessageDocument(fixture(name));
+      expect(outcome.ok).toBe(true);
+      if (!outcome.ok) {
+        return;
+      }
+      expectNoMetadata(outcome.value.bytes);
+      const metadata = await sharp(outcome.value.bytes).metadata();
+      expect(metadata.format).toBe("webp");
+      expect(metadata.exif).toBeUndefined();
+      expect(metadata.xmp).toBeUndefined();
+      expect(metadata.icc).toBeUndefined();
+      expect(outcome.value.sniffed).toBe(
+        {
+          "logo-geotagged.jpg": "jpeg",
+          "logo-metadata.png": "png",
+          "logo-metadata.webp": "webp",
+        }[name],
+      );
+    },
+  );
+
+  it("keeps every pixel, orientation applied, with no smallest side: never resized, cropped nor squared (EC-L4I-03-1)", async () => {
+    const oriented = await reencodeMessageDocument(
+      fixture("logo-geotagged.jpg"),
+    );
+    expect(
+      oriented.ok && [oriented.value.width, oriented.value.height],
+    ).toEqual([300, 600]);
+    const tiny = await reencodeMessageDocument(await png(1, 1));
+    expect(tiny.ok && [tiny.value.width, tiny.value.height]).toEqual([1, 1]);
+    const banner = await reencodeMessageDocument(await png(4096, 40));
+    expect(banner.ok && [banner.value.width, banner.value.height]).toEqual([
+      4096, 40,
+    ]);
+  });
+
+  it("refuses a PDF, an SVG, a GIF, a PDF named .png, an empty body and over 4 096² pixels (T9.4, E1-9)", async () => {
+    const pdf = Buffer.from("%PDF-1.4\n%%EOF", "latin1");
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"/>',
+    );
+    const gif = await sharp(await png(400, 400))
+      .gif()
+      .toBuffer();
+    for (const bytes of [pdf, svg, gif]) {
+      expect(await reencodeMessageDocument(bytes)).toEqual({
+        ok: false,
+        reason: "unsupported_type",
+      });
+    }
+    // the name and the declared type are never read: the bytes alone decide
+    const pngHeaderThenPdf = Buffer.concat([
+      (await png(400, 400)).subarray(0, 16),
+      pdf,
+    ]);
+    const contrary = await reencodeMessageDocument(pngHeaderThenPdf);
+    expect(contrary.ok).toBe(false);
+    expect(await reencodeMessageDocument(Buffer.alloc(0))).toEqual({
+      ok: false,
+      reason: "empty",
+    });
+    expect(await reencodeMessageDocument(await png(4097, 4096))).toEqual({
       ok: false,
       reason: "too_many_pixels",
     });

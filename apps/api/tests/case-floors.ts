@@ -57,7 +57,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-04: the seven introduction e-mails, RG78, the connector (L4D-W1, TM2.2)
   "tests/introduction-emails.test.ts": 26,
   "tests/erasure-completed-email.test.ts": 5,
-  "tests/images.test.ts": 29,
+  // L4I-03: +5, a document of a conversation (three fixtures without metadata, every pixel, the refusals)
+  "tests/images.test.ts": 34,
   "tests/inbound-recording.test.ts": 31,
   "tests/invitation-links.test.ts": 3,
   "tests/journey-route.test.ts": 17,
@@ -89,8 +90,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-08: +1, the failures of the synchronisation by line in the inventory; RUG fix-5 +1 (the
   // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes;
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
-  // D129 (3): +1, POST /v1/open-campaigns/search
-  "tests/public-rate.test.ts": 306,
+  // D129 (3): +1, POST /v1/open-campaigns/search; L4I-03: +3, the documents of a thread
+  "tests/public-rate.test.ts": 309,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,
@@ -112,7 +113,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
-  "tests/storage-r2.test.ts": 17,
+  // L4I-03: +1, a document under <conversation>/<document>.webp in message-documents alone
+  "tests/storage-r2.test.ts": 18,
   "tests/supabase-adapter.test.ts": 38,
   "tests/supabase-guards.test.ts": 11,
   "tests/t11-runtime-files.test.ts": 1,

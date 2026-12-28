@@ -146,6 +146,10 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4h-audit-head.test.ts",
     "db-tests/l4h-backoffice-routes.test.ts",
     "db-tests/l4h-contact-check-routes.test.ts",
+    // L4I 03 (EC-L4I-03-4): the two files of lines 01 and 02 were in no shard; with the routes of line 03, dealt
+    // two and one, not re-measured (the documents of 0444 and the review of 0445 here)
+    "db-tests/l4i-documents.test.ts",
+    "db-tests/l4i-document-review.test.ts",
     "db-tests/conversation-supervision-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
@@ -336,6 +340,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4h-contact-detections.test.ts",
     "db-tests/l4h-report-block-routes.test.ts",
     "db-tests/l4h-reports-blocks.test.ts",
+    // L4I 03: the routes of the documents of a member
+    "db-tests/l4i-document-routes.test.ts",
     "db-tests/tm1-apollo-connector.test.ts",
     "db-tests/tm1-brevo-ids-from-environment.test.ts",
     "db-tests/tm1-brevo-webhook-route.test.ts",

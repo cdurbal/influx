@@ -4278,6 +4278,19 @@ describe("L4H 06: the report and block routes join the sweeps", () => {
   });
 });
 
+describe("L4I 03: the document routes of a member join the sweeps", () => {
+  it("T1.2: the deposit, the list and the read of a document are in the inventory the sweeps walk, their single 404 and their silence on names held by l4i-document-routes", async () => {
+    const swept = (await sweptRoutes(app())).map(routeName);
+    for (const route of [
+      "PUT /v1/me/conversations/:id/documents",
+      "GET /v1/me/conversations/:id/documents",
+      "GET /v1/me/documents/:documentId/image",
+    ]) {
+      expect(swept, route).toContain(route);
+    }
+  });
+});
+
 describe("L4G 06: the gesture, log and ranking routes join the sweeps", () => {
   it("T1.2: the five gestures, the addition of an agent, the reading log and the ranking are in the inventory the sweeps walk", async () => {
     const swept = (await sweptRoutes(app())).map(routeName);

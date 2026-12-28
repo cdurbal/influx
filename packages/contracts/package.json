@@ -30,6 +30,7 @@
     "./introductions": "./src/introductions.ts",
     "./introduction-reveal": "./src/introduction-reveal.ts",
     "./conversations": "./src/conversations.ts",
+    "./message-document": "./src/message-document.ts",
     "./verification": "./src/verification.ts",
     "./social": "./src/social.ts",
     "./backoffice-auth": "./src/backoffice-auth.ts",

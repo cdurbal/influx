@@ -12,12 +12,14 @@
 //   readable); WebP with loss, quality 90, 8 MiB at most.
 // - A VISUAL of the portfolio (reencodePortfolio, D82 (7), l2g/modele point 4): the parameters of a
 //   piece, neither resized nor cropped, WebP quality 90, 8 MiB at most.
+// - A DOCUMENT of a conversation (reencodeMessageDocument, l4i/modele.md §1 C2, C4): the chain of a piece,
+//   no smallest side, neither resized nor cropped, WebP quality 90, 8 MiB at most; only this WebP is stored.
 // - All WITHOUT ANY METADATA: no EXIF (GPS, device, dates, thumbnail), XMP, IPTC, ICC profile
 //   (converted to sRGB), PNG text, comment, secondary image nor trailing bytes (E1-6, I-1, 18 T9.5,
 //   08 CA22). sharp writes none unless asked: the methods keep* and with* that would ask are
 //   forbidden in this file by a static guard.
-// - Two re-encodings at most at a time in the process, logo, pieces and visuals together; beyond, the
-//   caller answers 503.
+// - Two re-encodings at most at a time in the process, logo, pieces, visuals and documents together;
+//   beyond, the caller answers 503.
 import {
   BRAND_LOGO_MAX_STORED_BYTES,
   BRAND_LOGO_MIN_SIDE,
@@ -30,6 +32,12 @@ import {
   PORTFOLIO_MIN_SIDE,
   type PortfolioUploadRejection,
 } from "@influx/contracts/creator-portfolio";
+import {
+  DOCUMENT_MAX_SIDE,
+  DOCUMENT_MAX_STORED_BYTES,
+  DOCUMENT_MIN_SIDE,
+  type DocumentUploadRejection,
+} from "@influx/contracts/message-document";
 import {
   VERIFICATION_EVIDENCE_MAX_SIDE,
   VERIFICATION_EVIDENCE_MAX_STORED_BYTES,
@@ -51,6 +59,8 @@ export const LOGO_WEBP_QUALITY = 90;
 export const EVIDENCE_WEBP_QUALITY = 90;
 /** WebP quality of a stored visual (l2g/modele point 4: the parameters of a piece). */
 export const PORTFOLIO_WEBP_QUALITY = 90;
+/** WebP quality of a stored document (l4i/modele.md §1 C2: the chain of a piece). */
+export const DOCUMENT_WEBP_QUALITY = 90;
 
 export type SniffedImageType = "png" | "jpeg" | "webp";
 
@@ -109,6 +119,10 @@ export type EvidenceReencoding =
 export type PortfolioReencoding =
   | { ok: true; value: ReencodedImage }
   | { ok: false; reason: PortfolioUploadRejection };
+
+export type MessageDocumentReencoding =
+  | { ok: true; value: ReencodedImage & { sniffed: SniffedImageType } }
+  | { ok: false; reason: DocumentUploadRejection };
 
 type Refusal = { ok: false; reason: ImageRejection };
 
@@ -271,6 +285,38 @@ export async function reencodePortfolio(
       .webp({ quality: PORTFOLIO_WEBP_QUALITY }),
     PORTFOLIO_MAX_STORED_BYTES,
   );
+}
+
+/**
+ * A document of a conversation from the bytes received (l4i/modele.md §1 C1, C2, C4): its type read from the
+ * first bytes and found by the decoder, the first image only, at most 4 096² pixels, re-encoded into a WebP of
+ * the same pixels (orientation applied) without any metadata nor trailing byte; the type received comes with
+ * it (the base's content_type). Or the reason of the refusal, never a value of the file. The bytes received
+ * are neither kept nor returned.
+ */
+export async function reencodeMessageDocument(
+  bytes: Uint8Array,
+): Promise<MessageDocumentReencoding> {
+  const inspected = await inspect(bytes, {
+    minSide: DOCUMENT_MIN_SIDE,
+    maxSide: DOCUMENT_MAX_SIDE,
+  });
+  if (!inspected.ok) {
+    return inspected;
+  }
+  // inspect() found it already: the first bytes name one of the three types
+  const sniffed = sniffImageType(bytes);
+  if (sniffed === null) {
+    return refused("unsupported_type");
+  }
+  const output = await encoded(
+    inputOf(bytes, "decode")
+      .autoOrient()
+      .toColourspace("srgb")
+      .webp({ quality: DOCUMENT_WEBP_QUALITY }),
+    DOCUMENT_MAX_STORED_BYTES,
+  );
+  return output.ok ? { ok: true, value: { ...output.value, sniffed } } : output;
 }
 
 /**

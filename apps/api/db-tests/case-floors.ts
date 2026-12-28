@@ -150,6 +150,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
   // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444
   "db-tests/l4i-documents.test.ts": 17,
+  // L4I-03 (L4I-T3: CA36 common pending 1, aparte available 1, T9.5 1, T9.4 1, 413 1, T9.8 cap 1, T9.8
+  // quota 1, replay 1, autre 1, CA38 download line 1, T14 one 404 1, block and failed write 1, T15 1, T9.2
+  // 1): a member deposits and downloads the documents of its channels
+  "db-tests/l4i-document-routes.test.ts": 14,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,
@@ -249,7 +253,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
   // L4D-02: T1.3 and the "after" of T1.6 at the door of the revealed party (2)
-  "db-tests/t1-anonymisation.test.ts": 53,
+  // L4I-03: +1, the document routes of a member join the sweeps
+  "db-tests/t1-anonymisation.test.ts": 54,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,
