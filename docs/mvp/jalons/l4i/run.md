@@ -1,7 +1,7 @@
 # Exécution du jalon L4I
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P11 : avis expert-cybersecurite (antivirus, 10 Mo contre 8 Mio) avant tout code ; refus du veto : arrêt |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | P11 close: avis cyber accepte sous C1-C6, seul le WebP re-encode stocke et servi, 8 Mio; compartiment R2 message-documents (Q1 F) |
 | F | F.md | fondateur | — | — | — | à faire | questions de modele.md §9 ; ignorée si « aucune » |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | other party sees nothing before available_at; original_filename has no member GRANT; cap 10 per depositor; I-4 |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | one review, typed refusal writes no message; downloads logged before serving; queue 11; I-4 |
