@@ -1148,6 +1148,23 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
              ${INTRODUCTION_REVEALED_AT}::timestamptz
        where not exists (select 1 from messaging.document_downloads
                           where document_id = '00000000-0000-4000-8000-00000000f444'::uuid)`;
+    // 0451 (L4J-05): agent A's recap in the revealed conversation, agreed by advertiser A. Its guards
+    // want an agent's or a party's session and its cards audit.append, which the migration role does
+    // not hold: the triggers are skipped for these two rows (append-only: inserted once, keyed)
+    await tx`set local session_replication_role = replica`;
+    await tx`
+      insert into messaging.recaps
+        (id, conversation_id, seq, proposed_by_account_id, deliverables, schedule, created_at)
+      values ('00000000-0000-4000-8000-00000000f451'::uuid, ${CONVERSATION_IDS.revealed}::uuid, 1,
+              ${accountIdOf("agent", "a")}::uuid, '2 Reels Instagram', 'Publication sous deux semaines',
+              ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict (id) do nothing`;
+    await tx`
+      insert into messaging.recap_agreements (recap_id, participant_role, account_id, agreed_at)
+      values ('00000000-0000-4000-8000-00000000f451'::uuid, 'advertiser',
+              ${accountIdOf("advertiser", "a")}::uuid, ${INTRODUCTION_REVEALED_AT}::timestamptz)
+      on conflict do nothing`;
+    await tx`set local session_replication_role = origin`;
     // 0406 (L4A): the reveal confirmation of advertiser A, its queue line skipped, its journal queued
     const revealEmailKey = `introduction.email:${INTRODUCTION_ID_REVEALED}:reveal_confirmation:${accountIdOf("advertiser", "a")}`;
     await tx`

@@ -3106,6 +3106,20 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "purpose",
     expected: {},
   },
+  {
+    table: "messaging.recaps",
+    source:
+      "0451 (04 §5.7.2 (3), 12 RG156-RG161): an agreement recap, append-only, the highest seq in force; no amount, no billing link; the doors alone",
+    probeColumn: "deliverables",
+    expected: {},
+  },
+  {
+    table: "messaging.recap_agreements",
+    source:
+      "0451 (12 RG158, 18 TB5): the agreement of one party on a recap, once, never an agent's; append-only; the doors alone",
+    probeColumn: "agreed_at",
+    expected: {},
+  },
   // 0413 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
   {
     table: "social.providers",
@@ -10623,6 +10637,42 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (role) =>
       `${role}|function|messaging.record_amount_warning_override(uuid)|EXECUTE`,
   ),
+  // 0451 (L4J line 05, l4j/modele.md §7): the agreement recap. The agents propose, read and prefill, the
+  // parties agree and read; influx_intro_owner inserts a recap and an agreement, never their rank nor date,
+  // never updates nor deletes them; the lock helper is its own
+  ...[
+    "messaging.propose_recap(uuid,text,text,text,text)",
+    "messaging.read_agent_recaps(uuid,uuid)",
+    "messaging.recap_prefill(uuid)",
+  ].flatMap((fn) => [
+    `influx_admin|function|${fn}|EXECUTE`,
+    `influx_agent|function|${fn}|EXECUTE`,
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+  ]),
+  ...[
+    "messaging.agree_recap(uuid,integer)",
+    "messaging.read_my_recaps(uuid)",
+  ].flatMap((fn) => [
+    `influx_advertiser|function|${fn}|EXECUTE`,
+    `influx_creator|function|${fn}|EXECUTE`,
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+  ]),
+  "influx_intro_owner|function|messaging.lock_conversation_recaps(uuid)|EXECUTE",
+  ...[
+    "messaging.recaps.conversation_id|INSERT,SELECT",
+    "messaging.recaps.created_at|SELECT",
+    "messaging.recaps.deliverables|INSERT,SELECT",
+    "messaging.recaps.id|SELECT",
+    "messaging.recaps.proposed_by_account_id|INSERT,SELECT",
+    "messaging.recaps.schedule|INSERT,SELECT",
+    "messaging.recaps.seq|SELECT",
+    "messaging.recaps.usage_rights|INSERT,SELECT",
+    "messaging.recaps.validation|INSERT,SELECT",
+    "messaging.recap_agreements.account_id|INSERT,SELECT",
+    "messaging.recap_agreements.agreed_at|SELECT",
+    "messaging.recap_agreements.participant_role|INSERT,SELECT",
+    "messaging.recap_agreements.recap_id|INSERT,SELECT",
+  ].map((grant) => `influx_intro_owner|column|${grant}`),
   // 0446 (L4I fix-1, L4IT-1): the purge of the uploads by E-4 storage_purge; the free texts emptied
   // without being read, never a stored upload (policies), never a document nor a download
   "influx_maintenance_definer|schema|messaging|USAGE",
@@ -11572,4 +11622,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.private_amount_source(uuid,messaging.message_channel,text[])":
     "influx_read_definer",
   "messaging.record_amount_warning_override(uuid)": "influx_intro_owner",
+  // 0451 (L4J line 05): the agreement recap
+  "messaging.propose_recap(uuid,text,text,text,text)": "influx_intro_owner",
+  "messaging.agree_recap(uuid,integer)": "influx_intro_owner",
+  "messaging.read_my_recaps(uuid)": "influx_intro_owner",
+  "messaging.read_agent_recaps(uuid,uuid)": "influx_intro_owner",
+  "messaging.recap_prefill(uuid)": "influx_intro_owner",
 };

@@ -55,6 +55,9 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   // 0450: the amount tokens of the session's own agent message, never a body served (L4J line 04)
   "messaging.message_amounts",
   "messaging.message_notification_context",
+  // 0451: inserts the cards recap.proposed and recap.agreed, never reads a body (L4J line 05)
+  "messaging.on_recap_agreement_inserted",
+  "messaging.on_recap_inserted",
   // 0447: inserts the card conversation.opened of a direct exchange, never reads a body
   "messaging.open_direct",
   "messaging.pause_conversation",

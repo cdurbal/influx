@@ -156,6 +156,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // channels 1, said in common 1, own aparté only 1, direct exchange 1, refusals 1, members and no
   // footprint 1, CA90 override 1, nothing recorded 1, catalogue 1): the amount confided in private, 0450
   "db-tests/l4j-private-amount.test.ts": 13,
+  // L4J-05 (L4J-T4: proposal and card 1, CA88 1, text bounds 1, proposal refusals 1, CA89 1, TB5 1, RG159 1,
+  // agreement refusals 1, no agent agreement 1, append-only 1, reads 1, prefill 1, rights 1, two agreements at
+  // once 1): the agreement recap, 0451
+  "db-tests/l4j-recaps.test.ts": 14,
   // L4I-01 (L4I-T1: CA41 labels 1, autre 1, reservation and replay 1, confirmation 1, TB1 CA37 CA82 1,
   // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
   // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444

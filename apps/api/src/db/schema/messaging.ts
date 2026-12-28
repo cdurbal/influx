@@ -567,3 +567,31 @@ export const documentDownloads = messaging.table("document_downloads", {
     .notNull()
     .default(sql`clock_timestamp()`),
 });
+
+/**
+ * 0451 (04 §5.7.2 (3); 12 RG156 to RG161): an agreement recap, proposed by an agent participant in the
+ * common thread of an introduction; append-only, the highest seq in force; no amount, no link with billing.
+ */
+export const recaps = messaging.table("recaps", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  conversationId: uuid("conversation_id").notNull(),
+  seq: integer("seq").notNull(),
+  proposedByAccountId: uuid("proposed_by_account_id").notNull(),
+  deliverables: text("deliverables").notNull(),
+  schedule: text("schedule").notNull(),
+  validation: text("validation"),
+  usageRights: text("usage_rights"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+/** 0451 (12 RG158; 18 TB5): the agreement of one party on a recap, once; append-only, never an agent's. */
+export const recapAgreements = messaging.table(
+  "recap_agreements",
+  {
+    recapId: uuid("recap_id").notNull(),
+    participantRole: participantRole("participant_role").notNull(),
+    accountId: uuid("account_id").notNull(),
+    agreedAt: timestamptz("agreed_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.recapId, table.participantRole] })],
+);
