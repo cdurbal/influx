@@ -11,5 +11,8 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Agent decides typed from the thread card and queue 11 claim; original file name agent-only; conflict announced; no amount, e-mail or phone |
 | 07 | 07.md | commit | sonnet | high | testeur | fait | L4I-E1: common image invisible to the other party until an agent transmits it; aparté read at once, brand blind; PDF refused; 9.6 s |
 | U | U.md | ux | sonnet | high | expert-ux | fait | ux.md : 0 bloquant ; J1 à J3 (jalon) à traiter en fix, P1 à P4 avant production |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant; jalon L4IT-1 (=L4IS-1), L4IT-2, L4IT-3, L4IU-J1 à J3 vers fix-1 à fix-3 (à valider); 6 avant production, 9 plus tard; I-4 conforme |
+| fix-1 | fix-1.md | fix | opus | xhigh | expert-database | à valider | |
+| fix-2 | fix-2.md | fix | sonnet | high | testeur | à valider | |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à valider | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
