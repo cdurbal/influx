@@ -15,4 +15,4 @@
 | fix-1 | fix-1.md | fix | opus | xhigh | expert-database | fait | 5th E-4 source: uploading >15 min or failed upload -> purging, texts emptied, object removed -> purged; 4 sources unchanged, no execution-role right |
 | fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | C2 polyglots (3 cases, floor 37) and the review race on two connections (floor 13): second waits, already_decided |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Transmettre locked until image read, confirm panel; deposit/removal focus+C29 announce; 8 Mo/MB |
-| C | cloture.md | cloture | sonnet | medium | — | fait | Closure: docs updated, db 4985/4985, e2e green after 2 test fixes, L4I-E1 10.2 s, R2 staging bucket unconfirmed |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | compartiment R2 staging confirmé par le fondateur; reprendre au push de clôture |
