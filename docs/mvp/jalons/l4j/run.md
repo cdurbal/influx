@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | Detector never skipped without brand row; unreadable thread = unknown thread (T14); L4J-T0 4 cases |
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P12 (RG148, RG152), responsable et file, portes élargies, règle des montants, RG163 face à L4H, récapitulatif |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | P12: un direct par membre, owner_agent_id et file 16; amt-1 TS=SQL sur corpus; source sans contenu; override sans montant; recaps append-only |
 | F | F.md | fondateur | — | — | — | à faire | Questions de A §9 ; « aucune » : ignoré |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | open_direct() : un membre, aucune MER ni affaire ; objet hors registre et e-mails ; file sans commercial ; I-4 |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | Portes ouvertes à l'échange direct en règle d'aparté ; liste sans texte, recherche sur l'objet ; I-4 |
