@@ -309,6 +309,99 @@
         "forbidden": "Vous ne pouvez pas lever ce blocage.",
         "failed": "La demande n'a pas pu aboutir. Rien n'a changé ; réessayez."
       }
+    },
+    "documents": {
+      "add": "Ajouter un document",
+      "phrase": {
+        "common": "Images seulement. INFLUXX contrôle chaque document avant de le transmettre.",
+        "private": "Images seulement. Contrats et factures passent hors de la messagerie."
+      },
+      "menu": {
+        "title": "Ajouter un document",
+        "image": "Image",
+        "choose": "Choisir une image",
+        "change": "Changer d'image",
+        "chosen": "Image choisie.",
+        "none": "Aucune image choisie.",
+        "help": "PNG, JPEG ou WebP, 8 Mio au plus.",
+        "label": "Type de document",
+        "labelPlaceholder": "Choisir un type",
+        "comment": "Précisez le document",
+        "commentCounter": "{count} / {max} caractères",
+        "confirm": "Ajouter",
+        "cancel": "Annuler",
+        "missingImage": "Choisissez d'abord une image.",
+        "missingLabel": "Choisissez le type du document.",
+        "missingComment": "Décrivez le document en quelques mots.",
+        "required": "obligatoire"
+      },
+      "draft": {
+        "title": "Document à déposer",
+        "deposit": "Déposer le document",
+        "remove": "Retirer le document",
+        "uploading": "Envoi : {percent} %",
+        "progress": "Envoi du document",
+        "cancel": "Annuler l'envoi",
+        "retry": "Réessayer",
+        "thumb": "Aperçu de l'image choisie",
+        "offline": "Vous êtes hors ligne : le document sera déposé au retour de la connexion."
+      },
+      "label": {
+        "brief": "Brief",
+        "moodboard": "Moodboard",
+        "exemple_de_contenu": "Exemple de contenu",
+        "charte_de_marque": "Charte de marque",
+        "planning": "Planning",
+        "autre": "Autre"
+      },
+      "titleWithComment": "{label} : {comment}",
+      "by": "{who}, {day}",
+      "byYou": "vous",
+      "pending": "En cours de contrôle. INFLUXX le contrôle, puis le transmet à {other}.",
+      "rejected": "Non transmis : {reason}. Visible de vous et d'INFLUXX.",
+      "readableAtOnce": "Lisible aussitôt par INFLUXX.",
+      "reason": {
+        "illisible": "image illisible",
+        "hors_sujet": "sans rapport avec la collaboration",
+        "coordonnees_dans_le_document": "coordonnées personnelles visibles",
+        "format_non_conforme": "format non conforme",
+        "contenu_contractuel": "contenu contractuel ou financier",
+        "autre": "autre motif"
+      },
+      "open": "Ouvrir",
+      "openNamed": "Ouvrir le document {title}",
+      "viewer": {
+        "loading": "Chargement de l'image…",
+        "failed": "L'image n'a pas pu être chargée.",
+        "retry": "Réessayer",
+        "download": "Télécharger",
+        "close": "Fermer",
+        "alt": "Image du document {title}"
+      },
+      "panel": {
+        "title": "Documents",
+        "empty": "Aucun document partagé.",
+        "loading": "Chargement des documents…",
+        "failed": "Les documents n'ont pas pu être chargés.",
+        "private": "En privé"
+      },
+      "failure": {
+        "type": "Ce fichier n'est pas une image PNG, JPEG ou WebP. Votre choix est conservé : changez d'image.",
+        "size": "Cette image dépasse 8 Mio. Votre choix est conservé : changez d'image.",
+        "dimensions": "Cette image dépasse 4 096 pixels de côté. Votre choix est conservé : changez d'image.",
+        "unreadable": "Cette image n'a pas pu être lue. Votre choix est conservé : changez d'image.",
+        "cap": "Vous avez atteint le plafond de 10 documents dans cette conversation. Retirez ce document ou faites-vous accompagner par INFLUXX.",
+        "inProgress": "Ce document est déjà en cours d'envoi. Patientez un instant, puis réessayez.",
+        "retryNew": "L'envoi précédent a échoué. Votre choix est conservé : réessayez.",
+        "quota": "Vous avez atteint votre quota de documents pour aujourd'hui. Votre choix est conservé : réessayez demain.",
+        "rate": "Trop d'envois en peu de temps. Votre choix est conservé : réessayez dans un instant.",
+        "rateWait": "{seconds, plural, one {Trop d'envois en peu de temps. Votre choix est conservé : réessayez dans # seconde.} other {Trop d'envois en peu de temps. Votre choix est conservé : réessayez dans # secondes.}}",
+        "invalid": "Le type ou la précision du document est refusé. Votre choix est conservé : corrigez-le puis réessayez.",
+        "closed": "La conversation n'accepte plus de document pour le moment. Votre choix est conservé.",
+        "missing": "Cette conversation n'est plus disponible.",
+        "cancelled": "Envoi annulé. Votre choix est conservé : vous pouvez le déposer à nouveau.",
+        "unavailable": "Le document n'a pas pu être déposé. Votre choix est conservé : réessayez."
+      }
     }
   },
   "notice": {

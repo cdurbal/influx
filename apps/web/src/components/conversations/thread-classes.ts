@@ -275,3 +275,43 @@ export const THREAD_SAFETY_ACTIONS_CLASSES =
 /** The body of a dialog of safety: the consequence told before the choice, then the choice. */
 export const THREAD_SAFETY_BODY_CLASSES =
   "flex flex-col gap-3 text-sm text-text-secondary";
+
+// ---------------------------------------------------------------- the documents (L4I line 05; 17 §4.8)
+
+/** The document chosen, over the field: its preview, its label, what it came to and the gestures of the moment. */
+export const THREAD_DOCUMENT_DRAFT_CLASSES =
+  "flex flex-col gap-2 rounded-md border-(length:--border-width-thin) border-border-default bg-surface-raised px-3 py-2 text-sm text-text-primary";
+
+export const THREAD_DOCUMENT_ROW_CLASSES = "flex items-center gap-3";
+
+/** The thumbnail of the image chosen: a square, the image contained, never stretched. */
+export const THREAD_DOCUMENT_THUMB_CLASSES =
+  "size-(--size-thumb) shrink-0 rounded-md border-(length:--border-width-thin) border-border-default bg-surface-page object-contain";
+
+export const THREAD_DOCUMENT_ACTIONS_CLASSES =
+  "flex flex-wrap items-center gap-3";
+
+/** The progress of an upload: a track and its fill, the percentage written beside it (never the bar alone). */
+export const THREAD_DOCUMENT_TRACK_CLASSES =
+  "h-2 w-full appearance-none overflow-hidden rounded-pill border-0 [&::-webkit-progress-bar]:bg-surface-page [&::-webkit-progress-value]:bg-action-primary-bg [&::-moz-progress-bar]:bg-action-primary-bg";
+
+/** A document in the thread: a card of the line of the thread, full width, with its status under the title. */
+export const THREAD_DOCUMENT_CARD_CLASSES =
+  "flex flex-col gap-1 rounded-lg border-(length:--border-width-thin) border-border-default bg-surface-card px-4 py-3 text-sm text-text-primary";
+
+export const THREAD_DOCUMENT_STATUS_CLASSES =
+  "flex items-start gap-2 text-text-secondary";
+
+/** A refused document: the status keeps its words, the icon and the tone of a warning only reinforce them. */
+export const THREAD_DOCUMENT_REFUSED_CLASSES =
+  "flex items-start gap-2 text-feedback-warning-text";
+
+/** The menu to add a document and the image in large: the body of their dialogs. */
+export const THREAD_DOCUMENT_DIALOG_CLASSES =
+  "flex flex-col gap-3 text-sm text-text-secondary";
+
+export const THREAD_DOCUMENT_LARGE_CLASSES =
+  "max-h-(--size-overlay-max) w-full rounded-md border-(length:--border-width-thin) border-border-default bg-surface-page object-contain";
+
+/** The documents of the panel of context (RG66): a plain list, a card per line. */
+export const THREAD_DOCUMENT_LIST_CLASSES = "flex flex-col gap-2";

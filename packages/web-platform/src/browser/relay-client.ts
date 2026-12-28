@@ -75,12 +75,16 @@ const ERROR_WORD_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
 /** `Retry-After` as apps/api writes it: whole seconds, never a date; anything else is no delay. */
 const RETRY_AFTER_PATTERN = /^\d{1,9}$/;
 
-function retryAfterOf(response: Response): { retryAfterSeconds?: number } {
-  const header = response.headers.get("retry-after")?.trim();
+function retryAfterFrom(value: string | null): { retryAfterSeconds?: number } {
+  const header = value?.trim();
   if (header === undefined || !RETRY_AFTER_PATTERN.test(header)) {
     return {};
   }
   return { retryAfterSeconds: Number(header) };
+}
+
+function retryAfterOf(response: Response): { retryAfterSeconds?: number } {
+  return retryAfterFrom(response.headers.get("retry-after"));
 }
 
 /** The path of a structured detail: words and dots (`detections.0`). */
@@ -223,4 +227,112 @@ export async function callRelay<Value>(
   return parsed.success
     ? { kind: "ok", data: parsed.data }
     : { kind: "failed" };
+}
+
+/** The only headers an upload may carry (docs/mvp/12 RG69; 03 PP-5): the comment of a label and the name of the file. */
+const UPLOAD_HEADER_NAME_PATTERN = /^x-influx-document-(?:comment|filename)$/;
+
+/** A header value of an upload: percent-encoded UTF-8, plain characters only (the relay checks the same shape). */
+const UPLOAD_HEADER_VALUE_PATTERN = /^[A-Za-z0-9._~%-]{1,6000}$/;
+
+/** Bound of an upload: 8 MiB over a slow line, longer than a JSON call. */
+const UPLOAD_TIMEOUT_MS = 90_000;
+
+/** What an upload tells while it runs: the bytes sent so far and the total, as the browser counts them. */
+export type UploadProgress = (sent: number, total: number) => void;
+
+/**
+ * The raw bytes of ONE file sent as `application/octet-stream` with a progress and a way to stop (docs/mvp/17 §4.8:
+ * a written percentage, a cancel). A `fetch` cannot tell how much of a body left, so this one call uses
+ * `XMLHttpRequest`; it keeps every guard of `callRelay` (path and query of plain characters, same origin, no
+ * redirect, the answer read through a schema). A stopped upload answers `failed` with the code `cancelled`.
+ */
+export function uploadRelay<Value>(
+  method: "PUT" | "POST",
+  path: string,
+  schema: ResponseSchema<Value>,
+  body: Blob,
+  options: {
+    query?: Readonly<Record<string, string>>;
+    headers?: Readonly<Record<string, string>>;
+    onProgress?: UploadProgress;
+    signal?: AbortSignal;
+  } = {},
+): Promise<RelayResult<Value>> {
+  if (!API_PATH_PATTERN.test(path)) {
+    throw new Error("relay path outside /v1/");
+  }
+  const extra = Object.entries(options.headers ?? {});
+  for (const [name, value] of extra) {
+    if (
+      !UPLOAD_HEADER_NAME_PATTERN.test(name) ||
+      !UPLOAD_HEADER_VALUE_PATTERN.test(value)
+    ) {
+      throw new Error("relay upload header outside the allowed ones");
+    }
+  }
+  const url = `${RELAY_PREFIX}${path}${searchOf(options.query)}`;
+  const { signal, onProgress } = options;
+  return new Promise<RelayResult<Value>>((resolve) => {
+    if (signal?.aborted === true) {
+      resolve({ kind: "failed", code: "cancelled" });
+      return;
+    }
+    const request = new XMLHttpRequest();
+    const done = (result: RelayResult<Value>) => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve(result);
+    };
+    const onAbort = () => request.abort();
+    request.open(method, url);
+    request.timeout = UPLOAD_TIMEOUT_MS;
+    request.responseType = "text";
+    request.setRequestHeader("content-type", "application/octet-stream");
+    for (const [name, value] of extra) {
+      request.setRequestHeader(name, value);
+    }
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(event.loaded, event.total);
+      }
+    };
+    request.onabort = () => done({ kind: "failed", code: "cancelled" });
+    request.onerror = () => done({ kind: "failed" });
+    request.ontimeout = () => done({ kind: "failed" });
+    request.onload = () => {
+      if (request.status === 401) {
+        done({ kind: "unauthenticated" });
+        return;
+      }
+      if (
+        new URL(request.responseURL, window.location.href).pathname !==
+        new URL(url, window.location.href).pathname
+      ) {
+        // a redirect is never followed (as `redirect: "error"` does for the other calls)
+        done({ kind: "failed" });
+        return;
+      }
+      let payload: unknown;
+      try {
+        payload = JSON.parse(request.responseText);
+      } catch {
+        done({ kind: "failed" });
+        return;
+      }
+      if (request.status !== 200 && request.status !== 201) {
+        done({
+          kind: "failed",
+          ...errorOf(payload),
+          ...retryAfterFrom(request.getResponseHeader("retry-after")),
+        });
+        return;
+      }
+      const parsed = schema.safeParse(payload);
+      done(
+        parsed.success ? { kind: "ok", data: parsed.data } : { kind: "failed" },
+      );
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    request.send(body);
+  });
 }

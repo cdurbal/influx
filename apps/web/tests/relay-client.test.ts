@@ -2,7 +2,7 @@
 // how it reads an answer, against a stubbed fetch. The JSON calls keep their shape; a Blob (the
 // raw bytes of the logo, D80) leaves as is, as `application/octet-stream`, never stringified.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { callRelay } from "@influx/web-platform/relay-client";
+import { callRelay, uploadRelay } from "@influx/web-platform/relay-client";
 
 type Sent = { url: string; init: RequestInit };
 
@@ -203,5 +203,196 @@ describe("callRelay answers", () => {
     expect(await callRelay("PUT", "/v1/me/x/read", anySchema, {})).toEqual({
       kind: "failed",
     });
+  });
+});
+
+// L4I (line 05): the upload of a document, with its progress and its cancel, through a stubbed XMLHttpRequest.
+class FakeRequest {
+  static last: FakeRequest;
+  headers: Record<string, string> = {};
+  method = "";
+  url = "";
+  timeout = 0;
+  responseType = "";
+  status = 0;
+  responseURL = "";
+  responseText = "";
+  sentBody: unknown = null;
+  retryAfter: string | null = null;
+  upload: { onprogress: ((event: unknown) => void) | null } = {
+    onprogress: null,
+  };
+  onabort: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  ontimeout: (() => void) | null = null;
+  onload: (() => void) | null = null;
+  constructor() {
+    FakeRequest.last = this;
+  }
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+  setRequestHeader(name: string, value: string) {
+    this.headers[name] = value;
+  }
+  getResponseHeader(name: string) {
+    return name === "retry-after" ? this.retryAfter : null;
+  }
+  send(body: unknown) {
+    this.sentBody = body;
+  }
+  abort() {
+    this.onabort?.();
+  }
+  answer(status: number, payload: unknown, path = this.url.split("?")[0]) {
+    this.status = status;
+    this.responseURL = `http://localhost${path}`;
+    this.responseText = JSON.stringify(payload);
+    this.onload?.();
+  }
+}
+
+function stubUpload() {
+  vi.stubGlobal("XMLHttpRequest", FakeRequest);
+  vi.stubGlobal("window", { location: { href: "http://localhost/" } });
+}
+
+const DOCUMENT_PATH =
+  "/v1/me/conversations/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10/documents";
+
+describe("uploadRelay", () => {
+  it("sends the raw bytes under the relay prefix with the plain headers and reports the progress", async () => {
+    stubUpload();
+    const seen: number[][] = [];
+    const body = new Blob(["abc"]);
+    const pending = uploadRelay("PUT", DOCUMENT_PATH, anySchema, body, {
+      query: { channel: "common", label: "brief", key: "k-1" },
+      headers: { "x-influx-document-comment": "Fond%20clair" },
+      onProgress: (sent, total) => seen.push([sent, total]),
+    });
+    const request = FakeRequest.last;
+    expect(request.method).toBe("PUT");
+    expect(request.url).toBe(
+      `/api${DOCUMENT_PATH}?channel=common&label=brief&key=k-1`,
+    );
+    expect(request.headers["content-type"]).toBe("application/octet-stream");
+    expect(request.headers["x-influx-document-comment"]).toBe("Fond%20clair");
+    expect(request.sentBody).toBe(body);
+    request.upload.onprogress?.({
+      lengthComputable: true,
+      loaded: 1,
+      total: 4,
+    });
+    request.upload.onprogress?.({
+      lengthComputable: false,
+      loaded: 2,
+      total: 0,
+    });
+    request.upload.onprogress?.({
+      lengthComputable: true,
+      loaded: 4,
+      total: 4,
+    });
+    expect(seen).toEqual([
+      [1, 4],
+      [4, 4],
+    ]);
+    request.answer(201, { ok: true });
+    await expect(pending).resolves.toEqual({
+      kind: "ok",
+      data: { ok: true },
+    });
+  });
+
+  it("refuses a header that is not a document one, or not plain, before anything is sent", () => {
+    stubUpload();
+    expect(() =>
+      uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]), {
+        headers: { cookie: "x" },
+      }),
+    ).toThrow();
+    expect(() =>
+      uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]), {
+        headers: { "x-influx-document-comment": "a b" },
+      }),
+    ).toThrow();
+    expect(() =>
+      uploadRelay("PUT", "/other", anySchema, new Blob(["a"])),
+    ).toThrow();
+  });
+
+  it("answers cancelled when the signal stops it, before or during the upload", async () => {
+    stubUpload();
+    const early = new AbortController();
+    early.abort();
+    await expect(
+      uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]), {
+        signal: early.signal,
+      }),
+    ).resolves.toEqual({ kind: "failed", code: "cancelled" });
+    const late = new AbortController();
+    const pending = uploadRelay(
+      "PUT",
+      DOCUMENT_PATH,
+      anySchema,
+      new Blob(["a"]),
+      {
+        signal: late.signal,
+      },
+    );
+    late.abort();
+    await expect(pending).resolves.toEqual({
+      kind: "failed",
+      code: "cancelled",
+    });
+  });
+
+  it("reads the error of the API, its issues and its retry-after, and a 401 as unauthenticated", async () => {
+    stubUpload();
+    const refused = uploadRelay(
+      "PUT",
+      DOCUMENT_PATH,
+      anySchema,
+      new Blob(["a"]),
+    );
+    FakeRequest.last.retryAfter = "12";
+    FakeRequest.last.answer(429, {
+      error: { code: "rate_limited", message: "Too many", requestId: "r-1" },
+    });
+    await expect(refused).resolves.toMatchObject({
+      kind: "failed",
+      code: "rate_limited",
+      retryAfterSeconds: 12,
+    });
+    const signedOut = uploadRelay(
+      "PUT",
+      DOCUMENT_PATH,
+      anySchema,
+      new Blob(["a"]),
+    );
+    FakeRequest.last.answer(401, {});
+    await expect(signedOut).resolves.toEqual({ kind: "unauthenticated" });
+  });
+
+  it("fails on a network error, a timeout, a redirect and an answer outside the schema", async () => {
+    stubUpload();
+    const network = uploadRelay(
+      "PUT",
+      DOCUMENT_PATH,
+      anySchema,
+      new Blob(["a"]),
+    );
+    FakeRequest.last.onerror?.();
+    await expect(network).resolves.toEqual({ kind: "failed" });
+    const slow = uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]));
+    FakeRequest.last.ontimeout?.();
+    await expect(slow).resolves.toEqual({ kind: "failed" });
+    const moved = uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]));
+    FakeRequest.last.answer(200, { ok: true }, "/login");
+    await expect(moved).resolves.toEqual({ kind: "failed" });
+    const odd = uploadRelay("PUT", DOCUMENT_PATH, anySchema, new Blob(["a"]));
+    FakeRequest.last.answer(200, { nothing: true });
+    await expect(odd).resolves.toEqual({ kind: "failed" });
   });
 });

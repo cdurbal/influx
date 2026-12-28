@@ -69,4 +69,15 @@ export default defineConfig([
       "no-restricted-globals": networkGlobalsRule({ allowFetch: true }),
     },
   },
+  {
+    // The upload of a document reports its progress, which `fetch` cannot: the relay client alone also
+    // holds `XMLHttpRequest`, same origin (L4I-05).
+    files: [BROWSER_RELAY_CLIENT_FILE],
+    rules: {
+      "no-restricted-globals": networkGlobalsRule({
+        allowFetch: true,
+        allowXhr: true,
+      }),
+    },
+  },
 ]);

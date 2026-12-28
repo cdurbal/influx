@@ -309,6 +309,99 @@
         "forbidden": "You cannot lift this block.",
         "failed": "The request could not be completed. Nothing has changed; try again."
       }
+    },
+    "documents": {
+      "add": "Add a document",
+      "phrase": {
+        "common": "Images only. INFLUXX checks every document before passing it on.",
+        "private": "Images only. Contracts and invoices stay outside the messaging."
+      },
+      "menu": {
+        "title": "Add a document",
+        "image": "Image",
+        "choose": "Choose an image",
+        "change": "Choose another image",
+        "chosen": "Image chosen.",
+        "none": "No image chosen.",
+        "help": "PNG, JPEG or WebP, 8 MiB at most.",
+        "label": "Type of document",
+        "labelPlaceholder": "Choose a type",
+        "comment": "Describe the document",
+        "commentCounter": "{count} / {max} characters",
+        "confirm": "Add",
+        "cancel": "Cancel",
+        "missingImage": "Choose an image first.",
+        "missingLabel": "Choose the type of the document.",
+        "missingComment": "Describe the document in a few words.",
+        "required": "required"
+      },
+      "draft": {
+        "title": "Document to deposit",
+        "deposit": "Deposit the document",
+        "remove": "Remove the document",
+        "uploading": "Sending: {percent}%",
+        "progress": "Sending the document",
+        "cancel": "Cancel the upload",
+        "retry": "Try again",
+        "thumb": "Preview of the chosen image",
+        "offline": "You are offline: the document can be deposited once the connection is back."
+      },
+      "label": {
+        "brief": "Brief",
+        "moodboard": "Moodboard",
+        "exemple_de_contenu": "Content example",
+        "charte_de_marque": "Brand guidelines",
+        "planning": "Schedule",
+        "autre": "Other"
+      },
+      "titleWithComment": "{label}: {comment}",
+      "by": "{who}, {day}",
+      "byYou": "you",
+      "pending": "Being checked. INFLUXX checks it, then passes it on to {other}.",
+      "rejected": "Not passed on: {reason}. Visible to you and INFLUXX.",
+      "readableAtOnce": "Readable by INFLUXX right away.",
+      "reason": {
+        "illisible": "unreadable image",
+        "hors_sujet": "unrelated to the collaboration",
+        "coordonnees_dans_le_document": "personal contact details visible",
+        "format_non_conforme": "non-compliant format",
+        "contenu_contractuel": "contractual or financial content",
+        "autre": "other reason"
+      },
+      "open": "Open",
+      "openNamed": "Open the document {title}",
+      "viewer": {
+        "loading": "Loading the image…",
+        "failed": "The image could not be loaded.",
+        "retry": "Try again",
+        "download": "Download",
+        "close": "Close",
+        "alt": "Image of the document {title}"
+      },
+      "panel": {
+        "title": "Documents",
+        "empty": "No document shared.",
+        "loading": "Loading the documents…",
+        "failed": "The documents could not be loaded.",
+        "private": "Private"
+      },
+      "failure": {
+        "type": "This file is not a PNG, JPEG or WebP image. Your choice is kept: pick another image.",
+        "size": "This image is over 8 MiB. Your choice is kept: pick another image.",
+        "dimensions": "This image is over 4,096 pixels on a side. Your choice is kept: pick another image.",
+        "unreadable": "This image could not be read. Your choice is kept: pick another image.",
+        "cap": "You have reached the cap of 10 documents in this conversation. Remove this document or ask INFLUXX for help.",
+        "inProgress": "This document is already being sent. Wait a moment, then try again.",
+        "retryNew": "The previous upload failed. Your choice is kept: try again.",
+        "quota": "You have reached your document quota for today. Your choice is kept: try again tomorrow.",
+        "rate": "Too many uploads in a short time. Your choice is kept: try again in a moment.",
+        "rateWait": "{seconds, plural, one {Too many uploads in a short time. Your choice is kept: try again in # second.} other {Too many uploads in a short time. Your choice is kept: try again in # seconds.}}",
+        "invalid": "The type or the description of the document was refused. Your choice is kept: correct it, then try again.",
+        "closed": "The conversation does not accept documents right now. Your choice is kept.",
+        "missing": "This conversation is no longer available.",
+        "cancelled": "Upload cancelled. Your choice is kept: you can deposit it again.",
+        "unavailable": "The document could not be deposited. Your choice is kept: try again."
+      }
     }
   },
   "notice": {

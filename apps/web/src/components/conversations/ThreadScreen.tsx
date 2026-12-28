@@ -78,6 +78,14 @@ import {
   threadTabClasses,
 } from "./thread-classes";
 import { Composer } from "./Composer";
+import { DocumentCard, DocumentViewer, DocumentsSection } from "./DocumentCard";
+import { documentEntryOf, type DocumentEntry } from "./document-card-view";
+import {
+  useDocumentDrafts,
+  type DocumentDraftMemory,
+} from "./use-document-draft";
+import { useDocuments } from "./use-documents";
+import type { MemberDocument } from "@influx/contracts/message-document";
 import { ThreadHeader } from "./ThreadHeader";
 import { SafetyDialog, type SafetyTarget } from "./SafetyDialog";
 import { SAFETY_HEADING_ID, SafetySection } from "./SafetySection";
@@ -247,6 +255,26 @@ function Thread({
     reloadNotice();
   }, [refresh, reloadNotice]);
   const composer = useComposer(id, onRefused);
+  const documents = useDocuments(id);
+  const { refresh: refreshDocuments } = documents;
+  const documentDrafts = useDocumentDrafts(id, refreshDocuments, onRefused);
+  const [viewed, setViewed] = useState<DocumentEntry | null>(null);
+  const documentList: readonly MemberDocument[] | null =
+    documents.load.phase === "ready" ? documents.load.value : null;
+  const panelEntries = useMemo(
+    () =>
+      (documentList ?? [])
+        .flatMap((document) => {
+          const entry = documentEntryOf(document, {
+            say,
+            other,
+            day: clockOf(locale).day,
+          });
+          return entry === null ? [] : [entry];
+        })
+        .sort((a, b) => a.at.localeCompare(b.at)),
+    [documentList, say, other, locale],
+  );
   const safety = useSafety(id, frame.commonWriteRefusal, refresh);
   const [target, setTarget] = useState<SafetyTarget>({
     opening: 0,
@@ -345,6 +373,13 @@ function Thread({
         introductionId={frame.introductionId}
         otherName={frame.otherPartyName}
         open={sheetOpen}
+        documents={
+          <DocumentsSection
+            entries={panelEntries}
+            phase={documents.load.phase}
+            onOpen={setViewed}
+          />
+        }
         safety={
           <SafetySection
             conversationId={id}
@@ -446,6 +481,9 @@ function Thread({
           id={id}
           agents={agents}
           composer={composer}
+          documentList={documentList}
+          documentDrafts={documentDrafts}
+          onOpenDocument={setViewed}
           safety={safety}
           online={online}
           onRead={refresh}
@@ -490,6 +528,7 @@ function Thread({
           }
         />
       </div>
+      <DocumentViewer entry={viewed} onClose={() => setViewed(null)} />
       <WhoCanRead
         space={whoOpen ?? space}
         other={other}
@@ -518,12 +557,15 @@ function PartySheet({
   introductionId,
   otherName,
   open,
+  documents,
   safety,
 }: {
   id: string;
   introductionId: string;
   otherName: string | null;
   open: boolean;
+  /** The documents of the exchange (RG66): under the sheet, before what the party may do. */
+  documents: ReactNode;
   /** What the party may do about this exchange (report, block): under the sheet once it is read. */
   safety: ReactNode;
 }) {
@@ -578,6 +620,7 @@ function PartySheet({
       data-thread-sheet=""
     >
       {body}
+      {documents}
       {safety}
     </div>
   );
@@ -614,6 +657,9 @@ function ChannelPane({
   id,
   agents,
   composer,
+  documentList,
+  documentDrafts,
+  onOpenDocument,
   safety,
   online,
   onRead,
@@ -627,6 +673,10 @@ function ChannelPane({
   id: string;
   agents: string;
   composer: ComposerMemory;
+  /** The documents the API served, or null while they are not known (the system lines stay until then). */
+  documentList: readonly MemberDocument[] | null;
+  documentDrafts: DocumentDraftMemory;
+  onOpenDocument: (entry: DocumentEntry) => void;
   safety: Safety;
   online: boolean;
   onRead: () => void;
@@ -649,8 +699,9 @@ function ChannelPane({
   );
   const { held } = messages;
   const entries = useMemo(
-    () => entriesOf(space, held.messages, frame, viewer, clock, say),
-    [space, held.messages, frame, viewer, clock, say],
+    () =>
+      entriesOf(space, held.messages, frame, viewer, clock, say, documentList),
+    [space, held.messages, frame, viewer, clock, say, documentList],
   );
   const encart = encartOf(frame, space, closedAtOf(held.messages), clock);
   const words = useApplicationWords();
@@ -664,7 +715,16 @@ function ChannelPane({
       onRead();
     }
   };
-  const lastKey = held.messages[held.messages.length - 1]?.messageId ?? null;
+  const depositDocument = async () => {
+    // the channel of the deposit is the channel of the space on screen, taken here, at the gesture (RG120)
+    const accepted = await documentDrafts.deposit(space, channel);
+    if (accepted) {
+      messages.refresh();
+      onRead();
+    }
+  };
+  const lastEntry = entries[entries.length - 1];
+  const lastKey = lastEntry === undefined ? null : lastEntry.key;
   const { setBox, onScroll } = useStickToEnd(lastKey);
   const draftId = useId();
   const draft = composer.drafts[space].text;
@@ -727,6 +787,7 @@ function ChannelPane({
               <EntryLine
                 key={entry.key}
                 entry={entry}
+                onOpenDocument={onOpenDocument}
                 onReport={(messageId) => onAsk("report", messageId)}
               />
             ))}
@@ -829,6 +890,11 @@ function ChannelPane({
           onSend={() => void send(false)}
           onAmend={() => composer.amend(space)}
           onSendAnyway={() => void send(true)}
+          documentDraft={documentDrafts.drafts[space]}
+          onAttachDocument={(choice) => documentDrafts.attach(space, choice)}
+          onDepositDocument={() => void depositDocument()}
+          onRemoveDocument={() => documentDrafts.remove(space)}
+          onCancelDocument={() => documentDrafts.cancel(space)}
         />
       ) : null}
     </>
@@ -838,9 +904,11 @@ function ChannelPane({
 /** One line of the thread: a day, a message of the system (no bubble), or a bubble. */
 function EntryLine({
   entry,
+  onOpenDocument,
   onReport,
 }: {
   entry: ThreadEntry;
+  onOpenDocument: (entry: DocumentEntry) => void;
   /** « Signaler » on a message of the other party or of an agent (RG79); the reader's own has none. */
   onReport: (messageId: string) => void;
 }) {
@@ -851,6 +919,9 @@ function EntryLine({
         {entry.label}
       </li>
     );
+  }
+  if (entry.kind === "document") {
+    return <DocumentCard entry={entry} onOpen={onOpenDocument} />;
   }
   if (entry.kind === "system") {
     return (

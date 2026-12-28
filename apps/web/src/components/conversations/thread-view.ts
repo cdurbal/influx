@@ -10,8 +10,14 @@ import {
   type MessageChannel,
   type ThreadMessage,
 } from "@influx/contracts/conversations";
+import type { MemberDocument } from "@influx/contracts/message-document";
 import type { StatusTone } from "@/components/member/ui/status-badge-classes";
 import type { ConversationSpace } from "./conversations-view";
+import {
+  documentEntryOf,
+  documentsOfChannel,
+  type DocumentEntry,
+} from "./document-card-view";
 
 /** A translation function of the screen as the pure functions take it: a key and its values. */
 export type Say = (
@@ -254,9 +260,10 @@ export function cursorToSend(
   return last === undefined || last.messageId === sent ? null : last.messageId;
 }
 
-/** One line of the thread as it is drawn (17 §4.7): a day, a message of the system, or a bubble. */
+/** One line of the thread as it is drawn (17 §4.7, §4.8): a day, a message of the system, a document or a bubble. */
 export type ThreadEntry =
   | { kind: "day"; key: string; label: string }
+  | DocumentEntry
   | { kind: "system"; key: string; text: string; time: string }
   | {
       kind: "bubble";
@@ -369,25 +376,70 @@ export function entriesOf(
   viewer: Viewer,
   clock: Clock,
   say: Say,
+  /**
+   * The documents the API served for the reader (17 §4.8), or null while they are not known. The messages carry no
+   * identifier of a document: the card is drawn from this list, at the moment the document stands at (RG72), and the
+   * two system lines that announce a document (`document.available`, `document.shared`) are not drawn beside it.
+   */
+  documents: readonly MemberDocument[] | null = null,
 ): ThreadEntry[] {
   const read =
     space === "common"
       ? readIdsOf(messages, frame.otherPartyReadMessageId)
       : new Set<string>();
   const other = otherPartyOf(frame, viewer, say);
+  const cards =
+    documents === null
+      ? []
+      : documentsOfChannel(documents, channelOf(space, viewer)).flatMap(
+          (document) => {
+            const entry = documentEntryOf(document, {
+              say,
+              other,
+              day: clock.day,
+            });
+            return entry === null ? [] : [entry];
+          },
+        );
   const entries: ThreadEntry[] = [];
   let day = "";
-  for (const message of messages) {
-    const at = new Date(message.createdAt);
-    const key = dayKeyOf(at);
+  const startDay = (moment: string, anchor: string) => {
+    const key = dayKeyOf(new Date(moment));
     if (key !== day) {
       day = key;
       entries.push({
         kind: "day",
-        key: `day-${message.messageId}`,
-        label: clock.day(message.createdAt),
+        key: `day-${anchor}`,
+        label: clock.day(moment),
       });
     }
+  };
+  let next = 0;
+  // the cards that stand before a moment, in their order
+  const flushBefore = (moment: string | null) => {
+    while (next < cards.length) {
+      const card = cards[next];
+      if (
+        card === undefined ||
+        (moment !== null && new Date(card.at) >= new Date(moment))
+      ) {
+        return;
+      }
+      startDay(card.at, card.key);
+      entries.push(card);
+      next += 1;
+    }
+  };
+  for (const message of messages) {
+    if (
+      documents !== null &&
+      (message.systemEventCode === "document.available" ||
+        message.systemEventCode === "document.shared")
+    ) {
+      continue;
+    }
+    flushBefore(message.createdAt);
+    startDay(message.createdAt, message.messageId);
     const time = clock.time(message.createdAt);
     if (message.kind === "system") {
       entries.push({
@@ -436,6 +488,7 @@ export function entriesOf(
       });
     }
   }
+  flushBefore(null);
   return entries;
 }
 

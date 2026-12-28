@@ -8,6 +8,7 @@
 // reads its own list, in English too, its column holds « Invitations » and « Conversations »; the list reads again by
 // itself (P7), and no page shows a way to reach the other party nor an amount (D46, D48, D78). The brand, the creators,
 // the agent, the introductions and the messages are written by the base (the reveal and the thread are other journeys).
+import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import frConversations from "@/locales/fr/conversations.json" with { type: "json" };
 import enConversations from "@/locales/en/conversations.json" with { type: "json" };
@@ -599,7 +600,7 @@ test("L4F-S3: writing by channel: the audience and the button name the space, th
     const commonSend = page.locator("[data-thread-send='common']");
     await expect(commonField).toBeVisible();
 
-    // « À trois »: the audience names the readers, tied to the field; the button is « Envoyer »; no document button
+    // « À trois »: the audience names the readers, tied to the field; the button is « Envoyer »; the only document button is « Ajouter un document » (L4I)
     const audience = page.locator("[data-thread-audience='common']");
     await expect(audience).toContainText("Lina — INFLUXX");
     await expect(audience).toContainText(
@@ -613,8 +614,12 @@ test("L4F-S3: writing by channel: the audience and the button name the space, th
       page.getByRole("button", { name: COMPOSER.send.common, exact: true }),
     ).toBeVisible();
     await expect(commonSend).toHaveAttribute("aria-disabled", "true");
+    // L4I: a single way to join a document, the button of the menu, and no other word of attachment
     await expect(
-      page.getByRole("button", { name: /document|fichier|pièce jointe/i }),
+      page.getByRole("button", { name: THREAD_FR.documents.add, exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("button", { name: /fichier|pièce jointe/i }),
     ).toHaveCount(0);
 
     // the counter, and the limit
@@ -978,5 +983,165 @@ test("L4F-S4: the information before the first message: the points as the API se
     await withdraw?.();
     await creatorContext.close();
     await secondContext.close();
+  }
+});
+
+const DOCUMENT_FIXTURE = fileURLToPath(
+  new URL("../../api/tests/fixtures/logo-geotagged.jpg", import.meta.url),
+);
+
+test("L4I-T5: joining a document: the menu says the sentence of its channel, a PDF is refused by name with the choice kept, the image chosen is shown without its file name, the deposit makes a card « en cours de contrôle » seen by its depositor alone, the panel lists it, the image opens in large and downloads as <label>-<date>.webp, an aparté document is readable at once (12 RG65, RG66, RG72 to RG75; 17 §4.8; D46)", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const creatorContext = await browser.newContext();
+  try {
+    const creatorPage = await creatorContext.newPage();
+    const brand = await seedMember(page, {
+      role: "advertiser",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(brand.accountId);
+    const creator = await seedMember(creatorPage, {
+      role: "creator",
+      language: "fr",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    accounts.push(creator.accountId);
+    await takeNoteOfSupervisionNotice(page);
+    await takeNoteOfSupervisionNotice(creatorPage);
+    const agent = await seedColleague("agent", "Lina");
+    const thread = await seedConversation(
+      {
+        brand: brand.accountId,
+        creator: creator.accountId,
+        agent: agent.accountId,
+      },
+      [{ author: "agent", channel: "common", seconds: -300 }],
+    );
+    introductions.push(thread.introductionId);
+    const DOCUMENTS = THREAD_FR.documents;
+    const url = `/fr/mises-en-relation/conversations/${thread.conversationId}`;
+
+    await open(page, url);
+    await expect(page.locator("[data-thread-field='common']")).toBeVisible();
+
+    // the panel of context says it when nothing is shared
+    await page.locator("[data-thread-sheet-toggle]").click();
+    await expect(page.locator("[data-thread-documents-empty]")).toHaveText(
+      DOCUMENTS.panel.empty,
+    );
+    await page.locator("[data-thread-sheet-toggle]").click();
+
+    // the menu: the sentence of the channel, a PDF refused by its type with the label kept
+    await page.locator("[data-thread-document-add='common']").click();
+    const menu = page.locator("[data-thread-document-menu='common']");
+    await expect(menu).toBeVisible();
+    await expect(menu.locator("[data-thread-document-phrase]")).toHaveText(
+      DOCUMENTS.phrase.common,
+    );
+    await menu.getByLabel(DOCUMENTS.menu.label).selectOption("moodboard");
+    await menu.locator("[data-thread-document-input]").setInputFiles({
+      name: "contrat-signe.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 not an image"),
+    });
+    await expect(menu.getByRole("alert")).toContainText(
+      DOCUMENTS.failure.type.split(".")[0] ?? "",
+    );
+    await expect(menu.getByLabel(DOCUMENTS.menu.label)).toHaveValue(
+      "moodboard",
+    );
+    // without an image, the menu says what is missing
+    await menu.locator("[data-thread-document-menu-confirm]").click();
+    await expect(menu.getByRole("alert")).toContainText(
+      DOCUMENTS.menu.missingImage,
+    );
+
+    // an image: shown above the field as a preview, by its label, never by its file name
+    await menu
+      .locator("[data-thread-document-input]")
+      .setInputFiles(DOCUMENT_FIXTURE);
+    await menu.locator("[data-thread-document-menu-confirm]").click();
+    await expect(menu).toBeHidden();
+    const preview = page.locator("[data-thread-document-draft='common']");
+    await expect(preview).toBeVisible();
+    await expect(preview.locator("[data-thread-document-title]")).toHaveText(
+      DOCUMENTS.label.moodboard,
+    );
+    await expect(page.getByText("logo-geotagged")).toHaveCount(0);
+    await expect(page.getByText("contrat-signe")).toHaveCount(0);
+    await expectNoAxeViolation(page, "L4I-T5: the document joined");
+
+    // the deposit: a card « en cours de contrôle » for its depositor, the preview gone
+    await preview.locator("[data-thread-document-deposit]").click();
+    const card = page.locator(
+      "[data-thread-list] [data-thread-document='pending']",
+    );
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText(DOCUMENTS.label.moodboard);
+    await expect(card).toContainText("En cours de contrôle");
+    await expect(preview).toHaveCount(0);
+    await expect(page.getByText("logo-geotagged")).toHaveCount(0);
+    // the panel lists it
+    await page.locator("[data-thread-sheet-toggle]").click();
+    await expect(
+      page.locator("[data-thread-documents] [data-thread-document='pending']"),
+    ).toHaveCount(1);
+    await page.locator("[data-thread-sheet-toggle]").click();
+
+    // the image in large, and its download named after its label and its date
+    await card.locator("[data-thread-document-open]").click();
+    await expect(page.locator("[data-thread-document-image]")).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.locator("[data-thread-document-download]").click();
+    expect((await download).suggestedFilename()).toMatch(
+      /^moodboard-\d{4}-\d{2}-\d{2}\.webp$/,
+    );
+    await page.locator("[data-thread-document-close]").click();
+
+    // the other party sees nothing of a document held for the check
+    await open(creatorPage, url);
+    await expect(
+      creatorPage.locator("[data-thread-field='common']"),
+    ).toBeVisible();
+    await expect(creatorPage.locator("[data-thread-document]")).toHaveCount(0);
+
+    // the aparté: its own sentence, a label with its comment, readable by INFLUXX at once
+    await page.getByRole("tab", { name: /^INFLUXX · en privé/ }).click();
+    await page.locator("[data-thread-document-add='private']").click();
+    const privateMenu = page.locator("[data-thread-document-menu='private']");
+    await expect(
+      privateMenu.locator("[data-thread-document-phrase]"),
+    ).toHaveText(DOCUMENTS.phrase.private);
+    await privateMenu.getByLabel(DOCUMENTS.menu.label).selectOption("autre");
+    await privateMenu.getByLabel(DOCUMENTS.menu.comment).fill("Plan du stand");
+    await privateMenu
+      .locator("[data-thread-document-input]")
+      .setInputFiles(DOCUMENT_FIXTURE);
+    await privateMenu.locator("[data-thread-document-menu-confirm]").click();
+    await page
+      .locator(
+        "[data-thread-document-draft='private'] [data-thread-document-deposit]",
+      )
+      .click();
+    const asideCard = page.locator(
+      "[data-thread-list] [data-thread-document='available']",
+    );
+    await expect(asideCard).toHaveCount(1);
+    await expect(asideCard).toContainText("Autre : Plan du stand");
+    await expect(asideCard).toContainText(DOCUMENTS.readableAtOnce);
+    await expectNoAxeViolation(page, "L4I-T5: the documents of a thread");
+    expectNoPrice(
+      await page.locator("body").innerText(),
+      "the documents of a thread",
+    );
+  } finally {
+    await creatorContext.close();
   }
 });

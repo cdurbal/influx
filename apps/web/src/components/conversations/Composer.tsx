@@ -3,8 +3,9 @@
 // The writing zone of a space (docs/mvp/12 RG35, RG37, RG39, RG40, RG121; 17 §4.7; 20 §7.2, §7.8; D37; archives/jalons/l4f
 // line 07): it names its readers above the field and the exception on its button, writes in the space on screen and
 // nowhere else, keeps the text when a send fails and says why. The text and the attempt belong to the thread's memory
-// (use-composer.ts); nothing is decided here. Documents are L4I's: there is no button for them. Emojis are typed with the
+// (use-composer.ts); nothing is decided here. A document is joined from the button of its foot (L4I, DocumentComposer.tsx). Emojis are typed with the
 // system keyboard and counted in characters, as the base counts them.
+import type { DocumentLabel } from "@influx/contracts/message-document";
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/class-names";
@@ -34,6 +35,9 @@ import {
   warningIntroOf,
 } from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
+import { DocumentAdd, DocumentDraftPreview } from "./DocumentComposer";
+import type { DocumentFailure } from "./document-card-view";
+import type { DocumentDraft } from "./use-document-draft";
 import {
   THREAD_AUDIENCE_CLASSES,
   THREAD_COMPOSER_CLASSES,
@@ -62,6 +66,11 @@ export function Composer({
   onSend,
   onAmend,
   onSendAnyway,
+  documentDraft,
+  onAttachDocument,
+  onDepositDocument,
+  onRemoveDocument,
+  onCancelDocument,
 }: {
   space: ConversationSpace;
   /** « Lu par … », already written for this space (composer-view.ts `audienceOf`). */
@@ -77,6 +86,16 @@ export function Composer({
   onAmend: () => void;
   /** « Envoyer quand même »: the same text, with the proof of the warning. */
   onSendAnyway: () => void;
+  /** The document joined to this space (RG66): none, chosen, being deposited or failed. */
+  documentDraft: DocumentDraft;
+  onAttachDocument: (choice: {
+    file: File;
+    label: DocumentLabel;
+    comment: string;
+  }) => DocumentFailure | null;
+  onDepositDocument: () => void;
+  onRemoveDocument: () => void;
+  onCancelDocument: () => void;
 }) {
   const t = useTranslations("conversations.thread");
   const ids = useId();
@@ -148,6 +167,17 @@ export function Composer({
         ) : null}
         <span>{audience}</span>
       </p>
+      {documentDraft.phase === "none" ? null : (
+        <DocumentDraftPreview
+          space={space}
+          draft={documentDraft}
+          say={say}
+          online={online}
+          onDeposit={onDepositDocument}
+          onRemove={onRemoveDocument}
+          onCancel={onCancelDocument}
+        />
+      )}
       {warning === null ? (
         <textarea
           ref={fieldRef}
@@ -257,6 +287,14 @@ export function Composer({
       )}
       {warned ? null : (
         <div className={THREAD_COMPOSER_FOOT_CLASSES}>
+          <div className="mr-auto">
+            <DocumentAdd
+              space={space}
+              say={say}
+              disabled={documentDraft.phase !== "none"}
+              onAttach={onAttachDocument}
+            />
+          </div>
           <p
             id={counterId}
             className={threadCounterClasses(isCounterDue(count))}

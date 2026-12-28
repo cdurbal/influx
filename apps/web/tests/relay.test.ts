@@ -554,6 +554,76 @@ describe("PP-9: body size and delay", () => {
     expect(received).toHaveLength(1);
   });
 
+  // L4I (line 05): 8 MiB on the deposit of a document of a thread, member or agent, and there only.
+  const documentsPath =
+    "/api/v1/me/conversations/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10/documents";
+
+  it.each([documentsPath, documentsPath.replace("/me/", "/bo/")])(
+    "forwards 8 MiB exactly on the deposit of a document (%s), refuses one byte more",
+    async (path) => {
+      await call(`${path}?channel=common&label=brief&key=abc`, {
+        method: "PUT",
+        body: "x".repeat(8_388_608),
+      });
+      expect(received[0]?.body.byteLength).toBe(8_388_608);
+      const over = await call(path, {
+        method: "PUT",
+        body: "x".repeat(8_388_609),
+      });
+      await expectRefusal(over, 413, "payload_too_large");
+      expect(received).toHaveLength(1);
+    },
+  );
+
+  it("keeps 2 MiB for the other methods and paths around the documents", async () => {
+    for (const [method, path] of [
+      ["POST", documentsPath],
+      ["GET", documentsPath],
+      ["PUT", `${documentsPath}/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10`],
+      ["PUT", documentsPath.replace("/documents", "")],
+      ["PUT", documentsPath.replace("0d6c1b9e", "0D6C1B9E")],
+      ["PUT", documentsPath.replace("/me/", "/x/")],
+    ] as const) {
+      const response = await call(path, {
+        method,
+        body: method === "GET" ? undefined : "x".repeat(2_097_153),
+      });
+      if (method !== "GET") {
+        await expectRefusal(response, 413, "payload_too_large");
+      }
+    }
+    expect(received.map((entry) => entry.method)).toEqual(["GET"]);
+  });
+
+  it("forwards the comment and the file name of a document when they are plain, and drops them otherwise", async () => {
+    await call(documentsPath, {
+      method: "PUT",
+      headers: {
+        "x-influx-document-comment": "Fond%20de%20page%20%C3%A9t%C3%A9",
+        "x-influx-document-filename": "photo_1.final-v2~.png",
+        "x-influx-document-other": "dropped",
+      },
+      body: "x",
+    });
+    expect(received[0]?.headers["x-influx-document-comment"]).toBe(
+      "Fond%20de%20page%20%C3%A9t%C3%A9",
+    );
+    expect(received[0]?.headers["x-influx-document-filename"]).toBe(
+      "photo_1.final-v2~.png",
+    );
+    expect(received[0]?.headers["x-influx-document-other"]).toBeUndefined();
+    await call(documentsPath, {
+      method: "PUT",
+      headers: {
+        "x-influx-document-comment": "a b",
+        "x-influx-document-filename": "x".repeat(6001),
+      },
+      body: "x",
+    });
+    expect(received[1]?.headers["x-influx-document-comment"]).toBeUndefined();
+    expect(received[1]?.headers["x-influx-document-filename"]).toBeUndefined();
+  });
+
   it("keeps 2 MiB for any other method or path, an uppercase identifier included", async () => {
     for (const [method, path] of [
       ["POST", evidencePath],

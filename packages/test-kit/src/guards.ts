@@ -206,7 +206,7 @@ export const RELAY_FILES = {
  */
 export const BROWSER_RELAY_CLIENT_FILE = "src/browser/relay-client.ts";
 export const BROWSER_RELAY_CLIENT_SHA256 =
-  "756fdc77c9b9969f19183a5c07f4ef610caef078e79bd327cc53dac71c27ebbf";
+  "0a77fd8ff1f191603d3cad8736cd7ce152f9f4170e112c56ddef17e610eb40ec";
 
 /** The package of the plumbing of both fronts (arbitration PL-07). */
 export const WEB_PLATFORM_PACKAGE = "@influx/web-platform";
@@ -278,7 +278,7 @@ export const RELAY_FILE_SHA256: Readonly<Record<string, string>> = {
   [RELAY_FILES.route]:
     "a79a3d1dad364cdc19058c3818a29f98a03b341469ad11c43eb2809bbe1f57d6",
   [RELAY_FILES.relay]:
-    "09d7e1a3d5b6c3de7f4c8dee5369611b0c588a83efa86880d61c7b0e578a2b10",
+    "9236c6d46ca001250bfcfd5044041c0957f2d97b2f541487c5cbf5f1303b3b7f",
   [RELAY_FILES.apiClient]:
     "36c772dca55144f0334ca40df0a51227264bcdcebae39626ad0534201d0c5985",
   [RELAY_FILES.config]:

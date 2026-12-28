@@ -61,6 +61,12 @@ export const BODY_LIMIT_EXCEPTIONS: readonly {
     path: /^\/v1\/me\/campaigns\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/photos$/,
     maxBytes: 8_388_608,
   },
+  // L4I: one image of a thread's document, deposited by a party or by an agent (modele §8): 8 MiB at most.
+  {
+    method: "PUT",
+    path: /^\/v1\/(?:me|bo)\/conversations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/documents$/,
+    maxBytes: 8_388_608,
+  },
 ];
 
 /** The ceiling of a request body: its exception, else MAX_BODY_BYTES (PP-9). */
@@ -88,6 +94,19 @@ export const FORWARDED_REQUEST_HEADERS: readonly string[] = [
   "sec-fetch-site",
   "brevo-webhook-token",
 ];
+
+/**
+ * 03 PP-5, amended for L4I (docs/mvp/12 RG69; jalons/l4i/modele.md §8): the two headers of the deposit of a document, the
+ * comment of its label and the name of the file, relayed as they are and only when their value is percent-encoded
+ * UTF-8 of plain characters; never read here, `apps/api` decodes and judges them. Any other `x-*` header stays dropped.
+ */
+export const FORWARDED_SHAPED_HEADERS: readonly string[] = [
+  "x-influx-document-comment",
+  "x-influx-document-filename",
+];
+
+/** The shape of such a value: letters, digits and `._~%-`, 6 000 characters at most (500 characters, 12 bytes each). */
+const SHAPED_HEADER_PATTERN = /^[A-Za-z0-9._~%-]{1,6000}$/;
 
 /** The only response headers relayed, besides Set-Cookie (PP-10). */
 export const RELAYED_RESPONSE_HEADERS: readonly string[] = [
@@ -256,6 +275,12 @@ function forwardedHeaders(request: Request, requestId: string): Headers {
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value !== null) {
+      headers.set(name, value);
+    }
+  }
+  for (const name of FORWARDED_SHAPED_HEADERS) {
+    const value = request.headers.get(name);
+    if (value !== null && SHAPED_HEADER_PATTERN.test(value)) {
       headers.set(name, value);
     }
   }

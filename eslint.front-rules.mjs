@@ -115,13 +115,21 @@ const restrictedGlobals = (names, message) =>
 
 /**
  * `no-restricted-globals` of the network and storage bans. `allowFetch`: the global fetch, for the
- * two network files of packages/web-platform only (its eslint.config.mjs).
+ * two network files of packages/web-platform only (its eslint.config.mjs). `allowXhr`: XMLHttpRequest, for
+ * its browser relay client alone, which reports the progress of an upload (L4I-05; `fetch` has none).
  */
-export function networkGlobalsRule({ allowFetch = false } = {}) {
+export function networkGlobalsRule({
+  allowFetch = false,
+  allowXhr = false,
+} = {}) {
   return [
     "error",
     ...restrictedGlobals(
-      NETWORK_GLOBALS.filter((name) => !allowFetch || name !== "fetch"),
+      NETWORK_GLOBALS.filter(
+        (name) =>
+          (!allowFetch || name !== "fetch") &&
+          (!allowXhr || name !== "XMLHttpRequest"),
+      ),
       NETWORK_MESSAGE,
     ),
     ...restrictedGlobals(STORAGE_GLOBALS, STORAGE_MESSAGE),

@@ -28,7 +28,24 @@ import {
   type SentMessageResponse,
   type SupervisionNoticeResponse,
 } from "@influx/contracts/conversations";
-import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
+import {
+  DOCUMENT_COMMENT_HEADER,
+  DOCUMENT_FILENAME_HEADER,
+  documentImageResponseSchema,
+  documentListResponseSchema,
+  documentUploadResponseSchema,
+  type DocumentImageResponse,
+  type DocumentLabel,
+  type DocumentListResponse,
+  type DocumentUploadResponse,
+} from "@influx/contracts/message-document";
+import { filenameHeaderOf, headerValueOf } from "./document-card-view";
+import {
+  callRelay,
+  uploadRelay,
+  type RelayResult,
+  type UploadProgress,
+} from "@influx/web-platform/relay-client";
 
 const CONVERSATIONS_PATH = "/v1/me/conversations";
 
@@ -198,5 +215,74 @@ export function acknowledgeSupervisionNotice(
     "/v1/me/supervision-notice/acknowledgement",
     noBodySchema,
     { versionId },
+  );
+}
+
+/**
+ * The documents of the session's two channels (RG66, RG72): the reader's own at every state, another's once available.
+ * The state, the channel and the reason of a refusal are the API's; the bytes are read one at a time, never here.
+ */
+export function readDocuments(
+  conversationId: string,
+): Promise<RelayResult<DocumentListResponse>> {
+  return callRelay(
+    "GET",
+    `${CONVERSATIONS_PATH}/${conversationId}/documents`,
+    documentListResponseSchema,
+  );
+}
+
+/** One document relayed as JSON in base64 (23 A4): read when the reader opens it, logged by the API (RG75). */
+export function readDocumentImage(
+  documentId: string,
+): Promise<RelayResult<DocumentImageResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/me/documents/${documentId}/image`,
+    documentImageResponseSchema,
+  );
+}
+
+/**
+ * The deposit of ONE image in ONE channel (RG66, RG120): the raw bytes as they are, the label and the key in the query,
+ * the comment of `autre` and the original name (for the agent who reviews it, never shown) percent-encoded in headers.
+ * The key is the attempt's: the same key replays the same deposit.
+ */
+export function depositDocument(
+  conversationId: string,
+  deposit: {
+    channel: MessageChannel;
+    label: DocumentLabel;
+    key: string;
+    file: Blob;
+    comment: string | null;
+    /** The name of the file as the system gave it: cut and encoded here, sent to the agent who reviews it only. */
+    filename: string;
+  },
+  options: { onProgress: UploadProgress; signal: AbortSignal },
+): Promise<RelayResult<DocumentUploadResponse>> {
+  const headers: Record<string, string> = {};
+  if (deposit.comment !== null) {
+    headers[DOCUMENT_COMMENT_HEADER] = headerValueOf(deposit.comment);
+  }
+  const filename = filenameHeaderOf(deposit.filename);
+  if (filename !== null) {
+    headers[DOCUMENT_FILENAME_HEADER] = filename;
+  }
+  return uploadRelay(
+    "PUT",
+    `${CONVERSATIONS_PATH}/${conversationId}/documents`,
+    documentUploadResponseSchema,
+    deposit.file,
+    {
+      query: {
+        channel: deposit.channel,
+        label: deposit.label,
+        key: deposit.key,
+      },
+      headers,
+      onProgress: options.onProgress,
+      signal: options.signal,
+    },
   );
 }

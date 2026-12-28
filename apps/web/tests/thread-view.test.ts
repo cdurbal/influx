@@ -5,6 +5,10 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
+  memberDocumentSchema,
+  type MemberDocument,
+} from "@influx/contracts/message-document";
+import {
   MESSAGE_PAGE_MAX,
   conversationFrameSchema,
   threadMessageSchema,
@@ -541,5 +545,117 @@ describe("L4F-06 the words", () => {
     }
     // the invite of the common space and the banner never say the other party can write to INFLUXX
     expect(JSON.stringify(thread.privateBanner)).not.toMatch(/peut écrire/);
+  });
+});
+
+describe("L4I-05 the documents among the messages", () => {
+  const frame = frameOf();
+  function documentOf(n: number, over: Partial<MemberDocument> = {}) {
+    return memberDocumentSchema.parse({
+      documentId: ID(n),
+      channel: "common",
+      uploaderRole: "advertiser",
+      mine: true,
+      state: "pending",
+      label: "brief",
+      comment: null,
+      rejectionReason: null,
+      byteSize: 1000,
+      width: 100,
+      height: 100,
+      depositedAt: "2026-03-12T14:02:30.000Z",
+      availableAt: null,
+      ...over,
+    });
+  }
+  const messages = [message(1), message(3)];
+
+  it("keeps the thread as it was while the documents are not known", () => {
+    const entries = entriesOf(
+      "common",
+      messages,
+      frame,
+      "advertiser",
+      CLOCK,
+      FR,
+    );
+    expect(entries.map((entry) => entry.kind)).toEqual([
+      "day",
+      "bubble",
+      "bubble",
+    ]);
+  });
+
+  it("puts a card between the messages by its moment, and never a card of another channel", () => {
+    const entries = entriesOf(
+      "common",
+      messages,
+      frame,
+      "advertiser",
+      CLOCK,
+      FR,
+      [documentOf(7), documentOf(8, { channel: "creator_private" })],
+    );
+    expect(entries.map((entry) => entry.kind)).toEqual([
+      "day",
+      "bubble",
+      "document",
+      "bubble",
+    ]);
+    expect(entries[2]).toMatchObject({ kind: "document", state: "pending" });
+    const aside = entriesOf("private", [], frame, "creator", CLOCK, FR, [
+      documentOf(7),
+      documentOf(8, { channel: "creator_private" }),
+    ]);
+    expect(aside.filter((entry) => entry.kind === "document")).toHaveLength(1);
+  });
+
+  it("draws a card after the last message, and a day line when its day is new", () => {
+    const entries = entriesOf(
+      "common",
+      messages,
+      frame,
+      "advertiser",
+      CLOCK,
+      FR,
+      [documentOf(9, { depositedAt: "2026-03-13T08:00:00.000Z" })],
+    );
+    expect(entries.map((entry) => entry.kind)).toEqual([
+      "day",
+      "bubble",
+      "bubble",
+      "day",
+      "document",
+    ]);
+  });
+
+  it("leaves the two system lines of a document out once the documents are known, and keeps them before", () => {
+    const lines = [
+      message(1),
+      message(2, {
+        kind: "system",
+        author: null,
+        body: null,
+        systemEventCode: "document.available",
+      }),
+      message(3, {
+        kind: "system",
+        author: null,
+        body: null,
+        systemEventCode: "document.shared",
+      }),
+    ];
+    const before = entriesOf("common", lines, frame, "advertiser", CLOCK, FR);
+    expect(before.filter((entry) => entry.kind === "system")).toHaveLength(2);
+    const after = entriesOf(
+      "common",
+      lines,
+      frame,
+      "advertiser",
+      CLOCK,
+      FR,
+      [],
+    );
+    expect(after.filter((entry) => entry.kind === "system")).toHaveLength(0);
   });
 });
