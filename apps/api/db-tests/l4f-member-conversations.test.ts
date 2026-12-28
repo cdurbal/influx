@@ -558,6 +558,9 @@ describe("L4F-T1 the list and the thread from the visible channels (modele §2; 
       reference: facts.reference,
       campaign_title: facts.title,
       state: "active",
+      // L4J 03 (0448): two trailing columns, an introduction's row served as before
+      conversation_kind: "introduction",
+      subject: null,
     };
     expect(outcome.before.list).toEqual([
       {
@@ -885,6 +888,7 @@ describe("L4F-T1 the list and the thread from the visible channels (modele §2; 
           ]),
         ).map((row) => row.conversation_id),
         mineConversation: mine.conversation,
+        directConversation: direct.id,
         agent: detailOf(
           await asInternal(
             tx,
@@ -914,10 +918,14 @@ describe("L4F-T1 the list and the thread from the visible channels (modele §2; 
     const refused = [NOT_FOUND, NOT_FOUND, NOT_FOUND, NOT_FOUND];
     expect(outcome.unknown).toEqual(refused);
     expect(outcome.foreign).toEqual(refused);
-    expect(outcome.direct).toEqual(refused);
+    // L4J 03 (0448): the member's own direct exchange is served in its aparté, its common channel
+    // refused with the same code (EC-L4J-03-1)
+    expect(outcome.direct).toEqual(["ok", NOT_FOUND, NOT_FOUND, NOT_FOUND]);
     expect(outcome.notHeld).toEqual(refused);
     expect(outcome.notHeldList).toBe(NOT_FOUND);
-    expect(outcome.mineList).toEqual([outcome.mineConversation]);
+    expect([...outcome.mineList].sort()).toEqual(
+      [outcome.mineConversation, outcome.directConversation].sort(),
+    );
     expect([outcome.agent, outcome.agentFrame, outcome.admin]).toEqual([
       INSUFFICIENT_PRIVILEGE,
       INSUFFICIENT_PRIVILEGE,

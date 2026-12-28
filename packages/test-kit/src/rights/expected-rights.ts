@@ -10594,6 +10594,12 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_intro_owner|function|messaging.direct_exchange_reads(uuid[])|EXECUTE",
   "influx_read_definer|function|messaging.direct_exchange_reads(uuid[])|EXECUTE",
   "influx_read_definer|column|messaging.conversations.subject|SELECT",
+  // 0448, 0449 (L4J line 03, l4j/modele.md §4): the subject of the member's own direct exchange through
+  // influx_read_definer alone; the channel of a gesture's system message, an invoker helper
+  "influx_read_definer|column|messaging.conversations.direct_account_id|SELECT",
+  "influx_intro_owner|function|messaging.member_direct_subject(uuid)|EXECUTE",
+  "influx_read_definer|function|messaging.member_direct_subject(uuid)|EXECUTE",
+  "influx_intro_owner|function|messaging.thread_system_channel(uuid)|EXECUTE",
   // 0446 (L4I fix-1, L4IT-1): the purge of the uploads by E-4 storage_purge; the free texts emptied
   // without being read, never a stored upload (policies), never a document nor a download
   "influx_maintenance_definer|schema|messaging|USAGE",
@@ -11536,4 +11542,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.list_direct_queue()": "influx_intro_owner",
   "messaging.direct_queue_counters()": "influx_intro_owner",
   "messaging.direct_exchange_reads(uuid[])": "influx_read_definer",
+  // 0448 (L4J line 03): the subject of the session member's direct exchange
+  "messaging.member_direct_subject(uuid)": "influx_read_definer",
 };

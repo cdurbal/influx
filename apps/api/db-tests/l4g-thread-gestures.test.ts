@@ -602,7 +602,7 @@ describe("L4G-T3 the gestures of an agent on a thread (0437)", () => {
     ]);
   });
 
-  it("L4G-T3 refuses a party on every door, an agent outside the thread, an aal1 session and an unknown or direct conversation; an administrator acts outside the thread", async () => {
+  it("L4G-T3 refuses a party on every door, an agent outside the thread, an aal1 session, an unknown conversation and the pause of a direct exchange; an administrator acts outside the thread", async () => {
     const outcome = await scenario(async (tx) => {
       const t = await openThread(tx);
       const c = t.conversation;
@@ -657,8 +657,9 @@ describe("L4G-T3 the gestures of an agent on a thread (0437)", () => {
       const [direct] = await tx<{ id: string }[]>`
         insert into messaging.conversations (kind, direct_account_id, subject)
         values ('direct', ${t.advertiser}, 'A direct question') returning id::text`;
+      // L4J 03 (0449): a direct exchange takes the gestures, but never a pause
       const directPause = stateOf(
-        await asInternal(tx, CLOSE, [direct?.id, "demande_traitee", null], {
+        await asInternal(tx, PAUSE, [direct?.id, "mediation", null], {
           account: adminA,
           role: "influx_admin",
         }),
@@ -690,7 +691,7 @@ describe("L4G-T3 the gestures of an agent on a thread (0437)", () => {
       aal1: FORBIDDEN,
       adminAal1: FORBIDDEN,
       unknown: NOT_FOUND,
-      directPause: NOT_FOUND,
+      directPause: "22023 pause_not_applicable",
       admin: "paused",
       state: adminA,
     });

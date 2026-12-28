@@ -5,7 +5,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | P12: un direct par membre, owner_agent_id et file 16; amt-1 TS=SQL sur corpus; source sans contenu; override sans montant; recaps append-only |
 | F | F.md | fondateur | — | — | — | ignoré | A §9 : aucune question |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | open_direct: a member for himself only; subject never in register nor read by intro_owner; owner RG149 else queue 16; exclusive take; no matching/billing write |
-| 03 | 03.md | commit | opus | high | expert-database | à faire | Portes ouvertes à l'échange direct en règle d'aparté ; liste sans texte, recherche sur l'objet ; I-4 |
+| 03 | 03.md | commit | opus | high | expert-database | fait | direct exchange served in the member's aparté only; subject to member and agents only; no pause, demande_traitee closure, no block, no review queue |
 | 04 | 04.md | commit | opus | xhigh | expert-database | à faire | private_amount_source() rend un rôle ou rien ; corpus partagé TS et SQL ; overridden sans montant ; I-4 |
 | 05 | 05.md | commit | opus | high | expert-database | à faire | Récapitulatif append-only, accord de son seul rôle, un recap.agreed ; aucun montant ni lien billing ; I-4 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Écrire à INFLUXX, ouverture depuis la fiche, file ; e-mail nommant INFLUXX, jamais l'objet |

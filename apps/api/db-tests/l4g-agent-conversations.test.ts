@@ -752,7 +752,8 @@ describe("L4G-T2 the agent's list of conversations (0436, modele §2)", () => {
     });
     expect(outcome.dates).toEqual(outcome.expectedDates);
     expect(outcome.forbidden).toEqual([]);
-    expect(outcome.columnCount).toBe(19);
+    // L4J 03 (0449): conversation_kind, subject and dormant close the row of a direct exchange
+    expect(outcome.columnCount).toBe(22);
   });
 
   it("L4G-T2 counts the unread by space in the selector's order: member messages of others after the agent's own cursor; the logged read moves the cursor of its channel alone, forward only; the list, the frame and the activity write no cursor nor log", async () => {
