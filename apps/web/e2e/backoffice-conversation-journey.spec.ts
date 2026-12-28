@@ -107,8 +107,8 @@ test("L4G-E1: the agent who takes part opens the thread with no reason and answe
       sessions: ["firefox.linux"],
     });
     accounts.push(brand.accountId, creator.accountId);
-    await takeNoteOfSupervisionNotice(brandPage);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedInternal(page, "agent", "Alix");
     const colleague = await seedInternal(colleaguePage, "agent", "Lou");
     await seedInternal(adminPage, "admin", "Maé");

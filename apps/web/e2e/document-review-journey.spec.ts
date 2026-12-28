@@ -152,8 +152,8 @@ test("L4I-E1: the brand joins an image to the common thread and the creator sees
       sessions: ["firefox.linux"],
     });
     accounts.push(brand.accountId, creator.accountId);
-    await takeNoteOfSupervisionNotice(brandPage);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedInternal(agentPage, "agent", "Lina");
     const thread = await seedConversation(
       {

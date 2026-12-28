@@ -299,8 +299,8 @@ test("L4F-S2: a thread in its two spaces: the header on screen, the line of supe
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
-    await takeNoteOfSupervisionNotice(page);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedColleague("agent", "Lina");
     const parties = {
       brand: brand.accountId,
@@ -575,8 +575,8 @@ test("L4F-S3: writing by channel: the audience and the button name the space, th
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
-    await takeNoteOfSupervisionNotice(page);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedColleague("agent", "Lina");
     const thread = await seedConversation(
       {
@@ -1013,8 +1013,8 @@ test("L4I-T5: joining a document: the menu says the sentence of its channel, a P
       sessions: ["chrome.windows"],
     });
     accounts.push(creator.accountId);
-    await takeNoteOfSupervisionNotice(page);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedColleague("agent", "Lina");
     const thread = await seedConversation(
       {

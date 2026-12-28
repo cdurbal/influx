@@ -824,8 +824,8 @@ test("L4I-T6: a document deposited by a member waits « À contrôler » in the 
       sessions: ["firefox.linux"],
     });
     accounts.push(brand.accountId, creator.accountId);
-    await takeNoteOfSupervisionNotice(brandPage);
-    await takeNoteOfSupervisionNotice(creatorPage);
+    await takeNoteOfSupervisionNotice(brand.accountId);
+    await takeNoteOfSupervisionNotice(creator.accountId);
     const agent = await seedInternal(page, "agent", "Elio");
     const thread = await seedConversation(
       {

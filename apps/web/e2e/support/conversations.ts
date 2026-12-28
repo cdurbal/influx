@@ -5,8 +5,6 @@
 // (db-tests/l4f-member-conversations.test.ts). `removeConversationsOf` takes everything away, with the introductions.
 import { randomInt, randomUUID } from "node:crypto";
 import { connectAsLocalSuperuser } from "@influx/test-kit/db";
-import type { Page } from "@playwright/test";
-import { WEB_ORIGIN } from "./servers";
 
 export type Channel = "common" | "advertiser_private" | "creator_private";
 export type Author = "advertiser" | "creator" | "agent";
@@ -370,31 +368,33 @@ export async function bodiesOf(
 }
 
 /**
- * Takes note of the supervision notice in force for the member signed in on `page`, the way « J'ai compris » does
- * (POST of the version, idempotent): a journey that is not about the notice writes without the screen in front of the
- * field. The CI publishes the texts in force (`db:publish-terms --latest`), so a notice is due there; on a workstation
- * none may be, and nothing is then done. The journey of the notice itself (L4F-S4) does not call it.
+ * Takes note of the supervision notice in force for `accountId`, as the door of « J'ai compris »
+ * (messaging.acknowledge_supervision_notice) writes it: the version in force in the member's language (English
+ * otherwise), nature acknowledgement, channel supervision_notice_screen, idempotent. A journey that is not about the
+ * notice writes without the screen in front of the field. It is written in base, not through the route: the route
+ * is bounded per client address (10 a minute), and every journey of the suite shares one address. The CI publishes
+ * the texts in force (`db:publish-terms --latest`), so a notice is due there; on a workstation none may be, and
+ * nothing is then done. The journey of the notice itself (L4F-S4) does not call it.
  */
-export async function takeNoteOfSupervisionNotice(page: Page): Promise<void> {
-  const served = await page.request.get("/api/v1/me/supervision-notice");
-  if (served.status() !== 200) {
-    throw new Error(`supervision notice not readable: ${served.status()}`);
-  }
-  const body = (await served.json()) as {
-    required: boolean;
-    version: { versionId: string } | null;
-  };
-  if (!body.required || body.version === null) {
-    return;
-  }
-  const taken = await page.request.post(
-    "/api/v1/me/supervision-notice/acknowledgement",
-    {
-      headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
-      data: { versionId: body.version.versionId },
-    },
-  );
-  if (taken.status() !== 204) {
-    throw new Error(`supervision notice not acknowledged: ${taken.status()}`);
+export async function takeNoteOfSupervisionNotice(
+  accountId: string,
+): Promise<void> {
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    await sql`
+      insert into identity.terms_acceptances
+        (account_id, terms_version_id, channel, nature, locale)
+      select ${accountId}::uuid, v.id, 'supervision_notice_screen', 'acknowledgement', v.locale
+        from identity.terms_versions v
+        join identity.accounts a on a.id = ${accountId}::uuid
+       where v.document_kind = 'supervision_notice'
+         and v.locale::text in (coalesce(a.preferred_language::text, 'en'), 'en')
+         and v.effective_to is null
+         and v.effective_from <= now()
+       order by (v.locale::text = coalesce(a.preferred_language::text, 'en')) desc
+       limit 1
+      on conflict do nothing`;
+  } finally {
+    await sql.end({ timeout: 1 });
   }
 }
