@@ -155,6 +155,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4j-direct-exchange.test.ts",
     // L4J 03: a new file (rolled-back transactions, 17 cases, about 1 s locally), beside line 02's
     "db-tests/l4j-direct-doors.test.ts",
+    // L4J 04: a new file (rolled-back transactions, 13 cases, about 1 s locally), beside line 03's
+    "db-tests/l4j-private-amount.test.ts",
     "db-tests/conversation-supervision-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure

@@ -10600,6 +10600,29 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_intro_owner|function|messaging.member_direct_subject(uuid)|EXECUTE",
   "influx_read_definer|function|messaging.member_direct_subject(uuid)|EXECUTE",
   "influx_intro_owner|function|messaging.thread_system_channel(uuid)|EXECUTE",
+  // 0450 (L4J line 04, l4j/modele.md §5, §6): the amount confided in private. The rule amt-1 and the
+  // tokens of the session's own message reach influx_intro_owner alone; the source answers a role to the
+  // agents; the override writes the register and AL78 through influx_intro_owner
+  ...[
+    "messaging.extract_amounts(text)",
+    "messaging.message_amounts(uuid)",
+  ].flatMap((fn) => [
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+    `influx_read_definer|function|${fn}|EXECUTE`,
+  ]),
+  ...[
+    "influx_admin",
+    "influx_agent",
+    "influx_intro_owner",
+    "influx_read_definer",
+  ].map(
+    (role) =>
+      `${role}|function|messaging.private_amount_source(uuid,messaging.message_channel,text[])|EXECUTE`,
+  ),
+  ...["influx_admin", "influx_agent", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|messaging.record_amount_warning_override(uuid)|EXECUTE`,
+  ),
   // 0446 (L4I fix-1, L4IT-1): the purge of the uploads by E-4 storage_purge; the free texts emptied
   // without being read, never a stored upload (policies), never a document nor a download
   "influx_maintenance_definer|schema|messaging|USAGE",
@@ -11544,4 +11567,9 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.direct_exchange_reads(uuid[])": "influx_read_definer",
   // 0448 (L4J line 03): the subject of the session member's direct exchange
   "messaging.member_direct_subject(uuid)": "influx_read_definer",
+  // 0450 (L4J line 04): the amount confided in private, its tokens and the override
+  "messaging.message_amounts(uuid)": "influx_read_definer",
+  "messaging.private_amount_source(uuid,messaging.message_channel,text[])":
+    "influx_read_definer",
+  "messaging.record_amount_warning_override(uuid)": "influx_intro_owner",
 };

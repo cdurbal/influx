@@ -4606,10 +4606,14 @@ Aucune colonne de montant, et **aucun lien avec `billing`** (`12` RG157, RG160).
 
 ##### (4) L'alerte sur un montant confié
 
-**Aucune table.** `messaging.private_amount_source(p_conversation_id, p_channel, p_amounts numeric[])`, `security
-definer`, lecture seule, renvoie `advertiser`, `creator` ou rien (`03` C(53)). `apps/api` extrait les montants du
-brouillon ; la fonction extrait ceux des apartés concernés et de ceux du fil commun, avec la même règle de lecture,
-testée sur un corpus partagé. À ajouter au §12.1 point 7.
+**Aucune table.** `messaging.private_amount_source(p_conversation_id, p_channel, p_amounts text[])`, `security
+definer`, lecture seule, renvoie `advertiser`, `creator` ou rien (`03` C(53)). `p_amounts` porte les jetons
+`DEV:entier[.décimales]` de la règle `amt-1` (50 au plus), non des `numeric` : la devise fait partie du montant
+(EC-L4J-A-1). `apps/api` extrait les montants du brouillon (`extractAmounts`, `packages/domain`) ; la fonction
+extrait ceux des apartés concernés et de ceux du fil commun avec `messaging.extract_amounts()`, même motif, testée
+sur le corpus partagé `packages/domain/fixtures/message-amount-corpus.json` (0450). Le passage outre s'écrit par
+`messaging.record_amount_warning_override(p_message_id)` : le seul message de l'agent de la session, à l'instant
+de son envoi, une fois. À ajouter au §12.1 point 7.
 
 ##### Registre et tests
 

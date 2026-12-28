@@ -6,7 +6,7 @@
 | F | F.md | fondateur | — | — | — | ignoré | A §9 : aucune question |
 | 02 | 02.md | commit | opus | xhigh | expert-database | fait | open_direct: a member for himself only; subject never in register nor read by intro_owner; owner RG149 else queue 16; exclusive take; no matching/billing write |
 | 03 | 03.md | commit | opus | high | expert-database | fait | direct exchange served in the member's aparté only; subject to member and agents only; no pause, demande_traitee closure, no block, no review queue |
-| 04 | 04.md | commit | opus | xhigh | expert-database | à faire | private_amount_source() rend un rôle ou rien ; corpus partagé TS et SQL ; overridden sans montant ; I-4 |
+| 04 | 04.md | commit | opus | xhigh | expert-database | fait | source = un role ou rien, agent participant seul ; regle amt-1 unique TS/SQL sur corpus partage ; passage outre ecrit sans montant (registre, AL78 admin) |
 | 05 | 05.md | commit | opus | high | expert-database | à faire | Récapitulatif append-only, accord de son seul rôle, un recap.agreed ; aucun montant ni lien billing ; I-4 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Écrire à INFLUXX, ouverture depuis la fiche, file ; e-mail nommant INFLUXX, jamais l'objet |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | 409 amount_warning nommant la partie ; réponses membres identiques octet pour octet ; récapitulatif |

@@ -52,11 +52,15 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   "messaging.list_my_conversations",
   "messaging.mark_channel_read",
   "messaging.member_unread_count",
+  // 0450: the amount tokens of the session's own agent message, never a body served (L4J line 04)
+  "messaging.message_amounts",
   "messaging.message_notification_context",
   // 0447: inserts the card conversation.opened of a direct exchange, never reads a body
   "messaging.open_direct",
   "messaging.pause_conversation",
   "messaging.pose_pair_block",
+  // 0450: the role of the party who confided an amount in its aparté, never a text nor an amount
+  "messaging.private_amount_source",
   "messaging.read_channel_messages",
   "messaging.read_conversation",
   "messaging.read_my_conversation",

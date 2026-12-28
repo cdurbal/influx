@@ -1,0 +1,641 @@
+{
+  "rule_version": "amt-1",
+  "note": "L4J-T3: the shared corpus of the amount rule (12 RG162, RG166, CA90; jalons/l4j/modele.md §5), played by packages/domain (vitest) and by messaging.extract_amounts() (apps/api/db-tests/l4j-private-amount.test.ts). Synthetic texts.",
+  "cases": [
+    {
+      "id": "A01",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "Je peux le faire pour 4 550 € tout compris.",
+      "expected": ["EUR:4550"],
+      "note": "12 CA90, the creator's side"
+    },
+    {
+      "id": "A02",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "Proposition à la marque : 4550 EUR.",
+      "expected": ["EUR:4550"],
+      "note": "12 CA90, the agent's side: equal to A01"
+    },
+    {
+      "id": "A03",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "Montant : 4\u00a0550\u00a0€",
+      "expected": ["EUR:4550"],
+      "note": "no-break spaces"
+    },
+    {
+      "id": "A04",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "Montant : 4\u202f550\u202f€",
+      "expected": ["EUR:4550"],
+      "note": "narrow no-break spaces"
+    },
+    {
+      "id": "A05",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "4\u2009550 €",
+      "expected": ["EUR:4550"],
+      "note": "thin space as grouping"
+    },
+    {
+      "id": "A06",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "4 550,00 €",
+      "expected": ["EUR:4550"],
+      "note": "trailing decimal zeros dropped"
+    },
+    {
+      "id": "A07",
+      "lang": "en",
+      "family": "ca90",
+      "text": "That's €4,550 all in.",
+      "expected": ["EUR:4550"],
+      "note": "prefixed, comma grouping"
+    },
+    {
+      "id": "A08",
+      "lang": "fr",
+      "family": "ca90",
+      "text": "4550€",
+      "expected": ["EUR:4550"],
+      "note": "no space"
+    },
+    {
+      "id": "B01",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1.234,56 €",
+      "expected": ["EUR:1234.56"],
+      "note": "dot grouping, comma decimal"
+    },
+    {
+      "id": "B02",
+      "lang": "en",
+      "family": "separator",
+      "text": "$1,234.56",
+      "expected": ["USD:1234.56"],
+      "note": "comma grouping, dot decimal"
+    },
+    {
+      "id": "B03",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1'500 CHF",
+      "expected": ["CHF:1500"],
+      "note": "apostrophe grouping"
+    },
+    {
+      "id": "B04",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1\u2019500.50 CHF",
+      "expected": ["CHF:1500.5"],
+      "note": "right single quote grouping"
+    },
+    {
+      "id": "B05",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1 234 567 €",
+      "expected": ["EUR:1234567"],
+      "note": "several groups"
+    },
+    {
+      "id": "B06",
+      "lang": "en",
+      "family": "separator",
+      "text": "USD 2.500,00",
+      "expected": ["USD:2500"],
+      "note": "prefixed code, dot grouping"
+    },
+    {
+      "id": "B07",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1.500 €",
+      "expected": ["EUR:1500"],
+      "note": "three digits after a dot: a grouping"
+    },
+    {
+      "id": "B08",
+      "lang": "fr",
+      "family": "separator",
+      "text": "1,500 €",
+      "expected": ["EUR:1500"],
+      "note": "three digits after a comma: a grouping"
+    },
+    {
+      "id": "C01",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "12,5 €",
+      "expected": ["EUR:12.5"],
+      "note": "one decimal digit"
+    },
+    {
+      "id": "C02",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "12.50 € ou 12,5 €",
+      "expected": ["EUR:12.5"],
+      "note": "the same amount twice: one token"
+    },
+    {
+      "id": "C03",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "1,05 €",
+      "expected": ["EUR:1.05"],
+      "note": "a leading decimal zero stays"
+    },
+    {
+      "id": "C04",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "0,50 euro",
+      "expected": ["EUR:0.5"],
+      "note": "below one"
+    },
+    {
+      "id": "C05",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "Frais : 0 €",
+      "expected": ["EUR:0"],
+      "note": "zero"
+    },
+    {
+      "id": "C06",
+      "lang": "fr",
+      "family": "decimal",
+      "text": "0450 €",
+      "expected": ["EUR:450"],
+      "note": "leading zeros dropped"
+    },
+    {
+      "id": "D01",
+      "lang": "fr",
+      "family": "thousand",
+      "text": "Budget de 10k€",
+      "expected": ["EUR:10000"],
+      "note": "k is 1000"
+    },
+    {
+      "id": "D02",
+      "lang": "fr",
+      "family": "thousand",
+      "text": "10 k €",
+      "expected": ["EUR:10000"],
+      "note": "a space on each side of k"
+    },
+    {
+      "id": "D03",
+      "lang": "en",
+      "family": "thousand",
+      "text": "2,5k$",
+      "expected": ["USD:2500"],
+      "note": "k after a decimal"
+    },
+    {
+      "id": "D04",
+      "lang": "en",
+      "family": "thousand",
+      "text": "3K EUR",
+      "expected": ["EUR:3000"],
+      "note": "capital K"
+    },
+    {
+      "id": "D05",
+      "lang": "en",
+      "family": "thousand",
+      "text": "€4.5k",
+      "expected": ["EUR:4500"],
+      "note": "k after a prefixed amount"
+    },
+    {
+      "id": "D06",
+      "lang": "en",
+      "family": "thousand",
+      "text": "$5k",
+      "expected": ["USD:5000"],
+      "note": "k after a prefixed amount"
+    },
+    {
+      "id": "D07",
+      "lang": "fr",
+      "family": "thousand",
+      "text": "€10 km",
+      "expected": ["EUR:10"],
+      "note": "k followed by a letter is not a thousand"
+    },
+    {
+      "id": "E01",
+      "lang": "fr",
+      "family": "prefix",
+      "text": "€4550",
+      "expected": ["EUR:4550"],
+      "note": "symbol before"
+    },
+    {
+      "id": "E02",
+      "lang": "en",
+      "family": "prefix",
+      "text": "$ 300",
+      "expected": ["USD:300"],
+      "note": "symbol and a space before"
+    },
+    {
+      "id": "E03",
+      "lang": "en",
+      "family": "prefix",
+      "text": "US$1,200",
+      "expected": ["USD:1200"],
+      "note": "US$"
+    },
+    {
+      "id": "E04",
+      "lang": "en",
+      "family": "prefix",
+      "text": "C$500, CA$500 and 500 CAD",
+      "expected": ["CAD:500"],
+      "note": "three markers of CAD"
+    },
+    {
+      "id": "E05",
+      "lang": "en",
+      "family": "prefix",
+      "text": "A$80 or 80 AUD",
+      "expected": ["AUD:80"],
+      "note": "two markers of AUD"
+    },
+    {
+      "id": "E06",
+      "lang": "en",
+      "family": "prefix",
+      "text": "£1,000.50 or 1000.5 GBP",
+      "expected": ["GBP:1000.5"],
+      "note": "pound"
+    },
+    {
+      "id": "E07",
+      "lang": "fr",
+      "family": "prefix",
+      "text": "EUR100 puis 100EUR",
+      "expected": ["EUR:100"],
+      "note": "code glued before or after"
+    },
+    {
+      "id": "F01",
+      "lang": "fr",
+      "family": "marker",
+      "text": "200 eur, 300 usd, 400 gbp, 500 chf",
+      "expected": ["EUR:200", "USD:300", "GBP:400", "CHF:500"],
+      "note": "the four lowercase codes"
+    },
+    {
+      "id": "F02",
+      "lang": "fr",
+      "family": "marker",
+      "text": "15 000 JPY et 2500 MAD",
+      "expected": ["JPY:15000", "MAD:2500"],
+      "note": "codes of reference.currencies"
+    },
+    {
+      "id": "F03",
+      "lang": "fr",
+      "family": "marker",
+      "text": "CHF 1'250.–",
+      "expected": ["CHF:1250"],
+      "note": "a dash after the dot is not a decimal"
+    },
+    {
+      "id": "F04",
+      "lang": "fr",
+      "family": "marker",
+      "text": "TOP 10 des créateurs",
+      "expected": ["TOP:10"],
+      "note": "a code in capitals is a marker, even a word (RG166 limit)"
+    },
+    {
+      "id": "G01",
+      "lang": "fr",
+      "family": "word",
+      "text": "2 000 euros",
+      "expected": ["EUR:2000"],
+      "note": "euros"
+    },
+    {
+      "id": "G02",
+      "lang": "fr",
+      "family": "word",
+      "text": "1 Euro symbolique",
+      "expected": ["EUR:1"],
+      "note": "Euro, any case"
+    },
+    {
+      "id": "G03",
+      "lang": "en",
+      "family": "word",
+      "text": "50 DOLLARS",
+      "expected": ["USD:50"],
+      "note": "DOLLARS, any case"
+    },
+    {
+      "id": "G04",
+      "lang": "en",
+      "family": "word",
+      "text": "1 dollar",
+      "expected": ["USD:1"],
+      "note": "dollar"
+    },
+    {
+      "id": "G05",
+      "lang": "fr",
+      "family": "word",
+      "text": "100 EUROS",
+      "expected": ["EUR:100"],
+      "note": "EUROS"
+    },
+    {
+      "id": "H01",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "quatre mille cinq cent cinquante euros",
+      "expected": [],
+      "note": "in words (RG166)"
+    },
+    {
+      "id": "H02",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "Je demande 4550 pour la vidéo.",
+      "expected": [],
+      "note": "no currency (RG166)"
+    },
+    {
+      "id": "H03",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "environ 4 500 €",
+      "expected": ["EUR:4500"],
+      "note": "rounded: another token, not equal to A01 (RG166)"
+    },
+    {
+      "id": "H04",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "15000 jpy et 100 Eur",
+      "expected": [],
+      "note": "lowercase codes other than eur usd gbp chf, mixed case Eur"
+    },
+    {
+      "id": "H05",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "15 % de remise le 12/05/2025",
+      "expected": [],
+      "note": "a percentage and a date"
+    },
+    {
+      "id": "H06",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "+33 6 12 34 56 78",
+      "expected": [],
+      "note": "a phone number"
+    },
+    {
+      "id": "H07",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "4550  €",
+      "expected": [],
+      "note": "two spaces: one space at most"
+    },
+    {
+      "id": "H08",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "€ seul, EUR seul",
+      "expected": [],
+      "note": "a marker without a number"
+    },
+    {
+      "id": "H09",
+      "lang": "fr",
+      "family": "nothing",
+      "text": "٤٥٥٠ € ou ４５５０ €",
+      "expected": [],
+      "note": "non-ASCII digits"
+    },
+    {
+      "id": "I01",
+      "lang": "fr",
+      "family": "limit",
+      "text": "999 999 999 999 €",
+      "expected": ["EUR:999999999999"],
+      "note": "12 digits"
+    },
+    {
+      "id": "I02",
+      "lang": "fr",
+      "family": "limit",
+      "text": "1 000 000 000 000 €",
+      "expected": [],
+      "note": "13 digits: not an amount, and no part of it"
+    },
+    {
+      "id": "I03",
+      "lang": "fr",
+      "family": "limit",
+      "text": "12345678901234 €",
+      "expected": [],
+      "note": "14 digits glued"
+    },
+    {
+      "id": "I04",
+      "lang": "fr",
+      "family": "limit",
+      "text": "999 999 999 999 k€",
+      "expected": ["EUR:999999999999000"],
+      "note": "12 digits and k"
+    },
+    {
+      "id": "I05",
+      "lang": "fr",
+      "family": "limit",
+      "text": "1 €, 2 €, 3 €, 4 €, 5 €, 6 €, 7 €, 8 €, 9 €, 10 €, 11 €, 12 €, 13 €, 14 €, 15 €, 16 €, 17 €, 18 €, 19 €, 20 €, 21 €, 22 €, 23 €, 24 €, 25 €, 26 €, 27 €, 28 €, 29 €, 30 €, 31 €, 32 €, 33 €, 34 €, 35 €, 36 €, 37 €, 38 €, 39 €, 40 €, 41 €, 42 €, 43 €, 44 €, 45 €, 46 €, 47 €, 48 €, 49 €, 50 €, 51 €",
+      "expected": [
+        "EUR:1",
+        "EUR:2",
+        "EUR:3",
+        "EUR:4",
+        "EUR:5",
+        "EUR:6",
+        "EUR:7",
+        "EUR:8",
+        "EUR:9",
+        "EUR:10",
+        "EUR:11",
+        "EUR:12",
+        "EUR:13",
+        "EUR:14",
+        "EUR:15",
+        "EUR:16",
+        "EUR:17",
+        "EUR:18",
+        "EUR:19",
+        "EUR:20",
+        "EUR:21",
+        "EUR:22",
+        "EUR:23",
+        "EUR:24",
+        "EUR:25",
+        "EUR:26",
+        "EUR:27",
+        "EUR:28",
+        "EUR:29",
+        "EUR:30",
+        "EUR:31",
+        "EUR:32",
+        "EUR:33",
+        "EUR:34",
+        "EUR:35",
+        "EUR:36",
+        "EUR:37",
+        "EUR:38",
+        "EUR:39",
+        "EUR:40",
+        "EUR:41",
+        "EUR:42",
+        "EUR:43",
+        "EUR:44",
+        "EUR:45",
+        "EUR:46",
+        "EUR:47",
+        "EUR:48",
+        "EUR:49",
+        "EUR:50"
+      ],
+      "note": "at most 50 tokens"
+    },
+    {
+      "id": "I06",
+      "lang": "fr",
+      "family": "limit",
+      "text": "4550.555 €",
+      "expected": [],
+      "note": "three decimals: the run is not a number, no part of it"
+    },
+    {
+      "id": "I07",
+      "lang": "fr",
+      "family": "limit",
+      "text": "10,20,30 €",
+      "expected": [],
+      "note": "the run is not a number, no part of it"
+    },
+    {
+      "id": "J01",
+      "lang": "fr",
+      "family": "boundary",
+      "text": "J'ai peur 100 fois",
+      "expected": [],
+      "note": "eur inside a word"
+    },
+    {
+      "id": "J02",
+      "lang": "fr",
+      "family": "boundary",
+      "text": "100 eurovisions",
+      "expected": [],
+      "note": "a letter after a word marker"
+    },
+    {
+      "id": "J03",
+      "lang": "en",
+      "family": "boundary",
+      "text": "100 USDT",
+      "expected": [],
+      "note": "a letter after a code"
+    },
+    {
+      "id": "J04",
+      "lang": "en",
+      "family": "boundary",
+      "text": "EURUSD 1.08",
+      "expected": [],
+      "note": "a code glued to a code"
+    },
+    {
+      "id": "J05",
+      "lang": "en",
+      "family": "boundary",
+      "text": "€5kEUR3",
+      "expected": ["EUR:5"],
+      "note": "a letter before a prefixed code, seen across a match"
+    },
+    {
+      "id": "J06",
+      "lang": "en",
+      "family": "boundary",
+      "text": "5KES",
+      "expected": ["KES:5"],
+      "note": "K starts a code: no thousand"
+    },
+    {
+      "id": "K01",
+      "lang": "fr",
+      "family": "several",
+      "text": "€100 $200",
+      "expected": ["EUR:100", "USD:200"],
+      "note": "two prefixed"
+    },
+    {
+      "id": "K02",
+      "lang": "fr",
+      "family": "several",
+      "text": "100 € 200 $",
+      "expected": ["EUR:100", "USD:200"],
+      "note": "two suffixed"
+    },
+    {
+      "id": "K03",
+      "lang": "fr",
+      "family": "several",
+      "text": "300 $, 4 550 €, 4550 EUR, $300",
+      "expected": ["USD:300", "EUR:4550"],
+      "note": "order of first appearance, distinct"
+    },
+    {
+      "id": "K04",
+      "lang": "fr",
+      "family": "several",
+      "text": "5€3€",
+      "expected": ["EUR:5", "EUR:3"],
+      "note": "glued"
+    },
+    {
+      "id": "K05",
+      "lang": "fr",
+      "family": "several",
+      "text": "Prix :\n4 550 € HT\net 2x 300€",
+      "expected": ["EUR:4550", "EUR:300"],
+      "note": "lines"
+    },
+    {
+      "id": "K06",
+      "lang": "en",
+      "family": "several",
+      "text": "My rate is $2,500 per post, so 2,500.00 USD for one.",
+      "expected": ["USD:2500"],
+      "note": "English, the same amount twice"
+    }
+  ]
+}

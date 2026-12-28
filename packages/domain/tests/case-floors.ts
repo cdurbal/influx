@@ -19,6 +19,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/creator-profile-network-line.test.ts": 12,
   "tests/creator-profile-portfolio.test.ts": 13,
   "tests/creator-profile-required.test.ts": 12,
+  "tests/messaging-amounts.test.ts": 79,
   "tests/messaging-contact-detection.test.ts": 18,
   "tests/verification-badge-display.test.ts": 8,
   "tests/verification-figures.test.ts": 7,

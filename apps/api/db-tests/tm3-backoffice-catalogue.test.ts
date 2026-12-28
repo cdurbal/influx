@@ -875,6 +875,9 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // 0447 (L4J-02, l4j/modele.md §1): AL77, a direct exchange without a message for 12 months, for
       // its owner or else queue 16
       ["AL77", "etat", ["owner_agent", "agent", "admin"]],
+      // 0450 (L4J-04, l4j/modele.md §6): AL78, an agent sent an amount despite the alert of a private
+      // confidence (12 RG165), for the administrators
+      ["AL78", "evenement", ["admin"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
   });
