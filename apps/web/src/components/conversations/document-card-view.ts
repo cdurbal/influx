@@ -43,7 +43,7 @@ const FILENAME_MAX_CHARACTERS = 120;
 export type DocumentFailure =
   /** Not a PNG, a JPEG or a WebP (a PDF included). */
   | { kind: "type" }
-  /** More than 8 MiB. */
+  /** More than 8 MiB (written « 8 Mo » / « 8 MB » on the screen). */
   | { kind: "size" }
   /** More than 4 096 pixels a side. */
   | { kind: "dimensions" }
@@ -230,6 +230,63 @@ export function percentOf(sent: number, total: number): number {
     return 0;
   }
   return Math.min(100, Math.max(0, Math.floor((sent / total) * 100)));
+}
+
+// -------------------------------------------------------------------------- what is announced (L4IU-J2)
+
+/** The phase of the document held in a space, as the composer reads it. */
+export type DocumentDraftPhase = "none" | "chosen" | "uploading" | "failed";
+
+/** What the writer has just done with the document held: deposited it, or taken it off the field. */
+export type DocumentOutcome = "deposited" | "removed";
+
+/**
+ * The outcome of a change of phase. The preview that carried the focus goes away with it: a running upload that ends
+ * with nothing held is a deposit accepted; a choice or a failure that ends with nothing held is a removal.
+ */
+export function documentOutcomeOf(
+  before: DocumentDraftPhase,
+  after: DocumentDraftPhase,
+): DocumentOutcome | null {
+  if (after !== "none" || before === "none") {
+    return null;
+  }
+  return before === "uploading" ? "deposited" : "removed";
+}
+
+/** The key of the sentence (under `documents.notice`) that says an outcome, by space: nothing about the other party. */
+export function documentOutcomeKeyOf(
+  outcome: DocumentOutcome,
+  space: ConversationSpace,
+): "depositedCommon" | "depositedPrivate" | "removed" {
+  if (outcome === "removed") {
+    return "removed";
+  }
+  return space === "common" ? "depositedCommon" : "depositedPrivate";
+}
+
+/**
+ * How many of the reader's own documents went from « en cours de contrôle » to « transmis » between two readings of
+ * the list; none when the first reading is not known (a document already available when the page opens is not news).
+ */
+export function transmittedCountOf(
+  before: readonly MemberDocument[] | null,
+  after: readonly MemberDocument[] | null,
+): number {
+  if (before === null || after === null) {
+    return 0;
+  }
+  const pending = new Set(
+    before
+      .filter((document) => document.mine && document.state === "pending")
+      .map((document) => document.documentId),
+  );
+  return after.filter(
+    (document) =>
+      document.mine &&
+      document.state === "available" &&
+      pending.has(document.documentId),
+  ).length;
 }
 
 // -------------------------------------------------------------------------- cards in the thread

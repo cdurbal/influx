@@ -4,7 +4,7 @@
 // it, the notice « Lecture enregistrée », the messages in plain text with their author and their role written on each, the
 // older ones on request. The component is keyed by its channel: a space the agent has not opened is never read. The
 // reader's own messages are on the right. Every text is a text node (never markup), its line breaks kept by the style.
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import {
@@ -143,6 +143,13 @@ export function AgentThreadChannel({
     lastMessageAt,
   });
   const [viewing, setViewing] = useState<AgentDocumentEntry | null>(null);
+  // the documents whose image was read in this session: « Transmettre » waits for it (L4IU-J1)
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const markOpened = useCallback((documentId: string) => {
+    setOpened((current) =>
+      current.has(documentId) ? current : new Set(current).add(documentId),
+    );
+  }, []);
   // « Coordonnées détectées » under the messages (L4H-10): asked for the member messages the reader may read the
   // detections of, once each; an agent's message only for an administrator (12 RG49)
   const me = useMe();
@@ -246,6 +253,7 @@ export function AgentThreadChannel({
                     <AgentDocumentCard
                       key={entry.key}
                       entry={entry}
+                      opened={opened}
                       onOpen={setViewing}
                       onDecided={documents.reload}
                     />
@@ -327,6 +335,7 @@ export function AgentThreadChannel({
       <AgentDocumentViewer
         entry={viewing}
         readSessionId={access === null ? null : readSessionId}
+        onRead={markOpened}
         onClose={() => setViewing(null)}
       />
       <div className={PINNED_CLASSES}>{composer}</div>

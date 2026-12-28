@@ -5,7 +5,10 @@
 // nowhere else, keeps the text when a send fails and says why. The text and the attempt belong to the thread's memory
 // (use-composer.ts); nothing is decided here. A document is joined from the button of its foot (L4I, DocumentComposer.tsx). Emojis are typed with the
 // system keyboard and counted in characters, as the base counts them.
-import type { DocumentLabel } from "@influx/contracts/message-document";
+import type {
+  DocumentLabel,
+  MemberDocument,
+} from "@influx/contracts/message-document";
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/components/ui/class-names";
@@ -36,7 +39,8 @@ import {
 } from "./contact-warning-view";
 import type { ConversationSpace } from "./conversations-view";
 import { DocumentAdd, DocumentDraftPreview } from "./DocumentComposer";
-import type { DocumentFailure } from "./document-card-view";
+import { documentOutcomeOf, type DocumentFailure } from "./document-card-view";
+import { useDocumentNotice } from "./use-document-notice";
 import type { DocumentDraft } from "./use-document-draft";
 import {
   THREAD_AUDIENCE_CLASSES,
@@ -67,6 +71,7 @@ export function Composer({
   onAmend,
   onSendAnyway,
   documentDraft,
+  documentList,
   onAttachDocument,
   onDepositDocument,
   onRemoveDocument,
@@ -88,6 +93,8 @@ export function Composer({
   onSendAnyway: () => void;
   /** The document joined to this space (RG66): none, chosen, being deposited or failed. */
   documentDraft: DocumentDraft;
+  /** The documents the API served, or null while they are not known: a change of state is announced. */
+  documentList: readonly MemberDocument[] | null;
   onAttachDocument: (choice: {
     file: File;
     label: DocumentLabel;
@@ -136,6 +143,30 @@ export function Composer({
     }
     wasWarned.current = warned;
   }, [warned]);
+  // A document deposited or removed takes its preview, and the focus with it (L4IU-J2): the field gets it back, and the
+  // status line says what happened.
+  const documentPhase = documentDraft.phase;
+  const wasDocumentPhase = useRef(documentPhase);
+  useEffect(() => {
+    if (documentOutcomeOf(wasDocumentPhase.current, documentPhase) !== null) {
+      fieldRef.current?.focus();
+    }
+    wasDocumentPhase.current = documentPhase;
+  }, [documentPhase]);
+  const documentNotice = useDocumentNotice(space, documentPhase, documentList);
+  // said by the live region of the page (C29), the one every screen shares: a status line of its own is not allowed (G8)
+  const documentAnnouncement =
+    documentNotice === null
+      ? null
+      : t(`documents.notice.${documentNotice.key}`, {
+          count: documentNotice.count,
+        });
+  useEffect(() => {
+    if (documentAnnouncement !== null) {
+      announce(documentAnnouncement);
+    }
+    // a new notice (an object) is said again even when its text is the same as the last one
+  }, [documentNotice, documentAnnouncement, announce]);
   // Why the button cannot be used right now, in words (17 §1.3 rule 4): offline first, then nothing to send.
   const reason = !online
     ? t("composer.offline")

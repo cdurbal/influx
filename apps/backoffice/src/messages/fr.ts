@@ -6415,6 +6415,14 @@ export const messages = {
       busy: "Enregistrement…",
       transmitted_notice: (party: string) => `Document transmis à ${party}.`,
       refused_notice: "Document refusé : le déposant lit le motif.",
+      openFirst: "Ouvrez l’image avant de la transmettre.",
+    },
+    approve: {
+      title: "Transmettre le document",
+      lead: (party: string) =>
+        `Le document deviendra lisible par ${party}. Un contrôle ne se prend qu’une fois.`,
+      confirm: "Transmettre le document",
+      cancel: "Annuler",
     },
     refuse: {
       title: "Refuser le document",
@@ -6466,7 +6474,7 @@ export const messages = {
       change: "Changer d’image",
       none: "Aucune image choisie.",
       chosen: "Image choisie.",
-      help: "PNG, JPEG ou WebP, 8 Mio au plus. Un autre format est refusé.",
+      help: "PNG, JPEG ou WebP, 8 Mo au plus. Un autre format est refusé.",
       label: "Nature du document",
       required: "obligatoire",
       comment: "Précisez la nature du document",
@@ -6491,7 +6499,7 @@ export const messages = {
     },
     failure: {
       type: "Seuls les formats PNG, JPEG et WebP sont acceptés.",
-      size: "L’image dépasse 8 Mio.",
+      size: "L’image dépasse 8 Mo.",
       dimensions: "L’image est trop grande en pixels.",
       unreadable: "Ce fichier n’est pas une image lisible.",
       cap: "Ce déposant a déjà joint le nombre maximal de documents à ce fil.",

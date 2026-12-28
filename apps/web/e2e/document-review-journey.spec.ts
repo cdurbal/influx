@@ -107,6 +107,13 @@ async function attach(
   await expect(draft).toBeVisible();
   await draft.locator("[data-thread-document-deposit]").click();
   await expect(draft).toHaveCount(0);
+  // L4IU-J2: the focus goes back to the field and the page says it (the shared live region, C29)
+  await expect(page.locator(`[data-thread-field='${space}']`)).toBeFocused();
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    space === "common"
+      ? DOCS.notice.depositedCommon
+      : DOCS.notice.depositedPrivate,
+  );
 }
 
 test("L4I-E1: the brand joins an image to the common thread and the creator sees nothing; an agent transmits it from queue 11 and the creator reads it in large; the creator joins an image to its aparté, the agent reads it at once and the brand sees nothing; a PDF is refused (12 RG65 to RG78; CA36, CA37, CA39, CA40)", async ({

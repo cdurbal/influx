@@ -17,6 +17,7 @@ import {
   downloadNameOf,
   REFUSAL_REASON_ORDER,
   reasonWords,
+  transmitGateOf,
   type AgentDocumentEntry,
   type RefusalReason,
 } from "./agent-document-view";
@@ -60,23 +61,30 @@ function badgeOf(entry: AgentDocumentEntry): {
 /** One document as a card of the thread. */
 export function AgentDocumentCard({
   entry,
+  opened,
   onOpen,
   onDecided,
 }: {
   entry: AgentDocumentEntry;
+  /** The documents whose image was read in this session: « Transmettre » waits for it (J1). */
+  opened: ReadonlySet<string>;
   onOpen: (entry: AgentDocumentEntry) => void;
   /** The documents are read again: after a decision, or after a conflict that says what the base holds. */
   onDecided: () => void;
 }) {
   const router = useRouter();
-  const reasonId = `${useId()}-reason`;
+  const ids = useId();
+  const reasonId = `${ids}-reason`;
+  const openFirstId = `${ids}-open-first`;
   const [busy, setBusy] = useState<DocumentDecision | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [refusing, setRefusing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState<RefusalReason | null>(null);
   const badge = badgeOf(entry);
   const party = entry.transmitTo ?? t.roles.advertiser ?? "";
+  const gate = transmitGateOf(entry, opened);
 
   const decide = useCallback(
     async (decision: DocumentDecision, reasonCode?: RefusalReason) => {
@@ -90,6 +98,7 @@ export function AgentDocumentCard({
       setBusy(null);
       if (result.kind === "ok") {
         setRefusing(false);
+        setConfirming(false);
         setNotice(
           decision === "approved"
             ? t.card.transmitted_notice(party)
@@ -104,6 +113,7 @@ export function AgentDocumentCard({
       }
       const refusal = decisionRefusalOf(result);
       setRefusing(false);
+      setConfirming(false);
       setProblem(refusal.text);
       if (refusal.reload) {
         onDecided();
@@ -164,7 +174,12 @@ export function AgentDocumentCard({
               busy={busy === "approved"}
               busyLabel={t.card.busy}
               aria-label={t.card.transmitNamed(party, entry.title)}
-              onClick={() => void decide("approved")}
+              aria-haspopup="dialog"
+              disabledReason={gate === "ready" ? undefined : openFirstId}
+              onClick={() => {
+                setProblem(null);
+                setConfirming(true);
+              }}
               data-agent-document-transmit=""
             >
               {t.card.transmit(party)}
@@ -184,6 +199,46 @@ export function AgentDocumentCard({
           </>
         ) : null}
       </div>
+      {gate === "open_first" ? (
+        <p
+          id={openFirstId}
+          className={DOCUMENT_LINE_CLASSES}
+          data-agent-document-open-first=""
+        >
+          {t.card.openFirst}
+        </p>
+      ) : null}
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        dismissible={busy === null}
+        title={t.approve.title}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setConfirming(false)}
+              data-agent-document-transmit-cancel=""
+            >
+              {t.approve.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              busy={busy === "approved"}
+              busyLabel={t.card.busy}
+              onClick={() => void decide("approved")}
+              data-agent-document-transmit-confirm=""
+            >
+              {t.approve.confirm}
+            </Button>
+          </>
+        }
+        data-agent-document-transmit-dialog=""
+      >
+        <div className={DOCUMENT_DIALOG_CLASSES}>
+          <p>{t.approve.lead(party)}</p>
+        </div>
+      </Dialog>
       <Dialog
         open={refusing}
         onClose={() => setRefusing(false)}
@@ -249,11 +304,14 @@ export function AgentDocumentCard({
 export function AgentDocumentViewer({
   entry,
   readSessionId,
+  onRead,
   onClose,
 }: {
   entry: AgentDocumentEntry | null;
   /** The read session of an agent who does not take part; null for a participant. */
   readSessionId: string | null;
+  /** The image of this document has been read and is drawn: the card may now offer « Transmettre ». */
+  onRead: (documentId: string) => void;
   onClose: () => void;
 }) {
   const documentId = entry?.documentId ?? null;
@@ -308,6 +366,12 @@ export function AgentDocumentViewer({
       }
     };
   }, [documentId, readSessionId, attempt]);
+  const readId = load.phase === "ready" ? documentId : null;
+  useEffect(() => {
+    if (readId !== null) {
+      onRead(readId);
+    }
+  }, [readId, onRead]);
   const download = useCallback(() => {
     if (entry === null || load.phase !== "ready") {
       return;

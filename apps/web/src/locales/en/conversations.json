@@ -323,7 +323,7 @@
         "change": "Choose another image",
         "chosen": "Image chosen.",
         "none": "No image chosen.",
-        "help": "PNG, JPEG or WebP, 8 MiB at most.",
+        "help": "PNG, JPEG or WebP, 8 MB at most.",
         "label": "Type of document",
         "labelPlaceholder": "Choose a type",
         "comment": "Describe the document",
@@ -353,6 +353,12 @@
         "charte_de_marque": "Brand guidelines",
         "planning": "Schedule",
         "autre": "Other"
+      },
+      "notice": {
+        "depositedCommon": "Document uploaded. INFLUXX checks it before passing it on.",
+        "depositedPrivate": "Document added to the private exchange.",
+        "removed": "Document removed.",
+        "transmitted": "{count, plural, one {Your document has been checked and passed on.} other {Your documents have been checked and passed on.}}"
       },
       "titleWithComment": "{label}: {comment}",
       "by": "{who}, {day}",
@@ -387,7 +393,7 @@
       },
       "failure": {
         "type": "This file is not a PNG, JPEG or WebP image. Your choice is kept: pick another image.",
-        "size": "This image is over 8 MiB. Your choice is kept: pick another image.",
+        "size": "This image is over 8 MB. Your choice is kept: pick another image.",
         "dimensions": "This image is over 4,096 pixels on a side. Your choice is kept: pick another image.",
         "unreadable": "This image could not be read. Your choice is kept: pick another image.",
         "cap": "You have reached the cap of 10 documents in this conversation. Remove this document or ask INFLUXX for help.",

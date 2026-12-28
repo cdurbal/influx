@@ -323,7 +323,7 @@
         "change": "Changer d'image",
         "chosen": "Image choisie.",
         "none": "Aucune image choisie.",
-        "help": "PNG, JPEG ou WebP, 8 Mio au plus.",
+        "help": "PNG, JPEG ou WebP, 8 Mo au plus.",
         "label": "Type de document",
         "labelPlaceholder": "Choisir un type",
         "comment": "Précisez le document",
@@ -353,6 +353,12 @@
         "charte_de_marque": "Charte de marque",
         "planning": "Planning",
         "autre": "Autre"
+      },
+      "notice": {
+        "depositedCommon": "Document déposé. INFLUXX le contrôle avant de le transmettre.",
+        "depositedPrivate": "Document ajouté à l'échange privé.",
+        "removed": "Document retiré.",
+        "transmitted": "{count, plural, one {Votre document a été contrôlé et transmis.} other {Vos documents ont été contrôlés et transmis.}}"
       },
       "titleWithComment": "{label} : {comment}",
       "by": "{who}, {day}",
@@ -387,7 +393,7 @@
       },
       "failure": {
         "type": "Ce fichier n'est pas une image PNG, JPEG ou WebP. Votre choix est conservé : changez d'image.",
-        "size": "Cette image dépasse 8 Mio. Votre choix est conservé : changez d'image.",
+        "size": "Cette image dépasse 8 Mo. Votre choix est conservé : changez d'image.",
         "dimensions": "Cette image dépasse 4 096 pixels de côté. Votre choix est conservé : changez d'image.",
         "unreadable": "Cette image n'a pas pu être lue. Votre choix est conservé : changez d'image.",
         "cap": "Vous avez atteint le plafond de 10 documents dans cette conversation. Retirez ce document ou faites-vous accompagner par INFLUXX.",

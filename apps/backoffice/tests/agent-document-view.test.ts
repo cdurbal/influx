@@ -21,6 +21,7 @@ import {
   downloadNameOf,
   filenameHeaderOf,
   threadLinesOf,
+  transmitGateOf,
 } from "../src/components/agent-document-view";
 import type { ThreadEntry } from "../src/components/agent-thread-view";
 import { formatTime } from "../src/components/view-model";
@@ -291,5 +292,30 @@ describe("L4I-T6: the deposit of an agent", () => {
     expect(documentMenuMissingOf("autre", "   ")).toBe("comment");
     expect(documentMenuMissingOf("autre", "Devis")).toBeNull();
     expect(documentMenuMissingOf("brief", "")).toBeNull();
+  });
+});
+
+describe("L4IU-J1 « Transmettre » of the thread waits for the image", () => {
+  it("stays closed until the image has been read in the session, then opens; « Refuser » never waits", () => {
+    const entry = { toCheck: true, documentId: ID };
+    expect(transmitGateOf(entry, new Set())).toBe("open_first");
+    expect(transmitGateOf(entry, new Set([OTHER]))).toBe("open_first");
+    expect(transmitGateOf(entry, new Set([ID]))).toBe("ready");
+    expect(
+      transmitGateOf({ toCheck: false, documentId: ID }, new Set([ID])),
+    ).toBe("closed");
+  });
+
+  it("says why in words, and what the confirmation does, naming the party", () => {
+    expect(t.card.openFirst).toBe("Ouvrez l’image avant de la transmettre.");
+    expect(t.approve.lead("la marque")).toBe(
+      "Le document deviendra lisible par la marque. Un contrôle ne se prend qu’une fois.",
+    );
+  });
+
+  it("writes the limit as 8 Mo, in the help and in the refusal", () => {
+    expect(t.add.help).toContain("8 Mo");
+    expect(t.failure.size).toContain("8 Mo");
+    expect(`${t.add.help}${t.failure.size}`).not.toMatch(/Mio/);
   });
 });

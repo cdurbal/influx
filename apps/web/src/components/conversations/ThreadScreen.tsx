@@ -891,6 +891,7 @@ function ChannelPane({
           onAmend={() => composer.amend(space)}
           onSendAnyway={() => void send(true)}
           documentDraft={documentDrafts.drafts[space]}
+          documentList={documentList}
           onAttachDocument={(choice) => documentDrafts.attach(space, choice)}
           onDepositDocument={() => void depositDocument()}
           onRemoveDocument={() => documentDrafts.remove(space)}

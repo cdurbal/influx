@@ -158,7 +158,7 @@ export function sizeWords(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} Kio`;
   }
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mio`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 }
 
 export function dimensionsWords(

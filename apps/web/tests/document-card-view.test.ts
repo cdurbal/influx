@@ -16,6 +16,8 @@ import {
   documentFailureTextOf,
   documentFileProblemOf,
   documentMenuMissingOf,
+  documentOutcomeKeyOf,
+  documentOutcomeOf,
   documentPhraseKeyOf,
   documentsOfChannel,
   downloadNameOf,
@@ -26,6 +28,7 @@ import {
   needsNewKey,
   percentOf,
   spaceOfChannel,
+  transmittedCountOf,
   type DocumentFailure,
 } from "@/components/conversations/document-card-view";
 import type { Say } from "@/components/conversations/thread-view";
@@ -430,5 +433,87 @@ describe("L4I-05 the menu, the headers and the download", () => {
       "charte_de_marque-2026-03-12.webp",
     );
     expect(Array.from(bytesOfBase64("AQID"))).toEqual([1, 2, 3]);
+  });
+});
+
+describe("L4IU-J2 what the composer announces after a deposit, a removal or a transmission", () => {
+  it("reads a deposit in a running upload that ends with nothing held, a removal in any other end, nothing elsewhere", () => {
+    expect(documentOutcomeOf("uploading", "none")).toBe("deposited");
+    expect(documentOutcomeOf("chosen", "none")).toBe("removed");
+    expect(documentOutcomeOf("failed", "none")).toBe("removed");
+    expect(documentOutcomeOf("none", "none")).toBeNull();
+    expect(documentOutcomeOf("none", "chosen")).toBeNull();
+    expect(documentOutcomeOf("chosen", "uploading")).toBeNull();
+    expect(documentOutcomeOf("uploading", "failed")).toBeNull();
+  });
+
+  it("says the deposit by channel, never a word of the other party, in French and in English", () => {
+    expect(documentOutcomeKeyOf("deposited", "common")).toBe("depositedCommon");
+    expect(documentOutcomeKeyOf("deposited", "private")).toBe(
+      "depositedPrivate",
+    );
+    expect(documentOutcomeKeyOf("removed", "common")).toBe("removed");
+    expect(documentOutcomeKeyOf("removed", "private")).toBe("removed");
+    expect(FR("documents.notice.depositedCommon")).toBe(
+      "Document déposé. INFLUXX le contrôle avant de le transmettre.",
+    );
+    expect(FR("documents.notice.depositedPrivate")).toBe(
+      "Document ajouté à l'échange privé.",
+    );
+    expect(FR("documents.notice.removed")).toBe("Document retiré.");
+    expect(EN("documents.notice.depositedCommon")).toBe(
+      "Document uploaded. INFLUXX checks it before passing it on.",
+    );
+    expect(EN("documents.notice.depositedPrivate")).toBe(
+      "Document added to the private exchange.",
+    );
+    expect(EN("documents.notice.removed")).toBe("Document removed.");
+    expect(FR("documents.notice.transmitted", { count: 1 })).toContain(
+      "transmis",
+    );
+    expect(EN("documents.notice.transmitted", { count: 2 })).toContain(
+      "documents have been",
+    );
+  });
+
+  it("counts the own documents that went from being checked to passed on between two readings, and only those", () => {
+    const pending = [documentOf(1), documentOf(2)];
+    const moved = [
+      documentOf(1, {
+        state: "available",
+        availableAt: "2026-03-12T11:00:00Z",
+      }),
+      documentOf(2),
+    ];
+    expect(transmittedCountOf(pending, moved)).toBe(1);
+    expect(transmittedCountOf(pending, pending)).toBe(0);
+    // unknown first reading, or a document already available at the first reading: not news
+    expect(transmittedCountOf(null, moved)).toBe(0);
+    expect(transmittedCountOf(moved, null)).toBe(0);
+    expect(transmittedCountOf(moved, moved)).toBe(0);
+    // the other party's document, available when it shows up, is not the reader's transmission
+    expect(
+      transmittedCountOf(
+        [],
+        [
+          documentOf(3, {
+            mine: false,
+            state: "available",
+            availableAt: "2026-03-12T11:00:00Z",
+          }),
+        ],
+      ),
+    ).toBe(0);
+  });
+
+  it("writes the limit as 8 Mo and 8 MB, never Mio nor MiB", () => {
+    expect(FR("documents.menu.help")).toContain("8 Mo");
+    expect(FR("documents.failure.size")).toContain("8 Mo");
+    expect(EN("documents.menu.help")).toContain("8 MB");
+    expect(EN("documents.failure.size")).toContain("8 MB");
+    for (const key of ["menu.help", "failure.size"]) {
+      expect(FR(`documents.${key}`)).not.toMatch(/Mio/);
+      expect(EN(`documents.${key}`)).not.toMatch(/MiB/);
+    }
   });
 });

@@ -159,6 +159,21 @@ export type AgentDocumentEntry = {
   transmitTo: string | null;
 };
 
+/**
+ * Whether « Transmettre » can be pressed on a card (ux.md L4IU-J1): never before the image has been opened in this
+ * session, so that a transmission is never decided on a document nobody looked at. `closed`: nothing to decide;
+ * `open_first`: the button is unavailable and says why; `ready`: the confirmation panel may open.
+ */
+export function transmitGateOf(
+  entry: Pick<AgentDocumentEntry, "toCheck" | "documentId">,
+  opened: ReadonlySet<string>,
+): "closed" | "open_first" | "ready" {
+  if (!entry.toCheck) {
+    return "closed";
+  }
+  return opened.has(entry.documentId) ? "ready" : "open_first";
+}
+
 /** The moment of a document in the thread: availability for an available one, else its deposit. */
 export function documentMomentOf(
   document: Pick<AgentDocument, "state" | "availableAt" | "depositedAt">,

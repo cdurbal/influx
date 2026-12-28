@@ -217,7 +217,7 @@ describe("L4I-T6: queue 11 and its states (17b §2.8)", () => {
     expect(entrySubtitle(view)).toContain("Moodboard");
     expect(threadAddressOf(QUEUE.items[0]!)).toContain(THREAD);
     expect(sizeWords(120_000)).toBe("117 Kio");
-    expect(sizeWords(3 * 1024 * 1024)).toBe("3,0 Mio");
+    expect(sizeWords(3 * 1024 * 1024)).toBe("3,0 Mo");
   });
 
   it("checks the decision before it is sent: a refusal needs a reason of the list, a transmission carries none", () => {
