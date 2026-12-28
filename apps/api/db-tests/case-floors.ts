@@ -154,6 +154,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // quota 1, replay 1, autre 1, CA38 download line 1, T14 one 404 1, block and failed write 1, T15 1, T9.2
   // 1): a member deposits and downloads the documents of its channels
   "db-tests/l4i-document-routes.test.ts": 14,
+  "db-tests/l4i-agent-document-routes.test.ts": 9,
   // L4G-05 (L4G-R1: list, frame, logged read, reasons, 404, send, 409, 429, logs): the agent's routes
   "db-tests/agent-conversation-routes.test.ts": 12,
   "db-tests/conversation-supervision-routes.test.ts": 12,

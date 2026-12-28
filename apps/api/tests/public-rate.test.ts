@@ -301,6 +301,14 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/reports/:id/decision",
   "GET /v1/bo/messages/:id/detections",
   "POST /v1/bo/detections/:id/review",
+  // L4I 04: the documents of a thread for an agent, and queue 11 (the review), behind the session
+  "PUT /v1/bo/conversations/:id/documents",
+  "GET /v1/bo/conversations/:id/documents",
+  "GET /v1/bo/documents/:documentId/image",
+  "GET /v1/bo/documents",
+  "POST /v1/bo/documents/:documentId/claim",
+  "POST /v1/bo/documents/:documentId/release",
+  "POST /v1/bo/documents/:documentId/decision",
   "GET /v1/bo/event-alerts",
   "POST /v1/bo/event-alerts/:id/close",
   // RUD-05: the active logo of a brand account, behind the backoffice session

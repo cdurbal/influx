@@ -32,6 +32,8 @@ import { registerBrandVerificationRoutes } from "./domains/verification/brand-ro
 import { registerVerificationBadgesRoutes } from "./domains/backoffice/verification-badges-routes.ts";
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
 import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
+import { registerAgentDocumentRoutes } from "./domains/backoffice/conversation-documents-routes.ts";
+import { registerDocumentsQueueRoutes } from "./domains/backoffice/documents-queue-routes.ts";
 import { registerConversationLogRoutes } from "./domains/backoffice/conversation-log-routes.ts";
 import { registerVerificationRegistryRoutes } from "./domains/backoffice/verification-registry-routes.ts";
 import { registerCampaignRoutes } from "./domains/campaigns/routes.ts";
@@ -813,6 +815,14 @@ export function buildServer(
     database,
     now: options.identity?.now ?? (() => new Date()),
   });
+  // The documents of a thread for an agent (deposit, list, image) and queue 11, the review (L4I 04).
+  registerAgentDocumentRoutes(app, {
+    database,
+    store: objectStore,
+    slots: imageSlots,
+    now: options.identity?.now ?? (() => new Date()),
+  });
+  registerDocumentsQueueRoutes(app, { database });
   // The reading log and the X4 ranking, each consultation journaled by its door (L4G 06).
   registerConversationLogRoutes(app, {
     database,

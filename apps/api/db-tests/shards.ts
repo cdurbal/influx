@@ -342,6 +342,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4h-reports-blocks.test.ts",
     // L4I 03: the routes of the documents of a member
     "db-tests/l4i-document-routes.test.ts",
+    // L4I 04: the routes of the documents of an agent and queue 11
+    "db-tests/l4i-agent-document-routes.test.ts",
     "db-tests/tm1-apollo-connector.test.ts",
     "db-tests/tm1-brevo-ids-from-environment.test.ts",
     "db-tests/tm1-brevo-webhook-route.test.ts",

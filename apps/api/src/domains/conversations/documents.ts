@@ -15,6 +15,8 @@
 //   (d) the WebP written to the bucket message-documents; failed = row purging (the worker purges it), 503;
 //   (e) one transaction: messaging.store_document(), pending in queue 11 in common, available at once in the
 //       aparté; a row taken meanwhile: 503, the object removed at best.
+// The agent's deposit (backoffice/documents/agent-documents.ts, L4I-04) runs the SAME chain through its own doors
+// (DocumentDoors: 0445 begin_agent_document_upload and its siblings, available at once, never reviewed).
 // The read writes its download line FIRST (open_my_document()), then relays the object as JSON, its bytes in
 // base64: no URL, no host, no key, no name (T9.2, CA38). Another's document before its available_at, one of
 // the other party's aparté and an unknown one are ONE 404 (RG72, RG120). One log line per gesture: outcome,
@@ -28,7 +30,6 @@ import {
   LABEL_INVALID_ISSUE,
   documentImageResponseSchema,
   documentListResponseSchema,
-  documentUploadResponseSchema,
   memberDocumentSchema,
   type DocumentConflictIssue,
   type DocumentImageResponse,
@@ -59,6 +60,7 @@ import {
   callStoreDocument,
   type DocumentUploadRow,
   type MemberDocumentRow,
+  type OpenedDocumentRow,
 } from "./repository.ts";
 
 export const DOCUMENTS_BUCKET = "message-documents";
@@ -166,6 +168,23 @@ export type DocumentUpload = {
   idempotencyKey: string;
 };
 
+/**
+ * The doors of a deposit: a member's (0444) or an agent's (0445), the same arguments and the same rows. `own`
+ * reads the depositor's document back through the list of its own kind (one door, one shape).
+ */
+export type DocumentDoors<T> = {
+  begin: typeof callBeginDocumentUpload;
+  discard: typeof callDiscardDocumentUpload;
+  fail: typeof callFailDocumentUpload;
+  store: typeof callStoreDocument;
+  own: (
+    tx: Transaction,
+    conversationId: string,
+    channel: string,
+    documentId: string,
+  ) => Promise<T>;
+};
+
 /** A row of list_my_documents() as the contract reads it: another's comment is never served (EC-L4I-03-2). */
 function documentOf(row: MemberDocumentRow): MemberDocument {
   return memberDocumentSchema.parse({
@@ -186,7 +205,7 @@ function documentOf(row: MemberDocumentRow): MemberDocument {
 }
 
 /** The session's own document of a channel, read back through the list (one door, one shape). */
-async function ownDocument(
+export async function ownDocument(
   tx: Transaction,
   conversationId: string,
   channel: string,
@@ -200,17 +219,26 @@ async function ownDocument(
   return documentOf(row);
 }
 
-export type UploadResult = {
+export type UploadResult<T = DocumentUploadResponse> = {
   replayed: boolean;
-  response: DocumentUploadResponse;
+  response: T;
+};
+
+const MEMBER_DOORS: DocumentDoors<MemberDocument> = {
+  begin: callBeginDocumentUpload,
+  discard: callDiscardDocumentUpload,
+  fail: callFailDocumentUpload,
+  store: callStoreDocument,
+  own: ownDocument,
 };
 
 /** PUT …/documents: the bytes received, re-encoded, stored; pending in common, available in the aparté. */
-export async function uploadDocument(
+export async function uploadDocument<T = MemberDocument>(
   dependencies: DocumentDependencies,
   received: Uint8Array,
   upload: DocumentUpload,
-): Promise<UploadResult> {
+  doors: DocumentDoors<T> = MEMBER_DOORS as unknown as DocumentDoors<T>,
+): Promise<UploadResult<{ document: T }>> {
   const { inParty, store, slots, log, now } = dependencies;
   const started = performance.now();
   const outcomeLine = (outcome: string, extra: object = {}) => {
@@ -241,7 +269,7 @@ export async function uploadDocument(
   };
   const failAtBest = async (uploadId: string): Promise<void> => {
     try {
-      await inParty("send", (tx) => callFailDocumentUpload(tx, uploadId));
+      await inParty("send", (tx) => doors.fail(tx, uploadId));
     } catch (failure) {
       // a session refused meanwhile: the worker takes the row left uploading (EC-L4I-01-5)
       if (!(failure instanceof ApiError)) {
@@ -254,7 +282,7 @@ export async function uploadDocument(
   try {
     // (a) and (b), in one transaction: nothing counted when it fails.
     let begun: DocumentUploadRow;
-    let replayed: DocumentUploadResponse | null = null;
+    let replayed: { document: T } | null = null;
     try {
       begun = await inParty("send", async (tx) => {
         release = slots.tryAcquire();
@@ -265,7 +293,7 @@ export async function uploadDocument(
           );
         }
         const row = await door(now, () =>
-          callBeginDocumentUpload(tx, {
+          doors.begin(tx, {
             conversationId: upload.conversationId,
             channel: upload.channel,
             label: upload.label,
@@ -279,14 +307,14 @@ export async function uploadDocument(
           throw new Error("begin_document_upload returned no row");
         }
         if (row.outcome === "replayed" && row.document_id !== null) {
-          replayed = documentUploadResponseSchema.parse({
-            document: await ownDocument(
+          replayed = {
+            document: await doors.own(
               tx,
               upload.conversationId,
               upload.channel,
               row.document_id,
             ),
-          });
+          };
         }
         return row;
       });
@@ -303,7 +331,7 @@ export async function uploadDocument(
       throw error;
     }
     // assigned in the closure above, which the narrowing of TypeScript does not follow
-    const replay = replayed as DocumentUploadResponse | null;
+    const replay = replayed as { document: T } | null;
     if (replay !== null) {
       outcomeLine("replayed");
       return { replayed: true, response: replay };
@@ -312,9 +340,7 @@ export async function uploadDocument(
     // (c) in memory, outside any transaction.
     const reencoded = await reencodeMessageDocument(received);
     if (!reencoded.ok) {
-      await inParty("send", (tx) =>
-        callDiscardDocumentUpload(tx, begun.upload_id),
-      );
+      await inParty("send", (tx) => doors.discard(tx, begun.upload_id));
       outcomeLine("rejected", { reason: reencoded.reason });
       throw new ApiError("image_rejected", [
         { path: DOCUMENT_REJECTION_PATH, issue: reencoded.reason },
@@ -340,11 +366,11 @@ export async function uploadDocument(
     }
 
     // (e) the document born: pending in queue 11 in common, available in the aparté.
-    let response: DocumentUploadResponse;
+    let response: { document: T };
     try {
       response = await inParty("send", async (tx) => {
         await door(now, () =>
-          callStoreDocument(tx, begun.upload_id, {
+          doors.store(tx, begun.upload_id, {
             contentType: `image/${output.sniffed}`,
             byteSize: output.bytes.length,
             width: output.width,
@@ -352,14 +378,14 @@ export async function uploadDocument(
             sha256: createHash("sha256").update(output.bytes).digest("hex"),
           }),
         );
-        return documentUploadResponseSchema.parse({
-          document: await ownDocument(
+        return {
+          document: await doors.own(
             tx,
             upload.conversationId,
             upload.channel,
             begun.upload_id,
           ),
-        });
+        };
       });
     } catch (error) {
       if (!(error instanceof ApiError)) {
@@ -404,10 +430,14 @@ export async function listDocuments(
 export async function readDocumentImage(
   dependencies: DocumentDependencies,
   documentId: string,
+  open: (
+    tx: Transaction,
+    documentId: string,
+  ) => Promise<OpenedDocumentRow | null> = callOpenMyDocument,
 ): Promise<DocumentImageResponse> {
   const { inParty, store, log, now } = dependencies;
   const opened = await inParty("read", (tx) =>
-    door(now, () => callOpenMyDocument(tx, documentId)),
+    door(now, () => open(tx, documentId)),
   );
   if (opened === null) {
     throw new ApiError("not_found");

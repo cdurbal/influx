@@ -13,7 +13,17 @@ import {
 import { agentConversationRefusalOf } from "./refusals.ts";
 
 export type Gesture =
-  "list" | "frame" | "activity" | "read" | "send" | "gesture" | "log";
+  | "list"
+  | "frame"
+  | "activity"
+  | "read"
+  | "send"
+  | "gesture"
+  | "log"
+  | "deposit"
+  | "deposit_step"
+  | "documents"
+  | "document_image";
 
 /** The calls an account may make per minute (modele §7), counted in the process (one instance, EC J4). */
 export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
@@ -24,6 +34,12 @@ export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
   send: 30,
   gesture: 20,
   log: 30,
+  // L4I 04 (l4i/modele.md §8): the deposit, as a member's (10 a minute, counted ONCE: its follow-up transactions are
+  // `deposit_step`, which the deposit's own gesture bounds), the list of a channel, the image a screen asks for once a view
+  deposit: 10,
+  deposit_step: 10_000,
+  documents: 60,
+  document_image: 240,
 };
 
 export function rateLimited(seconds: number): RetryLaterError {

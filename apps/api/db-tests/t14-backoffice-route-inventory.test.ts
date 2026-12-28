@@ -452,6 +452,16 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/reports/:id/decision": { body: { outcomeCode: "sans_suite" } },
   "GET /v1/bo/messages/:id/detections": {},
   "POST /v1/bo/detections/:id/review": { body: { outcome: "legitimate" } },
+  // L4I 04: the documents of a thread for an agent, and queue 11 (0445)
+  "PUT /v1/bo/conversations/:id/documents": {},
+  "GET /v1/bo/conversations/:id/documents": {},
+  "GET /v1/bo/documents/:documentId/image": {},
+  "GET /v1/bo/documents": {},
+  "POST /v1/bo/documents/:documentId/claim": {},
+  "POST /v1/bo/documents/:documentId/release": {},
+  "POST /v1/bo/documents/:documentId/decision": {
+    body: { decision: "approved" },
+  },
   "GET /v1/bo/event-alerts": {},
   "POST /v1/bo/event-alerts/:id/close": { body: { reasonCode: "traitee" } },
 };
@@ -565,16 +575,21 @@ function concrete(route: string, id: string): { method: Method; url: string } {
   // L2C 18b: the logo of an entry is named by a query (the route model keeps one `:id`)
   // RUD-03: a visual of a creator record is read in a context named by a query
   // RUG fix-9: so is a photo of a campaign
+  // L4I 04: the documents of a thread are read and deposited in a channel named by a query
   const query = path.endsWith("/logo")
     ? `?logo=${NIL}`
     : path.endsWith("/:visualId")
       ? "?context=account_record"
       : path.endsWith("/:photoId")
         ? "?context=campaign_record"
-        : "";
+        : path.endsWith("/:id/documents")
+          ? method === "PUT"
+            ? `?channel=common&label=brief&key=${NIL}`
+            : "?channel=common"
+          : "";
   return {
     method: method as Method,
-    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL).replace(":photoId", NIL)}${query}`,
+    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL).replace(":photoId", NIL).replace(":documentId", NIL)}${query}`,
   };
 }
 
@@ -1042,6 +1057,9 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/conversations/:id/reopen",
         "POST /v1/bo/conversations/:id/archive",
         "POST /v1/bo/conversations/:id/agents",
+        // L4I 04: the documents of a thread, by the same rule
+        "PUT /v1/bo/conversations/:id/documents",
+        "GET /v1/bo/conversations/:id/documents",
       ].map((route) => [
         route,
         async () => [
