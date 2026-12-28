@@ -159,7 +159,7 @@ vérification tourne quand même.
   `backoffice`) : `R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com` (juridiction `default`
   sans `.eu.`, autorisée en `staging` sous le verrou 4 `B9` données synthétiques seules),
   `R2_BUCKET_PREFIX=influx-staging-` (3 compartiments privés
-  `influx-staging-{brand-logo,portfolio,verification-evidence}`), et **2 jetons `Object Read & Write`
+  `influx-staging-{brand-logo,portfolio,verification-evidence}`, plus `influx-staging-message-documents` depuis L4I : sans lui le dépôt d'un document répond 503), et **2 jetons `Object Read & Write`
   distincts** bornés aux 3 compartiments (`influx-staging-api` sur `api` et dans `apps/api/.env.local`
   pour le poste opérateur D70, `influx-staging-worker` sur `worker`). Jamais un endpoint `.eu.`, un
   préfixe `influx-production-` ou un jeton de `production` ; jamais chargé par un test (`16` RG148).

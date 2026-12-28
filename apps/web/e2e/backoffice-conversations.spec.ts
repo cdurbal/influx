@@ -865,8 +865,16 @@ test("L4I-T6: a document deposited by a member waits « À contrôler » in the 
     await open(creatorPage, memberUrl);
     await expect(creatorPage.locator("[data-thread-document]")).toHaveCount(0);
 
-    // « Transmettre »: the card says it is transmitted, and the creator now reads it
+    // « Transmettre » waits until the image has been opened (L4IU-J1), then asks for a confirmation
+    await expect(card.locator("[data-agent-document-transmit]")).toBeDisabled();
+    await card.locator("[data-agent-document-open]").click();
+    await expect(page.locator("[data-agent-document-image]")).toBeVisible();
+    await page.locator("[data-agent-document-close]").first().click();
+    await expect(card.locator("[data-agent-document-transmit]")).toBeEnabled();
+
+    // the card says it is transmitted, and the creator now reads it
     await card.locator("[data-agent-document-transmit]").click();
+    await page.locator("[data-agent-document-transmit-confirm]").click();
     await expect(page.locator("[data-agent-document='available']")).toHaveCount(
       1,
     );

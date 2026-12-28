@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/l4i-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -155,7 +152,7 @@
 | 2080 | 41 | 10. Ce qui sort de mon périmètre |  |
 | 2121 | 17 | 11. Mises à jour attendues dans les autres documents |  |
 
-## 04-modele-de-donnees-mvp.md (~171k tokens)
+## 04-modele-de-donnees-mvp.md (~172k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -167,27 +164,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 243 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 811 | 5001 | 5. Le schéma, domaine par domaine | RG2–RG166 |
+| 811 | 5003 | 5. Le schéma, domaine par domaine | RG2–RG166 |
 | 813 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1261 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1542 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
 | 1709 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
 | 2159 | 343 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
 | 2502 | 971 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3473 | 1156 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
-| 4629 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4994 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5375 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5769 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5812 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 6019 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6301 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6339 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6475 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6640 | 212 | 11. Plan de migrations | RG1–RG163 |
-| 6852 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 7029 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 7065 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 3473 | 1158 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG166 |
+| 4631 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4996 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5377 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5771 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5814 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 6021 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6303 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6341 | 136 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6477 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6642 | 212 | 11. Plan de migrations | RG1–RG163 |
+| 6854 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 7031 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 7067 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -386,36 +383,36 @@
 | 1327 | 19 | Hors périmètre | RG17 |
 | 1346 | 19 | Questions ouvertes | RG15–RG110 |
 
-## 12-messagerie-a-trois.md (~37k tokens)
+## 12-messagerie-a-trois.md (~38k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 72 | 20 | Besoin |  |
 | 92 | 19 | Acteurs |  |
 | 111 | 50 | User stories |  |
-| 161 | 618 | Règles de gestion | RG1–RG160 |
+| 161 | 620 | Règles de gestion | RG1–RG160 |
 | 163 | 81 | ↳ A. Le fil, ses participants et leur affichage | RG1–RG160 |
 | 244 | 67 | ↳ B. Le cycle de vie du fil | RG15–RG26 |
 | 311 | 40 | ↳ C. Ce que chacun voit une fois la conversation ouverte | RG27–RG34 |
 | 351 | 97 | ↳ D. Écrire un message | RG35–RG50 |
 | 448 | 80 | ↳ E. Lire un fil | RG51–RG154 |
-| 528 | 76 | ↳ F. Les documents joints | RG65–RG139 |
-| 604 | 51 | ↳ G. Signalement et blocage | RG28–RG89 |
-| 655 | 55 | ↳ H. Les notifications | RG5–RG100 |
-| 710 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
-| 754 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
-| 779 | 36 | Cas limites | RG8–RG109 |
-| 815 | 231 | Critères d'acceptation | RG93–RG103 |
-| 1046 | 78 | Impacts | RG17–RG104 |
-| 1124 | 24 | Hors périmètre | RG28–RG32 |
-| 1148 | 23 | Questions ouvertes | RG22–RG103 |
-| 1171 | 459 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
-| 1224 | 233 | ↳ K. Les apartés | RG2–RG146 |
-| 1457 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
-| 1479 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
-| 1575 | 44 | ↳ Impacts des apartés | RG114–RG146 |
-| 1619 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
-| 1630 | 163 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
+| 528 | 78 | ↳ F. Les documents joints | RG65–RG139 |
+| 606 | 51 | ↳ G. Signalement et blocage | RG28–RG89 |
+| 657 | 55 | ↳ H. Les notifications | RG5–RG100 |
+| 712 | 44 | ↳ I. Le statut juridique des échanges | RG101–RG107 |
+| 756 | 25 | ↳ J. Conservation et suppression | RG103–RG112 |
+| 781 | 36 | Cas limites | RG8–RG109 |
+| 817 | 231 | Critères d'acceptation | RG93–RG103 |
+| 1048 | 78 | Impacts | RG17–RG104 |
+| 1126 | 24 | Hors périmètre | RG28–RG32 |
+| 1150 | 23 | Questions ouvertes | RG22–RG103 |
+| 1173 | 459 | Additif du 2026-09-24 — Les apartés (D47) | RG2–RG152 |
+| 1226 | 233 | ↳ K. Les apartés | RG2–RG146 |
+| 1459 | 22 | ↳ Cas limites des apartés | RG9–RG144 |
+| 1481 | 96 | ↳ Critères d'acceptation des apartés | RG43–RG141 |
+| 1577 | 44 | ↳ Impacts des apartés | RG114–RG146 |
+| 1621 | 11 | ↳ Questions ouvertes des apartés | RG37–RG152 |
+| 1632 | 163 | Additif du 2026-12-19 — D112 et D30 | RG20–RG166 |
 
 ## 13-file-de-validation-et-mise-en-relation.md (~36k tokens)
 
@@ -690,7 +687,7 @@
 | 988 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1105 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~33k tokens)
+## 21-plan-de-developpement.md (~34k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -702,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 212 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
+| 151 | 216 | 8. Reliquat ouvert et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

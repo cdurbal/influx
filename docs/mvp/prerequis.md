@@ -74,6 +74,8 @@ Brevo, Apollo.io et le prestataire de paiement sont ouverts au nom de la sociét
       compartiments privés** (accès public `r2.dev` désactivé, sans versioning) —
       `influx-staging-{brand-logo,portfolio,verification-evidence}` (juridiction `default`) et
       `influx-production-{brand-logo,portfolio,verification-evidence}` (juridiction **`eu`**, `D25`),
+      **septième par environnement depuis L4I : `influx-{staging,production}-message-documents`** (privé, mêmes règles,
+      jetons étendus ; sans lui le dépôt d'un document répond 503),
       règle de cycle de vie **`AbortIncompleteMultipartUpload = 1 jour`** sur les 6 compartiments
       (`R2-05`), et **2 jetons `Object Read & Write` distincts par environnement** bornés aux 3
       compartiments de leur environnement (`influx-staging-api` / `influx-staging-worker` avant

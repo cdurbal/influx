@@ -225,7 +225,7 @@ test("E06.2-T01 T02 T05 E06.2-CA01 E06.2-CA02 E06.2-CA03 E06.2-CA04 E06.2-CA05 E
   expect(recordReads).toEqual([""]);
   expect(
     tabCalls.filter(
-      (path) => !/^\/api\/v1\/bo\/(me|queues\/overview)$/.test(path),
+      (path) => !/^\/api\/v1\/bo\/(me|queues\/overview|documents)$/.test(path),
     ),
   ).toEqual([]);
 });

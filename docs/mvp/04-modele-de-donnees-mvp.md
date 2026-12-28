@@ -3912,6 +3912,8 @@ apprend que son signalement a été **traité**, `outcome_code` restant interne 
 > **Retenu par le fondateur le 2026-12-19 (D112)**, sous veto d'`expert-cybersecurite` sur l'absence
 > d'analyse antivirale (`12` Q5). **§5.7.2 (2) amende cette table** : rattachement à la conversation et à un
 > canal, contrôle dans le seul fil commun, images seulement. En cas d'écart, §5.7.2 fait foi.
+>
+> **Écrite par `0444` (L4I)** : dépôt par canal, `message_documents` et libellés, `document_uploads` (une ligne avant l'objet), `original_filename` sans `GRANT` pour un membre ; `0445` : contrôle, file 11, lectures d'agent ; `0446` : cinquième source de purge.
 
 | Colonne | Type | Contrainte |
 |---|---|---|
@@ -4586,9 +4588,9 @@ create policy documents_select_advertiser
   donc rien ne fuit (`12` RG72). Le déposant et les agents le lisent dans `documents`.
 - **Plafond** de 10 par **déposant et par conversation** (`12` RG68), tenu par déclencheur ; un plafond commun serait
   une fuite.
-- **Deux points antérieurs à D90, à réécrire avec la migration :** `document_downloads.signed_url_expires_at` disparaît
-  (plus d'URL signée, octets relayés par `apps/api`) ; les 10 Mo de `12` RG68 dépassent les 8 Mio du relais (§5.11) :
-  aligner l'un sur l'autre à la préparation du jalon.
+- **Deux points antérieurs à D90, réglés par `0444` et `0445` (L4I) :** `document_downloads` n'a **aucune URL** (plus de
+  `signed_url_expires_at`, octets relayés par `apps/api`) ; la taille maximale est de **8 Mio** reçus et stockés (`12`
+  RG68, relais du §5.11), 20 dépôts et 80 Mio par compte et par jour.
 
 ##### (3) Le récapitulatif
 

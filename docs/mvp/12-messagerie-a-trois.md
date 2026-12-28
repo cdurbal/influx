@@ -541,7 +541,7 @@ les canaux visibles du lecteur. **Aucun onglet Documents.**
 **RG67** — Peuvent déposer : **les deux parties et les agents**.
 
 **RG68** — Types acceptés, **liste fermée** : **PNG, JPEG, WebP** (images uniquement). Taille maximale
-**10 Mo** par document, **10 documents par déposant et par conversation**, tous ses canaux confondus : un plafond commun
+**8 Mio** par document (affichée « 8 Mo »), **10 documents par déposant et par conversation**, tous ses canaux confondus : un plafond commun
 aux deux parties ferait deviner à l'une les dépôts privés de l'autre (RG118). Tout autre type — **PDF compris** — est
 refusé à l'envoi avec un message explicite.
 
@@ -594,6 +594,8 @@ la raison d'être du contrôle préalable. En aparté, l'agent lit l'image et ap
 **RG77** — **Aucune analyse antivirale n'est réalisée au MVP** : risque accepté et documenté par
 `03` E1-11, qui demande explicitement sa réouverture si un canal de documents est ouvert. **C'est
 donc rouvert ici** (question ouverte Q5, veto `expert-cybersecurite`).
+
+*(Écrit par `0444`, `0445` et `0446`, L4I-T1 à T3 : RG65 à RG75, documents par canal, nom d'origine sans `GRANT` pour un membre, plafond de 10 par déposant tenu sous verrou, contrôle unique par un agent, file 11, `document.available` et `document.shared`, quatre faits journalisés ; RG68 passe de 10 Mo à 8 Mio reçus et stockés, seul le WebP ré-encodé est stocké et servi ; RG76 et RG77 : aucun antivirus, avis `expert-cybersecurite` accepté sous six conditions, `archives/jalons/l4i/modele.md` §1.)*
 
 **RG78** — Les fichiers qui ont déjà leur place ailleurs **n'entrent pas** dans ce canal : portfolio
 (profil créateur, modéré, `07`), pièces de vérification (stockage privé, `08`), brief structuré
@@ -1153,7 +1155,7 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUXX,
 | **Q2** | **D30 — politique de signalement des coordonnées** | **Tranchée par le fondateur (2026-12-19) :** prévenir l'auteur avant l'envoi, signaler au commercial, ne rien masquer, ne rien bloquer ; le destinataire n'est jamais prévenu (RG42 à RG50). Pièces jointes : D112, §F | — | Fait |
 | **Q3** | **Liens cliquables dans un message** (RG41). Les rendre inertes protège la plateforme mais gêne un brief légitime qui renvoie vers une page produit | **Tranchée (fondateur, 2026-12-19, D113) : non cliquables**, affichés en clair | — | Fait |
 | **Q4** | **Afficher ou non aux parties que le commercial a lu le fil** (RG54). Transparence renforcée d'un côté, pression et bruit de l'autre | **Ne pas l'afficher** message par message ; annoncer la supervision globalement | `product-owner` + `expert-ux` + `expert-conformite-rgpd` | Lot 4 |
-| **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | **Périmètre tranché (D112, 2026-12-19)** : §F réécrite, images seulement. **Reste** l'absence d'antivirus, risque documenté | **`expert-cybersecurite` (veto)** | Avant de coder les documents |
+| **Q5** | **Canal de documents** : périmètre confirmé, qui peut déposer, délai de contrôle, **et surtout absence d'analyse antivirale** — `03` E1-11 demande explicitement la réouverture du sujet si ce canal existe | **Périmètre tranché (D112, 2026-12-19)** : §F réécrite, images seulement. **Reste** l'absence d'antivirus, risque documenté | **`expert-cybersecurite` (veto)** | Avant de coder les documents. **Close le 2026-12-28 (P11, `0444`)** : accepté sous six conditions C1 à C6, aucun antivirus, 8 Mio |
 | **Q6** | **Seuils** : 14 jours de silence, 90 jours avant archivage, 40 fils distincts par agent et par jour, 20 messages/minute, 5 signalements actifs, 2 e-mails par cycle. Aucun n'est mesuré, tous sont des ordres de grandeur | Valeurs ci-dessus, **paramétrables au backoffice** dès le premier jour | `product-owner` + `chef-de-projet` | Réglage à 3 mois d'exploitation |
 | **Q7** | **Réouverture d'un fil clos** (RG22) *(écrit par `0437`, L4G-T3 : P9, motif typé, après `affaire_signee` seuls `nouvelle_affaire` et `autre`)* : faut-il l'autoriser, ou imposer une nouvelle mise en relation ? Autoriser est plus souple ; imposer produit une preuve d'intermédiation neuve | **Autoriser**, réservée à un agent, avec motif et message système | `product-owner` + **`expert-paiement-facturation`** (une réouverture après clôture `affaire_signee` touche la créance V2) | Lot 4 |
 | **Q8** | **Sort du fil quand une partie supprime son compte pendant une affaire en cours** : l'hypothèse conservatrice de `messaging-spec` règle 35 (conservation pseudonymisée) est-elle confirmée ? | Conservation pseudonymisée, fil lisible, « Compte supprimé » | **`expert-conformite-rgpd` (veto)** + `expert-paiement-facturation` | Lot 4 |

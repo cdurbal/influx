@@ -14,15 +14,15 @@
 T20 (part documents) = L4I-T1 + L4I-T2 ; T9 étendu = L4I-T3. Suite base complète à 01 et 02 (migrations, RLS).
 
 ## Critère de fin
-- [ ] P11 close : avis `expert-cybersecurite` écrit (`modele.md` §1), `12` Q5 et `03` E1-11 mis à jour — preuve : sha.
-- [ ] Document invisible de l'autre partie avant contrôle, reçu après — L4I-T1 (TB1), L4I-E1.
-- [ ] Aparté : jamais lu par l'autre partie, aucune file — TB2, L4I-E1.
-- [ ] Nom d'origine jamais servi à un membre — TB7, CA38 (L4I-T3).
-- [ ] T9 tenu pour les documents (sniff, EXIF, clé, quotas, aucune URL) — L4I-T3.
-- [ ] RG75 : quatre faits journalisés — L4I-T2.
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; e2e ≤ 10 s ; CI de `main` verte au push de clôture.
-- [ ] I-4 : migrations de 01 et 02 couvertes par la revue de sécurité.
-- [ ] Compartiment R2 de `staging` en place si A en crée un (action du fondateur, F).
+- [x] P11 close : avis `expert-cybersecurite` écrit (`modele.md` §1), `12` Q5 et `03` E1-11 mis à jour — preuve : `cac8913c`, clôture `12` Q5, `03` E1-11.
+- [x] Document invisible de l'autre partie avant contrôle, reçu après — L4I-T1 (TB1), L4I-E1 (`b1d5cbe9`) ; base 4985/4985.
+- [x] Aparté : jamais lu par l'autre partie, aucune file — TB2 (L4I-T1), L4I-E1.
+- [x] Nom d'origine jamais servi à un membre — TB7, CA38 (L4I-T3) ; reste L4IT-6 (autre partie après transmission, e2e) au reliquat.
+- [x] T9 tenu pour les documents (sniff, EXIF, clé, quotas, aucune URL) — L4I-T3, polyglottes `fix-2` (`c251e315`).
+- [x] RG75 : quatre faits journalisés — L4I-T2.
+- [ ] `pnpm check` : typecheck, tests (4985 cas base), build et artefacts verts ; format et lint rouges sur deux fichiers locaux non versionnés seulement. `pnpm test:e2e` : 409 cas, verts après correction de deux tests (autorisation `documents` de `account-creator`, `Transmettre` de L4I-T6) ; e2e ≤ 10 s **non tenu** en suite complète (L4I-E1 10,2 s, 9,6 s avant `fix-3`), plafond dur de 20 s tenu ; CI de `main` : au push de clôture (`21` §8, L4I-CI).
+- [x] I-4 : migrations de 01 et 02 couvertes par la revue de sécurité (ligne R, I-4 conforme) ; attestation `security-reviewed:` en commit séparé.
+- [ ] Compartiment R2 de `staging` en place si A en crée un (action du fondateur, F) : **non confirmé** ; au reliquat (`21` §8, L4I-R2), le dépôt répond 503 sur `staging` jusqu'à sa création.
 
 ## Écarts, décisions ouvertes, risques
 - **P11** : seule décision bloquante ; refus du veto ⇒ arrêt en A, ligne F, aucune ligne de code.
