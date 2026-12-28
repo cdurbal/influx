@@ -9,7 +9,7 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Agent deposit, review and queue 11 by doors only: non-participant reads need a logged read (409), claim exclusive, 409 names winner, refusal typed |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Cards from the API list, state/channel never deduced; original file name never shown; download <label>-<date>.webp; relay pins updated |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Agent decides typed from the thread card and queue 11 claim; original file name agent-only; conflict announced; no amount, e-mail or phone |
-| 07 | 07.md | commit | sonnet | high | testeur | à faire | L4I-E1 ≤ 10 s |
+| 07 | 07.md | commit | sonnet | high | testeur | fait | L4I-E1: common image invisible to the other party until an agent transmits it; aparté read at once, brand blind; PDF refused; 9.6 s |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

@@ -178,9 +178,15 @@ export async function removeConversationsOf(
          where i.id = any(${introductions}::uuid[])`;
       const messages = await tx<{ id: string }[]>`
         select id::text from messaging.messages where conversation_id = any(${ids}::uuid[])`;
+      // L4I: the documents of the threads (the uploads, the stored documents, the logged downloads) and their alerts
+      const documents = await tx<{ id: string }[]>`
+        select id::text from messaging.documents where conversation_id = any(${ids}::uuid[])`;
       await tx`
         delete from backoffice.alert_instances
-         where subject_id = any(${[...reports, ...blocks, ...messages].map((row) => row.id)}::text[])`;
+         where subject_id = any(${[...reports, ...blocks, ...messages, ...documents].map((row) => row.id)}::text[])`;
+      await tx`delete from messaging.document_downloads where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.documents where conversation_id = any(${ids}::uuid[])`;
+      await tx`delete from messaging.document_uploads where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.reports where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from matching.party_blocks where id = any(${blocks.map((row) => row.id)}::uuid[])`;
       await tx`
