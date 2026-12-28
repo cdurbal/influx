@@ -10483,6 +10483,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.document_downloads.downloaded_by_account_id|INSERT",
     "messaging.document_downloads.downloader_role|INSERT",
     "messaging.document_downloads.purpose|INSERT",
+    "messaging.document_downloads.reason_code|INSERT",
     "messaging.document_downloads.request_id|INSERT",
     "messaging.document_downloads.session_id|INSERT",
     ...["code", "is_active", "requires_comment", "sort_order"].flatMap(
@@ -10504,7 +10505,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.document_uploads.state|SELECT,UPDATE",
     "messaging.document_uploads.uploaded_by_account_id|INSERT,SELECT",
     "messaging.document_uploads.uploader_role|INSERT,SELECT",
-    "messaging.documents.available_at|INSERT,SELECT",
+    "messaging.documents.available_at|INSERT,SELECT,UPDATE",
     "messaging.documents.byte_size|INSERT,SELECT",
     "messaging.documents.channel|INSERT,SELECT",
     "messaging.documents.content_type|INSERT,SELECT",
@@ -10514,12 +10515,17 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "messaging.documents.id|INSERT,SELECT",
     "messaging.documents.label_code|INSERT,SELECT",
     "messaging.documents.label_comment|INSERT,SELECT",
-    "messaging.documents.moderation_status|INSERT,SELECT",
+    "messaging.documents.claim_expires_at|SELECT,UPDATE",
+    "messaging.documents.claimed_at|SELECT,UPDATE",
+    "messaging.documents.claimed_by_agent_id|SELECT,UPDATE",
+    "messaging.documents.moderated_at|SELECT,UPDATE",
+    "messaging.documents.moderated_by_agent_id|SELECT,UPDATE",
+    "messaging.documents.moderation_status|INSERT,SELECT,UPDATE",
     "messaging.documents.object_key|SELECT",
     // TB7: written at storage, never read back by the member doors
     "messaging.documents.original_filename|INSERT",
-    "messaging.documents.rejection_reason_code|SELECT",
-    "messaging.documents.review_due_at|INSERT",
+    "messaging.documents.rejection_reason_code|SELECT,UPDATE",
+    "messaging.documents.review_due_at|INSERT,SELECT",
     "messaging.documents.sha256|INSERT",
     "messaging.documents.uploaded_by_account_id|INSERT,SELECT",
     "messaging.documents.uploader_role|INSERT,SELECT",
@@ -10534,6 +10540,35 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "profiles.storage_quotas.max_bytes_per_day|SELECT",
     "profiles.storage_quotas.max_uploads_per_day|SELECT",
   ].map((grant) => `influx_intro_owner|column|${grant}`),
+  // 0445 (L4I line 02, l4i/modele.md §4 to §6): an agent's deposit, the review of queue 11 and the
+  // agent's logged download; the original name reaches the agents through influx_read_definer alone
+  ...[
+    "messaging.begin_agent_document_upload(uuid,messaging.message_channel,text,text,text,integer,uuid)",
+    "messaging.discard_agent_document_upload(uuid)",
+    "messaging.fail_agent_document_upload(uuid)",
+    "messaging.store_agent_document(uuid,text,integer,integer,integer,text)",
+    "messaging.list_document_reviews()",
+    "messaging.open_document_review(uuid)",
+    "messaging.release_document_review(uuid)",
+    "messaging.decide_document(uuid,text,text)",
+    "messaging.document_queue_counters()",
+    "messaging.list_agent_documents(uuid,messaging.message_channel,uuid)",
+    "messaging.open_agent_document(uuid,uuid)",
+  ].flatMap((fn) => [
+    `influx_admin|function|${fn}|EXECUTE`,
+    `influx_agent|function|${fn}|EXECUTE`,
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+  ]),
+  "influx_intro_owner|function|messaging.require_agent_deposit(uuid)|EXECUTE",
+  ...[
+    "messaging.agent_document_filenames(uuid[])",
+    "messaging.agent_read_reason(uuid,messaging.message_channel,uuid)",
+  ].flatMap((fn) => [
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+    `influx_read_definer|function|${fn}|EXECUTE`,
+  ]),
+  "influx_read_definer|column|messaging.documents.id|SELECT",
+  "influx_read_definer|column|messaging.documents.original_filename|SELECT",
 ];
 
 /**
@@ -11433,4 +11468,22 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.list_my_documents(uuid,messaging.message_channel)":
     "influx_intro_owner",
   "messaging.open_my_document(uuid)": "influx_intro_owner",
+  // 0445 (L4I line 02): the agent doors of the documents and their two read helpers
+  "messaging.begin_agent_document_upload(uuid,messaging.message_channel,text,text,text,integer,uuid)":
+    "influx_intro_owner",
+  "messaging.discard_agent_document_upload(uuid)": "influx_intro_owner",
+  "messaging.fail_agent_document_upload(uuid)": "influx_intro_owner",
+  "messaging.store_agent_document(uuid,text,integer,integer,integer,text)":
+    "influx_intro_owner",
+  "messaging.list_document_reviews()": "influx_intro_owner",
+  "messaging.open_document_review(uuid)": "influx_intro_owner",
+  "messaging.release_document_review(uuid)": "influx_intro_owner",
+  "messaging.decide_document(uuid,text,text)": "influx_intro_owner",
+  "messaging.document_queue_counters()": "influx_intro_owner",
+  "messaging.list_agent_documents(uuid,messaging.message_channel,uuid)":
+    "influx_intro_owner",
+  "messaging.open_agent_document(uuid,uuid)": "influx_intro_owner",
+  "messaging.agent_document_filenames(uuid[])": "influx_read_definer",
+  "messaging.agent_read_reason(uuid,messaging.message_channel,uuid)":
+    "influx_read_definer",
 };

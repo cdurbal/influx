@@ -44,6 +44,8 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   "messaging.agent_channel_metadata",
   "messaging.agent_message_cap_counts",
   "messaging.close_conversation",
+  // 0445: inserts the card document.available, never reads a body
+  "messaging.decide_document",
   "messaging.detection_message_facts",
   "messaging.list_my_conversations",
   "messaging.mark_channel_read",
@@ -59,6 +61,8 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   "messaging.send_agent_message",
   "messaging.send_message",
   "messaging.set_report_agent_author",
+  // 0445: inserts the card of an agent's document, never reads a body
+  "messaging.store_agent_document",
   "messaging.store_document",
   "privacy.execute_request",
   "privacy.export_document",

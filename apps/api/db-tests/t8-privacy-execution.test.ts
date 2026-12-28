@@ -1433,6 +1433,10 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       "block.created",
       "block.lifted",
       "campaign.first_reviewed",
+      // 0445 (l4i/modele.md §5, 12 RG75): an agent's review of a document and an agent's download, the
+      // acts of an agent, never served to a party (the refusal reaches its depositor through the doors)
+      "document.downloaded",
+      "document.reviewed",
       // 0401 (l4a/modele §11): the lock and the first examination of an introduction, acts of an
       // agent, never served to a party
       "introduction.claim_expired",
