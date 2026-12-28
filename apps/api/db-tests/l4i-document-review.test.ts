@@ -4,21 +4,28 @@
 //           parties notified, never a label); a single review: approved makes the document available (the card
 //           in common, the unread count and the e-mail of the other party alone), rejected writes nothing the
 //           other party could read (no message, no counter, no e-mail) and only the depositor reads its reason;
-//           the first agent wins, the second reads already_decided with the first's first name and instant; a
+//           the first agent wins, the second reads already_decided with the first's first name and instant
+//           (in sequence, then on two committing connections, the second waiting on the row lock); a
 //           document deposited then closed is made available, the thread stays closed; queue 11: exclusive
 //           claim, read_only, release, the counters AL1 to AL3 and « fil clos »; a non-participant reads under
 //           his logged read (L4G) alone; every download of an agent writes its line; RG75 on the four facts.
 // Each case runs in a rolled-back transaction of the local superuser, which writes the fixtures.
-import { accountIdOf, inRolledBackTransaction } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  connectAsLocalSuperuser,
+  inRolledBackTransaction,
+} from "@influx/test-kit/db";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import type postgres from "postgres";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   actAs,
   actAsInternal,
   actAsMember,
+  backendPid,
   bindRequestSession,
   localSuperuser,
+  lockWaitersBehind,
   testDataSet,
 } from "./support.ts";
 
@@ -1433,5 +1440,130 @@ describe("L4I-T2 the rights of the agent doors (0445; l4i/modele.md §5, §6; TB
       shared: outcome.shared,
       downloads: 0,
     });
+  });
+});
+
+// L4I-T2 the race: two agents on two connections that commit -----------------------------------------
+
+/** The two agents, each deciding on its own connection. */
+const deciders = [
+  connectAsLocalSuperuser({ max: 1 }),
+  connectAsLocalSuperuser({ max: 1 }),
+] as const;
+/** What the race commits, removed when the file ends (the accounts stay, as in l4i-documents.test.ts). */
+const committed = {
+  introductions: [] as string[],
+  conversations: [] as string[],
+  accounts: [] as string[],
+};
+
+afterAll(async () => {
+  await Promise.all(deciders.map((sql) => sql.end({ timeout: 1 })));
+  if (committed.introductions.length === 0) return;
+  const ids = committed.introductions;
+  const threads = committed.conversations;
+  await localSuperuser().begin(async (tx) => {
+    await tx.unsafe("set local session_replication_role = replica");
+    await tx`delete from messaging.document_downloads where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.documents where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.document_uploads where conversation_id = any(${threads}::uuid[])`;
+    await tx`
+      delete from profiles.storage_daily_usage
+       where account_id = any(${committed.accounts}::uuid[]) and bucket_id = 'message-documents'`;
+    await tx`
+      delete from leads.outbox_events
+       where payload ->> 'conversation_id' = any(${threads}::text[])`;
+    await tx`delete from messaging.conversation_access_log where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.messages where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_reads where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversation_participants where conversation_id = any(${threads}::uuid[])`;
+    await tx`delete from messaging.conversations where id = any(${threads}::uuid[])`;
+    await tx`delete from backoffice.ownership_assignments where introduction_id = any(${ids}::uuid[])`;
+    await tx`delete from matching.introductions where id = any(${ids}::uuid[])`;
+  });
+});
+
+describe("L4I-T2 the race of the review (0445; 12 edge case 4; RG73)", () => {
+  it("L4I-T2 edge case 4 two agents at once: the second waits on the row lock of the first, then reads already_decided; one review in the journal, one document.available card", async () => {
+    const { thread, pending } = await localSuperuser().begin(async (tx) => {
+      const opened = await openThread(tx);
+      return {
+        thread: opened,
+        pending: await deposit(tx, opened, "advertiser", "common"),
+      };
+    });
+    committed.introductions.push(thread.introduction);
+    committed.conversations.push(thread.conversation);
+    committed.accounts.push(thread.advertiser, thread.creator);
+    expect(pending.state).toBe("pending");
+    expect(pending.availableAt).toBeNull();
+
+    let second: Promise<Outcome<Row>> | undefined;
+    let waiting = 0;
+    // agent A approves and keeps its transaction open; agent B rejects and waits behind A's row lock
+    const first = await deciders[0].begin(async (tx) => {
+      const decided = await asInternal(tx, DECIDE, [
+        pending.id,
+        "approved",
+        null,
+      ]);
+      second = deciders[1].begin((other) =>
+        asInternal(
+          other,
+          DECIDE,
+          [pending.id, "rejected", "hors_sujet"],
+          asAgentB,
+        ),
+      );
+      waiting = await lockWaitersBehind(
+        localSuperuser(),
+        await backendPid(tx),
+        1,
+      );
+      return decided;
+    });
+    if (second === undefined) throw new Error("the second agent never started");
+    const loser = await second;
+    expect(waiting).toBe(1);
+    expect({
+      outcome: firstOf(first).outcome,
+      decision: firstOf(first).decision,
+    }).toEqual({ outcome: "decided", decision: "approved" });
+    const answer = firstOf(loser);
+    expect({
+      outcome: answer.outcome,
+      decision: answer.decision,
+      by: answer.decided_by_first_name,
+      sameInstant:
+        String(answer.decided_at) === String(firstOf(first).decided_at),
+      available: answer.available_at !== null,
+    }).toEqual({
+      outcome: "already_decided",
+      decision: "approved",
+      by: "T2agenta",
+      sameInstant: true,
+      available: true,
+    });
+    const sql = localSuperuser();
+    const [row] = await sql<Row[]>`
+      select moderation_status::text as status, moderated_by_agent_id::text as by,
+             rejection_reason_code, available_at is not null as available
+        from messaging.documents where id = ${pending.id}`;
+    expect(row).toEqual({
+      status: "approved",
+      by: agentA,
+      rejection_reason_code: null,
+      available: true,
+    });
+    const cards = await sql<Row[]>`
+      select system_event_code from messaging.messages
+       where conversation_id = ${thread.conversation} and kind = 'system'
+         and system_event_code like 'document.%'`;
+    expect(cards).toEqual([{ system_event_code: "document.available" }]);
+    const reviews = await sql.begin((tx) =>
+      auditOf(tx, "document.reviewed", pending.id),
+    );
+    expect(reviews.length).toBe(1);
   });
 });

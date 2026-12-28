@@ -542,6 +542,57 @@ describe("a document of a conversation: the same pixels as a WebP, no metadata (
       reason: "too_many_pixels",
     });
   });
+
+  // the polyglots (C2 of P11, T9.5): what follows the image never reaches the output; a refusal is a
+  // refusal, a success carries no metadata and no payload (L4IT-2)
+  const PAYLOAD = "INFLUX-TEST-TRAILER geo 48.858233";
+
+  /** A refusal of the decoder, or a WebP of pixels only; never an output that carries `payload`. */
+  function expectRefusedOrClean(
+    outcome: Awaited<ReturnType<typeof reencodeMessageDocument>>,
+    payload: Buffer,
+  ): void {
+    if (outcome.ok) {
+      expectNoMetadata(outcome.value.bytes);
+      expect(outcome.value.bytes.includes(payload)).toBe(false);
+    } else {
+      expect(["unsupported_type", "undecodable"]).toContain(outcome.reason);
+    }
+  }
+
+  it("a JPEG followed by a payload: the pixels only, the bytes after the image gone (C2, T9.5)", async () => {
+    const trailer = Buffer.from(PAYLOAD, "latin1");
+    const outcome = await reencodeMessageDocument(
+      Buffer.concat([fixture("logo-geotagged.jpg"), trailer]),
+    );
+    expect(outcome.ok).toBe(true);
+    if (outcome.ok) {
+      expectNoMetadata(outcome.value.bytes);
+      expect(outcome.value.bytes.includes(trailer)).toBe(false);
+      expect(outcome.value.sniffed).toBe("jpeg");
+    }
+  });
+
+  it("a PNG signature followed by a JPEG: refused, or the pixels only, never the bytes of the second image (C2, T9.4)", async () => {
+    const jpeg = fixture("logo-geotagged.jpg");
+    const polyglot = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      jpeg,
+    ]);
+    expectRefusedOrClean(await reencodeMessageDocument(polyglot), jpeg);
+  });
+
+  it("a RIFF/WEBP header followed by a PNG: refused, or the pixels only, never the bytes of the PNG (C2, T9.4)", async () => {
+    const carrier = fixture("logo-metadata.png");
+    const polyglot = Buffer.concat([
+      Buffer.from("RIFF", "latin1"),
+      Buffer.from([0x00, 0x00, 0x00, 0x00]),
+      Buffer.from("WEBP", "latin1"),
+      carrier,
+    ]);
+    polyglot.writeUInt32LE(polyglot.length - 8, 4);
+    expectRefusedOrClean(await reencodeMessageDocument(polyglot), carrier);
+  });
 });
 
 describe("two re-encodings at a time in a process (stockage.md §1)", () => {

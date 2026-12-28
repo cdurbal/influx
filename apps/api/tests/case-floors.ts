@@ -58,7 +58,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/introduction-emails.test.ts": 26,
   "tests/erasure-completed-email.test.ts": 5,
   // L4I-03: +5, a document of a conversation (three fixtures without metadata, every pixel, the refusals)
-  "tests/images.test.ts": 34,
+  // L4I fix-2 (L4IT-2): +3, the polyglots of a document (JPEG and a payload, PNG then JPEG, RIFF/WEBP then PNG)
+  "tests/images.test.ts": 37,
   "tests/inbound-recording.test.ts": 31,
   "tests/invitation-links.test.ts": 3,
   "tests/journey-route.test.ts": 17,
