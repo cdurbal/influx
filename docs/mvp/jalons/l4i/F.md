@@ -17,4 +17,4 @@ risque renvoyé au fondateur ; 8 Mio au lieu de 10 Mo (alignement technique de `
 
 Ne bloque aucune ligne : 01 à 07 se codent et se testent sans le compartiment réel.
 
-Réponse du fondateur : *(à recueillir)*
+Réponse du fondateur : Q1 : (a) oui, approuvé par le fondateur le 2026-12-28 ; le compartiment et l'extension des jetons restent à sa charge.

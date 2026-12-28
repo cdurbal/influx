@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | P11 close: avis cyber accepte sous C1-C6, seul le WebP re-encode stocke et servi, 8 Mio; compartiment R2 message-documents (Q1 F) |
-| F | F.md | fondateur | — | — | — | arrêt | Q1 : créer le compartiment R2 staging message-documents (recommandé oui) |
+| F | F.md | fondateur | — | — | — | fait | Q1 (a) oui, fondateur 2026-12-28 |
 | 01 | 01.md | commit | opus | xhigh | expert-database | à faire | other party sees nothing before available_at; original_filename has no member GRANT; cap 10 per depositor; I-4 |
 | 02 | 02.md | commit | opus | high | expert-database | à faire | one review, typed refusal writes no message; downloads logged before serving; queue 11; I-4 |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | bytes relayed, sniffed, re-encoded without metadata; no URL, host or key; filename never served |
