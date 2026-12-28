@@ -83,6 +83,16 @@ describe("backoffice.queues: the closed catalogue of the J8 queues (15 RG26, RG2
         is_active: true,
         retired_at: null,
       },
+      // 0447 (L4J-02): queue 16, the direct exchanges without an active owner (12 RG149)
+      {
+        code: "direct_unassigned",
+        label_key: "queue.direct_unassigned",
+        roles: ["agent", "admin"],
+        bulk: false,
+        lock: false,
+        is_active: true,
+        retired_at: null,
+      },
       // 0444 (L4I-01): queue 11, the documents of the common channel (12 RG71 to RG74)
       {
         code: "documents",
@@ -282,6 +292,16 @@ describe("backoffice.sla_policies: one delay per queue, as data (D39, 15 RG29, R
         business_hours: D39_BUSINESS_HOURS,
         escalate: 480,
         is_provisional: false,
+        is_active: true,
+      },
+      // 0447 (L4J-02, 12 RG149): one business day, taken within 4 business hours (l4j/modele.md §2)
+      {
+        queue_code: "direct_unassigned",
+        claim: 240,
+        decision: 480,
+        business_hours: D39_BUSINESS_HOURS,
+        escalate: 480,
+        is_provisional: true,
         is_active: true,
       },
       // 0444 (L4I-01, 12 RG71): one business day, claim within 4 business hours (l4i/modele.md §7)
@@ -852,6 +872,9 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       // author is the only agent of the thread and no admin instructs (l4h/modele.md §4)
       ["AL75", "evenement", ["owner_agent", "admin"]],
       ["AL76", "etat", ["founder"]],
+      // 0447 (L4J-02, l4j/modele.md §1): AL77, a direct exchange without a message for 12 months, for
+      // its owner or else queue 16
+      ["AL77", "etat", ["owner_agent", "agent", "admin"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
   });

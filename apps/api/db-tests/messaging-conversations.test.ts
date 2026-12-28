@@ -1217,6 +1217,9 @@ describe("L4A-T4 the catalogue of 0404 (modele §2, §8; 18 T16)", () => {
       "conversation.agent_left:messaging:conversation:sensitive:exported",
       "conversation.archived:messaging:conversation:info:exported",
       "conversation.closed:messaging:conversation:sensitive:exported",
+      // 0447 (L4J line 02, l4j/modele.md §3): the opening and the take of a direct exchange
+      "conversation.direct_opened:messaging:conversation:info:exported",
+      "conversation.direct_taken:messaging:conversation:sensitive:exported",
       "conversation.opened:messaging:conversation:info:exported",
       "conversation.paused:messaging:conversation:info:exported",
       // 0438 (L4G line 04, T5.7, 15 RG23): reading the log and the X4 ranking, on the reader

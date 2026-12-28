@@ -3,8 +3,8 @@
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | Detector never skipped without brand row; unreadable thread = unknown thread (T14); L4J-T0 4 cases |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | P12: un direct par membre, owner_agent_id et file 16; amt-1 TS=SQL sur corpus; source sans contenu; override sans montant; recaps append-only |
-| F | F.md | fondateur | — | — | — | à faire | Questions de A §9 ; « aucune » : ignoré |
-| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | open_direct() : un membre, aucune MER ni affaire ; objet hors registre et e-mails ; file sans commercial ; I-4 |
+| F | F.md | fondateur | — | — | — | ignoré | A §9 : aucune question |
+| 02 | 02.md | commit | opus | xhigh | expert-database | fait | open_direct: a member for himself only; subject never in register nor read by intro_owner; owner RG149 else queue 16; exclusive take; no matching/billing write |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | Portes ouvertes à l'échange direct en règle d'aparté ; liste sans texte, recherche sur l'objet ; I-4 |
 | 04 | 04.md | commit | opus | xhigh | expert-database | à faire | private_amount_source() rend un rôle ou rien ; corpus partagé TS et SQL ; overridden sans montant ; I-4 |
 | 05 | 05.md | commit | opus | high | expert-database | à faire | Récapitulatif append-only, accord de son seul rôle, un recap.agreed ; aucun montant ni lien billing ; I-4 |

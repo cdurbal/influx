@@ -91,7 +91,10 @@ export const conversationStateTransitions = messaging.table(
   ],
 );
 
-/** 0404 (04 §5.7, §5.7.2): the conversation; the pause and closure columns are the current ones. */
+/**
+ * 0404 (04 §5.7, §5.7.2): the conversation; the pause and closure columns are the current ones.
+ * 0447 (L4J): the responsible agent of a direct exchange, dated by the base (null: queue 16).
+ */
 export const conversations = messaging.table("conversations", {
   id: uuid("id").primaryKey().defaultRandom(),
   kind: conversationKind("kind").notNull(),
@@ -117,6 +120,8 @@ export const conversations = messaging.table("conversations", {
     .generatedAlwaysAs(sql`true`),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  ownerAgentId: uuid("owner_agent_id"),
+  ownerAssignedAt: timestamptz("owner_assigned_at"),
 });
 
 /** 0404 (04 §5.7): who takes part, since when and until when; a direct exchange has one member. */

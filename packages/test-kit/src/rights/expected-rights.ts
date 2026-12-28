@@ -10569,6 +10569,31 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ]),
   "influx_read_definer|column|messaging.documents.id|SELECT",
   "influx_read_definer|column|messaging.documents.original_filename|SELECT",
+  // 0447 (L4J line 02, l4j/modele.md §1 to §3): the direct exchange, its owner and queue 16; the
+  // owner written by the opening and the take, its date by the base
+  "influx_intro_owner|column|messaging.conversations.owner_agent_id|INSERT,SELECT,UPDATE",
+  "influx_intro_owner|column|messaging.conversations.owner_assigned_at|SELECT",
+  ...[
+    "influx_admin",
+    "influx_advertiser",
+    "influx_agent",
+    "influx_creator",
+    "influx_intro_owner",
+  ].map((role) => `${role}|function|messaging.open_direct(text,uuid)|EXECUTE`),
+  ...[
+    "messaging.take_direct_exchange(uuid)",
+    "messaging.list_direct_queue()",
+    "messaging.direct_queue_counters()",
+  ].flatMap((fn) => [
+    `influx_admin|function|${fn}|EXECUTE`,
+    `influx_agent|function|${fn}|EXECUTE`,
+    `influx_intro_owner|function|${fn}|EXECUTE`,
+  ]),
+  "influx_intro_owner|function|messaging.direct_dormant_before()|EXECUTE",
+  // the subject reaches the agents through influx_read_definer alone, never influx_intro_owner
+  "influx_intro_owner|function|messaging.direct_exchange_reads(uuid[])|EXECUTE",
+  "influx_read_definer|function|messaging.direct_exchange_reads(uuid[])|EXECUTE",
+  "influx_read_definer|column|messaging.conversations.subject|SELECT",
   // 0446 (L4I fix-1, L4IT-1): the purge of the uploads by E-4 storage_purge; the free texts emptied
   // without being read, never a stored upload (policies), never a document nor a download
   "influx_maintenance_definer|schema|messaging|USAGE",
@@ -11505,4 +11530,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "messaging.agent_document_filenames(uuid[])": "influx_read_definer",
   "messaging.agent_read_reason(uuid,messaging.message_channel,uuid)":
     "influx_read_definer",
+  // 0447 (L4J line 02): the direct exchange, queue 16 and the wait helper
+  "messaging.open_direct(text,uuid)": "influx_intro_owner",
+  "messaging.take_direct_exchange(uuid)": "influx_intro_owner",
+  "messaging.list_direct_queue()": "influx_intro_owner",
+  "messaging.direct_queue_counters()": "influx_intro_owner",
+  "messaging.direct_exchange_reads(uuid[])": "influx_read_definer",
 };

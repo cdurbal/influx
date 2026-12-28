@@ -47,10 +47,14 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   // 0445: inserts the card document.available, never reads a body
   "messaging.decide_document",
   "messaging.detection_message_facts",
+  // 0447: the dates and roles of the member messages of a direct exchange (its wait), never a body
+  "messaging.direct_exchange_reads",
   "messaging.list_my_conversations",
   "messaging.mark_channel_read",
   "messaging.member_unread_count",
   "messaging.message_notification_context",
+  // 0447: inserts the card conversation.opened of a direct exchange, never reads a body
+  "messaging.open_direct",
   "messaging.pause_conversation",
   "messaging.pose_pair_block",
   "messaging.read_channel_messages",
@@ -64,6 +68,8 @@ const SQL_FUNCTIONS_ON_MESSAGES = [
   // 0445: inserts the card of an agent's document, never reads a body
   "messaging.store_agent_document",
   "messaging.store_document",
+  // 0447: inserts the card agent.joined of the take of a direct exchange, never reads a body
+  "messaging.take_direct_exchange",
   "privacy.execute_request",
   "privacy.export_document",
 ] as const;
