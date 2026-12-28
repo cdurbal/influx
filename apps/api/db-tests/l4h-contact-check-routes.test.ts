@@ -12,7 +12,9 @@
 //   - N2, N3: the brand's own domain and its name as a handle are not detected, for either side; the brand
 //     is read from the base, never from the client (an unknown key of the body is refused);
 //   - CA25: the personal number of an agent is detected and never warned (flags false, false), read by an
-//     administrator alone.
+//     administrator alone;
+//   - L4J-T0 (L4HS-9): a thread with no row of brand context is checked with no exemption, never skipped; a thread
+//     the session cannot read is answered as an unknown one (T14); an agent is never warned; no text, no token logged.
 // Accounts and introductions COMMITTED (the server reads through its own connections), removed with what the
 // doors wrote when the file ends.
 import type { LightMyRequestResponse } from "fastify";
@@ -625,5 +627,152 @@ describe("CA25 the send of an agent (17b, RG49): detected, never warned, read by
       },
     );
     expect(await detectionsOf(await sentId(response))).toEqual([]);
+  });
+});
+
+/** Takes the profile of the brand of a thread away (an erased brand: the door of 0442 gives no row); puts it back. */
+async function withErasedBrand<T>(
+  thread: Thread,
+  run: () => Promise<T>,
+): Promise<T> {
+  const sql = localSuperuser();
+  const saved = await sql.begin(async (tx) => {
+    await tx`set local session_replication_role = replica`;
+    const [row] = await tx<{ profile: string }[]>`
+      select row_to_json(p)::text as profile
+        from profiles.advertiser_profiles p where p.account_id = ${thread.brand.accountId}`;
+    if (row === undefined) throw new Error("no brand profile to erase");
+    await tx`delete from profiles.advertiser_profiles where account_id = ${thread.brand.accountId}`;
+    return row.profile;
+  });
+  try {
+    return await run();
+  } finally {
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      // the columns the base writes itself (generated ones) come back by themselves
+      const [cols] = await tx<{ list: string }[]>`
+        select string_agg(quote_ident(attname), ', ' order by attnum) as list
+          from pg_catalog.pg_attribute
+         where attrelid = 'profiles.advertiser_profiles'::regclass
+           and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a'`;
+      await tx.unsafe(
+        `insert into profiles.advertiser_profiles (${cols?.list ?? ""})
+         select ${cols?.list ?? ""}
+           from json_populate_record(null::profiles.advertiser_profiles, ($1::text)::json)`,
+        [saved],
+      );
+    });
+  }
+}
+
+/** The answer of a send, with the one value that binds the conversation (the token) left out. */
+function shapeOf(response: LightMyRequestResponse): unknown {
+  return {
+    status: response.statusCode,
+    issues: issues(response).map((i) =>
+      i.path === "warningToken" ? { path: i.path } : i,
+    ),
+  };
+}
+
+describe("L4J-T0 the contact check runs on a thread without a brand context (L4HS-9; 12 RG42, RG47; 18 T14)", () => {
+  it("detects the number of a member whose brand is erased, and exempts neither its domain nor its name any more", async () => {
+    const thread = await newThread();
+    await withErasedBrand(thread, async () => {
+      const body = bodyWithNumber();
+      const { start, end } = rangeOf(body);
+      const warned = await sendOf(thread.creator, thread, "common", body);
+      expect(warned.statusCode, warned.body).toBe(409);
+      expect(issues(warned)).toContainEqual({
+        path: "detections.0",
+        issue: `phone:${start}:${end}`,
+      });
+      const own = await sendOf(
+        thread.creator,
+        thread,
+        "common",
+        `${line()}, voir https://www.${thread.brandDomain}/produit`,
+      );
+      expect(own.statusCode, own.body).toBe(409);
+      expect((await writtenIn(thread)).messages).toBe(0);
+    });
+  });
+
+  it("serves a thread of another member and an unknown thread the same answer, with and without a contact detail", async () => {
+    const thread = await newThread();
+    const stranger = await kit.fx.newMember("creator");
+    const unknown: Thread = { ...thread, conversation: randomUUID() };
+    const dirty = bodyWithNumber();
+    const clean = `${line()}, bonne journée à vous`;
+    for (const body of [dirty, clean]) {
+      const foreign = await sendOf(stranger, thread, "common", body);
+      const absent = await sendOf(stranger, unknown, "common", body);
+      expect(shapeOf(foreign), body).toEqual(shapeOf(absent));
+    }
+    const refused = await sendOf(stranger, thread, "common", clean);
+    expect(refused.statusCode, refused.body).toBe(404);
+    // a token for the foreign thread opens nothing either
+    const token = tokenOf(await sendOf(stranger, thread, "common", dirty));
+    const withToken = await sendOf(stranger, thread, "common", dirty, token);
+    const unknownToken = await sendOf(
+      stranger,
+      unknown,
+      "common",
+      dirty,
+      tokenOf(await sendOf(stranger, unknown, "common", dirty)),
+    );
+    expect(withToken.statusCode, withToken.body).toBe(404);
+    expect(shapeOf(withToken)).toEqual(shapeOf(unknownToken));
+    expect((await writtenIn(thread)).messages).toBe(0);
+  });
+
+  it("never warns an agent on a thread whose brand is erased: the number is detected, flags false and false", async () => {
+    const thread = await newThread();
+    await withErasedBrand(thread, async () => {
+      const body = bodyWithNumber();
+      unloggable.push(body);
+      const id = await sentId(
+        await bo(owner, "POST", `${BO_BASE}/${thread.conversation}/messages`, {
+          channel: "common",
+          body,
+          idempotencyKey: randomUUID(),
+        }),
+      );
+      const { start, end } = rangeOf(body);
+      expect(await detectionsOf(id)).toEqual([
+        {
+          detection_type: "phone",
+          match_start: start,
+          match_end: end,
+          detector_version: "msg-1",
+          warned_before_send: false,
+          sent_despite_warning: false,
+        },
+      ]);
+    });
+  });
+
+  it("logs no text and no token on those paths", async () => {
+    const thread = await newThread();
+    const stranger = await kit.fx.newMember("creator");
+    const body = bodyWithNumber();
+    await withErasedBrand(thread, async () => {
+      tokenOf(await sendOf(thread.creator, thread, "common", body));
+    });
+    tokenOf(await sendOf(stranger, thread, "common", body));
+    tokenOf(
+      await sendOf(
+        stranger,
+        { ...thread, conversation: randomUUID() },
+        "common",
+        body,
+      ),
+    );
+    const logs = kit.fx.logStreams.map((text) => text()).join("");
+    expect(logs.length).toBeGreaterThan(0);
+    for (const text of [...unloggable, body, NUMBER]) {
+      expect(logs, text).not.toContain(text);
+    }
   });
 });

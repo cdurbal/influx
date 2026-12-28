@@ -134,7 +134,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4H-05 (L4H-R1: CA20 1, CA21 1, CA22 2, N3 1, CA23 1, CA24 1, N2 1, CA25 2): the pre-send check and the detections at sending
   // L4H fix-10 (L4HT-7: the 409 of CA20 and of CA22 write no row in any table of messaging, audit, backoffice, leads
   // and matching: cases unchanged, the count of the base's tables replaces the four counts of the thread)
-  "db-tests/l4h-contact-check-routes.test.ts": 10,
+  "db-tests/l4h-contact-check-routes.test.ts": 14,
   // L4H-06 (L4H-R2: CA42 1, CA43 1, CA44 1, refusals 1, CA45 1, reasons 1, logs and 401 1): the reports and the blocks of a party
   // L4H fix-10 (L4HT-13, CA46: after the block of a creator the brand's search and her feed no longer hold her nor the
   // campaign, back with the lift 1)

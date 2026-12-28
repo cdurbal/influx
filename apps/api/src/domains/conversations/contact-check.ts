@@ -9,6 +9,8 @@
 // - The same body with that token: the send goes through the door with the detections, both flags true.
 // - An agent is never warned (17b): its detections go through with both flags false.
 // A detection is a type and a range, never a character of the body (RG46). No text, no token is logged (D60).
+// The detector is never skipped (L4HS-9): a thread with no row of brand context, an erased brand, a direct exchange or
+// a thread the session cannot read, is checked with no exemption, so that those answer alike (T14).
 import {
   CONTACT_WARNING_BODY_PATH,
   CONTACT_WARNING_DETECTION_PATH_PREFIX,
@@ -39,14 +41,17 @@ const brandRowSchema = z.strictObject({
   legal_name: z.string().nullable(),
 });
 
-/** The brand of the thread, as the base holds it; null when the thread is not the session's to see. */
+/**
+ * The brand of the thread, as the base holds it; undefined when it gives no row (erased brand, no brand on the
+ * thread, or a thread the session does not see: the base does not say which, nor does this).
+ */
 async function brandOf(
   tx: Transaction,
   conversationId: string,
-): Promise<MessageBrandContext | null> {
+): Promise<MessageBrandContext | undefined> {
   const row = await callMessageBrandContext(tx, conversationId);
   if (row === null) {
-    return null;
+    return undefined;
   }
   const parsed = brandRowSchema.parse(row);
   return {
@@ -69,11 +74,10 @@ async function findingsOf(
   if (trimmed.length < 1 || trimmed.length > MAX_BODY_CHARACTERS) {
     return [];
   }
+  // No row of brand context: the detector runs with no domain and no name exempted, never skipped (L4HS-9). A thread
+  // the session does not see is checked as any other, so that nothing tells it from an unknown one (T14); the door
+  // of the send refuses it as it always did.
   const brand = await brandOf(tx, conversationId);
-  if (brand === null) {
-    // a thread the session does not see: the door of the send refuses it as it always did, 404 before any warning
-    return [];
-  }
   // The detector reads the trimmed body, the one the door bounds (L4HT-4): a megabyte of blanks around it costs
   // nothing more. Its ranges are moved by the leading blanks, so that they stay ranges of the body as received.
   const lead = body.length - body.trimStart().length;

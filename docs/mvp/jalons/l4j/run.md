@@ -1,7 +1,7 @@
 # Exécution du jalon L4J
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Dette L4HS-9 : détecteur sans exemption plutôt que sauté ; un fil illisible reste indiscernable d'un fil inconnu |
+| 01 | 01.md | commit | sonnet | high | dev-react-node | fait | Detector never skipped without brand row; unreadable thread = unknown thread (T14); L4J-T0 4 cases |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | P12 (RG148, RG152), responsable et file, portes élargies, règle des montants, RG163 face à L4H, récapitulatif |
 | F | F.md | fondateur | — | — | — | à faire | Questions de A §9 ; « aucune » : ignoré |
 | 02 | 02.md | commit | opus | xhigh | expert-database | à faire | open_direct() : un membre, aucune MER ni affaire ; objet hors registre et e-mails ; file sans commercial ; I-4 |
