@@ -1,0 +1,19 @@
+# Exécution du jalon L4J
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Dette L4HS-9 : détecteur sans exemption plutôt que sauté ; un fil illisible reste indiscernable d'un fil inconnu |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P12 (RG148, RG152), responsable et file, portes élargies, règle des montants, RG163 face à L4H, récapitulatif |
+| F | F.md | fondateur | — | — | — | à faire | Questions de A §9 ; « aucune » : ignoré |
+| 02 | 02.md | commit | opus | xhigh | expert-database | à faire | open_direct() : un membre, aucune MER ni affaire ; objet hors registre et e-mails ; file sans commercial ; I-4 |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | Portes ouvertes à l'échange direct en règle d'aparté ; liste sans texte, recherche sur l'objet ; I-4 |
+| 04 | 04.md | commit | opus | xhigh | expert-database | à faire | private_amount_source() rend un rôle ou rien ; corpus partagé TS et SQL ; overridden sans montant ; I-4 |
+| 05 | 05.md | commit | opus | high | expert-database | à faire | Récapitulatif append-only, accord de son seul rôle, un recap.agreed ; aucun montant ni lien billing ; I-4 |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Écrire à INFLUXX, ouverture depuis la fiche, file ; e-mail nommant INFLUXX, jamais l'objet |
+| 07 | 07.md | commit | opus | high | dev-react-node | à faire | 409 amount_warning nommant la partie ; réponses membres identiques octet pour octet ; récapitulatif |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Geste, ligne Hors campagne, fil direct, carte et « Je suis d'accord » ; mention RG161 ; aucun montant |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | Lignes directes sans texte, file, « Écrire à ce membre » ; aucun geste de pause |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Dialogue de récapitulatif, alerte « Modifier » ou « Envoyer quand même », limite RG166 dite |
+| 11 | 11.md | commit | sonnet | high | testeur | à faire | L4J-E1 à E3, budget 15 s |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
