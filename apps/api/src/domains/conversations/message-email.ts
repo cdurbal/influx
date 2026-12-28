@@ -57,7 +57,11 @@ export type MessageNotificationFacts = {
   campaignTitle: string | null;
   /** The brand's internal reference: read, never written (RG91: nothing else than the five items). */
   campaignReference: string | null;
-  introductionReference: string;
+  /**
+   * The introduction's reference; null for a direct exchange with INFLUXX (L4J, 0445: it has no introduction, no
+   * campaign and a private channel only), which is then written in INFLUXX's name alone.
+   */
+  introductionReference: string | null;
   pendingCount: number;
 };
 
@@ -71,6 +75,11 @@ export type MessageEmailInput = {
   reference: string;
   pending: number;
   link: string;
+  /**
+   * A direct exchange with INFLUXX (L4J, 12 RG150): written in INFLUXX's name alone: no author (not even an agent's
+   * first name), no reference, no campaign and never the subject, which the base does not even return here.
+   */
+  direct: boolean;
 };
 
 /** The language of the text: the recipient's, en by default. */
@@ -136,11 +145,17 @@ export function messageEmailInputOf(
   if (facts.stage !== "immediate" && facts.stage !== "reminder") {
     return { errorCode: "message_notification_stage_unknown" };
   }
-  const name = present(facts.authorName);
+  // A direct exchange has no introduction: its private line alone carries neither a reference nor a campaign
+  const direct =
+    channel !== "common" &&
+    present(facts.introductionReference) === null &&
+    present(facts.campaignTitle) === null &&
+    present(facts.campaignReference) === null;
+  const name = direct ? "INFLUXX" : present(facts.authorName);
   if (name === null) {
     return { errorCode: "message_author_missing" };
   }
-  const reference = present(facts.introductionReference);
+  const reference = direct ? "" : present(facts.introductionReference);
   if (reference === null) {
     return { errorCode: "introduction_reference_missing" };
   }
@@ -159,11 +174,13 @@ export function messageEmailInputOf(
       code,
       stage: facts.stage,
       // RG5: an agent is written "First name — INFLUXX", the suffix never stored
-      author: facts.authorRole === "agent" ? `${name} — INFLUXX` : name,
-      campaign: present(facts.campaignTitle),
+      author:
+        !direct && facts.authorRole === "agent" ? `${name} — INFLUXX` : name,
+      campaign: direct ? null : present(facts.campaignTitle),
       reference,
       pending: Math.max(1, facts.pendingCount),
       link,
+      direct,
     },
   };
 }
@@ -172,6 +189,9 @@ export function renderMessageEmail(input: MessageEmailInput): RenderedEmail {
   const { locale } = input;
   const texts: Texts = MESSAGES[locale].email.message;
   const space = input.code === "message.notification" ? "common" : "private";
+  if (input.direct) {
+    return renderDirectEmail(input, texts);
+  }
   const group = texts[space];
   const section =
     input.stage === "immediate"
@@ -203,5 +223,35 @@ export function renderMessageEmail(input: MessageEmailInput): RenderedEmail {
       lead: space === "common" ? texts.linkLead : texts.linkLeadPrivate,
       url: input.link,
     },
+  );
+}
+
+/** The e-mail of a direct exchange: INFLUXX alone is named, no reference, no campaign, no subject, no text. */
+function renderDirectEmail(
+  input: MessageEmailInput,
+  texts: Texts,
+): RenderedEmail {
+  const { locale } = input;
+  const section =
+    input.stage === "immediate"
+      ? texts.direct.immediate
+      : input.pending === 1
+        ? texts.direct.reminderOne
+        : texts.direct.reminderMany;
+  const values = { count: String(input.pending) };
+  const text = (template: string): string =>
+    format(template, values, locale, DEFAULT_EMAIL_TIME_ZONE);
+  return assemble(
+    locale,
+    section,
+    values,
+    [
+      text(section.intro),
+      texts.noText,
+      texts.direct.supervision,
+      texts.noReply,
+    ],
+    texts.why,
+    { lead: texts.linkLeadPrivate, url: input.link },
   );
 }

@@ -26,6 +26,9 @@ function summary(
   return {
     conversationId: ID,
     introductionId: "11111111-2d0b-4a52-9c5e-0d3b8f7a1b22",
+    kind: "introduction",
+    subject: null,
+    dormant: null,
     reference: "MER-0042",
     campaignId: "22222222-2d0b-4a52-9c5e-0d3b8f7a1b22",
     campaignTitle: "Lancement été",

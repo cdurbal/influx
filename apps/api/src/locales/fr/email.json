@@ -777,6 +777,27 @@
           "intro": "Vous avez {count} messages privés non lus à propos de la campagne {campaign}, le dernier de {author}.",
           "introNoCampaign": "Vous avez {count} messages privés non lus, le dernier de {author}."
         }
+      },
+      "direct": {
+        "supervision": "Rappel : cet échange avec INFLUXX est suivi par les agents INFLUXX et peut être lu par un autre agent INFLUXX dans les cas prévus, chaque lecture étant enregistrée.",
+        "immediate": {
+          "subject": "INFLUXX vous a répondu",
+          "preheader": "Un nouveau message vous attend dans votre espace INFLUXX.",
+          "title": "INFLUXX vous a répondu",
+          "intro": "INFLUXX vous a écrit dans votre échange avec INFLUXX."
+        },
+        "reminderOne": {
+          "subject": "Rappel : 1 message d'INFLUXX en attente",
+          "preheader": "Un message d'INFLUXX attend toujours votre lecture.",
+          "title": "Un message d'INFLUXX attend votre lecture",
+          "intro": "Vous avez 1 message non lu d'INFLUXX dans votre échange avec INFLUXX."
+        },
+        "reminderMany": {
+          "subject": "Rappel : {count} messages d'INFLUXX en attente",
+          "preheader": "Des messages d'INFLUXX attendent toujours votre lecture.",
+          "title": "Des messages d'INFLUXX attendent votre lecture",
+          "intro": "Vous avez {count} messages non lus d'INFLUXX dans votre échange avec INFLUXX."
+        }
       }
     },
     "transactional": {

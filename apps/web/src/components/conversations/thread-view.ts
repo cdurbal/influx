@@ -564,6 +564,8 @@ export function encartOf(
       };
     case "message_not_allowed":
       return { kind: "left", key: "left", values: {}, toPrivate: false };
+    // L4J: the common channel of a direct exchange is never written to; its own screen is a later line's
+    case "direct_channel_forbidden":
     case "conversation_not_writable":
       if (frame.state === "closed") {
         // Nothing can be written after a closure: the last activity is its date when the message itself is not held.

@@ -8,7 +8,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | direct exchange served in the member's aparté only; subject to member and agents only; no pause, demande_traitee closure, no block, no review queue |
 | 04 | 04.md | commit | opus | xhigh | expert-database | fait | source = un role ou rien, agent participant seul ; regle amt-1 unique TS/SQL sur corpus partage ; passage outre ecrit sans montant (registre, AL78 admin) |
 | 05 | 05.md | commit | opus | high | expert-database | fait | recaps append-only, no amount (amt-1); a party agrees in its own role on the recap in force, thread open or active; recap.agreed once; thread and deal untouched |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Écrire à INFLUXX, ouverture depuis la fiche, file ; e-mail nommant INFLUXX, jamais l'objet |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Direct exchange routes+queue: single 404, subject never in e-mail/logs, aparté answers, 5 openings/h per account, exclusive take; no amount, no rate |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | 409 amount_warning nommant la partie ; réponses membres identiques octet pour octet ; récapitulatif |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Geste, ligne Hors campagne, fil direct, carte et « Je suis d'accord » ; mention RG161 ; aucun montant |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | Lignes directes sans texte, file, « Écrire à ce membre » ; aucun geste de pause |

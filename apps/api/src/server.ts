@@ -33,6 +33,7 @@ import { registerVerificationBadgesRoutes } from "./domains/backoffice/verificat
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
 import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
 import { registerAgentDocumentRoutes } from "./domains/backoffice/conversation-documents-routes.ts";
+import { registerDirectExchangeRoutes } from "./domains/backoffice/direct-exchange-routes.ts";
 import { registerDocumentsQueueRoutes } from "./domains/backoffice/documents-queue-routes.ts";
 import { registerConversationLogRoutes } from "./domains/backoffice/conversation-log-routes.ts";
 import { registerVerificationRegistryRoutes } from "./domains/backoffice/verification-registry-routes.ts";
@@ -812,6 +813,11 @@ export function buildServer(
 
   // The agent's conversations: list, frame, activity, the logged read of one channel, sending (L4G 05).
   registerAgentConversationRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+  });
+  // The direct exchange with INFLUXX for an agent and queue 16, « Messages sans commercial » (L4J 06).
+  registerDirectExchangeRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
   });

@@ -58,6 +58,8 @@ function frameOf(over: Partial<ConversationFrame> = {}): ConversationFrame {
   return conversationFrameSchema.parse({
     conversationId: ID(1),
     introductionId: ID(2),
+    kind: "introduction",
+    subject: null,
     reference: "MER-2026-000123",
     campaignTitle: "Rentrée beauté 2026",
     revealedAt: "2026-03-12T13:03:00.000Z",

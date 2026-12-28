@@ -22,6 +22,7 @@ import { z } from "./zod.ts";
 import {
   CONVERSATION_STATES,
   MESSAGE_PAGE_MAX,
+  conversationKindSchema,
   messageChannelSchema,
 } from "./conversations.ts";
 
@@ -74,6 +75,15 @@ export const AGENT_CONVERSATION_CONFLICT_ISSUES = [
   "state_changed",
   "reopen_forbidden",
   "already_participant",
+  // L4J (0447): the direct exchange doors. `already_taken` the loser of a concurrent take, `entry_closed` a take of an
+  // exchange no longer waiting, `account_not_active` an opening for an account the member no longer holds,
+  // `direct_exchange_open` a reopening while the member has another not closed, `direct_exchange_retry` the winner of a
+  // concurrent opening closed before it could be read back
+  "already_taken",
+  "entry_closed",
+  "account_not_active",
+  "direct_exchange_open",
+  "direct_exchange_retry",
 ] as const;
 export type AgentConversationConflictIssue =
   (typeof AGENT_CONVERSATION_CONFLICT_ISSUES)[number];
@@ -124,7 +134,13 @@ const lastMessageSchema = z.strictObject({
 
 export const agentConversationSummarySchema = z.strictObject({
   conversationId: z.uuid(),
-  introductionId: z.uuid(),
+  // null for a direct exchange (no introduction)
+  introductionId: z.uuid().nullable(),
+  kind: conversationKindSchema,
+  // the member's own subject of a direct exchange, plain text, null for an introduction
+  subject: z.string().nullable(),
+  // a direct exchange without a word of the member for the dormancy delay (AL77), null for an introduction
+  dormant: z.boolean().nullable(),
   reference: z.string().nullable(),
   campaignId: z.uuid().nullable(),
   campaignTitle: z.string().nullable(),
@@ -154,7 +170,9 @@ export type AgentConversationListResponse = z.infer<
 /** The frame of a thread for any agent: not logged, no message, a fresh read session (modele §2). */
 export const agentConversationFrameSchema = z.strictObject({
   conversationId: z.uuid(),
-  introductionId: z.uuid(),
+  introductionId: z.uuid().nullable(),
+  kind: conversationKindSchema,
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaignId: z.uuid().nullable(),
   campaignTitle: z.string().nullable(),
@@ -377,3 +395,88 @@ export const readRankingResponseSchema = z.strictObject({
   consultationLogged: z.literal(true),
 });
 export type ReadRankingResponse = z.infer<typeof readRankingResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// L4J: the direct exchange with INFLUXX (docs/mvp/12 RG147 to RG150; 15 file 16; 18 T5, T14, T15; jalons/l4j/modele.md §8)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** The queue 16 of the backoffice: « Messages sans commercial » (15 file 16). */
+export const DIRECT_QUEUE = 16;
+
+/** POST /v1/bo/accounts/:id/direct-exchange: an agent opens, for an active member account, with a subject. */
+export const openDirectFromAccountBodySchema = z.strictObject({
+  subject: z.string().max(400),
+});
+export type OpenDirectFromAccountPayload = z.infer<
+  typeof openDirectFromAccountBodySchema
+>;
+
+export const accountParamsSchema = z.strictObject({ id: z.uuid() });
+export type AccountParams = z.infer<typeof accountParamsSchema>;
+
+/** 201 when born, 200 when the exchange not closed of the account is returned (nothing written). */
+export const openDirectFromAccountResponseSchema = z.strictObject({
+  conversationId: z.uuid(),
+  created: z.boolean(),
+});
+export type OpenDirectFromAccountResponse = z.infer<
+  typeof openDirectFromAccountResponseSchema
+>;
+
+/** One entry of queue 16: a direct exchange nobody owns (or whose owner left), with its delays. */
+export const directQueueRowSchema = z.strictObject({
+  conversationId: z.uuid(),
+  memberAccountId: z.uuid(),
+  memberRole: z.enum(["advertiser", "creator"]),
+  // the member's own words, served as plain text (bidirectional controls removed)
+  subject: z.string().nullable(),
+  state: z.enum(CONVERSATION_STATES),
+  openedAt: instantSchema,
+  previousOwnerAgentId: z.uuid().nullable(),
+  awaitingReply: z.boolean(),
+  waitingSince: instantSchema.nullable(),
+  claimDueAt: instantSchema.nullable(),
+  lastMessageAt: instantSchema.nullable(),
+  dormant: z.boolean(),
+});
+export type DirectQueueRow = z.infer<typeof directQueueRowSchema>;
+
+/** The counters of the queue (15 file 16): a counter of an inactive alert definition is null. */
+export const directQueueCountersSchema = z.strictObject({
+  queue: z.literal(DIRECT_QUEUE),
+  pending: z.number().int().min(0),
+  oldestWaitingSince: instantSchema.nullable(),
+  awaitingReply: z.number().int().min(0),
+  // null while the alert definition (AL1) is inactive
+  neverClaimed: z.number().int().min(0).nullable(),
+  neverClaimedSince: instantSchema.nullable(),
+  // null while the alert definition (AL77) is inactive
+  dormant: z.number().int().min(0).nullable(),
+  policy: z.strictObject({
+    claimTargetMinutes: z.number().int().nullable(),
+    decisionMinutes: z.number().int().nullable(),
+  }),
+});
+export type DirectQueueCounters = z.infer<typeof directQueueCountersSchema>;
+
+/** GET /v1/bo/direct-queue, 200. */
+export const directQueueResponseSchema = z.strictObject({
+  asOf: instantSchema,
+  counters: directQueueCountersSchema,
+  items: z.array(directQueueRowSchema),
+});
+export type DirectQueueResponse = z.infer<typeof directQueueResponseSchema>;
+
+export const directQueueParamsSchema = z.strictObject({
+  conversationId: z.uuid(),
+});
+export type DirectQueueParams = z.infer<typeof directQueueParamsSchema>;
+
+/** POST /v1/bo/direct-queue/:conversationId/take, 200: the caller owns the exchange (exclusive; the loser reads a 409). */
+export const takeDirectExchangeResponseSchema = z.strictObject({
+  conversationId: z.uuid(),
+  ownerAssignedAt: instantSchema,
+});
+export type TakeDirectExchangeResponse = z.infer<
+  typeof takeDirectExchangeResponseSchema
+>;

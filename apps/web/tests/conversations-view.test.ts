@@ -37,6 +37,8 @@ function list(
     conversations: rows.map((row) => ({
       conversationId: row.id,
       introductionId: row.id,
+      kind: "introduction",
+      subject: null,
       reference: `MER-2026-${row.id.slice(0, 6)}`,
       campaignTitle: "Rentrée beauté 2026",
       otherPartyName: "Maison Alpha",

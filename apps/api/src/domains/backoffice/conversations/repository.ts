@@ -12,7 +12,11 @@ import { ISO_UTC } from "../sql-formats.ts";
 
 export type AgentConversationRow = {
   conversation_id: string;
-  introduction_id: string;
+  // null for a direct exchange (0449)
+  introduction_id: string | null;
+  conversation_kind: string;
+  subject: string | null;
+  dormant: boolean | null;
   reference: string | null;
   campaign_id: string | null;
   campaign_title: string | null;
@@ -57,7 +61,8 @@ export async function callListAgentConversations(
                c.last_message_author, c.last_message_agent_first_name,
                c.unread_advertiser_private, c.unread_common, c.unread_creator_private,
                c.awaiting_reply,
-               to_char(c.awaiting_since at time zone 'UTC', ${ISO_UTC}::text) as awaiting_since
+               to_char(c.awaiting_since at time zone 'UTC', ${ISO_UTC}::text) as awaiting_since,
+               c.conversation_kind::text as conversation_kind, c.subject, c.dormant
           from messaging.list_agent_conversations(
                  ${args.query}::text, ${args.awaitingReply}::boolean,
                  ${activityAt}::timestamptz, ${conversationId}::uuid) c`,
@@ -67,7 +72,9 @@ export async function callListAgentConversations(
 
 export type AgentFrameRow = {
   conversation_id: string;
-  introduction_id: string;
+  introduction_id: string | null;
+  conversation_kind: string;
+  subject: string | null;
   reference: string | null;
   campaign_id: string | null;
   campaign_title: string | null;
@@ -104,7 +111,8 @@ export async function callReadAgentConversation(
                to_char(f.last_activity_at at time zone 'UTC', ${ISO_UTC}::text) as last_activity_at,
                f.is_participant, f.read_reason_required,
                f.read_session_id::text as read_session_id,
-               f.write_refusal
+               f.write_refusal,
+               f.conversation_kind::text as conversation_kind, f.subject
           from messaging.read_agent_conversation(${conversationId}::uuid) f`,
   );
   return rows[0] ?? null;

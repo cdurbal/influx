@@ -777,6 +777,27 @@
           "intro": "You have {count} unread private messages about the campaign {campaign}, the latest from {author}.",
           "introNoCampaign": "You have {count} unread private messages, the latest from {author}."
         }
+      },
+      "direct": {
+        "supervision": "Reminder: this exchange with INFLUXX is followed by INFLUXX agents and may be read by another INFLUXX agent in the cases provided for, each read being recorded.",
+        "immediate": {
+          "subject": "INFLUXX answered you",
+          "preheader": "A new message is waiting in your INFLUXX space.",
+          "title": "INFLUXX answered you",
+          "intro": "INFLUXX wrote to you in your exchange with INFLUXX."
+        },
+        "reminderOne": {
+          "subject": "Reminder: 1 message from INFLUXX waiting",
+          "preheader": "A message from INFLUXX is still waiting to be read.",
+          "title": "A message from INFLUXX is waiting to be read",
+          "intro": "You have 1 unread message from INFLUXX in your exchange with INFLUXX."
+        },
+        "reminderMany": {
+          "subject": "Reminder: {count} messages from INFLUXX waiting",
+          "preheader": "Messages from INFLUXX are still waiting to be read.",
+          "title": "Messages from INFLUXX are waiting to be read",
+          "intro": "You have {count} unread messages from INFLUXX in your exchange with INFLUXX."
+        }
       }
     },
     "transactional": {

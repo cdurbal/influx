@@ -102,6 +102,13 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "PUT /v1/me/shortlists/:id/items/:alias": SHORTLIST_WRITE_ADDRESS_RATE,
   "DELETE /v1/me/shortlists/:id/items/:alias": SHORTLIST_WRITE_ADDRESS_RATE,
   "PUT /v1/me/shortlists/:id/items/:alias/note": SHORTLIST_WRITE_ADDRESS_RATE,
+  // L4J 06 (l4j/modele.md §8; 18 T15): the member's direct exchange with INFLUXX, a read and an opening (5 an hour per
+  // account in the process, in conversations/member-routes.ts) and the agent's three doors of the queue 16
+  "GET /v1/me/conversations/direct": 60,
+  "POST /v1/me/conversations/direct": 10,
+  "POST /v1/bo/accounts/:id/direct-exchange": 30,
+  "GET /v1/bo/direct-queue": 60,
+  "POST /v1/bo/direct-queue/:conversationId/take": 30,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

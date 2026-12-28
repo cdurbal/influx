@@ -152,6 +152,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // AL77 1, two openings at once 1, two takes at once 1): the direct exchange and queue 16, 0447
   "db-tests/l4j-direct-exchange.test.ts": 13,
   "db-tests/l4j-direct-doors.test.ts": 17,
+  // L4J-06 (L4J-T5: the member opens and reads his exchange, the subject judged, 5 an hour, T14, the agent opens, the queue, the take)
+  "db-tests/l4j-direct-routes.test.ts": 12,
   // L4J-04 (L4J-T3: corpus in base 1, pattern and rights 1, 800 generated texts 1, CA90 source 1, RG162
   // channels 1, said in common 1, own aparté only 1, direct exchange 1, refusals 1, members and no
   // footprint 1, CA90 override 1, nothing recorded 1, catalogue 1): the amount confided in private, 0450

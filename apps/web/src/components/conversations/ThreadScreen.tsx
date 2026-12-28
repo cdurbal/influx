@@ -320,7 +320,10 @@ function Thread({
       <p data-thread-parties="">{t("header.withOther", { other })}</p>
       <p data-thread-agent="">{t("header.followedBy", { agents })}</p>
       <p data-thread-revealed="">
-        {t("header.opened", { moment: words.moment(frame.revealedAt) })}
+        {/* a direct exchange with INFLUXX has no revelation (L4J): its own screen is a later line's */}
+        {frame.revealedAt === null
+          ? null
+          : t("header.opened", { moment: words.moment(frame.revealedAt) })}
       </p>
     </div>
   );
@@ -370,7 +373,7 @@ function Thread({
       />
       <PartySheet
         id={SHEET_ID}
-        introductionId={frame.introductionId}
+        introductionId={frame.introductionId ?? ""}
         otherName={frame.otherPartyName}
         open={sheetOpen}
         documents={

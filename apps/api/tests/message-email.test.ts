@@ -296,6 +296,62 @@ describe("L4F-R2: the e-mail of a message says who, which campaign, the referenc
   });
 });
 
+describe("L4J-06: the e-mail of a direct exchange names INFLUXX alone, never the subject, an author, a reference nor a campaign", () => {
+  /** What the base returns for a direct exchange (0445): an agent's first name, no reference, no campaign. */
+  const direct = (overrides: Partial<MessageNotificationFacts> = {}) =>
+    privateFacts({
+      introductionReference: null,
+      campaignTitle: null,
+      campaignReference: null,
+      authorName: "Camille",
+      ...overrides,
+    });
+  /** What a member typed as the subject of his exchange: no fact the e-mail reads may ever hold it. */
+  const SUBJECT = "Facturation de ma campagne Routine";
+
+  it("is written in INFLUXX's name in each language, at each stage, with the aparté's own link and no first name", () => {
+    const fr = render(direct({ locale: "fr" }));
+    expect(fr.input.direct).toBe(true);
+    expect(fr.email.subject).toBe("INFLUXX vous a répondu");
+    expect(fr.email.text).toContain("INFLUXX vous a écrit");
+    expect(fr.email.text).toContain(
+      `${SITE}/fr/mises-en-relation/conversations/${CONVERSATION}/prive`,
+    );
+    const en = render(
+      direct({ locale: "en", channel: "creator_private", stage: "reminder" }),
+    );
+    expect(en.email.subject).toBe("Reminder: 1 message from INFLUXX waiting");
+    const many = render(
+      direct({ locale: "fr", stage: "reminder", pendingCount: 3 }),
+    );
+    expect(many.email.subject).toBe("Rappel : 3 messages d'INFLUXX en attente");
+    for (const email of [fr.email, en.email, many.email]) {
+      const whole = `${email.subject}\n${email.text}\n${email.html}`;
+      expect(whole).not.toContain("Camille");
+      expect(whole).not.toContain(REFERENCE);
+      expect(whole).not.toContain("campagne Routine");
+      expect(whole).not.toMatch(FORBIDDEN);
+      expect(whole).not.toMatch(AMOUNT);
+    }
+  });
+
+  it("never carries the subject, whatever else the facts hold, and a missing reference of an introduction stays a failure", () => {
+    // the subject is not a fact of the context; were an author name to hold it, a direct exchange does not write it
+    const email = render(direct({ authorName: SUBJECT })).email;
+    expect(`${email.subject}\n${email.text}\n${email.html}`).not.toContain(
+      SUBJECT,
+    );
+    // a campaign without a reference is no direct exchange: the failure stays
+    expect(
+      messageEmailInputOf(direct({ campaignTitle: "Routine hiver" }), SITE),
+    ).toEqual({ errorCode: "introduction_reference_missing" });
+    // the common thread never is one either
+    expect(
+      messageEmailInputOf(facts({ introductionReference: null }), SITE),
+    ).toEqual({ errorCode: "introduction_reference_missing" });
+  });
+});
+
 // the connector ----------------------------------------------------------------------------------
 
 let double: BrevoDouble;

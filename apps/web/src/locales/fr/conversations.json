@@ -199,6 +199,7 @@
       "refused": {
         "conversation_paused": "La conversation est en pause : vous ne pouvez pas y écrire pour le moment. Votre texte est gardé.",
         "pair_blocked": "L'écriture est fermée dans cette conversation. Votre texte est gardé.",
+        "direct_exchange_retry": "Une demande est en cours pour ouvrir cet échange : patientez un instant, puis réessayez. Votre texte est gardé.",
         "conversation_not_writable": "Vous ne pouvez pas écrire dans cette conversation pour le moment. Votre texte est gardé.",
         "account_suspended": "Votre compte est suspendu : vous ne pouvez pas écrire pour le moment. Votre texte est gardé.",
         "notice_required": "Lisez d'abord l'information sur le suivi de la conversation, puis envoyez votre message. Votre texte est gardé.",

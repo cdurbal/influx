@@ -116,6 +116,9 @@ const SESSION_ROUTES: readonly string[] = [
   // L4F 03: the conversations of a member, polled, read-marked and written to
   "GET /v1/me/conversations",
   "GET /v1/me/conversations/:id",
+  // L4J 06: the member's direct exchange with INFLUXX, read and opened
+  "GET /v1/me/conversations/direct",
+  "POST /v1/me/conversations/direct",
   "GET /v1/me/conversations/:id/messages",
   "PUT /v1/me/conversations/:id/read",
   "POST /v1/me/conversations/:id/messages",
@@ -306,6 +309,10 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/bo/conversations/:id/documents",
   "GET /v1/bo/documents/:documentId/image",
   "GET /v1/bo/documents",
+  // L4J 06: the direct exchange opened from an account, queue 16 and its take
+  "POST /v1/bo/accounts/:id/direct-exchange",
+  "GET /v1/bo/direct-queue",
+  "POST /v1/bo/direct-queue/:conversationId/take",
   "POST /v1/bo/documents/:documentId/claim",
   "POST /v1/bo/documents/:documentId/release",
   "POST /v1/bo/documents/:documentId/decision",

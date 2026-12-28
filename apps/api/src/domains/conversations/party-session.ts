@@ -14,6 +14,7 @@ import {
   MESSAGE_BODY_INVALID_ISSUE,
   NOTICE_VERSION_NOT_IN_FORCE_ISSUE,
   PAGE_KEY_INVALID_ISSUE,
+  SUBJECT_INVALID_ISSUE,
   REASON_INVALID_ISSUE,
   REPORT_OWN_MESSAGE_ISSUE,
   type ConversationConflictIssue,
@@ -44,7 +45,15 @@ const SAFETY_CONFLICT_DETAILS: ReadonlySet<string> =
   new Set<SafetyConflictIssue>(["already_blocked", "not_blocked"]);
 
 export type Gesture =
-  "read" | "send" | "acknowledge" | "report" | "block" | "lift";
+  | "read"
+  | "send"
+  | "acknowledge"
+  | "report"
+  | "block"
+  | "lift"
+  // L4J: « Écrire à INFLUXX » (open_direct) and the read of the member's own direct exchange
+  | "open_direct"
+  | "direct";
 
 /** The field a reason the base refuses is reported on. */
 const REASON_PATH: Readonly<Partial<Record<Gesture, string>>> = {
@@ -84,6 +93,10 @@ function refusalOf(
     outcome: detail,
     forbiddenChannel: false,
   });
+  if (state === "40001" && detail === "direct_exchange_retry") {
+    // the exchange a concurrent opening won was closed before it could be read back: the caller opens again
+    return conflict("direct_exchange_retry");
+  }
   if (state === "42501") {
     if (detail === "channel_forbidden") {
       return notFound(true);
@@ -119,6 +132,10 @@ function refusalOf(
   if (state === "23514" && gesture === "report" && detail === "report_limit") {
     return conflict("report_limit");
   }
+  if (state === "55000" && detail === "account_not_active") {
+    // L4J: a member whose account is not active is no member of a direct exchange: the one 404
+    return notFound(false);
+  }
   if (state === "55000" && CONFLICT_DETAILS.has(detail)) {
     return conflict(detail as ConversationConflictIssue);
   }
@@ -134,6 +151,11 @@ function refusalOf(
     switch (detail) {
       case "channel_required":
         return invalid("channel", detail);
+      case "subject_invalid":
+        // L4J (12 RG148): the subject, once trimmed, is 3 to 80 characters; the base judges it
+        return gesture === "open_direct"
+          ? invalid("subject", SUBJECT_INVALID_ISSUE)
+          : null;
       case "body_invalid":
         return invalid("body", MESSAGE_BODY_INVALID_ISSUE);
       case "idempotency_key_required":

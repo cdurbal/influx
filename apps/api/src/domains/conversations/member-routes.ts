@@ -2,6 +2,10 @@
 // RG129, RG133; 03 C(18); 18 T14, T16; D45 to D48, D78; archives/jalons/l4f/modele.md §1, §2, §3, §7). Web surface
 // only, member session required, both roles:
 // - GET  /v1/me/conversations                      its conversations, 30 a page (`before`: the key given);
+// - GET  /v1/me/conversations/direct               {conversationId | null}: its exchange with INFLUXX not closed (L4J);
+// - POST /v1/me/conversations/direct               {subject}: « Écrire à INFLUXX », 201 born, 200 the exchange returned
+//                                                  (nothing written); 5 an hour per account, 3 to 80 characters of
+//                                                  subject judged by the base (12 RG148 to RG150);
 // - GET  /v1/me/conversations/:id                  the frame of a thread;
 // - GET  /v1/me/conversations/:id/messages         a channel's messages, `channel` mandatory, `after` or `before`;
 // - PUT  /v1/me/conversations/:id/read             {channel, messageId}: the cursor, forward only (204);
@@ -36,6 +40,9 @@ import {
   conversationParamsSchema,
   conversationResponseSchema,
   acknowledgeNoticeBodySchema,
+  directExchangeResponseSchema,
+  openDirectBodySchema,
+  openDirectResponseSchema,
   messagesQuerySchema,
   messagesResponseSchema,
   readCursorBodySchema,
@@ -48,8 +55,11 @@ import {
   type ConversationListResponse,
   type ConversationParams,
   type ConversationResponse,
+  type DirectExchangeResponse,
   type MessagesQuery,
   type MessagesResponse,
+  type OpenDirectPayload,
+  type OpenDirectResponse,
   type ReadCursorPayload,
   type SendMemberMessagePayload,
   type SentMessageResponse,
@@ -59,6 +69,7 @@ import type { FastifyRequest } from "fastify";
 import * as z from "zod";
 import type { ApiDatabase } from "../../db/index.ts";
 import { RetryLaterError } from "../../platform/errors.ts";
+import { HourCounter } from "../../platform/hour-counter.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import { checkMemberBody, createWarningTokens } from "./contact-check.ts";
 import {
@@ -66,7 +77,9 @@ import {
   listConversations,
   markRead,
   MessageRateLimitedError,
+  openMyDirectExchange,
   readConversation,
+  readMyDirectExchange,
   readMessages,
   readSupervisionNotice,
   sendMessage,
@@ -90,7 +103,10 @@ export type ConversationRoutesDependencies = {
 };
 
 export const CONVERSATIONS_ROUTE = "/v1/me/conversations";
+export const DIRECT_EXCHANGE_ROUTE = "/v1/me/conversations/direct";
 export const CONVERSATION_ROUTE = "/v1/me/conversations/:id";
+/** The openings of a direct exchange a member account makes an hour (18 T15), counted in the process. */
+export const DIRECT_OPENINGS_PER_HOUR = 5;
 export const MESSAGES_ROUTE = "/v1/me/conversations/:id/messages";
 export const READ_ROUTE = "/v1/me/conversations/:id/read";
 export const NOTICE_ROUTE = "/v1/me/supervision-notice";
@@ -125,6 +141,59 @@ export function registerConversationRoutes(
       const query = request.query as ConversationListQuery;
       return asParty(request, reply, "read", "before", (tx) =>
         listConversations(tx, query.before),
+      );
+    },
+  );
+
+  const openings = new HourCounter(now);
+
+  app.get(
+    DIRECT_EXCHANGE_ROUTE,
+    { schema: { response: { 200: directExchangeResponseSchema } } },
+    async (request, reply): Promise<DirectExchangeResponse> =>
+      asParty(request, reply, "direct", "before", (tx) =>
+        readMyDirectExchange(tx),
+      ),
+  );
+
+  app.post(
+    DIRECT_EXCHANGE_ROUTE,
+    {
+      schema: {
+        body: openDirectBodySchema,
+        response: {
+          200: openDirectResponseSchema,
+          201: openDirectResponseSchema,
+        },
+      },
+    },
+    async (request, reply): Promise<OpenDirectResponse> => {
+      const body = request.body as OpenDirectPayload;
+      return asParty(
+        request,
+        reply,
+        "open_direct",
+        "id",
+        async (tx, context) => {
+          if (
+            !openings.take(
+              `open_direct:${context.accountId}`,
+              DIRECT_OPENINGS_PER_HOUR,
+            )
+          ) {
+            const seconds = openings.secondsLeft();
+            request.log.info(
+              { outcome: "rate_limited" },
+              "conversations.direct_open",
+            );
+            throw new RetryLaterError("rate_limited", seconds, [
+              { path: RETRY_AFTER_DETAIL_PATH, issue: String(seconds) },
+            ]);
+          }
+          const opened = await openMyDirectExchange(tx, body.subject);
+          void reply.code(opened.created ? 201 : 200);
+          return opened;
+        },
       );
     },
   );

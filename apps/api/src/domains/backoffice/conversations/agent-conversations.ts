@@ -25,6 +25,7 @@ import * as z from "zod";
 import type { Transaction } from "../../../db/index.ts";
 import { ApiError } from "../../../platform/errors.ts";
 import { detectAgentBody } from "../../conversations/contact-check.ts";
+import { plainTextOf } from "../team-selection-queue/plain-text.ts";
 import {
   callListAgentConversations,
   callReadAgentConversation,
@@ -43,6 +44,15 @@ export class AgentMessageRateLimitedError extends Error {
     this.name = "AgentMessageRateLimitedError";
     this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+/** The member's subject served to an agent as plain text (bidirectional controls removed); nothing left, no subject. */
+function plainOrNull(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const plain = plainTextOf(value).trim();
+  return plain === "" ? null : plain;
 }
 
 /** The page key of the list: the last row's (activity instant, conversation id), in base64url. */
@@ -72,7 +82,10 @@ function decodeCursor(cursor: string): {
 
 const summaryRowSchema = z.strictObject({
   conversation_id: z.uuid(),
-  introduction_id: z.uuid(),
+  introduction_id: z.uuid().nullable(),
+  conversation_kind: z.enum(["introduction", "direct"]),
+  subject: z.string().nullable(),
+  dormant: z.boolean().nullable(),
   reference: z.string().nullable(),
   campaign_id: z.uuid().nullable(),
   campaign_title: z.string().nullable(),
@@ -116,6 +129,9 @@ export async function listAgentConversations(
       return {
         conversationId: r.conversation_id,
         introductionId: r.introduction_id,
+        kind: r.conversation_kind,
+        subject: plainOrNull(r.subject),
+        dormant: r.dormant,
         reference: r.reference,
         campaignId: r.campaign_id,
         campaignTitle: r.campaign_title,
@@ -152,7 +168,9 @@ export async function listAgentConversations(
 
 const frameRowSchema = z.strictObject({
   conversation_id: z.uuid(),
-  introduction_id: z.uuid(),
+  introduction_id: z.uuid().nullable(),
+  conversation_kind: z.enum(["introduction", "direct"]),
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaign_id: z.uuid().nullable(),
   campaign_title: z.string().nullable(),
@@ -185,6 +203,8 @@ export async function readAgentConversation(
     conversation: {
       conversationId: f.conversation_id,
       introductionId: f.introduction_id,
+      kind: f.conversation_kind,
+      subject: plainOrNull(f.subject),
       reference: f.reference,
       campaignId: f.campaign_id,
       campaignTitle: f.campaign_title,

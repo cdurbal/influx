@@ -11,7 +11,10 @@ const ISO_UTC = 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"';
 
 export type ConversationRow = {
   conversation_id: string;
-  introduction_id: string;
+  // null for a direct exchange (0448)
+  introduction_id: string | null;
+  conversation_kind: string;
+  subject: string | null;
   reference: string | null;
   campaign_title: string | null;
   other_party_name: string | null;
@@ -34,7 +37,8 @@ export async function callListMyConversations(
                c.reference, c.campaign_title, c.other_party_name,
                c.state::text as state,
                to_char(c.last_activity_at at time zone 'UTC', ${ISO_UTC}::text) as last_activity_at,
-               c.unread_common, c.unread_private
+               c.unread_common, c.unread_private,
+               c.conversation_kind::text as conversation_kind, c.subject
           from messaging.list_my_conversations(
                  ${activityAt}::timestamptz, ${conversationId}::uuid) c`,
   );
@@ -43,10 +47,12 @@ export async function callListMyConversations(
 
 export type FrameRow = {
   conversation_id: string;
-  introduction_id: string;
+  introduction_id: string | null;
+  conversation_kind: string;
+  subject: string | null;
   reference: string | null;
   campaign_title: string | null;
-  revealed_at: string;
+  revealed_at: string | null;
   other_party_name: string | null;
   owner_agent_first_name: string | null;
   agent_first_names: string[];
@@ -77,7 +83,8 @@ export async function callReadMyConversation(
                f.unread_common, f.unread_private,
                f.common_write_refusal, f.private_write_refusal,
                f.other_party_read_message_id::text as other_party_read_message_id,
-               f.notice_required
+               f.notice_required,
+               f.conversation_kind::text as conversation_kind, f.subject
           from messaging.read_my_conversation(${conversationId}::uuid) f`,
   );
   return rows[0] ?? null;
@@ -440,6 +447,24 @@ export async function callOpenMyDocument(
   const rows = await tx.execute<OpenedDocumentRow>(
     sql`select o.object_key, o.byte_size, o.width, o.height
           from messaging.open_my_document(${documentId}::uuid) o`,
+  );
+  return rows[0] ?? null;
+}
+
+export type OpenDirectRow = { conversation_id: string; created: boolean };
+
+/**
+ * messaging.open_direct(subject): the member's exchange with INFLUXX, born or returned (0447 / L4J line 02). The
+ * account is the session's (a member opens for himself only); the base trims and judges the subject, owns the
+ * exchange (the commercial of the latest approved introduction, else the queue) and journals the opening.
+ */
+export async function callOpenDirect(
+  tx: Transaction,
+  subject: string,
+): Promise<OpenDirectRow | null> {
+  const rows = await tx.execute<OpenDirectRow>(
+    sql`select o.conversation_id::text as conversation_id, o.created
+          from messaging.open_direct(${subject}::text, null::uuid) o`,
   );
   return rows[0] ?? null;
 }

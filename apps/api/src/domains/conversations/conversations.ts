@@ -6,13 +6,17 @@ import {
   CONVERSATION_PAGE_SIZE,
   conversationListResponseSchema,
   conversationResponseSchema,
+  directExchangeResponseSchema,
   messagesResponseSchema,
+  openDirectResponseSchema,
   PAGE_KEY_INVALID_ISSUE,
   sentMessageResponseSchema,
   supervisionNoticeResponseSchema,
   type ConversationListResponse,
   type ConversationResponse,
+  type DirectExchangeResponse,
   type MessagesResponse,
+  type OpenDirectResponse,
   type SentMessageResponse,
   type SupervisionNoticeResponse,
   type SystemParams,
@@ -25,6 +29,7 @@ import {
   callAcknowledgeSupervisionNotice,
   callListMyConversations,
   callMarkChannelRead,
+  callOpenDirect,
   callReadChannelMessages,
   callReadMyConversation,
   callReadSupervisionNotice,
@@ -81,7 +86,9 @@ function decodeCursor(cursor: string): {
 
 const summaryRowSchema = z.strictObject({
   conversation_id: z.uuid(),
-  introduction_id: z.uuid(),
+  introduction_id: z.uuid().nullable(),
+  conversation_kind: z.enum(["introduction", "direct"]),
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaign_title: z.string().nullable(),
   other_party_name: z.string().nullable(),
@@ -107,6 +114,8 @@ export async function listConversations(
       return {
         conversationId: parsed.conversation_id,
         introductionId: parsed.introduction_id,
+        kind: parsed.conversation_kind,
+        subject: parsed.subject,
         reference: parsed.reference,
         campaignTitle: parsed.campaign_title,
         otherPartyName: parsed.other_party_name,
@@ -126,10 +135,12 @@ export async function listConversations(
 
 const frameRowSchema = z.strictObject({
   conversation_id: z.uuid(),
-  introduction_id: z.uuid(),
+  introduction_id: z.uuid().nullable(),
+  conversation_kind: z.enum(["introduction", "direct"]),
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaign_title: z.string().nullable(),
-  revealed_at: z.string(),
+  revealed_at: z.string().nullable(),
   other_party_name: z.string().nullable(),
   owner_agent_first_name: z.string().nullable(),
   agent_first_names: z.array(z.string()),
@@ -158,6 +169,8 @@ export async function readConversation(
     conversation: {
       conversationId: f.conversation_id,
       introductionId: f.introduction_id,
+      kind: f.conversation_kind,
+      subject: f.subject,
       reference: f.reference,
       campaignTitle: f.campaign_title,
       revealedAt: f.revealed_at,
@@ -174,6 +187,59 @@ export async function readConversation(
       otherPartyReadMessageId: f.other_party_read_message_id,
       noticeRequired: f.notice_required,
     },
+  });
+}
+
+/** The pages the search of the member's direct exchange reads at most (30 a page): far beyond any real list. */
+const DIRECT_SEARCH_PAGES = 10;
+const CLOSED_STATES: ReadonlySet<string> = new Set(["closed", "archived"]);
+
+/**
+ * GET /v1/me/conversations/direct: the member's direct exchange not closed, or null (12 RG148: one at a time). The
+ * list door serves it with the others, newest activity first; there is no door of its own, so the list is paged
+ * (bounded) until the exchange is met. Nothing is worked out here but the kind and the state the door gave.
+ */
+export async function readMyDirectExchange(
+  tx: Transaction,
+): Promise<DirectExchangeResponse> {
+  let before: { activityAt: string; conversationId: string } | null = null;
+  for (let page = 0; page < DIRECT_SEARCH_PAGES; page += 1) {
+    const rows = await callListMyConversations(tx, before);
+    for (const row of rows) {
+      const parsed = summaryRowSchema.parse(row);
+      if (
+        parsed.conversation_kind === "direct" &&
+        !CLOSED_STATES.has(parsed.state)
+      ) {
+        return directExchangeResponseSchema.parse({
+          conversationId: parsed.conversation_id,
+        });
+      }
+    }
+    const last = rows[rows.length - 1];
+    if (last === undefined || rows.length < CONVERSATION_PAGE_SIZE) {
+      break;
+    }
+    before = {
+      activityAt: last.last_activity_at,
+      conversationId: last.conversation_id,
+    };
+  }
+  return directExchangeResponseSchema.parse({ conversationId: null });
+}
+
+/** POST /v1/me/conversations/direct: the exchange born (created) or returned as it stands (nothing written). */
+export async function openMyDirectExchange(
+  tx: Transaction,
+  subject: string,
+): Promise<OpenDirectResponse> {
+  const row = await callOpenDirect(tx, subject);
+  if (row === null) {
+    throw new Error("open_direct returned nothing");
+  }
+  return openDirectResponseSchema.parse({
+    conversationId: row.conversation_id,
+    created: row.created,
   });
 }
 

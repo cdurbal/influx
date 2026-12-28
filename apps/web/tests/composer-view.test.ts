@@ -40,6 +40,8 @@ const list = (items: readonly string[]) => items.join(" et ");
 const frame = conversationFrameSchema.parse({
   conversationId: "00000000-0000-4000-8000-000000000001",
   introductionId: "00000000-0000-4000-8000-000000000002",
+  kind: "introduction",
+  subject: null,
   reference: "MER-2026-000123",
   campaignTitle: null,
   revealedAt: "2026-03-12T13:03:00.000Z",
@@ -165,8 +167,8 @@ describe("L4F-07 the refusals", () => {
         sentences.add(text);
       }
     }
-    // five conflicts + five others, twice (two languages), none shared
-    expect(sentences.size).toBe(20);
+    // six conflicts + five others, twice (two languages), none shared
+    expect(sentences.size).toBe(22);
     expect(refusalTextOf({ kind: "rate", seconds: 1 }, FR)).toContain(
       "1 seconde",
     );

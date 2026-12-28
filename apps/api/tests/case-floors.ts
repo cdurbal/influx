@@ -72,7 +72,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/login-code-email.test.ts": 8,
   "tests/matching-phrase.test.ts": 9,
   // L4F-04 (L4F-R2): the render of the two message e-mails and their Brevo connector
-  "tests/message-email.test.ts": 13,
+  "tests/message-email.test.ts": 15,
   // L4G-05 (L4G-X2): only the declared repository reads messaging.messages
   "tests/message-read-path.test.ts": 7,
   "tests/new-device-email.test.ts": 6,

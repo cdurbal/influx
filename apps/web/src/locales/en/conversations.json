@@ -199,6 +199,7 @@
       "refused": {
         "conversation_paused": "The conversation is paused: you can't write in it for now. Your text is kept.",
         "pair_blocked": "Writing is closed in this conversation. Your text is kept.",
+        "direct_exchange_retry": "A request to open this exchange is in progress: wait a moment, then try again. Your text is kept.",
         "conversation_not_writable": "You can't write in this conversation for now. Your text is kept.",
         "account_suspended": "Your account is suspended: you can't write for now. Your text is kept.",
         "notice_required": "First read the information about how this conversation is followed, then send your message. Your text is kept.",

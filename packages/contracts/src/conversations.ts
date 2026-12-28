@@ -53,6 +53,8 @@ export const CONVERSATION_CONFLICT_ISSUES = [
   "conversation_not_writable",
   "account_suspended",
   "notice_required",
+  // L4J: a concurrent opening of a direct exchange whose winner was closed before it could be read back
+  "direct_exchange_retry",
 ] as const;
 export type ConversationConflictIssue =
   (typeof CONVERSATION_CONFLICT_ISSUES)[number];
@@ -128,10 +130,34 @@ export const CONTACT_WARNING_BODY_PATH = "body";
 export const CONTACT_WARNING_TOKEN_PATH = "warningToken";
 export const CONTACT_WARNING_DETECTION_PATH_PREFIX = "detections.";
 
+/**
+ * The two kinds of thread a member reads (L4J, 12 RG147): a thread of an introduction, or a direct exchange with
+ * INFLUXX outside any campaign, which has no introduction, no reference, no campaign, no other party and no common
+ * channel (its one channel is the member's own private one, 12 RG150).
+ */
+export const CONVERSATION_KINDS = ["introduction", "direct"] as const;
+export const conversationKindSchema = z.enum(CONVERSATION_KINDS);
+export type ConversationKind = z.infer<typeof conversationKindSchema>;
+
+/**
+ * The subject of a direct exchange: 3 to 80 characters once trimmed, judged by the base (12 RG148); the bound
+ * above only keeps an absurd body out of the door. The subject is the member's own text: it is read back to him
+ * and to the agents, and goes nowhere else (no e-mail, no register, no journal, no log line).
+ */
+export const DIRECT_SUBJECT_MIN_LENGTH = 3;
+export const DIRECT_SUBJECT_MAX_LENGTH = 80;
+export const SUBJECT_INVALID_ISSUE = "subject_invalid";
+/** The refusal a write to the common channel of a direct exchange would meet (0448, EC-L4J-03-2). */
+export const DIRECT_CHANNEL_FORBIDDEN = "direct_channel_forbidden";
+
 /** One line of the list: only what the session's two channels hold (RG118, RG146). */
 export const conversationSummarySchema = z.strictObject({
   conversationId: z.uuid(),
-  introductionId: z.uuid(),
+  // null for a direct exchange (no introduction)
+  introductionId: z.uuid().nullable(),
+  kind: conversationKindSchema,
+  // the member's own subject of a direct exchange, null for an introduction
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaignTitle: z.string().nullable(),
   otherPartyName: z.string().nullable(),
@@ -154,10 +180,12 @@ export type ConversationListResponse = z.infer<
 /** The frame of a thread (12 RG28, RG53, RG129, RG133). */
 export const conversationFrameSchema = z.strictObject({
   conversationId: z.uuid(),
-  introductionId: z.uuid(),
+  introductionId: z.uuid().nullable(),
+  kind: conversationKindSchema,
+  subject: z.string().nullable(),
   reference: z.string().nullable(),
   campaignTitle: z.string().nullable(),
-  revealedAt: z.iso.datetime(),
+  revealedAt: z.iso.datetime().nullable(),
   otherPartyName: z.string().nullable(),
   ownerAgentFirstName: z.string().nullable(),
   agentFirstNames: z.array(z.string()),
@@ -166,7 +194,9 @@ export const conversationFrameSchema = z.strictObject({
   lastActivityAt: z.iso.datetime(),
   unreadCommon: z.number().int().min(0),
   unreadPrivate: z.number().int().min(0),
-  commonWriteRefusal: z.enum(WRITE_REFUSALS).nullable(),
+  commonWriteRefusal: z
+    .enum([...WRITE_REFUSALS, DIRECT_CHANNEL_FORBIDDEN])
+    .nullable(),
   privateWriteRefusal: z.enum(WRITE_REFUSALS).nullable(),
   otherPartyReadMessageId: z.uuid().nullable(),
   noticeRequired: z.boolean(),
@@ -216,6 +246,27 @@ export const sentMessageResponseSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export type SentMessageResponse = z.infer<typeof sentMessageResponseSchema>;
+
+/** GET /v1/me/conversations/direct, 200: the direct exchange of the member not closed, or null (12 RG148). */
+export const directExchangeResponseSchema = z.strictObject({
+  conversationId: z.uuid().nullable(),
+});
+export type DirectExchangeResponse = z.infer<
+  typeof directExchangeResponseSchema
+>;
+
+/** POST /v1/me/conversations/direct: « Écrire à INFLUXX », with its subject (the base trims and judges it). */
+export const openDirectBodySchema = z.strictObject({
+  subject: z.string().max(400),
+});
+export type OpenDirectPayload = z.infer<typeof openDirectBodySchema>;
+
+/** POST /v1/me/conversations/direct, 201 when born, 200 when the exchange not closed is returned (nothing written). */
+export const openDirectResponseSchema = z.strictObject({
+  conversationId: z.uuid(),
+  created: z.boolean(),
+});
+export type OpenDirectResponse = z.infer<typeof openDirectResponseSchema>;
 
 /** The issue of `versionId` when the version is not the one in force (or not a supervision notice). */
 export const NOTICE_VERSION_NOT_IN_FORCE_ISSUE = "notice_version_not_in_force";

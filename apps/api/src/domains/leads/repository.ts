@@ -1141,7 +1141,7 @@ export async function readMessageNotificationFacts(
     author_name: string | null;
     campaign_title: string | null;
     campaign_reference: string | null;
-    introduction_reference: string;
+    introduction_reference: string | null;
     pending_count: number;
   }>(
     sql`select skip_reason, conversation_id::text as conversation_id, channel, stage, email_code,

@@ -3,9 +3,12 @@
 // never a value:
 //   P0002 `not_found`, 42501 `forbidden` (an inactive account the guard let through)  -> the one 404 `not_found`
 //   55000 `reason_required`, `not_participant`, `conversation_not_writable`,
-//         `state_changed`, `reopen_forbidden`, `already_participant` (0437)           -> 409 on `id`
+//         `state_changed`, `reopen_forbidden`, `already_participant` (0437),
+//         `already_taken`, `entry_closed`, `account_not_active`, `direct_exchange_open` (0447, 0449) -> 409 on `id`
+//   40001 `direct_exchange_retry` (0447: the winner of a concurrent opening was closed)     -> 409 on `id`
 //   55000 `message_caps_missing` (a setting the base lacks)                            -> 503
 //   22023 a parameter, a reason or a read session the base refuses                     -> 400 on its path
+//   23514 `direct_channel_forbidden` (0448: the common channel of a direct exchange)    -> 400 on `channel`
 // A 42501 without the DETAIL `forbidden` is a missing GRANT: a fault, returned unchanged (a 500, no value logged).
 import {
   READ_COMMENT_REQUIRED_ISSUE,
@@ -15,8 +18,10 @@ import {
 } from "@influx/contracts/backoffice-conversations";
 import {
   CURSOR_NOT_FOUND_ISSUE,
+  DIRECT_CHANNEL_FORBIDDEN,
   MESSAGE_BODY_INVALID_ISSUE,
   PAGE_KEY_INVALID_ISSUE,
+  SUBJECT_INVALID_ISSUE,
 } from "@influx/contracts/conversations";
 import { sqlDetailOf, sqlStateOf } from "../../../db/sql-state.ts";
 import { ApiError } from "../../../platform/errors.ts";
@@ -28,6 +33,12 @@ const CONFLICTS: ReadonlySet<string> = new Set<AgentConversationConflictIssue>([
   "state_changed",
   "reopen_forbidden",
   "already_participant",
+  // L4J (0447): the direct exchange doors
+  "already_taken",
+  "entry_closed",
+  "account_not_active",
+  "direct_exchange_open",
+  "direct_exchange_retry",
 ]);
 
 /** The 22023 of the doors, each on the path of the request that carries it. */
@@ -45,6 +56,10 @@ const INVALID: Readonly<Record<string, readonly [string, string]>> = {
   body_invalid: ["body", MESSAGE_BODY_INVALID_ISSUE],
   idempotency_key_required: ["idempotencyKey", "idempotency_key_required"],
   query_invalid: ["q", "query_invalid"],
+  // L4J (0447 open_direct): the subject judged by the base, the account an agent opens for
+  subject_invalid: ["subject", SUBJECT_INVALID_ISSUE],
+  account_required: ["id", "account_required"],
+  pause_not_applicable: ["id", "pause_not_applicable"],
 };
 
 /**
@@ -66,6 +81,12 @@ export function agentConversationRefusalOf(
   ) {
     return { answer: new ApiError("not_found"), outcome: detail };
   }
+  if ((state === "55000" || state === "40001") && CONFLICTS.has(detail)) {
+    return {
+      answer: new ApiError("conflict", [{ path: "id", issue: detail }]),
+      outcome: detail,
+    };
+  }
   if (state === "55000") {
     if (CONFLICTS.has(detail)) {
       return {
@@ -77,6 +98,15 @@ export function agentConversationRefusalOf(
       return { answer: new ApiError("service_unavailable"), outcome: detail };
     }
     return null;
+  }
+  if (state === "23514" && detail === "direct_channel_forbidden") {
+    // L4J (0448): the common channel does not exist in a direct exchange; the channel is the request's own field
+    return {
+      answer: new ApiError("validation_failed", [
+        { path: "channel", issue: DIRECT_CHANNEL_FORBIDDEN },
+      ]),
+      outcome: detail,
+    };
   }
   if (state === "22023") {
     if (detail === "page_key_invalid") {
