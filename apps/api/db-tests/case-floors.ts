@@ -318,7 +318,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm1-periodic-runs.test.ts": 33,
   "db-tests/tm1-periodic-tasks.test.ts": 18,
   "db-tests/tm1-privacy-execution.test.ts": 6,
-  "db-tests/tm1-storage-purge.test.ts": 7,
+  "db-tests/tm1-storage-purge.test.ts": 10,
   "db-tests/tm1-sync-settings-guard-journal.test.ts": 41,
   "db-tests/tm1-worker-loop.test.ts": 6,
   "db-tests/tm10-signup-provisioning.test.ts": 48,

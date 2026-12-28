@@ -10569,6 +10569,25 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ]),
   "influx_read_definer|column|messaging.documents.id|SELECT",
   "influx_read_definer|column|messaging.documents.original_filename|SELECT",
+  // 0446 (L4I fix-1, L4IT-1): the purge of the uploads by E-4 storage_purge; the free texts emptied
+  // without being read, never a stored upload (policies), never a document nor a download
+  "influx_maintenance_definer|schema|messaging|USAGE",
+  ...(
+    [
+      ["created_at", "SELECT"],
+      ["id", "SELECT"],
+      ["label_comment", "UPDATE"],
+      ["last_purge_attempt_at", "SELECT,UPDATE"],
+      ["object_key", "SELECT"],
+      ["original_filename", "UPDATE"],
+      ["purge_attempts", "SELECT,UPDATE"],
+      ["purge_requested_at", "SELECT"],
+      ["state", "SELECT,UPDATE"],
+    ] as const
+  ).map(
+    ([column, privileges]) =>
+      `influx_maintenance_definer|column|messaging.document_uploads.${column}|${privileges}`,
+  ),
 ];
 
 /**

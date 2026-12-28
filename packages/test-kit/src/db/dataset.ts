@@ -1125,6 +1125,9 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               '00000000-0000-4000-8000-00000000f444'::uuid, 'stored', 2048, 'brief',
               ${INTRODUCTION_REVEALED_AT}::timestamptz, ${INTRODUCTION_REVEALED_AT}::timestamptz)
       on conflict (id) do nothing`;
+    // The deposit journal of 0445 (AFTER INSERT, audit.append) is not this fixture's: the migration
+    // role holds no EXECUTE on audit.append, so its trigger is skipped for this one row (L4I fix-1)
+    await tx`set local session_replication_role = replica`;
     await tx`
       insert into messaging.documents
         (id, conversation_id, channel, uploaded_by_account_id, uploader_role, label_code,
@@ -1135,6 +1138,7 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               ${INTRODUCTION_REVEALED_AT}::timestamptz, ${INTRODUCTION_REVEALED_AT}::timestamptz,
               ${INTRODUCTION_REVEALED_AT}::timestamptz)
       on conflict (id) do nothing`;
+    await tx`set local session_replication_role = origin`;
     await tx`
       insert into messaging.document_downloads
         (document_id, conversation_id, channel, downloaded_by_account_id, downloader_role, purpose,

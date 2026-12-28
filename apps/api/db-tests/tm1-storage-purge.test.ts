@@ -9,7 +9,7 @@
 import { accountIdOf, localRoleUrl } from "@influx/test-kit/db";
 import { captureLogStream } from "@influx/test-kit/logs";
 import type { S3Double } from "@influx/test-kit/s3-double";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -23,8 +23,9 @@ import {
 } from "../src/domains/maintenance/periodic.ts";
 import { createStoragePurge } from "../src/domains/maintenance/storage-purge.ts";
 import { createLogger } from "../src/platform/logger.ts";
-import type { ObjectStore } from "../src/platform/storage.ts";
+import type { ObjectStore, StorageBucket } from "../src/platform/storage.ts";
 import {
+  actAsMember,
   localSuperuser,
   migrationRole,
   s3DoubleStore,
@@ -232,9 +233,125 @@ async function stateOf(id: string) {
   return row ?? null;
 }
 
+/** A committed conversation of a revealed introduction (as l4i-documents), its two parties, agent A. */
+type Thread = {
+  conversation: string;
+  introduction: string;
+  advertiser: string;
+  creator: string;
+};
+const threads: Thread[] = [];
+let referenceSequence = randomInt(0, 900000);
+
+async function newThread(): Promise<Thread> {
+  const advertiser = await newBrand();
+  const { accountId: creator } = await newCreator();
+  referenceSequence += 1;
+  const reference = `MER-2146-${String(referenceSequence % 1000000).padStart(6, "0")}`;
+  const thread = await localSuperuser().begin(async (tx) => {
+    const [campaign] = await tx<{ id: string }[]>`
+      insert into campaigns.campaigns (advertiser_account_id, title)
+      values (${advertiser}, 'TM1 storage campaign')
+      returning id::text`;
+    const [introduction] = await tx<{ id: string }[]>`
+      insert into matching.introductions
+        (reference, origin, origin_reason, advertiser_account_id, creator_account_id, campaign_id,
+         owner_agent_id, advertiser_country_at_intro, creator_country_at_intro,
+         advertiser_terms_version_id, creator_terms_version_id, advertiser_accepted_at,
+         creator_accepted_at, identity_revealed_at, status)
+      select ${reference}, 'influx_proposal', 'A written reason of the agent', ${advertiser},
+             ${creator}, ${campaign?.id ?? null}, ${agentA}, 'FR', 'FR', v.id, v.id, now(), now(),
+             now(), 'approved'
+        from (select id from identity.terms_versions
+               where effective_to is null and effective_from <= now()
+               order by effective_from desc limit 1) v
+      returning id::text`;
+    if (introduction === undefined)
+      throw new Error("no terms version in force");
+    await tx.unsafe("set local role influx_intro_owner");
+    const [opened] = await tx<{ id: string }[]>`
+      insert into messaging.conversations (kind, introduction_id)
+      values ('introduction', ${introduction.id})
+      returning id::text`;
+    if (opened === undefined) throw new Error("no conversation");
+    for (const [account, role] of [
+      [advertiser, "advertiser"],
+      [creator, "creator"],
+      [agentA, "agent"],
+    ] as const) {
+      await tx`
+        insert into messaging.conversation_participants
+          (conversation_id, account_id, participant_role)
+        values (${opened.id}, ${account}, ${role})`;
+    }
+    await tx.unsafe("reset role");
+    return {
+      conversation: opened.id,
+      introduction: introduction.id,
+      advertiser,
+      creator,
+    };
+  });
+  threads.push(thread);
+  return thread;
+}
+
+/**
+ * A committed upload of the creator in common, `minutesAgo` old: uploading with its two free texts,
+ * or stored; its object written to the bucket message-documents unless told otherwise.
+ */
+async function uploadRow(
+  thread: Thread,
+  state: "uploading" | "stored",
+  minutesAgo: number,
+  options: { writeObject?: boolean } = {},
+): Promise<{ id: string; key: string }> {
+  const uploading = state === "uploading";
+  const [row] = await localSuperuser()<{ id: string; object_key: string }[]>`
+    insert into messaging.document_uploads
+      (conversation_id, channel, uploaded_by_account_id, uploader_role, idempotency_key, state,
+       received_bytes, label_code, label_comment, original_filename, created_at)
+    values (${thread.conversation}, 'common', ${thread.creator}, 'creator', ${randomUUID()},
+            ${state}::messaging.document_upload_state, 2048, 'autre',
+            ${uploading ? "Le planning de juin" : null},
+            ${uploading ? "planning-juin.png" : null},
+            now() - make_interval(mins => ${minutesAgo}))
+    returning id::text as id, object_key`;
+  if (row === undefined) throw new Error("no document upload");
+  if (options.writeObject !== false) {
+    expect(
+      (
+        await store.write(
+          "message-documents",
+          row.object_key,
+          BYTES,
+          "image/webp",
+        )
+      ).ok,
+    ).toBe(true);
+  }
+  return { id: row.id, key: row.object_key };
+}
+
+async function uploadOf(id: string) {
+  const [row] = await migration<
+    {
+      state: string;
+      label_comment: string | null;
+      original_filename: string | null;
+      purge_attempts: number;
+      requested: boolean;
+    }[]
+  >`
+    select state::text as state, label_comment, original_filename, purge_attempts,
+           purge_requested_at is not null as requested
+      from messaging.document_uploads where id = ${id}`;
+  return row ?? null;
+}
+
 async function exists(
   key: string,
-  bucket: "brand-logo" | "verification-evidence" | "portfolio" = "brand-logo",
+  bucket: StorageBucket = "brand-logo",
 ): Promise<boolean> {
   const read = await store.read(bucket, key);
   expect(read.ok).toBe(true);
@@ -279,6 +396,31 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await clearStorageRuns();
+  if (threads.length > 0) {
+    const conversations = threads.map((thread) => thread.conversation);
+    const introductions = threads.map((thread) => thread.introduction);
+    const uploadRows = await migration<{ object_key: string }[]>`
+      select object_key from messaging.document_uploads
+       where conversation_id = any (${conversations}::uuid[])`;
+    for (const row of uploadRows) {
+      await store.remove("message-documents", row.object_key);
+    }
+    await localSuperuser().begin(async (tx) => {
+      await tx.unsafe("set local session_replication_role = replica");
+      await tx`delete from messaging.document_uploads where conversation_id = any (${conversations}::uuid[])`;
+      await tx`
+        delete from leads.outbox_events
+         where payload ->> 'conversation_id' = any (${conversations}::text[])`;
+      await tx`delete from messaging.conversation_access_log where conversation_id = any (${conversations}::uuid[])`;
+      await tx`delete from messaging.messages where conversation_id = any (${conversations}::uuid[])`;
+      await tx`delete from messaging.conversation_channel_activity where conversation_id = any (${conversations}::uuid[])`;
+      await tx`delete from messaging.conversation_reads where conversation_id = any (${conversations}::uuid[])`;
+      await tx`delete from messaging.conversation_participants where conversation_id = any (${conversations}::uuid[])`;
+      await tx`delete from messaging.conversations where id = any (${conversations}::uuid[])`;
+      await tx`delete from backoffice.ownership_assignments where introduction_id = any (${introductions}::uuid[])`;
+      await tx`delete from matching.introductions where id = any (${introductions}::uuid[])`;
+    });
+  }
   if (accounts.length > 0) {
     const logoRows = await migration<{ object_key: string }[]>`
       select object_key from profiles.brand_logo_objects where account_id = any (${accounts}::uuid[])`;
@@ -542,5 +684,134 @@ describe("storage_purge (0205; stockage.md §7)", () => {
       select state::text as state from profiles.portfolio_items where id = ${portfolioPurging.id}`;
     expect(purged?.state).toBe("purged");
     expect(await exists(portfolioPurging.key, "portfolio")).toBe(false);
+  });
+});
+
+describe("storage_purge of the uploads of the documents (0446; L4IT-1 = L4IS-1; 12 RG68)", () => {
+  /** A further upload of the creator in the thread: inserted, or the SQLSTATE of its refusal. */
+  async function eleventh(thread: Thread): Promise<string> {
+    try {
+      await uploadRow(thread, "uploading", 0, { writeObject: false });
+      return "inserted";
+    } catch (error) {
+      const found = error as { code?: string; detail?: string };
+      return `${found.code ?? "?"} ${found.detail ?? ""}`.trim();
+    }
+  }
+
+  it("L4IT-1 purges an upload left uploading for 16 minutes: its object removed, its free texts emptied, its row kept purged, its place in the cap given back", async () => {
+    const thread = await newThread();
+    const abandoned = await uploadRow(thread, "uploading", 16);
+    for (let index = 0; index < 9; index += 1) {
+      await uploadRow(thread, "uploading", 1, { writeObject: false });
+    }
+    // ten held: the abandoned upload keeps a place of the cap until the purge
+    expect(await eleventh(thread)).toBe("55000 document_cap_reached");
+
+    await scheduler(store).tick(new AbortController().signal);
+
+    const run = await runOfStoragePurge();
+    expect(run.outcome).toBe("succeeded");
+    expect(run.counts).toMatchObject({
+      claimed: 1,
+      removed: 1,
+      remove_failed: 0,
+      purged: 1,
+    });
+    expect(await uploadOf(abandoned.id)).toEqual({
+      state: "purged",
+      label_comment: null,
+      original_filename: null,
+      purge_attempts: 1,
+      requested: true,
+    });
+    expect(await exists(abandoned.key, "message-documents")).toBe(false);
+    const lines = await migration<{ payload: Record<string, unknown> }[]>`
+      select payload from audit.audit_events
+       where event_type = 'retention.purged' and subject_id = ${run.id}`;
+    expect(lines.map((line) => line.payload)).toEqual([
+      { category: "message_document_uploads", count: 1 },
+    ]);
+    // its place freed: the creator deposits again, the nine fresh uploads untouched
+    expect(await eleventh(thread)).toBe("inserted");
+    const [held] = await migration<{ uploading: number }[]>`
+      select count(*)::int as uploading from messaging.document_uploads
+       where conversation_id = ${thread.conversation} and state = 'uploading'`;
+    expect(held?.uploading).toBe(10);
+  });
+
+  it("L4IT-1 purges the upload a member made purging through fail_document_upload(): its object removed, its row purged and kept", async () => {
+    const thread = await newThread();
+    const failed = await uploadRow(thread, "uploading", 1);
+    const [answer] = await localSuperuser().begin((tx) =>
+      actAsMember(
+        tx,
+        "influx_creator",
+        { accountId: thread.creator, role: "creator", aal: "aal1" },
+        () =>
+          tx<{ done: boolean }[]>`
+            select messaging.fail_document_upload(${failed.id}::uuid) as done`,
+      ),
+    );
+    expect(answer?.done).toBe(true);
+    expect(await uploadOf(failed.id)).toEqual({
+      state: "purging",
+      label_comment: null,
+      original_filename: null,
+      purge_attempts: 0,
+      requested: true,
+    });
+
+    await scheduler(store).tick(new AbortController().signal);
+
+    const run = await runOfStoragePurge();
+    expect(run.outcome).toBe("succeeded");
+    expect(run.counts).toMatchObject({
+      claimed: 1,
+      removed: 1,
+      remove_failed: 0,
+      purged: 1,
+    });
+    expect(await uploadOf(failed.id)).toEqual({
+      state: "purged",
+      label_comment: null,
+      original_filename: null,
+      purge_attempts: 1,
+      requested: true,
+    });
+    expect(await exists(failed.key, "message-documents")).toBe(false);
+  });
+
+  it("L4IT-1 keeps a fresh uploading upload and a stored one, their rows, texts and objects untouched", async () => {
+    const thread = await newThread();
+    const fresh = await uploadRow(thread, "uploading", 1);
+    const stored = await uploadRow(thread, "stored", 3 * 24 * 60);
+
+    await scheduler(store).tick(new AbortController().signal);
+
+    const run = await runOfStoragePurge();
+    expect(run.outcome).toBe("succeeded");
+    expect(run.counts).toMatchObject({
+      claimed: 0,
+      removed: 0,
+      remove_failed: 0,
+      purged: 0,
+    });
+    expect(await uploadOf(fresh.id)).toEqual({
+      state: "uploading",
+      label_comment: "Le planning de juin",
+      original_filename: "planning-juin.png",
+      purge_attempts: 0,
+      requested: false,
+    });
+    expect(await uploadOf(stored.id)).toEqual({
+      state: "stored",
+      label_comment: null,
+      original_filename: null,
+      purge_attempts: 0,
+      requested: false,
+    });
+    expect(await exists(fresh.key, "message-documents")).toBe(true);
+    expect(await exists(stored.key, "message-documents")).toBe(true);
   });
 });

@@ -183,8 +183,9 @@ export async function runOpsRetention(
 }
 
 /**
- * A row of the purge (0205, 0223): its id, its bucket (a logo or an evidence) and the key of its
- * object in Storage.
+ * A row of the purge (0205, 0223, 0242, 0340, 0446): its id, its bucket (a logo, an evidence, a
+ * visual or a photo of a campaign in portfolio, an upload of a document in message-documents) and
+ * the key of its object in the storage.
  */
 export type StoragePurgeCandidate = {
   objectId: string;
@@ -193,9 +194,11 @@ export type StoragePurgeCandidate = {
 };
 
 /**
- * 0205, 0223 (stockage.md §7; modele §4): the stale pending rows and the evidence past its date to
- * purging, then at most `limit` purging rows not tried in the last 30 minutes, their attempt
- * counted. A bucket outside the closed list of storage.ts is an error (never removed blindly).
+ * 0205, 0223, 0242, 0340, 0446 (stockage.md §7; modele §4): the uploads left over 15 minutes (an
+ * upload of a document with its free texts emptied), the evidence, the visuals and the photos past
+ * their date to purging, then at most `limit` purging rows not tried in the last 30 minutes, their
+ * attempt counted. A bucket outside the closed list of storage.ts is an error (never removed
+ * blindly).
  */
 export async function claimStoragePurges(
   tx: Transaction,
@@ -221,8 +224,9 @@ export async function claimStoragePurges(
 }
 
 /**
- * 0205, 0223: the rows whose object is removed — a logo row deleted, an evidence row purged and
- * kept; retention.purged written by the database.
+ * 0205, 0223, 0242, 0340, 0446: the rows whose object is removed — a logo row deleted; an evidence
+ * row, a visual, a photo and an upload of a document purged and kept; retention.purged written by
+ * the database.
  */
 export async function completeStoragePurges(
   tx: Transaction,

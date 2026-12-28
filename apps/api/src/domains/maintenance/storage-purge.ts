@@ -1,14 +1,17 @@
-// The hourly purge of Supabase Storage (D80, jalons/l2b/stockage.md §7; 04 §5.11 rule 3; 0205;
-// D82 (6), 0223): the objects of the logo and evidence rows to purge are removed through the API of
-// Storage (a SQL DELETE on storage.objects is refused), then their rows forgotten. Model:
-// auth_orphan_purge.
-//   1. ops.claim_storage_purges(): the pending rows left over 15 minutes and the evidence past its
-//      date pass to purging; a batch of purging rows not tried in the last 30 minutes is taken, its
-//      attempts counted, each with its bucket.
+// The hourly purge of the object storage (D80, jalons/l2b/stockage.md §7; 04 §5.11 rule 3; 0205;
+// D82 (6), 0223; 0242; 0340; 0446): the objects of the rows to purge (logos, evidence, visuals,
+// photos of the campaigns, uploads of the documents) are removed through the API of the storage (a
+// SQL DELETE on storage.objects is refused), then their rows forgotten. Model: auth_orphan_purge.
+//   1. ops.claim_storage_purges(): the uploads left over 15 minutes (an upload of a document with
+//      its free texts emptied and its place in the cap freed), the evidence past its date and the
+//      withdrawn visuals and photos past theirs pass to purging; a batch of purging rows not tried in
+//      the last 30 minutes is taken, its attempts counted, each with its bucket and the key of its
+//      row.
 //   2. Each object removed from its bucket (an absent object is a success: removed earlier, or never
 //      written).
-//   3. ops.complete_storage_purges(): a logo row deleted, an evidence row purged (its checksum and
-//      findings kept), retention.purged written by the database in the same transaction.
+//   3. ops.complete_storage_purges(): a logo row deleted; an evidence row (its checksum and findings
+//      kept), a visual, a photo and an upload of a document purged and kept; retention.purged
+//      written by the database in the same transaction.
 //   4. ops.purge_storage_usage(): the daily usage older than 7 days deleted.
 // A removal that fails leaves its row purging: the run is closed `failed` (code
 // storage.remove_failed, alerted through the line of the scheduler), the next hour tries again. A

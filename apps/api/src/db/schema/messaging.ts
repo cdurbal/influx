@@ -500,6 +500,10 @@ export const documentUploads = messaging.table("document_uploads", {
     ),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  // 0446 (L4I fix-1): the purge of an abandoned or failed upload, dated by a trigger and counted
+  purgeRequestedAt: timestamptz("purge_requested_at"),
+  purgeAttempts: smallint("purge_attempts").notNull().default(0),
+  lastPurgeAttemptAt: timestamptz("last_purge_attempt_at"),
 });
 
 /**
