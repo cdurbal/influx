@@ -9922,7 +9922,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   ].map((grant) => `influx_intro_owner|column|${grant}`),
   // 0429 (L4D line 04, l4d/modele.md §6, D130): the worker reads the facts of an introduction e-mail
   // through one door owned by influx_intro_owner, which reads the recipient's time zone and the state
-  // and holder of its own kind of queue line (the names: policies carrying the reveal, rows only)
+  // and holder of its own kind of queue line (the names: policies carrying the reveal, rows only).
+  // 0455 (L4K fix-3, L4KS-1) recreates it to name the campaign by its current snapshot: no grant
+  // added (snapshot columns of 0419), one policy carrying the reveal, rows only
   ...["influx_worker", "influx_intro_owner"].map(
     (role) =>
       `${role}|function|matching.introduction_email_context(bigint,text)|EXECUTE`,

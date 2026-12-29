@@ -46,7 +46,9 @@ l'instantané servi reste octet pour octet jusqu'à la décision.
   `influx_campaign_review_definer` seuls ; `current_snapshot_id` ne change qu'à une publication.
 - **Créateur.** Aucune lecture créateur ni automatisme ne lit une colonne de re-validation sur la ligne :
   `visible_campaigns` lit `endsOn` et le secteur dans `payload`, `close_ended_campaigns` l'`endsOn` de l'instantané ;
-  01 bascule sur l'instantané toute condition de re-validation des portes (0407, 0418 à 0421, 0431).
+  01 bascule sur l'instantané toute condition de re-validation des portes (0407, 0418 à 0421, 0431) ;
+  0430 (titre de l'e-mail de révélation) rebasculée par 0455 (L4KS-1) : titre de l'instantané courant, nul sans
+  instantané.
   `applicationsCloseOn` et `creatorsWanted` viennent de la ligne par un seul assistant
   (`campaigns.served_creator_view`) au fil et à la fiche ; l'instantané stocké n'est jamais réécrit.
 - Migration `0452_campaigns_published_revision.sql`, assertions de fin d'état, I-4 (garde, portes, grants).
