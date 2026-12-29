@@ -456,6 +456,15 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "PUT /v1/bo/conversations/:id/documents": {},
   "GET /v1/bo/conversations/:id/documents": {},
   "GET /v1/bo/documents/:documentId/image": {},
+  // L4J 06, 07: the direct exchange, queue 16 and the recaps (0447, 0451)
+  "POST /v1/bo/accounts/:id/direct-exchange": { body: { subject: "Un sujet" } },
+  "GET /v1/bo/direct-queue": {},
+  "POST /v1/bo/direct-queue/:conversationId/take": {},
+  "GET /v1/bo/conversations/:id/recaps": {},
+  "POST /v1/bo/conversations/:id/recaps": {
+    body: { deliverables: "Deux vidéos", schedule: "En mars" },
+  },
+  "GET /v1/bo/conversations/:id/recap-draft": {},
   "GET /v1/bo/documents": {},
   "POST /v1/bo/documents/:documentId/claim": {},
   "POST /v1/bo/documents/:documentId/release": {},
@@ -589,7 +598,7 @@ function concrete(route: string, id: string): { method: Method; url: string } {
           : "";
   return {
     method: method as Method,
-    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL).replace(":photoId", NIL).replace(":documentId", NIL)}${query}`,
+    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL).replace(":photoId", NIL).replace(":documentId", NIL).replace(":conversationId", NIL)}${query}`,
   };
 }
 
@@ -751,6 +760,11 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     ],
     "POST /v1/bo/accounts/:id/campaigns/search": async () => [
       { who: agent, id: otherAgent.accountId },
+      { who: agent, id: agent.accountId },
+    ],
+    // L4J 06: an internal account is no member account to write to
+    "POST /v1/bo/accounts/:id/direct-exchange": async () => [
+      { who: agent, id: admin.accountId },
       { who: agent, id: agent.accountId },
     ],
     "POST /v1/bo/accounts/:id/corrections": async () => [
@@ -1060,6 +1074,10 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         // L4I 04: the documents of a thread, by the same rule
         "PUT /v1/bo/conversations/:id/documents",
         "GET /v1/bo/conversations/:id/documents",
+        // L4J 07: the recaps of a thread, by the same rule
+        "GET /v1/bo/conversations/:id/recaps",
+        "POST /v1/bo/conversations/:id/recaps",
+        "GET /v1/bo/conversations/:id/recap-draft",
       ].map((route) => [
         route,
         async () => [

@@ -1670,6 +1670,8 @@ ou de campagne passe par la mise en relation (`13`). Conservation : celle des me
 échange sans message depuis 12 mois est signalé au responsable pour clôture, sans quoi sa durée de conservation ne
 commencerait jamais.
 
+*(Écrit par `0447` à `0449`, L4J-T1 et T2 : `open_direct()`, un échange non clos par membre, responsable selon RG149 sinon file 16, alerte AL77 à 12 mois, portes de l'aparté ouvertes à l'échange direct ; routes et écrans L4J-R1, R2, S1, S2. P12 close, Q16.)*
+
 #### L2. La liste « Conversations » du commercial
 
 **RG153** — Le backoffice a une entrée **« Conversations »**, limitée aux conversations **dont l'agent est participant
@@ -1712,6 +1714,8 @@ aucun accord possible.
 **RG161** — La carte dit toujours : « Un accord de principe, pas un contrat. » Les mots « contrat », « signer » et
 « engagement » en sont absents par ailleurs. Portée de cette mention : juriste (Q18).
 
+*(Écrit par `0451`, L4J-T4 à T6 et E2 : RG156 à RG161, `recaps` et `recap_agreements` en ajout seul, montant et coordonnée refusés, accord une fois par partie, `recap.proposed` et `recap.agreed` au registre ; écran L4J-S1, S2.)*
+
 #### L4. L'alerte sur un montant confié en privé *(confirmé, D113)*
 
 **RG162** — Elle aide à tenir RG122. Quand un agent envoie un texte dans le fil commun ou dans l'aparté d'une partie, le
@@ -1733,6 +1737,8 @@ de qualité (RG122) ; aucune sanction automatique.
 
 **RG166** — **Limite à dire aux commerciaux :** seul un nombre suivi d'une devise, identique, est repéré. Un montant
 arrondi, en lettres, ou sans devise passe. L'alerte ne remplace pas la règle de conduite.
+
+*(Écrit par `0450`, L4J-T3, T6 et E3 : règle `amt-1` unique TS et SQL sur corpus partagé, `private_amount_source()` rendant un rôle ou rien, `amount_warning.overridden` sans montant.)*
 
 ### Cas limites de l'additif
 
@@ -1787,7 +1793,7 @@ anglais, *alors* rien n'y dit ni ne laisse entendre que l'autre partie peut écr
 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
-| **Q16** | **Échange direct** : à qui arrive le message d'un membre sans commercial, un seul échange à la fois, signalement après 12 mois | **Attribution tranchée (fondateur, 2026-12-19)** : file commune à tous les agents, 1 jour ouvré (RG149). **Restent** un seul échange non clos (RG148) et le signalement après 12 mois (RG152) | `product-owner` ; `expert-conformite-rgpd` (durée) | Préparation du jalon |
+| **Q16** | **Échange direct** : à qui arrive le message d'un membre sans commercial, un seul échange à la fois, signalement après 12 mois | **Attribution tranchée (fondateur, 2026-12-19)** : file commune à tous les agents, 1 jour ouvré (RG149). **Close le 2026-12-29 (L4J-A, `jalons/l4j/modele.md` §1, `0447`)** : un seul échange non clos (RG148) et signalement après 12 mois (RG152) ; durée à confirmer par `expert-conformite-rgpd` au Lot 6 | `product-owner` ; `expert-conformite-rgpd` (durée) | Fait |
 | **Q17** | **Extrait du dernier message** dans la liste de l'agent, comme dans la maquette | **Tranchée (fondateur, 2026-12-19) : pas d'extrait** (RG155) | — | Fait |
 | **Q18** | **Portée du récapitulatif accepté** : la mention de RG161 suffit-elle pour qu'il ne vaille pas contrat, selon les pays ? | Mention affichée, aucun montant, aucune signature | Juriste + `expert-conformite-rgpd` (veto) | Avant `production` |
 | **Q19** | **Forme du bandeau de supervision** : la maquette le remplace par la phrase d'audience et « Qui peut lire ? » | **Tranchée (fondateur, 2026-12-19) : le bandeau permanent est gardé** (RG31) | — | Fait |

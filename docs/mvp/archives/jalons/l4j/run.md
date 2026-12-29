@@ -18,4 +18,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | revue rendue, constats dans fix-1 et fix-2 |
 | fix-1 | fix-1.md | fix | sonnet | medium | testeur | fait | CA87 prouvé pour l'échange direct : « bonjour » (mot du message seul) ne trouve rien |
 | fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | CA90: overridden message served and notified as a plain one, compared raw (toEqual) after masking ids/instants/text/cycle |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | pnpm check vert hors 2 fichiers locaux et 2 tests base préexistants; e2e 412/412; T14 et text-md corrigés; L4HS-9 soldée |

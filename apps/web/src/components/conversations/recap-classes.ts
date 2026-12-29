@@ -15,7 +15,7 @@ export const RECAP_CARD_REPLACED_CLASSES =
 export const RECAP_HEAD_CLASSES = "flex flex-wrap items-center gap-x-2 gap-y-1";
 
 export const RECAP_TITLE_CLASSES =
-  "flex items-center gap-2 font-display text-base font-bold text-text-primary";
+  "flex items-center gap-2 font-display text-md font-bold text-text-primary";
 
 /** The fields: a term and its text, one under the other. */
 /** The fields: a term and its text, one under the other; also the stack of the replaced cards. */

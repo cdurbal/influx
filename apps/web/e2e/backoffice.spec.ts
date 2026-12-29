@@ -1888,6 +1888,7 @@ const FILES_LINES = [
   m.nav.reportsQueue, // L4H: the reports queue, file 10
   m.nav.documentsQueue, // L4I: the documents queue, file 11
   m.nav.detectionsQueue, // L4H: the detections to classify
+  m.nav.directQueue, // L4J: the direct exchanges without an agent, file 16
   m.nav.syncFailures,
 ].map(railLine);
 
