@@ -9,7 +9,7 @@
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Regime announced before sending; published version stays; C8 campaignRevisedOn line; bo Corriger un champ on published/paused; no amount |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | GET /v1/me/attention: counts per kind only, own account, no door; revisedOn not served |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | À traiter/À faire from /v1/me/attention, bell with accessible count, absent at zero, no text/name/amount |
-| 06 | 06.md | commit | opus | high | expert-database | à faire | I-4 si une porte change ; recherche de la même marque seulement |
+| 06 | 06.md | commit | opus | high | expert-database | fait | source_search_query_id at birth = caller's latest served search listing the creator; no client value; written once; no member read; I-4 0453 |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | ignoré si modele §1 dit « aucun code » |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | aucun chemin de lecture sans journal (T5.1) |

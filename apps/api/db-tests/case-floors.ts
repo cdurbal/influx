@@ -176,6 +176,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // routes of the correction of a published campaign
   "db-tests/l4k-campaign-correction-routes.test.ts": 13,
   "db-tests/l4k-awaiting-routes.test.ts": 11,
+  // L4K-06 (L4K-T6: the most recent own served search and its filters 1, never another brand's and NULL 1, no
+  // client value 1, no attachment 1, written once 1, never served and the owner's rights 1): RG54, 0453
+  "db-tests/l4k-source-search-query.test.ts": 6,
   // L4I-01 (L4I-T1: CA41 labels 1, autre 1, reservation and replay 1, confirmation 1, TB1 CA37 CA82 1,
   // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
   // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444

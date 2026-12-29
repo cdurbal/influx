@@ -10769,6 +10769,25 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_maintenance_definer|column|campaigns.campaign_review_entries.state|SELECT,UPDATE",
   "influx_maintenance_definer|column|campaigns.campaigns.current_snapshot_id|SELECT",
   "influx_privacy_definer|column|campaigns.campaign_review_entries.kind|SELECT",
+  // 0453 (L4K line 06, l4k/modele.md §5; 10 RG54): the birth of a contact request keeps the search it
+  // came from; influx_intro_owner reads the caller's own searches and their impressions (policies bound
+  // to the session's account) and writes the link once; no member nor internal role reads it
+  "influx_intro_owner|column|matching.introductions.source_search_query_id|INSERT",
+  ...[
+    "account_id",
+    "actor_role",
+    "created_at",
+    "id",
+    "outcome",
+    "view_mode",
+  ].map(
+    (column) =>
+      `influx_intro_owner|column|search.search_queries.${column}|SELECT`,
+  ),
+  ...["creator_account_id", "search_query_id"].map(
+    (column) =>
+      `influx_intro_owner|column|search.search_impressions.${column}|SELECT`,
+  ),
 ];
 
 /**
