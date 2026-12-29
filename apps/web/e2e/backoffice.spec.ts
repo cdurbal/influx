@@ -2103,7 +2103,7 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
     await expect(body).toHaveCSS("padding-bottom", "32px");
     // nothing was typed nor claimed: the page is unmounted, not only hidden (RU-20)
     await expect(page.locator("#main")).toHaveCount(0);
-    await expect(page.getByRole("navigation")).toHaveCount(0);
+    await expect(mainNavigation(page)).toHaveCount(0);
     await expect(page.getByRole("table")).toHaveCount(0);
     await expect(
       page.getByRole("heading", { level: 1, name: m.accounts.title }),
@@ -2145,7 +2145,17 @@ test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19
   await expect(page.getByText(words.unopened)).toBeVisible();
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("#main, nav, aside")).toHaveCount(0);
+  await expect(page.locator("#main, aside")).toHaveCount(0);
+  // the one navigation is the phone's two links (D58, L4K), not the rail
+  await expect(mainNavigation(page)).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: m.phone.navLabel }),
+  ).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: m.phone.views.introductionQueue }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(signOut).toBeFocused();
   expect((await signOut.boundingBox())?.height).toBe(44);
@@ -2314,7 +2324,7 @@ test("TN7: the screens of the active entry as sub-entries of the rail, a second 
   // One landmark from md, none on the "poste de travail" screen (F7, unchanged).
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.getByRole("navigation")).toHaveCount(width < MD ? 0 : 1);
+    await expect(mainNavigation(page)).toHaveCount(width < MD ? 0 : 1);
     await expect(page.locator("[aria-current]:visible")).toHaveCount(
       width < MD ? 0 : 1,
     );

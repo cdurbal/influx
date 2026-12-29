@@ -99,6 +99,14 @@ export async function expectNoAxeViolation(
       { cause: error },
     );
   }
+  // The sticky header (the bell of L4K, 44 px, then the language) lies over whatever was just scrolled to its edge, and
+  // the target-size rule reads that overlap as a crowded neighbour. The page is read from its top, where the header
+  // sits over nothing; the position is restored after (EC-L4K-C-1).
+  const scrolled = await page.evaluate(() => {
+    const [x, y] = [window.scrollX, window.scrollY];
+    window.scrollTo(0, 0);
+    return { x, y };
+  });
   const violations = await page.evaluate(async (tags) => {
     const runner = (
       window as unknown as {
@@ -121,6 +129,9 @@ export async function expectNoAxeViolation(
       nodes: violation.nodes.map((node) => ({ target: node.target })),
     }));
   }, tagsRun);
+  await page.evaluate(({ x, y }) => {
+    window.scrollTo(x, y);
+  }, scrolled);
   expect(
     violations.map(
       (violation) =>

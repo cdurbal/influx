@@ -870,12 +870,18 @@ for (const [locale, role] of [
   }) => {
     await openHome(page, locale, role);
     // The banner: the page's own header, inside <main>, titles the home with the same words.
-    const pill = page
-      .getByRole("banner")
-      .getByText(MEMBER[locale].space[role], { exact: true });
     for (const width of [320, 375, 1440]) {
       const where = `${width} px`;
       await page.setViewportSize({ width, height: 900 });
+      // Under breakpoint-header (360 px) the role is one word, so that the header holds with the bell (17 §2.2, L4K).
+      const pill = page
+        .getByRole("banner")
+        .getByText(
+          width < 360
+            ? MEMBER[locale].space[`${role}Short`]
+            : MEMBER[locale].space[role],
+          { exact: true },
+        );
       await expect(pill, where).toBeVisible();
       const look = await pill.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -1174,9 +1180,12 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
       const where = `${locale}, ${width} px`;
       await expect(other, where).toHaveCSS("padding-left", inset);
       await expect(other, where).toHaveCSS("padding-right", inset);
-      const space = banner.getByText(MEMBER[locale].space.advertiser, {
-        exact: true,
-      });
+      const space = banner.getByText(
+        width < 360
+          ? MEMBER[locale].space.advertiserShort
+          : MEMBER[locale].space.advertiser,
+        { exact: true },
+      );
       await expect(space, where).toHaveCSS("padding-left", roleInset);
       await expect(space, where).toHaveCSS("padding-right", roleInset);
       const [name, language] = [await boxOf(space), await boxOf(other)];
