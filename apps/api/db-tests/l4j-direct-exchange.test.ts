@@ -1013,8 +1013,8 @@ describe("L4J-T1 queue 16 « Messages sans commercial » (0447; modele §1, §2;
       const [opened] = await tx<{ at: string }[]>`
         select opened_at::text as at from messaging.conversations where id = ${waiting}`;
       const deadlines = await tx<{ at: string }[]>`
-        select backoffice.business_deadline('direct_unassigned', t.at, 240)::text as at
-          from unnest(${[firstMessage, lastMessage, lateMessage]}::timestamptz[])
+        select backoffice.business_deadline('direct_unassigned', t.at::timestamptz, 240)::text as at
+          from unnest(${[firstMessage, lastMessage, lateMessage]}::text[])
                with ordinality t (at, n)
          order by n`;
       const after = await counters(tx);
