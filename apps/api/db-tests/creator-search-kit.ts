@@ -50,7 +50,7 @@ export type SearchCreator = Member & {
 
 /**
  * `posts`, `comments` and `share` override the exact figures of the line (17 posts, 43 comments,
- * 83 % of the main audience): a distinctive posts or comments figure (six digits at least) joins the
+ * 83 % of the main audience): a distinctive posts or comments figure (seven digits at least: a shorter one is found by chance in a random identifier) joins the
  * markers, so that the sweeps of T1 search it BY VALUE (L2DT-5); `shareBand` follows `share`.
  */
 export type CreatorSpec = {

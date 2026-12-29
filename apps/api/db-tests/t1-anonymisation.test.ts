@@ -677,7 +677,7 @@ async function l3eFixtures(server: Server): Promise<typeof l3e> {
   const searching = await publishedBrand(fx, server);
   const sweeping = await publishedBrand(fx, server);
   const served = await searchableCreator(fx, {
-    posts: 481_729,
+    posts: 48_172_953,
     comments: 6_204_381,
     share: 72,
     shareBand: "50_80",
@@ -2458,7 +2458,7 @@ describe("L3E-T9: L3E (commit 09): the brand's creator search joins the sweeps",
           a: 47312,
           b: "47 312 followers",
           c: "72 %",
-          d: [481729],
+          d: [48172953],
           e: "6.204.381",
         },
         l3e.served.exact,
@@ -2558,8 +2558,8 @@ describe("L3E-T9: L3E (commit 09): the brand's creator search joins the sweeps",
     const typed = Object.fromEntries(
       l3e.served.markers.map((marker) => [marker.name, marker.value]),
     );
-    // distinctive figures: six digits, a city of its own, as the review L2DT-5 asked
-    expect(String(l3e.served.exact.posts)).toHaveLength(6);
+    // distinctive figures: six digits at least, a city of its own, as the review L2DT-5 asked
+    expect(String(l3e.served.exact.posts).length).toBeGreaterThanOrEqual(6);
     expect(String(l3e.served.exact.comments).length).toBeGreaterThanOrEqual(6);
     expect(typed["exact posts"]).toBe(String(l3e.served.exact.posts));
     expect(typed["exact comments"]).toBe(String(l3e.served.exact.comments));
@@ -3819,7 +3819,7 @@ describe("L3G-T11: L3G (commit 11): the identified view, queue 9 and the setting
         expect(present(NEVER_SERVED_TO_AN_AGENT), member.alias).toEqual([]);
       }
       // the exact figures of the distinctive creator are served to the agent, by design
-      expect(raw).toContain("481729");
+      expect(raw).toContain("48172953");
       expect(raw).toContain("6204381");
     }
     // the settings and queue 9 carry no marker of a creator either
