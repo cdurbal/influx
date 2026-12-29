@@ -9,8 +9,9 @@ import type {
 } from "@influx/contracts/backoffice-introductions";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { phonePathOf, phoneViewOf } from "../src/components/bo-nav";
+import { IntroductionPhoneDecision } from "../src/components/IntroductionPhoneDecision";
 import { listRowOf } from "../src/components/introduction-queue-view";
 import { PhoneViewLinks } from "../src/components/PhoneBand";
 import {
@@ -29,7 +30,22 @@ import {
 } from "../src/components/phone-view";
 import { SMALL_ACTION_CLASSES } from "../src/components/ui/small-screen-guard-classes";
 import { mountDecision } from "../src/lib/small-window";
+import { EMPTY_DRAFT } from "../src/components/verification-decision-view";
 import { messages } from "../src/messages/fr";
+
+// The sheets draw the band of the session (RUCS-4): the session of the screen is the one of a test, nothing else of
+// <Shell> is replaced.
+vi.mock("../src/components/Shell", async (original) => ({
+  ...(await original<typeof import("../src/components/Shell")>()),
+  useMe: () => ({
+    email: "agent@influx.test",
+    role: "agent",
+    secondFactor: { method: "totp" },
+    peerControlAvailable: true,
+    environment: { name: "staging", brevoMode: "redirect" },
+    displayName: "Camille",
+  }),
+}));
 
 const ASOF = "2026-12-23T10:00:00.000Z";
 const ENTRY = "0b7f3a0e-5a3b-4a52-8a6c-2d4e5f6a7b01";
@@ -295,5 +311,71 @@ describe("queue 8 on a phone (L4K-08)", () => {
     ]) {
       expect(classes).not.toMatch(/\[\d|\d+px/);
     }
+  });
+
+  describe("L4KT-2 the sheet of the reveal, drawn", () => {
+    function sheetOf(reveal: "confirm" | "reauth") {
+      return renderToStaticMarkup(
+        createElement(IntroductionPhoneDecision, {
+          file: caseOf(),
+          reveals: true,
+          reveal,
+          draft: EMPTY_DRAFT,
+          reasons: { kind: "loading" },
+          reasonCode: null,
+          problem: null,
+          busy: false,
+          onValidate: () => {},
+          onReveal: () => {},
+          onRevealBack: () => {},
+          onRevealConfirm: () => {},
+          onDraft: () => {},
+          onReason: () => {},
+          onReject: () => {},
+        }),
+      );
+    }
+    /** The part of the markup that is the sheet of the reveal. */
+    function revealSheet(html: string): string {
+      const start = html.indexOf('data-phone-sheet="reveal"');
+      expect(start).toBeGreaterThan(-1);
+      const end = html.indexOf("</dialog>", start);
+      return html.slice(start, end);
+    }
+    const LARGE = "min-h-(--size-button-lg)";
+
+    it("L4KT-2 the confirmation: the irreversibility warning, the recap without a name, two large buttons, no re-authentication", () => {
+      const html = sheetOf("confirm");
+      const sheet = revealSheet(html);
+      expect(sheet).toContain(messages.phone.reveal.title);
+      expect(sheet).toContain(
+        messages.introductionReview.decision.reveal.irreversible,
+      );
+      expect(sheet).toContain(messages.phone.reveal.noNames);
+      expect(sheet).toContain("Maison Aurore");
+      expect(sheet).toContain("lumi");
+      expect(sheet).not.toMatch(/Claire|Léa|Martin|@|tel:/);
+      expect(sheet).toContain(messages.phone.reveal.back);
+      expect(sheet).toContain(messages.phone.reveal.confirm);
+      expect(sheet).not.toContain(messages.reauth.title);
+      expect(sheet).not.toContain('type="password"');
+      expect(sheet.split(LARGE).length - 1).toBe(2);
+      // the bar of the entry keeps its two gestes, large too, whatever the sheet
+      expect(html.split(LARGE).length - 1).toBe(4);
+      expect(html).toContain(messages.phone.entry.validateReveal);
+    });
+
+    it("L4KT-2 the fresh identity: the form of the re-authentication replaces the recap, the warning stays, no identity", () => {
+      const sheet = revealSheet(sheetOf("reauth"));
+      expect(sheet).toContain(messages.reauth.title);
+      expect(sheet).toContain('type="password"');
+      expect(sheet).toContain(
+        messages.introductionReview.decision.reveal.irreversible,
+      );
+      expect(sheet).not.toContain(messages.phone.reveal.noNames);
+      expect(sheet).not.toContain(messages.phone.reveal.confirm);
+      expect(sheet).not.toMatch(/Maison Aurore|lumi|Claire|Léa|Martin/);
+      expect(sheet).not.toMatch(/@|tel:/);
+    });
   });
 });

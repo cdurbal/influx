@@ -1150,6 +1150,7 @@ describe("L4K-T1 Q12 the candidates told at the publication of a revision", () =
       >`
         select subject_key, payload, event_type from leads.outbox_events
          where event_type = 'campaign.updated' and payload ->> 'email_code' = 'introduction.campaign_revised'
+           and subject_key = any(${[waiting, approved, closed, contacted].map((id) => `account:${id}`)}::text[])
          order by subject_key`;
       const journal = await tx<
         { recipient: string; side: string; locale: string }[]
@@ -1293,5 +1294,51 @@ describe("L4K-T1 the boundaries of the revision (modele §2)", () => {
       moved: refused(NOT_IN_PREREQUISITE_STATE, "campaign_not_editable"),
       rights: { creator: false, brand: false, pending: false },
     });
+  });
+});
+
+describe("L4K-T1 the version examined by the agent (cas limite 977)", () => {
+  it("L4K-T1 cas limite 977 a field corrected after the token was taken: the publication with the old token is refused (55000 stale_token), the entry and the snapshot unchanged", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const campaign = await liveCampaign(tx, brand);
+      rowsOf(await save(tx, brand, campaign, { title: "L4K T1 a new title" }));
+      rowsOf(await submit(tx, brand, campaign));
+      const entry = await openRevision(tx, campaign);
+      const token = await claim(tx, agentA, entry);
+      const served = await servedOf(tx, campaign);
+      const rawEntry = async () => {
+        const [row] = await tx<{ raw: string }[]>`
+          select to_jsonb(e)::text as raw from campaigns.campaign_review_entries e where e.id = ${entry}`;
+        return row?.raw;
+      };
+      const corrected = await correct(
+        tx,
+        agentA,
+        campaign,
+        "creators_wanted",
+        6,
+      );
+      const entryCorrected = await rawEntry();
+      const stale = await publish(tx, agentA, entry, token);
+      return {
+        corrected: corrected.outcome,
+        token,
+        stale,
+        entryCorrected,
+        entryAfter: await rawEntry(),
+        served,
+        servedAfter: await servedOf(tx, campaign),
+        state: await stateOf(tx, campaign),
+      };
+    });
+    expect(outcome.corrected).toBe("rows");
+    expect(outcome.stale).toEqual(
+      refused(NOT_IN_PREREQUISITE_STATE, "stale_token"),
+    );
+    expect(outcome.entryAfter).toBe(outcome.entryCorrected);
+    expect(outcome.servedAfter).toEqual(outcome.served);
+    expect(outcome.state.status).toBe("published");
+    expect(outcome.state.pending).toEqual(["title"]);
   });
 });

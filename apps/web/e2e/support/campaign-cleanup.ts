@@ -73,6 +73,18 @@ export async function removeOwnCampaigns(): Promise<void> {
          where o.subject_key = any(${ids.map((id) => `account:${id}`)}::text[])
            and not exists (select 1 from leads.transactional_sends s
                             where s.outbox_event_id = o.id)`;
+      // L4KT-1: the notice of a revision (« campaign_revised », Q12) is queued in the name of each candidate creator,
+      // whose account no journey records here. By the time this runs the journey has removed their introductions
+      // (support/introductions.ts), so a notice left unsent points at an introduction that no longer exists: those
+      // alone go, never one whose introduction is still there (another worker's run), never one a send refers to.
+      await tx`
+        delete from leads.outbox_events o
+         where o.event_type = 'campaign.updated'
+           and o.payload ->> 'email_code' = 'introduction.campaign_revised'
+           and not exists (select 1 from matching.introductions i
+                            where i.id::text = o.payload ->> 'introduction_id')
+           and not exists (select 1 from leads.transactional_sends s
+                            where s.outbox_event_id = o.id)`;
     });
   } finally {
     await sql.end({ timeout: 1 });
