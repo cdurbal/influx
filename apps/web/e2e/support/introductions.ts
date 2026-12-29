@@ -147,3 +147,98 @@ export async function seedApprovedRequest(
     await sql.end({ timeout: 1 });
   }
 }
+
+/** The reference an introduction written by the base carries: a year no real run reaches, six random digits. */
+function seededReference(): string {
+  return `MER-2094-${String(randomInt(0, 999_999)).padStart(6, "0")}`;
+}
+
+/**
+ * A brand's contact request with no campaign waiting in queue 8 (`pending_review`), due within the hour so that the list
+ * of an agent serves it first: what an agent opens, takes in charge and decides (L4K-E3). Written by the base, as the
+ * brand's own screens are other journeys'; `removeIntroductionsOf` takes it away with its submission.
+ */
+export async function seedPendingRequest(
+  brand: string,
+  creator: string,
+  pitch: string,
+): Promise<{ id: string; reference: string }> {
+  const reference = seededReference();
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    return await sql.begin(async (tx) => {
+      const [terms] = await tx<{ id: string }[]>`
+        select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
+      if (terms === undefined) {
+        throw new Error("no CGU version in force");
+      }
+      const [row] = await tx<{ id: string }[]>`
+        insert into matching.introductions
+          (reference, origin, advertiser_account_id, creator_account_id, advertiser_country_at_intro,
+           creator_country_at_intro, status, sla_due_at, advertiser_accepted_at, advertiser_terms_version_id)
+        values (${reference}, 'brand_contact_request', ${brand}, ${creator}, 'FR', 'FR',
+                'pending_review'::matching.introduction_status, now() + interval '1 hour', now(),
+                ${terms.id}::uuid)
+        returning id::text`;
+      if (row === undefined) {
+        throw new Error("no introduction");
+      }
+      await tx`
+        insert into matching.interest_submissions
+          (introduction_id, submitted_by_account_id, submitted_by_role, kind, pitch, terms_version_id)
+        values (${row.id}, ${brand}, 'advertiser', 'brand_contact_request', ${pitch}, ${terms.id}::uuid)`;
+      return { id: row.id, reference };
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * A creator's application to a published campaign, sent and waiting for INFLUXX (`pending_review`): an open application,
+ * the one whose creator is told when the campaign is modified after its publication (09 Q12; L4K-E1). Written by the
+ * base, as the form of the application is L4B's journey; `removeIntroductionsOf` takes it away with its submission.
+ */
+export async function seedApplication(
+  brand: string,
+  creator: string,
+  campaignId: string,
+  pitch: string,
+): Promise<string> {
+  const reference = seededReference();
+  const sql = connectAsLocalSuperuser({ max: 1 });
+  try {
+    return await sql.begin(async (tx) => {
+      const [terms] = await tx<{ id: string }[]>`
+        select id::text from identity.terms_in_force('terms_of_service', 'fr')`;
+      if (terms === undefined) {
+        throw new Error("no CGU version in force");
+      }
+      const [row] = await tx<{ id: string }[]>`
+        insert into matching.introductions
+          (reference, origin, advertiser_account_id, creator_account_id, campaign_id,
+           advertiser_country_at_intro, creator_country_at_intro, status, sla_due_at, creator_accepted_at,
+           creator_terms_version_id)
+        values (${reference}, 'creator_application', ${brand}, ${creator}, ${campaignId}::uuid, 'FR', 'FR',
+                'pending_review'::matching.introduction_status, now() + interval '1 day', now(),
+                ${terms.id}::uuid)
+        returning id::text`;
+      if (row === undefined) {
+        throw new Error("no introduction");
+      }
+      const [submission] = await tx<{ id: string }[]>`
+        insert into matching.interest_submissions
+          (introduction_id, submitted_by_account_id, submitted_by_role, kind, campaign_id, attempt_no, pitch,
+           accepts_gift, available_on_period, terms_version_id)
+        values (${row.id}, ${creator}, 'creator', 'creator_application', ${campaignId}::uuid, 1, ${pitch},
+                false, true, ${terms.id}::uuid)
+        returning id::text`;
+      await tx`
+        insert into matching.interest_submission_formats (submission_id, network_code, format_code)
+        values (${submission?.id ?? ""}::uuid, 'instagram', 'instagram_reel')`;
+      return row.id;
+    });
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
