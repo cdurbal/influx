@@ -783,9 +783,11 @@ describe("backoffice.business_deadline(): the deadline in business hours, comput
     // brand's request for a selection is born with the deadline of queue 9 (its door); 0344 (RUH
     // commit 11, replaced assertion): the way out of an ownership releases its audiences with new
     // deadlines of queue 4 and opens the entry of queue 2 at the badge, as influx_maintenance_definer;
-    // 0407 (L4A-07): an introduction is born with the deadline of its queue (sla_due_at, its door)
+    // 0407 (L4A-07): an introduction is born with the deadline of its queue (sla_due_at, its door);
+    // 0452 (L4K-01): an agent's correction of a published campaign opens a revision entry of queue 7
     expect(rows).toEqual([
       { rolname: "influx_campaign_definer" },
+      { rolname: "influx_campaign_review_definer" },
       { rolname: "influx_creator_profile_definer" },
       { rolname: "influx_creator_search_definer" },
       { rolname: "influx_creator_verification_definer" },

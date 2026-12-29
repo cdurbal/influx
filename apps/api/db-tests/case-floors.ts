@@ -166,6 +166,11 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // no member route 1, proposal and reads 1, CA88 amount 1, contact 1, CA89 1, T14 1, colleague 1, prefill 1,
   // logs 1): the recap routes and the agent's amount warning
   "db-tests/l4j-recap-amount-routes.test.ts": 14,
+  // L4K-01 (L4K-T1: every field classified 1, CA6 1, revision sent 1, revision_pending 1, revision published 1,
+  // revision refused 1, cas 940 1, CA7 immediate 1, CA7 refusals 1, paused 1, T14 1, RG94 revalidation 1,
+  // RG94 immediate and closed 1, Q12 candidates 1, Q12 nobody 1, closure withdraws 1, snapshot guard and
+  // rights 1): the correction of a published campaign, 0452
+  "db-tests/l4k-campaign-correction.test.ts": 17,
   // L4I-01 (L4I-T1: CA41 labels 1, autre 1, reservation and replay 1, confirmation 1, TB1 CA37 CA82 1,
   // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
   // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444

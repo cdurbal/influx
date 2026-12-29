@@ -143,6 +143,11 @@ export const campaigns = campaignsSchema.table("campaigns", {
   // 0339 (D99): the withdrawal by the brand, never a state; written by campaigns.withdraw_own_campaign()
   withdrawnAt: timestamptz("withdrawn_at"),
   withdrawnByAccountId: uuid("withdrawn_by_account_id"),
+  // 0452 (l4k/modele.md §2): the fields of a published campaign changed and awaiting their revision
+  pendingRevisionFields: text("pending_revision_fields")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
 });
 
 export const campaignKeyMessages = campaignsSchema.table(
@@ -253,6 +258,12 @@ export const reviewEntryState = campaignsSchema.enum("review_entry_state", [
   "withdrawn",
 ]);
 
+/** 0452 (L4K line 01, l4k/modele.md §2): a first submission, or the revision of a published campaign. */
+export const reviewEntryKind = campaignsSchema.enum("review_entry_kind", [
+  "submission",
+  "revision",
+]);
+
 /**
  * 0307: queue 7, one entry per examination of a submitted campaign (the lock, the deadlines frozen
  * at the entry, the first review of an enhanced review, the decision, the duplicate alert of RG95).
@@ -290,6 +301,9 @@ export const campaignReviewEntries = campaignsSchema.table(
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
     // 0310: the erasure of the account emptied the three texts (privacy.execute_request() only)
     textsErasedAt: timestamptz("texts_erased_at"),
+    // 0452: the kind of the entry and, for a revision, the fields it covers
+    kind: reviewEntryKind("kind").notNull().default("submission"),
+    revisedFields: text("revised_fields").array(),
   },
 );
 

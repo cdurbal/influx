@@ -518,8 +518,9 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
   });
 
   // 0419 (L4B-02, RG65): the cap and the counter of a campaign join the eight columns of 0314, a full
-  // campaign greyed in the feed; still no coordinate, block, band, budget nor owner
-  it("makes influx_campaign_feed_definer NOLOGIN NOINHERIT without member; it reads ten columns of a campaign and never a coordinate, the internal block, a band, a budget nor the owner, and writes its journal lines only", async () => {
+  // campaign greyed in the feed; still no coordinate, block, band, budget nor owner. 0452 (L4K-01): the
+  // creators wanted, an immediate field (l4k/modele.md §2), served live over the snapshot
+  it("makes influx_campaign_feed_definer NOLOGIN NOINHERIT without member; it reads eleven columns of a campaign and never a coordinate, the internal block, a band, a budget nor the owner, and writes its journal lines only", async () => {
     const migration = migrationRole();
     const [role] = await migration<Row[]>`
       select rolcanlogin, rolinherit, rolbypassrls, rolsuper,
@@ -543,6 +544,7 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
       "active_applications_count",
       "advertiser_account_id",
       "applications_close_on",
+      "creators_wanted",
       "current_snapshot_id",
       "ends_on",
       "first_published_at",

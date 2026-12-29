@@ -914,18 +914,21 @@ describe("L3C-T7: the record, the corrections, the creation and the passages (09
     ]);
   });
 
-  it("L3C-T7.18 refuses a correction of a published campaign, and of a pending one without the live claim (modele §6)", async () => {
+  // 0452 (L4K-01, l4k/modele.md §2, replaced assertion): a published campaign is corrected under RG7, its
+  // revalidated field opening a revision of queue 7; the route's answer is L4K line 02's
+  it("L3C-T7.18 corrects a published campaign (0452, a revision), refuses a pending one without the live claim (modele §6)", async () => {
     const live = await published();
-    const refused = await kit.bo(
+    const accepted = await kit.bo(
       "POST",
       `${BO_CAMPAIGNS}/${live.campaignId}/corrections`,
       agentB.session,
-      { fieldCode: "title", value: "L3C too late", reasonCode: "entry_error" },
+      {
+        fieldCode: "title",
+        value: "L3C after publication",
+        reasonCode: "entry_error",
+      },
     );
-    expect(refused.statusCode).toBe(409);
-    expect(issuesOf(refused)).toEqual([
-      { path: "campaign", issue: "campaign_not_correctable" },
-    ]);
+    expect(accepted.statusCode, accepted.body).toBe(200);
     const pending = await fresh();
     const unclaimed = await kit.bo(
       "POST",

@@ -1292,40 +1292,40 @@ describe("L3C-T4 RG94 CA60 an agent corrects a field, its old and new value, a r
     ]);
   });
 
-  it("L3C-T4 Q1 the correction refused outside draft, rejected and a held pending campaign: published, paused, closed (55000 campaign_not_correctable)", async () => {
+  // 0452 (L4K-01, l4k/modele.md §2, replaced assertion): a published or paused campaign is corrected under
+  // the two regimes of 09 RG7 (a revalidation opens a revision, an immediate field is written at once);
+  // a closed campaign is still never corrected
+  it("L3C-T4 Q1 the correction refused outside draft, rejected, a held pending, a published and a paused campaign: closed (55000 campaign_not_correctable)", async () => {
     const outcome = await scenario(async (tx) => {
       await liveA(tx);
       const published = await correct(tx, AGENT_A, "title", "Another title");
       await brandPassage(tx, "pause_own_campaign");
-      const paused = await correct(tx, AGENT_A, "title", "Another title");
+      const paused = await correct(
+        tx,
+        AGENT_A,
+        "internal_reference",
+        "L3C-Q1-REF",
+      );
       await brandPassage(tx, "close_own_campaign");
-      const closed = await correct(tx, AGENT_A, "title", "Another title");
+      const closed = await correct(tx, AGENT_A, "title", "A third title");
       return {
-        published,
-        paused,
+        published: published.outcome,
+        paused: paused.outcome,
         closed,
         title: (await cycleOf(tx)).title,
         interventions: (await interventionsOf(tx)).length,
       };
     });
     expect(outcome).toEqual({
-      published: refused(
-        NOT_IN_PREREQUISITE_STATE,
-        "campaign_not_correctable",
-        "published",
-      ),
-      paused: refused(
-        NOT_IN_PREREQUISITE_STATE,
-        "campaign_not_correctable",
-        "paused",
-      ),
+      published: "rows",
+      paused: "rows",
       closed: refused(
         NOT_IN_PREREQUISITE_STATE,
         "campaign_not_correctable",
         "closed",
       ),
-      title: "Summer outdoor kit",
-      interventions: 0,
+      title: "Another title",
+      interventions: 2,
     });
   });
 

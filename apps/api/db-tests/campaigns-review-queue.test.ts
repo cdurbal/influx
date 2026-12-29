@@ -1070,7 +1070,9 @@ describe("L3C-T2 the freeze is a closed list of roles (modele §7, L3BS-2)", () 
     expect(outcome).toBe(`${NOT_IN_PREREQUISITE_STATE} campaign_not_editable`);
   });
 
-  it("L3C-T2 the owner of queue 7 writes a pending campaign and its decisions' passages, never a published campaign's entry", async () => {
+  // 0452 (L4K-01, l4k/modele.md §2, replaced assertion): the owner of queue 7 corrects a published
+  // campaign at constant state (RG94, the revision); it still never moves it back to draft
+  it("L3C-T2 the owner of queue 7 writes a pending campaign and its decisions' passages, a published campaign's field at constant state, never its way back", async () => {
     const outcome = await scenario(async (tx) => {
       await readyA(tx);
       await submittedA(tx);
@@ -1103,7 +1105,7 @@ describe("L3C-T2 the freeze is a closed list of roles (modele §7, L3BS-2)", () 
     expect(outcome).toEqual({
       pending: "accepted",
       publication: "accepted",
-      publishedEntry: `${NOT_IN_PREREQUISITE_STATE} campaign_not_editable`,
+      publishedEntry: "accepted",
       backToDraft: `${NOT_IN_PREREQUISITE_STATE} campaign_not_editable`,
     });
   });

@@ -292,7 +292,7 @@ describe("L3B-T6 the brand submits its complete campaign (09 RG4, RG5; modele §
   });
 
   it.each(["published", "paused", "closed"])(
-    "L3B-T6 refuses a %s campaign (55000 campaign_not_submittable, RG5), nothing written",
+    "L3B-T6 refuses a %s campaign (55000 campaign_not_submittable, RG5; nothing_to_submit without a pending revision, 0452), nothing written",
     async (status) => {
       const outcome = await scenario(async (tx) => {
         await readyA(tx);
@@ -310,11 +310,14 @@ describe("L3B-T6 the brand submits its complete campaign (09 RG4, RG5; modele §
           lines: await submittedLines(tx, campaignA),
         };
       });
+      // 0452 (L4K-01): a published or paused campaign submits its pending revision (l4k/modele.md §2);
+      // without one there is nothing to submit, still refused and nothing written
+      const revisable = status === "published" || status === "paused";
       expect(outcome).toEqual({
         submission: refused(
           NOT_IN_PREREQUISITE_STATE,
-          "campaign_not_submittable",
-          status,
+          revisable ? "nothing_to_submit" : "campaign_not_submittable",
+          revisable ? "nothing_to_submit" : status,
         ),
         status,
         lines: [],

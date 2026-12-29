@@ -3,8 +3,8 @@
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | révision à côté du statut publié : instantané servi inchangé jusqu'à la décision ; P13 sans code ; aucune valeur non validée lue par un créateur |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | quatre chemins téléphone, trois gestes file, deux gestes fil, aucune identité sur téléphone, bande RUCS-4 et feuilles, cloche 9+ |
-| F | F.md | fondateur | — | — | — | à faire | Questions de A §7 et de B ; ignoré si aucune |
-| 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; instantané servi inchangé pendant l'examen (CA6) |
+| F | F.md | fondateur | — | — | — | ignoré | Aucune question: A §7 vide, B sans question (EC-L4K-B-1/2 documentés) |
+| 01 | 01.md | commit | opus | high | expert-database | fait | published/paused campaign corrected under RG7: a revalidation opens a revision, snapshot served unchanged until published; immediate fields at once, no entry |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | e-mail Q12 sans champ interne (D78) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | aucune identité avant révélation (D45), aucun texte de message |
