@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import {
   EMPTY_DRAFTS,
+  amountWarningOf,
   attemptKeyOf,
   isSendable,
   refusalOf,
@@ -26,6 +27,10 @@ export type AgentComposerMemory = {
   edit: (space: MessageChannel, text: string) => void;
   /** Sends the text of `space` in that same space; true once it is accepted. */
   send: (space: MessageChannel) => Promise<boolean>;
+  /** « Envoyer quand même » (RG163): the same text, with the token of the warning it was given. */
+  sendAnyway: (space: MessageChannel) => Promise<boolean>;
+  /** « Modifier »: the warning is dropped, the text stays in the field. */
+  modify: (space: MessageChannel) => void;
 };
 
 export function useAgentComposer(
@@ -52,14 +57,36 @@ export function useAgentComposer(
     [],
   );
 
+  // A warning is bound to the exact text it was given for (a signed token): any change of the text drops it.
   const edit = useCallback(
     (space: MessageChannel, text: string) =>
-      change(space, (current) => ({ ...current, text })),
+      change(space, (current) => ({
+        text,
+        attempt:
+          current.attempt.phase === "warned" && current.attempt.text !== text
+            ? { phase: "idle" }
+            : current.attempt,
+      })),
     [change],
   );
 
-  const send = useCallback(
-    async (space: MessageChannel): Promise<boolean> => {
+  const modify = useCallback(
+    (space: MessageChannel) =>
+      change(space, (current) => ({
+        ...current,
+        attempt:
+          current.attempt.phase === "warned"
+            ? { phase: "idle" }
+            : current.attempt,
+      })),
+    [change],
+  );
+
+  const post = useCallback(
+    async (
+      space: MessageChannel,
+      amountWarningToken: string | undefined,
+    ): Promise<boolean> => {
       const current = draftsRef.current[space];
       // one attempt at a time per space; nothing to send is not sent
       if (flying.current.has(space) || !isSendable(current.text)) {
@@ -78,6 +105,7 @@ export function useAgentComposer(
         channel: space,
         body: text,
         idempotencyKey: key,
+        ...(amountWarningToken === undefined ? {} : { amountWarningToken }),
       });
       flying.current.delete(space);
       if (result.kind === "ok") {
@@ -94,6 +122,15 @@ export function useAgentComposer(
         router.replace("/");
         return false;
       }
+      // an amount confided in private: nothing was sent, the agent chooses; no frame is read again (RG162, RG163)
+      const warning = amountWarningOf(result);
+      if (warning !== null) {
+        change(space, (draft) => ({
+          ...draft,
+          attempt: { phase: "warned", key, text, warning },
+        }));
+        return false;
+      }
       const refusal = refusalOf(result);
       change(space, (draft) => ({
         ...draft,
@@ -107,5 +144,20 @@ export function useAgentComposer(
     [change, conversationId, onSent, onStale, router],
   );
 
-  return { drafts, edit, send };
+  const send = useCallback(
+    (space: MessageChannel) => post(space, undefined),
+    [post],
+  );
+
+  const sendAnyway = useCallback(
+    (space: MessageChannel) => {
+      const { attempt, text } = draftsRef.current[space];
+      return attempt.phase === "warned" && attempt.text === text
+        ? post(space, attempt.warning.token)
+        : Promise.resolve(false);
+    },
+    [post],
+  );
+
+  return { drafts, edit, send, sendAnyway, modify };
 }

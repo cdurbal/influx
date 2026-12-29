@@ -288,10 +288,13 @@ import {
   agentConversationResponseSchema,
   agentGestureResponseSchema,
   agentReadResponseSchema,
+  agentRecapsResponseSchema,
   directQueueResponseSchema,
   openDirectFromAccountResponseSchema,
+  proposeRecapResponseSchema,
   readLogResponseSchema,
   readRankingResponseSchema,
+  recapDraftResponseSchema,
   takeDirectExchangeResponseSchema,
   type AddAgentPayload,
   type AddAgentResponse,
@@ -302,15 +305,19 @@ import {
   type AgentGestureResponse,
   type AgentReadPayload,
   type AgentReadResponse,
+  type AgentRecapsResponse,
   type DirectQueueResponse,
   type OpenDirectFromAccountResponse,
   type ReadLogResponse,
+  type ProposeRecapPayload,
+  type ProposeRecapResponse,
   type ReadRankingResponse,
+  type RecapDraftResponse,
+  type SendAgentMessagePayload,
   type TakeDirectExchangeResponse,
 } from "@influx/contracts/backoffice-conversations";
 import {
   sentMessageResponseSchema,
-  type SendMessagePayload,
   type SentMessageResponse,
 } from "@influx/contracts/conversations";
 import {
@@ -2252,12 +2259,53 @@ export function readAgentConversationChannel(
  */
 export function sendAgentConversationMessage(
   id: string,
-  body: SendMessagePayload,
+  body: SendAgentMessagePayload,
 ): Promise<RelayResult<SentMessageResponse>> {
   return callRelay(
     "POST",
     `/v1/bo/conversations/${idSegment(id)}/messages`,
     sentMessageResponseSchema,
+    body,
+  );
+}
+
+/**
+ * The recaps of a thread, the one in force first (L4J-10): a participant reads at once; another agent names the read
+ * session of his logged read of the common space.
+ */
+export function readAgentRecaps(
+  id: string,
+  readSessionId: string | null,
+): Promise<RelayResult<AgentRecapsResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/conversations/${idSegment(id)}/recaps`,
+    agentRecapsResponseSchema,
+    undefined,
+    readSessionId === null ? undefined : { readSessionId },
+  );
+}
+
+/** What the campaign published, to prefill a proposal; never a budget (D48, D78). */
+export function readAgentRecapDraft(
+  id: string,
+): Promise<RelayResult<RecapDraftResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/conversations/${idSegment(id)}/recap-draft`,
+    recapDraftResponseSchema,
+  );
+}
+
+/** A recap proposed in the common space (201): the next one replaces it, nothing is modified. */
+export function proposeAgentRecap(
+  id: string,
+  body: ProposeRecapPayload,
+): Promise<RelayResult<ProposeRecapResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/conversations/${idSegment(id)}/recaps`,
+    proposeRecapResponseSchema,
     body,
   );
 }

@@ -24,6 +24,7 @@ export {
   Funnel as FilterIcon,
   Globe as GlobeIcon,
   Grid2x2 as GridIcon,
+  Handshake as HandshakeIcon,
   Heart as HeartIcon,
   Hourglass as HourglassIcon,
   ImageOff as ImageOffIcon,

@@ -14,9 +14,11 @@ import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import { AgentComposer } from "./AgentComposer";
 import { AgentDocumentAdd, AgentDocumentDraft } from "./AgentDocumentAdd";
+import { AgentRecapDialog } from "./AgentRecapDialog";
 import { AgentThreadChannel } from "./AgentThreadChannel";
 import {
   COMPOSER_CLASSES,
+  COMPOSER_FAILED_CLASSES,
   COMPOSER_HINT_CLASSES,
   AGENTS_LIST_CLASSES,
   BACK_LINK_CLASSES,
@@ -52,6 +54,7 @@ import {
   tabsOf,
   type MessageChannel,
 } from "./agent-thread-view";
+import { canProposeRecapOf } from "./agent-recap-view";
 import { parseMessageAnchor, type MessageAnchor } from "./message-anchor-view";
 import {
   readAgentConversationActivity,
@@ -63,7 +66,7 @@ import { useMe } from "./Shell";
 import { ThreadGestures } from "./ThreadGestures";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
-import { ChevronLeftIcon, LockIcon } from "./ui/icons";
+import { ChevronLeftIcon, HandshakeIcon, LockIcon } from "./ui/icons";
 import { useAnnouncer } from "./ui/Announcer";
 import { PropertyList } from "./ui/PropertyList";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -72,6 +75,7 @@ import { StatusBadge } from "./ui/StatusBadge";
 import { useAgentComposer } from "./use-agent-composer";
 import { useAgentDocumentDrafts } from "./use-agent-document-drafts";
 import { useAgentPoll } from "./use-agent-poll";
+import { useAgentRecapDraft } from "./use-agent-recap-draft";
 
 const t = messages.agentThread;
 
@@ -325,6 +329,11 @@ function ThreadSpaces({
     bumpDocuments,
     onChanged,
   );
+  // The recap an agent proposes in the common space (L4J-10): the four texts are kept above the spaces, the dialog is
+  // opened from the common space only, and a proposal accepted reads the recap card and the activity again.
+  const recap = useAgentRecapDraft(frame.conversationId, onChanged);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const [recapsRevision, setRecapsRevision] = useState(0);
 
   if (load.phase !== "ready") {
     return load.phase === "loading" ? (
@@ -394,6 +403,7 @@ function ThreadSpaces({
         access={access}
         anchor={space === anchorSpace ? anchor : null}
         documentsRevision={documentsRevision}
+        recapsRevision={recapsRevision}
         onRefused={onRefused}
         composer={
           availability.open ? (
@@ -415,14 +425,31 @@ function ThreadSpaces({
                 online={online}
                 onEdit={(text) => memory.edit(space, text)}
                 onSend={() => void memory.send(space)}
+                onSendAnyway={() => void memory.sendAnyway(space)}
+                onModify={() => memory.modify(space)}
               />
-              <div>
+              <div className={COMPOSER_FAILED_CLASSES}>
                 <AgentDocumentAdd
                   space={space}
                   frame={frame}
                   disabled={documents.drafts[space].phase !== "none"}
                   onAttach={(choice) => documents.attach(space, choice)}
                 />
+                {canProposeRecapOf(frame, space) ? (
+                  <Button
+                    variant="secondary"
+                    icon={
+                      <HandshakeIcon
+                        aria-hidden="true"
+                        className="size-(--size-icon-sm)"
+                      />
+                    }
+                    onClick={() => setRecapOpen(true)}
+                    data-agent-recap-open=""
+                  >
+                    {messages.agentRecap.open}
+                  </Button>
+                ) : null}
               </div>
             </div>
           ) : (
@@ -431,6 +458,15 @@ function ThreadSpaces({
             </p>
           )
         }
+      />
+      <AgentRecapDialog
+        open={recapOpen && canProposeRecapOf(frame, "common")}
+        memory={recap}
+        onClose={() => setRecapOpen(false)}
+        onProposed={() => {
+          setRecapsRevision((count) => count + 1);
+          refresh();
+        }}
       />
     </>
   );

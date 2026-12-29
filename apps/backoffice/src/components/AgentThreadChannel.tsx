@@ -42,6 +42,7 @@ import {
   type MessageChannel,
 } from "./agent-thread-view";
 import { AgentDocumentCard, AgentDocumentViewer } from "./AgentDocumentCard";
+import { AgentRecapSection } from "./AgentRecapSection";
 import { MessageDetections } from "./ContactDetections";
 import {
   anchorLabelOf,
@@ -86,6 +87,7 @@ export function AgentThreadChannel({
   access,
   anchor,
   documentsRevision,
+  recapsRevision,
   onRefused,
   composer,
 }: {
@@ -101,6 +103,8 @@ export function AgentThreadChannel({
   anchor: MessageAnchor | null;
   /** Counts the deposits of the agent in this thread: each one reads the documents of the space again. */
   documentsRevision: number;
+  /** Counts the recaps this agent proposed: each one reads the recap card again (common space of an introduction). */
+  recapsRevision: number;
   /** The base did not accept that reason: nothing was read, the screen shows the door again. */
   onRefused: () => void;
   /** The writing zone of this space, or the sentence that says writing is closed; drawn after the messages. */
@@ -197,6 +201,13 @@ export function AgentThreadChannel({
           )}
         </Notice>
         {band === null ? null : <Notice tone={band.tone}>{band.text}</Notice>}
+        {channel === "common" && frame.kind === "introduction" ? (
+          <AgentRecapSection
+            frame={frame}
+            readSessionId={access === null ? null : readSessionId}
+            revision={recapsRevision}
+          />
+        ) : null}
         {anchorStatus === "missing" ? (
           <Notice tone="warning">{t.anchorMissing}</Notice>
         ) : null}

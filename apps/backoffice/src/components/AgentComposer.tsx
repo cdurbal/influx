@@ -5,12 +5,13 @@
 // nowhere else, keeps the text when a send fails and says why. The text and the attempt belong to the memory of the thread
 // (use-agent-composer.ts); nothing is decided here. Emojis are typed with the system keyboard and counted in characters;
 // there is no picker (L4F). The internal note and the documents are other lines: there is nothing here for them.
-import { useId, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import type { MessageChannel } from "@influx/contracts/conversations";
 import {
   MESSAGE_MAX_CHARACTERS,
+  amountWarningTextOf,
   composerAudienceOf,
   countCharacters,
   isCounterDue,
@@ -35,6 +36,7 @@ import {
 import { ErrorNotice } from "./ErrorNotice";
 import { Button } from "./ui/Button";
 import { LockIcon } from "./ui/icons";
+import { Notice } from "./ui/Notice";
 import { memberTextAreaClasses } from "./ui/field-classes";
 
 const t = messages.agentComposer;
@@ -46,6 +48,8 @@ export function AgentComposer({
   online,
   onEdit,
   onSend,
+  onSendAnyway,
+  onModify,
 }: {
   /** The space on screen: the channel of every send of this zone. */
   space: MessageChannel;
@@ -54,6 +58,10 @@ export function AgentComposer({
   online: boolean;
   onEdit: (text: string) => void;
   onSend: () => void;
+  /** « Envoyer quand même »: the same text goes with the token of the amount warning (RG163). */
+  onSendAnyway: () => void;
+  /** « Modifier »: the warning is dropped, the text stays. */
+  onModify: () => void;
 }) {
   const ids = useId();
   const audienceId = `${ids}-audience`;
@@ -63,13 +71,31 @@ export function AgentComposer({
   const sendable = isSendable(draft.text);
   const count = countCharacters(draft.text);
   const failed = draft.attempt.phase === "failed" ? draft.attempt : null;
-  // Why the button cannot be used right now, in words: offline first, then nothing to send.
-  const reason = !online ? t.offline : sendable ? undefined : t.hintEmpty;
+  // The alert of RG163: an amount a party confided in private. It does not block: two actions, and the agent chooses.
+  const warned = draft.attempt.phase === "warned" ? draft.attempt : null;
+  const field = useRef<HTMLTextAreaElement>(null);
+  const modifyButton = useRef<HTMLButtonElement>(null);
+  const warningId = `${ids}-amount-warning`;
+  // Why the button cannot be used right now, in words: offline first, then a warning to answer, then nothing to send.
+  const reason = !online
+    ? t.offline
+    : warned !== null
+      ? t.amountWarning.pending
+      : sendable
+        ? undefined
+        : t.hintEmpty;
   const submit = () => {
-    if (online && sendable && !sending) {
+    if (online && sendable && !sending && warned === null) {
       onSend();
     }
   };
+  // The warning is announced as it appears, and the focus goes to its first action: the agent reads before he chooses.
+  const warningShown = warned !== null;
+  useEffect(() => {
+    if (warningShown) {
+      modifyButton.current?.focus();
+    }
+  }, [warningShown]);
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter writes a new line; Ctrl or Cmd with Enter sends, in the space of this very field.
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -89,7 +115,8 @@ export function AgentComposer({
       <textarea
         name={`message-${space}`}
         aria-label={t.label(messages.agentConversations.spaces[space])}
-        aria-describedby={`${audienceId} ${counterId}`}
+        ref={field}
+        aria-describedby={`${audienceId} ${counterId}${warned === null ? "" : ` ${warningId}`}`}
         placeholder={placeholderOf(space, frame)}
         value={draft.text}
         rows={3}
@@ -104,6 +131,37 @@ export function AgentComposer({
         onKeyDown={onKeyDown}
         data-agent-field={space}
       />
+      {warned === null ? null : (
+        <div className="flex flex-col gap-2" data-agent-amount-warning="">
+          <Notice tone="warning" title={t.amountWarning.title}>
+            <span id={warningId}>
+              {amountWarningTextOf(warned.warning, frame)}
+            </span>{" "}
+            <span data-agent-amount-limit="">{t.amountWarning.limit}</span>
+          </Notice>
+          <div className={COMPOSER_FAILED_CLASSES}>
+            <Button
+              variant="secondary"
+              ref={modifyButton}
+              onClick={() => {
+                onModify();
+                field.current?.focus();
+              }}
+              data-agent-amount-modify=""
+            >
+              {t.amountWarning.modify}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={onSendAnyway}
+              disabledReason={!online ? reasonId : undefined}
+              data-agent-amount-send=""
+            >
+              {t.amountWarning.sendAnyway}
+            </Button>
+          </div>
+        </div>
+      )}
       {failed === null ? null : (
         <div className={COMPOSER_FAILED_CLASSES} data-agent-failed="">
           <ErrorNotice>

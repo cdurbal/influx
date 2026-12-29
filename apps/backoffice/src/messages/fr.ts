@@ -7452,6 +7452,117 @@ export const messages = {
       notParticipant:
         "Vous lisez sans participer : vous n’écrivez pas ici. Un administrateur peut s’ajouter à la conversation pour y écrire.",
     },
+    /**
+     * The alert before an agent's send (12 RG162 to RG166; 20 §7.7 `bo.conversation.amountWarning`; l4j/modele.md §6):
+     * the party that confided the amount, never the amount nor a text of its aparté. It does not block.
+     */
+    amountWarning: {
+      title: "Montant confié en privé",
+      text: (party: string) =>
+        `Ce montant vient de votre échange privé avec ${party}. Ne le transmettez qu’avec son accord écrit.`,
+      parties: (first: string, second: string) => `${first} et ${second}`,
+      limit:
+        "L’alerte ne repère qu’un nombre suivi d’une devise, identique à celui confié en privé. Un montant arrondi, écrit en lettres ou sans devise passe : elle ne remplace pas la règle de conduite.",
+      modify: "Modifier",
+      sendAnyway: "Envoyer quand même",
+      pending: "Choisissez : modifier le message ou l’envoyer quand même.",
+    },
+  },
+  /**
+   * The recap of an agreement proposed in the common space (12 RG156 to RG161, RG166; 17b; 20 §7; l4j/modele.md §7; L4J-10):
+   * the dialog, the refusals and the card. An agreement in principle, never a contract (RG161); no amount (D48, D78).
+   * French alone (D36).
+   */
+  agentRecap: {
+    open: "Proposer un récapitulatif",
+    dialog: {
+      title: "Proposer un récapitulatif",
+      lead: "Les deux parties le lisent dans l’espace commun et donnent chacune leur accord. N’y mettez aucun montant : la rémunération se voit en privé avec INFLUXX.",
+      prefilled:
+        "Prérempli depuis la campagne publiée : relisez et corrigez avant de proposer.",
+      loadingDraft: "Lecture de la campagne…",
+      draftFailed:
+        "La campagne n’a pas pu être lue : saisissez le récapitulatif à la main.",
+      noDraft:
+        "La campagne ne dit rien à reprendre : saisissez le récapitulatif.",
+      required: "obligatoire",
+      optional: "facultatif",
+      counter: (count: number, max: number) => `${count} / ${max} caractères`,
+      submit: "Proposer aux deux",
+      submitting: "Envoi…",
+      cancel: "Annuler",
+      replaces:
+        "S’il en existe déjà un, celui-ci le remplace : les deux parties donnent alors de nouveau leur accord.",
+    },
+    fields: {
+      deliverables: "Livrables",
+      schedule: "Calendrier",
+      validation: "Validation",
+      usageRights: "Droits d’usage",
+    },
+    problems: {
+      required: "Ce champ est obligatoire.",
+      long: (max: number) => `${max} caractères au plus.`,
+    },
+    refused: {
+      amount: (fields: string) =>
+        `Un montant a été repéré dans ${fields}. La rémunération se voit en privé avec INFLUXX : retirez-le du récapitulatif. Votre saisie est gardée.`,
+      amountField:
+        "Ce champ contient un montant. La rémunération se voit en privé avec INFLUXX.",
+      amountAny:
+        "Un montant a été repéré dans le récapitulatif. La rémunération se voit en privé avec INFLUXX : retirez-le. Votre saisie est gardée.",
+      contact:
+        "Une coordonnée (e-mail, téléphone, lien ou identifiant) a été repérée dans le récapitulatif : retirez-la. Les échanges se passent dans INFLUXX. Votre saisie est gardée.",
+      invalid:
+        "Le récapitulatif n’est pas valide : livrables et calendrier sont obligatoires, 500 caractères au plus par champ.",
+      not_participant: "Vous ne participez pas à cette conversation.",
+      conversation_paused:
+        "La conversation est en pause : reprenez-la avant de proposer un récapitulatif.",
+      conversation_not_writable:
+        "La conversation n’accepte plus de récapitulatif. Votre saisie est gardée.",
+      rate: "Trop de propositions envoyées. Réessayez dans un instant.",
+      missing: "Cette conversation n’existe plus ou n’est plus accessible.",
+      failed:
+        "L’envoi n’a pas abouti. Votre saisie est gardée : vous pouvez le renvoyer.",
+    },
+    card: {
+      section: "Récapitulatif d’accord",
+      title: "Récapitulatif d’accord",
+      replaced: "remplacé",
+      /** The mention of RG161: the card never says contract, signature or commitment elsewhere. */
+      notice: "Un accord de principe, pas un contrat.",
+      proposed: (agent: string, date: string) =>
+        `Proposé par ${agent}, le ${date}`,
+      parties: "Accords des parties",
+      partyLine: (role: string, name: string) => `${role} (${name})`,
+      brand: "Marque",
+      creator: "Créateur",
+      pending: "n’a pas encore donné son accord",
+      agreedOn: (date: string) => `d’accord le ${date}`,
+      earlier: (count: number) => `Récapitulatifs remplacés (${count})`,
+      loadFailed: "Les récapitulatifs n’ont pas pu être lus.",
+      retry: "Réessayer",
+    },
+    prefill: {
+      deliverable: (
+        quantity: number | null,
+        network: string,
+        format: string,
+      ) => {
+        const head = quantity === null ? network : `${quantity} × ${network}`;
+        return format === "" ? head : `${head}, ${format}`;
+      },
+      dueOn: (day: string) => `Contenu à remettre le ${day}`,
+      period: (from: string | null, to: string | null) =>
+        from !== null && to !== null
+          ? `Du ${from} au ${to}`
+          : from !== null
+            ? `À partir du ${from}`
+            : `Jusqu’au ${to ?? ""}`,
+      reviewDelay: (delay: string) => `Relecture par la marque : ${delay}`,
+      usage: (parts: readonly string[]) =>
+        `Droits d’usage : ${parts.join(", ")}`,
+    },
   },
   /**
    * The gestures of an agent on a thread and the addition of an agent (12 RG17 to RG25; 17b §3.4.c; modele §4, P9; L4G-08):

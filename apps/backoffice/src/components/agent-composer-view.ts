@@ -6,8 +6,12 @@
 // chooses the sentence a refusal gets. No amount, no rate (D48, D78).
 import {
   AGENT_CONVERSATION_CONFLICT_ISSUES,
+  AMOUNT_WARNING_ISSUE,
+  AMOUNT_WARNING_PARTIES,
+  AMOUNT_WARNING_TOKEN_PATH,
   type AgentConversationConflictIssue,
   type AgentConversationFrame,
+  type AmountWarningParty,
 } from "@influx/contracts/backoffice-conversations";
 import type { MessageChannel } from "@influx/contracts/conversations";
 import type { RelayResult } from "@influx/web-platform/relay-client";
@@ -50,7 +54,9 @@ export function isSendable(text: string): boolean {
 export type Attempt =
   | { phase: "idle" }
   | { phase: "sending"; key: string; text: string }
-  | { phase: "failed"; key: string; text: string; refusal: SendRefusal };
+  | { phase: "failed"; key: string; text: string; refusal: SendRefusal }
+  /** The server found an amount a party confided in private (RG162): nothing was sent, the agent chooses (RG163). */
+  | { phase: "warned"; key: string; text: string; warning: AmountWarning };
 
 export type SpaceDraft = { text: string; attempt: Attempt };
 
@@ -80,9 +86,61 @@ export function attemptKeyOf(
   text: string,
   newKey: () => string,
 ): string {
-  return attempt.phase === "failed" && attempt.text === text
+  return (attempt.phase === "failed" || attempt.phase === "warned") &&
+    attempt.text === text
     ? attempt.key
     : newKey();
+}
+
+// ------------------------------------------------------------------ the amount warning
+
+/**
+ * What the 409 holds (12 RG162, RG163; l4j/modele.md §6): the parties that confided the amount, and the token that proves
+ * the warning for this exact text. Never the amount, never a text of an aparté: the server does not serve them.
+ */
+export type AmountWarning = {
+  parties: readonly AmountWarningParty[];
+  token: string;
+};
+
+/**
+ * The warning of a failed send, or null when it is any other refusal: a conflict that carries `amount_warning`, at
+ * least one known party and the token. A malformed answer is no warning (the send then fails as any other).
+ */
+export function amountWarningOf(
+  failed: Extract<RelayResult<unknown>, { kind: "failed" }>,
+): AmountWarning | null {
+  const issues = failed.issues ?? [];
+  if (failed.code !== "conflict" || !issues.includes(AMOUNT_WARNING_ISSUE)) {
+    return null;
+  }
+  const token =
+    (failed.details ?? []).find(
+      (detail) => detail.path === AMOUNT_WARNING_TOKEN_PATH,
+    )?.issue ?? null;
+  const parties = AMOUNT_WARNING_PARTIES.filter((party) =>
+    issues.includes(party),
+  );
+  return token === null || parties.length === 0 ? null : { parties, token };
+}
+
+/** « Ce montant vient de votre échange privé avec ⟨partie⟩… » (`bo.conversation.amountWarning`); two parties are both named. */
+export function amountWarningTextOf(
+  warning: Pick<AmountWarning, "parties">,
+  frame: Pick<AgentConversationFrame, "brandName" | "creatorAlias">,
+): string {
+  const { brand, creator } = partiesOf(frame);
+  const names = warning.parties.map((party) =>
+    party === "advertiser" ? brand : creator,
+  );
+  const [first, second] = names;
+  const party =
+    first === undefined
+      ? ""
+      : second === undefined
+        ? first
+        : t.amountWarning.parties(first, second);
+  return t.amountWarning.text(party);
 }
 
 // ------------------------------------------------------------------ the refusals

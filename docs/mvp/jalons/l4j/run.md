@@ -12,7 +12,7 @@
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | agent amount warning 409 bound to body+channel, override audited+AL78, member reads byte-identical; recap amount/contact 422, nothing written |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Fil direct à un seul espace sans bandeau d'aparté, récap sans montant ni mention de contrat, aucun texte ne suggère un écrit privé de l'autre (CA92) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Direct rows without text, queue 16 with take (no release), write button with subject, closure demande_traitee without pause; no e-mail, phone or text shown |
-| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Dialogue de récapitulatif, alerte « Modifier » ou « Envoyer quand même », limite RG166 dite |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Recap dialog prefilled, amount refused with field named, card without agent agreement; alert Modifier/Envoyer quand même, RG166 said, no amount nor aparté text |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | L4J-E1 à E3, budget 15 s |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
