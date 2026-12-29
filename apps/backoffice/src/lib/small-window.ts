@@ -18,16 +18,20 @@ export type WindowSize = "unknown" | "large" | "small";
 /** `wait` renders nothing of the page; `keep-hidden` leaves it as it is, hidden by `bo-small:`. */
 export type MountDecision = "wait" | "mount" | "unmount" | "keep-hidden";
 
-/** Whether the page is rendered: `held` by a claim or a typing, `mounted` already on this path. */
+/**
+ * Whether the page is rendered: `held` by a claim or a typing, `mounted` already on this path, `permitted` when the
+ * path is one of the views of a phone (D58: queue 8, which shows itself in a small window).
+ */
 export function mountDecision(
   size: WindowSize,
   held: boolean,
   mounted: boolean,
+  permitted = false,
 ): MountDecision {
   if (size === "unknown") {
     return "wait";
   }
-  if (size === "large") {
+  if (size === "large" || permitted) {
     return "mount";
   }
   if (!mounted) {

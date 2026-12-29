@@ -33,6 +33,7 @@ import type {
   IntroductionCase,
 } from "@influx/contracts/backoffice-introductions";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
+import { phoneBrandLines, phoneCreatorLines } from "./phone-view";
 import { ChipList } from "./ui/ChipList";
 import { ChevronDownIcon, InfoIcon, TriangleAlertIcon } from "./ui/icons";
 import { IdentifiedView } from "./ui/IdentifiedView";
@@ -180,7 +181,14 @@ export function SituationSection({ view }: { view: IntroductionReviewView }) {
 
 // --- ② The brand ----------------------------------------------------------------------------------------------
 
-export function BrandSection({ file }: { file: IntroductionCase }) {
+export function BrandSection({
+  file,
+  phone = false,
+}: {
+  file: IntroductionCase;
+  /** On a phone (D58): the trading name and the history, no contact; the identity is read at the workstation. */
+  phone?: boolean;
+}) {
   const { advertiser } = file;
   return (
     <FoldingSection
@@ -188,7 +196,12 @@ export function BrandSection({ file }: { file: IntroductionCase }) {
       block="brand"
       initiallyFolded={foldedPartiesOf(file.origin).brand}
     >
-      <Properties lines={brandLines(advertiser)} />
+      <Properties
+        lines={phone ? phoneBrandLines(advertiser) : brandLines(advertiser)}
+      />
+      {phone ? (
+        <p className={HELP_CLASSES}>{messages.phone.parties.brandBlock}</p>
+      ) : null}
       <BadgeList badges={brandBadges(advertiser)} />
       <History history={advertiser.history} />
     </FoldingSection>
@@ -197,7 +210,14 @@ export function BrandSection({ file }: { file: IntroductionCase }) {
 
 // --- ③ The creator, identified --------------------------------------------------------------------------------
 
-export function CreatorSection({ file }: { file: IntroductionCase }) {
+export function CreatorSection({
+  file,
+  phone = false,
+}: {
+  file: IntroductionCase;
+  /** On a phone (D58): the alias, the badges and the history; no real name, pseudonym, link nor exact figure. */
+  phone?: boolean;
+}) {
   const { creator } = file;
   return (
     <FoldingSection
@@ -205,37 +225,48 @@ export function CreatorSection({ file }: { file: IntroductionCase }) {
       block="creator"
       initiallyFolded={foldedPartiesOf(file.origin).creator}
     >
-      <IdentifiedView
-        variant="block"
-        label={t.creator.identifiedLabel}
-        hat={t.creator.hat}
-        lead={t.creator.lead}
-      >
-        <Properties lines={creatorLines(creator)} />
-        <BadgeList badges={badgeLines(creator.badges, creator.networks)} />
-        <p className="text-sm font-bold text-text-primary">
-          {t.creator.networks}
-        </p>
-        {creator.networks.length === 0 ? (
-          <p className="text-sm text-text-primary">{t.creator.noNetwork}</p>
-        ) : (
-          <ul data-creator-networks="" className="flex flex-col gap-2 text-sm">
-            {creator.networks.map((network) => {
-              const handle = creatorHandleWords(network);
-              return (
-                <li key={network.id} className="text-text-primary">
-                  {handle === null ? null : (
-                    <span className="font-bold">
-                      {t.creator.handlePrefix(handle)}
-                    </span>
-                  )}
-                  {creatorNetworkLine(network)}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </IdentifiedView>
+      {phone ? (
+        <>
+          <Properties lines={phoneCreatorLines(creator)} />
+          <BadgeList badges={badgeLines(creator.badges, creator.networks)} />
+          <p className={HELP_CLASSES}>{messages.phone.parties.creatorBlock}</p>
+        </>
+      ) : (
+        <IdentifiedView
+          variant="block"
+          label={t.creator.identifiedLabel}
+          hat={t.creator.hat}
+          lead={t.creator.lead}
+        >
+          <Properties lines={creatorLines(creator)} />
+          <BadgeList badges={badgeLines(creator.badges, creator.networks)} />
+          <p className="text-sm font-bold text-text-primary">
+            {t.creator.networks}
+          </p>
+          {creator.networks.length === 0 ? (
+            <p className="text-sm text-text-primary">{t.creator.noNetwork}</p>
+          ) : (
+            <ul
+              data-creator-networks=""
+              className="flex flex-col gap-2 text-sm"
+            >
+              {creator.networks.map((network) => {
+                const handle = creatorHandleWords(network);
+                return (
+                  <li key={network.id} className="text-text-primary">
+                    {handle === null ? null : (
+                      <span className="font-bold">
+                        {t.creator.handlePrefix(handle)}
+                      </span>
+                    )}
+                    {creatorNetworkLine(network)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </IdentifiedView>
+      )}
       <History history={creator.history} />
     </FoldingSection>
   );

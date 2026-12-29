@@ -33,4 +33,5 @@ export const SMALL_TEXT_CLASSES = "text-sm text-text-secondary";
 export const SMALL_NOTE_CLASSES = "text-xs text-text-tertiary";
 
 /** The one action, 44 px high on a phone (E19-Q06): the child keeps the look of its button. */
-export const SMALL_ACTION_CLASSES = "flex *:min-h-(--size-touch-target)";
+export const SMALL_ACTION_CLASSES =
+  "flex flex-col items-start gap-3 *:min-h-(--size-touch-target)";

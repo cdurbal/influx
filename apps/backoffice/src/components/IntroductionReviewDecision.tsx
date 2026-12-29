@@ -57,6 +57,107 @@ export type ReasonsState =
 /** The step of a reveal the dialog shows: the confirmation, or the identity R the API asked after it. */
 export type RevealStep = "confirm" | "reauth";
 
+/** What the reasons of the origin say of the one picked: the reason, the sentence the member gets, the own text it asks. */
+function pickedOf(
+  file: IntroductionCase,
+  reasons: ReasonsState,
+  reasonCode: string | null,
+) {
+  const list = reasons.kind === "ok" ? reasons.reasons : [];
+  const picked = list.find((reason) => reason.code === reasonCode) ?? null;
+  return {
+    list,
+    preview: picked === null ? null : rejectionPreview(picked, file.origin),
+    own: picked?.requiresComment === true,
+  };
+}
+
+/**
+ * The refusal of an introduction (13 RG83): the closed list of the reasons of the origin, the message the initiator
+ * alone reads and the own text of the reason that asks for it. The panel of the workstation and the sheet of a phone
+ * (`large`) draw the same form, the same words and the same checks.
+ */
+export function IntroductionRejectPicker({
+  file,
+  reasons,
+  reasonCode,
+  draft,
+  problem,
+  busy,
+  large = false,
+  onReason,
+  onDraft,
+  onReject,
+  onCancel,
+}: {
+  file: IntroductionCase;
+  reasons: ReasonsState;
+  reasonCode: string | null;
+  draft: Draft;
+  problem: Problem | null;
+  busy: boolean;
+  large?: boolean;
+  onReason: (next: string | null) => void;
+  onDraft: (next: Draft) => void;
+  onReject: () => void;
+  onCancel: () => void;
+}) {
+  const { list, preview, own } = pickedOf(file, reasons, reasonCode);
+  // the comment is the column's: required by a reason, it is typed in the picker; else its error is said under it
+  const pickerProblem: Problem | null =
+    problem === null
+      ? null
+      : problem.field === "note"
+        ? { ...problem, field: own ? "memberMessage" : null }
+        : problem.field === "reason" || problem.field === null
+          ? problem
+          : null;
+  return (
+    <ReasonPickerForm
+      words={{
+        form: t.rejectTitle,
+        legend: t.reasonLegend,
+        invite:
+          reasons.kind === "failed"
+            ? t.reasonsUnavailable
+            : reasons.kind === "ok" && list.length === 0
+              ? t.noReason
+              : null,
+        messageTo: t.messageTo[initiatorOf(file.origin)],
+        confirm: t.reasonConfirm,
+        cancel: shared.cancel,
+        busy: t.busy,
+      }}
+      title={large ? undefined : t.rejectTitle}
+      lead={t.rejectLead}
+      options={rejectionOptions(list)}
+      value={reasonCode}
+      onPick={(code) =>
+        onReason(list.find((reason) => reason.code === code)?.code ?? null)
+      }
+      preview={preview}
+      own={
+        own
+          ? {
+              label: t.ownComment,
+              help: t.ownCommentHelp,
+              value: draft.internalComment,
+              max: INTRODUCTION_DECISION_COMMENT_MAX_LENGTH,
+              count: t.commentCount(draft.internalComment.trim().length),
+              onChange: (internalComment) =>
+                onDraft({ ...draft, internalComment }),
+            }
+          : null
+      }
+      problem={pickerProblem}
+      busy={busy}
+      large={large}
+      onConfirm={onReject}
+      onCancel={onCancel}
+    />
+  );
+}
+
 export function IntroductionDecision({
   file,
   reveals,
@@ -91,20 +192,7 @@ export function IntroductionDecision({
   onReject: () => void;
   onRelease: () => void;
 }) {
-  const list = reasons.kind === "ok" ? reasons.reasons : [];
-  const picked = list.find((reason) => reason.code === reasonCode) ?? null;
-  const preview =
-    picked === null ? null : rejectionPreview(picked, file.origin);
-  const own = picked?.requiresComment === true;
-  // the comment is the column's: required by a reason, it is typed in the picker; else its error is said under it
-  const pickerProblem: Problem | null =
-    problem === null
-      ? null
-      : problem.field === "note"
-        ? { ...problem, field: own ? "memberMessage" : null }
-        : problem.field === "reason" || problem.field === null
-          ? problem
-          : null;
+  const { own } = pickedOf(file, reasons, reasonCode);
   const columnProblem: Problem | null =
     problem?.field === "note" && !own
       ? { ...problem, field: "internalComment" }
@@ -130,45 +218,16 @@ export function IntroductionDecision({
       positiveAction={onPositive}
       recap={null}
       picker={
-        <ReasonPickerForm
-          words={{
-            form: t.rejectTitle,
-            legend: t.reasonLegend,
-            invite:
-              reasons.kind === "failed"
-                ? t.reasonsUnavailable
-                : reasons.kind === "ok" && list.length === 0
-                  ? t.noReason
-                  : null,
-            messageTo: t.messageTo[initiatorOf(file.origin)],
-            confirm: t.reasonConfirm,
-            cancel: shared.cancel,
-            busy: t.busy,
-          }}
-          title={t.rejectTitle}
-          lead={t.rejectLead}
-          options={rejectionOptions(list)}
-          value={reasonCode}
-          onPick={(code) =>
-            onReason(list.find((reason) => reason.code === code)?.code ?? null)
-          }
-          preview={preview}
-          own={
-            own
-              ? {
-                  label: t.ownComment,
-                  help: t.ownCommentHelp,
-                  value: draft.internalComment,
-                  max: INTRODUCTION_DECISION_COMMENT_MAX_LENGTH,
-                  count: t.commentCount(draft.internalComment.trim().length),
-                  onChange: (internalComment) =>
-                    onDraft({ ...draft, internalComment }),
-                }
-              : null
-          }
-          problem={pickerProblem}
+        <IntroductionRejectPicker
+          file={file}
+          reasons={reasons}
+          reasonCode={reasonCode}
+          draft={draft}
+          problem={problem}
           busy={busy === "decision"}
-          onConfirm={onReject}
+          onReason={onReason}
+          onDraft={onDraft}
+          onReject={onReject}
           onCancel={() => onPanel(null)}
         />
       }

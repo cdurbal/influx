@@ -56,6 +56,7 @@ export function ReasonPickerForm({
   extra,
   problem,
   busy,
+  large = false,
   onConfirm,
   onCancel,
 }: {
@@ -75,6 +76,8 @@ export function ReasonPickerForm({
   extra?: ReactNode;
   problem: ReasonProblem | null;
   busy: boolean;
+  /** On a phone (D58): the buttons stack at 44 px or more. */
+  large?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -207,11 +210,26 @@ export function ReasonPickerForm({
       {otherProblem === null ? null : (
         <ErrorNotice>{otherProblem.text}</ErrorNotice>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" busy={busy} busyLabel={words.busy}>
+      <div
+        className={
+          large
+            ? "flex flex-col gap-2 *:w-full"
+            : "flex flex-wrap items-center gap-3"
+        }
+      >
+        <Button
+          type="submit"
+          size={large ? "lg" : "md"}
+          busy={busy}
+          busyLabel={words.busy}
+        >
           {words.confirm}
         </Button>
-        <Button variant="text" onClick={onCancel}>
+        <Button
+          variant={large ? "secondary" : "text"}
+          size={large ? "lg" : "md"}
+          onClick={onCancel}
+        >
           {words.cancel}
         </Button>
       </div>

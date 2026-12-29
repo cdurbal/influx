@@ -47,6 +47,8 @@ import {
   crumbsOf,
   goTargetsOf,
   navItemsOf,
+  phonePathOf,
+  phoneViewOf,
   railCountersOf,
 } from "./bo-nav";
 import { BoCrumbs } from "./BoCrumbs";
@@ -60,6 +62,8 @@ import {
 } from "./BoShortcuts";
 import { threadOfPath } from "./agent-conversations-view";
 import { ErrorNotice } from "./ErrorNotice";
+import { PhoneViewLinks, signedInName, SmallEnvironmentBar } from "./PhoneBand";
+import { PHONE_ONLY_CLASSES, WORKSTATION_ONLY_CLASSES } from "./phone-classes";
 import { AnnouncerProvider } from "./ui/Announcer";
 import { Button } from "./ui/Button";
 import { LogOutIcon } from "./ui/icons";
@@ -78,7 +82,7 @@ import {
   envBarClasses,
   FOOT_ICON_CLASSES,
   FOOT_KEY_CLASSES,
-  FRAME_CLASSES,
+  frameClasses,
   IDENTITY_CLASSES,
   mainClasses,
   PRODUCT_CLASSES,
@@ -86,9 +90,7 @@ import {
   RAIL_FOOT_CLASSES,
   RAIL_HEAD_CLASSES,
   SKIP_LINK_CLASSES,
-  SMALL_IDENTITY_CLASSES,
-  SMALL_MODE_CLASSES,
-  smallEnvBarClasses,
+  WORKSTATION_LINKS_CLASSES,
   ZONE_CLASSES,
 } from "./shell-classes";
 
@@ -261,20 +263,35 @@ export function Shell({ children }: { children: ReactNode }) {
     </Button>
   );
   const words = messages.shell.workstationOnly;
+  const phone = phonePathOf(pathname);
   return (
     <MeContext.Provider value={me}>
       <QueueOverviewContext.Provider value={overview}>
         <AnnouncerProvider>
           <SmallScreenGuard
             path={pathname}
+            permitted={phonePathOf(pathname)}
             band={<SmallEnvironmentBar me={me} />}
             title={words.title}
             body={words.body}
             unopened={words.unopened}
             kept={words.kept}
-            action={signOutButton}
+            action={
+              <>
+                <PhoneViewLinks
+                  current={null}
+                  className={WORKSTATION_LINKS_CLASSES}
+                />
+                {signOutButton}
+              </>
+            }
           >
-            <Frame me={me} pathname={pathname} signOutButton={signOutButton}>
+            <Frame
+              me={me}
+              pathname={pathname}
+              phone={phone}
+              signOutButton={signOutButton}
+            >
               {children}
             </Frame>
           </SmallScreenGuard>
@@ -282,14 +299,6 @@ export function Shell({ children }: { children: ReactNode }) {
       </QueueOverviewContext.Provider>
     </MeContext.Provider>
   );
-}
-
-/**
- * Who is signed in, as the band writes it: the first name of the session (RUD-01, E04-Q07: « Prénom ·
- * rôle », no initial is served), its address when the account has none.
- */
-function signedInName(me: BackofficeMeResponse): string {
-  return me.displayName ?? me.email;
 }
 
 /** Bar 1 of the band: the environment, always written, then who is signed in and as what. */
@@ -314,34 +323,6 @@ function EnvironmentBar({ me }: { me: BackofficeMeResponse }) {
 }
 
 /**
- * The band of the window too small (E19.1): the environment and the product, who is signed in at
- * their right, then the sending mode outside production, on a line of its own.
- */
-function SmallEnvironmentBar({ me }: { me: BackofficeMeResponse }) {
-  const { environment } = me;
-  return (
-    <div className={smallEnvBarClasses(environment.name === "production")}>
-      <p>
-        <span className={ENV_NAME_CLASSES}>
-          {messages.shell.environment[environment.name]}
-        </span>
-        {messages.shell.afterEnvironment(
-          `${messages.shell.name} ${messages.shell.product}`,
-        )}
-      </p>
-      <p className={SMALL_IDENTITY_CLASSES}>
-        {messages.shell.identity(signedInName(me), me.role)}
-      </p>
-      {environment.name === "production" ? null : (
-        <p className={SMALL_MODE_CLASSES}>
-          {messages.environmentBanner(environment.name, environment.brevoMode)}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
  * The workstation frame: skip link, head band, the rail (a strip from md to lg) holding the
  * sub-entries of the active entry and its foot, then <main> under its breadcrumb. The focus goes to
  * the h1 of the new page after a navigation (17b §1.7), not at the first load, where the first Tab
@@ -350,11 +331,14 @@ function SmallEnvironmentBar({ me }: { me: BackofficeMeResponse }) {
 function Frame({
   me,
   pathname,
+  phone,
   signOutButton,
   children,
 }: {
   me: BackofficeMeResponse;
   pathname: string;
+  /** The path is one of the views of a phone (D58): in a small window the frame stays, in its reduced form. */
+  phone: boolean;
   signOutButton: ReactNode;
   children: ReactNode;
 }) {
@@ -417,12 +401,23 @@ function Frame({
 
   const factor = me.secondFactor;
   return (
-    <div className={FRAME_CLASSES}>
+    <div className={frameClasses(phone)}>
       <a href="#main" className={SKIP_LINK_CLASSES}>
         {messages.nav.skip}
       </a>
       <header className={BAND_CLASSES}>
-        <EnvironmentBar me={me} />
+        {phone ? (
+          <>
+            <div className={WORKSTATION_ONLY_CLASSES}>
+              <EnvironmentBar me={me} />
+            </div>
+            <div className={PHONE_ONLY_CLASSES}>
+              <SmallEnvironmentBar me={me} />
+            </div>
+          </>
+        ) : (
+          <EnvironmentBar me={me} />
+        )}
         {factor.method === "recovery_code" || !me.peerControlAvailable ? (
           <div className={BANNERS_CLASSES}>
             {factor.method === "recovery_code" ? (
@@ -436,7 +431,12 @@ function Frame({
           </div>
         ) : null}
       </header>
-      <aside className={RAIL_CLASSES}>
+      {phone ? <PhoneViewLinks current={phoneViewOf(pathname)} /> : null}
+      <aside
+        className={
+          phone ? `${RAIL_CLASSES} ${WORKSTATION_ONLY_CLASSES}` : RAIL_CLASSES
+        }
+      >
         <div className={RAIL_HEAD_CLASSES}>
           <Link href="/accueil" className={BRAND_LINK_CLASSES}>
             <BrandLogo
@@ -484,10 +484,12 @@ function Frame({
           className={mainClasses(threadOfPath(pathname) !== null)}
           onInput={() => setTyped(true)}
         >
-          <BoCrumbs
-            crumbs={crumbsOf(pathname, items, { ...crumb })}
-            LinkComponent={Link}
-          />
+          <div className={WORKSTATION_ONLY_CLASSES}>
+            <BoCrumbs
+              crumbs={crumbsOf(pathname, items, { ...crumb })}
+              LinkComponent={Link}
+            />
+          </div>
           <ScreenKeysContext.Provider value={setScreenKeys}>
             <PageCrumbContext.Provider value={setCrumb}>
               {children}

@@ -32,6 +32,20 @@
     var(--size-bo-zone-h) - 2 * var(--spacing-bo-panel-top)
   );
 
+  /*
+   * The views of a phone (D58, L4K-B): a row of the list of queue 8, 64 px at least; the bar of the decision, fixed at
+   * the foot of the window, its height (a large button and the gap above and below it) and the padding under it, never
+   * less than `spacing-3`, the safe area (a notch, the home gesture), so that the page reserves what the bar covers.
+   */
+  --size-bo-phone-row: 4rem;
+  --spacing-bo-safe-bottom: max(
+    var(--spacing-3),
+    env(safe-area-inset-bottom, 0px)
+  );
+  --size-bo-phone-bar: calc(
+    var(--size-button-lg) + var(--spacing-3) + var(--spacing-bo-safe-bottom)
+  );
+
   /* In-row control: 28 px, above the 24 px of WCAG 2.2 AA (2.5.8). Forbidden in apps/web. */
   --size-bo-control: 1.75rem;
 

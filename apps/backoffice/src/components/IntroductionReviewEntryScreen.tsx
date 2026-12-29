@@ -13,6 +13,7 @@
 // amount, no tariff anywhere (D48, D78).
 import type { IntroductionOrigin } from "@influx/contracts/backoffice-introductions";
 import { useCallback, useEffect, useState } from "react";
+import { useWindowSize } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import {
   approveIntroductionEntry,
@@ -36,6 +37,7 @@ import {
   rejectedLines,
   revealsOnApproval,
 } from "./introduction-decision-view";
+import { IntroductionPhoneDecision } from "./IntroductionPhoneDecision";
 import {
   IntroductionDecision,
   IntroductionReassign,
@@ -110,7 +112,9 @@ async function nextOf(currentId: string) {
 }
 
 export function IntroductionReviewEntryScreen({ id }: { id: string }) {
-  // what is picked here belongs to this screen: it stays across every error and closed panel (RG116)
+  // what is picked here belongs to this screen: it stays across every error and closed panel (RG116), and across the
+  // window growing or shrinking: only the drawing of the decision changes with it (D58)
+  const phone = useWindowSize() === "small";
   const [reasonCode, setReasonCode] = useState<string | null>(null);
   const [reveal, setReveal] = useState<RevealStep | null>(null);
   const [reasons, setReasons] = useState<{
@@ -252,7 +256,7 @@ export function IntroductionReviewEntryScreen({ id }: { id: string }) {
                 ? t.noDossier
                 : t.decision.closed(statusWords(view.case.status))}
             </p>
-            {mode === "closed" ? (
+            {mode === "closed" && !phone ? (
               <>
                 <ProposalWithdraw
                   id={view.entry.id}
@@ -262,6 +266,24 @@ export function IntroductionReviewEntryScreen({ id }: { id: string }) {
               </>
             ) : null}
           </div>
+        ) : phone ? (
+          <IntroductionPhoneDecision
+            file={view.case}
+            reveals={revealsOnApproval(view.case)}
+            reveal={reveal}
+            draft={draft}
+            reasons={reasonsState}
+            reasonCode={reasonCode}
+            problem={problem}
+            busy={busy === "approve" || busy === "reject"}
+            onValidate={() => approve(view, false)}
+            onReveal={() => positive(view)}
+            onRevealBack={() => setReveal(null)}
+            onRevealConfirm={() => approve(view, true)}
+            onDraft={entry.setDraft}
+            onReason={setReasonCode}
+            onReject={() => reject(view)}
+          />
         ) : (
           <>
             <IntroductionDecision
@@ -308,8 +330,8 @@ export function IntroductionReviewEntryScreen({ id }: { id: string }) {
         ) : (
           <>
             <SituationSection view={view} />
-            <BrandSection file={view.case} />
-            <CreatorSection file={view.case} />
+            <BrandSection file={view.case} phone={phone} />
+            <CreatorSection file={view.case} phone={phone} />
             <WrittenSection file={view.case} />
             <AlertsSection view={view} />
           </>

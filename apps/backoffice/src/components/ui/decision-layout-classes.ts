@@ -31,13 +31,15 @@ export const DECISION_FLAG_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 export const DECISION_LOGGED_CLASSES = "text-sm text-text-secondary";
 
-export const DECISION_ACTIONS_CLASSES = "flex flex-wrap items-center gap-2";
+/** Hidden in a small window: « Rendre la main », the lifting of a claim and the record stay at the workstation (D58). */
+export const DECISION_ACTIONS_CLASSES =
+  "flex flex-wrap items-center gap-2 bo-small:hidden";
 
 /** Below 1 024 px only, when the column carries the issues: 44 px high, hidden from `lg` by the CSS alone. */
 export const DECISION_SKIP_CLASSES = cn(
   "inline-flex min-h-(--size-touch-target) items-center self-start rounded-md",
   "font-display text-sm font-action-secondary text-text-primary underline underline-offset-(--offset-link)",
-  "lg:hidden",
+  "lg:hidden bo-small:hidden",
 );
 
 /** The dossier and the column: one column, then side by side from `lg`, the column at 352 px. */

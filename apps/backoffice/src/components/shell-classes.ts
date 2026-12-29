@@ -12,10 +12,15 @@ import { OVERLINE } from "./ui/heading-classes";
  * The frame: one column below lg; from lg, the height of the window, the rail spans both rows, band and work
  * zone beside it (D92: the zone scrolls, not the window).
  */
-export const FRAME_CLASSES = cn(
-  "flex min-h-dvh flex-col bo-small:hidden",
-  "lg:grid lg:h-dvh lg:grid-cols-(--grid-bo-shell) lg:grid-rows-(--grid-bo-shell-rows)",
-);
+export function frameClasses(phone: boolean): string {
+  return cn(
+    "flex min-h-dvh flex-col",
+    "lg:grid lg:h-dvh lg:grid-cols-(--grid-bo-shell) lg:grid-rows-(--grid-bo-shell-rows)",
+    // a view of a phone (D58) keeps its frame in a small window, in its reduced form, one column even from `lg`
+    // (a wide and low window); any other path gives way to the screen « poste de travail »
+    phone ? "bo-small:flex bo-small:h-auto" : "bo-small:hidden",
+  );
+}
 
 /**
  * The work zone (D92, archives/jalons/ruc/modele-defilement.md §1): a presentation block around `main`, with no role, no
@@ -26,6 +31,8 @@ export const FRAME_CLASSES = cn(
  */
 export const ZONE_CLASSES = cn(
   "lg:relative lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-y-auto lg:@container-size",
+  // in a small window the zone is the page again (a view of a phone, even from `lg`)
+  "bo-small:overflow-visible bo-small:@container-normal",
 );
 
 /** "Aller au contenu": the first focusable element, out of sight until focused, then over all. */
@@ -40,6 +47,8 @@ export const BAND_CLASSES = cn(
   "sticky top-0 z-(--z-header) flex flex-col bg-surface-page",
   "border-b-(length:--border-width-thin) border-border-default",
   "lg:col-start-2 lg:row-start-1",
+  // the band of a phone scrolls away with the page (RUCS-4: sheets repeat it, the links follow it)
+  "bo-small:static",
 );
 
 /**
@@ -77,6 +86,9 @@ export const SMALL_IDENTITY_CLASSES = "ml-auto break-all";
 
 /** The sending mode there, on a line of its own. */
 export const SMALL_MODE_CLASSES = "basis-full";
+
+/** The two links of the views of a phone on the screen « poste de travail »: a column of 44 px targets. */
+export const WORKSTATION_LINKS_CLASSES = "flex flex-col items-start gap-2";
 
 export const ENV_NAME_CLASSES =
   "font-display font-bold leading-none tracking-overline";

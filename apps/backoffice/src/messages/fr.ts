@@ -233,7 +233,7 @@ export const messages = {
       `${email} · ${role === "admin" ? "administrateur" : "commercial"}`,
     workstationOnly: {
       title: "Le backoffice se consulte sur un poste de travail",
-      body: "Cet écran demande une fenêtre d’au moins 768 px de large et 500 px de haut. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service.",
+      body: "Cet écran demande une fenêtre d’au moins 768 px de large et 500 px de haut. Sur téléphone, seules la file des mises en relation et vos conversations s’ouvrent ; le reste se fait au poste de travail.",
       // RU-20 (E19.1; archives/jalons/ruc/modele-ux.md §7): what the message says of the page behind it
       unopened:
         "Aucune page n’est ouverte derrière ce message : rien n’est pris en charge, aucune lecture n’est enregistrée.",
@@ -5988,6 +5988,61 @@ export const messages = {
    * L4C-04). French alone (D36). The list shows the labels S-7 only, never a registered name, a pseudonym nor an
    * amount (D48, D78); the measures are served by apps/api, written here without any rate.
    */
+  /**
+   * The views of a phone (D58, L4K-B, 17b §1.7): French alone (D36). Queue 8 in a window too small: the list, the entry,
+   * the three gestures. No name of a party is written there, the full identities are for the workstation.
+   */
+  phone: {
+    navLabel: "Vues du téléphone",
+    views: { introductionQueue: "Mises en relation" },
+    queue: {
+      lead: "Ouvrir une entrée la prend en charge.",
+      listLabel: "Mises en relation à valider",
+      loading: "Chargement de la file…",
+      empty: "Aucune mise en relation à valider.",
+      error: "La file ne se charge pas.",
+      more: "Voir plus",
+      loadingMore: "Chargement…",
+      overdue: (text: string) => `Hors délai : ${text}`,
+      holder: (holder: string) => `Pris par ${holder}`,
+      free: "Libre",
+    },
+    entry: {
+      back: "Mises en relation",
+      decision: "Décision de la mise en relation",
+      validate: "Valider",
+      validateReveal: "Valider et révéler",
+      reject: "Refuser avec motif",
+    },
+    validate: {
+      title: "Valider cette mise en relation",
+      lead: "Les deux parties recevront une invitation. Rien n’est montré tant que les deux n’ont pas accepté.",
+      back: "Revenir",
+      confirm: "Je valide",
+      busy: "Validation…",
+    },
+    reject: {
+      title: "Refuser cette mise en relation",
+      back: "Revenir",
+    },
+    reveal: {
+      title: "Confirmer une révélation d’identité",
+      noNames: "Les identités complètes ne s’affichent pas sur téléphone.",
+      brand: "Marque",
+      creator: "Créateur",
+      campaign: "Campagne",
+      effects: "Effets",
+      back: "Revenir",
+      confirm: "Je confirme la révélation",
+      busy: "Révélation…",
+    },
+    parties: {
+      brandBlock:
+        "Aucune identité sur téléphone : raison sociale, interlocuteur et coordonnées se lisent au poste de travail.",
+      creatorBlock:
+        "Aucune identité sur téléphone : nom réel, pseudos, liens et chiffres exacts se lisent au poste de travail.",
+    },
+  },
   introductionQueue: {
     lead: "Demandes de contact des marques et candidatures des créateurs, dans une seule file. Ouvrez une entrée pour la prendre en charge, puis validez-la, refusez-la ou réattribuez-la.",
     tableLabel: "Mises en relation à valider",

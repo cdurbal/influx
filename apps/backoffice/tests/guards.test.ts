@@ -988,6 +988,8 @@ describe("TN9: no section-link pills, one <nav> in the backoffice (D74)", () => 
   const SHELL_NAV_FILES = [
     "src/components/Shell.tsx",
     "src/components/BoNav.tsx",
+    // the views of a phone, in the band of the shell: they stand for the rail, which a small window hides (D58)
+    "src/components/PhoneBand.tsx",
   ];
   const sources: SourceFile[] = SOURCE_FILES.filter((file) =>
     /\.tsx?$/.test(file),

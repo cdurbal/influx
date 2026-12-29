@@ -270,6 +270,28 @@ function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * The views a phone shows (D58, P13, 17b §1.7; L4K-B): the paths that are mounted in a window too small, whatever
+ * they hold; every other path keeps the screen « poste de travail ». Queue 8 and its entries today; the
+ * conversations of the agent join them with their own line. The one list, read by the shell (the guard, the
+ * links of the band) and nowhere else.
+ */
+export const PHONE_VIEWS = [
+  { key: "introductionQueue", href: "/files/mises-en-relation" },
+] as const;
+
+export type PhoneViewKey = (typeof PHONE_VIEWS)[number]["key"];
+
+/** Whether a path is one of the views of a phone: the page or one of its entries, never a mere prefix. */
+export function phonePathOf(pathname: string): boolean {
+  return PHONE_VIEWS.some(({ href }) => isUnder(pathname, href));
+}
+
+/** The view a phone path belongs to; null for any other path. */
+export function phoneViewOf(pathname: string): PhoneViewKey | null {
+  return PHONE_VIEWS.find(({ href }) => isUnder(pathname, href))?.key ?? null;
+}
+
 export type ActivePlace = { entry: RailKey; section: SectionKey };
 
 /** The entry and the section an address belongs to; null for an unknown path. */

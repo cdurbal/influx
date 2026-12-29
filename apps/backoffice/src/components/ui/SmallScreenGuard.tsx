@@ -6,6 +6,8 @@
 // shown that holds a claim or a typing stays mounted, hidden by `bo-small:`; any other is unmounted.
 // The two slots below never move: a page that is kept is never mounted again. "Shown" is of one path:
 // another page reached while the window is small is not mounted.
+// A path that is one of the views of a phone (D58, `permitted`) is mounted in a small window, as in a large one, and the
+// screen gives way to the page, which draws its own band (RUCS-4).
 // Over a page that is kept, the screen is a modal of its own: a native dialog left open behind it holds
 // the rest of the document inert, the sign-out included, and its `Échap` would drop what was typed. No
 // key reaches what is hidden either: a shortcut of the page would give a claim back unseen.
@@ -38,6 +40,8 @@ import { useModalDialog } from "./use-modal-dialog";
 type SmallScreenGuardProps = {
   /** The address of the page: it takes the focus to the `h1` when it changes. */
   path: string;
+  /** The path is one of the views of a phone (D58): it is mounted in a small window, and the screen gives way. */
+  permitted?: boolean;
   /** The reduced band: the environment, then who is signed in. */
   band: ReactNode;
   title: ReactNode;
@@ -127,6 +131,7 @@ function KeptScreen(props: SmallScreenContentProps) {
 
 export function SmallScreenGuard({
   path,
+  permitted = false,
   band,
   title,
   body,
@@ -143,7 +148,12 @@ export function SmallScreenGuard({
   }, []);
 
   const [shownPath, setShownPath] = useState<string | null>(null);
-  const decision = mountDecision(size, holds > 0, shownPath === path);
+  const decision = mountDecision(
+    size,
+    holds > 0,
+    shownPath === path,
+    permitted,
+  );
   const shown = decision === "mount" || decision === "keep-hidden";
   const nextShownPath = shown ? path : null;
   if (nextShownPath !== shownPath) {
@@ -163,7 +173,7 @@ export function SmallScreenGuard({
 
   const words = { band, title, body, action };
   let screen: ReactNode = null;
-  if (size === "small") {
+  if (size === "small" && !(permitted && shown)) {
     screen = shown ? (
       <KeptScreen {...words} note={kept} />
     ) : (

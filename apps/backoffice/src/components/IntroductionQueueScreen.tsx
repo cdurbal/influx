@@ -10,6 +10,7 @@
 // the search of the base offers none (modele §1).
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { useCallback, useState } from "react";
+import { useWindowSize } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import {
   readIntroductionCounters,
@@ -30,6 +31,7 @@ import {
   type IntroductionListRow,
 } from "./introduction-queue-view";
 import { IntroductionMeasures } from "./IntroductionMeasures";
+import { IntroductionPhoneList } from "./IntroductionPhoneList";
 import { DueText, LockText, NameCell, QueueNote } from "./QueueCells";
 import {
   QueueTemplate,
@@ -68,7 +70,16 @@ const COLUMNS: readonly QueueColumn<IntroductionListRow>[] = [
   },
 ];
 
+/** Under the thresholds (D58) the queue is a list of rows, not a table: the same entries, one list, no filter. */
 export function IntroductionQueueScreen() {
+  return useWindowSize() === "small" ? (
+    <IntroductionPhoneList />
+  ) : (
+    <IntroductionWorkstationQueue />
+  );
+}
+
+function IntroductionWorkstationQueue() {
   const [alerts, setAlerts] = useState<readonly string[]>([]);
 
   /** One page and the counters, read together; a counters failure leaves the table, never the page, in error. */
