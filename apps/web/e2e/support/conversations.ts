@@ -152,56 +152,89 @@ export async function removeConversationsOf(
   if (introductions.length === 0) {
     return;
   }
+  await purgeConversations({ introductions });
+}
+
+/**
+ * The direct exchanges with INFLUXX of these member accounts leave the local stack (L4J: a direct exchange has no
+ * introduction, so `removeConversationsOf` cannot find it): found by their participants, removed the same way.
+ */
+export async function removeDirectExchangesOf(
+  accounts: readonly string[],
+): Promise<void> {
+  if (accounts.length === 0) {
+    return;
+  }
+  await purgeConversations({ accounts });
+}
+
+/** Everything a set of conversations holds, in the foreign keys' order (the triggers are set aside). */
+async function purgeConversations(
+  from: { introductions: readonly string[] } | { accounts: readonly string[] },
+): Promise<void> {
+  const introductions = "introductions" in from ? from.introductions : [];
   const sql = connectAsLocalSuperuser({ max: 1 });
   try {
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
-      const found = await tx<{ id: string }[]>`
-        select id::text from messaging.conversations
-         where introduction_id = any(${introductions}::uuid[])`;
+      const found =
+        "introductions" in from
+          ? await tx<{ id: string }[]>`
+              select id::text from messaging.conversations
+               where introduction_id = any(${from.introductions}::uuid[])`
+          : await tx<{ id: string }[]>`
+              select c.id::text from messaging.conversations c
+               where c.kind = 'direct'
+                 and exists (select 1 from messaging.conversation_participants p
+                              where p.conversation_id = c.id and p.account_id = any(${from.accounts}::uuid[]))`;
       const ids = found.map((row) => row.id);
       // the e-mails the messages queued (identifiers only, 0434) leave with them
       await tx`
-        delete from leads.outbox_events
-         where event_type in ('message.notification', 'message.private_notification')
-           and payload ->> 'conversation_id' = any(${ids}::text[])`;
+      delete from leads.outbox_events
+       where event_type in ('message.notification', 'message.private_notification')
+         and payload ->> 'conversation_id' = any(${ids}::text[])`;
       // what L4H adds to a thread (reports, party blocks, detections, event alerts, the keys of sending) leaves too
       const reports = await tx<{ id: string }[]>`
-        select id::text from messaging.reports where conversation_id = any(${ids}::uuid[])`;
+      select id::text from messaging.reports where conversation_id = any(${ids}::uuid[])`;
       const blocks = await tx<{ id: string }[]>`
-        select b.id::text from matching.party_blocks b
-          join matching.introductions i
-            on i.advertiser_account_id = b.advertiser_account_id
-           and i.creator_account_id = b.creator_account_id
-         where i.id = any(${introductions}::uuid[])`;
+      select b.id::text from matching.party_blocks b
+        join matching.introductions i
+          on i.advertiser_account_id = b.advertiser_account_id
+         and i.creator_account_id = b.creator_account_id
+       where i.id = any(${introductions}::uuid[])`;
       const messages = await tx<{ id: string }[]>`
-        select id::text from messaging.messages where conversation_id = any(${ids}::uuid[])`;
+      select id::text from messaging.messages where conversation_id = any(${ids}::uuid[])`;
       // L4I: the documents of the threads (the uploads, the stored documents, the logged downloads) and their alerts
       const documents = await tx<{ id: string }[]>`
-        select id::text from messaging.documents where conversation_id = any(${ids}::uuid[])`;
+      select id::text from messaging.documents where conversation_id = any(${ids}::uuid[])`;
       await tx`
-        delete from backoffice.alert_instances
-         where subject_id = any(${[...reports, ...blocks, ...messages, ...documents].map((row) => row.id)}::text[])`;
+      delete from backoffice.alert_instances
+       where subject_id = any(${[...reports, ...blocks, ...messages, ...documents].map((row) => row.id)}::text[])`;
       await tx`delete from messaging.document_downloads where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.documents where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.document_uploads where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.reports where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from matching.party_blocks where id = any(${blocks.map((row) => row.id)}::uuid[])`;
       await tx`
-        delete from leads.outbox_events where payload ->> 'conversation_id' = any(${ids}::text[])`;
+      delete from leads.outbox_events where payload ->> 'conversation_id' = any(${ids}::text[])`;
+      // L4J: the recaps and the agreements of the parties
+      await tx`
+      delete from messaging.recap_agreements
+       where recap_id in (select id from messaging.recaps where conversation_id = any(${ids}::uuid[]))`;
+      await tx`delete from messaging.recaps where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_access_log where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.message_send_keys where conversation_id = any(${ids}::uuid[])`;
       await tx`
-        delete from messaging.contact_detections
-         where message_id = any(${messages.map((row) => row.id)}::uuid[])`;
+      delete from messaging.contact_detections
+       where message_id = any(${messages.map((row) => row.id)}::uuid[])`;
       await tx`delete from messaging.messages where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_channel_activity where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_reads where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversation_participants where conversation_id = any(${ids}::uuid[])`;
       await tx`delete from messaging.conversations where id = any(${ids}::uuid[])`;
       await tx`
-        delete from backoffice.ownership_assignments
-         where introduction_id = any(${introductions}::uuid[])`;
+      delete from backoffice.ownership_assignments
+       where introduction_id = any(${introductions}::uuid[])`;
     });
   } finally {
     await sql.end({ timeout: 1 });
