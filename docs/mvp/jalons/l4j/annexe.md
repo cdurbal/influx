@@ -42,3 +42,34 @@ T20 (part échange direct, récapitulatif, alerte) = L4J-T1 + L4J-T4 + L4J-T3. S
 
 ## Revue
 *(rempli par `/jalon-run` : L4JT-n, L4JS-n, L4JU-n, une ligne chacun)*
+
+**Verdict.** `testeur` : 0 bloquant, 2 « jalon » (`L4JT-1`, `L4JT-2`) ; correctifs `fix-1` et `fix-2`, à valider, tests
+seuls. `expert-cybersecurite` : 0 bloquant, 0 « jalon » ; I-4 : attestation de la clôture pour 8063b0da (0447), 31ce587c
+(0448, 0449), 09b9abe3 (0450), b0476442 (0451) ; aucun `fix` ne touche une migration. Constats UX : `ux.md`, J1 à J5
+corrigés par 8a8f82be.
+
+**Jalon** (une ligne `fix` chacun)
+- `L4JT-1` · `fix-1` : CA87 non prouvé pour l'échange direct (`l4j-direct-doors.test.ts` l. 627-676, recherche sur
+  l'objet et sur un mot absent seulement) ; correctif : dans ce test, « bonjour » (minuscules, la porte met la requête
+  en minuscules), mot du seul message « Bonjour INFLUXX », absent de l'objet, rend 0 ligne pour cet échange.
+- `L4JT-2` · `fix-2` : CA90 « aucune partie ne voit rien » prouvé par clés seulement (`l4j-recap-amount-routes.test.ts`
+  l. 499-541, `memberView` l. 227-246) ; correctif : message passé outre et message ordinaire comparés en forme brute
+  normalisée (identifiants, horodatages) ; dans le test d'envoi malgré l'alerte (l. 401), charges d'outbox
+  `message.notification:*` du passé outre et d'un ordinaire du même fil de même forme, ni `amount` ni `warning`.
+
+**Avant production** (une ligne, sans fix ; au §8 de `21` par la clôture)
+- `L4JT-3` : rejouer `pnpm test:e2e` à la clôture (J1, corrigé par 8a8f82be, couvert par aucun e2e joué depuis).
+- `L4JT-4` : relever le temps des éclats CI du push de clôture (éclats sous 7 min 30).
+- `L4JS-1` : `messaging.private_amount_source()` (0450 l. 245-262) réextrait tous les messages du fil à chaque envoi :
+  borner le balayage (N derniers messages ou 12 mois) ; **condition de `production`**.
+
+**Plus tard** (une ligne, sans fix ; au §8 de `21` par la clôture)
+- `L4JT-5` : accord concurrent d'une même partie sur un récapitulatif, non prouvé.
+- `L4JT-6` : seconde phrase de RG161 (« contrat », « signer », « engagement » absents de la carte) sans assertion.
+- `L4JT-7` : identifiants CA85, CA86, CA87 et TB4 absents des titres des tests qui les prouvent.
+- `L4JS-2` : politique des gestes de l'échange direct sans contrainte sur `owner_agent_id`.
+- `L4JS-3` : objet d'un échange direct servi à tout agent `aal2`, sans journal de lecture.
+- `L4JS-4` : `subject` validé par `z.string().max(400)`, qui accepte le caractère NUL.
+- `L4JS-5` : `label_comment` d'un dépôt de document par un agent hors de la règle `amt-1`.
+- `L4JS-6` : gabarit de l'e-mail d'un échange direct déduit de l'absence de référence.
+- `L4JS-7` : `GET` de l'échange direct : 10 pages.
