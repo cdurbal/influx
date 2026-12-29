@@ -14,6 +14,6 @@
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Direct rows without text, queue 16 with take (no release), write button with subject, closure demande_traitee without pause; no e-mail, phone or text shown |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Recap dialog prefilled, amount refused with field named, card without agent agreement; alert Modifier/Envoyer quand même, RG166 said, no amount nor aparté text |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | L4J-E1..E3 green in 12.5 s of 15 s; one recap.agreed; amount alert named the creator, override without amount, members see nothing |
-| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| U | U.md | ux | sonnet | high | expert-ux | fait | UX: J1-J5 à corriger par dev-react-node, accord reçu via le runner |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
