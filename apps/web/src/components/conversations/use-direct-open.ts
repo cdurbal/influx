@@ -26,10 +26,14 @@ export type DirectOpen = {
   /** The sentence that names the constraint or the refusal, null while there is none. */
   error: string | null;
   busy: boolean;
+  /** The exchange not closed that the API returned instead of a new one; the dialog then offers it, never leaves by itself. */
+  existingId: string | null;
   show: () => void;
   close: () => void;
   edit: (subject: string) => void;
   submit: () => void;
+  /** Goes to the exchange already open (J1): only then is the subject typed let go. */
+  openExisting: () => void;
 };
 
 export function useDirectOpen(): DirectOpen {
@@ -42,6 +46,7 @@ export function useDirectOpen(): DirectOpen {
   const [subject, setSubject] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [existingId, setExistingId] = useState<string | null>(null);
   const say: Say = useCallback(
     (key, values) => t(key as Parameters<typeof t>[0], values),
     [t],
@@ -64,7 +69,10 @@ export function useDirectOpen(): DirectOpen {
         signedOut(null);
       } else if (result.kind === "ok") {
         if (!result.data.created) {
+          // The member typed a subject for a new exchange: say, in the dialog, why it opens another one (J1).
           announce(say("direct.existing"));
+          setExistingId(result.data.conversationId);
+          return;
         }
         setOpen(false);
         setSubject("");
@@ -81,16 +89,30 @@ export function useDirectOpen(): DirectOpen {
     });
   }, [busy, subject, say, announce, signedOut, router, locale]);
 
+  const openExisting = useCallback(() => {
+    if (existingId === null) {
+      return;
+    }
+    setOpen(false);
+    setExistingId(null);
+    setSubject("");
+    router.push(
+      memberPageHref("introductionConversationPrivate", locale, existingId),
+    );
+  }, [existingId, router, locale]);
+
   return {
     open,
     subject,
     error,
     busy,
+    existingId,
     show: () => setOpen(true),
     close: () => {
       if (!busy) {
         setOpen(false);
         setError(null);
+        setExistingId(null);
       }
     },
     edit: (next) => {
@@ -98,5 +120,6 @@ export function useDirectOpen(): DirectOpen {
       setError(null);
     },
     submit,
+    openExisting,
   };
 }

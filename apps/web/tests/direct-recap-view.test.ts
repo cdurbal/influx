@@ -233,6 +233,31 @@ describe("L4J-T7: the recap card (RG156 to RG159)", () => {
     });
   });
 
+  it("says « sans réponse », not « en attente », for a party that never answered on a replaced card (J3)", () => {
+    const view = recapsViewOf(
+      [current, old],
+      "creator",
+      "Maison Alpha",
+      true,
+      clock,
+      say,
+    );
+    const [brand, creator] = view.replaced[0]?.parties ?? [];
+    expect(brand).toMatchObject({ agreed: true, waiting: false });
+    expect(brand?.status).toMatch(/^d'accord le /);
+    expect(creator).toMatchObject({
+      agreed: false,
+      waiting: false,
+      status: "sans réponse",
+    });
+    // in force, the same party is still expected
+    expect(view.inForce?.parties[1]).toMatchObject({
+      waiting: true,
+      status: "en attente",
+    });
+    expect(en.thread.recap.noAnswer).toBe("no answer");
+  });
+
   it("offers « Je suis d'accord » once, to the reader's own side, on the one in force, while the thread is writable", () => {
     const offered = (
       recaps: MemberRecap[],

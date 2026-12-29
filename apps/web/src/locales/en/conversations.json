@@ -442,7 +442,10 @@
         "help": "{min} to {max} characters.",
         "cancel": "Cancel",
         "submit": "Open the exchange",
-        "opening": "Opening…"
+        "opening": "Opening…",
+        "existingNotice": "You already have an open exchange with INFLUXX. Write your message there.",
+        "existingOpen": "Open the exchange",
+        "existingClose": "Close"
       },
       "problem": {
         "tooShort": "The subject must be {min} to {max} characters long.",
@@ -465,6 +468,7 @@
       "agreedDone": "Your agreement is recorded.",
       "notice": "An agreement in principle, not a contract. Pay is discussed privately with INFLUXX.",
       "pending": "pending",
+      "noAnswer": "no answer",
       "agreedOn": "agreed on {date}",
       "proposed": "Proposed by {agent}, on {date}",
       "fields": {

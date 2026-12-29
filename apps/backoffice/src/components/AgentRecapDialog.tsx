@@ -58,6 +58,16 @@ export function AgentRecapDialog({
     }
   }, [open, loadPrefill]);
 
+  // The server refuses an amount (RG157, RG166): the focus goes to the first field it names, where the message is (J5).
+  useEffect(() => {
+    const first = RECAP_FIELDS.find((field) =>
+      flaggedFieldsOf(refusal).includes(field),
+    );
+    if (first !== undefined) {
+      fields.current[first]?.focus();
+    }
+  }, [refusal]);
+
   async function submit() {
     const outcome = await memory.submit();
     if (outcome === "sent") {

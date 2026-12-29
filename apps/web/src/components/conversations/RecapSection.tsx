@@ -13,11 +13,17 @@ import { Button } from "@/components/member/ui/Button";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { CheckIcon, ClockIcon, HandshakeIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  ClockIcon,
+  HandshakeIcon,
+  MinusIcon,
+} from "@/components/ui/icons";
 import {
   RECAP_CARD_CLASSES,
   RECAP_CARD_REPLACED_CLASSES,
   RECAP_FIELDS_CLASSES,
+  RECAP_FIELDS_SCROLL_CLASSES,
   RECAP_FOOT_CLASSES,
   RECAP_HEAD_CLASSES,
   RECAP_ICON_CLASSES,
@@ -159,7 +165,7 @@ function Card({
         )}
         <p className="text-xs text-text-secondary">{card.proposed}</p>
       </div>
-      <dl className={RECAP_FIELDS_CLASSES}>
+      <dl className={RECAP_FIELDS_SCROLL_CLASSES}>
         {card.fields.map((field) => (
           <div key={field.key} data-thread-recap-field={field.key}>
             <dt className={RECAP_TERM_CLASSES}>{field.label}</dt>
@@ -177,8 +183,10 @@ function Card({
           >
             {party.agreed ? (
               <CheckIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
-            ) : (
+            ) : party.waiting ? (
               <ClockIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
+            ) : (
+              <MinusIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
             )}
             <span className="font-semibold">
               {t("recap.partyLine", { role: party.role, name: party.name })}

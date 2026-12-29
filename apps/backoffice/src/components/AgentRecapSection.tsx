@@ -12,6 +12,7 @@ import {
   RECAP_CARD_CLASSES,
   RECAP_CARD_REPLACED_CLASSES,
   RECAP_FIELDS_CLASSES,
+  RECAP_FIELDS_SCROLL_CLASSES,
   RECAP_HEAD_CLASSES,
   RECAP_ICON_CLASSES,
   RECAP_NOTICE_CLASSES,
@@ -28,7 +29,7 @@ import { readAgentRecaps } from "./backoffice-api";
 import { cn } from "@/components/ui/class-names";
 import { Button } from "./ui/Button";
 import { Disclosure } from "./ui/Disclosure";
-import { CheckIcon, ClockIcon, HandshakeIcon } from "./ui/icons";
+import { CheckIcon, ClockIcon, HandshakeIcon, MinusIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
 import { PropertyList } from "./ui/PropertyList";
 import { StatusBadge } from "./ui/StatusBadge";
@@ -127,6 +128,7 @@ function Card({ card }: { card: AgentRecapCard }) {
       <PropertyList
         size="sm"
         labelWidth="compact"
+        className={RECAP_FIELDS_SCROLL_CLASSES}
         items={card.fields.map((field) => ({
           label: field.label,
           value: <span className={RECAP_VALUE_CLASSES}>{field.value}</span>,
@@ -142,8 +144,10 @@ function Card({ card }: { card: AgentRecapCard }) {
           >
             {party.agreed ? (
               <CheckIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
-            ) : (
+            ) : party.waiting ? (
               <ClockIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
+            ) : (
+              <MinusIcon aria-hidden="true" className={RECAP_ICON_CLASSES} />
             )}
             <span className="font-semibold">
               {t.partyLine(party.role, party.name)}

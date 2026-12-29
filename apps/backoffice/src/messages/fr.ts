@@ -7538,6 +7538,7 @@ export const messages = {
       brand: "Marque",
       creator: "Créateur",
       pending: "n’a pas encore donné son accord",
+      noAnswer: "sans réponse",
       agreedOn: (date: string) => `d’accord le ${date}`,
       earlier: (count: number) => `Récapitulatifs remplacés (${count})`,
       loadFailed: "Les récapitulatifs n’ont pas pu être lus.",

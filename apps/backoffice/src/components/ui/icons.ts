@@ -36,6 +36,7 @@ export {
   Lock as LockIcon,
   LogOut as LogOutIcon,
   MessageSquare as MessageSquareIcon,
+  Minus as MinusIcon,
   Pencil as PencilIcon,
   Plus as PlusIcon,
   RefreshCw as RefreshCwIcon,

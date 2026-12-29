@@ -214,6 +214,15 @@ describe("agent recap view", () => {
       ["creator", false],
     ]);
     expect(card?.parties[0]?.name).toBe("Maison Dupont");
+    // J3: still expected in force, « sans réponse » once the card is replaced
+    expect(card?.parties[1]).toMatchObject({
+      waiting: true,
+      status: messages.agentRecap.card.pending,
+    });
+    expect(view.replaced[0]?.parties[1]).toMatchObject({
+      waiting: false,
+      status: messages.agentRecap.card.noAnswer,
+    });
     expect(card?.proposed).toContain("Alice — INFLUXX");
     // an agent never agrees (RG158): nothing of the card is a gesture
     expect(Object.keys(card ?? {}).sort()).toEqual([

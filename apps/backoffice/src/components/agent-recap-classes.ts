@@ -2,9 +2,8 @@
 // tokens only; an agreement is written and marked with an icon, the colour only reinforces (P7).
 import { cn } from "@/components/ui/class-names";
 
-/** The zone above the messages of « À trois »: the recap in force first; below lg it never takes more than a third of the screen. */
-export const RECAP_SECTION_CLASSES =
-  "flex flex-col gap-2 max-lg:max-h-(--size-thread-recap-max) max-lg:shrink-0 max-lg:overflow-y-auto";
+/** The zone above the messages of « À trois »: the recap in force first. It does not scroll itself (J2): only the fields do. */
+export const RECAP_SECTION_CLASSES = "flex flex-col gap-2 max-lg:shrink-0";
 
 /** One card: the recap, its fields, its parties. */
 export const RECAP_CARD_CLASSES =
@@ -19,7 +18,15 @@ export const RECAP_HEAD_CLASSES = "flex flex-wrap items-center gap-x-2 gap-y-1";
 export const RECAP_TITLE_CLASSES =
   "flex items-center gap-2 font-display text-base font-bold text-text-primary";
 
+/** The fields: a term and its text, one under the other; also the stack of the replaced cards. */
 export const RECAP_FIELDS_CLASSES = "flex flex-col gap-2";
+
+/**
+ * The list of the fields of one card (added to the property list). Below lg they alone scroll, within a third of the screen (J2): the parties, the gesture and
+ * the mention of RG161 stay in view under them.
+ */
+export const RECAP_FIELDS_SCROLL_CLASSES =
+  "max-lg:max-h-(--size-thread-recap-max) max-lg:overflow-y-auto";
 
 export const RECAP_VALUE_CLASSES = "whitespace-pre-line break-words";
 

@@ -140,8 +140,9 @@ export function AgentComposer({
             <span data-agent-amount-limit="">{t.amountWarning.limit}</span>
           </Notice>
           <div className={COMPOSER_FAILED_CLASSES}>
+            {/* The safe gesture is the main one; sending anyway is the deliberate, quieter one (J4). */}
             <Button
-              variant="secondary"
+              variant="primary"
               ref={modifyButton}
               onClick={() => {
                 onModify();
@@ -152,7 +153,7 @@ export function AgentComposer({
               {t.amountWarning.modify}
             </Button>
             <Button
-              variant="primary"
+              variant="secondary"
               onClick={onSendAnyway}
               disabledReason={!online ? reasonId : undefined}
               data-agent-amount-send=""

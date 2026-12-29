@@ -442,7 +442,10 @@
         "help": "De {min} à {max} caractères.",
         "cancel": "Annuler",
         "submit": "Ouvrir l'échange",
-        "opening": "Ouverture…"
+        "opening": "Ouverture…",
+        "existingNotice": "Vous avez déjà un échange ouvert avec INFLUXX. Écrivez-y votre message.",
+        "existingOpen": "Ouvrir l'échange",
+        "existingClose": "Fermer"
       },
       "problem": {
         "tooShort": "L'objet doit comporter de {min} à {max} caractères.",
@@ -465,6 +468,7 @@
       "agreedDone": "Votre accord est enregistré.",
       "notice": "Un accord de principe, pas un contrat. La rémunération se voit en privé avec INFLUXX.",
       "pending": "en attente",
+      "noAnswer": "sans réponse",
       "agreedOn": "d'accord le {date}",
       "proposed": "Proposé par {agent}, le {date}",
       "fields": {

@@ -299,6 +299,8 @@ export type RecapCardParty = {
   role: string;
   name: string;
   agreed: boolean;
+  /** Still expected to answer: false once the card is replaced (J3). */
+  waiting: boolean;
   status: string;
 };
 
@@ -362,8 +364,13 @@ export function agentRecapsViewOf(
       role: side === "advertiser" ? t.card.brand : t.card.creator,
       name: side === "advertiser" ? names.brand : names.creator,
       agreed: at !== null,
+      waiting: at === null && recap.inForce,
       status:
-        at === null ? t.card.pending : t.card.agreedOn(formatLongDate(at)),
+        at !== null
+          ? t.card.agreedOn(formatLongDate(at))
+          : recap.inForce
+            ? t.card.pending
+            : t.card.noAnswer,
     }));
     return {
       seq: recap.recapSeq,

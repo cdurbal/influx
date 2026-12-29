@@ -22,6 +22,8 @@ export type RecapParty = {
   role: string;
   name: string;
   agreed: boolean;
+  /** Still expected to answer: false once the card is replaced, a party that never answered has nothing left to do (J3). */
+  waiting: boolean;
   status: string;
 };
 
@@ -97,10 +99,11 @@ export function recapsViewOf(
         ),
         name: side === viewer ? say("recap.party.you") : other,
         agreed: at !== null,
+        waiting: at === null && recap.inForce,
         status:
-          at === null
-            ? say("recap.pending")
-            : say("recap.agreedOn", { date: clock.day(at) }),
+          at !== null
+            ? say("recap.agreedOn", { date: clock.day(at) })
+            : say(recap.inForce ? "recap.pending" : "recap.noAnswer"),
       };
     });
     const own = agreedAt[viewer];
