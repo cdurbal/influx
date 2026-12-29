@@ -230,8 +230,8 @@ export const introductionCardSchema = z.strictObject({
   brandName: z.string().nullable(),
   /**
    * The day the campaign of a creator's application was last modified after its publication (09 RG7, Q12; L4K
-   * modele §3): the line "Campagne modifiée le …" of C8. Absent until the API serves it; never a field, a text or an
-   * amount of the campaign.
+   * modele §3): the line "Campagne modifiée le …" of C8, the UTC day of the last e-mail campaign_revised of a
+   * creator's own application (0454); null on any other card. Never a field, a text or an amount of the campaign.
    */
   campaignRevisedOn: z
     .union([z.iso.date(), z.iso.datetime()])

@@ -10788,6 +10788,13 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_intro_owner|column|search.search_impressions.${column}|SELECT`,
   ),
+  // 0454 (L4K fix-1, l4k/modele.md §3; 09 Q12; 17 C8): the day of the last e-mail campaign_revised of the
+  // creator's own applications; the door is the creator's alone, no member right on the journal (its
+  // owner reads it under a policy bound to the session's account and to the kind)
+  ...["influx_creator", "influx_intro_owner"].map(
+    (role) =>
+      `${role}|function|matching.read_own_campaign_revised_on()|EXECUTE`,
+  ),
 ];
 
 /**
@@ -11540,6 +11547,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "ops.purge_application_drafts(uuid,smallint)": "influx_maintenance_definer",
   // 0419 (L4B line 02): the member's cards, the brand's pair state and the creator's own applications
   "matching.read_own_introduction_cards(uuid)": "influx_intro_owner",
+  // 0454 (L4K fix-1): the day of C8 of the creator's own applications
+  "matching.read_own_campaign_revised_on()": "influx_intro_owner",
   "matching.read_pair_state(text)": "influx_intro_owner",
   "matching.own_application_campaign_ids()": "influx_intro_owner",
   // 0421 (L4C line 01): queue 8 listed, counted, measured, read; the candidates and the rate of a read

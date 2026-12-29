@@ -28,6 +28,7 @@ import {
   callOpenIntroduction,
   callWithdrawIntroduction,
   deleteApplicationDraft,
+  readOwnCampaignRevisedOn,
   readOwnIntroductionCards,
   type DoorFormat,
   type IntroductionCardRow,
@@ -174,7 +175,10 @@ export async function withdraw(
   });
 }
 
-function cardOf(row: IntroductionCardRow): IntroductionCard {
+function cardOf(
+  row: IntroductionCardRow,
+  revisedOn: ReadonlyMap<string, string>,
+): IntroductionCard {
   const submission =
     row.own_submission === null
       ? null
@@ -209,14 +213,37 @@ function cardOf(row: IntroductionCardRow): IntroductionCard {
     creatorAlias: row.creator_alias,
     campaignTitle: row.campaign_title,
     brandName: row.brand_name,
+    campaignRevisedOn: isOwnApplication(row)
+      ? (revisedOn.get(row.introduction_id) ?? null)
+      : null,
   });
+}
+
+/** A creator's own application: the only card that may carry the line C8 (l4k/modele.md §3, Q12). */
+function isOwnApplication(row: IntroductionCardRow): boolean {
+  return row.side === "creator" && row.origin === "creator_application";
+}
+
+/**
+ * The day of C8 of each own application (0454), read only when the session holds one: the door is the
+ * creator's alone, and a brand's card never carries the day (Q12; never a field of the campaign).
+ */
+async function campaignRevisedOnOf(
+  tx: Transaction,
+  rows: readonly IntroductionCardRow[],
+): Promise<ReadonlyMap<string, string>> {
+  return rows.some(isOwnApplication)
+    ? readOwnCampaignRevisedOn(tx)
+    : new Map<string, string>();
 }
 
 /** GET /v1/me/introductions: every introduction of the member on its side, by the projection alone. */
 export async function readOwnIntroductions(
   tx: Transaction,
 ): Promise<IntroductionCard[]> {
-  return (await readOwnIntroductionCards(tx, null)).map(cardOf);
+  const rows = await readOwnIntroductionCards(tx, null);
+  const revisedOn = await campaignRevisedOnOf(tx, rows);
+  return rows.map((row) => cardOf(row, revisedOn));
 }
 
 /** GET /v1/me/introductions/:id: the one (the door raises for an id unknown, foreign or invisible). */
@@ -232,7 +259,7 @@ export async function readOwnIntroduction(
     // the door raises rather than answer nothing; held here all the same (T14.3)
     throw new IntroductionNotVisibleError();
   }
-  return cardOf(row);
+  return cardOf(row, await campaignRevisedOnOf(tx, [row]));
 }
 
 /** An introduction the member cannot see: answered as an address that does not exist. */

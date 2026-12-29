@@ -101,6 +101,26 @@ export async function readOwnIntroductionCards(
   return [...rows];
 }
 
+/**
+ * matching.read_own_campaign_revised_on() (0454; l4k/modele.md §3, 09 Q12, 17 C8): for each own creator
+ * application whose campaign was modified after its publication, the UTC day of the last e-mail
+ * campaign_revised sent to the session's account, as YYYY-MM-DD. The door is executed by influx_creator
+ * alone: call it only in a creator's session.
+ */
+export async function readOwnCampaignRevisedOn(
+  tx: Transaction,
+): Promise<Map<string, string>> {
+  const rows = await tx.execute<{
+    introduction_id: string;
+    revised_on: string;
+  }>(
+    sql`select r.introduction_id::text as introduction_id,
+               to_char(r.revised_on, 'YYYY-MM-DD') as revised_on
+          from matching.read_own_campaign_revised_on() as r`,
+  );
+  return new Map(rows.map((row) => [row.introduction_id, row.revised_on]));
+}
+
 /** A row of matching.read_own_counters() (0418), its instant rendered in ISO 8601 UTC. */
 export type CounterRow = {
   cap_key: string;
