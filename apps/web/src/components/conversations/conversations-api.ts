@@ -7,7 +7,10 @@ import {
   blockStateResponseSchema,
   conversationListResponseSchema,
   conversationResponseSchema,
+  memberRecapsResponseSchema,
   messagesResponseSchema,
+  openDirectResponseSchema,
+  recapAgreementResponseSchema,
   ownReportsResponseSchema,
   reportCreatedResponseSchema,
   safetyReasonsResponseSchema,
@@ -19,7 +22,10 @@ import {
   type ConversationListResponse,
   type ConversationResponse,
   type MessageChannel,
+  type MemberRecapsResponse,
   type MessagesResponse,
+  type OpenDirectResponse,
+  type RecapAgreementResponse,
   type LiftBlockPayload,
   type OwnReportsResponse,
   type ReportCreatedResponse,
@@ -284,5 +290,44 @@ export function depositDocument(
       onProgress: options.onProgress,
       signal: options.signal,
     },
+  );
+}
+
+/**
+ * « Écrire à INFLUXX » (12 RG148): the subject goes as typed, the base trims and judges it (3 to 80 characters). 201 when
+ * the exchange is born, 200 when the one not closed is returned (nothing written): the screen goes to it either way.
+ */
+export function openDirectExchange(
+  subject: string,
+): Promise<RelayResult<OpenDirectResponse>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/direct`,
+    openDirectResponseSchema,
+    { subject },
+  );
+}
+
+/** The recaps of a conversation of an introduction, the one in force first (12 RG156, RG159). */
+export function readRecaps(
+  conversationId: string,
+): Promise<RelayResult<MemberRecapsResponse>> {
+  return callRelay(
+    "GET",
+    `${CONVERSATIONS_PATH}/${conversationId}/recaps`,
+    memberRecapsResponseSchema,
+  );
+}
+
+/** The session's own agreement on the recap `seq`, once (RG158): the side is the session's, never sent. */
+export function agreeToRecap(
+  conversationId: string,
+  recapSeq: number,
+): Promise<RelayResult<RecapAgreementResponse>> {
+  return callRelay(
+    "POST",
+    `${CONVERSATIONS_PATH}/${conversationId}/recaps/${recapSeq}/agreement`,
+    recapAgreementResponseSchema,
+    {},
   );
 }

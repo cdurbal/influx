@@ -46,6 +46,15 @@
       "paused": "Paused",
       "closed": "Closed",
       "archived": "Archived"
+    },
+    "direct": {
+      "open": "Write to INFLUXX",
+      "untitled": "Exchange without a subject",
+      "outsideCampaign": "Outside any campaign",
+      "answersHere": "INFLUXX will answer you here",
+      "space": "Exchange with INFLUXX",
+      "openLabel": "Open the exchange with INFLUXX: {subject}",
+      "openAction": "Open the exchange"
     }
   },
   "thread": {
@@ -122,12 +131,14 @@
       "earlier": "See earlier messages",
       "earlierBusy": "Loading…",
       "loading": "Loading the messages",
-      "failed": "The messages could not be loaded."
+      "failed": "The messages could not be loaded.",
+      "direct": "Messages of the exchange with INFLUXX"
     },
     "empty": {
       "invite": "Introduce yourself in one sentence: {agents} is reading.",
       "privateAdvertiser": "Tell INFLUXX here what you'd rather not say in front of the creator: a doubt, a constraint, a question.",
-      "privateCreator": "Tell INFLUXX here what you'd rather not say in front of the brand: a doubt, a constraint, a question."
+      "privateCreator": "Tell INFLUXX here what you'd rather not say in front of the brand: a doubt, a constraint, a question.",
+      "direct": "Write your first message: INFLUXX will answer you here."
     },
     "system": {
       "opened": "Conversation opened · {reference}",
@@ -177,19 +188,23 @@
     "composer": {
       "label": {
         "common": "Your message to the conversation of all three",
-        "private": "Your private message to INFLUXX"
+        "private": "Your private message to INFLUXX",
+        "direct": "Your message to INFLUXX"
       },
       "placeholder": {
         "common": "Write a message…",
-        "private": "Write privately to INFLUXX…"
+        "private": "Write privately to INFLUXX…",
+        "direct": "Write to INFLUXX…"
       },
       "audience": {
         "common": "Read by {other} and {agents}.",
-        "private": "Read by {agents}. {other} won't see it."
+        "private": "Read by {agents}. {other} won't see it.",
+        "direct": "Read by INFLUXX."
       },
       "send": {
         "common": "Send",
-        "private": "Send privately"
+        "private": "Send privately",
+        "direct": "Send"
       },
       "sending": "Sending…",
       "counter": "{count, number} / {max, number} characters",
@@ -408,6 +423,69 @@
         "missing": "This conversation is no longer available.",
         "cancelled": "Upload cancelled. Your choice is kept: you can deposit it again.",
         "unavailable": "The document could not be deposited. Your choice is kept: try again."
+      }
+    },
+    "direct": {
+      "answersHere": "INFLUXX will answer you here",
+      "untitled": "Exchange without a subject",
+      "outsideCampaign": "Outside any campaign",
+      "panel": "Exchange with INFLUXX",
+      "existing": "You already had an open exchange with INFLUXX: here it is.",
+      "sheet": {
+        "open": "Documents and reporting",
+        "close": "Hide"
+      },
+      "dialog": {
+        "title": "Write to INFLUXX",
+        "lead": "Give your request a subject. The INFLUXX team answers you in this exchange.",
+        "label": "Subject",
+        "help": "{min} to {max} characters.",
+        "cancel": "Cancel",
+        "submit": "Open the exchange",
+        "opening": "Opening…"
+      },
+      "problem": {
+        "tooShort": "The subject must be {min} to {max} characters long.",
+        "tooLong": "The subject cannot exceed {max} characters ({length} typed)."
+      },
+      "refused": {
+        "rate": "You have opened many exchanges in a short time. Wait a moment, then try again.",
+        "retry": "An opening is in progress: wait a moment, then try again.",
+        "suspended": "Your account is suspended: you cannot write for now.",
+        "failed": "The exchange could not be opened. Try again."
+      }
+    },
+    "recap": {
+      "section": "Recap of the agreement",
+      "title": "Recap",
+      "replaced": "replaced",
+      "earlier": "{count, plural, one {# replaced recap} other {# replaced recaps}}",
+      "parties": "Each party's agreement",
+      "agree": "I agree",
+      "agreedDone": "Your agreement is recorded.",
+      "notice": "An agreement in principle, not a contract. Pay is discussed privately with INFLUXX.",
+      "pending": "pending",
+      "agreedOn": "agreed on {date}",
+      "proposed": "Proposed by {agent}, on {date}",
+      "fields": {
+        "deliverables": "Deliverables",
+        "schedule": "Schedule",
+        "validation": "Validation",
+        "usageRights": "Usage rights"
+      },
+      "partyLine": "{role} ({name})",
+      "party": {
+        "brand": "Brand",
+        "creator": "Creator",
+        "you": "you"
+      },
+      "refused": {
+        "replaced": "A new recap has replaced this one: read it before answering.",
+        "already": "You have already given your agreement.",
+        "closed": "You cannot give your agreement for now: the conversation is not open for writing.",
+        "missing": "This conversation is no longer available.",
+        "rate": "Too many requests in a short time. Wait a moment, then try again.",
+        "failed": "Your agreement could not be recorded. Try again."
       }
     }
   },

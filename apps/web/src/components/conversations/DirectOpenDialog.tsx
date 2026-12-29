@@ -1,0 +1,76 @@
+"use client";
+
+// « Écrire à INFLUXX » (docs/mvp/12 RG147 to RG150; l4j/modele.md §8, EC-L4J-A-3): the subject of the exchange, a field
+// alone in a dialog (the prototype has none). 3 to 80 characters, the constraint written before and after a refusal;
+// the dialog never says who will answer, nor anything of another member. The memory is use-direct-open.ts's.
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/member/ui/Button";
+import { Dialog } from "@/components/member/ui/Dialog";
+import { TextField } from "@/components/member/ui/TextField";
+import {
+  DIRECT_SUBJECT_MAX_LENGTH,
+  DIRECT_SUBJECT_MIN_LENGTH,
+} from "@influx/contracts/conversations";
+import { subjectLengthOf } from "./direct-view";
+import type { DirectOpen } from "./use-direct-open";
+
+export function DirectOpenDialog({ direct }: { direct: DirectOpen }) {
+  const t = useTranslations("conversations.thread");
+  return (
+    <Dialog
+      open={direct.open}
+      onClose={direct.close}
+      title={t("direct.dialog.title")}
+      dismissible={!direct.busy}
+      data-direct-dialog=""
+      actions={
+        <>
+          <Button
+            variant="secondary"
+            onClick={direct.close}
+            disabled={direct.busy}
+            data-direct-cancel=""
+          >
+            {t("direct.dialog.cancel")}
+          </Button>
+          <Button
+            variant="primary"
+            busy={direct.busy}
+            busyLabel={t("direct.dialog.opening")}
+            onClick={direct.submit}
+            data-direct-submit=""
+          >
+            {t("direct.dialog.submit")}
+          </Button>
+        </>
+      }
+    >
+      <p>{t("direct.dialog.lead")}</p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          direct.submit();
+        }}
+        noValidate
+      >
+        <TextField
+          name="direct-subject"
+          label={t("direct.dialog.label")}
+          help={t("direct.dialog.help", {
+            min: DIRECT_SUBJECT_MIN_LENGTH,
+            max: DIRECT_SUBJECT_MAX_LENGTH,
+          })}
+          error={direct.error}
+          value={direct.subject}
+          onChange={direct.edit}
+          maxLength={DIRECT_SUBJECT_MAX_LENGTH}
+          counter={{
+            value: subjectLengthOf(direct.subject),
+            max: DIRECT_SUBJECT_MAX_LENGTH,
+          }}
+          data-direct-subject=""
+        />
+      </form>
+    </Dialog>
+  );
+}

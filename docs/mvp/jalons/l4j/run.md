@@ -10,7 +10,7 @@
 | 05 | 05.md | commit | opus | high | expert-database | fait | recaps append-only, no amount (amt-1); a party agrees in its own role on the recap in force, thread open or active; recap.agreed once; thread and deal untouched |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Direct exchange routes+queue: single 404, subject never in e-mail/logs, aparté answers, 5 openings/h per account, exclusive take; no amount, no rate |
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | agent amount warning 409 bound to body+channel, override audited+AL78, member reads byte-identical; recap amount/contact 422, nothing written |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Geste, ligne Hors campagne, fil direct, carte et « Je suis d'accord » ; mention RG161 ; aucun montant |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Fil direct à un seul espace sans bandeau d'aparté, récap sans montant ni mention de contrat, aucun texte ne suggère un écrit privé de l'autre (CA92) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | Lignes directes sans texte, file, « Écrire à ce membre » ; aucun geste de pause |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Dialogue de récapitulatif, alerte « Modifier » ou « Envoyer quand même », limite RG166 dite |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | L4J-E1 à E3, budget 15 s |

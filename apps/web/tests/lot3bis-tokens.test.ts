@@ -135,6 +135,7 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   ],
   [ROOT, "--size-thread-field-min", "3.5rem"],
   [ROOT, "--size-thread-field-max", "8rem"],
+  [ROOT, "--size-thread-recap-max", "33dvh"],
   [ROOT, "--size-chip", "var(--spacing-6)"],
   [ROOT, "--size-tag", "2.25rem"],
   [ROOT, "--size-step-marker", "1.75rem"],

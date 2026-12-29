@@ -18,10 +18,13 @@ export const SAFETY_HEADING_ID = "thread-safety-heading";
 export function SafetySection({
   conversationId,
   safety,
+  canBlock = true,
   onAsk,
 }: {
   conversationId: string;
   safety: Safety;
+  /** False for a direct exchange with INFLUXX: there is no pair to block (L4J, 12 RG150). */
+  canBlock?: boolean;
   onAsk: (mode: SafetyMode) => void;
 }) {
   const t = useTranslations("conversations.thread");
@@ -44,7 +47,7 @@ export function SafetySection({
         >
           {t("safety.report.open")}
         </ActionLink>
-        {block === null ? null : block.blocked ? (
+        {block === null || !canBlock ? null : block.blocked ? (
           block.liftAllowed ? (
             <ActionLink
               aria-haspopup="dialog"

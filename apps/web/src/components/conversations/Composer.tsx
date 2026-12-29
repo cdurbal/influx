@@ -61,6 +61,7 @@ import type { Say } from "./thread-view";
 
 export function Composer({
   space,
+  direct = false,
   audience,
   draft,
   online,
@@ -78,6 +79,8 @@ export function Composer({
   onCancelDocument,
 }: {
   space: ConversationSpace;
+  /** The exchange is a direct one with INFLUXX (L4J): its own words, no lock, no frame of aparté. */
+  direct?: boolean;
   /** « Lu par … », already written for this space (composer-view.ts `audienceOf`). */
   audience: string;
   draft: SpaceDraft;
@@ -193,7 +196,7 @@ export function Composer({
         className={THREAD_AUDIENCE_CLASSES}
         data-thread-audience={space}
       >
-        {space === "private" ? (
+        {space === "private" && !direct ? (
           <LockIcon aria-hidden="true" className={THREAD_ICON_CLASSES} />
         ) : null}
         <span>{audience}</span>
@@ -213,12 +216,12 @@ export function Composer({
         <textarea
           ref={fieldRef}
           name={`message-${space}`}
-          aria-label={t(`composer.label.${space}`)}
+          aria-label={t(`composer.label.${direct ? "direct" : space}`)}
           aria-describedby={`${audienceId} ${counterId}`}
-          placeholder={t(`composer.placeholder.${space}`)}
+          placeholder={t(`composer.placeholder.${direct ? "direct" : space}`)}
           value={draft.text}
           rows={2}
-          className={threadFieldClasses(space)}
+          className={threadFieldClasses(direct ? "common" : space)}
           onChange={(event) =>
             onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
           }
@@ -343,7 +346,7 @@ export function Composer({
             onClick={submit}
             data-thread-send={space}
           >
-            {say(sendKeyOf(space))}
+            {say(direct ? "composer.send.direct" : sendKeyOf(space))}
           </Button>
         </div>
       )}

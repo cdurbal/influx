@@ -21,7 +21,7 @@ import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { buttonClasses } from "@/components/member/ui/button-classes";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { REQUESTS_BACK_LINK_CLASSES } from "@/components/introductions/introductions-classes";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, PenLineIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { memberPageHref, memberPagePath } from "@/lib/member-paths";
@@ -45,12 +45,15 @@ import {
 } from "./conversations-view";
 import { CONVERSATION_PAGE_SIZE } from "@influx/contracts/conversations";
 import { useConversations } from "./use-conversations";
+import { DirectOpenDialog } from "./DirectOpenDialog";
+import { useDirectOpen } from "./use-direct-open";
 
 export function ConversationsScreen() {
   const t = useTranslations("conversations.list");
   const locale = useLocale() as AppLocale;
   const { me } = useMember();
   const poll = useConversations();
+  const direct = useDirectOpen();
   const isBrand = me.role === "advertiser";
 
   // A brand reaches the page from its page-menu; a creator's « Mes relations » holds it in its column.
@@ -71,7 +74,18 @@ export function ConversationsScreen() {
         title={t(isBrand ? "titleBrand" : "titleCreator")}
         above={back}
         lead={t("lead")}
+        actions={
+          <Button
+            variant="secondary"
+            icon={<PenLineIcon aria-hidden="true" />}
+            onClick={direct.show}
+            data-direct-open=""
+          >
+            {t("direct.open")}
+          </Button>
+        }
       />
+      <DirectOpenDialog direct={direct} />
       {poll.online ? null : (
         <Notice tone="warning" data-conversations-offline="">
           {t("offline")}
@@ -156,6 +170,9 @@ function ConversationCard({
 }) {
   const t = useTranslations("conversations.list");
   const locale = useLocale() as AppLocale;
+  if (row.kind === "direct") {
+    return <DirectCard row={row} />;
+  }
   const reference = row.reference ?? "";
   const other =
     row.otherParty === null
@@ -239,5 +256,67 @@ function Space({
         {t("unread", { count: unread })}
       </span>
     </p>
+  );
+}
+
+/**
+ * A direct exchange with INFLUXX (L4J, 12 RG147, RG150): its subject, « Hors campagne », « INFLUXX vous répond ici »,
+ * its one space and its unread number. No reference, no campaign, no other party, no agent named (RG149).
+ */
+function DirectCard({ row }: { row: ConversationRow }) {
+  const t = useTranslations("conversations.list");
+  const locale = useLocale() as AppLocale;
+  const subject = row.subject ?? t("direct.untitled");
+  return (
+    <Card
+      as="li"
+      className={CONVERSATION_CARD_CLASSES}
+      data-conversation-id={row.id}
+      data-conversation-kind="direct"
+      data-conversation-opens="private"
+    >
+      <div className={CONVERSATION_HEAD_CLASSES}>
+        <div className={CONVERSATION_SUBJECT_CLASSES}>
+          <p className={CONVERSATION_META_CLASSES} data-conversation-outside="">
+            {t("direct.outsideCampaign")}
+          </p>
+          <h3 className={CARD_TITLE} data-conversation-subject="">
+            {subject}
+          </h3>
+          <p className={CONVERSATION_META_CLASSES}>{t("direct.answersHere")}</p>
+        </div>
+        <StatusBadge tone={stateToneOf(row.state)} data-conversation-state="">
+          {t(`state.${row.state}`)}
+        </StatusBadge>
+      </div>
+      <div
+        role="group"
+        aria-label={t("spaces.label")}
+        className={CONVERSATION_SPACES_CLASSES}
+      >
+        <Space
+          space="private"
+          name={t("direct.space")}
+          unread={row.unreadPrivate}
+        />
+      </div>
+      <p className={CONVERSATION_META_CLASSES} data-conversation-activity="">
+        {t("lastActivity", { date: activityText(row.lastActivityAt, locale) })}
+      </p>
+      <div className={CONVERSATION_ACTIONS_CLASSES}>
+        <Link
+          href={memberPageHref(
+            "introductionConversationPrivate",
+            locale,
+            row.id,
+          )}
+          aria-label={t("direct.openLabel", { subject })}
+          className={buttonClasses("primary")}
+          data-conversation-open="private"
+        >
+          {t("direct.openAction")}
+        </Link>
+      </div>
+    </Card>
   );
 }

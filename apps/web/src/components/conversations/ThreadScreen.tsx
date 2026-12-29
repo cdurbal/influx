@@ -115,6 +115,7 @@ import { useChannelMessages, useThreadFrame } from "./use-thread";
 import { useSupervisionNotice } from "./use-supervision-notice";
 import { SupervisionNotice } from "./SupervisionNotice";
 import { WhoCanRead } from "./WhoCanRead";
+import { RecapSection } from "./RecapSection";
 import { usePartySheet } from "./use-party-sheet";
 
 const PANEL_ID = "thread-panel";
@@ -235,7 +236,11 @@ function Thread({
   const words = useApplicationWords();
   const announce = useAnnouncer();
   const viewer: Viewer = me.role === "advertiser" ? "advertiser" : "creator";
-  const [space, setSpace] = useState<ConversationSpace>(initialSpace);
+  // a direct exchange with INFLUXX has one space, the member's own (L4J, 12 RG150): whatever address was opened
+  const direct = frame.kind === "direct";
+  const [space, setSpace] = useState<ConversationSpace>(
+    direct ? "private" : initialSpace,
+  );
   // « Qui peut lire ? »: the dialog of the space it was asked from, none while closed
   const [whoOpen, setWhoOpen] = useState<ConversationSpace | null>(null);
   const notice = useSupervisionNotice();
@@ -315,12 +320,16 @@ function Thread({
     }
   };
 
-  const facts = (
+  // « INFLUXX vous répond ici » (12 RG149): no agent is named in the header of a direct exchange, no other party exists
+  const facts = direct ? (
+    <div className={THREAD_FACTS_CLASSES} data-thread-facts="">
+      <p data-thread-direct-answer="">{t("direct.answersHere")}</p>
+    </div>
+  ) : (
     <div className={THREAD_FACTS_CLASSES} data-thread-facts="">
       <p data-thread-parties="">{t("header.withOther", { other })}</p>
       <p data-thread-agent="">{t("header.followedBy", { agents })}</p>
       <p data-thread-revealed="">
-        {/* a direct exchange with INFLUXX has no revelation (L4J): its own screen is a later line's */}
         {frame.revealedAt === null
           ? null
           : t("header.opened", { moment: words.moment(frame.revealedAt) })}
@@ -335,9 +344,17 @@ function Thread({
       data-conversation-thread={space}
     >
       <ThreadHeader
-        title={frame.reference ?? t("title")}
+        title={
+          direct
+            ? (frame.subject ?? t("direct.untitled"))
+            : (frame.reference ?? t("title"))
+        }
         above={back}
-        lead={frame.campaignTitle ?? t("header.untitled")}
+        lead={
+          direct
+            ? t("direct.outsideCampaign")
+            : (frame.campaignTitle ?? t("header.untitled"))
+        }
         badges={
           <StatusBadge
             tone={threadToneOf(frame.state)}
@@ -365,7 +382,15 @@ function Thread({
               onClick={() => setSheetOpen((open) => !open)}
               data-thread-sheet-toggle=""
             >
-              {t(sheetOpen ? "sheet.close" : "sheet.open")}
+              {t(
+                sheetOpen
+                  ? direct
+                    ? "direct.sheet.close"
+                    : "sheet.close"
+                  : direct
+                    ? "direct.sheet.open"
+                    : "sheet.open",
+              )}
             </Button>
           </>
         }
@@ -375,6 +400,7 @@ function Thread({
         id={SHEET_ID}
         introductionId={frame.introductionId ?? ""}
         otherName={frame.otherPartyName}
+        direct={direct}
         open={sheetOpen}
         documents={
           <DocumentsSection
@@ -387,6 +413,7 @@ function Thread({
           <SafetySection
             conversationId={id}
             safety={safety}
+            canBlock={!direct}
             onAsk={(mode) => askSafety(mode)}
           />
         }
@@ -396,83 +423,91 @@ function Thread({
           {t("offline")}
         </Notice>
       )}
-      <div className={THREAD_BANNER_CLASSES}>
-        <Notice
-          tone="info"
-          size="strip"
-          announce={false}
-          className={THREAD_SUPERVISION_CLASSES}
-          data-thread-supervision=""
-          action={
-            <ActionLink
-              aria-haspopup="dialog"
-              aria-label={t("supervision.open")}
-              onClick={() => setWhoOpen("common")}
-              data-thread-supervision-toggle=""
-            >
-              <span className="max-lg:hidden">{t("supervision.open")}</span>
-              <span className="lg:hidden">{t("supervision.openShort")}</span>
-            </ActionLink>
-          }
+      {direct ? null : (
+        <div className={THREAD_BANNER_CLASSES}>
+          <Notice
+            tone="info"
+            size="strip"
+            announce={false}
+            className={THREAD_SUPERVISION_CLASSES}
+            data-thread-supervision=""
+            action={
+              <ActionLink
+                aria-haspopup="dialog"
+                aria-label={t("supervision.open")}
+                onClick={() => setWhoOpen("common")}
+                data-thread-supervision-toggle=""
+              >
+                <span className="max-lg:hidden">{t("supervision.open")}</span>
+                <span className="lg:hidden">{t("supervision.openShort")}</span>
+              </ActionLink>
+            }
+          >
+            {/* below lg the line is one: the sentence that says who follows, the five points one touch away (RG31) */}
+            <span className="max-lg:hidden">{t("supervision.text")}</span>
+            <span className="lg:hidden">{t("supervision.short")}</span>
+          </Notice>
+        </div>
+      )}
+      {direct ? null : (
+        <div
+          role="tablist"
+          aria-label={t("tabs.label")}
+          className={THREAD_TABLIST_CLASSES}
         >
-          {/* below lg the line is one: the sentence that says who follows, the five points one touch away (RG31) */}
-          <span className="max-lg:hidden">{t("supervision.text")}</span>
-          <span className="lg:hidden">{t("supervision.short")}</span>
-        </Notice>
-      </div>
+          {tabs.map((tab) => {
+            const selected = tab.space === space;
+            return (
+              <button
+                key={tab.space}
+                type="button"
+                role="tab"
+                id={tabIdOf(tab.space)}
+                aria-selected={selected}
+                aria-controls={PANEL_ID}
+                aria-label={tab.name}
+                tabIndex={selected ? 0 : -1}
+                className={threadTabClasses(selected)}
+                data-thread-tab={tab.space}
+                onClick={() => select(tab.space, false)}
+                onKeyDown={onTabKey}
+              >
+                {tab.space === "private" ? (
+                  <LockIcon
+                    aria-hidden="true"
+                    className={THREAD_ICON_CLASSES}
+                  />
+                ) : null}
+                <span aria-hidden="true">{tab.label}</span>
+                {tab.draft ? (
+                  <span
+                    aria-hidden="true"
+                    className={THREAD_DRAFT_MARK_CLASSES}
+                    data-thread-draft={tab.space}
+                  >
+                    <PenLineIcon className={THREAD_ICON_CLASSES} />
+                    {t("tabs.draft")}
+                  </span>
+                ) : null}
+                {tab.unread > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className={THREAD_TAB_COUNT_CLASSES}
+                    data-thread-unread={tab.space}
+                  >
+                    {tab.unread}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div
-        role="tablist"
-        aria-label={t("tabs.label")}
-        className={THREAD_TABLIST_CLASSES}
-      >
-        {tabs.map((tab) => {
-          const selected = tab.space === space;
-          return (
-            <button
-              key={tab.space}
-              type="button"
-              role="tab"
-              id={tabIdOf(tab.space)}
-              aria-selected={selected}
-              aria-controls={PANEL_ID}
-              aria-label={tab.name}
-              tabIndex={selected ? 0 : -1}
-              className={threadTabClasses(selected)}
-              data-thread-tab={tab.space}
-              onClick={() => select(tab.space, false)}
-              onKeyDown={onTabKey}
-            >
-              {tab.space === "private" ? (
-                <LockIcon aria-hidden="true" className={THREAD_ICON_CLASSES} />
-              ) : null}
-              <span aria-hidden="true">{tab.label}</span>
-              {tab.draft ? (
-                <span
-                  aria-hidden="true"
-                  className={THREAD_DRAFT_MARK_CLASSES}
-                  data-thread-draft={tab.space}
-                >
-                  <PenLineIcon className={THREAD_ICON_CLASSES} />
-                  {t("tabs.draft")}
-                </span>
-              ) : null}
-              {tab.unread > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className={THREAD_TAB_COUNT_CLASSES}
-                  data-thread-unread={tab.space}
-                >
-                  {tab.unread}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-      <div
-        role="tabpanel"
+        role={direct ? "region" : "tabpanel"}
         id={PANEL_ID}
-        aria-labelledby={tabIdOf(space)}
+        aria-labelledby={direct ? undefined : tabIdOf(space)}
+        aria-label={direct ? t("direct.panel") : undefined}
         className={THREAD_PANEL_CLASSES}
         data-thread-space={space}
       >
@@ -483,6 +518,7 @@ function Thread({
           viewer={viewer}
           id={id}
           agents={agents}
+          direct={direct}
           composer={composer}
           documentList={documentList}
           documentDrafts={documentDrafts}
@@ -493,7 +529,7 @@ function Thread({
           onAsk={askSafety}
           toPrivate={() => select("private", false)}
           banner={
-            space === "private" ? (
+            space === "private" && !direct ? (
               <div
                 className={THREAD_PRIVATE_BANNER_CLASSES}
                 data-thread-private-banner=""
@@ -559,6 +595,7 @@ function PartySheet({
   id,
   introductionId,
   otherName,
+  direct,
   open,
   documents,
   safety,
@@ -566,6 +603,8 @@ function PartySheet({
   id: string;
   introductionId: string;
   otherName: string | null;
+  /** A direct exchange has no other party: the sheet holds the documents and the way to report, nothing more. */
+  direct: boolean;
   open: boolean;
   /** The documents of the exchange (RG66): under the sheet, before what the party may do. */
   documents: ReactNode;
@@ -575,14 +614,16 @@ function PartySheet({
   const t = useTranslations("conversations.thread");
   const tAcceptance = useTranslations("introductions.acceptance");
   const words = useApplicationWords();
-  const load = usePartySheet(introductionId, open);
+  const load = usePartySheet(introductionId, open && !direct);
   const translate = useCallback<Translate>(
     (key, values) =>
       tAcceptance(key as Parameters<typeof tAcceptance>[0], values),
     [tAcceptance],
   );
   let body = null;
-  if (load.phase === "loading") {
+  if (direct) {
+    body = null;
+  } else if (load.phase === "loading") {
     body = <p>{t("sheet.loading")}</p>;
   } else if (load.phase === "failed") {
     body = <p>{t("sheet.failed")}</p>;
@@ -659,6 +700,7 @@ function ChannelPane({
   viewer,
   id,
   agents,
+  direct,
   composer,
   documentList,
   documentDrafts,
@@ -675,6 +717,8 @@ function ChannelPane({
   viewer: Viewer;
   id: string;
   agents: string;
+  /** The exchange is a direct one with INFLUXX (L4J): one space, no banner of aparté, no other party named. */
+  direct: boolean;
   composer: ComposerMemory;
   /** The documents the API served, or null while they are not known (the system lines stay until then). */
   documentList: readonly MemberDocument[] | null;
@@ -762,13 +806,15 @@ function ChannelPane({
   } else {
     const invite =
       encart === null && !hasPersonMessage(held.messages)
-        ? space === "private"
-          ? t(
-              viewer === "advertiser"
-                ? "empty.privateAdvertiser"
-                : "empty.privateCreator",
-            )
-          : t("empty.invite", { agents })
+        ? direct
+          ? t("empty.direct")
+          : space === "private"
+            ? t(
+                viewer === "advertiser"
+                  ? "empty.privateAdvertiser"
+                  : "empty.privateCreator",
+              )
+            : t("empty.invite", { agents })
         : null;
     body = (
       <>
@@ -807,8 +853,22 @@ function ChannelPane({
 
   return (
     <>
-      <div className={threadRoomClasses(space)}>
+      <div className={threadRoomClasses(direct ? "common" : space)}>
         {banner}
+        {space === "common" && !direct ? (
+          <RecapSection
+            conversationId={id}
+            frame={frame}
+            viewer={viewer}
+            other={otherPartyOf(frame, viewer, say)}
+            say={say}
+            online={online}
+            onAgreed={() => {
+              messages.refresh();
+              onRead();
+            }}
+          />
+        ) : null}
         <div
           ref={setBox}
           onScroll={onScroll}
@@ -817,9 +877,13 @@ function ChannelPane({
           tabIndex={0}
           aria-busy={messages.phase === "loading" ? true : undefined}
           aria-label={t(
-            space === "private" ? "messages.private" : "messages.common",
+            direct
+              ? "messages.direct"
+              : space === "private"
+                ? "messages.private"
+                : "messages.common",
           )}
-          className={threadMessagesClasses(space)}
+          className={threadMessagesClasses(direct ? "common" : space)}
           data-thread-messages={space}
         >
           {body}
@@ -884,7 +948,12 @@ function ChannelPane({
       {encart === null ? (
         <Composer
           space={space}
-          audience={audienceOf(space, frame, viewer, say, words.list)}
+          direct={direct}
+          audience={
+            direct
+              ? say("composer.audience.direct")
+              : audienceOf(space, frame, viewer, say, words.list)
+          }
           draft={composer.drafts[space]}
           online={online}
           say={say}

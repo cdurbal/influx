@@ -112,11 +112,13 @@ describe("L4F-S1 (view): the rows are the API's", () => {
       [
         "campaignTitle",
         "id",
+        "kind",
         "lastActivityAt",
         "opens",
         "otherParty",
         "reference",
         "state",
+        "subject",
         "unreadCommon",
         "unreadPrivate",
       ].sort(),

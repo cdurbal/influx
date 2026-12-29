@@ -3,6 +3,7 @@
 // the API served (most recent activity first): nothing is sorted, counted or summed here. Every number a row shows is
 // a count the API computed on the member's two visible channels (RG118); this module only says which space a link opens.
 import type {
+  ConversationKind,
   ConversationListResponse,
   ConversationSummary,
 } from "@influx/contracts/conversations";
@@ -14,6 +15,10 @@ export type ConversationSpace = "common" | "private";
 
 export type ConversationRow = {
   id: string;
+  /** `direct`: the exchange with INFLUXX outside any campaign (L4J, 12 RG147); it has one space, the member's own. */
+  kind: ConversationKind;
+  /** The member's own subject of a direct exchange, null for an introduction. */
+  subject: string | null;
   reference: string | null;
   campaignTitle: string | null;
   /** The other party as the API serves it once revealed; null once erased. */
@@ -50,6 +55,8 @@ export function threadPageOf(space: ConversationSpace): MemberPage {
 export function rowOf(summary: ConversationSummary): ConversationRow {
   return {
     id: summary.conversationId,
+    kind: summary.kind,
+    subject: summary.subject,
     reference: summary.reference,
     campaignTitle: summary.campaignTitle,
     otherParty: summary.otherPartyName,
@@ -57,7 +64,11 @@ export function rowOf(summary: ConversationSummary): ConversationRow {
     unreadCommon: summary.unreadCommon,
     unreadPrivate: summary.unreadPrivate,
     lastActivityAt: summary.lastActivityAt,
-    opens: spaceToOpen(summary.unreadCommon, summary.unreadPrivate),
+    // a direct exchange has no common channel: its one space is the private page
+    opens:
+      summary.kind === "direct"
+        ? "private"
+        : spaceToOpen(summary.unreadCommon, summary.unreadPrivate),
   };
 }
 

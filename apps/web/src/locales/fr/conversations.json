@@ -46,6 +46,15 @@
       "paused": "En pause",
       "closed": "Clôturée",
       "archived": "Archivée"
+    },
+    "direct": {
+      "open": "Écrire à INFLUXX",
+      "untitled": "Échange sans objet",
+      "outsideCampaign": "Hors campagne",
+      "answersHere": "INFLUXX vous répond ici",
+      "space": "Échange avec INFLUXX",
+      "openLabel": "Ouvrir l'échange avec INFLUXX : {subject}",
+      "openAction": "Ouvrir l'échange"
     }
   },
   "thread": {
@@ -122,12 +131,14 @@
       "earlier": "Voir les messages précédents",
       "earlierBusy": "Chargement…",
       "loading": "Chargement des messages",
-      "failed": "Les messages n'ont pas pu être chargés."
+      "failed": "Les messages n'ont pas pu être chargés.",
+      "direct": "Messages de l'échange avec INFLUXX"
     },
     "empty": {
       "invite": "Présentez-vous en une phrase : {agents} vous lit.",
       "privateAdvertiser": "Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : une hésitation, une contrainte, une question.",
-      "privateCreator": "Dites ici à INFLUXX ce que vous ne direz pas devant la marque : une hésitation, une contrainte, une question."
+      "privateCreator": "Dites ici à INFLUXX ce que vous ne direz pas devant la marque : une hésitation, une contrainte, une question.",
+      "direct": "Écrivez votre premier message : INFLUXX vous répond ici."
     },
     "system": {
       "opened": "Conversation ouverte · {reference}",
@@ -177,19 +188,23 @@
     "composer": {
       "label": {
         "common": "Votre message à la conversation à trois",
-        "private": "Votre message privé à INFLUXX"
+        "private": "Votre message privé à INFLUXX",
+        "direct": "Votre message à INFLUXX"
       },
       "placeholder": {
         "common": "Écrire un message…",
-        "private": "Écrire en privé à INFLUXX…"
+        "private": "Écrire en privé à INFLUXX…",
+        "direct": "Écrire à INFLUXX…"
       },
       "audience": {
         "common": "Lu par {other} et {agents}.",
-        "private": "Lu par {agents}. {other} ne le verra pas."
+        "private": "Lu par {agents}. {other} ne le verra pas.",
+        "direct": "Lu par INFLUXX."
       },
       "send": {
         "common": "Envoyer",
-        "private": "Envoyer en privé"
+        "private": "Envoyer en privé",
+        "direct": "Envoyer"
       },
       "sending": "Envoi…",
       "counter": "{count, number} / {max, number} caractères",
@@ -408,6 +423,69 @@
         "missing": "Cette conversation n'est plus disponible.",
         "cancelled": "Envoi annulé. Votre choix est conservé : vous pouvez le déposer à nouveau.",
         "unavailable": "Le document n'a pas pu être déposé. Votre choix est conservé : réessayez."
+      }
+    },
+    "direct": {
+      "answersHere": "INFLUXX vous répond ici",
+      "untitled": "Échange sans objet",
+      "outsideCampaign": "Hors campagne",
+      "panel": "Échange avec INFLUXX",
+      "existing": "Vous aviez déjà un échange ouvert avec INFLUXX : le voici.",
+      "sheet": {
+        "open": "Documents et signalement",
+        "close": "Masquer"
+      },
+      "dialog": {
+        "title": "Écrire à INFLUXX",
+        "lead": "Donnez un objet à votre demande. L'équipe INFLUXX vous répond dans cet échange.",
+        "label": "Objet",
+        "help": "De {min} à {max} caractères.",
+        "cancel": "Annuler",
+        "submit": "Ouvrir l'échange",
+        "opening": "Ouverture…"
+      },
+      "problem": {
+        "tooShort": "L'objet doit comporter de {min} à {max} caractères.",
+        "tooLong": "L'objet ne peut pas dépasser {max} caractères ({length} saisis)."
+      },
+      "refused": {
+        "rate": "Vous avez ouvert beaucoup d'échanges en peu de temps. Patientez un instant, puis réessayez.",
+        "retry": "Une ouverture est en cours : patientez un instant, puis réessayez.",
+        "suspended": "Votre compte est suspendu : vous ne pouvez pas écrire pour le moment.",
+        "failed": "L'échange n'a pas pu être ouvert. Réessayez."
+      }
+    },
+    "recap": {
+      "section": "Récapitulatif de l'accord",
+      "title": "Récapitulatif",
+      "replaced": "remplacé",
+      "earlier": "{count, plural, one {# récapitulatif remplacé} other {# récapitulatifs remplacés}}",
+      "parties": "Accord de chaque partie",
+      "agree": "Je suis d'accord",
+      "agreedDone": "Votre accord est enregistré.",
+      "notice": "Un accord de principe, pas un contrat. La rémunération se voit en privé avec INFLUXX.",
+      "pending": "en attente",
+      "agreedOn": "d'accord le {date}",
+      "proposed": "Proposé par {agent}, le {date}",
+      "fields": {
+        "deliverables": "Livrables",
+        "schedule": "Calendrier",
+        "validation": "Validation",
+        "usageRights": "Droits d'usage"
+      },
+      "partyLine": "{role} ({name})",
+      "party": {
+        "brand": "Marque",
+        "creator": "Créateur",
+        "you": "vous"
+      },
+      "refused": {
+        "replaced": "Un nouveau récapitulatif a remplacé celui-ci : lisez-le avant de répondre.",
+        "already": "Vous avez déjà donné votre accord.",
+        "closed": "Vous ne pouvez pas donner votre accord pour le moment : la conversation n'est pas ouverte à l'écriture.",
+        "missing": "Cette conversation n'est plus disponible.",
+        "rate": "Trop de demandes en peu de temps. Patientez un instant, puis réessayez.",
+        "failed": "Votre accord n'a pas pu être enregistré. Réessayez."
       }
     }
   },
