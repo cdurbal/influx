@@ -13,7 +13,8 @@
 | 07 | 07.md | commit | opus | high | dev-react-node | ignoré | modele §1: P13 sans code, 07 ignorée |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | P13 sans code; file 8 sur téléphone (liste, prise à l'ouverture, valider/refuser par feuilles, R à la révélation), aucune identité, autres pages bloquées |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Conversations on a phone: list then thread, reply only; no gesture, deposit, recap proposal, document opening; non-participant thread not read |
-| 10 | 10.md | commit | sonnet | high | testeur | à faire | budget e2e 20 s |
+| fix-1 | fix-1.md | fix | opus | high | expert-database | à faire | Constat ligne 10 : servir campaignRevisedOn (porte 0454, I-4) ; validé par le fondateur |
+| 10 | 10.md | commit | sonnet | high | testeur | à faire | après fix-1 ; spec e2e déjà écrite dans l'arbre |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |
