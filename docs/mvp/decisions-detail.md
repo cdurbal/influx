@@ -593,6 +593,8 @@ de la conversation ne sont pas des coordonnées (`12` RG47).
 
 **Échéance** : Conditions avant le Lot 4
 
+**Complétée (L4K, 2026-12-29, P13 close ; `archives/jalons/l4k/modele.md` §1 ; avis `expert-cybersecurite` favorable)** : conditions sur téléphone : celles du poste de travail, tenues par le serveur pour toute session : hôte distinct, second facteur, 8 h au plus, 30 min d'inactivité, réauthentification de moins de 5 min avant toute révélation et toute action sensible. Le serveur ne reconnaît pas l'appareil ; la vue téléphone n'est pas une mesure de sécurité. Aucun code de session n'a été nécessaire. Vues : `17b` §1.7 (quatre chemins, trois gestes de la file, deux gestes du fil).
+
 ## D59 — Direction visuelle de la landing
 
 **Sujet** : **Direction visuelle de la landing**
@@ -1627,7 +1629,7 @@ permanent de supervision gardé (RG31).
 
 ## D113 — Lot 4 : découpage en onze jalons et sept arbitrages
 
-**Sujet** : **Plan du Lot 4 (`jalons/lot4-plan.md`) et ses sept questions**
+**Sujet** : **Plan du Lot 4 (`archives/jalons/lot4-plan.md`) et ses sept questions**
 
 **Arbitre** : **Fondateur**
 
@@ -1931,7 +1933,7 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 ## D132 — Arrivée des messages à l'écran : sondage par l'API, sans connexion permanente
 
-**Sujet** : **transport des messages vers l'écran du membre** (`jalons/lot4-plan.md` P7 : aucun document ne le fixait ; L4F)
+**Sujet** : **transport des messages vers l'écran du membre** (`archives/jalons/lot4-plan.md` P7 : aucun document ne le fixait ; L4F)
 
 **Arbitre** : **`architecte`** (2026-12-25, ligne L4F-A)
 
@@ -1945,6 +1947,6 @@ Ancien identifiant : `DG-14`, registre provisoire de la branche `gemini-social-a
 
 **Options écartées** : SSE et WebSocket (connexions longues, diffusion entre instances Railway, reprise après coupure, dépendance) ; Supabase Realtime (règle 1).
 
-**Conséquences** : `archives/jalons/l4f/modele.md` §1 ; L4F-03 (routes et débits), L4F-06 et 07 (module de sondage) ; P7 close dans `jalons/lot4-plan.md`.
+**Conséquences** : `archives/jalons/l4f/modele.md` §1 ; L4F-03 (routes et débits), L4F-06 et 07 (module de sondage) ; P7 close dans `archives/jalons/lot4-plan.md`.
 
 **Échéance** : aucune.

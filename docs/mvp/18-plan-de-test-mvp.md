@@ -1589,17 +1589,17 @@ e2e **56** (7 fichiers) ; `apps/api` (unitaire et base) inchangé. Aucun planche
 **Tests exigibles :** T1, T5, T14 + TM2, TM3, TM7 — **6 familles, 35 cas**, plus le corpus de
 détection.
 
-- [ ] **T5.1 passe** : aucun chemin de lecture des messages hors de la fonction journalisante. C'est la première chose que `expert-cybersecurite` vérifiera
+- [x] **T5.1 passe** : aucun chemin de lecture des messages hors de la fonction journalisante. C'est la première chose que `expert-cybersecurite` vérifiera *(L4G : `l4g-agent-read.test.ts`, trois cas « L4G-T1 T5.1 », X2 `message-read-path.test.ts`, `archives/jalons/l4g/annexe.md` § Critère de fin ; réserves L4GT-6 au §8 de `21`)*
 - [x] **TM2.1 et TM2.2 passent** : la révélation est atomique, elle produit exactement les cinq effets attendus (L4A : `matching-intro-reveal.test.ts`, CI 50920344427 ; rejoué sur `staging` à transaction annulée, `db:staging-introduction-cycle`)
 - [x] TM2.3 : `identity_revealed_at` est write-once, y compris pour `admin` (L4A : `introductions-core.test.ts`, CI 50920344427)
-- [ ] TM3.1 : deux commerciaux ne peuvent pas traiter la même demande
-- [ ] Le corpus de détection (§6) existe, ses seuils bloquants passent, le rappel est **mesuré et consigné**
-- [ ] I-3 : empreinte de tête de la chaîne publiée hors de la base
-- [ ] I-11 : contrôle croisé X3 (nocturne) et revue X4 (hebdomadaire) en place
-- [ ] **Non automatisable** : le fondateur a tranché **D39** (délai de traitement de la file), et le délai est **mesuré et affiché** au tableau de bord dès le premier jour
-- [ ] **D30** : tranchée le 2026-12-19 (prévenir l'auteur, signaler au commercial, ni masquer ni bloquer) ; cas N2 et N3 de la liste blanche (§6.4) : `12` RG47, CA91
-- [ ] **D112** : `03` **T20**, `04` §5.7.2 **TB1 à TB7** et `12` **CA82 à CA92** passent (documents, échange direct, récapitulatif, alerte sur un montant) *(L4J : TB4 à TB6, CA85 à CA90, CA92 par L4J-T1 à T9 et L4J-E1 à E3 ; part documents : L4I)*
-- [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUXX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué
+- [x] TM3.1 : deux commerciaux ne peuvent pas traiter la même demande *(L4C : TM3.1 vert en base, 803/803, 2026-12-23, L4C-E1 ; `archives/jalons/l4c/annexe.md`)*
+- [x] Le corpus de détection (§6) existe, ses seuils bloquants passent, le rappel est **mesuré et consigné** *(L4H : L4H-T1 `messaging-contact-detection.test.ts`, 120 cas, rappel 100,0 % (94/94) consigné au §6.5 le 2026-12-27 ; réserve L4HT-15 au §8)*
+- [ ] I-3 : empreinte de tête de la chaîne publiée hors de la base *(tâche verte en local, L4H-T4 ; e-mail reçu sur `staging` non constaté : reporté, `L4H-I3` au §8 de `21`, avant `production`)*
+- [x] I-11 : contrôle croisé X3 (nocturne) et revue X4 (hebdomadaire) en place *(L4G : L4G-T4, L4G-R2 ; X3 `ok` sur `staging` : L4GS-1 au §8 de `21`)*
+- [ ] **Non automatisable** : le fondateur a tranché **D39** (délai de traitement de la file), et le délai est **mesuré et affiché** au tableau de bord dès le premier jour *(délai affiché : TM3.5, L4C-E1 ; décision du fondateur sur le délai non consignée : reportée au §8 de `21`, ligne `L4K-REPORT-18`, avant `production`)*
+- [ ] **D30** : tranchée le 2026-12-19 (prévenir l'auteur, signaler au commercial, ni masquer ni bloquer) ; cas N2 et N3 de la liste blanche (§6.4) : `12` RG47, CA91 *(aucun test ne nomme N2, N3 ni CA91 : reporté au §8 de `21`, ligne `L4K-REPORT-18`, avant `production`)*
+- [x] **D112** : `03` **T20**, `04` §5.7.2 **TB1 à TB7** et `12` **CA82 à CA92** passent (documents, échange direct, récapitulatif, alerte sur un montant) *(L4I : TB1 à TB3, TB7, CA82 à CA84, L4I-T1 et L4I-E1 ; L4J : TB4 à TB6, CA85 à CA90, CA92 par L4J-T1 à T9 et L4J-E1 à E3 ; part documents : L4I)*
+- [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUXX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué *(chronométrage du fondateur sur `staging` non fait, ligne F2 de L4E ignorée : reporté, `L4E-F2` au §8 de `21`)*
 
 ---
 

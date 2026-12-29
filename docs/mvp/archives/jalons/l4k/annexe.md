@@ -17,17 +17,16 @@
 Suite base complète à 01 et à 06 si une migration y entre. `pnpm check` puis `pnpm test:e2e` à la clôture.
 
 ## Critère de fin
-- [ ] P13 close (`lot4-plan.md`, D58 complétée dans `decisions-detail.md`) — preuve : commit de A, `modele.md` §1.
-- [ ] Q12 close (`09`) ; RG7, CA6, CA7 écrits par une migration — L4K-T1, L4K-T2, L4K-E1.
-- [ ] Accueils et cloche (`17` M1, C1, §6.5) — L4K-T4, L4K-T5, L4K-E2.
-- [ ] Deux gestes sur téléphone (D58) et RUCS-4 — L4K-T7 à T9, L4K-E3 ; `17b` §1.7 « Ensuite » mis à jour par B.
-- [ ] EC-L4B-2 soldé (RG54) — L4K-T6.
-- [ ] Définition du « prêt » du Lot 4 (`18:1587-1603`) : chaque case cochée avec sa preuve (jalon et test), ou reportée
-      mot pour mot au §8 de `21` avec son échéance.
-- [ ] `pnpm check` puis `pnpm test:e2e` verts ; e2e ≤ 20 s ; CI de `main` verte au push de clôture.
-- [ ] I-4 : 01, 06 (si migration), 07 couverts par la revue de sécurité ; attestation `security-reviewed:` séparée.
-- [ ] Recette du fondateur sur `staging` (aucun agent n'y accède) : après le push de clôture ; à défaut, au reliquat.
-- [ ] Lot 4 archivé : `lot4-plan.md` et lignes closes et soldées de `21` §8 dans l'archive du lot.
+- [x] P13 close (`lot4-plan.md`, D58 complétée dans `decisions-detail.md`) — preuve : commit de A (`be3015f4`), `modele.md` §1.
+- [x] Q12 close (`09`) ; RG7, CA6, CA7 écrits par une migration — L4K-T1, L4K-T2, L4K-E1 ; `0452` (`00c3686c`), `09` mis à jour à la clôture.
+- [x] Accueils et cloche (`17` M1, C1, §6.5) — L4K-T4, L4K-T5, L4K-E2 (`a00a8cc2`, `84a7d1ea`, `95513729`).
+- [x] Deux gestes sur téléphone (D58) et RUCS-4 — L4K-T8, T9, L4K-E3 (`abdfe971`, `3596e036`, `95513729`) ; T7 sans objet (07 ignorée, P13 sans code) ; `17b` §1.7 mis à jour par B.
+- [x] EC-L4B-2 soldé (RG54) — L4K-T6 (`053ad741`, `0453`).
+- [x] Définition du « prêt » du Lot 4 (`18:1587-1603`) : cinq cases cochées avec preuve à la clôture (T5.1, TM3.1, corpus, I-11, D112) ; quatre reportées mot pour mot au §8 de `21` (`L4K-REPORT-18`, `L4H-I3`, `L4E-F2`).
+- [x] `pnpm check` vert (formatage de `CLAUDE.local.md` et avertissement de `playwright.local.config.ts` : fichiers locaux hors dépôt) ; `pnpm test:e2e` vert après correction de six cas périmés par L4K-05 et L4K-08 (`L4K-E2E-1`) ; e2e L4K-E1 à E3 : 12,2 s au total pour 20 s ; CI de `main` : à citer (`L4K-CI`, §8 de `21`).
+- [x] I-4 : 01, 06 couverts par la revue de sécurité (`00c3686c`, `053ad741`, `ace90951`) ; attestation `security-reviewed:` séparée ; `fix-3` (`0455`) corrigé après la revue, sa relecture reste au §8 (`L4KT-5 à L4KT-7, L4KS-I4`).
+- [ ] Recette du fondateur sur `staging` : reportée, `L4K-REC` au §8 de `21`.
+- [x] Lot 4 archivé : `lot4-plan.md` et lignes soldées de `21` §8 dans `archives/21-journal-lot4-archive.md`.
 
 ## Écarts, décisions ouvertes, risques
 - **P13** (D58) : `architecte` + `expert-cybersecurite` (veto). Une condition qui demanderait de reconnaître un

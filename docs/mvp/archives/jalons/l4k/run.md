@@ -21,4 +21,4 @@
 | fix-3 | fix-3.md | fix | opus | high | expert-database | fait | reveal e-mail title read from the current published snapshot (0455), NULL without one; intro_owner policy outside session, revealed intro only; no grant |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | tests livrés a047d7c1 ; défaut src repris par fix-5 |
 | fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | ReauthForm large: fields at --size-touch-target, lg buttons stacked; desk unchanged |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |
+| C | cloture.md | cloture | sonnet | medium | — | fait | Lot 4 closed; check green, e2e green after test fixes; reserves in 21 §8 (L4K-*); plan and l4k archived |

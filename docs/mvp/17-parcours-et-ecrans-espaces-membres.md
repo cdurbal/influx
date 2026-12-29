@@ -692,7 +692,7 @@ reste utilisable · *accès refusé* sans objet (le routage §2.5 a déjà tranc
 
 **Amendé par RUE-00** *(D94 ; E01-Q1, Q3, Q4, Q6, Q7, Q8, Q16, Q17, Q20 ; `modele-po.md`, `modele-ux.md`)* : `h1` « Accueil », badge
 d'état, « Créer une campagne » secondaire, cadre aligné à gauche ; états selon la bascule de §2.4 ; « À traiter » :
-les campagnes `rejected` seules (relations et messages : Lot 4) ; « tarif » retiré de la phrase de recherche (D78) ;
+les campagnes `rejected` seules (relations et messages : Lot 4) *(L4K : « À traiter » reçoit aussi les mises en relation à accepter et les fils non lus, source unique `GET /v1/me/attention`, bloc absent à zéro)* ; « tarif » retiré de la phrase de recherche (D78) ;
 sélections : trois au plus dans l'ordre servi, puis « Voir toutes mes sélections » ; barre d'avancement décorative
 (`aria-hidden`), valeur écrite « n sur N » ; dates : usage « ligne » de `modele-ux.md` §5 ; **badge « vérifié » daté** sous
 le statut « Publié » (phrase entière `brandProfile.badge.label` ou `.toRefresh`, date au format « fait daté », `08` RG4,
@@ -1446,6 +1446,8 @@ aucun chiffre** (§7.3).
 *profil suspendu* bandeau neutre, fil inaccessible, candidatures clôturées (`11` RG23, RG80) ·
 *succès* sans objet.
 
+**Amendé par L4K** *(2026-12-29)* : le bloc « À faire » reçoit les mises en relation à accepter et les fils non lus, une ligne par élément, source unique `GET /v1/me/attention`, absent à zéro, sans texte de message ni identité avant révélation ; la ligne « campagne modifiée » (C8) lit `campaignRevisedOn`.
+
 **Amendé par RUE-00** *(D94 ; E01-Q11, Q12, Q13, Q15, Q19, Q20 ; `modele-po.md`, `modele-ux.md`)* : `h1` « Accueil » ; bascule au statut servi
 (§2.4) ; le verrou est dit par la tâche 4 ; aucun encart d'argent (D48, D78) ; vue active : une ligne par réseau du profil
 sans badge de propriété actif ni demande en cours (principal d'abord, trois au plus), puis les chiffres de plus de 90 jours,
@@ -2196,7 +2198,7 @@ geste de reprise en main disponible sans mot de passe.
 > **L4F** : e-mail sans texte par canal et par cycle de non-lecture (`message.notification`, `message.private_notification`), rappel unique à 24 h. Aucune préférence de notification au Lot 4 (fondateur, 2026-12-26 ; CA52 au Lot 5) : « ni préférences par type » tient.
 
 **Il n'existe aucun centre de notifications au MVP** : ni historique, ni préférences par type. La
-cloche de l'en-tête agrège **uniquement** ce qui attend une action, et mène aux écrans concernés.
+cloche de l'en-tête agrège **uniquement** ce qui attend une action, et mène aux écrans concernés. *(Livrée par L4K : mêmes éléments et même source que « À traiter », compte accessible, « 9+ » au-delà, absente à zéro.)*
 Raison : chaque notification du produit est déjà portée par un écran d'état (candidatures, mises en
 relation, conversations) ; un second inventaire divergerait du premier.
 

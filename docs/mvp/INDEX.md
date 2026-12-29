@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/l4k-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -318,48 +315,48 @@
 | 48 | 24 | Besoin |  |
 | 72 | 17 | Acteurs |  |
 | 89 | 59 | User stories |  |
-| 148 | 778 | Règles de gestion | RG1–RG110 |
-| 150 | 109 | ↳ A — Portée, états, publication | RG1–RG98 |
-| 259 | 63 | ↳ B — Bloc 1 : identification | RG16–RG90 |
-| 322 | 58 | ↳ C — Bloc 2 : produit, dotation et divulgation | RG15–RG86 |
-| 380 | 70 | ↳ D — Bloc 3 : livrables, droits d'usage et exclusivité | RG5–RG78 |
-| 450 | 50 | ↳ E — Bloc 4 : audience visée | RG23–RG60 |
-| 500 | 121 | ↳ F — Bloc 5 : budget | RG24–RG109 |
-| 621 | 38 | ↳ G — Bloc 6 : calendrier | RG5–RG75 |
-| 659 | 49 | ↳ H — Bloc 7 : candidature | RG9–RG102 |
-| 708 | 105 | ↳ I — Bloc 8 : interne, secteurs sensibles et backoffice | RG6–RG97 |
-| 813 | 42 | ↳ J — Ce qu'un créateur voit d'une campagne | RG7–RG102 |
-| 855 | 71 | ↳ K — Leads, messages, états d'écran et accessibilité | RG103–RG110 |
-| 926 | 115 | Cas limites | RG4–RG108 |
-| 1041 | 298 | Critères d'acceptation | RG104–RG109 |
-| 1339 | 112 | Impacts | RG6–RG105 |
-| 1451 | 24 | Hors périmètre | RG22–RG82 |
-| 1475 | 21 | Questions ouvertes | RG6–RG84 |
+| 148 | 782 | Règles de gestion | RG1–RG110 |
+| 150 | 111 | ↳ A — Portée, états, publication | RG1–RG98 |
+| 261 | 63 | ↳ B — Bloc 1 : identification | RG16–RG90 |
+| 324 | 58 | ↳ C — Bloc 2 : produit, dotation et divulgation | RG15–RG86 |
+| 382 | 70 | ↳ D — Bloc 3 : livrables, droits d'usage et exclusivité | RG5–RG78 |
+| 452 | 50 | ↳ E — Bloc 4 : audience visée | RG23–RG60 |
+| 502 | 121 | ↳ F — Bloc 5 : budget | RG24–RG109 |
+| 623 | 38 | ↳ G — Bloc 6 : calendrier | RG5–RG75 |
+| 661 | 49 | ↳ H — Bloc 7 : candidature | RG9–RG102 |
+| 710 | 107 | ↳ I — Bloc 8 : interne, secteurs sensibles et backoffice | RG6–RG97 |
+| 817 | 42 | ↳ J — Ce qu'un créateur voit d'une campagne | RG7–RG102 |
+| 859 | 71 | ↳ K — Leads, messages, états d'écran et accessibilité | RG103–RG110 |
+| 930 | 115 | Cas limites | RG4–RG108 |
+| 1045 | 300 | Critères d'acceptation | RG104–RG109 |
+| 1345 | 112 | Impacts | RG6–RG105 |
+| 1457 | 24 | Hors périmètre | RG22–RG82 |
+| 1481 | 21 | Questions ouvertes | RG6–RG84 |
 
-## 10-recherche-createurs-anonymisee.md (~36k tokens)
+## 10-recherche-createurs-anonymisee.md (~37k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 56 | 23 | Besoin |  |
 | 79 | 17 | Acteurs | RG105 |
 | 96 | 54 | User stories |  |
-| 150 | 846 | Règles de gestion | RG1–RG117 |
+| 150 | 847 | Règles de gestion | RG1–RG117 |
 | 152 | 52 | ↳ A — Périmètre, ouverture de la recherche et principes | RG1–RG105 |
 | 204 | 176 | ↳ B — Les facettes | RG6–RG117 |
 | 380 | 59 | ↳ C — Exclusions automatiques | RG3–RG84 |
 | 439 | 102 | ↳ D — Tri par défaut, explication et cas froid | RG14–RG73 |
-| 541 | 114 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
-| 655 | 71 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG31–RG78 |
-| 726 | 80 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
-| 806 | 67 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
-| 873 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
-| 909 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
-| 960 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
-| 996 | 115 | Cas limites | RG1–RG92 |
-| 1111 | 293 | Critères d'acceptation | RG12–RG117 |
-| 1404 | 62 | Impacts | RG2–RG89 |
-| 1466 | 19 | Hors périmètre | RG6–RG105 |
-| 1485 | 26 | Questions ouvertes | RG1–RG86 |
+| 541 | 115 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
+| 656 | 71 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG31–RG78 |
+| 727 | 80 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
+| 807 | 67 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
+| 874 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
+| 910 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
+| 961 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
+| 997 | 115 | Cas limites | RG1–RG92 |
+| 1112 | 293 | Critères d'acceptation | RG12–RG117 |
+| 1405 | 62 | Impacts | RG2–RG89 |
+| 1467 | 19 | Hors périmètre | RG6–RG105 |
+| 1486 | 26 | Questions ouvertes | RG1–RG86 |
 
 ## 11-recherche-campagnes-et-candidature.md (~32k tokens)
 
@@ -569,21 +566,21 @@
 | 1225 | 104 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG161 |
 | 1329 | 29 | ↳ 4.8 M8 — Les documents joints | RG65–RG74 |
 | 1358 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
-| 1388 | 658 | 5. Espace créateur | RG1–RG153 |
-| 1399 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
-| 1455 | 137 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG153 |
-| 1592 | 118 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
-| 1710 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
-| 1780 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
-| 1848 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
-| 1967 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
-| 2023 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
-| 2046 | 188 | 6. Écrans transverses | RG14–RG143 |
-| 2234 | 277 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2511 | 105 | 8. Tokens |  |
-| 2616 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2652 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2698 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 1388 | 660 | 5. Espace créateur | RG1–RG153 |
+| 1399 | 58 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
+| 1457 | 137 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG153 |
+| 1594 | 118 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
+| 1712 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
+| 1782 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
+| 1850 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
+| 1969 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
+| 2025 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
+| 2048 | 188 | 6. Écrans transverses | RG14–RG143 |
+| 2236 | 277 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2513 | 105 | 8. Tokens |  |
+| 2618 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2654 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2700 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~70k tokens)
 
@@ -690,7 +687,7 @@
 | 988 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1105 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~35k tokens)
+## 21-plan-de-developpement.md (~36k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -702,7 +699,7 @@
 | 97 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 122 | 10 | 6. Configuration des services externes |  |
 | 132 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 151 | 220 | 8. Reliquat ouvert et jalon actif | RG7–RG161 |
+| 151 | 224 | 8. Reliquat ouvert et jalon actif | RG4–RG161 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

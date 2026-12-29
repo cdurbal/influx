@@ -213,6 +213,8 @@ modification soumise à re-validation sur une campagne ayant déjà reçu des ca
 
 > *Réponse 1 du fondateur (2026-11-13), L3C : RG7, CA6 et CA7 sont réalisés au Lot 4 avec **Q12** ; jusque-là, une campagne `publiée` ou `en pause` est figée pour la marque et pour la correction d'un agent (RG94, 55000 `campaign_not_correctable`).*
 
+> **Réalisé par L4K (2026-12-29)** : écrit par `0452_campaigns_correction_after_publication.sql` (campagne `published` ou `paused` qui garde son statut, révision en file 7, instantané servi octet pour octet jusqu'à la décision), `0454_matching_own_campaign_revised_on.sql` (jour de la modification servi au candidat) et `0455_matching_reveal_email_published_title.sql` ; détail : `archives/jalons/l4k/modele.md` §2 à §4.
+
 **RG8** — *(Lot 3 : lecture « en pause » réservée aux candidats, Lot 4 ; la fiche servie au créateur dit « n'est plus ouverte », réponse Q1 de L3D, 2026-11-18.)* Une campagne `en pause` reste lisible, affiche la mention « en pause », **n'accepte plus
 aucune candidature** et n'apparaît plus dans la recherche de campagnes. Les candidatures déjà déposées
 et les mises en relation déjà ouvertes ne sont **pas** affectées. La reprise est immédiate et **ne
@@ -795,6 +797,8 @@ d'une marque** qui l'a appelé (`03` C(7)). Toute intervention enregistre l'anci
 valeur, exige un motif, est journalisée nominativement, et **l'annonceur en est informé**. Un agent
 qui modifie une campagne sans trace est indistinguable d'une falsification.
 
+> **Écrit par `0452` (L4K)** : la correction d'un agent sur une campagne `published` ou `paused` garde ancienne et nouvelle valeur, motif et nom, écrit `campaign.updated` avec son régime et informe l'annonceur ; elle ouvre une révision selon RG7.
+
 > *Réponse 2 du fondateur (2026-11-13), L3C : la création pour une marque est un **brouillon** ouvert par l'agent (titre, type), complété champ par champ par « Corriger un champ » (RG94), puis **soumis par la marque elle-même**, déclaration RG85 comprise ; le backoffice n'a aucun formulaire de huit blocs.*
 
 **RG95** — À la soumission, le système **alerte** l'agent si la **même marque** a déjà une campagne
@@ -1070,9 +1074,11 @@ d'un rôle interne, *alors* **la base le refuse** (contrainte `campaigns_publish
 
 **CA6** — *Étant donné* une campagne publiée, *quand* la marque corrige son brief, *alors* elle
 repasse en `à valider` **et la version précédente reste visible** des créateurs pendant l'examen.
+*(Écrit par `0452`, L4K : la campagne garde son statut, sa révision est l'entrée de la file 7, l'instantané servi reste inchangé jusqu'à la décision.)*
 
 **CA7** — *Étant donné* une campagne publiée, *quand* la marque reporte la date limite de candidature,
 *alors* la modification est visible immédiatement, **sans re-validation**.
+*(Écrit par `0452`, L4K ; avancer la date ou baisser le plafond est refusé en `55000`, `modele.md` §2.)*
 
 **CA8** — *Étant donné* une campagne publiée, *quand* la marque la met en pause, *alors* elle affiche
 « en pause », n'accepte plus de candidature, et **les mises en relation ouvertes ne sont pas
@@ -1487,7 +1493,7 @@ table**, modifiables sans redéploiement, chaque modification étant journalisé
 | **Q9** | **Délai de validation d'une campagne** : 1 jour ouvré (**D39**) et 2 jours ouvrés en revue renforcée. Les horaires couverts et le comportement au-delà restent à écrire | Valeurs de départ ci-contre, **en table** (RG6) | **Fondateur** + `chef-de-projet`, dans **D39** | Lot 3 |
 | **Q10** | **Campagne réservée aux profils vérifiés** : quand l'activer, sachant qu'elle vide les campagnes tant que **D38** n'est pas atteinte (tension identifiée en `08` Q4) | Option **en base, désactivée par paramètre, champ masqué** (RG79) | `chef-de-projet` + **Fondateur** | **Avant l'ouverture de la recherche** |
 | **Q11** | **Plafond de campagnes publiées simultanément par marque** : 10 est-il suffisant pour un annonceur multi-produits ? | **10, en paramètre** (RG15) | `chef-de-projet` | Lot 3 |
-| **Q12** | **Modification substantielle d'une campagne ayant déjà reçu des candidatures** : faut-il notifier les candidats et leur permettre de retirer leur candidature ? | **Oui**, notification et retrait possible (RG7) — à spécifier au Lot 4 | `product-owner` + `chef-de-projet` | Lot 4 |
+| **Q12** | **Modification substantielle d'une campagne ayant déjà reçu des candidatures** : faut-il notifier les candidats et leur permettre de retirer leur candidature ? | **Oui**, notification et retrait possible (RG7) — à spécifier au Lot 4 | `product-owner` + `chef-de-projet` | Lot 4 — **close 2026-12-29 (L4K)** : seuls les candidats d'une candidature non close sont prévenus, par e-mail sans texte de la campagne ni champ interne ; le retrait de L4B reste le seul geste (`archives/jalons/l4k/modele.md` §3) |
 | **Q13** | **Une collaboration en dotation seule entre-t-elle dans l'assiette de la commission ?** Le produit n'affirme rien tant que la réponse n'est pas écrite | **Aucune commission affichée ni suggérée sur une dotation** (RG63) | **Fondateur** + `expert-paiement-facturation` | Avant le Lot 4 |
 | **Q14** | **Affiliation** : sans suivi des ventes dans l'application (**A1**), que publie-t-on d'exploitable ? Une fourchette estimée est-elle honnête ? | **Fourchette estimée obligatoire**, mécanisme décrit dans le brief, aucun suivi par INFLUXX (RG64). *Au pilote : tranche estimée, interne (D78)* | `expert-paiement-facturation` + **Fondateur** | Lot 3 |
 | **Q15** | **Faut-il afficher au créateur le nombre de candidatures déjà déposées ?** L'afficher crée une course ; le cacher prive le créateur d'une information utile | **Non affiché** (RG82) | `product-owner` + `expert-ux` | Lot 4 |

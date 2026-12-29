@@ -641,6 +641,7 @@ votre demande et vous met en relation ». Promettre un contact immédiat, c'est 
 recherche d'origine** (`source_search_query_id`, document `04` §5.6) et **les filtres appliqués**.
 C'est **le seul lien entre ce que la marque a cherché et ce qu'elle a signé** — donnée indispensable
 à **D11**, impossible à reconstituer plus tard.
+*(Écrit par `0453_matching_introduction_source_search.sql`, L4K : la recherche est celle de la marque, relue en base à la création, écrite une fois, jamais servie au créateur ; EC-L4B-2 soldé.)*
 
 **RG55 — Séquencement.** La **mécanique complète** de la demande de mise en relation (file, prise en
 charge, motif de refus, révélation, conversation) relève du **Lot 4** et de la skill
