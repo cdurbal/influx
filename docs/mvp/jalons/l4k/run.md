@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | révision à côté du statut publié : instantané servi inchangé jusqu'à la décision ; P13 sans code ; aucune valeur non validée lue par un créateur |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | Vues téléphone D58 (file 8, conversation), RUCS-4, accueils et cloche ; additif 17b §1.7 |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | quatre chemins téléphone, trois gestes file, deux gestes fil, aucune identité sur téléphone, bande RUCS-4 et feuilles, cloche 9+ |
 | F | F.md | fondateur | — | — | — | à faire | Questions de A §7 et de B ; ignoré si aucune |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; instantané servi inchangé pendant l'examen (CA6) |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | e-mail Q12 sans champ interne (D78) |
