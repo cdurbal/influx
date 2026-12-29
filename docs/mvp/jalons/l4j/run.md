@@ -17,5 +17,5 @@
 | U | U.md | ux | sonnet | high | expert-ux | fait | UX: J1-J5 à corriger par dev-react-node, accord reçu via le runner |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | revue rendue, constats dans fix-1 et fix-2 |
 | fix-1 | fix-1.md | fix | sonnet | medium | testeur | fait | CA87 prouvé pour l'échange direct : « bonjour » (mot du message seul) ne trouve rien |
-| fix-2 | fix-2.md | fix | sonnet | high | testeur | à faire | validé par le fondateur (valider tout) |
+| fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | CA90: overridden message served and notified as a plain one, compared raw (toEqual) after masking ids/instants/text/cycle |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

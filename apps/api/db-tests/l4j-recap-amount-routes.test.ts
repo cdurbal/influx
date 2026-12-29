@@ -99,7 +99,7 @@ function bo(
 
 function asMember(
   member: Member,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT",
   url: string,
   body?: object,
 ): Promise<LightMyRequestResponse> {
@@ -245,18 +245,58 @@ async function memberView(
   return bodies;
 }
 
-async function messagesOf(
+/** The message `id` of a raw body of a channel, its identifier, its instant and its text replaced by fixed markers. */
+function servedAs(raw: string, id: string): Record<string, unknown> {
+  const served = (JSON.parse(raw) as { messages: ThreadMessage[] }).messages;
+  const found = served.find((message) => message.messageId === id);
+  if (found === undefined) throw new Error(`message ${id} not served`);
+  return {
+    ...found,
+    messageId: "<id>",
+    createdAt: "<instant>",
+    body: "<text>",
+  };
+}
+
+type OutboxLine = Record<string, unknown> & {
+  payload: Record<string, unknown>;
+  idempotency_key: string;
+};
+
+/** The `message.notification:%` lines of a party in a thread, oldest first, with all their columns. */
+async function notificationsOf(
   member: Member,
   thread: Thread,
-  channel: Channel,
-): Promise<ThreadMessage[]> {
-  const response = await asMember(
-    member,
-    "GET",
-    `${BASE}/${thread.conversation}/messages?channel=${channel}`,
-  );
-  expect(response.statusCode, response.body).toBe(200);
-  return (response.json() as { messages: ThreadMessage[] }).messages;
+): Promise<OutboxLine[]> {
+  const rows = await localSuperuser()<{ line: OutboxLine }[]>`
+    select to_jsonb(o) as line
+      from leads.outbox_events o
+     where o.idempotency_key like 'message.notification:%'
+       and o.payload ->> 'conversation_id' = ${thread.conversation}
+       and o.payload ->> 'recipient_account_id' = ${member.accountId}
+     order by o.id`;
+  return rows.map((row) => row.line);
+}
+
+/** A queue line without what differs by message: its ids, its cycle and its instants, nothing else. */
+function sameLine(line: OutboxLine): Record<string, unknown> {
+  const marked = (value: unknown): unknown =>
+    value === null || value === undefined ? value : "<instant>";
+  const key = line.idempotency_key.split(":");
+  key[4] = "<cycle>";
+  return {
+    ...line,
+    id: "<id>",
+    event_id: "<id>",
+    idempotency_key: key.join(":"),
+    payload: { ...line.payload, message_id: "<id>" },
+    available_at: marked(line.available_at),
+    created_at: marked(line.created_at),
+    updated_at: marked(line.updated_at),
+    completed_at: marked(line.completed_at),
+    locked_at: marked(line.locked_at),
+    attempt_started_at: marked(line.attempt_started_at),
+  };
 }
 
 async function auditOf(
@@ -402,6 +442,19 @@ describe("L4J-T6 the agent's amount warning before a send (12 RG162 to RG166, CA
     const thread = await newThread();
     await memberSays(thread.brand, thread, "advertiser_private", CONFIDED);
     await memberSays(thread.creator, thread, "creator_private", CONFIDED);
+    // an ordinary message of the common channel first, read by each party: the overridden one opens a new cycle
+    const plain = messageIdOf(
+      await agentSends(owner, thread, "common", "Bienvenue à vous deux."),
+    );
+    for (const party of [thread.brand, thread.creator]) {
+      const read = await asMember(
+        party,
+        "PUT",
+        `${BASE}/${thread.conversation}/read`,
+        { channel: "common", messageId: plain },
+      );
+      expect(read.statusCode, read.body).toBe(204);
+    }
     const warned = await agentSends(owner, thread, "common", ASKED);
     expect(issues(warned).filter((i) => i.path === "party")).toEqual([
       { path: "party", issue: "advertiser" },
@@ -431,6 +484,22 @@ describe("L4J-T6 the agent's amount warning before a send (12 RG162 to RG166, CA
     const replay = await agentSends(owner, thread, "common", ASKED, token, key);
     expect(replay.statusCode, replay.body).toBe(200);
     expect(await auditOf("amount_warning.overridden", id)).toHaveLength(1);
+    // the e-mails: the overridden message is notified as a plain one, to each party, alone in its cycle
+    for (const party of [thread.brand, thread.creator]) {
+      const lines = await notificationsOf(party, thread);
+      expect(lines).toHaveLength(2);
+      const [ordinary, passed] = lines;
+      if (ordinary === undefined || passed === undefined)
+        throw new Error("no notification");
+      expect(passed.payload.message_id).toBe(id);
+      expect(ordinary.payload.message_id).toBe(plain);
+      expect(ordinary.idempotency_key.split(":")[4]).toBe("never");
+      expect(passed.idempotency_key.split(":")[4]).toMatch(/^\d+$/);
+      expect(sameLine(passed)).toEqual(sameLine(ordinary));
+      for (const line of lines) {
+        expect(JSON.stringify(line)).not.toMatch(/amount|warning/i);
+      }
+    }
   });
 
   it("CA90 binds the token to the body, the channel and its signature: another body, another channel, a forged or a `v1` token is a new 409", async () => {
@@ -528,11 +597,12 @@ describe("L4J-T6 the agent's amount warning before a send (12 RG162 to RG166, CA
     const plain = messageIdOf(
       await agentSends(owner, thread, "advertiser_private", "À demain."),
     );
-    const served = await messagesOf(thread.brand, thread, "advertiser_private");
-    const keysOf = (id: string): string[] =>
-      Object.keys(served.find((m) => m.messageId === id) ?? {}).sort();
-    expect(keysOf(overridden).length).toBeGreaterThan(0);
-    expect(keysOf(overridden)).toEqual(keysOf(plain));
+    const raw = (
+      await memberView(thread.brand, thread, "advertiser_private")
+    )[3];
+    if (raw === undefined) throw new Error("no raw body of the aparté");
+    expect(servedAs(raw, overridden)).toEqual(servedAs(raw, plain));
+    expect(servedAs(raw, overridden)).toMatchObject({ kind: "member" });
     const views = [
       ...(await memberView(thread.brand, thread, "advertiser_private")),
       ...(await memberView(thread.creator, thread, "creator_private")),
