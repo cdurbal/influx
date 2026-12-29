@@ -681,7 +681,14 @@ async function sweptRoutes(server: Server): Promise<InventoriedRoute[]> {
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const TIME = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g;
 
-/** A body as compared: the value carried and its control as one placeholder, uuids and times too. */
+/**
+ * The contact warning's token (L4J, 59c1dae2) is random per answer, an unknown thread's and another's alike: its value
+ * is replaced, its PRESENCE and its position stay compared, so the two answers still differ if only one carries it.
+ */
+const WARNING_TOKEN =
+  /("path":"warningToken","issue":")v1\.\d+\.[A-Za-z0-9_-]+(")/g;
+
+/** A body as compared: the value carried and its control as one placeholder, uuids, times and the random token too. */
 function normalised(text: string, carried: readonly string[]): string {
   let out = text;
   for (const value of carried) {
@@ -689,7 +696,10 @@ function normalised(text: string, carried: readonly string[]): string {
       out = out.split(form).join("<carried>");
     }
   }
-  return out.replace(UUID, "<uuid>").replace(TIME, "<time>");
+  return out
+    .replace(UUID, "<uuid>")
+    .replace(TIME, "<time>")
+    .replace(WARNING_TOKEN, "$1<warning-token>$2");
 }
 
 /** The request with `value` carried in its query as well, when neither its path nor its body has it. */
