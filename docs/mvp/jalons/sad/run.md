@@ -1,0 +1,12 @@
+# Exécution du jalon SAD
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | arbitrage | opus | xhigh | architecte | à faire | Modèle : clé, route, reprise D116, priorité de source, Couche I (0427), stale, export, effacement SA1-RGPD, objets 0456-0458 |
+| 02 | 02.md | commit | opus | high | expert-database | à faire | 0456 I-4 : consentements défaut false, journal en ajout seul, audit sans valeur, reprise D116, zéro droit annonceur |
+| 03 | 03.md | commit | opus | xhigh | expert-database | à faire | 0457 I-4 : projection filtrée dans la même transaction, API prioritaire si partagée, D110 et F6 inchangés |
+| 04 | 04.md | commit | opus | xhigh | expert-database | à faire | 0458 I-4 : Couche I consentie (D46), export et effacement social.* (SA1-RGPD), révocation enfilée |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | GET/PATCH consentements, une transaction, no-store, aucune valeur démographique en réponse |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | official_api dans les contrats, official_api_stale, zéro fuite Couche A (TM11, T1) |
+| 07 | 07.md | commit | sonnet | high | testeur | à faire | social-consents-and-privacy.test.ts : CA-CONF01-04, CL-C1-C4, F6, D110, D72 |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite + expert-conformite-rgpd | à faire | expert-conformite-rgpd sur 0458 seulement (réserve SA1-RGPD) |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
