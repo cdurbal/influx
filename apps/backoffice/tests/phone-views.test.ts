@@ -10,6 +10,7 @@ import type {
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { ReauthForm } from "../src/components/ActionFeedback";
 import { phonePathOf, phoneViewOf } from "../src/components/bo-nav";
 import { IntroductionPhoneDecision } from "../src/components/IntroductionPhoneDecision";
 import { listRowOf } from "../src/components/introduction-queue-view";
@@ -376,6 +377,26 @@ describe("queue 8 on a phone (L4K-08)", () => {
       expect(sheet).not.toContain(messages.phone.reveal.confirm);
       expect(sheet).not.toMatch(/Maison Aurore|lumi|Claire|Léa|Martin/);
       expect(sheet).not.toMatch(/@|tel:/);
+    });
+
+    it("L4KT-2 fix-5 the re-authentication on a phone: two fields of a touch target, two large buttons, none of the 28 px of the desk", () => {
+      const sheet = revealSheet(sheetOf("reauth"));
+      expect(sheet.split("h-(--size-touch-target)").length - 1).toBe(2);
+      expect(sheet).not.toContain("--size-bo-control");
+      expect(sheet.split(LARGE).length - 1).toBe(2);
+      expect(sheet).toContain(messages.reauth.submit);
+      expect(sheet).toContain(messages.common.cancel);
+      // the same form, drawn for the desk, keeps its fields of 28 px
+      const desk = renderToStaticMarkup(
+        createElement(ReauthForm, {
+          onConfirmed: () => {},
+          onCancelled: () => {},
+          fieldWidth: undefined,
+        }),
+      );
+      expect(desk.split('"h-(--size-bo-control) w-full').length - 1).toBe(2);
+      expect(desk).not.toContain("--size-touch-target");
+      expect(desk).not.toContain(LARGE);
     });
   });
 });

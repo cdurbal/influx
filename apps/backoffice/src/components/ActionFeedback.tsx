@@ -33,10 +33,13 @@ export function ReauthForm({
   onConfirmed,
   onCancelled,
   fieldWidth,
+  large = false,
 }: {
   onConfirmed: () => void;
   onCancelled: () => void;
   fieldWidth: FieldWidth | undefined;
+  /** On a phone (D58): fields of a touch target, buttons stacked at 44 px or more. */
+  large?: boolean;
 }) {
   const passwordIds = useFieldIds();
   const codeIds = useFieldIds();
@@ -109,7 +112,7 @@ export function ReauthForm({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             onKeyDown={onEnter}
-            className={memberControlClasses(false)}
+            className={memberControlClasses(false, large)}
           />
         </Field>
         <Field
@@ -127,26 +130,38 @@ export function ReauthForm({
             value={code}
             onChange={(event) => setCode(event.target.value)}
             onKeyDown={onEnter}
-            className={memberControlClasses(false)}
+            className={memberControlClasses(false, large)}
           />
         </Field>
         {failure === null ? null : (
           <ErrorNotice>{messages.reauth[failure]}</ErrorNotice>
         )}
         {failure === "revoked" ? (
-          <Link href="/" className={buttonClasses("secondary")}>
+          <Link
+            href="/"
+            className={buttonClasses("secondary", large ? "lg" : undefined)}
+          >
             {messages.logout.signInAgain}
           </Link>
         ) : (
-          <div className="flex flex-wrap gap-3">
+          <div
+            className={
+              large ? "flex flex-col gap-2 *:w-full" : "flex flex-wrap gap-3"
+            }
+          >
             <Button
+              size={large ? "lg" : "md"}
               onClick={() => void submit()}
               busy={busy}
               busyLabel={messages.reauth.busy}
             >
               {messages.reauth.submit}
             </Button>
-            <Button variant="secondary" onClick={onCancelled}>
+            <Button
+              variant="secondary"
+              size={large ? "lg" : "md"}
+              onClick={onCancelled}
+            >
               {messages.common.cancel}
             </Button>
           </div>

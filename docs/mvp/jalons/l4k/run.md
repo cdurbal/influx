@@ -20,5 +20,5 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant; jalon 5: L4KS-1 -> fix-3, L4KT-1 à 3 -> fix-4, L4KT-4 -> mesure C; avant prod 3 T + I-4 + RGPD; plus tard 7 T, 4 S, UX, 18 §10 |
 | fix-3 | fix-3.md | fix | opus | high | expert-database | fait | reveal e-mail title read from the current published snapshot (0455), NULL without one; intro_owner policy outside session, revealed intro only; no grant |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | tests livrés a047d7c1 ; défaut src repris par fix-5 |
-| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | à faire | accord fondateur: ligne de correction approuvée (ReauthForm de la feuille de révélation à 44 px, invariant 9) |
+| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | ReauthForm large: fields at --size-touch-target, lg buttons stacked; desk unchanged |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |

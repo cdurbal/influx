@@ -211,6 +211,7 @@ export function IntroductionPhoneDecision({
             onConfirmed={onRevealConfirm}
             onCancelled={onRevealBack}
             fieldWidth={undefined}
+            large
           />
         ) : (
           <>

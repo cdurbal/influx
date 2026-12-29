@@ -148,10 +148,14 @@ const ERROR_INSET_Y =
   "py-[calc(var(--spacing-2)-var(--border-width-thick)+var(--border-width-thin))]";
 const ERROR_INSET_BOTH = cn(ERROR_INSET_X, ERROR_INSET_Y);
 
-/** A text field, a select: `surface-page`, `radius-md`, 28 px tall (its height is fixed, in either state). */
-export function memberControlClasses(hasError: boolean): string {
+/**
+ * A text field, a select: `surface-page`, `radius-md`, 28 px tall (its height is fixed, in either state); on a
+ * phone (`large`, D58) a touch target tall.
+ */
+export function memberControlClasses(hasError: boolean, large = false): string {
   return cn(
-    "h-(--size-bo-control) w-full rounded-md",
+    large ? "h-(--size-touch-target)" : "h-(--size-bo-control)",
+    "w-full rounded-md",
     hasError ? ERROR_INSET_X : "px-2",
     outlineClasses(hasError),
   );
