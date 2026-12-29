@@ -23,7 +23,9 @@ import {
   phoneBrandLines,
   phoneCreatorLines,
   phoneRevealLines,
+  phoneRowLabel,
   phoneRowOf,
+  revealAfterRefusal,
 } from "../src/components/phone-view";
 import { SMALL_ACTION_CLASSES } from "../src/components/ui/small-screen-guard-classes";
 import { mountDecision } from "../src/lib/small-window";
@@ -171,6 +173,53 @@ describe("queue 8 on a phone (L4K-08)", () => {
     expect(row.due?.late).toBe(true);
     expect(row.due?.text).toMatch(/^Hors délai : /);
     expect(row.holder).toMatch(/^Pris par Marie D\./);
+  });
+
+  it("L4K-fix-2 J5: the name of a row carries what it writes, « Hors délai », the origin, the alias and the lock", () => {
+    const row = phoneRowOf(
+      queueRow({
+        overdue: true,
+        slaDueAt: "2026-12-23T06:48:00.000Z",
+        claim: {
+          holder: {
+            accountId: "6f6a1f0e-0c5e-4a33-9d3e-1d6f3a5b7c01",
+            displayName: "Marie D.",
+          },
+          claimExpiresAt: "2026-12-23T10:30:00.000Z",
+          heldByCaller: false,
+        },
+      }),
+      ASOF,
+    );
+    for (const words of [
+      row.title,
+      row.due?.text ?? "",
+      row.source,
+      row.origin,
+      row.alias,
+      row.place,
+      row.holder ?? "",
+    ]) {
+      expect(words).not.toBe("");
+      expect(row.label).toContain(words);
+    }
+    expect(row.label).toContain("Hors délai");
+    expect(row.label.indexOf(row.title)).toBeLessThan(
+      row.label.indexOf(row.source),
+    );
+    expect(phoneRowLabel(["a", null, "b"])).toBe("a. b");
+    expect(phoneRowLabel([null])).toBe("");
+    const free = phoneRowOf(queueRow(), ASOF);
+    expect(free.label).not.toContain("Pris par");
+    expect(free.label).not.toContain("Hors délai");
+  });
+
+  it("L4K-fix-2 J3: a refused reveal keeps its sheet open on a phone and closes its dialog at the workstation", () => {
+    expect(revealAfterRefusal(true, "confirm")).toBe("confirm");
+    expect(revealAfterRefusal(true, "reauth")).toBe("reauth");
+    expect(revealAfterRefusal(true, null)).toBeNull();
+    expect(revealAfterRefusal(false, "confirm")).toBeNull();
+    expect(revealAfterRefusal(false, "reauth")).toBeNull();
   });
 
   it("L4K-T8: a row carries no identity, no amount and no rate (D46, D48, D78)", () => {

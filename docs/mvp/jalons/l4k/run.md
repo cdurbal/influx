@@ -16,6 +16,6 @@
 | fix-1 | fix-1.md | fix | opus | high | expert-database | fait | campaignRevisedOn served by door 0454 (definer, EXECUTE influx_creator only), creator's own application only, no member right on introduction_emails |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | E1-E3 green in 9.4 s total (3.5+2.4+3.6), budget 20 s; E1 reads validated version, then campaign_revised line (C8) |
 | U | U.md | ux | sonnet | high | expert-ux | fait | UX lue: J3,J5 -> fix-2; J1,J2,J4 et autres au reliquat (spec/D58) |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | UX J3, J5 et test de tokens ; J1, J2, J4 au reliquat (spec, D58) ; validé par le fondateur |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | refused reveal keeps phone sheet + error; row name reads all; 4 phone tokens declared in RUA-T1 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |

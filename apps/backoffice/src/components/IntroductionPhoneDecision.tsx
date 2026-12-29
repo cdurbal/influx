@@ -204,6 +204,7 @@ export function IntroductionPhoneDecision({
           ) : undefined
         }
       >
+        {problem === null ? null : <ErrorNotice>{problem.text}</ErrorNotice>}
         <Notice tone="warning">{review.reveal.irreversible}</Notice>
         {reveal === "reauth" ? (
           <ReauthForm

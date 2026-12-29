@@ -38,6 +38,7 @@ import {
   revealsOnApproval,
 } from "./introduction-decision-view";
 import { IntroductionPhoneDecision } from "./IntroductionPhoneDecision";
+import { revealAfterRefusal } from "./phone-view";
 import {
   IntroductionDecision,
   IntroductionReassign,
@@ -182,8 +183,9 @@ export function IntroductionReviewEntryScreen({ id }: { id: string }) {
           await approveIntroductionEntry(view.entry.id, confirmReveal),
         );
         if (result.kind !== "ok") {
-          // a refusal is said in the column, under the issues: the dialog goes
-          setReveal(null);
+          // a refusal is said in the column, under the issues: the dialog goes; on a phone the sheet stays and
+          // carries the error (J3), the bar alone would leave the agent retouching « Valider et révéler » unread
+          setReveal((current) => revealAfterRefusal(phone, current));
         }
         return result;
       },

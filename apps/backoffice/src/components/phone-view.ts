@@ -8,6 +8,7 @@ import type {
   IntroductionCreator,
 } from "@influx/contracts/backoffice-introductions";
 import { messages } from "@/messages/fr";
+import type { RevealStep } from "./IntroductionReviewDecision";
 import {
   brandWords,
   campaignWords,
@@ -32,7 +33,7 @@ const review = messages.introductionReview;
 export type PhoneRow = {
   id: string;
   href: string;
-  /** The name of the link, said before the row (the page's own phrase). */
+  /** The name of the link: what the row writes, in its order (deadline « Hors délai » included), so a screen reader hears it all. */
   label: string;
   brand: string;
   reference: string;
@@ -51,16 +52,37 @@ export type PhoneRow = {
 
 const JOINER = " · ";
 
+/** The name of a row: its visible words, in the order they are drawn, joined by a full stop (J5, label in name, WCAG 2.5.3). */
+export function phoneRowLabel(parts: ReadonlyArray<string | null>): string {
+  return parts.filter((part): part is string => part !== null).join(". ");
+}
+
+/** The sheet of a reveal after the server refused: on a phone it stays open, so the error is read where the agent looks (J3). */
+export function revealAfterRefusal(
+  phone: boolean,
+  step: RevealStep | null,
+): RevealStep | null {
+  return phone ? step : null;
+}
+
 export function phoneRowOf(row: IntroductionListRow, asOf: string): PhoneRow {
   const due = row.hasDeadline ? dueShort(row, asOf) : null;
   const lock = lockShort(row);
+  const title = [brandWords(row), referenceWords(row)].join(JOINER);
+  const source = [originWords(row.origin), creatorWords(row)].join(JOINER);
+  const place = [
+    campaignWords(row),
+    ...(lock === null ? [] : [t.queue.holder(lock)]),
+  ].join(JOINER);
   return {
     id: row.id,
     href: `${INTRODUCTION_LIST}/${row.id}`,
-    label: messages.introductionQueue.openEntryOf(
-      brandWords(row),
-      plainText(row.reference),
-    ),
+    label: phoneRowLabel([
+      title,
+      due === null ? null : due.late ? t.queue.overdue(due.text) : due.text,
+      source,
+      place,
+    ]),
     brand: brandWords(row),
     reference: referenceWords(row),
     due:
@@ -74,12 +96,9 @@ export function phoneRowOf(row: IntroductionListRow, asOf: string): PhoneRow {
     alias: creatorWords(row),
     campaign: campaignWords(row),
     holder: lock === null ? null : t.queue.holder(lock),
-    title: [brandWords(row), referenceWords(row)].join(JOINER),
-    source: [originWords(row.origin), creatorWords(row)].join(JOINER),
-    place: [
-      campaignWords(row),
-      ...(lock === null ? [] : [t.queue.holder(lock)]),
-    ].join(JOINER),
+    title,
+    source,
+    place,
   };
 }
 

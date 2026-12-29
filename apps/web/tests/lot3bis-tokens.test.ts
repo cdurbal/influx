@@ -344,6 +344,19 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--size-bo-label-side", "7.5rem"],
   [THEME, "--size-bo-label-decision", "8rem"],
   [THEME, "--size-bo-label-dual-control", "10rem"],
+  // L4K-08 (D58): the views of a phone, the row of queue 8, the bar of the decision and the field of a thread.
+  [THEME, "--size-bo-phone-row", "4rem"],
+  [
+    THEME,
+    "--spacing-bo-safe-bottom",
+    "max(var(--spacing-3), env(safe-area-inset-bottom, 0px))",
+  ],
+  [
+    THEME,
+    "--size-bo-phone-bar",
+    "calc(var(--size-button-lg) + var(--spacing-3) + var(--spacing-bo-safe-bottom))",
+  ],
+  [THEME, "--size-bo-phone-field", "5lh"],
   [ROOT, "--container-bo-form", "52rem"],
   [ROOT, "--container-bo-page", "60rem"],
   // The shell of RUC-04 (D88, D91): aliases of feedback roles (archives/jalons/ruc/modele-archi.md §7).
