@@ -17,5 +17,7 @@
 | 10 | 10.md | commit | sonnet | high | testeur | fait | E1-E3 green in 9.4 s total (3.5+2.4+3.6), budget 20 s; E1 reads validated version, then campaign_revised line (C8) |
 | U | U.md | ux | sonnet | high | expert-ux | fait | UX lue: J3,J5 -> fix-2; J1,J2,J4 et autres au reliquat (spec/D58) |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | refused reveal keeps phone sheet + error; row name reads all; 4 phone tokens declared in RUA-T1 |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant; jalon 5: L4KS-1 -> fix-3, L4KT-1 à 3 -> fix-4, L4KT-4 -> mesure C; avant prod 3 T + I-4 + RGPD; plus tard 7 T, 4 S, UX, 18 §10 |
+| fix-3 | fix-3.md | fix | opus | high | expert-database | à valider | L4KS-1: reveal e-mail reads the published snapshot title, never the campaign row; I-4 0455 |
+| fix-4 | fix-4.md | fix | sonnet | high | testeur | à valider | L4KT-1 to 3: outbox check scoped, E1 cleanup, phone reveal sheets rendered, stale_token on a revision |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |

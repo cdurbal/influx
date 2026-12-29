@@ -43,4 +43,63 @@ Suite base complète à 01 et à 06 si une migration y entre. `pnpm check` puis 
 - **E2e** : cible 20 s ; mesurer la marge des quatre éclats à 10.
 
 ## Revue
-*(rempli par `/jalon-run` : L4KT-n, L4KS-n, L4KU-n, une ligne chacun)*
+Plage `9074e80e..HEAD` (2026-12-29), `testeur` et `expert-cybersecurite`. Aucun bloquant ; cinq à corriger dans le
+jalon (L4KS-1 : `fix-3` ; L4KT-1 à L4KT-3 : `fix-4` ; L4KT-4 : mesure de la ligne `C`).
+
+**À corriger dans le jalon**
+- **L4KS-1** (cyber, I-4) : l'e-mail de révélation `reveal_confirmation` envoie au créateur le titre non validé (ou
+  refusé) de la campagne. `supabase/migrations/0430_matching_rejection_email_projection.sql:155`
+  (`case when v_reveal then c.title end`) et `:178` (`left join campaigns.campaigns c`) ; rendu
+  `apps/api/src/domains/introductions/introduction-email.ts:336-348`. Depuis 0452, la ligne d'une campagne publiée
+  porte des valeurs non validées (autosave, `0452:1401-1409`) et garde celles d'une révision refusée
+  (`0452:1093-1099`). Scénario : la marque met un titre « Écrivez-nous sur WhatsApp +33… » sur sa campagne publiée,
+  l'autosave l'écrit, l'acceptation de la marque fixe la révélation, l'e-mail part avec ce titre : contourne la
+  file 7 et le détecteur, viole l'invariant 1 (CA6, cas 940) et `modele.md` §2 (0430 omis de la liste des portes
+  basculées). Seule lecture créateur fautive. Correctif : migration 0455 recréant
+  `matching.introduction_email_context` (même propriétaire `influx_intro_owner`, même signature), titre lu dans
+  l'instantané courant (`campaign_published_snapshots s on s.id = c.current_snapshot_id`, `s.payload ->> 'title'`,
+  NULL sans instantané, donc texte `noCampaign`) ; politique de lecture de l'instantané pour le contexte du worker
+  (les politiques actuelles exigent un compte de session) ; assertion de fin d'état : aucune lecture `c.title` dans
+  la source de la fonction ; test base : révision en attente puis refusée, le contexte de révélation rend le titre
+  publié côté créateur et côté marque. Bloque `production` tant que non corrigé ; attestation à prévoir
+  `security-reviewed: <date> covers 00c3686c 053ad741 ace90951 <sha de fix-3>`.
+- **L4KT-1** : `apps/api/db-tests/l4k-campaign-correction.test.ts:1150-1153`, la requête Q12 sur
+  `leads.outbox_events` (`event_type='campaign.updated'`, `email_code='introduction.campaign_revised'`) n'est limitée
+  ni à la campagne ni aux destinataires ; l'e2e E1 laisse une ligne d'outbox non envoyée au nom du créateur (le
+  nettoyage `apps/web/e2e/support/campaign-cleanup.ts:72-75` ne supprime que les lignes de marques) et le test
+  échoue en local. Correctif : limiter la requête aux `subject_key` des créateurs du scénario ou à
+  `payload->>'introduction_id'` ; le nettoyage e2e supprime les lignes d'outbox des créateurs de E1. `fix-4`.
+- **L4KT-2** : validation sur téléphone avec révélation et réauthentification sans preuve (T8) ; feuilles
+  `validate`, `reveal:confirm`, `reveal:reauth` d'`apps/backoffice/src/components/IntroductionPhoneDecision.tsx` ni
+  rendues ni parcourues. Correctif : test de rendu statique (comme `PhoneViewLinks`) avec `reveal="confirm"` puis
+  `"reauth"` : `ReauthForm`, boutons `lg`, avertissement d'irréversibilité. `fix-4`.
+- **L4KT-3** : aucun test de `stale_token` sur une révision (invariant 4, cas 977). Correctif : cas dans
+  `l4k-campaign-correction.test.ts` : ouvrir une révision, prendre le jeton, corriger `creators_wanted`, publier avec
+  l'ancien jeton, attendre `55000 stale_token`, état et instantané inchangés. `fix-4`.
+- **L4KT-4** : marge des quatre éclats e2e (< 7 min 30) non consignée ; relevée au point de mesure de la ligne `C`
+  (`cloture.md` étape 3), sans `fix`.
+
+**Avant production**
+- L4KT-5 : E1 corrige par `page.request` sans passer par l'écran de la marque : pas de test navigateur du régime annoncé.
+- L4KT-6 : seuils 374/375/767/768 × 499/500 px et rétrécissement avec prise en cours non testés en navigateur.
+- L4KT-7 : `measured()` fait échouer E1 à 25 s (`l4k-journey.spec.ts:97`) : seuil dur à déplacer en avertissement.
+- Attestation I-4 de 0452, 0453, 0454 et de la migration de `fix-3` (voir L4KS-1).
+- Veto `expert-conformite-rgpd`.
+
+**Plus tard**
+- L4KT-8 : tests de texte source.
+- L4KT-9 : révision sur `paused` et valeur revenue à l'instantané non testées.
+- L4KT-10 : `campaignRevisedOn` en jour UTC, à écrire dans `modele.md`.
+- L4KT-11 : accueil marque avec refus et cloche marque hors e2e.
+- L4KT-12 : égalité (`22023 unchanged`) et concurrence non testées.
+- L4KT-13 : bande RUCS-4 sur la page conversation.
+- L4KT-14 : `modele.md` §2 nomme `0452_campaigns_published_revision.sql` au lieu de
+  `0452_campaigns_correction_after_publication.sql`.
+- L4KS-2 : la garde `0452:1241-1257` ne vérifie pas `pending_revision_fields`.
+- L4KS-3 : un agent peut corriger puis publier seul sa révision (règle de surveillance D60).
+- L4KS-4 : publication de révision sans recontrôle RG4 (`0452:911-944`).
+- L4KS-5 : borne par compte en mémoire et comptage des fils non lus jusqu'à 20 appels (`attention.ts:93-107`,
+  `conversations.ts:232-262`).
+- UX : J1, J2, J4 (D58, fondateur) au reliquat ; J3 et J5 corrigés par `fix-2` ; constats mineurs de `ux.md`.
+- `18` §10 (Lot 4) : neuf cases non cochées (T5.1, TM3.1, corpus, I-3, I-11, D39, D30, D112, cinq mises en relation),
+  à relever avec preuve ou échéance par la clôture.

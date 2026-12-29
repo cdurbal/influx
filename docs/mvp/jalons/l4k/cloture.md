@@ -4,7 +4,8 @@ Grille `dev-react-node` (sonnet, medium). Lit `l4k-fiche.md`, `l4k/annexe.md`, `
 1. Cocher chaque case de l'annexe § Critère de fin avec sa preuve ; une case non tenue va au §8 de `21`, mot pour mot.
 2. `18:1587-1605` (Lot 4) : chaque case cochée avec sa preuve (jalon, test, run de CI), lue dans les annexes archivées
    de L4A à L4K ; sinon reportée au §8 avec son échéance.
-3. `node .claude/scripts/jalon.mjs run -- pnpm check`, puis `node .claude/scripts/jalon.mjs run -- pnpm test:e2e`.
+3. `node .claude/scripts/jalon.mjs run -- pnpm check`, puis `node .claude/scripts/jalon.mjs run -- pnpm test:e2e` ;
+   consigner la durée de chacun des quatre éclats e2e et sa marge sous 7 min 30 (L4KT-4).
 4. Mettre à jour `09` (RG7, CA6, CA7, RG94 : « Écrit par `04xx` » ; Q12 close), `17` (M1, C1, §6.5), `17b` §1.7,
    `10` RG54, D58 (`decisions.md`, `decisions-detail.md`) ; `lot4-plan.md` : L4K ✅, P13 close ; EC-L4B-2, RUCS-4 soldés.
 5. `21` §8 : ligne de clôture de L4K et du Lot 4, sans récit ; constats « avant production » et « plus tard » de la
