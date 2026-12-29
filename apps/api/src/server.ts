@@ -32,6 +32,7 @@ import { registerBrandVerificationRoutes } from "./domains/verification/brand-ro
 import { registerVerificationBadgesRoutes } from "./domains/backoffice/verification-badges-routes.ts";
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
 import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
+import { registerAgentRecapRoutes } from "./domains/backoffice/conversation-recaps-routes.ts";
 import { registerAgentDocumentRoutes } from "./domains/backoffice/conversation-documents-routes.ts";
 import { registerDirectExchangeRoutes } from "./domains/backoffice/direct-exchange-routes.ts";
 import { registerDocumentsQueueRoutes } from "./domains/backoffice/documents-queue-routes.ts";
@@ -813,6 +814,12 @@ export function buildServer(
 
   // The agent's conversations: list, frame, activity, the logged read of one channel, sending (L4G 05).
   registerAgentConversationRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+    messageWarningKey: config.messageWarningKey,
+  });
+  // The agreement recap of a thread for an agent: propose, read, its prefill (L4J 07).
+  registerAgentRecapRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
   });

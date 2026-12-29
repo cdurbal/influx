@@ -46,6 +46,12 @@ export const ERROR_CODES = [
   "account_type_ineligible",
   // The social provider is currently disabled by kill-switch (is_enabled or SOCIAL_*_MODE).
   "social_provider_disabled",
+  // A field of an agreement recap holds an amount (12 RG157, CA88; l4j/modele.md §7): nothing written, the field
+  // on its path with the key of the sentence « La rémunération se voit en privé avec INFLUXX. »
+  "amount_forbidden",
+  // A field of an agreement recap holds a contact detail (12 RG42, RG157; EC-L4J-A-4): nothing written, the field
+  // on its path, never the detail.
+  "contact_forbidden",
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);

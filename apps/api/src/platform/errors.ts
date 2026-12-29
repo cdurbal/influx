@@ -31,6 +31,8 @@ export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
   oauth_state_mismatch: 400,
   account_type_ineligible: 422,
   social_provider_disabled: 503,
+  amount_forbidden: 422,
+  contact_forbidden: 422,
 };
 
 /** Technical English, never displayed as is: the front translates the code (02 §9.2). */
@@ -63,6 +65,8 @@ const DEFAULT_MESSAGES: Readonly<Record<ErrorCode, string>> = {
   account_type_ineligible:
     "This external account type is not eligible for official API connection",
   social_provider_disabled: "This social provider is currently disabled",
+  amount_forbidden: "A field holds an amount",
+  contact_forbidden: "A field holds a contact detail",
 };
 
 /** An error that the API answers on purpose, with a code of the closed union. */

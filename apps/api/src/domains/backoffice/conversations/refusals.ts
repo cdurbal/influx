@@ -9,8 +9,14 @@
 //   55000 `message_caps_missing` (a setting the base lacks)                            -> 503
 //   22023 a parameter, a reason or a read session the base refuses                     -> 400 on its path
 //   23514 `direct_channel_forbidden` (0448: the common channel of a direct exchange)    -> 400 on `channel`
+//   L4J (0451, the recaps): 55000 `conversation_paused` -> 409 on `id`; 42501 `read_log_required` -> 409 on `id`;
+//   22023 `recap_invalid` -> 400 on `recap`, `recap_not_applicable` -> 400 on `id`, `amount_forbidden` -> 422
+//   `amount_forbidden` on `recap` with the label of 12 RG157
 // A 42501 without the DETAIL `forbidden` is a missing GRANT: a fault, returned unchanged (a 500, no value logged).
 import {
+  RECAP_AMOUNT_FORBIDDEN_LABEL,
+  RECAP_INVALID_ISSUE,
+  RECAP_NOT_APPLICABLE_ISSUE,
   READ_COMMENT_REQUIRED_ISSUE,
   READ_REASON_NOT_ALLOWED_ISSUE,
   READ_SESSION_MISMATCH_ISSUE,
@@ -39,6 +45,8 @@ const CONFLICTS: ReadonlySet<string> = new Set<AgentConversationConflictIssue>([
   "account_not_active",
   "direct_exchange_open",
   "direct_exchange_retry",
+  // L4J (0451): a recap on a paused thread
+  "conversation_paused",
 ]);
 
 /** The 22023 of the doors, each on the path of the request that carries it. */
@@ -60,6 +68,9 @@ const INVALID: Readonly<Record<string, readonly [string, string]>> = {
   subject_invalid: ["subject", SUBJECT_INVALID_ISSUE],
   account_required: ["id", "account_required"],
   pause_not_applicable: ["id", "pause_not_applicable"],
+  // L4J (0451): the texts of a recap, and a recap on a direct exchange
+  recap_invalid: ["recap", RECAP_INVALID_ISSUE],
+  recap_not_applicable: ["id", RECAP_NOT_APPLICABLE_ISSUE],
 };
 
 /**
@@ -80,6 +91,22 @@ export function agentConversationRefusalOf(
     (state === "42501" && detail === "forbidden")
   ) {
     return { answer: new ApiError("not_found"), outcome: detail };
+  }
+  if (state === "42501" && detail === "read_log_required") {
+    // L4J (0451): the recaps read by a non-participant without his logged read of the common thread
+    return {
+      answer: new ApiError("conflict", [{ path: "id", issue: detail }]),
+      outcome: detail,
+    };
+  }
+  if (state === "22023" && detail === "amount_forbidden") {
+    // L4J (0451, 12 RG157): the base found an amount the route did not see field by field; nothing was written
+    return {
+      answer: new ApiError("amount_forbidden", [
+        { path: "recap", issue: RECAP_AMOUNT_FORBIDDEN_LABEL },
+      ]),
+      outcome: detail,
+    };
   }
   if ((state === "55000" || state === "40001") && CONFLICTS.has(detail)) {
     return {

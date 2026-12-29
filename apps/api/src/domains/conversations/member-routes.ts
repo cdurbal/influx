@@ -17,7 +17,7 @@
 // - POST /v1/me/supervision-notice/acknowledgement {versionId}: the acknowledgement, idempotent (204); a version not
 //                                                  in force is a 400 on `versionId`.
 // The reports and the blocks of a party, from a thread, are safety-routes.ts's (L4H 06); its documents are
-// documents-routes.ts's (L4I 03).
+// documents-routes.ts's (L4I 03); its agreement recap, recap-routes.ts's (L4J 07).
 // Through the five doors of 0433 and nothing else: no table is read, no count, cap or state is worked out
 // in Node. The answers:
 // - an unknown thread, one of another member, the other party's aparté, a thread of another role or surface,
@@ -89,6 +89,7 @@ import type { ImageSlots } from "../../platform/images.ts";
 import type { ObjectStore } from "../../platform/storage.ts";
 import { registerDocumentRoutes } from "./documents-routes.ts";
 import { createPartyRunner } from "./party-session.ts";
+import { registerRecapRoutes } from "./recap-routes.ts";
 import { registerSafetyRoutes } from "./safety-routes.ts";
 
 export type ConversationRoutesDependencies = {
@@ -125,6 +126,8 @@ export function registerConversationRoutes(
   registerSafetyRoutes(app, asParty);
   // the documents of a thread, its images deposited and read (documents-routes.ts, L4I 03)
   registerDocumentRoutes(app, asParty, { store, slots, now });
+  // the agreement recap of a thread, read and agreed by its parties (recap-routes.ts, L4J 07)
+  registerRecapRoutes(app, asParty);
 
   const conversationOf = (request: FastifyRequest): string =>
     (request.params as ConversationParams).id.toLowerCase();

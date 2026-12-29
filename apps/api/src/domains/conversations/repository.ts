@@ -468,3 +468,34 @@ export async function callOpenDirect(
   );
   return rows[0] ?? null;
 }
+
+/** messaging.read_my_recaps() (0451, L4J): the recaps of a thread of the session, the one in force first. */
+export async function callReadMyRecaps(
+  tx: Transaction,
+  conversationId: string,
+): Promise<Record<string, unknown>[]> {
+  const rows = await tx.execute<Record<string, unknown>>(
+    sql`select r.recap_seq, r.in_force, r.deliverables, r.schedule, r.validation, r.usage_rights,
+               r.proposed_by_first_name,
+               to_char(r.proposed_at at time zone 'UTC', ${ISO_UTC}::text) as proposed_at,
+               to_char(r.advertiser_agreed_at at time zone 'UTC', ${ISO_UTC}::text) as advertiser_agreed_at,
+               to_char(r.creator_agreed_at at time zone 'UTC', ${ISO_UTC}::text) as creator_agreed_at
+          from messaging.read_my_recaps(${conversationId}::uuid) r`,
+  );
+  return [...rows];
+}
+
+/** messaging.agree_recap() (0451, L4J): the session's own side, once, on the recap in force. */
+export async function callAgreeRecap(
+  tx: Transaction,
+  conversationId: string,
+  recapSeq: number,
+): Promise<Record<string, unknown> | null> {
+  const rows = await tx.execute<Record<string, unknown>>(
+    sql`select a.recap_seq, a.participant_role::text as participant_role,
+               to_char(a.agreed_at at time zone 'UTC', ${ISO_UTC}::text) as agreed_at,
+               a.agreed_by_both
+          from messaging.agree_recap(${conversationId}::uuid, ${recapSeq}::integer) a`,
+  );
+  return rows[0] ?? null;
+}

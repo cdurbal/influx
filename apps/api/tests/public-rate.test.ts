@@ -126,6 +126,9 @@ const SESSION_ROUTES: readonly string[] = [
   "PUT /v1/me/conversations/:id/documents",
   "GET /v1/me/conversations/:id/documents",
   "GET /v1/me/documents/:documentId/image",
+  // L4J 07: the agreement recap of a thread, read and agreed by a party
+  "GET /v1/me/conversations/:id/recaps",
+  "POST /v1/me/conversations/:id/recaps/:seq/agreement",
   // L4H 06: a party reports and blocks from a thread
   "POST /v1/me/conversations/:id/reports",
   "GET /v1/me/reports",
@@ -313,6 +316,10 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/accounts/:id/direct-exchange",
   "GET /v1/bo/direct-queue",
   "POST /v1/bo/direct-queue/:conversationId/take",
+  // L4J 07: the agreement recap of a thread, read and proposed by an agent, and its prefill
+  "GET /v1/bo/conversations/:id/recaps",
+  "POST /v1/bo/conversations/:id/recaps",
+  "GET /v1/bo/conversations/:id/recap-draft",
   "POST /v1/bo/documents/:documentId/claim",
   "POST /v1/bo/documents/:documentId/release",
   "POST /v1/bo/documents/:documentId/decision",

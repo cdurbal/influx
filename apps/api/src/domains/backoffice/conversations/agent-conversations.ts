@@ -24,7 +24,11 @@ import {
 import * as z from "zod";
 import type { Transaction } from "../../../db/index.ts";
 import { ApiError } from "../../../platform/errors.ts";
-import { detectAgentBody } from "../../conversations/contact-check.ts";
+import {
+  detectAgentBody,
+  type WarningTokens,
+} from "../../conversations/contact-check.ts";
+import { checkAgentAmounts } from "./amount-check.ts";
 import { plainTextOf } from "../team-selection-queue/plain-text.ts";
 import {
   callListAgentConversations,
@@ -335,7 +339,16 @@ const sendRowSchema = z.strictObject({
 
 export type AgentSendResult = {
   replayed: boolean;
+  /** True when the send went despite an amount warning, recorded in base (RG165). */
+  overridden: boolean;
   message: SentMessageResponse;
+};
+
+/** The amount warning of the send (amount-check.ts): the tokens, the account and the token sent back, if any. */
+export type AgentAmountCheck = {
+  tokens: WarningTokens;
+  accountId: string;
+  warningToken: string | undefined;
 };
 
 /**
@@ -348,6 +361,7 @@ export async function sendAgentMessage(
   channel: string,
   body: string,
   idempotencyKey: string,
+  amountCheck?: AgentAmountCheck,
 ): Promise<AgentSendResult | AgentMessageRateLimitedError> {
   // RG49, 17b: the agent's body is detected like a member's, never warned and never held back
   const detections = await detectAgentBody(tx, conversationId, body);
@@ -366,11 +380,27 @@ export async function sendAgentMessage(
   if (parsed.outcome === "rate_limited") {
     return new AgentMessageRateLimitedError(parsed.retry_after_seconds ?? 1);
   }
-  return {
-    replayed: parsed.outcome === "replayed",
-    message: sentMessageResponseSchema.parse({
-      messageId: parsed.message_id,
-      createdAt: parsed.created_at,
-    }),
-  };
+  const message = sentMessageResponseSchema.parse({
+    messageId: parsed.message_id,
+    createdAt: parsed.created_at,
+  });
+  const replayed = parsed.outcome === "replayed";
+  // RG162 to RG165: once the door has written (its refusals and replays answer first), an amount a party confided
+  // in private is a 409 that rolls this transaction back, unless its token is sent back; never a text nor an amount
+  const overridden =
+    !replayed && amountCheck !== undefined
+      ? await checkAgentAmounts(
+          tx,
+          amountCheck.tokens,
+          {
+            accountId: amountCheck.accountId,
+            conversationId,
+            channel,
+            body,
+          },
+          amountCheck.warningToken,
+          message.messageId,
+        )
+      : false;
+  return { replayed, overridden, message };
 }

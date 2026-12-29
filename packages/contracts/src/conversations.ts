@@ -441,3 +441,60 @@ export const safetyReasonsResponseSchema = z.strictObject({
   lift: z.array(safetyReasonSchema),
 });
 export type SafetyReasonsResponse = z.infer<typeof safetyReasonsResponseSchema>;
+
+/**
+ * The agreement recap of a conversation of an introduction (L4J; 12 RG156 to RG161; l4j/modele.md §7), as a party
+ * reads it: proposed by an agent in the common thread, never modified (the next one replaces it), agreed once by
+ * each party on the one in force. An agreement in principle, never a contract: no amount, no rate, no signature.
+ * - GET  /v1/me/conversations/:id/recaps                    the history, the one in force first;
+ * - POST /v1/me/conversations/:id/recaps/:seq/agreement     the session's own agreement, on its own side (201);
+ *   30 a minute per client address. A thread of another, a direct exchange and an unknown one: ONE 404 (T14).
+ * The 409 on `id`: the conflicts of the thread (paused, blocked, closed, suspended) or those of RECAP_CONFLICT_ISSUES.
+ */
+export const RECAP_FIELD_MAX_LENGTH = 500;
+export const RECAP_CONFLICT_ISSUES = [
+  "recap_replaced",
+  "already_agreed",
+] as const;
+export type RecapConflictIssue = (typeof RECAP_CONFLICT_ISSUES)[number];
+
+/** The sides of an introduction a recap is agreed by. */
+export const RECAP_SIDES = ["advertiser", "creator"] as const;
+
+/** One recap, read by a party: the proposing agent by his first name alone, never an identifier. */
+export const memberRecapSchema = z.strictObject({
+  recapSeq: z.number().int().min(1),
+  inForce: z.boolean(),
+  deliverables: z.string(),
+  schedule: z.string(),
+  validation: z.string().nullable(),
+  usageRights: z.string().nullable(),
+  proposedByFirstName: z.string().nullable(),
+  proposedAt: z.iso.datetime(),
+  advertiserAgreedAt: z.iso.datetime().nullable(),
+  creatorAgreedAt: z.iso.datetime().nullable(),
+});
+export type MemberRecap = z.infer<typeof memberRecapSchema>;
+
+/** GET /v1/me/conversations/:id/recaps, 200: by rank descending, the one in force first. */
+export const memberRecapsResponseSchema = z.strictObject({
+  recaps: z.array(memberRecapSchema),
+});
+export type MemberRecapsResponse = z.infer<typeof memberRecapsResponseSchema>;
+
+export const recapAgreementParamsSchema = z.strictObject({
+  id: z.uuid(),
+  seq: z.coerce.number().int().min(1).max(2_147_483_647),
+});
+export type RecapAgreementParams = z.infer<typeof recapAgreementParamsSchema>;
+
+/** POST /v1/me/conversations/:id/recaps/:seq/agreement, 201: `agreedByBoth` once the second side agreed. */
+export const recapAgreementResponseSchema = z.strictObject({
+  recapSeq: z.number().int().min(1),
+  side: z.enum(RECAP_SIDES),
+  agreedAt: z.iso.datetime(),
+  agreedByBoth: z.boolean(),
+});
+export type RecapAgreementResponse = z.infer<
+  typeof recapAgreementResponseSchema
+>;

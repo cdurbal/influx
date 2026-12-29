@@ -22,8 +22,10 @@ import { z } from "./zod.ts";
 import {
   CONVERSATION_STATES,
   MESSAGE_PAGE_MAX,
+  RECAP_FIELD_MAX_LENGTH,
   conversationKindSchema,
   messageChannelSchema,
+  sendMessageBodySchema,
 } from "./conversations.ts";
 
 const instantSchema = z.iso.datetime();
@@ -84,6 +86,10 @@ export const AGENT_CONVERSATION_CONFLICT_ISSUES = [
   "account_not_active",
   "direct_exchange_open",
   "direct_exchange_retry",
+  // L4J (0451): a recap proposed on a paused thread; the recaps read by a non-participant without a logged read of
+  // the common thread
+  "conversation_paused",
+  "read_log_required",
 ] as const;
 export type AgentConversationConflictIssue =
   (typeof AGENT_CONVERSATION_CONFLICT_ISSUES)[number];
@@ -480,3 +486,123 @@ export const takeDirectExchangeResponseSchema = z.strictObject({
 export type TakeDirectExchangeResponse = z.infer<
   typeof takeDirectExchangeResponseSchema
 >;
+
+/**
+ * An agent's send (L4J; 12 RG162 to RG166; l4j/modele.md §6): the body of a member's send, and the token of an amount
+ * warning once it was given. Before the send leaves, the server looks for an amount of the body that a party
+ * confided in its own aparté, unread by the readers of the channel: if one is found and no valid token is sent
+ * back, the answer is a 409 `conflict` whose details are `{path: "body", issue: "amount_warning"}`, one
+ * `{path: "party", issue: "advertiser" | "creator"}` per party, and `{path: "amountWarningToken", issue: <token>}`;
+ * NOTHING is written. The same body with that token is sent (« Envoyer quand même ») and the register keeps
+ * `amount_warning.overridden` (agent, conversation, channel), never the amount. Neither the amount nor the text of
+ * the aparté is ever served. An agent is never warned of a contact detail (17b): the detections go through.
+ */
+export const AMOUNT_WARNING_ISSUE = "amount_warning";
+export const AMOUNT_WARNING_BODY_PATH = "body";
+export const AMOUNT_WARNING_PARTY_PATH = "party";
+export const AMOUNT_WARNING_TOKEN_PATH = "amountWarningToken";
+export const AMOUNT_WARNING_PARTIES = ["advertiser", "creator"] as const;
+export type AmountWarningParty = (typeof AMOUNT_WARNING_PARTIES)[number];
+
+export const sendAgentMessageBodySchema = sendMessageBodySchema.extend({
+  amountWarningToken: z.string().min(1).max(400).optional(),
+});
+export type SendAgentMessagePayload = z.infer<
+  typeof sendAgentMessageBodySchema
+>;
+
+/**
+ * The agreement recap of a conversation of an introduction (L4J; 12 RG156 to RG161; l4j/modele.md §7, §8):
+ * - GET  /v1/bo/conversations/:id/recaps?readSessionId=   the history, the one in force first: an active agent
+ *        participant, or another agent with the read session of his logged read of the common thread (409
+ *        `read_log_required` otherwise);
+ * - POST /v1/bo/conversations/:id/recaps                  an active agent participant proposes, in the common thread
+ *        of an introduction open or active (201; 10 a minute); `deliverables` and `schedule` required, the four
+ *        texts 500 characters at most once trimmed (400 `recap_invalid` on `recap`); a field holding an amount: 422
+ *        `amount_forbidden` on its path with the issue RECAP_AMOUNT_FORBIDDEN_LABEL; a contact detail: 422
+ *        `contact_forbidden` on its path; a direct exchange: 400 `recap_not_applicable` on `id`;
+ * - GET  /v1/bo/conversations/:id/recap-draft             the prefill of a proposal from the campaign's published
+ *        version: deliverables, dates, review delay, usage rights; never a budget nor a currency (D48, D78).
+ * A recap is never modified: the next one replaces it. An agent never agrees.
+ */
+export const RECAP_INVALID_ISSUE = "recap_invalid";
+export const RECAP_NOT_APPLICABLE_ISSUE = "recap_not_applicable";
+/** The label of 12 RG157, the issue of a field refused for an amount: « La rémunération se voit en privé avec INFLUXX. » */
+export const RECAP_AMOUNT_FORBIDDEN_LABEL =
+  "bo.conversation.recap.amountForbidden";
+/** The issue of a field refused for a contact detail. */
+export const RECAP_CONTACT_FORBIDDEN_ISSUE = "contact_forbidden";
+/** The four texts of a recap, as the request names them (the paths of a refusal). */
+export const RECAP_FIELDS = [
+  "deliverables",
+  "schedule",
+  "validation",
+  "usageRights",
+] as const;
+export type RecapField = (typeof RECAP_FIELDS)[number];
+
+const recapTextSchema = z.string().max(RECAP_FIELD_MAX_LENGTH);
+
+export const proposeRecapBodySchema = z.strictObject({
+  deliverables: recapTextSchema,
+  schedule: recapTextSchema,
+  validation: recapTextSchema.nullable().optional(),
+  usageRights: recapTextSchema.nullable().optional(),
+});
+export type ProposeRecapPayload = z.infer<typeof proposeRecapBodySchema>;
+
+/** POST /v1/bo/conversations/:id/recaps, 201: the rank of the recap, now in force. */
+export const proposeRecapResponseSchema = z.strictObject({
+  recapSeq: z.number().int().min(1),
+  proposedAt: instantSchema,
+});
+export type ProposeRecapResponse = z.infer<typeof proposeRecapResponseSchema>;
+
+export const agentRecapsQuerySchema = z.strictObject({
+  readSessionId: z.uuid().optional(),
+});
+export type AgentRecapsQuery = z.infer<typeof agentRecapsQuerySchema>;
+
+/** One recap, read by an agent: the proposing agent's account and first name. */
+export const agentRecapSchema = z.strictObject({
+  recapSeq: z.number().int().min(1),
+  inForce: z.boolean(),
+  deliverables: z.string(),
+  schedule: z.string(),
+  validation: z.string().nullable(),
+  usageRights: z.string().nullable(),
+  proposedByAccountId: z.uuid(),
+  proposedByFirstName: z.string().nullable(),
+  proposedAt: instantSchema,
+  advertiserAgreedAt: instantSchema.nullable(),
+  creatorAgreedAt: instantSchema.nullable(),
+});
+export type AgentRecap = z.infer<typeof agentRecapSchema>;
+
+/** GET /v1/bo/conversations/:id/recaps, 200: by rank descending, the one in force first. */
+export const agentRecapsResponseSchema = z.strictObject({
+  recaps: z.array(agentRecapSchema),
+});
+export type AgentRecapsResponse = z.infer<typeof agentRecapsResponseSchema>;
+
+export const recapDraftDeliverableSchema = z.strictObject({
+  networkCode: z.string().nullable(),
+  formatCode: z.string().nullable(),
+  quantity: z.number().nullable(),
+});
+
+/** GET /v1/bo/conversations/:id/recap-draft, 200: what the campaign published; null when it says nothing. */
+export const recapDraftResponseSchema = z.strictObject({
+  draft: z.strictObject({
+    deliverables: z.array(recapDraftDeliverableSchema),
+    contentDueOn: z.string().nullable(),
+    startsOn: z.string().nullable(),
+    endsOn: z.string().nullable(),
+    contentReviewDelay: z.string().nullable(),
+    usageRightsCode: z.string().nullable(),
+    usageRightsDuration: z.string().nullable(),
+    usageRightsTerritoryScope: z.string().nullable(),
+    usageRightsTerritories: z.array(z.string()),
+  }),
+});
+export type RecapDraftResponse = z.infer<typeof recapDraftResponseSchema>;

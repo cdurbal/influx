@@ -27,7 +27,11 @@ export type Gesture =
   // L4J 06 (l4j/modele.md §8): the opening from an account, the queue 16 and its take
   | "direct_open"
   | "direct_queue"
-  | "direct_take";
+  | "direct_take"
+  // L4J 07 (l4j/modele.md §8): the recaps of a thread, read, proposed, and the prefill of a proposal
+  | "recap_read"
+  | "recap_propose"
+  | "recap_draft";
 
 /** The calls an account may make per minute (modele §7), counted in the process (one instance, EC J4). */
 export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
@@ -47,6 +51,10 @@ export const AGENT_CONVERSATION_RATES: Readonly<Record<Gesture, number>> = {
   direct_open: 30,
   direct_queue: 120,
   direct_take: 30,
+  // the proposal 10 a minute (modele §8); its reads as a frame's, the prefill 120
+  recap_read: 120,
+  recap_propose: 10,
+  recap_draft: 120,
 };
 
 export function rateLimited(seconds: number): RetryLaterError {

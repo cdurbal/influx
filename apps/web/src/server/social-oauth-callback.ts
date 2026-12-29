@@ -165,6 +165,9 @@ function statusFromApiError(
     case "export_unavailable":
     case "upload_quota_exceeded":
     case "image_rejected":
+    // L4J 07: the refusals of a recap's texts, never an answer of the OAuth relay
+    case "amount_forbidden":
+    case "contact_forbidden":
       return "service_unavailable";
   }
 }

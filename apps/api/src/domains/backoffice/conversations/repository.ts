@@ -8,7 +8,7 @@
 // in ISO 8601 UTC with milliseconds.
 import { sql } from "drizzle-orm";
 import type { Transaction } from "../../../db/index.ts";
-import { ISO_UTC } from "../sql-formats.ts";
+import { arrayLiteral, ISO_UTC } from "../sql-formats.ts";
 
 export type AgentConversationRow = {
   conversation_id: string;
@@ -194,6 +194,40 @@ export type AgentSendRow = {
   retry_after_seconds: number | null;
 };
 
+/**
+ * messaging.private_amount_source() (0450): the roles of the parties that confided one of the tokens in their own
+ * aparté, unread by the readers of the channel; 0 to 2 rows, never a text nor an amount (RG164).
+ */
+export async function callPrivateAmountSource(
+  tx: Transaction,
+  conversationId: string,
+  channel: string,
+  amounts: readonly string[],
+): Promise<{ party: string }[]> {
+  const rows = await tx.execute<{ party: string }>(
+    sql`select s.party::text as party
+          from messaging.private_amount_source(
+                 ${conversationId}::uuid,
+                 ${channel}::messaging.message_channel,
+                 ${arrayLiteral(amounts)}::text[]) s`,
+  );
+  return [...rows];
+}
+
+/**
+ * messaging.record_amount_warning_override() (0450): the send made despite the alert, re-checked in base; writes
+ * `amount_warning.overridden` and AL78, never the amount. True when it wrote.
+ */
+export async function callRecordAmountWarningOverride(
+  tx: Transaction,
+  messageId: string,
+): Promise<boolean> {
+  const rows = await tx.execute<{ recorded: boolean }>(
+    sql`select messaging.record_amount_warning_override(${messageId}::uuid) as recorded`,
+  );
+  return rows[0]?.recorded === true;
+}
+
 /** messaging.send_agent_message(): sent, replayed (by channel and key), or rate_limited (returned, never raised). */
 export async function callSendAgentMessage(
   tx: Transaction,
@@ -212,6 +246,60 @@ export async function callSendAgentMessage(
                  ${channel}::messaging.message_channel,
                  ${body}::text, ${idempotencyKey}::uuid,
                  ${detections.json}::jsonb, ${detections.warned}::boolean) s`,
+  );
+  return rows[0] ?? null;
+}
+
+export type ProposedRecapRow = { recap_seq: number; proposed_at: string };
+
+/** messaging.propose_recap() (0451): the door ranks the recap, refuses an amount and writes its card. */
+export async function callProposeRecap(
+  tx: Transaction,
+  conversationId: string,
+  texts: {
+    deliverables: string;
+    schedule: string;
+    validation: string | null;
+    usageRights: string | null;
+  },
+): Promise<ProposedRecapRow | null> {
+  const rows = await tx.execute<ProposedRecapRow>(
+    sql`select p.recap_seq,
+               to_char(p.proposed_at at time zone 'UTC', ${ISO_UTC}::text) as proposed_at
+          from messaging.propose_recap(
+                 ${conversationId}::uuid, ${texts.deliverables}::text, ${texts.schedule}::text,
+                 ${texts.validation}::text, ${texts.usageRights}::text) p`,
+  );
+  return rows[0] ?? null;
+}
+
+/** messaging.read_agent_recaps() (0451): a participant, or a non-participant with the session of his logged read. */
+export async function callReadAgentRecaps(
+  tx: Transaction,
+  conversationId: string,
+  readSessionId: string | null,
+): Promise<Record<string, unknown>[]> {
+  const rows = await tx.execute<Record<string, unknown>>(
+    sql`select r.recap_seq, r.in_force, r.deliverables, r.schedule, r.validation, r.usage_rights,
+               r.proposed_by_account_id::text as proposed_by_account_id, r.proposed_by_first_name,
+               to_char(r.proposed_at at time zone 'UTC', ${ISO_UTC}::text) as proposed_at,
+               to_char(r.advertiser_agreed_at at time zone 'UTC', ${ISO_UTC}::text) as advertiser_agreed_at,
+               to_char(r.creator_agreed_at at time zone 'UTC', ${ISO_UTC}::text) as creator_agreed_at
+          from messaging.read_agent_recaps(${conversationId}::uuid, ${readSessionId}::uuid) r`,
+  );
+  return [...rows];
+}
+
+/** messaging.recap_prefill() (0451): one row, of NULLs when the thread has no published campaign. */
+export async function callRecapPrefill(
+  tx: Transaction,
+  conversationId: string,
+): Promise<Record<string, unknown> | null> {
+  const rows = await tx.execute<Record<string, unknown>>(
+    sql`select d.deliverables, d.content_due_on, d.starts_on, d.ends_on, d.content_review_delay,
+               d.usage_rights_code, d.usage_rights_duration, d.usage_rights_territory_scope,
+               d.usage_rights_territories
+          from messaging.recap_prefill(${conversationId}::uuid) d`,
   );
   return rows[0] ?? null;
 }

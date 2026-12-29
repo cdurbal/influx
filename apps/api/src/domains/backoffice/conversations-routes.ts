@@ -12,7 +12,10 @@
 //   POST …/:id/messages                      {channel, body, idempotencyKey}: 201, 200 when the key of the channel
 //        replays; a cap of the base (RG40) is a 429 answered after the commit of its refusal row.
 //        The body is detected on the server (RG49, 17b): the detections go to the door, both flags false; the agent
-//        is never warned nor held back.
+//        is never warned of a contact detail nor held back. An amount a party confided in its own aparté (RG162 to
+//        RG166, L4J) is a 409 `amount_warning` naming the party, nothing kept, until `amountWarningToken` is sent
+//        back with the same body: the send then goes and `amount_warning.overridden` is written
+//        (conversations/amount-check.ts). The recaps of a thread: conversation-recaps-routes.ts.
 // The answers: an unknown thread or a forbidden caller, ONE 404; a parameter, a reason, a comment or a read session
 // the base refuses, 400 on its path; `reason_required`, `not_participant`, `conversation_not_writable`, 409 on `id`;
 // over the rate of the account (per minute: list, frame, activity, read 120; send 30), 429 `rate_limited` with
@@ -44,16 +47,21 @@ import {
   type AgentReadResponse,
 } from "@influx/contracts/backoffice-conversations";
 import {
+  AMOUNT_WARNING_ISSUE,
+  sendAgentMessageBodySchema,
+  type SendAgentMessagePayload,
+} from "@influx/contracts/backoffice-conversations";
+import {
   conversationParamsSchema,
-  sendMessageBodySchema,
   sentMessageResponseSchema,
   type ConversationParams,
-  type SendMessagePayload,
   type SentMessageResponse,
 } from "@influx/contracts/conversations";
 import type { FastifyRequest } from "fastify";
 import type { ApiDatabase } from "../../db/index.ts";
+import { ApiError } from "../../platform/errors.ts";
 import type { IdentityApp } from "../identity/routes.ts";
+import { createAmountWarningTokens } from "./conversations/amount-check.ts";
 import {
   AgentMessageRateLimitedError,
   listAgentConversations,
@@ -76,6 +84,8 @@ import {
 export type AgentConversationRoutesDependencies = {
   database: ApiDatabase;
   now: () => Date;
+  /** MESSAGE_WARNING_KEY: signs the tokens of the amount warning (prefix `a1`), nothing else. */
+  messageWarningKey: string;
 };
 
 export const AGENT_CONVERSATIONS_PATH = "/v1/bo/conversations";
@@ -103,6 +113,10 @@ export function registerAgentConversationRoutes(
   dependencies: AgentConversationRoutesDependencies,
 ): void {
   const asAgent = createAgentGate(dependencies.database, dependencies.now);
+  const amountTokens = createAmountWarningTokens(
+    dependencies.messageWarningKey,
+    dependencies.now,
+  );
 
   const conversationOf = (request: FastifyRequest): string =>
     (request.params as ConversationParams).id.toLowerCase();
@@ -183,7 +197,7 @@ export function registerAgentConversationRoutes(
     {
       schema: {
         params: conversationParamsSchema,
-        body: sendMessageBodySchema,
+        body: sendAgentMessageBodySchema,
         response: {
           200: sentMessageResponseSchema,
           201: sentMessageResponseSchema,
@@ -192,22 +206,42 @@ export function registerAgentConversationRoutes(
     },
     async (request, reply): Promise<SentMessageResponse> => {
       const id = conversationOf(request);
-      const body = request.body as SendMessagePayload;
+      const body = request.body as SendAgentMessagePayload;
       // a cap is RETURNED by the door and answered after the commit: the refusal row and its audit line stay
-      const result = await asAgent(
-        request,
-        reply,
-        "send",
-        "idempotencyKey",
-        (tx) =>
-          sendAgentMessage(
-            tx,
-            id,
-            body.channel,
-            body.body,
-            body.idempotencyKey,
-          ),
-      );
+      let result: Awaited<ReturnType<typeof sendAgentMessage>>;
+      try {
+        result = await asAgent(
+          request,
+          reply,
+          "send",
+          "idempotencyKey",
+          (tx, context) =>
+            sendAgentMessage(
+              tx,
+              id,
+              body.channel,
+              body.body,
+              body.idempotencyKey,
+              {
+                tokens: amountTokens,
+                accountId: context.accountId,
+                warningToken: body.amountWarningToken,
+              },
+            ),
+        );
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.details?.[0]?.issue === AMOUNT_WARNING_ISSUE
+        ) {
+          // the outcome alone: never the body, the amount, the party nor the token (D60)
+          request.log.info(
+            { outcome: "amount_warning", gesture: "send" },
+            "conversations.agent_gesture.refused",
+          );
+        }
+        throw error;
+      }
       if (result instanceof AgentMessageRateLimitedError) {
         request.log.info(
           { outcome: "rate_limited", gesture: "send" },
@@ -216,6 +250,12 @@ export function registerAgentConversationRoutes(
         throw rateLimited(result.retryAfterSeconds);
       }
       const sent: AgentSendResult = result;
+      if (sent.overridden) {
+        request.log.info(
+          { outcome: "amount_warning_overridden", gesture: "send" },
+          "conversations.agent_send",
+        );
+      }
       void reply.code(sent.replayed ? 200 : 201);
       return sent.message;
     },

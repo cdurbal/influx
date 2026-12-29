@@ -109,6 +109,10 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "POST /v1/bo/accounts/:id/direct-exchange": 30,
   "GET /v1/bo/direct-queue": 60,
   "POST /v1/bo/direct-queue/:conversationId/take": 30,
+  // L4J 07 (l4j/modele.md §8): the recaps of a thread, read once per view, and the agreement of a side, given once
+  // per recap (the base refuses a second one); the agent's routes are counted by the gate of the backoffice
+  "GET /v1/me/conversations/:id/recaps": 60,
+  "POST /v1/me/conversations/:id/recaps/:seq/agreement": 30,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

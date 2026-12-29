@@ -4,7 +4,8 @@
 // 18 T14.3, T14.4; jalons/l4h/modele.md §8).
 // A refusal of a door is its answer, ONE body for what a member must not tell apart:
 // - an unknown thread, one of another member, a message the party does not read, the other party's aparté: 404;
-// - a write the matrix of RG39 refuses, a block or a report over its cap: 409 on `id` with a closed issue;
+// - a write the matrix of RG39 refuses, a block or a report over its cap, an agreement on a recap replaced or
+//   already given (L4J): 409 on `id` with a closed issue;
 // - a lift by a party that did not pose the block: 403 `forbidden`.
 // A log line names an outcome, never an account nor a text (D60).
 import {
@@ -18,6 +19,7 @@ import {
   REASON_INVALID_ISSUE,
   REPORT_OWN_MESSAGE_ISSUE,
   type ConversationConflictIssue,
+  type RecapConflictIssue,
   type SafetyConflictIssue,
 } from "@influx/contracts/conversations";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -44,6 +46,11 @@ const CONFLICT_DETAILS: ReadonlySet<string> =
 const SAFETY_CONFLICT_DETAILS: ReadonlySet<string> =
   new Set<SafetyConflictIssue>(["already_blocked", "not_blocked"]);
 
+/** The 409 of an agreement on a recap no longer in force or already agreed by the side (0451, L4J). */
+const RECAP_CONFLICT_DETAILS: ReadonlySet<string> = new Set<RecapConflictIssue>(
+  ["recap_replaced", "already_agreed"],
+);
+
 export type Gesture =
   | "read"
   | "send"
@@ -53,7 +60,10 @@ export type Gesture =
   | "lift"
   // L4J: « Écrire à INFLUXX » (open_direct) and the read of the member's own direct exchange
   | "open_direct"
-  | "direct";
+  | "direct"
+  // L4J 07: the read of the recaps of a thread and the agreement of a side
+  | "recap_read"
+  | "recap_agree";
 
 /** The field a reason the base refuses is reported on. */
 const REASON_PATH: Readonly<Partial<Record<Gesture, string>>> = {
@@ -87,7 +97,7 @@ function refusalOf(
     forbiddenChannel: false,
   });
   const conflict = (
-    issue: ConversationConflictIssue | SafetyConflictIssue,
+    issue: ConversationConflictIssue | SafetyConflictIssue | RecapConflictIssue,
   ): Refusal => ({
     answer: new ApiError("conflict", [{ path: "id", issue }]),
     outcome: detail,
@@ -104,7 +114,10 @@ function refusalOf(
     if (detail === "conversation_not_found") {
       return notFound(false);
     }
-    if (gesture === "send" && detail === "account_suspended") {
+    if (
+      (gesture === "send" || gesture === "recap_agree") &&
+      detail === "account_suspended"
+    ) {
       return conflict("account_suspended");
     }
     if (gesture === "send" && detail === "message_not_allowed") {
@@ -138,6 +151,13 @@ function refusalOf(
   }
   if (state === "55000" && CONFLICT_DETAILS.has(detail)) {
     return conflict(detail as ConversationConflictIssue);
+  }
+  if (
+    state === "55000" &&
+    gesture === "recap_agree" &&
+    RECAP_CONFLICT_DETAILS.has(detail)
+  ) {
+    return conflict(detail as RecapConflictIssue);
   }
   if (
     state === "55000" &&
