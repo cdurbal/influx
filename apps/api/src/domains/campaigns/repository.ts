@@ -693,6 +693,56 @@ export async function replaceCampaignDeliverables(
   );
 }
 
+/** The revalidation fields written and not yet sent, by code (0452); `[]` for an unknown campaign. */
+export async function readPendingRevisionFields(
+  tx: Transaction,
+  campaignId: string,
+): Promise<string[]> {
+  // the arrays travel as JSON text: the driver of drizzle hands a raw text[] back unparsed
+  const rows = await tx.execute<{ fields: string }>(
+    sql`select coalesce(array_to_json(pending_revision_fields), '[]'::json)::text as fields
+          from campaigns.campaigns where id = ${campaignId}::uuid`,
+  );
+  return JSON.parse(rows[0]?.fields ?? "[]") as string[];
+}
+
+export type PublishedSaveOutcome = {
+  immediate: string[];
+  revalidation: string[];
+  pendingRevision: string[];
+};
+
+/**
+ * campaigns.save_published_campaign() (0452, l4k/modele.md §2): the fields of one body written atomically, in
+ * the order of their codes, each under its regime; returns what applied at once, what awaits INFLUX and the
+ * whole pending list. The refusals are its SQLSTATE codes and messages; the caller reads them.
+ */
+export async function savePublishedCampaign(
+  tx: Transaction,
+  campaignId: string,
+  changes: Readonly<Record<string, unknown>>,
+): Promise<PublishedSaveOutcome> {
+  const rows = await tx.execute<{
+    immediate: string;
+    revalidation: string;
+    pending: string;
+  }>(
+    sql`select coalesce(array_to_json(immediate_fields), '[]'::json)::text as immediate,
+               coalesce(array_to_json(revalidation_fields), '[]'::json)::text as revalidation,
+               coalesce(array_to_json(pending_revision_fields), '[]'::json)::text as pending
+          from campaigns.save_published_campaign(${campaignId}::uuid, ${JSON.stringify(changes)}::text::jsonb)`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    throw new Error("campaigns.save_published_campaign() returned no row");
+  }
+  return {
+    immediate: JSON.parse(row.immediate) as string[],
+    revalidation: JSON.parse(row.revalidation) as string[],
+    pendingRevision: JSON.parse(row.pending) as string[],
+  };
+}
+
 export type SubmissionOutcome = {
   status: string;
   submittedAt: string | null;

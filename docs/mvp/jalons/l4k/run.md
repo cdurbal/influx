@@ -5,7 +5,7 @@
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | quatre chemins téléphone, trois gestes file, deux gestes fil, aucune identité sur téléphone, bande RUCS-4 et feuilles, cloche 9+ |
 | F | F.md | fondateur | — | — | — | ignoré | Aucune question: A §7 vide, B sans question (EC-L4K-B-1/2 documentés) |
 | 01 | 01.md | commit | opus | high | expert-database | fait | published/paused campaign corrected under RG7: a revalidation opens a revision, snapshot served unchanged until published; immediate fields at once, no entry |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | e-mail Q12 sans champ interne (D78) |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | Published/paused correction routes serve the regime; Q12 e-mail reference+day only; T14 single 404, T15 rates, T16 no amount/rate key |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | aucune identité avant révélation (D45), aucun texte de message |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |

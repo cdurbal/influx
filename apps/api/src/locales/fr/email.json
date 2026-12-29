@@ -683,6 +683,13 @@
         "body": "Cette mise en relation est clôturée.",
         "why": "une invitation à une mise en relation vous a été adressée sur INFLUXX"
       },
+      "campaignRevised": {
+        "subject": "Campagne modifiée — candidature {reference}",
+        "preheader": "La campagne de votre candidature a été modifiée.",
+        "title": "Campagne modifiée — candidature {reference}",
+        "body": "La campagne de votre candidature {reference} a été modifiée le {modifiedAt, date, long} ; elle reste en cours, vous pouvez la relire et la retirer sur INFLUXX.",
+        "why": "vous avez une candidature en cours sur INFLUXX"
+      },
       "rejectionMotivated": {
         "request": {
           "subject": "Votre demande de mise en relation n'a pas été transmise",

@@ -321,6 +321,80 @@ export const updateCampaignBodySchema = z
   .refine((body) => Object.keys(body).length > 0, { message: "empty" });
 export type UpdateCampaignBody = z.infer<typeof updateCampaignBodySchema>;
 
+/**
+ * The body key of each field of the closed list of the database (`campaigns.campaign_field_regime`,
+ * 0452), by its code. The territory of the rights is ONE field of the database (scope and countries
+ * together); it is served under the key of its countries.
+ */
+export const CAMPAIGN_BODY_KEY_OF_FIELD_CODE = {
+  title: "title",
+  campaign_type: "campaignType",
+  public_summary: "publicSummary",
+  brief: "brief",
+  internal_reference: "internalReference",
+  product_description: "productDescription",
+  product_sector: "productSector",
+  restrictions: "restrictions",
+  product_is_sent: "productIsSent",
+  product_value_band: "productValueBand",
+  creator_keeps_product: "creatorKeepsProduct",
+  shipping_costs_borne_by: "shippingCostsBorneBy",
+  key_messages: "keyMessages",
+  deliverables: "deliverables",
+  usage_rights: "usageRights",
+  usage_rights_duration: "usageRightsDuration",
+  usage_rights_territory: "usageRightsTerritories",
+  exclusivity: "exclusivity",
+  content_review_delay: "contentReviewDelay",
+  content_due_on: "contentDueOn",
+  audience_gender: "audienceGender",
+  audience_countries: "audienceCountries",
+  audience_languages: "audienceLanguages",
+  audience_bands: "audienceBands",
+  audience_age_bands: "audienceAgeBands",
+  audience_topics: "audienceTopics",
+  currency: "currency",
+  remuneration_kind: "remunerationKind",
+  budget_band: "budgetBand",
+  creators_wanted: "creatorsWanted",
+  total_budget: "totalBudgetMinor",
+  applications_close_on: "applicationsCloseOn",
+  starts_on: "startsOn",
+  ends_on: "endsOn",
+  max_applications: "maxApplications",
+  requested_items: "requestedItems",
+} as const;
+export type CampaignFieldCode = keyof typeof CAMPAIGN_BODY_KEY_OF_FIELD_CODE;
+
+/**
+ * The fields of a published or paused campaign that take effect at once (09 RG7): the twin of
+ * `campaigns.campaign_field_regime` = 'immediate' (0452), held equal by a test. Every other field of the
+ * list above goes through the revalidation of INFLUX.
+ */
+export const CAMPAIGN_IMMEDIATE_FIELD_CODES = [
+  "applications_close_on",
+  "max_applications",
+  "creators_wanted",
+  "total_budget",
+  "internal_reference",
+] as const satisfies readonly CampaignFieldCode[];
+
+const campaignRegimeFieldSchema = z.enum(
+  Object.values(CAMPAIGN_BODY_KEY_OF_FIELD_CODE) as [string, ...string[]],
+);
+
+/**
+ * What a save of a published or paused campaign did (modele §2): the fields now in force (`immediate`),
+ * the fields that wait for the revalidation (`revalidation`, this save) and every field still waiting
+ * (`pendingRevision`, this save and the earlier ones). Keys of the body, never a value.
+ */
+export const campaignRegimeSchema = z.strictObject({
+  immediate: z.array(campaignRegimeFieldSchema),
+  revalidation: z.array(campaignRegimeFieldSchema),
+  pendingRevision: z.array(campaignRegimeFieldSchema),
+});
+export type CampaignRegime = z.infer<typeof campaignRegimeSchema>;
+
 /** The only identifier of a path: the campaign's own, opaque. */
 export const campaignParamsSchema = z.strictObject({ id: z.uuid() });
 export type CampaignParams = z.infer<typeof campaignParamsSchema>;
@@ -574,6 +648,15 @@ export const campaignResponseSchema = z.strictObject({
   references: campaignReferencesSchema,
 });
 export type CampaignResponse = z.infer<typeof campaignResponseSchema>;
+
+/**
+ * The answer of PATCH /v1/me/campaigns/:id: the campaign, and, when it is published or paused, the regime
+ * its save was served under (absent for a draft or a refused campaign, which are written whole).
+ */
+export const saveCampaignResponseSchema = campaignResponseSchema.extend({
+  regime: campaignRegimeSchema.optional(),
+});
+export type SaveCampaignResponse = z.infer<typeof saveCampaignResponseSchema>;
 
 /** One line of the list "mes campagnes": the opaque identifier, the title, the state, the dates. */
 export const campaignSummarySchema = z.strictObject({

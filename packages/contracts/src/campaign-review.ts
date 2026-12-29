@@ -754,6 +754,10 @@ export const CAMPAIGN_DECISION_CONFLICT_ISSUES = [
   "calendar_passed",
   "live_campaign_cap",
   "brand_not_active",
+  // the correction of an immediate field of a published campaign (09 RG7, CA7; 0452)
+  "deadline_brought_forward",
+  "deadline_after_schedule",
+  "cap_lowered",
 ] as const;
 export type CampaignDecisionConflictIssue =
   (typeof CAMPAIGN_DECISION_CONFLICT_ISSUES)[number];

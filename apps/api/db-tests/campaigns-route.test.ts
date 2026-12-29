@@ -824,8 +824,16 @@ describe("L3B-T8 the submission (09 RG4, RG5, RG84, RG85, CA2, CA3)", () => {
         status: 409,
         code: "conflict",
       });
+      // L4K-02 (0452): a published or paused campaign without pending revision has nothing to send; a closed
+      // one is not submittable
       expect(fx.issuesOf(response), state).toEqual([
-        { path: "status", issue: "campaign_not_submittable" },
+        {
+          path: "status",
+          issue:
+            state === "closed"
+              ? "campaign_not_submittable"
+              : "nothing_to_submit",
+        },
       ]);
     }
   });

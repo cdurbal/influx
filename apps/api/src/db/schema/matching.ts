@@ -310,7 +310,7 @@ export const applicationDraftFormats = matchingSchema.table(
   ],
 );
 
-/** 0406: what an e-mail of an introduction says (04 §5.6, 13 RG111). */
+/** 0406, 0452: what an e-mail of an introduction says (04 §5.6, 13 RG111; campaign_revised: l4k Q12). */
 export const introductionEmailKind = matchingSchema.enum(
   "introduction_email_kind",
   [
@@ -321,6 +321,7 @@ export const introductionEmailKind = matchingSchema.enum(
     "expiry_neutral",
     "rejection_motivated",
     "agent_instruction",
+    "campaign_revised",
   ],
 );
 

@@ -17,15 +17,18 @@
 // them. The one exception is the currency: changing it empties the two bands of the old grid in the
 // same write (modele §1, else the foreign key refuses).
 import {
+  CAMPAIGN_BODY_KEY_OF_FIELD_CODE,
   CAMPAIGN_REJECTION_FOLLOW_UP_OF,
   campaignListResponseSchema,
   campaignResponseSchema,
   type CampaignListResponse,
   type CampaignPassageResponse,
+  type CampaignRegime,
   type CampaignResponse,
   type CampaignWithdrawalResponse,
   type CreateCampaignBody,
   type DeclarationLocale,
+  type SaveCampaignResponse,
   type SubmitCampaignResponse,
   type UpdateCampaignBody,
 } from "@influx/contracts/campaign";
@@ -56,8 +59,10 @@ import {
   readActiveCampaignReferences,
   readOwnCampaign,
   readOwnCampaignsInStatuses,
+  readPendingRevisionFields,
   replaceCampaignDeliverables,
   replaceCampaignList,
+  savePublishedCampaign,
   submitOwnCampaign,
   updateCampaignColumns,
   withdrawOwnCampaign,
@@ -71,6 +76,8 @@ import {
 
 /** The states a brand may write a campaign in (modele §4: the freeze is the base's too). */
 const EDITABLE_STATUSES: readonly string[] = ["draft", "rejected"];
+/** The states a brand corrects under the two regimes of 09 RG7 (0452): the campaign keeps its state. */
+const CORRECTABLE_STATUSES: readonly string[] = ["published", "paused"];
 
 /** A text that is only margins is no text: trimmed, and blank means empty (EC-L2B-06-4). */
 function normalizedText(value: string | null | undefined) {
@@ -563,21 +570,205 @@ export async function createCampaign(
 /**
  * PATCH /v1/me/campaigns/:id: autosave of what changed, in ONE transaction (the row locked first).
  * Texts are trimmed, lists replaced as a whole, the rules of packages/domain applied before the
- * base, which arbitrates (RG14). A campaign outside draft and rejected is a conflict (modele §4);
- * an id that is nobody's or another brand's is no such route (T14).
+ * base, which arbitrates (RG14). A draft or a refused campaign is written whole; a published or paused
+ * one is corrected under the two regimes of RG7 (`savePublished`); any other state is a conflict
+ * (modele §4); an id that is nobody's or another brand's is no such route (T14).
  */
 export async function saveCampaign(
   tx: Transaction,
   campaignId: string,
   body: UpdateCampaignBody,
-): Promise<CampaignResponse> {
+): Promise<SaveCampaignResponse> {
   const stored = await readOwnCampaign(tx, campaignId, { lock: true });
   if (stored === null) {
     throw new ApiError("not_found");
   }
   const references = await readActiveCampaignReferences(tx);
+  if (CORRECTABLE_STATUSES.includes(stored.status)) {
+    return savePublished(tx, stored, body, references);
+  }
   await writeCampaign(tx, stored, body, references);
   return answerOf(tx, campaignId, references);
+}
+
+/** The free texts: trimmed before they are compared or written (EC-L2B-06-4). */
+const FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
+  "title",
+  "publicSummary",
+  "brief",
+  "internalReference",
+  "productDescription",
+  "restrictions",
+]);
+
+/** A list of deliverables as a comparable string: the lines in their places. */
+function deliverablesKey(
+  lines: readonly {
+    networkCode: string;
+    formatCode: string;
+    quantity: number;
+  }[],
+): string {
+  return lines
+    .map((line) => `${line.networkCode}/${line.formatCode}/${line.quantity}`)
+    .join(",");
+}
+
+function sameValue(next: unknown, current: unknown): boolean {
+  if (Array.isArray(next) && Array.isArray(current)) {
+    const isLines = (list: unknown[]) =>
+      list.some((item) => typeof item === "object" && item !== null);
+    return isLines(next) || isLines(current)
+      ? deliverablesKey(next as never) === deliverablesKey(current as never)
+      : next.length === current.length &&
+          next.every((item, index) => item === current[index]);
+  }
+  return next === current;
+}
+
+/**
+ * The fields the body CHANGES, by code of the database (0452): what equals the stored value is dropped
+ * (nothing to write, nothing to say). The territory of the rights is one field (scope and countries).
+ */
+function changesOfPublished(
+  stored: StoredCampaign,
+  body: UpdateCampaignBody,
+  keyMessages: readonly string[] | undefined,
+): Record<string, unknown> {
+  const changes: Record<string, unknown> = {};
+  const given = body as Record<string, unknown>;
+  const kept = stored as unknown as Record<string, unknown>;
+  for (const [code, key] of Object.entries(CAMPAIGN_BODY_KEY_OF_FIELD_CODE)) {
+    if (code === "usage_rights_territory" || given[key] === undefined) {
+      continue;
+    }
+    const value =
+      key === "keyMessages"
+        ? keyMessages
+        : FREE_TEXT_KEYS.has(key)
+          ? normalizedText(given[key] as string | null)
+          : given[key];
+    if (!sameValue(value, kept[key])) {
+      changes[code] = value;
+    }
+  }
+  if (
+    body.usageRightsTerritoryScope !== undefined ||
+    body.usageRightsTerritories !== undefined
+  ) {
+    const scope =
+      body.usageRightsTerritoryScope !== undefined
+        ? body.usageRightsTerritoryScope
+        : stored.usageRightsTerritoryScope;
+    const countries =
+      body.usageRightsTerritories ?? stored.usageRightsTerritories;
+    if (
+      scope !== stored.usageRightsTerritoryScope ||
+      !sameValue(countries, stored.usageRightsTerritories)
+    ) {
+      changes["usage_rights_territory"] = { scope, countries };
+    }
+  }
+  return changes;
+}
+
+/** The regime as the brand reads it: the keys of the body (never a value), in the order of the form. */
+function regimeOf(outcome: {
+  immediate: readonly string[];
+  revalidation: readonly string[];
+  pendingRevision: readonly string[];
+}): CampaignRegime {
+  const keysOf = (codes: readonly string[]) =>
+    codes.map(
+      (code) =>
+        CAMPAIGN_BODY_KEY_OF_FIELD_CODE[
+          code as keyof typeof CAMPAIGN_BODY_KEY_OF_FIELD_CODE
+        ],
+    );
+  return {
+    immediate: keysOf(outcome.immediate),
+    revalidation: keysOf(outcome.revalidation),
+    pendingRevision: keysOf(outcome.pendingRevision),
+  };
+}
+
+/** The refusals of the database's door of a published campaign (0452), by its MESSAGE or DETAIL. */
+const PUBLISHED_CONFLICTS: Readonly<Record<string, string>> = {
+  campaign_not_editable: "status",
+  revision_pending: "status",
+  deadline_brought_forward: "applicationsCloseOn",
+  deadline_after_schedule: "applicationsCloseOn",
+  cap_lowered: "maxApplications",
+};
+
+/**
+ * A published or paused campaign (09 RG7, CA7; 0452): the campaign keeps its state and its served
+ * version. The database's door writes each field under its regime: an immediate one (deadline postponed,
+ * cap raised, creators wanted, total budget, internal reference) is in force at once, any other is written
+ * and waits for the revalidation of INFLUX, sent by `submit`. The checks that name the field come first
+ * (the same as a draft's), then the door arbitrates and journals; its refusals are conflicts naming the
+ * rule. The fields are applied in the order of their codes: a body whose intermediate state a constraint
+ * refuses (coupled fields) is refused whole (400 `invalid`) and the form sends them apart (EC-L4K-02-2).
+ */
+async function savePublished(
+  tx: Transaction,
+  stored: StoredCampaign,
+  body: UpdateCampaignBody,
+  references: ActiveCampaignReferences,
+): Promise<SaveCampaignResponse> {
+  const merged = mergedOf(stored, body);
+  const keyMessages = keyMessagesOf(body);
+  // the deadline is the door's to judge (postponed only, within the schedule: CA7), not the form's order
+  const issues = campaignIssues(
+    body,
+    body.applicationsCloseOn === undefined
+      ? merged
+      : { ...merged, applicationsCloseOn: stored.applicationsCloseOn },
+    keyMessages,
+    references,
+  );
+  if (issues.length > 0) {
+    throw new RequestValidationError(issues);
+  }
+  const changes = changesOfPublished(stored, body, keyMessages);
+  let regime: CampaignRegime;
+  if (Object.keys(changes).length === 0) {
+    regime = regimeOf({
+      immediate: [],
+      revalidation: [],
+      pendingRevision: await readPendingRevisionFields(tx, stored.id),
+    });
+  } else {
+    try {
+      regime = regimeOf(await savePublishedCampaign(tx, stored.id, changes));
+    } catch (error) {
+      const state = sqlStateOf(error);
+      const code = sqlDetailOf(error) ?? sqlMessageOf(error) ?? "";
+      if (state === "42501") {
+        throw new ApiError("not_found");
+      }
+      if (state === "55000" && PUBLISHED_CONFLICTS[code] !== undefined) {
+        throw new ApiError("conflict", [
+          { path: PUBLISHED_CONFLICTS[code], issue: code },
+        ]);
+      }
+      if (state === "22023" && code === "unchanged") {
+        throw new RequestValidationError([{ path: "", issue: "unchanged" }]);
+      }
+      if (
+        state === "22023" ||
+        state === "23514" ||
+        state === "23503" ||
+        state === "23505" ||
+        state === "22021" ||
+        state === "22P05"
+      ) {
+        throw new RequestValidationError([{ path: "", issue: "invalid" }]);
+      }
+      throw error;
+    }
+  }
+  return { ...(await answerOf(tx, stored.id, references)), regime };
 }
 
 /** `campaign_type` of the database, `campaignType` of the contract and of packages/domain. */
@@ -609,6 +800,10 @@ export async function submitCampaign(
           throw new ApiError("conflict", [
             { path: "profile", issue: "profile_not_published" },
           ]);
+        }
+        // a published or paused campaign: its revision is sent, or there is nothing to send (0452)
+        if (message === "nothing_to_submit" || message === "revision_pending") {
+          throw new ApiError("conflict", [{ path: "status", issue: message }]);
         }
         throw new ApiError("conflict", [
           { path: "status", issue: "campaign_not_submittable" },

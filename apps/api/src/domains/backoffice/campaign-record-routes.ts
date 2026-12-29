@@ -12,7 +12,8 @@
 //        submits it, never INFLUXX.
 //   POST /v1/bo/campaigns/:id/corrections: ONE field, a typed reason (RG94); old and new value kept by the
 //        database, the brand told by e-mail. A pending campaign only under the caller's live claim, without
-//        an opinion yet.
+//        an opinion yet; a published or paused one at once under the regime of its field (09 RG7, 0452): an
+//        immediate field in force, any other field written to the revision, the served version unchanged.
 //   POST /v1/bo/campaigns/:id/{pause|resume|close}: the passages of an agent with authority (RG8, RG9): a
 //        pause of INFLUXX is not resumed by the brand, a closing is irreversible.
 // - An unknown campaign and the one of the caller's own account answer exactly alike (404, T14.3, T14.4). The

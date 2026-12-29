@@ -113,6 +113,12 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   // per recap (the base refuses a second one); the agent's routes are counted by the gate of the backoffice
   "GET /v1/me/conversations/:id/recaps": 60,
   "POST /v1/me/conversations/:id/recaps/:seq/agreement": 30,
+  // L4K 02 (l4k/modele.md §6; 18 T15): the correction of a published campaign, three writes a brand makes
+  // seldom (the autosave of the form, the sending of the revision) and an agent's correction of one field; the
+  // caps that count are the database's, the bound per address is a minute's
+  "PATCH /v1/me/campaigns/:id": 120,
+  "POST /v1/me/campaigns/:id/submit": 30,
+  "POST /v1/bo/campaigns/:id/corrections": 30,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

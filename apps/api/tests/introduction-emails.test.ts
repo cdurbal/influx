@@ -107,6 +107,8 @@ const KINDS: readonly [string, Partial<IntroductionEmailFacts>][] = [
       rejectionReasonCode: "off_brief",
     },
   ],
+  // l4k Q12: the reference and the day only, nobody named, no campaign, no link
+  ["campaign_revised", { ...UNNAMED, emailKind: "campaign_revised" }],
 ];
 
 function render(overrides: Partial<IntroductionEmailFacts>) {

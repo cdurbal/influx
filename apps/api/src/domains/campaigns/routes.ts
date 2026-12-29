@@ -38,6 +38,7 @@ import {
   campaignResponseSchema,
   campaignWithdrawalResponseSchema,
   createCampaignBodySchema,
+  saveCampaignResponseSchema,
   submitCampaignBodySchema,
   submitCampaignResponseSchema,
   updateCampaignBodySchema,
@@ -51,6 +52,7 @@ import {
   type CampaignResponse,
   type CampaignWithdrawalResponse,
   type CreateCampaignBody,
+  type SaveCampaignResponse,
   type SubmitCampaignBody,
   type SubmitCampaignResponse,
   type UpdateCampaignBody,
@@ -190,10 +192,10 @@ export function registerCampaignRoutes(
       schema: {
         params: campaignParamsSchema,
         body: updateCampaignBodySchema,
-        response: { 200: campaignResponseSchema },
+        response: { 200: saveCampaignResponseSchema },
       },
     },
-    async (request, reply): Promise<CampaignResponse> => {
+    async (request, reply): Promise<SaveCampaignResponse> => {
       const body = request.body as UpdateCampaignBody;
       const campaignId = campaignOf(request);
       return asAdvertiser(request, reply, (tx) =>

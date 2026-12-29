@@ -171,6 +171,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RG94 immediate and closed 1, Q12 candidates 1, Q12 nobody 1, closure withdraws 1, snapshot guard and
   // rights 1): the correction of a published campaign, 0452
   "db-tests/l4k-campaign-correction.test.ts": 17,
+  // L4K-02 (L4K-T2: RG7 revalidation 1, immediate 1, refusals 1, checks 1, submission 1, agent revalidation 1,
+  // agent immediate and refusals 1, Q12 words 1, Q12 code 1, contract regimes 1, T14 1, T15 1, T16 1): the
+  // routes of the correction of a published campaign
+  "db-tests/l4k-campaign-correction-routes.test.ts": 13,
   // L4I-01 (L4I-T1: CA41 labels 1, autre 1, reservation and replay 1, confirmation 1, TB1 CA37 CA82 1,
   // review 1, TB2 CA83 1, card params 1, TB7 1, download line 1, no rights 1, TB3 CA84 cap 1, write
   // conditions 1, notice 1, quota 1, guards 1, the race of the cap 1): the documents of a conversation, 0444

@@ -683,6 +683,13 @@
         "body": "This introduction is closed.",
         "why": "you received an invitation to an introduction on INFLUXX"
       },
+      "campaignRevised": {
+        "subject": "Campaign updated — application {reference}",
+        "preheader": "The campaign of your application was updated.",
+        "title": "Campaign updated — application {reference}",
+        "body": "The campaign of your application {reference} was updated on {modifiedAt, date, long}; it is still open, you can read it again and withdraw on INFLUXX.",
+        "why": "you have an open application on INFLUXX"
+      },
       "rejectionMotivated": {
         "request": {
           "subject": "Your introduction request was not forwarded",

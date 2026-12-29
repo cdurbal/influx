@@ -15,7 +15,10 @@
 //   agent_instruction (RG81): to the owner agent, enter the thread; no link (the back office);
 //   decline_neutral, expiry_neutral (RG88, RG94): the reference and the neutral sentence, nothing else;
 //   rejection_motivated (RG111): the typed reason of the initiator's side, a code outside the list read
-//     as `generic` (an internal reason is never told).
+//     as `generic` (an internal reason is never told);
+//   campaign_revised (l4k modele §3, Q12): to a creator whose application is open, the reference and the day
+//     the campaign was modified, "it stays open, read it again, withdraw on INFLUXX"; no title, no text, no
+//     field, no amount, no link (D78: a change the creator cannot see is never told).
 // Never: a contact detail of a party, an attachment, an excerpt of a message or of a pitch, an amount
 // (D48, D78), a word of proof (RG13), a sub-reason. The ONLY link is the detail page on the public site
 // (D130, amending D69 point 2), in invitation, reminder and reveal_confirmation; the output check of the
@@ -50,6 +53,7 @@ export const INTRODUCTION_EMAIL_KINDS = [
   "decline_neutral",
   "expiry_neutral",
   "rejection_motivated",
+  "campaign_revised",
 ] as const;
 export type IntroductionEmailKind = (typeof INTRODUCTION_EMAIL_KINDS)[number];
 
@@ -62,6 +66,7 @@ export const INTRODUCTION_EMAIL_CODES = [
   "introduction.decline_neutral",
   "introduction.expiry_neutral",
   "introduction.rejection_motivated",
+  "introduction.campaign_revised",
 ] as const satisfies readonly `introduction.${IntroductionEmailKind}`[];
 export type IntroductionEmailCode = (typeof INTRODUCTION_EMAIL_CODES)[number];
 
@@ -108,6 +113,7 @@ export type IntroductionEmailInput = { locale: UiLocale; reference: string } & (
     }
   | { kind: "agent_instruction"; reveal: RevealFacts }
   | { kind: "decline_neutral" | "expiry_neutral" }
+  | { kind: "campaign_revised"; modifiedAt: Date; timeZone: string }
   | {
       kind: "rejection_motivated";
       scope: "request" | "application";
@@ -186,6 +192,7 @@ function revealOf(
 export function introductionEmailInputOf(
   facts: IntroductionEmailFacts,
   siteOrigin: string | null,
+  now: Date = new Date(),
 ): { input: IntroductionEmailInput } | { errorCode: string } {
   const locale = localeOf(facts.locale);
   const kind = (INTRODUCTION_EMAIL_KINDS as readonly string[]).includes(
@@ -199,6 +206,19 @@ export function introductionEmailInputOf(
   const reference = facts.reference;
   if (kind === "decline_neutral" || kind === "expiry_neutral") {
     return { input: { locale, reference, kind } };
+  }
+  if (kind === "campaign_revised") {
+    // Q12: the reference and the day only, in the recipient's zone: no title, text, field or amount. The
+    // context of the line carries no instant, the day is the one the e-mail is written (EC-L4K-02-1).
+    return {
+      input: {
+        locale,
+        reference,
+        kind,
+        modifiedAt: now,
+        timeZone: facts.timeZone ?? DEFAULT_EMAIL_TIME_ZONE,
+      },
+    };
   }
   if (kind === "rejection_motivated") {
     const scope =
@@ -436,6 +456,24 @@ export function renderIntroductionEmail(
         section,
         values,
         [section.body],
+        section.why,
+        null,
+      );
+    }
+    case "campaign_revised": {
+      const section = texts.campaignRevised;
+      return assemble(
+        locale,
+        section,
+        values,
+        [
+          format(
+            section.body,
+            { reference, modifiedAt: input.modifiedAt },
+            locale,
+            input.timeZone,
+          ),
+        ],
         section.why,
         null,
       );
