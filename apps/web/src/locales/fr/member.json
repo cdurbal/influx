@@ -21,7 +21,9 @@
     },
     "space": {
       "advertiser": "Espace marque",
-      "creator": "Espace créateur"
+      "creator": "Espace créateur",
+      "advertiserShort": "Marque",
+      "creatorShort": "Créateur"
     },
     "footer": {
       "signOut": "Se déconnecter"
@@ -132,6 +134,35 @@
       "campaigns": {
         "title": "Dernières campagnes ouvertes",
         "seeAll": "Voir toutes les campagnes"
+      }
+    }
+  },
+  "attention": {
+    "title": "À traiter",
+    "loading": "Chargement de ce qui attend votre réponse",
+    "unavailable": "Impossible de charger ce qui attend votre réponse",
+    "retry": "Réessayer",
+    "empty": "Rien n'attend votre réponse.",
+    "bell": {
+      "label": "Ce qui attend votre réponse : {count, plural, =0 {rien} one {# élément} other {# éléments}}",
+      "unread": "Ce qui attend votre réponse"
+    },
+    "kind": {
+      "introductions_to_accept": {
+        "text": "{count, plural, one {# mise en relation à accepter} other {# mises en relation à accepter}}",
+        "action": "Voir"
+      },
+      "unread_conversations": {
+        "text": "{count, plural, one {# conversation avec un message non lu} other {# conversations avec des messages non lus}}",
+        "action": "Ouvrir"
+      },
+      "campaigns_rejected": {
+        "text": "{count, plural, one {# campagne refusée à corriger} other {# campagnes refusées à corriger}}",
+        "action": "Corriger"
+      },
+      "revisions_rejected": {
+        "text": "{count, plural, one {# modification refusée, l'ancienne version reste en ligne} other {# modifications refusées, les anciennes versions restent en ligne}}",
+        "action": "Voir"
       }
     }
   }

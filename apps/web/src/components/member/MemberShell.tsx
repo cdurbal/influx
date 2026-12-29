@@ -88,6 +88,8 @@ import {
   SPACE_NAME_CLASSES,
 } from "./shell-classes";
 import { endArrival, isArrivalPending } from "./arrival";
+import { AttentionBell } from "./AttentionBell";
+import { useAttention, type AttentionRead } from "./use-attention";
 import { AnnouncerProvider } from "./ui/Announcer";
 import { AuthLayout } from "./ui/AuthLayout";
 import { Button } from "./ui/Button";
@@ -146,6 +148,9 @@ export function MemberShell({ children }: { children: ReactNode }) {
     state.kind === "ready" && state.me.role === "creator",
     pathname,
   );
+
+  // What awaits an answer, for the homes and the bell of the header (17 §6.5): one read, at each page and focus.
+  const attention = useAttention(state.kind === "ready", pathname);
 
   // The steps of the profile's wizard, as its screen publishes them (D97 (2)): the column draws them on that page alone.
   const [profileSteps, setProfileSteps] = useState<MemberNavSteps | null>(null);
@@ -307,6 +312,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
         busy={state.kind === "loading"}
         brandProfile={brandProfile}
         creatorProfile={creatorProfile}
+        attention={attention}
         profileSteps={profileSteps}
       >
         {state.kind === "ready" ? (
@@ -318,6 +324,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
             accountDeleted={accountDeleted}
             brandProfile={brandProfile}
             creatorProfile={creatorProfile}
+            attention={attention}
             showProfileSteps={showProfileSteps}
           >
             {children}
@@ -350,6 +357,7 @@ function SpaceContext({
     accountDeleted,
     brandProfile,
     creatorProfile,
+    attention,
     showProfileSteps,
   } = member;
   const value = useMemo(
@@ -361,6 +369,7 @@ function SpaceContext({
       accountDeleted,
       brandProfile,
       creatorProfile,
+      attention,
       showProfileSteps,
     }),
     [
@@ -371,6 +380,7 @@ function SpaceContext({
       accountDeleted,
       brandProfile,
       creatorProfile,
+      attention,
       showProfileSteps,
     ],
   );
@@ -391,6 +401,7 @@ function Frame({
   busy,
   brandProfile,
   creatorProfile,
+  attention,
   profileSteps,
   children,
 }: {
@@ -401,6 +412,7 @@ function Frame({
   busy: boolean;
   brandProfile: BrandSummary;
   creatorProfile: CreatorSummary;
+  attention: AttentionRead;
   profileSteps: MemberNavSteps | null;
   children: ReactNode;
 }) {
@@ -467,11 +479,26 @@ function Frame({
             </Link>
           )}
           {me === null ? null : (
-            <RoleBadge
-              role={me.role}
-              label={t(`space.${me.role}`)}
-              className={SPACE_NAME_CLASSES}
-            />
+            <>
+              {/* Under breakpoint-header the role is one word, so that the header holds on one line at 320 px with the bell (17 §2.2). */}
+              <span className="contents max-header:hidden">
+                <RoleBadge
+                  role={me.role}
+                  label={t(`space.${me.role}`)}
+                  className={SPACE_NAME_CLASSES}
+                />
+              </span>
+              <span className="hidden max-header:contents">
+                <RoleBadge
+                  role={me.role}
+                  label={t(`space.${me.role}Short`)}
+                  className={SPACE_NAME_CLASSES}
+                />
+              </span>
+            </>
+          )}
+          {me === null ? null : (
+            <AttentionBell state={attention.state} onRetry={attention.reload} />
           )}
           <LanguageLinks page={page} className={HEADER_LANGUAGE_CLASSES} />
         </header>

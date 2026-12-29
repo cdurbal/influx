@@ -5,6 +5,7 @@ import type { MeResponse } from "@influx/contracts/account";
 import { createContext, useContext } from "react";
 import type { BrandSummary } from "@/components/brand-profile/use-brand-summary";
 import type { CreatorSummary } from "@/components/creator-profile/use-creator-summary";
+import type { AttentionRead } from "./use-attention";
 import type { MemberNavSteps } from "./MemberNav";
 
 export type MemberContextValue = {
@@ -24,6 +25,11 @@ export type MemberContextValue = {
   brandProfile: BrandSummary;
   /** The same for a creator's profile (L2D, commit 15): alias, state, score, what is missing; `none` for a brand. */
   creatorProfile: CreatorSummary;
+  /**
+   * What awaits an answer from the account (GET /v1/me/attention, 17 §6.5), read once by the shell: the homes list it
+   * and the bell of the header counts it, from the same answer.
+   */
+  attention: AttentionRead;
   /**
    * The profile screen publishes the steps the column lists under « Mon profil » (D97 (2)), drawn from its own
    * resolution, and null when it shows none or unmounts: the column never resolves a step by itself.

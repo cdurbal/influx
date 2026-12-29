@@ -5,6 +5,7 @@ export {
   ArrowUp as ArrowUpIcon,
   Baby as BabyIcon,
   BadgeCheck as BadgeCheckIcon,
+  Bell as BellIcon,
   Briefcase as BriefcaseIcon,
   Brush as BrushIcon,
   Car as CarIcon,

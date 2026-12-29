@@ -14,6 +14,8 @@ import {
   formatDatedFact,
   formatLineDate,
 } from "@/components/member/member-home-view";
+import { useAttentionRowItems } from "@/components/member/AttentionRows";
+import { attentionLinesOfState } from "@/components/member/attention-view";
 import { useMember } from "@/components/member/member-context";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import {
@@ -442,50 +444,37 @@ function ActiveHome({
   );
 }
 
-/** « À faire »: the networks to verify and the figures to renew; no block when there is nothing, none while it is unread. */
+/**
+ * « À faire » (C1, 17 §5.1; L4K line 05): what waits for an answer from the creator (the introductions to accept, the
+ * conversations with an unread message, from the shared source), then the networks to verify and the figures to renew.
+ * No block when there is nothing and everything is read; a zone still being read shows two skeletons, one that could
+ * not be read a sentence and « Réessayer » for it, the lines of the other staying where they are.
+ */
 function TodoSection({ home }: { home: CreatorHomeData }) {
   const t = useTranslations("member.home");
   const tCampaign = useTranslations("campaign");
   const tAuth = useTranslations("auth");
+  const tAttention = useTranslations("member.attention");
   const locale = useLocale();
   const networkName = useNetworkNames();
   const [now] = useState(() => new Date());
+  const { attention } = useMember();
   const { todo } = home;
-  if (todo.kind === "loading") {
-    return (
-      <Skeleton
-        shape="row"
-        count={2}
-        label={tAuth("home.loading")}
-        className={HOME_NARROW_CLASSES}
-      />
-    );
-  }
-  if (todo.kind === "unavailable") {
-    return (
-      <Section
-        variant="overline"
-        title={t("creator.toDo.title")}
-        className={HOME_NARROW_CLASSES}
-      >
-        <EmptyState
-          kind="error"
-          title={tAuth("home.unavailable")}
-          action={
-            <Button variant="secondary" size="sm" onClick={home.reloadTodo}>
-              {tCampaign("feed.retry")}
-            </Button>
-          }
-        />
-      </Section>
-    );
-  }
-  const lines = creatorTodoOf(
-    todo.source.networks,
-    todo.source.verification,
-    now,
+  const answered = useAttentionRowItems(
+    attentionLinesOfState(attention.state, "creatorHome"),
   );
-  if (lines.length === 0) {
+  const lines =
+    todo.kind === "ready"
+      ? creatorTodoOf(todo.source.networks, todo.source.verification, now)
+      : [];
+  const loading = todo.kind === "loading" || attention.state.kind === "loading";
+  if (
+    !loading &&
+    todo.kind === "ready" &&
+    attention.state.kind === "ready" &&
+    answered.length === 0 &&
+    lines.length === 0
+  ) {
     return null;
   }
   const rowOf = (line: CreatorTodoLine) => {
@@ -515,17 +504,45 @@ function TodoSection({ home }: { home: CreatorHomeData }) {
           meta: go(t("creator.toDo.stale.action")),
         };
   };
+  const items = [...answered, ...lines.map(rowOf)];
   return (
     <Section
       variant="overline"
       title={t("creator.toDo.title")}
       className={HOME_NARROW_CLASSES}
     >
-      <RowList
-        variant="tasks"
-        label={t("creator.toDo.title")}
-        items={lines.map(rowOf)}
-      />
+      {items.length === 0 ? null : (
+        <RowList
+          variant="tasks"
+          label={t("creator.toDo.title")}
+          items={items}
+        />
+      )}
+      {loading ? (
+        <Skeleton shape="row" count={2} label={tAuth("home.loading")} />
+      ) : null}
+      {attention.state.kind === "unavailable" ? (
+        <EmptyState
+          kind="error"
+          title={tAttention("unavailable")}
+          action={
+            <Button variant="secondary" size="sm" onClick={attention.reload}>
+              {tAttention("retry")}
+            </Button>
+          }
+        />
+      ) : null}
+      {todo.kind === "unavailable" ? (
+        <EmptyState
+          kind="error"
+          title={tAuth("home.unavailable")}
+          action={
+            <Button variant="secondary" size="sm" onClick={home.reloadTodo}>
+              {tCampaign("feed.retry")}
+            </Button>
+          }
+        />
+      ) : null}
     </Section>
   );
 }

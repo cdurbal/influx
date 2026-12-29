@@ -10,7 +10,13 @@
 import type { CampaignSummary } from "@influx/contracts/campaign";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { useAttentionRowItems } from "@/components/member/AttentionRows";
+import {
+  attentionLinesOfState,
+  type AttentionLine,
+} from "@/components/member/attention-view";
 import { useMember } from "@/components/member/member-context";
+import type { AttentionRead } from "@/components/member/use-attention";
 import {
   BRAND_HOME_TOTAL,
   brandBadgeLineOf,
@@ -278,6 +284,7 @@ function Checklist({
 function ActiveHome({ home }: { home: BrandHomeData }) {
   const router = useRouter();
   const locale = useLocale();
+  const { attention } = useMember();
   const toFix =
     home.campaigns.kind === "ready"
       ? campaignsToFixOf(home.campaigns.data)
@@ -291,7 +298,7 @@ function ActiveHome({ home }: { home: BrandHomeData }) {
   return (
     <>
       {home.creating === "failed" ? <CreateFailed /> : null}
-      {toFix.length === 0 ? null : <ToFixSection campaigns={toFix} />}
+      <ToFixSection campaigns={toFix} attention={attention} />
       <div className={HOME_GRID_CLASSES}>
         <CampaignsSection home={home} onCreate={() => void createDraft()} />
         <div className={HOME_SIDE_CLASSES}>
@@ -303,20 +310,59 @@ function ActiveHome({ home }: { home: BrandHomeData }) {
   );
 }
 
+/**
+ * « À traiter » (M1, 17 §4.1; L4K line 05): what waits for an answer from the brand, in the order of the source (the
+ * introductions to accept, the conversations with an unread message, the changes declined), then its refused campaigns
+ * with their title and reason, which the source does not double. Only actionable lines: the block is absent when there
+ * is none and the source is read; while it is read, two skeletons; unreadable, a sentence and « Réessayer », the refused
+ * campaigns staying where they are.
+ */
 function ToFixSection({
   campaigns,
+  attention,
 }: {
   campaigns: readonly CampaignSummary[];
+  attention: AttentionRead;
 }) {
   const t = useTranslations("member.home");
+  const tAttention = useTranslations("member.attention");
   const tCampaign = useTranslations("campaign");
   const locale = useLocale();
+  const lines: readonly AttentionLine[] = attentionLinesOfState(
+    attention.state,
+    "brandHome",
+  );
+  const rows = useAttentionRowItems(lines);
+  if (
+    attention.state.kind === "ready" &&
+    lines.length === 0 &&
+    campaigns.length === 0
+  ) {
+    return null;
+  }
   return (
     <Section
       variant="overline"
       title={t("brand.toDo.title")}
       className={HOME_NARROW_CLASSES}
     >
+      {rows.length === 0 ? null : (
+        <RowList variant="tasks" label={t("brand.toDo.title")} items={rows} />
+      )}
+      {attention.state.kind === "loading" ? (
+        <Skeleton shape="row" count={2} label={tAttention("loading")} />
+      ) : null}
+      {attention.state.kind === "unavailable" ? (
+        <EmptyState
+          kind="error"
+          title={tAttention("unavailable")}
+          action={
+            <Button variant="secondary" size="sm" onClick={attention.reload}>
+              {tAttention("retry")}
+            </Button>
+          }
+        />
+      ) : null}
       {campaigns.map((campaign) => {
         const title = campaign.title ?? tCampaign("list.untitled");
         const { code, message } = campaignReasonOf(campaign.refusal);

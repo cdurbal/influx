@@ -21,7 +21,9 @@
     },
     "space": {
       "advertiser": "Brand space",
-      "creator": "Creator space"
+      "creator": "Creator space",
+      "advertiserShort": "Brand",
+      "creatorShort": "Creator"
     },
     "footer": {
       "signOut": "Sign out"
@@ -132,6 +134,35 @@
       "campaigns": {
         "title": "Latest open campaigns",
         "seeAll": "See all campaigns"
+      }
+    }
+  },
+  "attention": {
+    "title": "To do",
+    "loading": "Loading what awaits your reply",
+    "unavailable": "Could not load what awaits your reply",
+    "retry": "Try again",
+    "empty": "Nothing awaits your reply.",
+    "bell": {
+      "label": "Awaiting your reply: {count, plural, =0 {nothing} one {# item} other {# items}}",
+      "unread": "Awaiting your reply"
+    },
+    "kind": {
+      "introductions_to_accept": {
+        "text": "{count, plural, one {# introduction to accept} other {# introductions to accept}}",
+        "action": "View"
+      },
+      "unread_conversations": {
+        "text": "{count, plural, one {# conversation with an unread message} other {# conversations with unread messages}}",
+        "action": "Open"
+      },
+      "campaigns_rejected": {
+        "text": "{count, plural, one {# rejected campaign to correct} other {# rejected campaigns to correct}}",
+        "action": "Correct"
+      },
+      "revisions_rejected": {
+        "text": "{count, plural, one {# change declined, the old version stays live} other {# changes declined, the old versions stay live}}",
+        "action": "View"
       }
     }
   }
