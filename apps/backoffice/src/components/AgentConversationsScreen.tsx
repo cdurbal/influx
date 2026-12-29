@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useState, type FormEvent, type ReactNode } from "react";
 import type { AgentConversationListResponse } from "@influx/contracts/backoffice-conversations";
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import { useWindowSize } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import {
   AWAITING_CLASSES,
@@ -75,7 +76,7 @@ export function AgentConversationsFrame({ children }: { children: ReactNode }) {
       <PageHeader
         title={t.title}
         lead={t.lead}
-        className={open === null ? undefined : "lg:sr-only"}
+        className={open === null ? undefined : "lg:sr-only bo-small:sr-only"}
       />
       <div className={conversationsGridClasses(open !== null)}>
         <AgentConversationsList currentId={open?.id ?? null} />
@@ -167,6 +168,8 @@ function AgentConversationsList({ currentId }: { currentId: string | null }) {
   const [applied, setApplied] = useState("");
   const [awaiting, setAwaiting] = useState(false);
   const [grouping, setGrouping] = useState<Grouping>("date");
+  // On a phone the list is one list of rows, not grouped (D58, vues-telephone §3).
+  const phone = useWindowSize() === "small";
 
   const search = searchTermOf(applied);
   const term = search.kind === "term" ? search.term : "";
@@ -235,7 +238,7 @@ function AgentConversationsList({ currentId }: { currentId: string | null }) {
     } else {
       body = (
         <>
-          {groupsOf(page.rows, grouping).map((group) => (
+          {groupsOf(page.rows, phone ? "date" : grouping).map((group) => (
             <div key={group.key} className={GROUP_CLASSES}>
               {group.title === null ? null : (
                 <p className={GROUP_TITLE_CLASSES}>{group.title}</p>
@@ -270,7 +273,12 @@ function AgentConversationsList({ currentId }: { currentId: string | null }) {
           onSubmit={submit}
           className={SEARCH_FORM_CLASSES}
         >
-          <label className={cn(SEARCH_PILL_CLASSES, "w-full")}>
+          <label
+            className={cn(
+              SEARCH_PILL_CLASSES,
+              "w-full bo-small:min-h-(--size-touch-target)",
+            )}
+          >
             <SearchIcon aria-hidden="true" className={SEARCH_ICON_CLASSES} />
             <span className="sr-only">{t.search.label}</span>
             <input
@@ -298,18 +306,20 @@ function AgentConversationsList({ currentId }: { currentId: string | null }) {
             />
             {t.awaiting.filter}
           </label>
-          <SegmentedControl
-            kind="radio"
-            label={t.group.label}
-            value={grouping}
-            options={[
-              { value: "date", label: t.group.byDate },
-              { value: "campaign", label: t.group.byCampaign },
-            ]}
-            onChange={(value) =>
-              setGrouping(value === "campaign" ? "campaign" : "date")
-            }
-          />
+          {phone ? null : (
+            <SegmentedControl
+              kind="radio"
+              label={t.group.label}
+              value={grouping}
+              options={[
+                { value: "date", label: t.group.byDate },
+                { value: "campaign", label: t.group.byCampaign },
+              ]}
+              onChange={(value) =>
+                setGrouping(value === "campaign" ? "campaign" : "date")
+              }
+            />
+          )}
         </div>
       </div>
       {body}

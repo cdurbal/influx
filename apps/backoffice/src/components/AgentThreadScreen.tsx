@@ -10,6 +10,7 @@
 // Documents: the cards of the space and the deposit of an agent who takes part (L4I-06). The internal note and the alerts are other lines. No amount, no rate (D48, D78).
 import Link from "next/link";
 import { useCallback, useId, useState, type ReactNode } from "react";
+import { useWindowSize } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import type { AgentConversationFrame } from "@influx/contracts/backoffice-conversations";
 import { AgentComposer } from "./AgentComposer";
@@ -22,6 +23,8 @@ import {
   COMPOSER_HINT_CLASSES,
   AGENTS_LIST_CLASSES,
   BACK_LINK_CLASSES,
+  PHONE_ABSENT_CLASSES,
+  PHONE_TABS_CLASSES,
   CONTEXT_CLASSES,
   CONTEXT_COLUMN_CLASSES,
   CONTEXT_FOLD_BODY_CLASSES,
@@ -55,6 +58,7 @@ import {
   type MessageChannel,
 } from "./agent-thread-view";
 import { canProposeRecapOf } from "./agent-recap-view";
+import { phoneThreadOf, type PhoneThread } from "./phone-thread-view";
 import { parseMessageAnchor, type MessageAnchor } from "./message-anchor-view";
 import {
   readAgentConversationActivity,
@@ -245,7 +249,27 @@ function AgentThreadBody({
   // The reason of a reader who does not take part: asked before any read, kept in memory for this screen only.
   const [access, setAccess] = useState<ReadAccess | null>(null);
   const [refused, setRefused] = useState(false);
-  const gestures = <ThreadGestures frame={frame} onChanged={onChanged} />;
+  const phone = phoneThreadOf(useWindowSize(), frame);
+  // A phone has no gesture on a thread: it says so under the context (D58, vues-telephone §3).
+  const gestures = phone.gestures ? (
+    <ThreadGestures frame={frame} onChanged={onChanged} />
+  ) : (
+    <p className={PHONE_ABSENT_CLASSES} data-phone-thread-absent="">
+      {messages.phone.thread.absent}
+    </p>
+  );
+  if (phone.reading === "workstation") {
+    // A thread the agent does not take part in is not read on a phone: no door of the reason, no channel, no activity.
+    return (
+      <ThreadFrame frame={frame} gestures={null}>
+        <EmptyState
+          kind="empty"
+          title={messages.phone.thread.workstationTitle}
+          body={messages.phone.thread.workstationBody}
+        />
+      </ThreadFrame>
+    );
+  }
   if (!frame.isParticipant && access === null) {
     return (
       <ThreadFrame frame={frame} gestures={gestures}>
@@ -266,6 +290,7 @@ function AgentThreadBody({
         frame={frame}
         readSessionId={readSessionId}
         initialSpace={initialSpace}
+        phone={phone}
         access={frame.isParticipant ? null : access}
         onRefused={() => {
           setAccess(null);
@@ -281,6 +306,7 @@ function ThreadSpaces({
   frame,
   readSessionId,
   initialSpace,
+  phone,
   access,
   onRefused,
   onChanged,
@@ -288,6 +314,7 @@ function ThreadSpaces({
   frame: AgentConversationFrame;
   readSessionId: string;
   initialSpace: MessageChannel | null;
+  phone: PhoneThread;
   access: ReadAccess | null;
   onRefused: () => void;
   onChanged: () => void;
@@ -369,6 +396,7 @@ function ThreadSpaces({
       <SegmentedControl
         kind="tabs"
         label={t.tabsLabel}
+        className={PHONE_TABS_CLASSES}
         value={space}
         options={tabsOf(activity, draftFlagsOf(memory.drafts), spaces).map(
           (tab) => ({
@@ -403,12 +431,14 @@ function ThreadSpaces({
         access={access}
         anchor={space === anchorSpace ? anchor : null}
         documentsRevision={documentsRevision}
+        documentCards={phone.documents}
         recapsRevision={recapsRevision}
         onRefused={onRefused}
         composer={
           availability.open ? (
             <div className={COMPOSER_CLASSES}>
-              {documents.drafts[space].phase === "none" ? null : (
+              {!phone.attach ||
+              documents.drafts[space].phase === "none" ? null : (
                 <AgentDocumentDraft
                   space={space}
                   draft={documents.drafts[space]}
@@ -423,34 +453,37 @@ function ThreadSpaces({
                 frame={frame}
                 draft={memory.drafts[space]}
                 online={online}
+                buttonSize={phone.button}
                 onEdit={(text) => memory.edit(space, text)}
                 onSend={() => void memory.send(space)}
                 onSendAnyway={() => void memory.sendAnyway(space)}
                 onModify={() => memory.modify(space)}
               />
-              <div className={COMPOSER_FAILED_CLASSES}>
-                <AgentDocumentAdd
-                  space={space}
-                  frame={frame}
-                  disabled={documents.drafts[space].phase !== "none"}
-                  onAttach={(choice) => documents.attach(space, choice)}
-                />
-                {canProposeRecapOf(frame, space) ? (
-                  <Button
-                    variant="secondary"
-                    icon={
-                      <HandshakeIcon
-                        aria-hidden="true"
-                        className="size-(--size-icon-sm)"
-                      />
-                    }
-                    onClick={() => setRecapOpen(true)}
-                    data-agent-recap-open=""
-                  >
-                    {messages.agentRecap.open}
-                  </Button>
-                ) : null}
-              </div>
+              {phone.attach ? (
+                <div className={COMPOSER_FAILED_CLASSES}>
+                  <AgentDocumentAdd
+                    space={space}
+                    frame={frame}
+                    disabled={documents.drafts[space].phase !== "none"}
+                    onAttach={(choice) => documents.attach(space, choice)}
+                  />
+                  {canProposeRecapOf(frame, space) ? (
+                    <Button
+                      variant="secondary"
+                      icon={
+                        <HandshakeIcon
+                          aria-hidden="true"
+                          className="size-(--size-icon-sm)"
+                        />
+                      }
+                      onClick={() => setRecapOpen(true)}
+                      data-agent-recap-open=""
+                    >
+                      {messages.agentRecap.open}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : (
             <p className={COMPOSER_HINT_CLASSES} data-composer-closed="">
@@ -460,7 +493,7 @@ function ThreadSpaces({
         }
       />
       <AgentRecapDialog
-        open={recapOpen && canProposeRecapOf(frame, "common")}
+        open={phone.attach && recapOpen && canProposeRecapOf(frame, "common")}
         memory={recap}
         onClose={() => setRecapOpen(false)}
         onProposed={() => {

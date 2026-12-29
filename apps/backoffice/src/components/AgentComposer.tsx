@@ -30,6 +30,7 @@ import {
   COMPOSER_FOOT_CLASSES,
   COMPOSER_HINT_CLASSES,
   COMPOSER_ICON_CLASSES,
+  PHONE_FIELD_CLASSES,
   PRIVATE_FIELD_CLASSES,
   composerCounterClasses,
 } from "./agent-conversations-classes";
@@ -37,6 +38,7 @@ import { ErrorNotice } from "./ErrorNotice";
 import { Button } from "./ui/Button";
 import { LockIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
+import { cn } from "./ui/class-names";
 import { memberTextAreaClasses } from "./ui/field-classes";
 
 const t = messages.agentComposer;
@@ -46,6 +48,7 @@ export function AgentComposer({
   frame,
   draft,
   online,
+  buttonSize = "md",
   onEdit,
   onSend,
   onSendAnyway,
@@ -56,6 +59,8 @@ export function AgentComposer({
   frame: AgentConversationFrame;
   draft: SpaceDraft;
   online: boolean;
+  /** `lg` on a phone: the buttons are 44 px at least (D58). */
+  buttonSize?: "md" | "lg";
   onEdit: (text: string) => void;
   onSend: () => void;
   /** « Envoyer quand même »: the same text goes with the token of the amount warning (RG163). */
@@ -120,11 +125,12 @@ export function AgentComposer({
         placeholder={placeholderOf(space, frame)}
         value={draft.text}
         rows={3}
-        className={
+        className={cn(
           space === "common"
             ? memberTextAreaClasses(false)
-            : PRIVATE_FIELD_CLASSES
-        }
+            : PRIVATE_FIELD_CLASSES,
+          PHONE_FIELD_CLASSES,
+        )}
         onChange={(event) =>
           onEdit(limitCharacters(event.target.value, MESSAGE_MAX_CHARACTERS))
         }
@@ -143,6 +149,7 @@ export function AgentComposer({
             {/* The safe gesture is the main one; sending anyway is the deliberate, quieter one (J4). */}
             <Button
               variant="primary"
+              size={buttonSize}
               ref={modifyButton}
               onClick={() => {
                 onModify();
@@ -154,6 +161,7 @@ export function AgentComposer({
             </Button>
             <Button
               variant="secondary"
+              size={buttonSize}
               onClick={onSendAnyway}
               disabledReason={!online ? reasonId : undefined}
               data-agent-amount-send=""
@@ -172,6 +180,7 @@ export function AgentComposer({
           {isRetryable(failed.refusal) ? (
             <Button
               variant="secondary"
+              size={buttonSize}
               onClick={submit}
               disabledReason={!online || sending ? reasonId : undefined}
               data-agent-retry=""
@@ -190,6 +199,7 @@ export function AgentComposer({
         </p>
         <Button
           variant="primary"
+          size={buttonSize}
           busy={sending}
           busyLabel={t.sending}
           disabledReason={

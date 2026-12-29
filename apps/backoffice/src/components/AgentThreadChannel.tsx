@@ -87,6 +87,7 @@ export function AgentThreadChannel({
   access,
   anchor,
   documentsRevision,
+  documentCards = "full",
   recapsRevision,
   onRefused,
   composer,
@@ -103,6 +104,8 @@ export function AgentThreadChannel({
   anchor: MessageAnchor | null;
   /** Counts the deposits of the agent in this thread: each one reads the documents of the space again. */
   documentsRevision: number;
+  /** `titles` on a phone: the cards of the documents are read, never opened nor decided there (D58). */
+  documentCards?: "full" | "titles";
   /** Counts the recaps this agent proposed: each one reads the recap card again (common space of an introduction). */
   recapsRevision: number;
   /** The base did not accept that reason: nothing was read, the screen shows the door again. */
@@ -267,6 +270,7 @@ export function AgentThreadChannel({
                       opened={opened}
                       onOpen={setViewing}
                       onDecided={documents.reload}
+                      titleOnly={documentCards === "titles"}
                     />
                   );
                 }

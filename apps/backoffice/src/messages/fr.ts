@@ -5994,7 +5994,19 @@ export const messages = {
    */
   phone: {
     navLabel: "Vues du téléphone",
-    views: { introductionQueue: "Mises en relation" },
+    views: {
+      introductionQueue: "Mises en relation",
+      conversations: "Conversations",
+    },
+    thread: {
+      // under the context of a thread: what a phone does not offer (17b §3.4.e, vues-telephone §3)
+      absent:
+        "Pause, clôture, réouverture, archivage et ajout d’un agent : au poste de travail.",
+      workstationTitle: "Cette conversation se lit sur un poste de travail",
+      workstationBody:
+        "Vous n’en êtes pas participant : sa lecture demande un motif et se fait au poste de travail. Rien n’en a été lu.",
+      documentTitleOnly: "Ouverture et transmission : au poste de travail.",
+    },
     queue: {
       lead: "Ouvrir une entrée la prend en charge.",
       listLabel: "Mises en relation à valider",

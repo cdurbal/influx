@@ -58,8 +58,47 @@ function badgeOf(entry: AgentDocumentEntry): {
   return { tone: "success", text: t.card.available };
 }
 
-/** One document as a card of the thread. */
+/** One document as a card of the thread; on a phone its title only, without the image nor a decision (D58). */
 export function AgentDocumentCard({
+  titleOnly = false,
+  ...card
+}: Parameters<typeof AgentDocumentFullCard>[0] & { titleOnly?: boolean }) {
+  return titleOnly ? (
+    <AgentDocumentTitleCard entry={card.entry} />
+  ) : (
+    <AgentDocumentFullCard {...card} />
+  );
+}
+
+function AgentDocumentTitleCard({ entry }: { entry: AgentDocumentEntry }) {
+  const badge = badgeOf(entry);
+  return (
+    <div
+      className={DOCUMENT_CARD_CLASSES}
+      data-agent-document={entry.state}
+      data-agent-document-id={entry.documentId}
+      data-agent-document-titles-only=""
+    >
+      <div className={DOCUMENT_HEAD_CLASSES}>
+        <p className={DOCUMENT_TITLE_CLASSES}>
+          <ImagesIcon aria-hidden="true" className={DOCUMENT_ICON_CLASSES} />
+          <span className="min-w-0" data-agent-document-title="">
+            {entry.title}
+          </span>
+        </p>
+        <StatusBadge tone={badge.tone}>{badge.text}</StatusBadge>
+      </div>
+      <p className={DOCUMENT_LINE_CLASSES} data-agent-document-by="">
+        {entry.by}
+      </p>
+      <p className={DOCUMENT_LINE_CLASSES}>
+        {messages.phone.thread.documentTitleOnly}
+      </p>
+    </div>
+  );
+}
+
+function AgentDocumentFullCard({
   entry,
   opened,
   onOpen,

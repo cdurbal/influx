@@ -12,7 +12,7 @@
 | 06 | 06.md | commit | opus | high | expert-database | fait | source_search_query_id at birth = caller's latest served search listing the creator; no client value; written once; no member read; I-4 0453 |
 | 07 | 07.md | commit | opus | high | dev-react-node | ignoré | modele §1: P13 sans code, 07 ignorée |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | P13 sans code; file 8 sur téléphone (liste, prise à l'ouverture, valider/refuser par feuilles, R à la révélation), aucune identité, autres pages bloquées |
-| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | aucun chemin de lecture sans journal (T5.1) |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | fait | Conversations on a phone: list then thread, reply only; no gesture, deposit, recap proposal, document opening; non-participant thread not read |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | budget e2e 20 s |
 | U | U.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

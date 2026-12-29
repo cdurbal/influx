@@ -45,6 +45,8 @@
   --size-bo-phone-bar: calc(
     var(--size-button-lg) + var(--spacing-3) + var(--spacing-bo-safe-bottom)
   );
+  /* The writing field of a thread on a phone grows with its text up to five lines (vues-telephone §3). */
+  --size-bo-phone-field: 5lh;
 
   /* In-row control: 28 px, above the 24 px of WCAG 2.2 AA (2.5.8). Forbidden in apps/web. */
   --size-bo-control: 1.75rem;

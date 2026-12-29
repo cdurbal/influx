@@ -120,7 +120,7 @@ describe("queue 8 on a phone (L4K-08)", () => {
       "/files/verifications",
       "/files/mises-en-relation-bis",
       "/reglages/equipe",
-      "/conversations",
+      "/conversations-bis",
     ]) {
       expect(phonePathOf(other)).toBe(false);
       expect(phoneViewOf(other)).toBeNull();

@@ -45,6 +45,7 @@ export const CONTEXT_FOLD_CLASSES = cn(
 
 export const CONTEXT_SUMMARY_CLASSES = cn(
   "cursor-pointer rounded-md px-4 py-3 text-sm font-semibold text-text-primary",
+  "bo-small:flex bo-small:min-h-(--size-touch-target) bo-small:items-center",
   RING_CLASSES,
 );
 
@@ -82,7 +83,7 @@ export const HINT_CLASSES = "text-xs text-text-secondary";
 export const CHOICES_CLASSES = "flex flex-wrap items-center gap-x-4 gap-y-2";
 
 export const CHECK_ROW_CLASSES =
-  "flex cursor-pointer items-center gap-2 text-sm text-text-primary";
+  "flex min-h-0 cursor-pointer items-center gap-2 text-sm text-text-primary bo-small:min-h-(--size-touch-target)";
 
 export const CHECK_INPUT_CLASSES = cn(
   "size-(--size-icon-sm) shrink-0 accent-brand-primary",
@@ -101,6 +102,7 @@ export const GROUP_TITLE_CLASSES =
 export function rowClasses(current: boolean): string {
   return cn(
     "flex min-w-0 flex-col gap-2 rounded-md p-3 text-sm",
+    "bo-small:min-h-(--size-bo-phone-row)",
     "border-(length:--border-width-thin) transition-colors",
     current
       ? "border-border-selected bg-brand-subtle-bg"
@@ -152,6 +154,7 @@ export const THREAD_PARTIES_CLASSES =
 
 export const BACK_LINK_CLASSES = cn(
   "inline-flex w-fit items-center gap-1 text-sm font-semibold text-text-brand xl:hidden",
+  "bo-small:min-h-(--size-touch-target)",
   "rounded-sm",
   RING_CLASSES,
 );
@@ -199,7 +202,22 @@ export const NEWS_BUTTON_CLASSES = cn(
 );
 
 /** The writing zone, or the sentence that closes it: pinned under the messages. */
-export const PINNED_CLASSES = "shrink-0";
+export const PINNED_CLASSES = cn(
+  "shrink-0",
+  // on a phone the writing zone stays at the foot of the window while the messages scroll (vues-telephone §3)
+  "bo-small:sticky bo-small:bottom-0 bo-small:z-(--z-header) bo-small:bg-surface-page",
+  "bo-small:pt-2 bo-small:pb-(--spacing-bo-safe-bottom)",
+);
+
+/** The writing field on a phone: it grows with its text, five lines at most. */
+export const PHONE_FIELD_CLASSES =
+  "bo-small:field-sizing-content bo-small:max-h-(--size-bo-phone-field)";
+
+/** The tabs of the spaces on a phone: each one 44 px high. */
+export const PHONE_TABS_CLASSES = "bo-small:*:min-h-(--size-touch-target)";
+
+/** The sentence under the context that says what a phone does not offer. */
+export const PHONE_ABSENT_CLASSES = "text-sm text-text-secondary";
 
 /** The announcement of the space: read, never seen. */
 export const ANNOUNCE_CLASSES = "sr-only";

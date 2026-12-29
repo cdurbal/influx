@@ -272,12 +272,14 @@ function isUnder(pathname: string, href: string): boolean {
 
 /**
  * The views a phone shows (D58, P13, 17b §1.7; L4K-B): the paths that are mounted in a window too small, whatever
- * they hold; every other path keeps the screen « poste de travail ». Queue 8 and its entries today; the
- * conversations of the agent join them with their own line. The one list, read by the shell (the guard, the
+ * they hold; every other path keeps the screen « poste de travail ». Queue 8 and its entries, then the
+ * conversations of the agent and their threads (`/conversations/⟨id⟩`, `/marque`, `/createur`). The one list, read by the shell (the guard, the
  * links of the band) and nowhere else.
  */
 export const PHONE_VIEWS = [
   { key: "introductionQueue", href: "/files/mises-en-relation" },
+  // the threads of the agent, a list then a thread, to read and to answer (L4K-09)
+  { key: "conversations", href: "/conversations" },
 ] as const;
 
 export type PhoneViewKey = (typeof PHONE_VIEWS)[number]["key"];
