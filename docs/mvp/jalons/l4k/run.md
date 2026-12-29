@@ -1,7 +1,7 @@
 # Exécution du jalon L4K
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P13 (veto expert-cybersecurite), RG7 en base, Q12, accueils et cloche, RG54 |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | révision à côté du statut publié : instantané servi inchangé jusqu'à la décision ; P13 sans code ; aucune valeur non validée lue par un créateur |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | Vues téléphone D58 (file 8, conversation), RUCS-4, accueils et cloche ; additif 17b §1.7 |
 | F | F.md | fondateur | — | — | — | à faire | Questions de A §7 et de B ; ignoré si aucune |
 | 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; instantané servi inchangé pendant l'examen (CA6) |
