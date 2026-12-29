@@ -23,7 +23,7 @@
 - [ ] Revue groupée sans « bloquant » ni « jalon » ouvert ; SHA I-4 listés (`0456`–`0458` et tout `fix(db)`).
 
 ## Écarts, décisions ouvertes, risques
-- **`EC-SAD-0` (branche et base locale, à valider par le fondateur)** : le plan et la fiche SAC disaient « branche `gemini-social-apis`, Option A (zéro `test:db` local) » ; or `0413` à `0423` et `domains/social` sont sur `main`. Retenu par défaut : SAD sur `main`, base locale permise (D76, `CLAUDE.local.md`). Le fondateur confirme en validant cette fiche.
+- **`EC-SAD-0` (branche et base locale, validé par le fondateur le 2026-12-29 avec la revue `expert-conformite-rgpd` sur `0458`)** : le plan et la fiche SAC disaient « branche `gemini-social-apis`, Option A (zéro `test:db` local) » ; or `0413` à `0423` et `domains/social` sont sur `main`. Retenu par défaut : SAD sur `main`, base locale permise (D76, `CLAUDE.local.md`). Le fondateur confirme en validant cette fiche.
 - **`EC-SAD-1` (numéros)** : plan `0424`–`0426`, note `fix-6` de SAC `0423`–`0425` ; `0423` et `0425` sont pris, `main` va jusqu'à `0455`. Retenu : `0456`–`0458`, provisoires, renumérotés au commit si `main` a avancé.
 - **`EC-SAD-2` (Lot 4 clos)** : `08` prévoyait une porte « prête pour le Lot 4 » ; `matching.read_revealed_party` (`0427`, L4D) sert déjà la Couche I sans l'audience exacte. La ligne 01 tranche : étendre `0427` ou créer `social.creator_revealed_social_view()` ; s'il faut revenir sur un choix de `l4d/modele.md`, arrêt fondateur.
 - **`EC-SAD-3` (route)** : `04` RG-CONF08 nomme `/v1/me/social/accounts/:socialAccountId/sharing-consents`, les routes existantes vont par `/connections/:connectionId` ; la ligne 01 fixe la clé (ligne réseau, puisque `D116` vise aussi des lignes sans connexion) et la route.

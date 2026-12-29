@@ -1,5 +1,5 @@
 # Jalon SAD — Consentement démographique opt-in, projection Couches A/I et RGPD des API sociales
-> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (ligne SAD) · `docs/social-apis/08-lots-jalons-commits.md` l. 83–92 · 2026-12-29 · Branche : `main` (à valider) · Statut : à valider · Annexe : `sad/annexe.md`
+> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (ligne SAD) · `docs/social-apis/08-lots-jalons-commits.md` l. 83–92 · 2026-12-29 · Branche : `main`, base locale (validé par le fondateur le 2026-12-29, `EC-SAD-0`) · Statut : ouvert · Annexe : `sad/annexe.md`
 
 ## Objectif et périmètre
 Ouvrir le jalon macro `SA-2` côté serveur (`04` RG-CONF01 à RG-CONF24, `D114`, `D116`) :
