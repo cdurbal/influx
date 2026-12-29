@@ -325,15 +325,15 @@ test("E17.1-T02, E17.1-CA07, E17.1-CA11, E17.1-CA12, E17.1-CA13, RUK-T3: a publi
     wcag22: true,
   });
 
-  // Published (by the API's own routes): frozen for the correction, offered the pause and the closing.
+  // Published (by the API's own routes): the correction is offered (09 RG7, L4K-03) with the pause and the closing.
   await publishAsAgent(page, campaign.entryId, agent.accountId);
   await page.reload();
   const cycle = page.getByRole("region", { name: C.sections.cycle });
   await expect(cycle).toContainText("Publiée");
   await expect(cycle).toContainText("version 1");
   await expect(offer).toContainText(C.offer.version(1));
-  await expect(page.getByText(C.actions.frozen)).toBeVisible();
-  await expect(fold(page, "correct")).toHaveCount(0);
+  await expect(page.getByText(C.actions.liveNote)).toBeVisible();
+  await expect(fold(page, "correct")).toHaveCount(1);
 
   // « Voir ce que voit un créateur »: a tab of its own, answered by the record, its banner and the title.
   const opening = page.waitForEvent("popup");
@@ -366,8 +366,8 @@ test("E17.1-T02, E17.1-CA07, E17.1-CA11, E17.1-CA12, E17.1-CA13, RUK-T3: a publi
   await expect(page.getByText(C.passage.pause.done)).toBeVisible();
   await expect(cycle).toContainText("En pause");
   await expect(cycle).toContainText("INFLUXX");
-  // E17.1-CA11: a paused campaign is frozen for the correction, as a published one is.
-  await expect(fold(page, "correct")).toHaveCount(0);
+  // L4K-03: a paused campaign is corrected under the two regimes, as a published one is.
+  await expect(fold(page, "correct")).toHaveCount(1);
   await expectNoAxeViolation(page, "paused campaign record, 1 440", {
     wcag22: true,
   });

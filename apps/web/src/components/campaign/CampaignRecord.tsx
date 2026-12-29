@@ -104,6 +104,7 @@ import {
   type RecordAside,
   type RecordEssential,
 } from "./campaign-record-view";
+import { isLiveStatus } from "./campaign-regime";
 import {
   civilDayOf,
   STATUS_TONES,
@@ -399,6 +400,23 @@ export function CampaignRecord({
         >
           {t("brandRecord.search")}
         </Link>
+      ) : null}
+      {isLiveStatus(campaign.status) ? (
+        <div className="flex flex-col gap-2" data-record-edit="">
+          <p className="text-sm text-text-secondary">
+            {t("brandRecord.edit.text")}
+          </p>
+          <Link
+            href={memberStepHref(CAMPAIGN_PAGE, locale, 1, campaign.id)}
+            className={cn(
+              buttonClasses("secondary"),
+              RECORD_BUTTON_BLOCK_CLASSES,
+            )}
+            data-record-edit-link=""
+          >
+            {t("brandRecord.edit.button")}
+          </Link>
+        </div>
       ) : null}
       <Gestures campaign={campaign} passage={passage} short={false} />
     </div>

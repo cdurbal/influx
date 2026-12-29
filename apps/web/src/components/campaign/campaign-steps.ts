@@ -178,7 +178,9 @@ export type CampaignScreen =
 /**
  * The screen of an address for a state (RUG-A §1): a draft has the wizard (the step asked, the review asked, else the
  * first step with a gap, else the review); a refused campaign has it only when a step or the review is asked (« Corriger »
- * leads there), its record otherwise; a campaign the brand has just sent from this page reads as « Campagne envoyée » (`justSent`, a flag of memory: reloaded or left, the record, E07-Q21);
+ * leads there), its record otherwise; so has a campaign published or paused (L4K, 09 RG7: « Modifier la campagne » leads
+ * there), whose record stays the bare address; a campaign the brand has just sent from this page, a revision of a live one
+ * included, reads as « Campagne envoyée » (`justSent`, a flag of memory: reloaded or left, the record, E07-Q21);
  * every other state has its record, whatever the address. An unreadable step counts as absent (`stepOfQuery`).
  */
 export function campaignScreenOf(
@@ -187,10 +189,11 @@ export function campaignScreenOf(
   asked: WizardStepQuery | null,
   justSent = false,
 ): CampaignScreen {
-  if (status === "pending_review" && justSent) {
+  const live = status === "published" || status === "paused";
+  if ((status === "pending_review" || live) && justSent) {
     return { kind: "sent" };
   }
-  if (status !== "draft" && status !== "rejected") {
+  if (status !== "draft" && status !== "rejected" && !live) {
     return { kind: "record" };
   }
   if (typeof asked === "number") {
@@ -199,7 +202,7 @@ export function campaignScreenOf(
   if (asked === "review") {
     return { kind: "review" };
   }
-  if (status === "rejected") {
+  if (status === "rejected" || live) {
     return { kind: "record" };
   }
   const first = firstIncompleteStepOf(missing);

@@ -10,8 +10,10 @@
 // rule is decided here: the patch comes from campaign-view.ts, the missing fields from the API. Nothing is kept in the browser's storage (D37):
 // the draft lives in memory and in the database.
 import type {
+  CampaignRegime,
   CampaignResponse,
   DeclarationLocale,
+  SaveCampaignResponse,
 } from "@influx/contracts/campaign";
 import {
   useCallback,
@@ -28,6 +30,12 @@ import {
 } from "./campaign-api";
 import type { CampaignStep } from "./campaign-domain";
 import {
+  afterSavedRegime,
+  isLiveStatus,
+  liveRefusalOf,
+  type LiveRefusal,
+} from "./campaign-regime";
+import {
   afterSave,
   applyChange,
   DEPENDENT_KEYS,
@@ -36,7 +44,7 @@ import {
   firstInvalid,
   firstMissing,
   invalidFields,
-  isEditable,
+  isWritable,
   missingErrors,
   missingGroups,
   missingShownOf,
@@ -75,7 +83,9 @@ export type SubmitState =
   | "invalid"
   | "locked"
   | "declaration"
-  | "profileRequired";
+  | "profileRequired"
+  | "nothingToSend"
+  | "revisionPending";
 
 /**
  * What a click on "Soumettre" led to; `missing` carries the first missing field, to focus it (CA3),
@@ -95,6 +105,13 @@ export type CampaignState = {
   /** The fields the API or the browser refused, each with its reason. */
   fieldErrors: FieldErrors;
   save: SaveState;
+  /**
+   * What the saves of a campaign published or paused were served as (09 RG7, L4K): the fields in force and the fields
+   * waiting for INFLUXX; null for a draft and before any save of a live one.
+   */
+  regime: CampaignRegime | null;
+  /** The last save a live campaign refused, told above the form until the brand types again; null otherwise. */
+  liveRefusal: LiveRefusal | null;
   submitState: SubmitState;
   /** A submission named what is missing: the list stays, and the fields stay named, until filled. */
   missingShown: boolean;
@@ -137,6 +154,8 @@ export function useCampaign(
   const [errors, setErrors] = useState<FieldErrors>({});
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [regime, setRegime] = useState<CampaignRegime | null>(null);
+  const [liveRefusal, setLiveRefusal] = useState<LiveRefusal | null>(null);
   // Once a submission named what is missing, the fields stay named until they are filled (CA3).
   const [showMissing, setShowMissing] = useState(false);
   const [invalidShown, setInvalidShown] = useState<
@@ -267,11 +286,16 @@ export function useCampaign(
   /** Takes an accepted answer: the campaign as the API says it, the fields sent as the new reference. */
   const accept = useCallback(
     (
-      answer: CampaignResponse,
+      answer: SaveCampaignResponse,
       sent: CampaignDraft,
       keys: readonly DraftKey[],
     ) => {
       adopt(answer);
+      if (answer.regime !== undefined) {
+        const served = answer.regime;
+        setRegime((previous) => afterSavedRegime(previous, served));
+      }
+      setLiveRefusal(null);
       const saved = savedRef.current;
       if (saved !== null) {
         savedRef.current = afterSave(saved, sent, keys);
@@ -325,7 +349,7 @@ export function useCampaign(
       current === null ||
       saved === null ||
       status === undefined ||
-      !isEditable(status)
+      !isWritable(status)
     ) {
       return;
     }
@@ -345,6 +369,17 @@ export function useCampaign(
     } else if (result.code === "validation_failed") {
       await localize(current, plan.keys);
     } else if (result.code === "conflict") {
+      const refusal = isLiveStatus(status) ? liveRefusalOf(result) : null;
+      if (refusal !== null) {
+        // A live campaign refused what was typed (09 RG7: a date brought forward, a cap lowered, a revision under
+        // examination): the fields of this save go back to what the base holds, and the refusal is told.
+        const back = afterSave(current, saved, plan.keys);
+        draftRef.current = back;
+        setDraft(back);
+        setLiveRefusal(refusal);
+        setSave({ kind: "idle" });
+        return;
+      }
       await refreshCampaign();
       setSave({ kind: "idle" });
     } else if (result.code === "not_found") {
@@ -441,7 +476,7 @@ export function useCampaign(
       if (current === null || submitting.current) {
         return { kind: "stopped" };
       }
-      if (!isEditable(current.status)) {
+      if (!isWritable(current.status)) {
         setSubmitState("locked");
         return { kind: "stopped" };
       }
@@ -481,6 +516,7 @@ export function useCampaign(
         if (result.kind === "ok") {
           adopt(result.data);
           setShowMissing(false);
+          setRegime(null);
           setSubmitState("done");
           return { kind: "submitted" };
         }
@@ -500,10 +536,17 @@ export function useCampaign(
           return { kind: "declaration" };
         }
         if (result.code === "conflict") {
+          // A live campaign: nothing was modified since the last revision, or one is already under examination.
+          const nothing = result.issues?.includes("nothing_to_submit") === true;
+          const pending = result.issues?.includes("revision_pending") === true;
           setSubmitState(
-            result.issues?.includes("profile_not_published")
-              ? "profileRequired"
-              : "locked",
+            nothing
+              ? "nothingToSend"
+              : pending
+                ? "revisionPending"
+                : result.issues?.includes("profile_not_published")
+                  ? "profileRequired"
+                  : "locked",
           );
           await refreshCampaign();
           return { kind: "stopped" };
@@ -604,6 +647,7 @@ export function useCampaign(
         }
         return changed ? rest : previous;
       });
+      setLiveRefusal(null);
       // An entry after a refusal to submit is a new try.
       setSubmitState((state) =>
         state === "idle" || state === "done" || state === "submitting"
@@ -637,6 +681,8 @@ export function useCampaign(
     draft,
     fieldErrors,
     save,
+    regime,
+    liveRefusal,
     submitState,
     missingShown: showMissing,
     invalidShown,

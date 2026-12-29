@@ -722,6 +722,15 @@ export function isEditable(status: CampaignStatus): boolean {
   return status === "draft" || status === "rejected";
 }
 
+/**
+ * Whether the brand's saves reach the API in this state: a draft and a refused campaign (RG5), and a published or paused
+ * one under the two regimes of RG7 (L4K). The form is drawn for the first two as before; the third is reached by
+ * « Modifier la campagne ». The base is the judge of what each field then does.
+ */
+export function isWritable(status: CampaignStatus): boolean {
+  return isEditable(status) || status === "published" || status === "paused";
+}
+
 /** The written state of a campaign: its tone, its short label and its sentence (CA74). */
 export const STATUS_TONES: Readonly<Record<CampaignStatus, StatusTone>> = {
   draft: "neutral",

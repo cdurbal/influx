@@ -46,6 +46,7 @@
       "closed": "This application is closed: {cause}.",
       "closedNeutral": "INFLUXX could not open this introduction."
     },
+    "campaignRevised": "Campaign modified on {date}; it is still running, you can read it again and withdraw your application.",
     "sentOn": "Sent on {date}.",
     "reason": {
       "application_off_brief": "it does not match the campaign brief",

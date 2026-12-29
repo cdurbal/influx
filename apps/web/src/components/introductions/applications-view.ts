@@ -196,6 +196,11 @@ export type ApplicationRow = {
   detail: boolean;
   /** The day of a withdrawal made in this visit; the projection serves none for the others (EC-L4B-07-3). */
   withdrawnAt: string | null;
+  /**
+   * The day the campaign of a live application was modified after its publication (L4K modele §3, Q12): a sentence
+   * of the line, never a field of the campaign. The withdrawal stays the only gesture.
+   */
+  campaignRevisedOn: string | null;
 };
 
 /** The reference of an introduction: the base's once open, the provisional one the sending told until then. */
@@ -237,6 +242,10 @@ export function rowOf(
     withdrawable: isWithdrawable(state),
     detail: state === "forwarded" || state === "open",
     withdrawnAt: state === "withdrawn" ? withdrawnAt : null,
+    campaignRevisedOn:
+      isWithdrawable(state) || state === "open"
+        ? (card.campaignRevisedOn ?? null)
+        : null,
   };
 }
 

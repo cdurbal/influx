@@ -353,6 +353,14 @@ function ApplicationCard({
       <p className={APPLICATION_STATE_TEXT_CLASSES} data-application-state="">
         {stateTextOf(row, translate, words.day)}
       </p>
+      {row.campaignRevisedOn === null ? null : (
+        <p
+          className={APPLICATION_META_CLASSES}
+          data-application-campaign-revised=""
+        >
+          {t("campaignRevised", { date: words.day(row.campaignRevisedOn) })}
+        </p>
+      )}
       {row.state === "sent" && row.submittedAt !== null ? (
         <p className={APPLICATION_META_CLASSES} data-application-sent-on="">
           {t("sentOn", { date: words.day(row.submittedAt) })}

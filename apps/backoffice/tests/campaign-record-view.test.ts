@@ -451,18 +451,19 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
 });
 
 describe("L3C-U9.4: what a state allows (09 RG3, RG8, RG9, modele §5, §6)", () => {
-  it("offers the correction to a draft, a refused or a pending campaign; pause and closing to a published one; resumption and closing to a paused one; nothing to a closed one", () => {
+  it("L4K-T3 offers the correction to a draft, a refused, a pending, a published or a paused campaign (09 RG7); pause and closing to a published one; resumption and closing to a paused one; nothing to a closed one", () => {
     expect(actionsOf("draft")).toEqual(["correct"]);
     expect(actionsOf("rejected")).toEqual(["correct"]);
     expect(actionsOf("pending_review")).toEqual(["correct"]);
-    expect(actionsOf("published")).toEqual(["pause", "close"]);
-    expect(actionsOf("paused")).toEqual(["resume", "close"]);
+    expect(actionsOf("published")).toEqual(["correct", "pause", "close"]);
+    expect(actionsOf("paused")).toEqual(["correct", "resume", "close"]);
     expect(actionsOf("closed")).toEqual([]);
   });
 
-  it("says why a published or paused campaign is not corrected, and that a closing is final", () => {
-    expect(actionsNote("published")).toBe(t.actions.frozen);
-    expect(actionsNote("paused")).toBe(t.actions.frozen);
+  it("L4K-T3 tells how a published or paused campaign is corrected (the revision, the immediate fields), and that a closing is final", () => {
+    expect(actionsNote("published")).toBe(t.actions.liveNote);
+    expect(actionsNote("paused")).toBe(t.actions.liveNote);
+    expect(t.actions.liveNote).toContain("version publiée reste affichée");
     expect(actionsNote("closed")).toBe(t.actions.closedNote);
     expect(actionsNote("draft")).toBeNull();
     expect(actionsNote("pending_review")).toBeNull();
@@ -775,6 +776,32 @@ describe("L3C-U9.8: what the notices and the refusals say", () => {
     }
   });
 
+  it("L4K-T3 the refusals of the immediate fields of a published campaign are worded, and the reason stays required", () => {
+    const refusals = messages.claimedReview.refusals;
+    for (const [issue, text] of [
+      ["deadline_brought_forward", refusals.deadlineBroughtForward],
+      ["deadline_after_schedule", refusals.deadlineAfterSchedule],
+      ["cap_lowered", refusals.capLowered],
+    ] as const) {
+      expect(text, issue).not.toBe("");
+      expect(actFailureOf("conflict", [issue])).toEqual({
+        text,
+        readsAgain: true,
+      });
+    }
+    const checked = correctionCheck(
+      {
+        ...EMPTY_CORRECTION,
+        fieldCode: "title",
+        text: "Un nouveau titre",
+        reasonCode: null,
+      },
+      fields(),
+    );
+    expect(checked.ok).toBe(false);
+    expect(checked.ok ? null : checked.problem.field).toBe("reason");
+  });
+
   it("a value the database refused is told on the form, without reading the record again", () => {
     expect(actFailureOf("validation_failed", ["invalid_value"])).toEqual({
       text: t.failures.valueRefused,
@@ -930,6 +957,7 @@ describe("E17.1-T04: what the record draws, state by state", () => {
       ),
     ).toEqual(["correct"]);
     expect(foldsOf(record({}, { status: "published" }))).toEqual([
+      "correct",
       "pause",
       "close",
     ]);

@@ -3744,7 +3744,13 @@ export const messages = {
       campaignNotClosable:
         "Cette campagne n’est ni publiée ni en pause : elle ne peut pas être close. Rien n’a été enregistré ; la fiche est relue.",
       campaignNotCorrectable:
-        "Seule une campagne en brouillon, refusée, ou en cours de validation sous votre prise en charge se corrige. Rien n’a été enregistré ; la fiche est relue.",
+        "Seule une campagne en brouillon, refusée, publiée, en pause, ou en cours de validation sous votre prise en charge se corrige. Rien n’a été enregistré ; la fiche est relue.",
+      deadlineBroughtForward:
+        "La date limite de candidature d’une campagne publiée ne peut qu’être reportée, jamais avancée. Rien n’a été enregistré.",
+      deadlineAfterSchedule:
+        "La date limite de candidature ne peut pas dépasser le calendrier de la campagne. Rien n’a été enregistré.",
+      capLowered:
+        "Le plafond de candidatures d’une campagne publiée ne peut qu’être relevé, jamais baissé. Rien n’a été enregistré.",
       brandNotActive:
         "Le compte de la marque n’est pas actif : aucune campagne ne peut lui être ouverte. Rien n’a été créé.",
     },
@@ -4875,8 +4881,8 @@ export const messages = {
       pause: "Mettre en pause",
       resume: "Reprendre",
       close: "Clore la campagne",
-      frozen:
-        "Cette campagne est publiée ou en pause : sa version publiée est figée, aucun champ ne s’y corrige. Une pause, une reprise ou une clôture reste possible.",
+      liveNote:
+        "Cette campagne est publiée ou en pause. Un champ de validation corrigé ici rejoint une révision : la version publiée reste affichée aux créateurs jusqu’à la décision, et la révision se décide dans sa file. Le report de la date limite, le relèvement du plafond, le nombre de créateurs, le budget total et la référence interne prennent effet tout de suite. Avancer la date limite ou baisser le plafond est refusé.",
       closedNote:
         "Cette campagne est close : la clôture est irréversible et aucune action n’est possible. Rien n’a été effacé.",
       informed: (language: string) =>

@@ -46,6 +46,7 @@
       "closed": "Cette candidature est clôturée : {cause}.",
       "closedNeutral": "INFLUXX n'a pas pu ouvrir cette mise en relation."
     },
+    "campaignRevised": "Campagne modifiée le {date} ; elle reste en cours, vous pouvez la relire et retirer votre candidature.",
     "sentOn": "Envoyée le {date}.",
     "reason": {
       "application_off_brief": "elle ne correspond pas au brief de la campagne",

@@ -201,7 +201,12 @@ describe("RUG-T2: the screen of an address (RUG-A §1)", () => {
 
   it("opens the record for every other state, whatever the address asks", () => {
     for (const status of CAMPAIGN_STATUSES) {
-      if (status === "draft" || status === "rejected") {
+      if (
+        status === "draft" ||
+        status === "rejected" ||
+        status === "published" ||
+        status === "paused"
+      ) {
         continue;
       }
       for (const asked of [null, 2, "review"] as const) {
@@ -209,6 +214,24 @@ describe("RUG-T2: the screen of an address (RUG-A §1)", () => {
           kind: "record",
         });
       }
+    }
+  });
+
+  it("L4K-T3 a published or paused campaign opens its record, and the wizard only when the address asks for a step or the review (09 RG7)", () => {
+    for (const status of ["published", "paused"] as const) {
+      expect(campaignScreenOf(status, [], null), status).toEqual({
+        kind: "record",
+      });
+      expect(campaignScreenOf(status, [], 3), status).toEqual({
+        kind: "step",
+        step: 3,
+      });
+      expect(campaignScreenOf(status, [], "review"), status).toEqual({
+        kind: "review",
+      });
+      expect(campaignScreenOf(status, [], 2, true), status).toEqual({
+        kind: "sent",
+      });
     }
   });
 
@@ -233,11 +256,11 @@ describe("RUG-T2: the screen of an address (RUG-A §1)", () => {
         kind: "record",
       });
     }
-    // only a campaign that the sending left being reviewed: a draft stays the wizard, a published one its record
+    // only a campaign that the sending left being reviewed: a draft stays the wizard, a closed one its record
     expect(campaignScreenOf("draft", [], "review", true)).toEqual({
       kind: "review",
     });
-    expect(campaignScreenOf("published", [], null, true)).toEqual({
+    expect(campaignScreenOf("closed", [], null, true)).toEqual({
       kind: "record",
     });
     expect(queryOfScreen({ kind: "sent" })).toBeNull();

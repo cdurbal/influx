@@ -272,9 +272,9 @@ export function actionsOf(status: CampaignStatus): RecordAction[] {
     case "pending_review":
       return ["correct"];
     case "published":
-      return ["pause", "close"];
+      return ["correct", "pause", "close"];
     case "paused":
-      return ["resume", "close"];
+      return ["correct", "resume", "close"];
     case "closed":
       return [];
   }
@@ -295,10 +295,13 @@ export function foldsOf(
   return open?.claim?.heldByCaller === true ? offered : [];
 }
 
-/** The sentence of a state that offers fewer acts than an agent may expect: frozen, or closed for good. */
+/**
+ * The sentence of a state whose acts need a word: a published or paused campaign is corrected under the two regimes of
+ * 09 RG7 (L4K), a closed one for good.
+ */
 export function actionsNote(status: CampaignStatus): string | null {
   if (status === "published" || status === "paused") {
-    return t.actions.frozen;
+    return t.actions.liveNote;
   }
   return status === "closed" ? t.actions.closedNote : null;
 }
@@ -691,6 +694,10 @@ const CONFLICT_TEXT: Readonly<Record<string, string>> = {
   campaign_not_closable: REFUSALS.campaignNotClosable,
   campaign_not_correctable: REFUSALS.campaignNotCorrectable,
   campaign_closed: REFUSALS.campaignClosed,
+  // the immediate fields of a published campaign (09 RG7, CA7): a date only postponed, a cap only raised
+  deadline_brought_forward: REFUSALS.deadlineBroughtForward,
+  deadline_after_schedule: REFUSALS.deadlineAfterSchedule,
+  cap_lowered: REFUSALS.capLowered,
   first_review_given: REFUSALS.firstReviewGiven,
   brand_not_active: REFUSALS.brandNotActive,
   // the pending campaign is corrected under the caller's own claim of its entry

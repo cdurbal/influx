@@ -40,6 +40,7 @@ import {
   memberStepPath,
 } from "@/lib/member-paths";
 import { campaignOptionsOf, bandOptionsOf } from "./campaign-options";
+import { isLiveStatus, servedRegimeOf } from "./campaign-regime";
 import { CampaignPhotoGallery } from "./CampaignPhotoGallery";
 import { feedCardLabelsOf, previewLabelsOf } from "./campaign-preview-labels";
 import { previewOriginQuery } from "./campaign-preview-view";
@@ -192,6 +193,9 @@ export function CampaignReview({
 
   const previewHref = `${memberPagePath("advertiserCampaignPreview", locale, campaign.id)}${previewOriginQuery("review", locale)}`;
   const declarationRefused = state.submitState === "declaration";
+  // A campaign published or paused: the regime of the sending is told before the button (09 RG7, L4K).
+  const live = isLiveStatus(campaign.status);
+  const pendingFields = servedRegimeOf(state.regime).pending;
 
   return (
     <div data-review="" className="flex flex-col gap-5">
@@ -309,6 +313,13 @@ export function CampaignReview({
           ) : null}
         </div>
       ) : null}
+      {live ? (
+        <Notice tone="info" announce={false} data-review-live="">
+          {pendingFields > 0
+            ? t("live.review.withPending", { count: pendingFields })
+            : t("live.review.generic")}
+        </Notice>
+      ) : null}
       <SendFeedback
         state={state}
         locale={locale}
@@ -322,7 +333,11 @@ export function CampaignReview({
             onClick={() => void send()}
             data-review-send=""
           >
-            {busy ? t("publish.busy") : t("review.send")}
+            {busy
+              ? t("publish.busy")
+              : live
+                ? t("review.sendRevision")
+                : t("review.send")}
           </Button>
         ) : null}
         <Button
@@ -340,7 +355,11 @@ export function CampaignReview({
         </Button>
       </div>
       <p className="text-sm text-text-secondary">
-        {notice === null ? t("review.afterSend") : t("review.draftKept")}
+        {live
+          ? t("review.afterSendLive")
+          : notice === null
+            ? t("review.afterSend")
+            : t("review.draftKept")}
       </p>
     </div>
   );
@@ -457,6 +476,10 @@ function SendFeedback({
       return <ErrorNotice>{t("publish.locked")}</ErrorNotice>;
     case "profileRequired":
       return <ErrorNotice>{t("publish.profileRequired")}</ErrorNotice>;
+    case "nothingToSend":
+      return <ErrorNotice>{t("publish.nothingToSend")}</ErrorNotice>;
+    case "revisionPending":
+      return <ErrorNotice>{t("publish.revisionPending")}</ErrorNotice>;
     case "invalid":
       return (
         <div data-review-refused="">

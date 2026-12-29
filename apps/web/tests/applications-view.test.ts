@@ -586,3 +586,39 @@ describe("the call of the withdrawal", () => {
     expect(body).toEqual({});
   });
 });
+
+describe("L4K-T3: the line « campagne modifiée » of C8 (11 RG63; modele L4K §3)", () => {
+  const REVISED = "2026-12-15";
+
+  it("carries the day the campaign was revised on a sent, forwarded or open application, and nothing otherwise", () => {
+    for (const state of ["pending", "approved", "open"] as const) {
+      expect(
+        row({ state, campaignRevisedOn: REVISED }).campaignRevisedOn,
+        state,
+      ).toBe(REVISED);
+    }
+    for (const state of ["rejected", "withdrawn", "closed"] as const) {
+      expect(
+        row({ state, campaignRevisedOn: REVISED }).campaignRevisedOn,
+        state,
+      ).toBeNull();
+    }
+  });
+
+  it("is absent when the API does not serve it, and never on a refused application", () => {
+    expect(row().campaignRevisedOn).toBeNull();
+    expect(
+      row({ state: "rejected", campaignRevisedOn: REVISED }).campaignRevisedOn,
+    ).toBeNull();
+  });
+
+  it.each(["fr", "en"] as const)(
+    "has its sentence in %s, with the day, and no amount",
+    (locale) => {
+      const t = translatorOf(locale);
+      const text = t("campaignRevised", { date: "15/12" });
+      expect(text).toContain("15/12");
+      expect(text).not.toMatch(/[€$%]/);
+    },
+  );
+});

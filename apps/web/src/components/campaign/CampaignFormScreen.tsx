@@ -67,9 +67,11 @@ import { CampaignAudienceFields } from "./CampaignAudienceFields";
 import { CampaignBudgetFields } from "./CampaignBudgetFields";
 import { CampaignCalendarFields } from "./CampaignCalendarFields";
 import { CampaignOfferFields } from "./CampaignOfferFields";
+import { CampaignLiveNotice } from "./CampaignLiveNotice";
 import { CampaignRecord } from "./CampaignRecord";
 import { CampaignReview } from "./CampaignReview";
 import { CampaignSent } from "./CampaignSent";
+import { isLiveStatus } from "./campaign-regime";
 import { CampaignStatusText } from "./CampaignStatusText";
 import {
   CampaignWorkFields,
@@ -542,9 +544,11 @@ function LoadedCampaign({
         title={
           campaign.status === "rejected"
             ? t("wizard.correctTitle")
-            : origin.fixing
-              ? t("wizard.completeTitle")
-              : t("wizard.title")
+            : isLiveStatus(campaign.status)
+              ? t("wizard.editTitle")
+              : origin.fixing
+                ? t("wizard.completeTitle")
+                : t("wizard.title")
         }
         progress={
           current === "review"
@@ -589,6 +593,9 @@ function LoadedCampaign({
               status={campaign.status}
               refusal={campaign.refusal}
             />
+            {isLiveStatus(campaign.status) ? (
+              <CampaignLiveNotice state={state} />
+            ) : null}
           </div>
         }
         remaining={

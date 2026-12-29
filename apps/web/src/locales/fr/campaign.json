@@ -329,7 +329,9 @@
     "unsaved": "Votre dernière saisie n'est pas encore enregistrée. Attendez la fin de l'enregistrement, puis envoyez à nouveau.",
     "invalid": "Corrigez d'abord {count, plural, one {le champ refusé} other {les champs refusés}}, puis envoyez à nouveau :",
     "locked": "Cette campagne n'est plus modifiable : elle ne peut pas être envoyée à nouveau.",
-    "profileRequired": "Publiez votre profil de marque avant d'envoyer une campagne."
+    "profileRequired": "Publiez votre profil de marque avant d'envoyer une campagne.",
+    "nothingToSend": "Rien à envoyer : la version publiée est déjà celle de vos réponses. Modifiez un champ, puis envoyez.",
+    "revisionPending": "Une modification est déjà en cours de validation chez INFLUXX. Vous pourrez en envoyer une autre une fois qu'elle aura été décidée."
   },
   "budget": {
     "bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUXX incluse. Seul votre commercial INFLUXX la voit.",
@@ -460,7 +462,8 @@
     "backToReview": "Revenir à la vérification",
     "announceStep": "Étape {step, number} sur {total, number} : {title}.",
     "announceGaps": "Il reste {count, plural, one {# information indispensable} other {# informations indispensables}} à cette étape : vous pourrez y revenir.",
-    "fold": "Facultatif ({count, number})"
+    "fold": "Facultatif ({count, number})",
+    "editTitle": "Modifier la campagne"
   },
   "preview": {
     "title": "Ce que voit un créateur",
@@ -883,7 +886,9 @@
     "send": "Envoyer à INFLUXX pour validation",
     "back": "Revenir à l'étape 5",
     "afterSend": "Après l'envoi, la campagne n'est plus modifiable pendant la relecture.",
-    "draftKept": "Votre brouillon reste enregistré et modifiable."
+    "draftKept": "Votre brouillon reste enregistré et modifiable.",
+    "sendRevision": "Envoyer les modifications",
+    "afterSendLive": "Vos modifications partent à INFLUXX pour validation. En attendant, la campagne reste publiée dans sa version actuelle ; aucun créateur ne voit une page vide."
   },
   "sent": {
     "at": "Envoyée aujourd'hui à {time}",
@@ -894,7 +899,12 @@
       "open": "Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}."
     },
     "searchLink": "Chercher des créateurs en attendant",
-    "listLink": "Voir mes campagnes"
+    "listLink": "Voir mes campagnes",
+    "revision": {
+      "text": "Vos modifications sont envoyées à INFLUXX. La campagne reste publiée dans sa version actuelle pendant la relecture.",
+      "next": "Un commercial INFLUXX relit les modifications. Vous recevez un e-mail à la décision ; les candidats d'une candidature en cours sont prévenus quand elles sont publiées.",
+      "stays": "Rien ne change pour les créateurs d'ici là."
+    }
   },
   "brandRecord": {
     "publishedOn": "publiée le {date}",
@@ -939,6 +949,29 @@
     "notFound": {
       "title": "Campagne introuvable",
       "text": "Elle n'existe pas, ou elle n'est pas accessible depuis votre compte."
+    },
+    "edit": {
+      "button": "Modifier la campagne",
+      "text": "Corrigez une faute ou une information : la version publiée reste affichée aux créateurs pendant la relecture d'INFLUXX. Le report de la date limite et le relèvement du plafond s'appliquent tout de suite."
+    }
+  },
+  "live": {
+    "lead": "Vous modifiez une campagne déjà publiée. La version publiée reste affichée aux créateurs tant qu'INFLUXX n'a pas validé vos modifications ; la campagne ne disparaît pas.",
+    "immediateList": "Prennent effet tout de suite, sans validation : le report de la date limite de candidature, le relèvement du plafond de candidatures, le nombre de créateurs recherchés, le budget total et les notes internes. Toute autre modification repasse en validation.",
+    "served": {
+      "immediate": "Enregistré : cette modification est déjà en vigueur.",
+      "revalidation": "{count, plural, one {# champ attend} other {# champs attendent}} la validation d'INFLUXX. La version publiée reste affichée en attendant ; envoyez vos modifications depuis « Vérifier et envoyer ».",
+      "both": "Enregistré : les modifications immédiates sont en vigueur. {count, plural, one {# champ attend} other {# champs attendent}} la validation d'INFLUXX ; la version publiée reste affichée en attendant."
+    },
+    "refused": {
+      "deadlineBroughtForward": "La date limite de candidature ne peut pas être avancée : elle peut seulement être reportée. Elle a retrouvé sa valeur.",
+      "deadlineAfterSchedule": "La date limite de candidature ne peut pas dépasser le calendrier de la campagne. Elle a retrouvé sa valeur.",
+      "capLowered": "Le plafond de candidatures ne peut pas être baissé : il peut seulement être relevé. Il a retrouvé sa valeur.",
+      "revisionPending": "Une modification est déjà en cours de validation : ce champ ne peut pas changer avant qu'elle soit décidée. Il a retrouvé sa valeur."
+    },
+    "review": {
+      "withPending": "Cet envoi repasse {count, plural, one {# champ} other {# champs}} en validation chez INFLUXX. La version publiée reste affichée aux créateurs jusqu'à la décision.",
+      "generic": "Si vous avez modifié un champ soumis à validation, cet envoi le repasse en validation chez INFLUXX. La version publiée reste affichée aux créateurs jusqu'à la décision."
     }
   }
 }

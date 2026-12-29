@@ -18,9 +18,10 @@ import { Notice } from "@/components/member/ui/Notice";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
-import { HourglassIcon } from "@/components/ui/icons";
+import { CircleCheckIcon, HourglassIcon } from "@/components/ui/icons";
 import type { AppLocale } from "@/i18n/routing";
 import { CAMPAIGNS_PAGE, memberPagePath } from "@/lib/member-paths";
+import { isLiveStatus } from "./campaign-regime";
 import { STATUS_TONES } from "./campaign-view";
 
 /** A civil date (YYYY-MM-DD) in words, in UTC so that no zone moves it (« 15 janvier 2027 »). */
@@ -48,10 +49,13 @@ export function CampaignSent({
   const t = useTranslations("campaign");
   const announce = useAnnouncer();
   const heading = useRef<HTMLHeadingElement>(null);
+  // A revision of a campaign published or paused (09 RG7, L4K): its version stays displayed during the review.
+  const revision = isLiveStatus(campaign.status);
+  const text = revision ? t("sent.revision.text") : t("sent.text");
   useEffect(() => {
     heading.current?.focus();
-    announce(t("sent.text"));
-  }, [announce, t]);
+    announce(text);
+  }, [announce, text]);
   const sentAt = formatTime(
     campaign.submittedAt ?? new Date().toISOString(),
     locale,
@@ -68,7 +72,7 @@ export function CampaignSent({
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge
               tone={STATUS_TONES[campaign.status]}
-              icon={HourglassIcon}
+              icon={revision ? CircleCheckIcon : HourglassIcon}
             >
               {t(`status.label.${campaign.status}`)}
             </StatusBadge>
@@ -79,7 +83,7 @@ export function CampaignSent({
         }
       />
       <Notice tone="success" announce={false} data-sent-notice="">
-        {t("sent.text")}
+        {text}
       </Notice>
       {campaign.sectorIsSensitive ? (
         <Notice tone="info" announce={false}>
@@ -89,21 +93,28 @@ export function CampaignSent({
       <section className="flex flex-col gap-3">
         <h2 className={CARD_TITLE}>{t("sent.next.title")}</h2>
         <NumberedSteps
-          items={[
-            { label: t("sent.next.review") },
-            ...(campaign.applicationsCloseOn === null
-              ? []
+          items={
+            revision
+              ? [
+                  { label: t("sent.revision.next") },
+                  { label: t("sent.revision.stays") },
+                ]
               : [
-                  {
-                    label: t("sent.next.open", {
-                      date: civilDateInWords(
-                        campaign.applicationsCloseOn,
-                        locale,
-                      ),
-                    }),
-                  },
-                ]),
-          ]}
+                  { label: t("sent.next.review") },
+                  ...(campaign.applicationsCloseOn === null
+                    ? []
+                    : [
+                        {
+                          label: t("sent.next.open", {
+                            date: civilDateInWords(
+                              campaign.applicationsCloseOn,
+                              locale,
+                            ),
+                          }),
+                        },
+                      ]),
+                ]
+          }
         />
         <div className="flex flex-wrap items-center gap-3">
           <Button

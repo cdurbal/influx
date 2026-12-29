@@ -11,6 +11,7 @@ import {
   campaignPhotoUploadResponseSchema,
   campaignResponseSchema,
   campaignWithdrawalResponseSchema,
+  saveCampaignResponseSchema,
   submitCampaignResponseSchema,
   type CampaignListResponse,
   type CampaignPassageResponse,
@@ -20,6 +21,7 @@ import {
   type CampaignResponse,
   type CampaignWithdrawalResponse,
   type DeclarationLocale,
+  type SaveCampaignResponse,
   type SubmitCampaignResponse,
 } from "@influx/contracts/campaign";
 import {
@@ -46,15 +48,18 @@ export function readCampaign(
   return callRelay("GET", `${CAMPAIGNS_PATH}/${id}`, campaignResponseSchema);
 }
 
-/** The autosave: the fields that changed only; a list is sent whole (RG108). */
+/**
+ * The autosave: the fields that changed only; a list is sent whole (RG108). On a campaign published or paused the
+ * answer also tells the regime the save was served under (09 RG7, L4K); it is absent for a draft.
+ */
 export function saveCampaignFields(
   id: string,
   body: Record<string, unknown>,
-): Promise<RelayResult<CampaignResponse>> {
+): Promise<RelayResult<SaveCampaignResponse>> {
   return callRelay(
     "PATCH",
     `${CAMPAIGNS_PATH}/${id}`,
-    campaignResponseSchema,
+    saveCampaignResponseSchema,
     body,
   );
 }

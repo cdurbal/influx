@@ -329,7 +329,9 @@
     "unsaved": "Your last entry is not saved yet. Wait for the save to finish, then send again.",
     "invalid": "First correct {count, plural, one {the field that was refused} other {the fields that were refused}}, then send again:",
     "locked": "This campaign can no longer be edited: it cannot be sent again.",
-    "profileRequired": "Publish your brand profile before sending a campaign."
+    "profileRequired": "Publish your brand profile before sending a campaign.",
+    "nothingToSend": "Nothing to send: the published version already matches your answers. Change a field, then send.",
+    "revisionPending": "A change is already being reviewed by INFLUXX. You can send another one once it has been decided."
   },
   "budget": {
     "bandBrand": "Budget band per creator: the total amount you pay, INFLUXX commission included. Only your INFLUXX account manager sees it.",
@@ -460,7 +462,8 @@
     "backToReview": "Back to the review",
     "announceStep": "Step {step, number} of {total, number}: {title}.",
     "announceGaps": "{count, plural, one {# essential detail is} other {# essential details are}} still missing on this step: you can come back to it.",
-    "fold": "Optional ({count, number})"
+    "fold": "Optional ({count, number})",
+    "editTitle": "Edit the campaign"
   },
   "preview": {
     "title": "What a creator sees",
@@ -883,7 +886,9 @@
     "send": "Send to INFLUXX for review",
     "back": "Back to step 5",
     "afterSend": "Once sent, the campaign can no longer be edited during the review.",
-    "draftKept": "Your draft stays saved and editable."
+    "draftKept": "Your draft stays saved and editable.",
+    "sendRevision": "Send the changes",
+    "afterSendLive": "Your changes go to INFLUXX for review. Meanwhile the campaign stays published in its current version; no creator sees an empty page."
   },
   "sent": {
     "at": "Sent today at {time}",
@@ -894,7 +899,12 @@
       "open": "Once approved, it opens to creators and appears in their feed until {date}."
     },
     "searchLink": "Look for creators in the meantime",
-    "listLink": "See my campaigns"
+    "listLink": "See my campaigns",
+    "revision": {
+      "text": "Your changes have been sent to INFLUXX. The campaign stays published in its current version during the review.",
+      "next": "An INFLUXX account manager reviews the changes. You receive an e-mail at the decision; creators with an application in progress are told when they are published.",
+      "stays": "Nothing changes for creators until then."
+    }
   },
   "brandRecord": {
     "publishedOn": "published on {date}",
@@ -939,6 +949,29 @@
     "notFound": {
       "title": "Campaign not found",
       "text": "It does not exist, or it is not available from your account."
+    },
+    "edit": {
+      "button": "Edit the campaign",
+      "text": "Fix a typo or a detail: the published version stays displayed to creators while INFLUXX reviews. Postponing the deadline and raising the cap apply at once."
+    }
+  },
+  "live": {
+    "lead": "You are editing a campaign that is already published. Creators keep reading the published version until INFLUXX has validated your changes; the campaign does not disappear.",
+    "immediateList": "These take effect at once, without review: postponing the application deadline, raising the application cap, the number of creators wanted, the total budget and the internal notes. Any other change goes back to review.",
+    "served": {
+      "immediate": "Saved: this change is already in force.",
+      "revalidation": "{count, plural, one {# field is} other {# fields are}} waiting for INFLUXX's review. The published version stays displayed meanwhile; send your changes from \"Review and send\".",
+      "both": "Saved: the immediate changes are in force. {count, plural, one {# field is} other {# fields are}} waiting for INFLUXX's review; the published version stays displayed meanwhile."
+    },
+    "refused": {
+      "deadlineBroughtForward": "The application deadline cannot be brought forward: it can only be postponed. It went back to its value.",
+      "deadlineAfterSchedule": "The application deadline cannot go past the campaign's schedule. It went back to its value.",
+      "capLowered": "The application cap cannot be lowered: it can only be raised. It went back to its value.",
+      "revisionPending": "A change is already being reviewed: this field cannot change until it is decided. It went back to its value."
+    },
+    "review": {
+      "withPending": "This sending puts {count, plural, one {# field} other {# fields}} back to review at INFLUXX. Creators keep reading the published version until the decision.",
+      "generic": "If you changed a field that needs review, this sending puts it back to review at INFLUXX. Creators keep reading the published version until the decision."
     }
   }
 }
