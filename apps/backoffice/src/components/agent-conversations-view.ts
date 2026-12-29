@@ -3,7 +3,10 @@
 // the order it served (most recent activity first): nothing is sorted, counted or summed here beyond the grouping the
 // agent asks for. A row says the parties, the campaign, the state when it is not active, the author, the space and the
 // date of the last message and the unread messages by space in the order of the selector; never an excerpt of a message
-// (RG155) and never an amount nor a rate (D48, D78). The search says it does not read the messages (RG154).
+// (RG155) and never an amount nor a rate (D48, D78). The search says it does not read the messages (RG154). A direct
+// exchange with INFLUXX (L4J-09; RG147, RG150, RG154) names its member, « Hors campagne » and its subject, the one text
+// of the member the list carries (the subject, never a message); it has one space only, its member's aparté, and no
+// introduction, no reference, no second party.
 import type {
   AgentConversationListResponse,
   AgentConversationSummary,
@@ -90,6 +93,14 @@ export type UnreadView = {
 
 export type AgentConversationRow = {
   id: string;
+  /** A direct exchange with INFLUXX: its member, « Hors campagne » and its subject, no reference, no second party. */
+  isDirect: boolean;
+  /** The head of the line: the reference of an introduction, the member of a direct exchange. */
+  title: string;
+  /** A direct exchange: the member's own subject as plain text, or the words of no subject; null for an introduction. */
+  subject: string | null;
+  /** « Aucun message depuis longtemps »: the dormant signal of a direct exchange (AL77), else null. */
+  dormantWords: string | null;
   reference: string;
   brand: string;
   creator: string;
@@ -136,17 +147,35 @@ function authorWords(
   }
 }
 
+/**
+ * The space of the member of a direct exchange: his own aparté, on the brand's side when a brand is named, else the
+ * creator's. An exchange has no other space (RG150), so nothing else is listed nor opened for it.
+ */
+export function memberSpaceOf(
+  frame: Pick<AgentConversationSummary, "brandName" | "creatorAlias">,
+): MessageChannel {
+  return wordsOrNull(frame.brandName) !== null ||
+    wordsOrNull(frame.creatorAlias) === null
+    ? "advertiser_private"
+    : "creator_private";
+}
+
 export function rowOf(summary: AgentConversationSummary): AgentConversationRow {
+  const isDirect = summary.kind === "direct";
+  const memberSpace = memberSpaceOf(summary);
   const unreadCounts: Record<MessageChannel, number> = {
     advertiser_private: summary.unread.advertiserPrivate,
     common: summary.unread.common,
     creator_private: summary.unread.creatorPrivate,
   };
-  const opens = spaceToOpen(unreadCounts);
+  const opens = isDirect ? memberSpace : spaceToOpen(unreadCounts);
+  const memberName =
+    wordsOrNull(summary.brandName) ?? wordsOrNull(summary.creatorAlias);
   const campaignTitle = wordsOrNull(summary.campaignTitle);
   const campaignReference = wordsOrNull(summary.campaignReference);
-  const campaign =
-    summary.campaignId === null
+  const campaign = isDirect
+    ? t.group.noCampaign
+    : summary.campaignId === null
       ? null
       : campaignTitle === null
         ? t.row.untitledCampaign
@@ -155,6 +184,15 @@ export function rowOf(summary: AgentConversationSummary): AgentConversationRow {
           : `${campaignTitle} · ${campaignReference}`;
   return {
     id: summary.conversationId,
+    isDirect,
+    title: isDirect
+      ? (memberName ?? t.row.direct.unknownMember)
+      : (wordsOrNull(summary.reference) ?? t.row.noReference),
+    subject: isDirect
+      ? (wordsOrNull(summary.subject) ?? t.row.direct.noSubject)
+      : null,
+    dormantWords:
+      isDirect && summary.dormant === true ? t.row.direct.dormant : null,
     reference: wordsOrNull(summary.reference) ?? t.row.noReference,
     brand: wordsOrNull(summary.brandName) ?? t.row.unknownBrand,
     creator: wordsOrNull(summary.creatorAlias) ?? t.row.unknownCreator,
@@ -177,7 +215,7 @@ export function rowOf(summary: AgentConversationSummary): AgentConversationRow {
       summary.awaitingReply && summary.awaitingSince !== null
         ? t.awaiting.since(formatShortDateTime(summary.awaitingSince))
         : null,
-    unread: AGENT_SPACES.map((space) => ({
+    unread: (isDirect ? [memberSpace] : AGENT_SPACES).map((space) => ({
       space,
       name: t.spaces[space],
       count: unreadCounts[space],

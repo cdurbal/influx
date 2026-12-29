@@ -111,19 +111,33 @@ function ConversationRowLink({
     <Link
       href={row.href}
       aria-current={current ? "true" : undefined}
+      data-conversation-kind={row.isDirect ? "direct" : "introduction"}
       className={rowClasses(current)}
     >
       <span className={ROW_HEAD_CLASSES}>
-        <span className={ROW_TITLE_CLASSES}>{row.reference}</span>
+        <span className={ROW_TITLE_CLASSES}>{row.title}</span>
+        {row.isDirect ? (
+          <StatusBadge tone="neutral">{t.row.direct.badge}</StatusBadge>
+        ) : null}
         {row.showState ? (
           <StatusBadge tone={stateTone(row.state)}>
             {row.stateWords}
           </StatusBadge>
         ) : null}
       </span>
-      <span className={ROW_LINE_CLASSES}>{partiesWords}</span>
+      {row.isDirect ? null : (
+        <span className={ROW_LINE_CLASSES}>{partiesWords}</span>
+      )}
       {row.campaign === null ? null : (
         <span className={ROW_LINE_CLASSES}>{row.campaign}</span>
+      )}
+      {row.subject === null ? null : (
+        <span className={ROW_LINE_CLASSES} data-conversation-subject="">
+          {row.subject}
+        </span>
+      )}
+      {row.dormantWords === null ? null : (
+        <span className={ROW_LINE_CLASSES}>{row.dormantWords}</span>
       )}
       <span className={ROW_LINE_CLASSES}>{row.lastMessage}</span>
       {row.awaitingReply ? (

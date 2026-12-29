@@ -288,8 +288,11 @@ import {
   agentConversationResponseSchema,
   agentGestureResponseSchema,
   agentReadResponseSchema,
+  directQueueResponseSchema,
+  openDirectFromAccountResponseSchema,
   readLogResponseSchema,
   readRankingResponseSchema,
+  takeDirectExchangeResponseSchema,
   type AddAgentPayload,
   type AddAgentResponse,
   type AgentConversationActivityResponse,
@@ -299,8 +302,11 @@ import {
   type AgentGestureResponse,
   type AgentReadPayload,
   type AgentReadResponse,
+  type DirectQueueResponse,
+  type OpenDirectFromAccountResponse,
   type ReadLogResponse,
   type ReadRankingResponse,
+  type TakeDirectExchangeResponse,
 } from "@influx/contracts/backoffice-conversations";
 import {
   sentMessageResponseSchema,
@@ -2292,6 +2298,37 @@ export function addAgentToConversation(
     `/v1/bo/conversations/${idSegment(id)}/agents`,
     addAgentResponseSchema,
     body,
+  );
+}
+
+// --- The direct exchange with INFLUXX and queue 16 « Messages sans commercial » (12 RG147 to RG152; 15 file 16; l4j/modele.md §8; L4J-09) ---
+
+/** Queue 16, the direct exchanges nobody owns, the oldest wait first, with the counters; never a message text. */
+export function readDirectQueue(): Promise<RelayResult<DirectQueueResponse>> {
+  return callRelay("GET", "/v1/bo/direct-queue", directQueueResponseSchema);
+}
+
+/** The exchange becomes the caller's: exclusive, permanent at the MVP (EC-L4J-06-1); the loser reads a 409. */
+export function takeDirectExchange(
+  conversationId: string,
+): Promise<RelayResult<TakeDirectExchangeResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/direct-queue/${idSegment(conversationId)}/take`,
+    takeDirectExchangeResponseSchema,
+  );
+}
+
+/** « Écrire à ce membre »: the exchange of an active member account, born (201) or the one not closed (200). */
+export function openDirectExchangeFromAccount(
+  accountId: string,
+  subject: string,
+): Promise<RelayResult<OpenDirectFromAccountResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/accounts/${idSegment(accountId)}/direct-exchange`,
+    openDirectFromAccountResponseSchema,
+    { subject },
   );
 }
 

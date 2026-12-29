@@ -146,6 +146,7 @@ export const messages = {
     introductionQueue: "Mises en relation",
     reportsQueue: "Signalements",
     documentsQueue: "Documents à contrôler",
+    directQueue: "Messages sans commercial",
     detectionsQueue: "Coordonnées détectées",
     eventAlerts: "Alertes d’événement",
     verificationCreators: "Vérifications créateurs",
@@ -959,6 +960,39 @@ export const messages = {
     history: "Historique",
     historyMore: "Événements plus anciens",
     error: "La fiche n’a pas pu être chargée.",
+  },
+  /** L4J-09 (12 RG148; 17b §3.5): « Écrire à ce membre » on the record of a member account. */
+  accountDirect: {
+    open: "Écrire à ce membre",
+    panelTitle: "Écrire à ce membre",
+    lead: "Ouvre un échange direct avec ce membre, hors campagne. Il le lit dans sa messagerie sous l’objet que vous saisissez et vous répond dans le fil. N’y mettez ni adresse e-mail, ni numéro de téléphone, ni montant.",
+    subjectLabel: "Objet de l’échange",
+    subjectHelp: (min: number, max: number) =>
+      `Entre ${min} et ${max} caractères. Le membre le lit tel quel.`,
+    problem: {
+      tooShort: (min: number, max: number) =>
+        `L’objet doit comporter entre ${min} et ${max} caractères.`,
+      tooLong: (max: number, length: number) =>
+        `L’objet est trop long : ${length} caractères pour ${max} au plus.`,
+    },
+    confirm: "Ouvrir l’échange",
+    busy: "Ouverture en cours",
+    created: "L’échange direct est ouvert avec ce membre.",
+    existing:
+      "Un échange direct est déjà ouvert avec ce membre : c’est celui-ci. Rien n’a été écrit.",
+    openThread: "Ouvrir le fil de l’échange",
+    refused: {
+      account_not_active:
+        "Le compte de ce membre n’est pas actif : l’échange ne peut pas être ouvert.",
+      direct_exchange_open:
+        "Un échange direct de ce membre est déjà ouvert : ouvrez-le depuis la liste des conversations.",
+      direct_exchange_retry:
+        "L’échange n’a pas pu être ouvert à cet instant. Réessayez.",
+      subject_invalid:
+        "L’objet a été refusé : il doit comporter entre 3 et 80 caractères.",
+    } as Readonly<Record<string, string>>,
+    rate: "Trop de demandes en peu de temps. Réessayez dans un instant.",
+    failed: "L’échange n’a pas été ouvert. Rien n’a été modifié.",
   },
   /**
    * RUK-01 (E06.1; proto-bo-fiche-compte.html, states `marque`, `calme`; jalons/ruk/modele-po.md, modele-ux.md): the
@@ -6942,14 +6976,14 @@ export const messages = {
    */
   agentConversations: {
     title: "Conversations",
-    lead: "Les conversations dont vous êtes participant. Les autres se lisent depuis leur mise en relation, avec un motif.",
+    lead: "Les conversations dont vous êtes participant, échanges directs avec INFLUXX compris. Les autres se lisent depuis leur mise en relation ou la fiche du compte, avec un motif.",
     listLabel: "Vos conversations",
     loading: "Chargement des conversations",
     failed: "Les conversations n’ont pas pu être chargées.",
     retry: "Réessayer",
     empty: {
       title: "Aucune conversation ici",
-      body: "Une conversation s’ouvre quand une mise en relation est acceptée par les deux parties.",
+      body: "Une conversation s’ouvre quand une mise en relation est acceptée par les deux parties, ou quand un membre écrit à INFLUXX.",
     },
     noResult: {
       title: (term: string) => `Aucune conversation pour « ${term} »`,
@@ -6957,8 +6991,8 @@ export const messages = {
     },
     search: {
       label: "Rechercher une conversation",
-      placeholder: "Marque, créateur, campagne, référence",
-      hint: "La recherche porte sur la marque, le créateur, la campagne et la référence, jamais sur le texte des messages.",
+      placeholder: "Marque, créateur, campagne, référence, objet",
+      hint: "La recherche porte sur la marque, le créateur, la campagne, la référence et l’objet d’un échange direct, jamais sur le texte des messages.",
       plainOnly:
         "La recherche accepte les lettres sans accent, les chiffres, le tiret et le tiret bas, sans espace : rien n’a été cherché.",
     },
@@ -6997,6 +7031,12 @@ export const messages = {
         unknown: "un participant",
         agent: (name: string) => `${name} (INFLUXX)`,
         agentUnnamed: "INFLUXX",
+      },
+      direct: {
+        badge: "Échange direct",
+        unknownMember: "Membre inconnu",
+        noSubject: "Sans objet",
+        dormant: "À clore : aucun message depuis longtemps",
       },
       unreadLabel: "Messages non lus par espace",
       unread: (space: string, count: number) =>
@@ -7095,6 +7135,79 @@ export const messages = {
         ? `${count} à classer`
         : `${count} à classer, dont ${despite} envoyée${despite > 1 ? "s" : ""} malgré l’avertissement`,
     classified: (outcome: string) => `Classée « ${outcome} ».`,
+  },
+  /** L4J-09 (12 RG147 to RG152; 15 file 16): the queue « Messages sans commercial » and its take. No release at the MVP. */
+  directQueue: {
+    lead: "Les échanges directs des membres avec INFLUXX que personne n’a pris en charge, ou dont le commercial a quitté l’équipe, du plus ancien au plus récent. Prendre en charge un échange vous en donne la responsabilité : il s’ouvre dans le fil du membre. Le texte du message se lit dans le fil, jamais ici.",
+    tableLabel: "Échanges directs à prendre en charge",
+    roles: { advertiser: "Marque", creator: "Créateur" },
+    noSubject: "Sans objet",
+    since: (when: string) => `Depuis le ${when}`,
+    claim: {
+      none: "Aucun délai de prise",
+      before: (when: string) => `À prendre avant le ${when}`,
+      late: (when: string) => `Délai de prise dépassé depuis le ${when}`,
+    },
+    state: {
+      neverTaken: "Jamais pris en charge",
+      ownerLeft: "Le commercial précédent a quitté l’échange",
+      awaiting: "Le membre attend une réponse",
+      dormant: "Aucun message depuis longtemps : à clore",
+    },
+    policy: (words: string) => `Délai de prise visé : ${words}`,
+    summary: {
+      pending: (count: number) =>
+        count === 0
+          ? "Aucun échange à prendre"
+          : count === 1
+            ? "1 échange à prendre"
+            : `${count} échanges à prendre`,
+      oldest: (words: string) => `Plus ancien : ${words}`,
+      awaiting: (count: number) =>
+        count === 1
+          ? "1 membre attend une réponse"
+          : `${count} membres attendent une réponse`,
+      neverClaimed: (count: number) => `${count} jamais pris en charge`,
+      dormant: (count: number) => `${count} à clore`,
+    },
+    columns: {
+      member: "Membre",
+      subject: "Objet",
+      wait: "Attente",
+      claim: "Prise en charge",
+      state: "État",
+      take: "Action",
+    },
+    memberLink: (role: string) => `Ouvrir la fiche du compte (${role})`,
+    take: {
+      button: "Prendre en charge",
+      buttonOf: (subject: string) =>
+        `Prendre en charge l’échange « ${subject} »`,
+      taken: "L’échange est à vous. Il s’ouvre dans son fil.",
+      issues: {
+        already_taken:
+          "Un autre commercial vient de prendre cet échange en charge. La file est relue.",
+        entry_closed:
+          "Cet échange est clos : il n’est plus à prendre. La file est relue.",
+        account_not_active:
+          "Le compte du membre n’est plus actif : l’échange ne peut pas être pris en charge.",
+        direct_exchange_open:
+          "Un autre échange direct de ce membre est déjà ouvert.",
+        direct_exchange_retry:
+          "L’échange n’a pas pu être pris en charge à cet instant. Réessayez.",
+      } as Readonly<Record<string, string>>,
+      rate: "Trop de demandes en peu de temps. Réessayez dans un instant.",
+      forbidden:
+        "Vous n’avez pas le droit de prendre en charge un échange direct.",
+      gone: "Cet échange n’existe plus ou n’est plus à prendre. La file est relue.",
+      failed: "L’échange n’a pas été pris en charge. Rien n’a été modifié.",
+    },
+    loading: "Chargement des échanges directs",
+    failed: "Les échanges directs n’ont pas pu être chargés.",
+    rateLimited: "Trop de demandes en peu de temps. Réessayez dans un instant.",
+    empty: "Aucun échange direct à prendre en charge.",
+    emptyHint:
+      "Un message écrit à INFLUXX par un membre apparaît ici tant qu’aucun commercial ne l’a pris.",
   },
   eventAlertsScreen: {
     lead: "Les alertes d’événement qui vous reviennent : coordonnées détectées (AL9), signalements (AL11), blocages posés dans un fil (AL75) et ruptures de la chaîne d’audit (AL36). Une alerte se classe avec un motif typé ; le commentaire est obligatoire pour « Autre ». Aucune ne part vers Brevo ni Apollo.",
@@ -7196,6 +7309,10 @@ export const messages = {
       owner: (name: string) => `INFLUXX ${name}`,
       you: " (vous)",
       followedBy: (names: string) => `Suivi par : ${names}`,
+      /** A direct exchange with INFLUXX (L4J-09): its subject, then its member, never a reference nor a second party. */
+      directTitle: (subject: string) => `${subject} · Échange direct`,
+      directNoSubject: "Échange direct",
+      directParties: (member: string) => `${member} · Hors campagne`,
     },
     logged: (name: string, date: string) =>
       `Lecture enregistrée : ${name}, motif « suivi de l’affaire », ${date}.`,
@@ -7272,6 +7389,10 @@ export const messages = {
       creator: "Créateur",
       campaign: "Campagne",
       noCampaign: "Hors campagne",
+      member: "Membre",
+      subject: "Objet",
+      kind: "Nature",
+      directKind: "Échange direct avec INFLUXX",
       state: "État",
       openedAt: "Ouverte le",
       lastActivity: "Dernière activité",
@@ -7368,6 +7489,15 @@ export const messages = {
       addAgent:
         "Les deux parties verront un message système nommant l’agent ajouté. On n’ajoute jamais un interlocuteur en silence.",
     },
+    /** A direct exchange with INFLUXX (L4J-09): its member alone reads it, and it has no pause (12 RG151). */
+    directConsequences: {
+      close:
+        "Plus personne n’écrit, le membre compris : il lit un message système, jamais votre commentaire. L’échange peut se rouvrir tant que le membre n’en a pas ouvert un autre ; il est archivé de lui-même après 90 jours.",
+      reopen:
+        "L’échange redevient actif et le membre lit un message système. Il ne se rouvre pas si le membre en a ouvert un autre entre-temps.",
+      addAgent:
+        "Le membre verra un message système nommant l’agent ajouté. On n’ajoute jamais un interlocuteur en silence.",
+    },
     legends: {
       pause: "Motif de la pause",
       close: "Motif de la clôture",
@@ -7391,6 +7521,7 @@ export const messages = {
         desaccord_budget: "Désaccord commercial",
         hors_sujet: "Hors sujet",
         ouverture_erronee: "Ouverture erronée",
+        demande_traitee: "Demande traitée",
         signalement_fonde: "Signalement fondé",
         autre: "Autre — commentaire obligatoire",
       },

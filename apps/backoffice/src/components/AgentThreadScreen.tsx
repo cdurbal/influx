@@ -47,6 +47,7 @@ import {
   isSpace,
   lastMessageAtOf,
   openingSpaceOf,
+  spacesOf,
   stateToneOf,
   tabsOf,
   type MessageChannel,
@@ -343,7 +344,13 @@ function ThreadSpaces({
   }
   const activity = load.value;
   // The thread opens on the space that has news, once; after that the agent's own choice stands.
-  const space = opened ?? openingSpaceOf(activity);
+  // A direct exchange has one space, its member's aparté: the address or the news never names another (RG150).
+  const spaces = spacesOf(frame);
+  const wanted = opened ?? openingSpaceOf(activity);
+  const space =
+    frame.kind === "direct" && !spaces.includes(wanted)
+      ? (spaces[0] ?? wanted)
+      : wanted;
   if (opened === null) {
     setOpened(space);
   }
@@ -354,16 +361,18 @@ function ThreadSpaces({
         kind="tabs"
         label={t.tabsLabel}
         value={space}
-        options={tabsOf(activity, draftFlagsOf(memory.drafts)).map((tab) => ({
-          ...tab,
-          controls: panelId,
-          icon: tab.isPrivate ? (
-            <LockIcon
-              aria-hidden="true"
-              className="size-(--size-icon-sm) shrink-0"
-            />
-          ) : undefined,
-        }))}
+        options={tabsOf(activity, draftFlagsOf(memory.drafts), spaces).map(
+          (tab) => ({
+            ...tab,
+            controls: panelId,
+            icon: tab.isPrivate ? (
+              <LockIcon
+                aria-hidden="true"
+                className="size-(--size-icon-sm) shrink-0"
+              />
+            ) : undefined,
+          }),
+        )}
         onChange={(value) => {
           if (isSpace(value)) {
             if (value !== space) {

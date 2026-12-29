@@ -444,6 +444,7 @@ export const BACKOFFICE_PAGE_MODELS: readonly string[] = [
   "/files/signalements/:id",
   "/files/documents",
   "/files/documents/:id",
+  "/files/messages-sans-commercial",
   "/inscrits",
   "/inscrits/:id",
   "/inscrits/campagnes/:id",

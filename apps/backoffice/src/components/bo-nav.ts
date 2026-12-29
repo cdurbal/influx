@@ -38,6 +38,7 @@ export type SectionKey =
   | "reportsQueue"
   | "documentsQueue"
   | "detectionsQueue"
+  | "directQueue"
   | "eventAlerts"
   | "agentConversations"
   | "readingLog"
@@ -168,6 +169,13 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
       {
         key: "detectionsQueue",
         href: "/files/detections",
+        adminOnly: false,
+        group: "matching",
+      },
+      // the direct exchanges of the members that no commercial owns (12 RG147 to RG152; l4j/modele.md §2; L4J-09)
+      {
+        key: "directQueue",
+        href: "/files/messages-sans-commercial",
         adminOnly: false,
         group: "matching",
       },

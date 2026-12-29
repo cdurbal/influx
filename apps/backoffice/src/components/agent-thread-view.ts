@@ -14,7 +14,11 @@ import {
   type MessageChannel,
 } from "@influx/contracts/conversations";
 import { messages } from "@/messages/fr";
-import { AGENT_SPACES, spaceToOpen } from "./agent-conversations-view";
+import {
+  AGENT_SPACES,
+  memberSpaceOf,
+  spaceToOpen,
+} from "./agent-conversations-view";
 import { plainText } from "./team-selection-view";
 import type { StatusTone } from "./ui/status-badge-classes";
 import { formatDate, formatTime } from "./view-model";
@@ -110,9 +114,11 @@ export function tabsOf(
   activity: AgentConversationActivityResponse,
   /** The spaces where a text is held: their tab says so (20 §7.2), the others are unchanged. */
   drafts?: Readonly<Record<MessageChannel, boolean>>,
+  /** The spaces the thread has: all three, or the one of the member of a direct exchange (RG150). */
+  spaces: readonly MessageChannel[] = AGENT_SPACES,
 ): TabOption[] {
   const unread = unreadOf(activity);
-  return AGENT_SPACES.map((space) => {
+  return spaces.map((space) => {
     const count = unread[space] ?? 0;
     const label =
       drafts?.[space] === true
@@ -539,10 +545,49 @@ export function loggedWords(
 /** One fact of the column of context. */
 export type ContextFact = { label: string; value: string };
 
+/** The spaces of a thread: the three of an introduction, the aparté of the member alone for a direct exchange (RG150). */
+export function spacesOf(
+  frame: Pick<AgentConversationFrame, "kind" | "brandName" | "creatorAlias">,
+): readonly MessageChannel[] {
+  return frame.kind === "direct" ? [memberSpaceOf(frame)] : AGENT_SPACES;
+}
+
+/** The member of a direct exchange: the brand or the creator the frame names, as words. */
+function directMemberOf(
+  frame: Pick<AgentConversationFrame, "brandName" | "creatorAlias">,
+): string {
+  return (
+    wordsOrNull(frame.brandName) ??
+    wordsOrNull(frame.creatorAlias) ??
+    messages.agentConversations.row.direct.unknownMember
+  );
+}
+
 /** The context column: reference, brand, creator, campaign, state, dates; never an amount nor a rate (D78). */
 export function contextOf(frame: AgentConversationFrame): ContextFact[] {
   const { brand, creator } = partiesOf(frame);
   const c = t.context;
+  if (frame.kind === "direct") {
+    const subject = wordsOrNull(frame.subject);
+    return [
+      { label: c.kind, value: c.directKind },
+      { label: c.member, value: directMemberOf(frame) },
+      ...(subject === null ? [] : [{ label: c.subject, value: subject }]),
+      { label: c.campaign, value: c.noCampaign },
+      {
+        label: c.state,
+        value: messages.agentConversations.row.states[frame.state],
+      },
+      {
+        label: c.openedAt,
+        value: `${formatDate(frame.openedAt)} ${formatTime(frame.openedAt)}`,
+      },
+      {
+        label: c.lastActivity,
+        value: `${formatDate(frame.lastActivityAt)} ${formatTime(frame.lastActivityAt)}`,
+      },
+    ];
+  }
   const campaignTitle = wordsOrNull(frame.campaignTitle);
   const campaignReference = wordsOrNull(frame.campaignReference);
   const campaign =
@@ -606,6 +651,18 @@ export function headerOf(frame: AgentConversationFrame): {
   const { brand, creator } = partiesOf(frame);
   const reference = wordsOrNull(frame.reference);
   const names = agentNamesOf(frame);
+  if (frame.kind === "direct") {
+    const subject = wordsOrNull(frame.subject);
+    return {
+      title:
+        subject === null
+          ? t.header.directNoSubject
+          : t.header.directTitle(subject),
+      parties: t.header.directParties(directMemberOf(frame)),
+      followedBy:
+        names.length === 0 ? null : t.header.followedBy(names.join(", ")),
+    };
+  }
   return {
     title:
       reference === null ? t.header.noReference : t.header.title(reference),

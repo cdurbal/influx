@@ -179,6 +179,7 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
     ["/reglages/sources-registre", "admin", "registrySources"],
     ["/sante-technique", "admin", "health"],
     ["/files/detections", "queues", "detectionsQueue"],
+    ["/files/messages-sans-commercial", "queues", "directQueue"],
     ["/alertes", "alerts", "eventAlerts"],
   ];
 
@@ -241,6 +242,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "reportsQueue",
       "documentsQueue",
       "detectionsQueue",
+      "directQueue",
       "syncFailures",
       "dualControl",
     ]);
@@ -259,6 +261,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/signalements",
       "/files/documents",
       "/files/detections",
+      "/files/messages-sans-commercial",
       "/files/echecs-synchronisation",
       "/double-validation",
     ]);
@@ -330,6 +333,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "reportsQueue",
       "documentsQueue",
       "detectionsQueue",
+      "directQueue",
       "syncFailures",
       "agentConversations",
       "readingLog",
@@ -469,7 +473,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
-      ["matching", 4],
+      ["matching", 5],
       ["operations", 1],
       ["controls", 1],
     ]);
@@ -504,13 +508,14 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     const queues = navItemsOf("admin").find((item) => item.key === "queues");
     expect(Object.keys(figures.sections).sort()).toEqual(
       (queues?.sections.map((section) => section.key) ?? [])
-        // the overview serves no figure for queues 10 and 11 nor for the detections: the screens count their own rows
+        // the overview serves no figure for queues 10, 11 and 16 nor for the detections: the screens count their own rows
         // (L4H-09, L4H-10); queue 11 is read beside the overview and given to the rail (L4I-06, tested below)
         .filter(
           (key) =>
             key !== "reportsQueue" &&
             key !== "documentsQueue" &&
-            key !== "detectionsQueue",
+            key !== "detectionsQueue" &&
+            key !== "directQueue",
         )
         .sort(),
     );

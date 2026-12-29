@@ -68,6 +68,7 @@ export function ThreadGestures({
   const kinds = gesturesOf(frame.state, {
     role: me.role,
     isParticipant: frame.isParticipant,
+    threadKind: frame.kind,
   });
   const [open, setOpen] = useState<GestureKind | null>(null);
   if (kinds.length === 0) {
@@ -219,7 +220,9 @@ function GesturePanel({
         data-thread-gesture-panel={kind}
       >
         <h3 className={GESTURE_TITLE_CLASSES}>{t.titles[kind]}</h3>
-        <p className={GESTURE_CONSEQUENCE_CLASSES}>{consequenceOf(kind)}</p>
+        <p className={GESTURE_CONSEQUENCE_CLASSES}>
+          {consequenceOf(kind, frame.kind)}
+        </p>
         {refusal === null ? null : <ErrorNotice>{refusal}</ErrorNotice>}
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -301,8 +304,8 @@ function GesturePanel({
           busy: t.confirmBusy,
         }}
         title={t.titles[kind]}
-        lead={consequenceOf(kind)}
-        options={reasonOptionsOf(kind)}
+        lead={consequenceOf(kind, frame.kind)}
+        options={reasonOptionsOf(kind, frame.kind)}
         value={draft.reason}
         onPick={(code) => {
           setProblem(null);

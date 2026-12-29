@@ -47,6 +47,7 @@ import {
 } from "./AccountCreatorBlocks";
 import { aliasLineOf, creatorTitleOf } from "./account-creator-view";
 import { anonymousProfileHref } from "./account-anonymous-view";
+import { AccountDirectExchange } from "./AccountDirectExchange";
 import { AccountRareGestures } from "./AccountRareGestures";
 import { AccountPropertiesGroup, AccountSyncGroup } from "./AccountSide";
 import { AccountTodo } from "./AccountTodo";
@@ -80,6 +81,7 @@ export function AccountScreen({ id }: { id: string }) {
   const [now] = useState(() => new Date());
   const [panel, setPanel] = useState<BadgePanel>(null);
   const [draftOpen, setDraftOpen] = useState(false);
+  const [writeOpen, setWriteOpen] = useState(false);
   const [created, setCreated] = useState<CreatedDraft | null>(null);
   /** The button that opened the panel under the badges, and that of the section that opens the draft. */
   const panelOpener = useRef<HTMLElement | null>(null);
@@ -149,6 +151,8 @@ export function AccountScreen({ id }: { id: string }) {
     !readOnly &&
     hasOpeningTarget(read.openings?.kind === "ok" ? read.openings.data : null);
   const drafting = brand && !readOnly;
+  // « Écrire à ce membre »: any member account that is not read-only; the base refuses an account that is not active
+  const writing = !readOnly;
   const publicPage = brand && detail.brand?.publicView != null;
   const anonymousProfile = !brand && detail.creator?.anonymousView != null;
 
@@ -217,7 +221,11 @@ export function AccountScreen({ id }: { id: string }) {
             </>
           ),
           actions:
-            launchable || drafting || publicPage || anonymousProfile ? (
+            launchable ||
+            drafting ||
+            writing ||
+            publicPage ||
+            anonymousProfile ? (
               <>
                 {launchable ? (
                   <Button
@@ -241,6 +249,17 @@ export function AccountScreen({ id }: { id: string }) {
                     onClick={toggleDraft}
                   >
                     {t.draft.open}
+                  </Button>
+                ) : null}
+                {writing ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    aria-expanded={writeOpen}
+                    data-account-write=""
+                    onClick={() => setWriteOpen(!writeOpen)}
+                  >
+                    {messages.accountDirect.open}
                   </Button>
                 ) : null}
                 {publicPage ? (
@@ -285,6 +304,13 @@ export function AccountScreen({ id }: { id: string }) {
                 {notice.text}
               </Notice>
             )}
+            {writing && writeOpen ? (
+              <AccountDirectExchange
+                accountId={account.id}
+                role={account.role}
+                onCancel={() => setWriteOpen(false)}
+              />
+            ) : null}
             <AccountTodo entries={entries} toRenew={toRenew} now={now} />
             {brand ? (
               <>

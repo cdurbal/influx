@@ -3,7 +3,9 @@
 // list of reasons of each (data in base, words here), what is missing before it leaves, and the sentence of a refusal.
 // The base alone judges: this file only keeps the choice, says the consequence before the gesture, and names the refusal.
 // « Autre » asks a comment. System and direct reasons (blocage entre parties, compte supprimé, compte suspendu, demande
-// traitée) are never offered: they belong to the events that write them. No amount, no rate (D48, D78).
+// traitée) are never offered on an introduction: they belong to the events that write them. A direct exchange with
+// INFLUXX (L4J-09; 12 RG151) has no pause and closes with « Demande traitée », the one reason the base reserves to it;
+// its other gestures say that the member alone reads. No amount, no rate (D48, D78).
 import { ACCESS_COMMENT_MAX_LENGTH } from "@influx/contracts/backoffice-conversations";
 import type { InternalRole } from "@influx/contracts/backoffice-auth";
 import type { RelayResult } from "@influx/web-platform/relay-client";
@@ -57,6 +59,22 @@ export const GESTURE_REASONS = {
   ],
 } as const satisfies Record<ReasonGesture, readonly string[]>;
 
+/**
+ * The reasons of a closure of a direct exchange (12 RG151): « Demande traitée » first, then the ones of an introduction
+ * that mean something without a second party. The affair, the refusals and the budget are about a deal: not offered.
+ * The base judges what is allowed (reason_not_allowed).
+ */
+export const DIRECT_CLOSE_REASONS = [
+  "demande_traitee",
+  "sans_reponse",
+  "hors_sujet",
+  "ouverture_erronee",
+  "signalement_fonde",
+  "autre",
+] as const;
+
+export type ThreadKind = "introduction" | "direct";
+
 /** The reason that asks a comment. */
 export const COMMENT_REASON = "autre";
 
@@ -67,9 +85,14 @@ export function asksReason(kind: GestureKind): kind is ReasonGesture {
 /** The reasons of a gesture, with their words, in the order of the list. */
 export function reasonOptionsOf(
   kind: ReasonGesture,
+  threadKind: ThreadKind = "introduction",
 ): { code: string; label: string }[] {
   const labels: Readonly<Record<string, string>> = t.reasons[kind];
-  return GESTURE_REASONS[kind].map((code) => ({
+  const codes: readonly string[] =
+    kind === "close" && threadKind === "direct"
+      ? DIRECT_CLOSE_REASONS
+      : GESTURE_REASONS[kind];
+  return codes.map((code) => ({
     code,
     label: labels[code] ?? code,
   }));
@@ -82,7 +105,12 @@ export function reasonOptionsOf(
  */
 export function gesturesOf(
   state: ConversationState,
-  who: { role: InternalRole; isParticipant: boolean },
+  who: {
+    role: InternalRole;
+    isParticipant: boolean;
+    /** A direct exchange has no pause (RG151). */
+    threadKind?: ThreadKind;
+  },
 ): GestureKind[] {
   if (state === "archived") {
     return [];
@@ -91,17 +119,30 @@ export function gesturesOf(
   if (!who.isParticipant && !admin) {
     return [];
   }
+  const direct = who.threadKind === "direct";
   const lifecycle: GestureKind[] =
     state === "paused"
       ? ["resume", "close"]
       : state === "closed"
         ? ["reopen", "archive"]
-        : ["pause", "close"];
+        : direct
+          ? ["close"]
+          : ["pause", "close"];
   return admin ? [...lifecycle, "addAgent"] : lifecycle;
 }
 
 /** What a gesture will do, said before it is made. */
-export function consequenceOf(kind: GestureKind): string {
+export function consequenceOf(
+  kind: GestureKind,
+  threadKind: ThreadKind = "introduction",
+): string {
+  if (threadKind === "direct") {
+    const own: Readonly<Record<string, string>> = t.directConsequences;
+    const words = own[kind];
+    if (words !== undefined) {
+      return words;
+    }
+  }
   return t.consequences[kind];
 }
 
