@@ -1,0 +1,19 @@
+# Exécution du jalon L4K
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | P13 (veto expert-cybersecurite), RG7 en base, Q12, accueils et cloche, RG54 |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | Vues téléphone D58 (file 8, conversation), RUCS-4, accueils et cloche ; additif 17b §1.7 |
+| F | F.md | fondateur | — | — | — | à faire | Questions de A §7 et de B ; ignoré si aucune |
+| 01 | 01.md | commit | opus | high | expert-database | à faire | I-4 ; instantané servi inchangé pendant l'examen (CA6) |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | e-mail Q12 sans champ interne (D78) |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | aucune identité avant révélation (D45), aucun texte de message |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | opus | high | expert-database | à faire | I-4 si une porte change ; recherche de la même marque seulement |
+| 07 | 07.md | commit | opus | high | dev-react-node | à faire | ignoré si modele §1 dit « aucun code » |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | aucun chemin de lecture sans journal (T5.1) |
+| 10 | 10.md | commit | sonnet | high | testeur | à faire | budget e2e 20 s |
+| U | U.md | ux | sonnet | high | expert-ux | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | dernier jalon du Lot 4 : archivage du plan |
