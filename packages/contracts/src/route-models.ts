@@ -256,6 +256,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/me/safety-reasons",
   "/v1/me/supervision-notice",
   "/v1/me/supervision-notice/acknowledgement",
+  "/v1/me/attention",
   "/v1/me/counters",
   "/v1/me/creator-profile",
   "/v1/me/creator-profile/networks",

@@ -447,6 +447,37 @@ export async function listOwnCampaigns(
   }));
 }
 
+export type OwnRefusalCounts = {
+  campaignsRejected: number;
+  revisionsRejected: number;
+};
+
+/**
+ * What a brand has to correct (L4K 04, l4k/modele.md §4), counted under its own rights (the columns and policies
+ * of the brand, 0307, 0452): the campaigns `rejected`, and the published or paused ones whose last entry of queue 7
+ * is a revision INFLUXX refused, nothing sent since (a revision sent again is a newer, open entry). Numbers only.
+ */
+export async function countOwnRefusals(
+  tx: Transaction,
+): Promise<OwnRefusalCounts> {
+  const rows = await tx.execute<{ rejected: number; revisions: number }>(sql`
+    select count(*) filter (where c.status = 'rejected')::int as rejected,
+           count(*) filter (where c.status in ('published', 'paused')
+                              and last.kind = 'revision' and last.state = 'rejected')::int as revisions
+      from campaigns.campaigns c
+      left join lateral (select e.kind, e.state
+                           from campaigns.campaign_review_entries e
+                          where e.campaign_id = c.id
+                          order by e.created_at desc, e.id desc
+                          limit 1) last on true
+     where c.advertiser_account_id = (select influx.current_account_id())`);
+  const row = rows[0];
+  return {
+    campaignsRejected: Number(row?.rejected ?? 0),
+    revisionsRejected: Number(row?.revisions ?? 0),
+  };
+}
+
 /** The codes of the closed lists the form draws from, the active ones (retired ones never offered). */
 export type ActiveCampaignReferences = {
   campaignTypes: string[];

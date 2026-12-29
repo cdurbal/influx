@@ -228,6 +228,39 @@ export async function readMyDirectExchange(
   return directExchangeResponseSchema.parse({ conversationId: null });
 }
 
+/** The pages the count of unread threads reads at most (30 a page): far beyond any real list. */
+const UNREAD_COUNT_PAGES = 20;
+
+/**
+ * How many threads of the member hold an unread message, in either of its two channels (L4K 04, l4k/modele.md §4):
+ * the door's own unread counts of the list, read page by page and never recounted. Only a number leaves: no text,
+ * no name, no identifier of a thread.
+ */
+export async function countUnreadConversations(
+  tx: Transaction,
+): Promise<number> {
+  let before: { activityAt: string; conversationId: string } | null = null;
+  let unread = 0;
+  for (let page = 0; page < UNREAD_COUNT_PAGES; page += 1) {
+    const rows = await callListMyConversations(tx, before);
+    for (const row of rows) {
+      const parsed = summaryRowSchema.parse(row);
+      if (parsed.unread_common + parsed.unread_private > 0) {
+        unread += 1;
+      }
+    }
+    const last = rows[rows.length - 1];
+    if (last === undefined || rows.length < CONVERSATION_PAGE_SIZE) {
+      break;
+    }
+    before = {
+      activityAt: last.last_activity_at,
+      conversationId: last.conversation_id,
+    };
+  }
+  return unread;
+}
+
 /** POST /v1/me/conversations/direct: the exchange born (created) or returned as it stands (nothing written). */
 export async function openMyDirectExchange(
   tx: Transaction,

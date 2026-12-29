@@ -44,6 +44,7 @@ import { registerIdentifiedSearchRoutes } from "./domains/search/identified-sear
 import { registerCreatorSearchProfileRoutes } from "./domains/search/creator-search-profile/routes.ts";
 import { registerSelectionRequestRoutes } from "./domains/search/selection-requests/routes.ts";
 import { registerConversationRoutes } from "./domains/conversations/member-routes.ts";
+import { registerAttentionRoutes } from "./domains/introductions/attention.ts";
 import { registerInvitationRoutes } from "./domains/introductions/invitation-routes.ts";
 import { registerIntroductionRoutes } from "./domains/introductions/routes.ts";
 import { registerShortlistRoutes } from "./domains/search/shortlists/routes.ts";
@@ -693,6 +694,13 @@ export function buildServer(
   // and the reads of their own (docs/mvp/13, 11; jalon L4B commit 03), through the doors of the schema
   // matching (0407, 0418, 0419): a queue entry and nothing else, nothing to the other party.
   registerIntroductionRoutes(app, {
+    database,
+    now: options.identity?.now ?? (() => new Date()),
+  });
+
+  // What awaits an answer from a member, for the homes and the bell (docs/mvp/17 M1, C1, §6.5; jalon L4K line 04):
+  // one source, counts only, read under the rights of the caller.
+  registerAttentionRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
   });

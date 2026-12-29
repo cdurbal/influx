@@ -54,7 +54,9 @@ import { ApiError, RequestValidationError } from "../../platform/errors.ts";
 import {
   CAMPAIGN_LISTS,
   insertDraftCampaign,
+  countOwnRefusals,
   listOwnCampaigns,
+  type OwnRefusalCounts,
   passOwnCampaign,
   readActiveCampaignReferences,
   readOwnCampaign,
@@ -912,4 +914,11 @@ export async function passCampaign(
     await readActiveCampaignReferences(tx),
   );
   return { ...view, changed: outcome.changed };
+}
+
+/** What a brand has to correct, as two counts (L4K 04, l4k/modele.md §4): the refused campaigns and the refused revisions. */
+export async function readOwnRefusalCounts(
+  tx: Transaction,
+): Promise<OwnRefusalCounts> {
+  return countOwnRefusals(tx);
 }

@@ -119,6 +119,9 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "PATCH /v1/me/campaigns/:id": 120,
   "POST /v1/me/campaigns/:id/submit": 30,
   "POST /v1/bo/campaigns/:id/corrections": 30,
+  // L4K 04 (l4k/modele.md §4; 18 T15): what awaits an answer, read at each navigation and return of the focus by the
+  // homes and the bell, never polled; the bound of the account is the route's own (60 a minute)
+  "GET /v1/me/attention": 120,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

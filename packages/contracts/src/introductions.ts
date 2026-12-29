@@ -543,3 +543,30 @@ export const declineBodySchema = z.strictObject({
 });
 export type DeclineBody = z.input<typeof declineBodySchema>;
 export type DeclinePayload = z.output<typeof declineBodySchema>;
+
+// L4K line 04: what awaits an answer, one source for the homes and the bell (l4k/modele.md §4; 17 M1, C1, §6.5).
+/**
+ * The kinds of element that wait for a gesture of the account, and nothing else: no message text (12 RG90, RG155), no
+ * alias nor name (D45), no amount, no view counter (06 RG77), nothing that waits for INFLUXX.
+ */
+export const ATTENTION_KINDS = [
+  "introductions_to_accept",
+  "unread_conversations",
+  "campaigns_rejected",
+  "revisions_rejected",
+] as const;
+export type AttentionKind = (typeof ATTENTION_KINDS)[number];
+
+/** One kind and how many elements of it wait; a kind with none is absent. */
+export const attentionItemSchema = z.strictObject({
+  kind: z.enum(ATTENTION_KINDS),
+  count: z.number().int().min(1),
+});
+export type AttentionItem = z.infer<typeof attentionItemSchema>;
+
+/** GET /v1/me/attention, 200: the items in the order of the kinds, zeros omitted, and their total (the bell's count). */
+export const attentionResponseSchema = z.strictObject({
+  items: z.array(attentionItemSchema),
+  total: z.number().int().min(0),
+});
+export type AttentionResponse = z.infer<typeof attentionResponseSchema>;

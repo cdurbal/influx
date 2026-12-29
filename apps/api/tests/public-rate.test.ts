@@ -101,6 +101,8 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/introductions",
   "GET /v1/me/introductions/:id",
   "POST /v1/me/introductions/:id/withdraw",
+  // L4K 04: what awaits an answer, for the homes and the bell
+  "GET /v1/me/attention",
   // L4B 04: the counters, the application draft, the eligibility and the state of a pair
   "GET /v1/me/counters",
   "GET /v1/me/application-drafts/:campaignId",

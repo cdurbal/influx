@@ -167,6 +167,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/l4k-campaign-correction.test.ts",
     // L4K 02: a new file (the routes through the server, committed accounts, 11 cases, about 4 s locally)
     "db-tests/l4k-campaign-correction-routes.test.ts",
+    // L4K 04: a new file (the route through the server, committed accounts, 11 cases, about 4 s locally)
+    "db-tests/l4k-awaiting-routes.test.ts",
     "db-tests/conversation-supervision-routes.test.ts",
     "db-tests/ops-schema.test.ts",
     // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure

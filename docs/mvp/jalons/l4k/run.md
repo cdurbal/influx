@@ -7,7 +7,7 @@
 | 01 | 01.md | commit | opus | high | expert-database | fait | published/paused campaign corrected under RG7: a revalidation opens a revision, snapshot served unchanged until published; immediate fields at once, no entry |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | Published/paused correction routes serve the regime; Q12 e-mail reference+day only; T14 single 404, T15 rates, T16 no amount/rate key |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Regime announced before sending; published version stays; C8 campaignRevisedOn line; bo Corriger un champ on published/paused; no amount |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | aucune identité avant révélation (D45), aucun texte de message |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | GET /v1/me/attention: counts per kind only, own account, no door; revisedOn not served |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | opus | high | expert-database | à faire | I-4 si une porte change ; recherche de la même marque seulement |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | ignoré si modele §1 dit « aucun code » |
