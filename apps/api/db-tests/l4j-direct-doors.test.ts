@@ -624,7 +624,7 @@ describe("L4J-T2 the member's doors serve his direct exchange in his aparté (04
 // the agent's side --------------------------------------------------------------------------------
 
 describe("L4J-T2 the agent's doors serve the direct exchange (0449)", () => {
-  it("L4J-T2 lists the direct exchange of a participant agent: its member, its subject, never a text; the search finds the subject; another agent does not list it", async () => {
+  it("L4J-T2 lists the direct exchange of a participant agent: its member, its subject, never a text; the search finds the subject, a word of the message alone finds nothing (CA87); another agent does not list it", async () => {
     const outcome = await scenario(async (tx) => {
       const d = await openDirect(tx);
       await memberSend(tx, d, aparte(d));
@@ -639,6 +639,8 @@ describe("L4J-T2 the agent's doors serve the direct exchange (0449)", () => {
         bySubject: mine(
           rowsOf(await asInternal(tx, AGENT_LIST, [d.subject.toUpperCase()])),
         ).length,
+        byBody: mine(rowsOf(await asInternal(tx, AGENT_LIST, ["bonjour"])))
+          .length,
         byOther: mine(
           rowsOf(await asInternal(tx, AGENT_LIST, ["zz-nothing-zz"])),
         ).length,
@@ -670,6 +672,8 @@ describe("L4J-T2 the agent's doors serve the direct exchange (0449)", () => {
     ).toEqual([]);
     expect(JSON.stringify(row)).not.toContain("Bonjour");
     expect(outcome.bySubject).toBe(1);
+    expect(outcome.subject.toLowerCase()).not.toContain("bonjour");
+    expect(outcome.byBody).toBe(0);
     expect(outcome.byOther).toBe(0);
     expect(outcome.agentB).toBe(0);
   });
