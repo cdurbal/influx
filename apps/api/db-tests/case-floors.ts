@@ -279,7 +279,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
   "db-tests/social-youtube-connector.test.ts": 21,
   // SAD-07 (SAD-T6): consent opt-in, instant revocation, zero leak, export and erasure
-  "db-tests/social-consents-and-privacy.test.ts": 18,
+  // SAD fix-1: +1, the withdrawal and the sync behind the lock of the line (SADS-3, 0459)
+  "db-tests/social-consents-and-privacy.test.ts": 19,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   // L4E-02 (L4E-T5): the closure by a proposal batch of the caller, A4
   "db-tests/team-selection-queue.test.ts": 18,
@@ -339,7 +340,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t8-mfa-throttle-journal.test.ts": 30,
   "db-tests/t8-new-browser-signal.test.ts": 8,
   // SAD-04: +4, 0458 the social data in the export and the erasure (SAD-T3)
-  "db-tests/t8-privacy-execution.test.ts": 132,
+  // SAD fix-1: +1, the official badge findings erased with the account (SADS-1, 0459)
+  "db-tests/t8-privacy-execution.test.ts": 133,
   "db-tests/t8-reauth-email-change.test.ts": 33,
   "db-tests/t8-request-code.test.ts": 12,
   "db-tests/t8-session-writes.test.ts": 43,

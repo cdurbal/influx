@@ -12,6 +12,7 @@ import type {
   OAuthStartResponse,
 } from "@influx/contracts/social";
 import {
+  connectAsLocalSuperuser,
   inRolledBackTransaction,
   localRoleUrl,
   shareLineAudience,
@@ -72,8 +73,10 @@ import {
   actAs,
   actAsInternal,
   actAsMember,
+  backendPid,
   bindRequestSession,
   localSuperuser,
+  lockWaitersBehind,
   testDataSet,
 } from "./support.ts";
 
@@ -98,6 +101,11 @@ let brand: Member;
 let providerWasEnabled = false;
 
 const creators: Member[] = [];
+/** SAD fix-1 (SADS-3): a withdrawal and a sync, each committing on its own connection. */
+const racers = [
+  connectAsLocalSuperuser({ max: 1 }),
+  connectAsLocalSuperuser({ max: 1 }),
+] as const;
 const touchedBucketKeys = new Set<string>();
 
 function localConnection(role: LoginRole) {
@@ -696,6 +704,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
+  await Promise.all(racers.map((sql) => sql.end({ timeout: 1 })));
   await closeSearch(fx);
   await migration`
     update social.providers set is_enabled = ${providerWasEnabled} where network_code = 'youtube'`;
@@ -1267,11 +1276,10 @@ describe("SAD-T6 demographic display consents, instant revocation and GDPR (soci
       const intro = await introduction(tx, on.creator, { reveal: true });
       const before = await revealedAudience(tx, intro);
       await executeRequest(tx, on.creator, "erasure");
+      // SADS-2 (0459): every row of the lines, not only those holding an audience
       const [projected] = await tx<{ n: number }[]>`
         select (select count(*) from profiles.creator_public_networks
-                 where account_id = ${on.creator.accountId}::uuid
-                   and (main_audience_country is not null or audience_gender_band is not null
-                        or audience_bands <> '[]'::jsonb))
+                 where account_id = ${on.creator.accountId}::uuid)
              + (select count(*) from profiles.creator_public_audience
                  where account_id = ${on.creator.accountId}::uuid) as n`;
       return {
@@ -1301,5 +1309,67 @@ describe("SAD-T6 demographic display consents, instant revocation and GDPR (soci
       /^\d{4}-\d{2}-\d{2}$/,
     );
     expect(seen.creator.mainAudienceCountry).toBe(SEARCH_COUNTRY);
+  });
+
+  it("SAD-T6-19 (SADS-3, RG-CONF13; 0459) a sync committed beside a withdrawal waits for it behind the lock of the line, then reads the consent withdrawn: the country never comes back", async () => {
+    const on = await publishedConnected();
+    await share(on.creator, on.lineId, { audienceCountry: true });
+    const [line] = await migration<{ country: string | null }[]>`
+      select main_audience_country as country from profiles.creator_public_networks
+       where social_account_id = ${on.lineId}::uuid`;
+    expect(line?.country).toBe(SEARCH_COUNTRY);
+
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let withdrawn!: (pid: number) => void;
+    const posed = new Promise<number>((resolve) => {
+      withdrawn = resolve;
+    });
+    // the withdrawal: written, its line refreshed, not committed until the sync waits
+    const withdrawal = racers[0].begin(async (tx) => {
+      await actAsMember(
+        tx,
+        "influx_creator",
+        { accountId: on.creator.accountId, role: "creator", aal: "aal1" },
+        () =>
+          tx`
+            select dimension from social.set_own_audience_sharing_consents(
+              ${on.lineId}::uuid, false, null::boolean, null::boolean, null::boolean, ${LABEL},
+              ${randomUUID()}::uuid)`,
+      );
+      withdrawn(await backendPid(tx));
+      await gate;
+    });
+    const holderPid = await posed;
+    // the sync: a new country reading of the line (0417 writes it so), its statement trigger refreshes
+    const sync = racers[1].begin(
+      (tx) => tx`
+        insert into social.audience_demographics_snapshots
+          (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+           window_start_date, window_end_date, dimension, availability, distribution,
+           retention_expires_at)
+        values (${on.connectionId}::uuid, ${on.creator.accountId}::uuid, ${on.lineId}::uuid,
+                'youtube', 'official_api_data', now(), current_date - 28, current_date - 1,
+                'country', 'available',
+                ${JSON.stringify([{ code: SEARCH_COUNTRY, shareBp: 9000 }])}::text::jsonb,
+                now() + interval '30 days')`,
+    );
+    const waiting = await lockWaitersBehind(migration, holderPid, 1);
+    release();
+    await withdrawal;
+    await sync;
+
+    expect(waiting).toBe(1);
+    const [after] = await migration<
+      { country: string | null; band: string | null }[]
+    >`
+      select main_audience_country as country, main_audience_share_band as band
+        from profiles.creator_public_networks
+       where social_account_id = ${on.lineId}::uuid`;
+    expect(after).toEqual({ country: null, band: null });
+    const seen = await seenByBrand(on.alias);
+    expect(seen.creator.mainAudienceCountry).toBeNull();
   });
 });

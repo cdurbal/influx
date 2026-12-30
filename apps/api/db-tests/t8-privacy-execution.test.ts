@@ -6689,4 +6689,141 @@ describe("SAD-T3 the social connections, consents and snapshots in the export an
     });
     expect(rowsOf(outcome.counted)).toEqual([{ n: 2 }]);
   });
+
+  it("SAD-T3-05 (SADS-1, SADR-1, SADS-2; 0459) the erasure empties the figures of every official badge, active or already ended, and dates their erasure; a manual badge keeps its findings until their purge; no projected line comes back", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { member } = await newCreatorWithAlias(tx);
+      const social = await giveSocial(tx, member);
+      const ids = await giveOfficialAndManualBadges(tx, member, social);
+      await eraseOf(tx, member);
+      const badges = await tx<Row[]>`
+        select id::text, state::text, evidence_source::text, observed_followers::int,
+               observed_posts_last_30_days::int, observed_avg_comments::int,
+               observed_engagement_bp::int, observed_period_start, observed_period_end,
+               declared_followers_at_decision::int, declared_posts_at_decision::int,
+               declared_comments_at_decision::int, declared_engagement_bp_at_decision::int,
+               observed_platform_account_ref, observed_handle_at_decision,
+               findings_erased_at is not null as erased
+          from verification.badges where account_id = ${member.id} order by evidence_source`;
+      const [projected] = await tx<{ n: number }[]>`
+        select count(*)::int as n from profiles.creator_public_networks
+         where account_id = ${member.id}`;
+      return { ids, badges, projected: projected?.n };
+    });
+    const official = {
+      state: "revoked",
+      observed_followers: null,
+      observed_posts_last_30_days: null,
+      observed_avg_comments: null,
+      observed_engagement_bp: null,
+      observed_period_start: null,
+      observed_period_end: null,
+      declared_followers_at_decision: null,
+      declared_posts_at_decision: null,
+      declared_comments_at_decision: null,
+      declared_engagement_bp_at_decision: null,
+      observed_platform_account_ref: null,
+      observed_handle_at_decision: "[deleted]",
+      erased: true,
+    };
+    const byId = new Map(outcome.badges.map((badge) => [badge.id, badge]));
+    expect(byId.get(outcome.ids.officialAccount)).toMatchObject(official);
+    expect(byId.get(outcome.ids.officialAudience)).toMatchObject(official);
+    expect(byId.get(outcome.ids.endedAudience)).toMatchObject({
+      ...official,
+      state: "expired",
+    });
+    // the manual audience badge: revoked account_closed, its findings kept (EC-SAC-06-6, 08 RG100)
+    expect(byId.get(outcome.ids.manualAudience)).toMatchObject({
+      state: "revoked",
+      observed_followers: 47312,
+      observed_posts_last_30_days: 12,
+      observed_avg_comments: 30,
+      declared_posts_at_decision: 12,
+      declared_comments_at_decision: 30,
+      observed_handle_at_decision: "[deleted]",
+      erased: false,
+    });
+    expect(outcome.badges).toHaveLength(4);
+    expect(outcome.projected).toBe(0);
+  });
 });
+
+/**
+ * On the Instagram line of `giveSocial`: an official « Compte vérifié » and « Audience vérifiée »
+ * (active, 0423), an official audience badge already expired with its figures (as before 0459), and a
+ * manual audience badge granted by an agent (native_dashboard).
+ */
+async function giveOfficialAndManualBadges(
+  tx: Tx,
+  member: Member,
+  social: Social,
+): Promise<{
+  officialAccount: string;
+  officialAudience: string;
+  endedAudience: string;
+  manualAudience: string;
+}> {
+  // the official « Compte vérifié »: granted by the connection itself (0423), inserted otherwise
+  const [account] = await tx<{ id: string }[]>`
+    with granted as (
+      select b.id from verification.badges b
+       where b.social_account_id = ${social.instagram} and b.evidence_source = 'oauth_official'
+         and b.state = 'active'),
+    inserted as (
+      insert into verification.badges
+        (account_id, social_account_id, network_code, level, granted_at, evidence_source,
+         observed_platform_account_ref)
+      select ${member.id}, ${social.instagram}, 'instagram', 'account_verified', now(),
+             'oauth_official', ${social.externalId}
+       where not exists (select 1 from granted)
+      returning id)
+    select id::text from granted union all select id::text from inserted`;
+  const official = (state: "active" | "expired") => tx<{ id: string }[]>`
+    insert into verification.badges
+      (account_id, social_account_id, network_code, level, state, granted_at, expires_at,
+       evidence_source, observed_followers, observed_posts_last_30_days, observed_avg_comments,
+       observed_period_start, observed_period_end, observed_platform_account_ref)
+    values (${member.id}, ${social.instagram}, 'instagram', 'audience_verified',
+            ${state}::verification.badge_state, now() - interval '40 days',
+            now() + interval '30 days', 'official_api', 12345, 9, 41, current_date - 30,
+            current_date - 1, ${social.externalId})
+    returning id::text`;
+  const [ended] = await official("expired");
+  const [audience] = await official("active");
+  const [request] = await tx<{ id: string }[]>`
+    insert into verification.verification_requests
+      (account_id, social_account_id, network_code, level, status)
+    values (${member.id}, ${social.instagram}, 'instagram', 'audience_verified', 'pending')
+    returning id::text`;
+  await tx`
+    update verification.verification_requests
+       set status = 'approved', decided_by_account_id = ${agentA}, decided_at = now(),
+           closed_at = now()
+     where id = ${request?.id ?? null}`;
+  const [manual] = await tx<{ id: string }[]>`
+    insert into verification.badges
+      (account_id, social_account_id, network_code, request_id, level, granted_by_account_id,
+       granted_at, expires_at, evidence_source, observed_followers, observed_posts_last_30_days,
+       observed_avg_comments, observed_engagement_bp, observed_period_start, observed_period_end,
+       declared_posts_at_decision, declared_comments_at_decision, observed_handle_at_decision)
+    values (${member.id}, ${social.instagram}, 'instagram', ${request?.id ?? null},
+            'audience_verified', ${agentA}, now(), now() + interval '90 days', 'native_dashboard',
+            47312, 12, 30, 420, current_date - 30, current_date - 1, 12, 30,
+            ${`t8_ig_${social.tag}`})
+    returning id::text`;
+  if (
+    account === undefined ||
+    ended === undefined ||
+    audience === undefined ||
+    manual === undefined
+  ) {
+    throw new Error("no badge");
+  }
+  return {
+    officialAccount: account.id,
+    officialAudience: audience.id,
+    endedAudience: ended.id,
+    manualAudience: manual.id,
+  };
+}

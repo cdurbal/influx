@@ -6214,7 +6214,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // what the export restitutes of the requests, the badges and the internal block (never a code, a
   // finding, an agent, the internal comment, a declared value at a decision, a key nor a checksum);
   // on an erased account only: withdraws and empties the requests, deletes the codes, revokes and
-  // empties the badges, puts the evidence to purging, deletes the internal block.
+  // empties the badges (0459: every official one without its findings), puts the evidence to
+  // purging, deletes the internal block.
   "influx_privacy_definer|column|profiles.advertiser_internal_details.account_id|SELECT",
   "influx_privacy_definer|column|profiles.advertiser_internal_details.created_at|SELECT",
   "influx_privacy_definer|column|profiles.advertiser_internal_details.legal_name|SELECT",
@@ -6222,20 +6223,25 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_privacy_definer|column|profiles.advertiser_internal_details.registration_number|SELECT",
   "influx_privacy_definer|column|profiles.advertiser_internal_details.updated_at|SELECT",
   "influx_privacy_definer|column|verification.badges.account_id|SELECT",
+  "influx_privacy_definer|column|verification.badges.declared_comments_at_decision|UPDATE",
+  "influx_privacy_definer|column|verification.badges.declared_engagement_bp_at_decision|UPDATE",
+  "influx_privacy_definer|column|verification.badges.declared_followers_at_decision|UPDATE",
+  "influx_privacy_definer|column|verification.badges.declared_posts_at_decision|UPDATE",
   "influx_privacy_definer|column|verification.badges.evidence_source|SELECT",
   "influx_privacy_definer|column|verification.badges.expires_at|SELECT",
+  "influx_privacy_definer|column|verification.badges.findings_erased_at|UPDATE",
   "influx_privacy_definer|column|verification.badges.granted_at|SELECT",
   "influx_privacy_definer|column|verification.badges.id|SELECT",
   "influx_privacy_definer|column|verification.badges.level|SELECT",
   "influx_privacy_definer|column|verification.badges.network_code|SELECT",
-  "influx_privacy_definer|column|verification.badges.observed_avg_comments|SELECT",
-  "influx_privacy_definer|column|verification.badges.observed_engagement_bp|SELECT",
-  "influx_privacy_definer|column|verification.badges.observed_followers|SELECT",
+  "influx_privacy_definer|column|verification.badges.observed_avg_comments|SELECT,UPDATE",
+  "influx_privacy_definer|column|verification.badges.observed_engagement_bp|SELECT,UPDATE",
+  "influx_privacy_definer|column|verification.badges.observed_followers|SELECT,UPDATE",
   "influx_privacy_definer|column|verification.badges.observed_handle_at_decision|UPDATE",
-  "influx_privacy_definer|column|verification.badges.observed_period_end|SELECT",
-  "influx_privacy_definer|column|verification.badges.observed_period_start|SELECT",
+  "influx_privacy_definer|column|verification.badges.observed_period_end|SELECT,UPDATE",
+  "influx_privacy_definer|column|verification.badges.observed_period_start|SELECT,UPDATE",
   "influx_privacy_definer|column|verification.badges.observed_platform_account_ref|UPDATE",
-  "influx_privacy_definer|column|verification.badges.observed_posts_last_30_days|SELECT",
+  "influx_privacy_definer|column|verification.badges.observed_posts_last_30_days|SELECT,UPDATE",
   "influx_privacy_definer|column|verification.badges.revocation_reason_code|SELECT,UPDATE",
   "influx_privacy_definer|column|verification.badges.revoked_at|SELECT,UPDATE",
   "influx_privacy_definer|column|verification.badges.state|SELECT,UPDATE",
