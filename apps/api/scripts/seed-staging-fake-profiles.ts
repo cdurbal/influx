@@ -33,6 +33,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  shareLineAudience,
+  type ShareableAudienceDimension,
+} from "@influx/test-kit/db";
 // eslint-disable-next-line no-restricted-imports -- an operator script, as script-guards.ts
 import type postgres from "postgres";
 import {
@@ -80,6 +84,30 @@ const DAY = 86_400_000;
 type Tx = postgres.TransactionSql;
 
 class DryRunRollback extends Error {}
+
+/**
+ * SAD fix-2 (SADT-1): since 0457 a typed audience reaches the brands only when its creator shares
+ * the dimension. Right after the three audience inserts of a line, in the same transaction, writes
+ * the migration_d116 event and the shared row (includes_official_api = false) of each dimension
+ * that holds data, the shape of the reprise of 0456; a dimension without data gets no consent.
+ */
+export async function shareSeededLineAudience(
+  tx: Tx,
+  socialAccountId: string,
+  line: Pick<FakeCreator["lines"][number], "countries" | "ages" | "genders">,
+): Promise<void> {
+  const dimensions: ShareableAudienceDimension[] = [];
+  if (line.countries.length > 0) {
+    dimensions.push("audience_country");
+  }
+  if (line.ages.length > 0) {
+    dimensions.push("audience_age");
+  }
+  if (line.genders.length > 0) {
+    dimensions.push("audience_gender");
+  }
+  await shareLineAudience(tx, socialAccountId, dimensions);
+}
 
 function initCreatorRng(creator: FakeCreator): {
   rng: Rng;
@@ -443,6 +471,7 @@ async function seedCreator(
                      (social_account_id, account_id, gender_code, share_percent)
                    values (${lineId}, ${accountId}, ${gender.code}, ${gender.share})`;
         }
+        await shareSeededLineAudience(tx, lineId, line);
       }
       // layer A: the lines of a published profile are listed
       await tx`update profiles.creator_public_networks set listed_at = ${publishedAt}

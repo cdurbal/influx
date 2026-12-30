@@ -36,6 +36,7 @@ import {
 import {
   createPostgresReuploadDatabase,
   reuploadSeedImages,
+  shareSeededLineAudience,
   type ReuploadDatabase,
   type SeededBrandLogoRow,
   type SeededPortfolioRow,
@@ -639,6 +640,39 @@ describe("R2B-T5: stagingR2() and --reupload-images (RG20, CA22)", () => {
     expect(source).toContain("createObjectStore");
     expect(source).not.toContain("x-upsert");
     expect(source).not.toContain("storage/v1");
+  });
+
+  it("the seed writes the sharing consent of each typed audience dimension and none for an empty one (SADT-1)", async () => {
+    const statements: { text: string; values: unknown[] }[] = [];
+    const fakeTx = ((strings: TemplateStringsArray, ...values: unknown[]) => {
+      statements.push({ text: strings.join("?"), values });
+      return Promise.resolve([]);
+    }) as unknown as Parameters<typeof shareSeededLineAudience>[0];
+    const lineId = randomUUID();
+    const [creator] = generateCreators(1, 20261114);
+    const line = creator?.lines[0];
+    expect(line).toBeDefined();
+
+    await shareSeededLineAudience(fakeTx, lineId, {
+      countries: line?.countries ?? [],
+      ages: [],
+      genders: line?.genders ?? [],
+    });
+
+    const written = statements.filter(
+      (statement) =>
+        statement.text.includes("social.audience_sharing_consents") &&
+        statement.text.includes("'migration_d116'") &&
+        statement.text.includes("is_shared_with_brands") &&
+        statement.values[0] === lineId,
+    );
+    expect(written.map((statement) => statement.values[1])).toEqual([
+      "audience_country",
+      "audience_gender",
+    ]);
+    expect(
+      statements.some((statement) => statement.values.includes("audience_age")),
+    ).toBe(false);
   });
 
   it("--reupload-images deterministically handles historical seed accounts outside generateCreators/generateBrands", async () => {

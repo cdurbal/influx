@@ -10,5 +10,5 @@
 | 07 | 07.md | commit | sonnet | high | testeur | fait | Opt-in strict and revocation same transaction: nothing of a withdrawn or unshared demographic in Layer A or I; export without token, erasure purges (SAD-T6, 18) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite + expert-conformite-rgpd | fait | 0 bloquant, 2 jalon (SADS-1/SADR-1 en fix-1, SADT-1 en fix-2) ; SADS-2, SADS-3 joints à fix-1 ; détail : annexe § Revue |
 | fix-1 | fix-1.md | fix | opus | high | expert-database | fait | 0459: erasure empties every official badge's findings (manual kept); no derivation for a deleted account; line audience locked before read |
-| fix-2 | fix-2.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur 2026-12-30 (Telegram). Semis staging : consentement des dimensions saisies, script jamais lancé |
+| fix-2 | fix-2.md | fix | sonnet | high | testeur | fait | SADT-1: seed shares each typed audience dimension (migration_d116, includes_official_api=false), none for an empty one |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

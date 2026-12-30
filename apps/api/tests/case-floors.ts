@@ -114,7 +114,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
   "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,
-  "tests/staging-dataset-guards.test.ts": 22,
+  "tests/staging-dataset-guards.test.ts": 23,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
   // L4I-03: +1, a document under <conversation>/<document>.webp in message-documents alone
   "tests/storage-r2.test.ts": 18,
