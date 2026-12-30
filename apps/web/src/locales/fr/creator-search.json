@@ -262,14 +262,26 @@
     "keyFigure": {
       "followers": "abonnés",
       "rhythm": {
-        "daily": { "value": "Chaque jour", "unit": "publications" },
+        "daily": {
+          "value": "Chaque jour",
+          "unit": "publications"
+        },
         "several_per_week": {
           "value": "Plusieurs",
           "unit": "publications par semaine"
         },
-        "weekly": { "value": "Une", "unit": "publication par semaine" },
-        "biweekly": { "value": "2 à 3", "unit": "publications par mois" },
-        "monthly_or_less": { "value": "0 à 1", "unit": "publication par mois" }
+        "weekly": {
+          "value": "Une",
+          "unit": "publication par semaine"
+        },
+        "biweekly": {
+          "value": "2 à 3",
+          "unit": "publications par mois"
+        },
+        "monthly_or_less": {
+          "value": "0 à 1",
+          "unit": "publication par mois"
+        }
       }
     },
     "figuresUpdated": "Chiffres mis à jour le {date}",
@@ -316,6 +328,11 @@
       "private": "Privé : aucun créateur prévenu",
       "add": "Ajouter",
       "added": "Ajouté"
+    },
+    "provenance": {
+      "label": "Origine des chiffres",
+      "declared": "Chiffres saisis par le créateur, non vérifiés par INFLUXX à la date indiquée.",
+      "official_api_stale": "Dernière synchronisation officielle il y a plus de 30 jours : ces chiffres ont pu changer."
     }
   },
   "lists": {

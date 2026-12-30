@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | commit | sonnet | medium | dev-react-node | fait | labelVersion closed list sae-2026-12 (SADS-5), 400 validation_failed otherwise |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | fait | modele.md et textes.md : emplacements D100/D107 intacts, après sans parts officielles, texte juriste listé |
-| 03 | 03.md | commit | sonnet | medium | dev-react-node | à faire | clés de textes.md seules, aucune clé gelée réécrite |
+| 03 | 03.md | commit | sonnet | medium | dev-react-node | fait | Clés de sae/textes.md FR/EN à parité, aucune clé existante réécrite, gelées intactes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | connexion, scopes, mentions 06 §5.3, déconnexion confirmée ; vue pure testée |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | quatre interrupteurs ; PATCH du seul interrupteur actionné (SADT-3) ; CL-C1, CL-C2, RG-CONF09 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | quatre provenances libellées, iconées, datées ; aperçu après selon modele.md §5 |

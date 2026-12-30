@@ -262,11 +262,26 @@
     "keyFigure": {
       "followers": "followers",
       "rhythm": {
-        "daily": { "value": "Every day", "unit": "posts" },
-        "several_per_week": { "value": "Several", "unit": "posts per week" },
-        "weekly": { "value": "One", "unit": "post per week" },
-        "biweekly": { "value": "2 to 3", "unit": "posts per month" },
-        "monthly_or_less": { "value": "0 to 1", "unit": "posts per month" }
+        "daily": {
+          "value": "Every day",
+          "unit": "posts"
+        },
+        "several_per_week": {
+          "value": "Several",
+          "unit": "posts per week"
+        },
+        "weekly": {
+          "value": "One",
+          "unit": "post per week"
+        },
+        "biweekly": {
+          "value": "2 to 3",
+          "unit": "posts per month"
+        },
+        "monthly_or_less": {
+          "value": "0 to 1",
+          "unit": "posts per month"
+        }
       }
     },
     "figuresUpdated": "Figures updated on {date}",
@@ -313,6 +328,11 @@
       "private": "Private: no creator is told",
       "add": "Add",
       "added": "Added"
+    },
+    "provenance": {
+      "label": "Source of the figures",
+      "declared": "Figures entered by the creator, not verified by INFLUXX as of the date shown.",
+      "official_api_stale": "Last official sync over 30 days ago: these figures may have changed."
     }
   },
   "lists": {

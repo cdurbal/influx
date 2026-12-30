@@ -287,7 +287,9 @@
     "confirm": "Confirm my figures",
     "source": {
       "declared": "Source: declared by you",
-      "agent_observed": "Source: verified by INFLUXX"
+      "agent_observed": "Source: verified by INFLUXX",
+      "official_api": "Source: synced via the official API",
+      "official_api_stale": "Source: sync to refresh"
     },
     "dated": "{source} · figures as of {date}",
     "undated": "{source} · figures to confirm",
@@ -505,7 +507,27 @@
         "other": "Share of your audience: others or not declared (%)"
       }
     },
-    "total": "Total entered: {sum, number} %"
+    "total": "Total entered: {sum, number} %",
+    "sharing": {
+      "title": "What brands see of your audience",
+      "intro": "Each choice is independent, immediate and can be withdrawn at any time. It has no impact on your scores.",
+      "private": "YouTube demographic data was imported in private mode: choose what you want to share with brands.",
+      "country": "Country breakdown of your audience",
+      "age": "Age ranges of your audience (18 and over)",
+      "gender": "Gender breakdown of your audience",
+      "other": "Other demographic data of your audience",
+      "state": {
+        "on": "Shared with brands",
+        "off": "Private: not shown to brands",
+        "pending": "On: waiting for data available on this network"
+      },
+      "reason": {
+        "notOffered": "This network does not provide this data for now.",
+        "permission": "The “audience statistics” permission is missing: reconnect YouTube."
+      },
+      "f6": "Without sharing your main account's country, your profile does not appear when a brand filters by audience country; it stays findable by your topics, networks, followers and languages.",
+      "error": "Your choice was not saved; the state shown is your profile's. Try again."
+    }
   },
   "portfolio": {
     "notice": "Your approved visuals are visible to every registered brand, before any introduction.",
@@ -713,7 +735,9 @@
     "observed": "Figures observed by INFLUXX: they are not shown in this preview.",
     "source": {
       "declared": "Declared by the creator",
-      "agent_observed": "Observed by INFLUXX"
+      "agent_observed": "Observed by INFLUXX",
+      "official_api": "Synced via the official API",
+      "official_api_stale": "Sync to refresh"
     },
     "figuresAt": "{source} · figures as of {date}",
     "figuresUndated": "{source} · figures not dated",
@@ -771,6 +795,7 @@
     "gallery": {
       "title": "Portfolio · preview of what a brand sees",
       "close": "Close the gallery"
-    }
+    },
+    "official": "Exact figures synced via the official API are not shown in this preview."
   }
 }

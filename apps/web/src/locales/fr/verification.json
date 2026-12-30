@@ -600,5 +600,65 @@
     "websiteDomainRequired": "Le badge ne peut pas être demandé sans domaine : renseignez d'abord le site de votre marque dans votre profil.",
     "internalDetailsRequired": "Renseignez la raison sociale, le pays et le numéro d'immatriculation de votre société avant d'envoyer la demande.",
     "detailsInvalid": "L'une des informations de votre société n'est pas acceptée. Vérifiez la raison sociale, le pays et le numéro d'immatriculation."
+  },
+  "social": {
+    "title": "Connexion officielle YouTube",
+    "connect": {
+      "cta": "Connecter YouTube (officiel)",
+      "reconnect": "Reconnecter YouTube",
+      "intro": "Lecture seule. INFLUXX demande :",
+      "never": "Aucune modification ni publication. Vos données YouTube ne sont ni revendues, ni utilisées pour de la publicité, ni transmises à d'autres services.",
+      "legal": "En continuant, vous acceptez les <terms>Conditions d'utilisation de YouTube</terms> et les <privacy>Règles de confidentialité de Google</privacy>. Retirez l'accès ici (« Déconnecter ») ou sur la <perms>page des autorisations de votre compte Google</perms>."
+    },
+    "scope": {
+      "channel": "Lire votre chaîne : nom, abonnés, vidéos et leurs compteurs.",
+      "analytics": "Lire les statistiques d'audience : pays, âge, genre."
+    },
+    "failed": "L'action n'a pas abouti. Réessayez dans un instant.",
+    "loading": "Chargement de la connexion YouTube…",
+    "retry": "État indisponible. Réessayer",
+    "state": {
+      "none": "Non connecté",
+      "connected": "Connecté",
+      "partial": "Connexion partielle",
+      "reauth": "Reconnexion requise",
+      "revoked": "Accès retiré",
+      "unavailable": "YouTube indisponible",
+      "suspended": "Connexion suspendue"
+    },
+    "detail": {
+      "connected": "Chaîne : {channel}. Dernière synchronisation : {date}.",
+      "first": "Chaîne : {channel}. Première synchronisation en cours.",
+      "failures": "La dernière synchronisation a échoué ; nouvel essai automatique.",
+      "partial": "L'autorisation « statistiques d'audience » manque : seuls les chiffres publics sont lus. Reconnectez-vous.",
+      "reauth": "Google demande une nouvelle autorisation. Reconnectez YouTube pour reprendre.",
+      "revoked": "Accès retiré côté Google. Les données YouTube sont supprimées sous 24 heures.",
+      "unavailable": "YouTube ne répond pas. Nouvel essai automatique.",
+      "suspended": "INFLUXX a suspendu cette connexion ; elle ne peut pas être relancée.",
+      "disconnected": "Déconnecté le {date}."
+    },
+    "refresh": {
+      "cta": "Actualiser",
+      "queued": "Actualisation demandée : mise à jour dans quelques minutes.",
+      "next": "Prochaine actualisation possible le {date}."
+    },
+    "disconnect": {
+      "cta": "Déconnecter",
+      "title": "Déconnecter YouTube ?",
+      "body": "INFLUXX cesse de lire votre chaîne et supprime les données YouTube importées sous 24 heures. Les marques ne voient plus les chiffres officiels ; vos chiffres déclarés les remplacent. Vos préférences de communication ne changent pas.",
+      "confirm": "Déconnecter YouTube",
+      "keep": "Garder la connexion"
+    },
+    "oauth": {
+      "connected": "YouTube est connecté. Vos données d'audience restent privées tant que vous ne choisissez pas de les partager.",
+      "share": "Choisir ce que je partage",
+      "partial": "YouTube est connecté en partie : l'autorisation « statistiques d'audience » n'a pas été accordée.",
+      "cancelled": "Connexion annulée : rien n'a changé.",
+      "linked": "Cette chaîne ne peut pas être liée à ce réseau. Choisissez la chaîne de ce compte.",
+      "ineligible": "Ce type de chaîne ne peut pas être connecté.",
+      "limit": "Le nombre maximal de connexions est atteint.",
+      "disabled": "La connexion à YouTube n'est pas disponible pour l'instant.",
+      "retry": "La connexion n'a pas abouti. Réessayez dans quelques minutes."
+    }
   }
 }

@@ -600,5 +600,65 @@
     "websiteDomainRequired": "The badge cannot be requested without a domain: first fill in your brand's website in your profile.",
     "internalDetailsRequired": "Fill in your company's legal name, country and registration number before sending the request.",
     "detailsInvalid": "One of your company's details is not accepted. Check the legal name, the country and the registration number."
+  },
+  "social": {
+    "title": "Official YouTube connection",
+    "connect": {
+      "cta": "Connect YouTube (official)",
+      "reconnect": "Reconnect YouTube",
+      "intro": "Read-only. INFLUXX asks to:",
+      "never": "Nothing is changed or published. Your YouTube data is never resold, used for advertising or passed to other services.",
+      "legal": "By continuing, you accept the <terms>YouTube Terms of Service</terms> and the <privacy>Google Privacy Policy</privacy>. Remove access here (“Disconnect”) or on your <perms>Google account permissions page</perms>."
+    },
+    "scope": {
+      "channel": "Read your channel: name, subscribers, videos and their counts.",
+      "analytics": "Read audience statistics: country, age, gender."
+    },
+    "failed": "The action failed. Try again shortly.",
+    "loading": "Loading the YouTube connection…",
+    "retry": "Status unavailable. Retry",
+    "state": {
+      "none": "Not connected",
+      "connected": "Connected",
+      "partial": "Partial connection",
+      "reauth": "Reconnection required",
+      "revoked": "Access removed",
+      "unavailable": "YouTube unavailable",
+      "suspended": "Connection suspended"
+    },
+    "detail": {
+      "connected": "Channel: {channel}. Last sync: {date}.",
+      "first": "Channel: {channel}. First sync in progress.",
+      "failures": "The last sync failed; retrying automatically.",
+      "partial": "The “audience statistics” permission is missing: only public figures are read. Reconnect.",
+      "reauth": "Google requires a new authorization. Reconnect YouTube to resume.",
+      "revoked": "Access removed on Google's side. YouTube data is deleted within 24 hours.",
+      "unavailable": "YouTube is not responding. Retrying automatically.",
+      "suspended": "INFLUXX has suspended this connection; it cannot be restarted.",
+      "disconnected": "Disconnected on {date}."
+    },
+    "refresh": {
+      "cta": "Refresh",
+      "queued": "Refresh requested: update within a few minutes.",
+      "next": "Next refresh available on {date}."
+    },
+    "disconnect": {
+      "cta": "Disconnect",
+      "title": "Disconnect YouTube?",
+      "body": "INFLUXX stops reading your channel and deletes imported YouTube data within 24 hours. Brands no longer see the official figures; your declared ones replace them. Your communication preferences do not change.",
+      "confirm": "Disconnect YouTube",
+      "keep": "Keep the connection"
+    },
+    "oauth": {
+      "connected": "YouTube is connected. Your audience data stays private until you choose to share it.",
+      "share": "Choose what I share",
+      "partial": "YouTube is partly connected: the “audience statistics” permission was not granted.",
+      "cancelled": "Connection cancelled: nothing changed.",
+      "linked": "This channel cannot be linked to this network. Choose this account's channel.",
+      "ineligible": "This type of channel cannot be connected.",
+      "limit": "The maximum number of connections is reached.",
+      "disabled": "Connecting to YouTube is not available right now.",
+      "retry": "The connection failed. Try again in a few minutes."
+    }
   }
 }

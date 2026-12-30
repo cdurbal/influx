@@ -422,6 +422,8 @@ describe("L2D-13: the translations of the block (T16-L2D, 07 RG112, RG113)", () 
       expect(Object.keys(messages.figures.source).sort()).toEqual([
         "agent_observed",
         "declared",
+        "official_api",
+        "official_api_stale",
       ]);
       for (const issue of ["count", "percentage", "url_shape"]) {
         expect(Object.keys(messages.issues), issue).toContain(issue);

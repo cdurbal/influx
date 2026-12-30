@@ -277,7 +277,16 @@ describe("the anonymous profile of a creator, from its record (RUK-03b; modele-s
       ],
       ["comment_band", t.commentBands, web.reference.comment_band],
       ["engagementBand", t.engagementBands, web.preview.engagementBand],
-      ["source", t.sources, web.preview.source],
+      [
+        "source",
+        t.sources,
+        // official_api* labels are the web's own until SAI (EC-SAE-5): the backoffice has no such source yet.
+        Object.fromEntries(
+          Object.entries(web.preview.source as Record<string, unknown>).filter(
+            ([key]) => !key.startsWith("official_api"),
+          ),
+        ),
+      ],
       ["share", t.shares, web.preview.share],
       ["gender", t.genders, web.preview.gender],
       ["age", t.ages, web.preview.age],

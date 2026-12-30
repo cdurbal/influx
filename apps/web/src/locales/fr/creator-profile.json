@@ -287,7 +287,9 @@
     "confirm": "Confirmer mes chiffres",
     "source": {
       "declared": "Source : déclaré par vous",
-      "agent_observed": "Source : constaté par INFLUXX"
+      "agent_observed": "Source : constaté par INFLUXX",
+      "official_api": "Source : synchronisé via l'API officielle",
+      "official_api_stale": "Source : synchronisation à actualiser"
     },
     "dated": "{source} · chiffres au {date}",
     "undated": "{source} · chiffres à confirmer",
@@ -505,7 +507,27 @@
         "other": "Part de votre audience : autres ou non déclaré (%)"
       }
     },
-    "total": "Total saisi : {sum, number} %"
+    "total": "Total saisi : {sum, number} %",
+    "sharing": {
+      "title": "Ce que les marques voient de votre audience",
+      "intro": "Chaque choix est indépendant, immédiat et retirable à tout moment. Il n'a aucun impact sur vos scores.",
+      "private": "Données démographiques YouTube importées en mode privé : choisissez ce que vous souhaitez partager avec les marques.",
+      "country": "Répartition par pays de votre audience",
+      "age": "Tranches d'âge de votre audience (18 ans et plus)",
+      "gender": "Répartition par genre de votre audience",
+      "other": "Autres données démographiques de votre audience",
+      "state": {
+        "on": "Partagé avec les marques",
+        "off": "Privé : non affiché aux marques",
+        "pending": "Activé : en attente de données disponibles sur ce réseau"
+      },
+      "reason": {
+        "notOffered": "Ce réseau ne fournit pas cette donnée pour l'instant.",
+        "permission": "L'autorisation « statistiques d'audience » manque : reconnectez YouTube."
+      },
+      "f6": "Sans partage du pays de votre compte principal, votre profil n'apparaît pas quand une marque filtre par pays d'audience ; il reste trouvable par vos thématiques, réseaux, abonnés et langues.",
+      "error": "Votre choix n'a pas été enregistré ; l'état affiché est celui de votre profil. Réessayez."
+    }
   },
   "portfolio": {
     "notice": "Vos visuels approuvés sont visibles de toutes les marques inscrites, avant toute mise en relation.",
@@ -713,7 +735,9 @@
     "observed": "Chiffres constatés par INFLUXX : ils ne s'affichent pas dans cet aperçu.",
     "source": {
       "declared": "Déclarés par le créateur",
-      "agent_observed": "Constatés par INFLUXX"
+      "agent_observed": "Constatés par INFLUXX",
+      "official_api": "Synchronisés via l'API officielle",
+      "official_api_stale": "Synchronisation à actualiser"
     },
     "figuresAt": "{source} · chiffres au {date}",
     "figuresUndated": "{source} · chiffres non datés",
@@ -771,6 +795,7 @@
     "gallery": {
       "title": "Portfolio · aperçu de ce que voit une marque",
       "close": "Fermer la galerie"
-    }
+    },
+    "official": "Chiffres exacts synchronisés via l'API officielle : ils ne s'affichent pas dans cet aperçu."
   }
 }
