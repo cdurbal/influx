@@ -278,6 +278,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/social-oauth-and-sync.test.ts": 20,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
   "db-tests/social-youtube-connector.test.ts": 21,
+  // SAD-07 (SAD-T6): consent opt-in, instant revocation, zero leak, export and erasure
+  "db-tests/social-consents-and-privacy.test.ts": 18,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45
   // L4E-02 (L4E-T5): the closure by a proposal batch of the caller, A4
   "db-tests/team-selection-queue.test.ts": 18,
