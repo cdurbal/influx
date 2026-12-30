@@ -274,7 +274,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAD-04: +2, 0458 the erasure's rights on social, gated on a deleted account (SAD-T3)
   "db-tests/social-schema.test.ts": 49,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
-  "db-tests/social-oauth-and-sync.test.ts": 19,
+  // SAD-05: +1, the sharing consent routes on the doors of 0456
+  "db-tests/social-oauth-and-sync.test.ts": 20,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
   "db-tests/social-youtube-connector.test.ts": 21,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45

@@ -3,6 +3,7 @@
 // (SAB-08, SAB-T7; docs/social-apis/03 CA-SA01..CA-SA05, CL-1..CL-9, T13, T14, C-1, C-2, D60).
 // Zero external network calls (16 RG148): every third-party call hits 127.0.0.1 via boundedFetch.
 import type {
+  AudienceSharingConsentsResponse,
   OAuthCompleteResponse,
   OAuthStartResponse,
   OnDemandSyncResponse,
@@ -959,7 +960,7 @@ function findSetCookieHeader(
 
 async function apiCall(
   server: ApiServer,
-  method: "GET" | "POST" | "DELETE",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   url: string,
   options: {
     session?: string | null;
@@ -2386,5 +2387,55 @@ describe("SAB-08: Social OAuth PKCE S256, routes, and E-7/E-9 worker integration
          and (event_type like 'social.%' or event_type like 'elevated.social.%')`;
     expect(auditRows.length).toBeGreaterThan(0);
     expect(valuesFoundIn(JSON.stringify(auditRows), secretsList)).toEqual([]);
+  });
+
+  it("serves and changes the sharing consents of a connected line through the 0456 doors, 404 for another creator", async () => {
+    const server = buildTestApp();
+    const creator = await createTestMember("creator");
+    const other = await createTestMember("creator");
+    apiDouble.seedChannel({
+      channelId: "UC_SAD05_CONSENTS",
+      customUrl: "@sad05_consents",
+    });
+    const completed = await connectCreatorViaOAuth(server, creator);
+    const url = `/v1/me/social/accounts/${completed.connection?.socialAccountId ?? ""}/sharing-consents`;
+
+    const initial = await apiCall(server, "GET", url, {
+      session: creator.session,
+    });
+    expect(initial.statusCode, initial.body).toBe(200);
+    expect(
+      (initial.json() as AudienceSharingConsentsResponse).consents.map((c) => [
+        c.dimension,
+        c.isSharedWithBrands,
+        c.updatedAt,
+      ]),
+    ).toEqual([
+      ["audience_country", false, null],
+      ["audience_age", false, null],
+      ["audience_gender", false, null],
+      ["audience_other", false, null],
+    ]);
+
+    const changed = await apiCall(server, "PATCH", url, {
+      session: creator.session,
+      body: { audienceCountry: true, labelVersion: "sad-2026-12" },
+    });
+    expect(changed.statusCode, changed.body).toBe(200);
+    const country = (changed.json() as AudienceSharingConsentsResponse)
+      .consents[0];
+    expect(country?.isSharedWithBrands).toBe(true);
+    expect(country?.includesOfficialApi).toBe(true);
+    expect(country?.updatedAt).not.toBeNull();
+
+    for (const method of ["GET", "PATCH"] as const) {
+      const foreign = await apiCall(server, method, url, {
+        session: other.session,
+        ...(method === "PATCH"
+          ? { body: { audienceCountry: false, labelVersion: "sad-2026-12" } }
+          : {}),
+      });
+      expect(foreign.statusCode, foreign.body).toBe(404);
+    }
   });
 });

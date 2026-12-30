@@ -26,7 +26,8 @@
 // The "after" tab (`readCreatorPreview`) is the same projection plus the layer I of the projected lines
 // (handle, URL, exact figures) and the exact audience of each line (D110 B4; `audienceShares` of the
 // main one kept), read from the session of the creator himself (0217 owner policies); what a brand reads
-// after an introduction is Lot 4.
+// after an introduction is Lot 4. An exact share is shown only for a dimension the projection of its line
+// serves (SAD, 04 RG-CONF08): the consent rule stays in the database, none is computed here.
 // D110 (0350, 0351; C3): the OPENED profile and the preview carry the audience of each line in share
 // bands (`creatorProfileProjectionSchema`); the card of the search, the selections and the backoffice's
 // anonymous view keep the card without it (`searchCardProjectionOf`, `readCreatorPublicProjection`).
@@ -39,6 +40,8 @@ import {
   creatorProjectionVisualSchema,
   type CreatorPreviewResponse,
   type CreatorProfileNetwork,
+  type CreatorProjectionAudienceShare,
+  type CreatorProjectionLineAudience,
   type CreatorProfileProjection,
   type CreatorProjectionBefore,
   type CreatorProjectionIdentifiedNetwork,
@@ -218,6 +221,27 @@ export async function readCreatorPublicProjection(
 }
 
 /**
+ * The exact shares of a line, kept for the dimensions its projected audience holds: a dimension the
+ * projection no longer serves (not shared, 0457) is not shown.
+ */
+function sharesOfServedDimensions(
+  shares: readonly CreatorProjectionAudienceShare[],
+  audience: CreatorProjectionLineAudience | null,
+): CreatorProjectionAudienceShare[] {
+  if (audience === null) {
+    return [];
+  }
+  const served: Record<CreatorProjectionAudienceShare["dimension"], boolean> = {
+    country:
+      audience.mainCountry !== null ||
+      audience.bands.some((band) => band.dimension === "country"),
+    age: audience.bands.some((band) => band.dimension === "age"),
+    gender: audience.genderBand !== null,
+  };
+  return shares.filter((share) => served[share.dimension]);
+}
+
+/**
  * The two tabs of the preview of the session's own account (07 RG104): "before" is the opened profile as a
  * brand would be served it (each line with its audience in share bands, D110); "after" adds the layer I of
  * the same lines and the exact audience of each one (B4), `audienceShares` keeping the main one's. Null when
@@ -268,19 +292,21 @@ export async function readCreatorPreview(
           : null,
         avgReachPerPost: declared ? (line?.avgReachPerPost ?? null) : null,
         // D110 B4: the exact shares of this line, as for the main one (the rule of the figures is unchanged)
-        audienceShares: line?.shares ?? [],
+        audienceShares: sharesOfServedDimensions(
+          line?.shares ?? [],
+          network.audience,
+        ),
       };
     },
   );
-  const main = layerA.lines.find((line) => line.isPrimary);
+  const main = networks.find((network) => network.isPrimary);
   return {
     published: layerA.published,
     before,
     after: {
       ...before,
       networks,
-      audienceShares:
-        main === undefined ? [] : (layerI.get(main.lineKey)?.shares ?? []),
+      audienceShares: main?.audienceShares ?? [],
     },
   };
 }

@@ -109,6 +109,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/social-oauth-routes.test.ts": 14,
   // SAB-05 (SAB-T5): /v1/me/social/connections list, bodiless 204 disconnect & 6h cooldown 202/429 on-demand sync
   "tests/social-connections-routes.test.ts": 16,
+  // SAD-05 (SAD-T4): the sharing consent routes and the preview that follows them
+  "tests/social-sharing-consents.test.ts": 11,
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
   "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,

@@ -293,6 +293,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/me/shortlists/:id",
   "/v1/me/shortlists/:id/items/:alias",
   "/v1/me/shortlists/:id/items/:alias/note",
+  "/v1/me/social/accounts/:socialAccountId/sharing-consents",
   "/v1/me/social/connections",
   "/v1/me/social/connections/:connectionId",
   "/v1/me/social/connections/:connectionId/sync",

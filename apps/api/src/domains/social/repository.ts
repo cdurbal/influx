@@ -3,6 +3,8 @@
 // Parameterised queries only (S-1): runs in the creator's transaction (`influx_creator`) and passes
 // only SHA-256 digests and AES-256-GCM encrypted payloads, never plaintext tokens or verifiers.
 import type {
+  AudienceSharingDimension,
+  MetricAvailability,
   SocialConnectionStatus,
   SocialExternalAccountType,
   SocialNetworkCode,
@@ -678,4 +680,88 @@ export async function enqueueOwnOnDemandSync(
     queuedAt: row.queued_at,
     nextAvailableAt: row.next_available_at,
   };
+}
+
+export type AudienceSharingConsentRow = {
+  readonly dimension: AudienceSharingDimension;
+  readonly isSharedWithBrands: boolean;
+  readonly includesOfficialApi: boolean;
+  readonly apiAvailability: MetricAvailability | null;
+  readonly updatedAt: string | null;
+};
+
+type StoredAudienceSharingConsentRow = {
+  dimension: string;
+  is_shared_with_brands: boolean;
+  includes_official_api: boolean;
+  api_availability: string | null;
+  updated_at: string | null;
+};
+
+function audienceSharingConsentOf(
+  row: StoredAudienceSharingConsentRow,
+): AudienceSharingConsentRow {
+  return {
+    dimension: row.dimension as AudienceSharingDimension,
+    isSharedWithBrands: row.is_shared_with_brands,
+    includesOfficialApi: row.includes_official_api,
+    apiAvailability: row.api_availability as MetricAvailability | null,
+    updatedAt: row.updated_at,
+  };
+}
+
+/** The columns both consent doors of 0456 return, its instant in ISO UTC. */
+const audienceSharingConsentColumns = sql`
+  r.dimension,
+  r.is_shared_with_brands,
+  r.includes_official_api,
+  r.api_availability,
+  case when r.updated_at is null then null
+       else to_char(r.updated_at at time zone 'UTC', ${ISO_UTC})
+  end as updated_at`;
+
+/** The four consents of an own line through `social.read_own_audience_sharing_consents` (0456). */
+export async function readOwnAudienceSharingConsents(
+  tx: Transaction,
+  socialAccountId: string,
+): Promise<AudienceSharingConsentRow[]> {
+  const rows = await tx.execute<StoredAudienceSharingConsentRow>(
+    sql`select ${audienceSharingConsentColumns}
+          from social.read_own_audience_sharing_consents(${socialAccountId}::uuid) r`,
+  );
+  return rows.map(audienceSharingConsentOf);
+}
+
+export type SetAudienceSharingConsentsParams = {
+  readonly socialAccountId: string;
+  /** `null`: the dimension is kept as it is. */
+  readonly audienceCountry: boolean | null;
+  readonly audienceAge: boolean | null;
+  readonly audienceGender: boolean | null;
+  readonly audienceOther: boolean | null;
+  readonly labelVersion: string;
+  readonly requestId: string;
+};
+
+/**
+ * Changes the consents of an own line through `social.set_own_audience_sharing_consents` (0456): one
+ * event per change, the audit and the public projection in the same transaction (RG-CONF08).
+ */
+export async function setOwnAudienceSharingConsents(
+  tx: Transaction,
+  params: SetAudienceSharingConsentsParams,
+): Promise<AudienceSharingConsentRow[]> {
+  const rows = await tx.execute<StoredAudienceSharingConsentRow>(
+    sql`select ${audienceSharingConsentColumns}
+          from social.set_own_audience_sharing_consents(
+            ${params.socialAccountId}::uuid,
+            ${params.audienceCountry}::boolean,
+            ${params.audienceAge}::boolean,
+            ${params.audienceGender}::boolean,
+            ${params.audienceOther}::boolean,
+            ${params.labelVersion}::text,
+            ${params.requestId}::uuid
+          ) r`,
+  );
+  return rows.map(audienceSharingConsentOf);
 }

@@ -122,6 +122,9 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   // L4K 04 (l4k/modele.md §4; 18 T15): what awaits an answer, read at each navigation and return of the focus by the
   // homes and the bell, never polled; the bound of the account is the route's own (60 a minute)
   "GET /v1/me/attention": 120,
+  // SAD 05 (18 T15; 04 RG-CONF08): the demographic sharing consents of a creator's line, a switch a person
+  // flips seldom; each change writes an event and refreshes the public projection
+  "PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents": 30,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

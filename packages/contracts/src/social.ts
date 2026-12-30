@@ -267,3 +267,75 @@ export const onDemandSyncResponseSchema = z.strictObject({
   nextAvailableAt: instantSchema,
 });
 export type OnDemandSyncResponse = z.infer<typeof onDemandSyncResponseSchema>;
+
+/** The four independent demographic display consents of a network line (04 RG-CONF04). */
+export const AUDIENCE_SHARING_DIMENSIONS = [
+  "audience_country",
+  "audience_age",
+  "audience_gender",
+  "audience_other",
+] as const;
+export const audienceSharingDimensionSchema = z.enum(
+  AUDIENCE_SHARING_DIMENSIONS,
+);
+export type AudienceSharingDimension = z.infer<
+  typeof audienceSharingDimensionSchema
+>;
+
+/** Path parameters for /accounts/:socialAccountId routes: the network line, connected or not. */
+export const socialAccountParamsSchema = z.strictObject({
+  socialAccountId: z.uuid(),
+});
+export type SocialAccountParams = z.infer<typeof socialAccountParamsSchema>;
+
+/**
+ * State of one demographic display consent (04 RG-CONF05, RG-CONF08; jalons/sad/modele.md §1).
+ * `apiAvailability` is the availability of the latest official reading of that dimension, null when
+ * there is none (CL-C1). Never carries a demographic value.
+ */
+export const audienceSharingConsentSchema = z.strictObject({
+  dimension: audienceSharingDimensionSchema,
+  isSharedWithBrands: z.boolean(),
+  includesOfficialApi: z.boolean(),
+  apiAvailability: metricAvailabilitySchema.nullable(),
+  updatedAt: instantSchema.nullable(),
+});
+export type AudienceSharingConsent = z.infer<
+  typeof audienceSharingConsentSchema
+>;
+
+/** GET and PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents response. */
+export const audienceSharingConsentsResponseSchema = z.strictObject({
+  consents: z
+    .array(audienceSharingConsentSchema)
+    .length(AUDIENCE_SHARING_DIMENSIONS.length),
+});
+export type AudienceSharingConsentsResponse = z.infer<
+  typeof audienceSharingConsentsResponseSchema
+>;
+
+/**
+ * PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents body (04 RG-CONF08, RG-CONF20): the
+ * dimensions to change (an absent one is kept) and the version of the label shown to the creator.
+ */
+export const audienceSharingConsentsBodySchema = z
+  .strictObject({
+    audienceCountry: z.boolean().optional(),
+    audienceAge: z.boolean().optional(),
+    audienceGender: z.boolean().optional(),
+    audienceOther: z.boolean().optional(),
+    labelVersion: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,39}$/),
+  })
+  .refine(
+    (body) =>
+      [
+        body.audienceCountry,
+        body.audienceAge,
+        body.audienceGender,
+        body.audienceOther,
+      ].some((value) => value !== undefined),
+    { message: "at least one dimension must be provided" },
+  );
+export type AudienceSharingConsentsBody = z.infer<
+  typeof audienceSharingConsentsBodySchema
+>;

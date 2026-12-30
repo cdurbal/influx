@@ -5,10 +5,15 @@
 // - disconnectCreatorSocialConnection: voluntary disconnect via 0415 `disconnect_own_connection`
 //   (0422: returns the erased ciphertext once); revokeDisconnectedTokens revokes it after commit.
 // - requestOnDemandSocialSync: kill-switch check + 6h cooldown via 0415 `enqueue_own_on_demand_sync`.
+// - read/updateAudienceSharingConsents: the demographic display consents of one own network line, one
+//   call to the 0456 door each; no consent rule lives here (04 RG-CONF04..RG-CONF08).
 import {
+  audienceSharingConsentsResponseSchema,
   onDemandSyncResponseSchema,
   socialConnectionListResponseSchema,
   socialProviderCapabilitiesSchema,
+  type AudienceSharingConsentsBody,
+  type AudienceSharingConsentsResponse,
   type OnDemandSyncResponse,
   type SocialConnectionListResponse,
   type SocialNetworkCode,
@@ -30,7 +35,10 @@ import {
   enqueueOwnOnDemandSync,
   listOwnSocialConnections,
   listSocialProviders,
+  readOwnAudienceSharingConsents,
   readOwnSocialConnectionMeta,
+  setOwnAudienceSharingConsents,
+  type AudienceSharingConsentRow,
   type DisconnectedSocialConnectionRow,
   type EnqueueOnDemandSyncResult,
 } from "./repository.ts";
@@ -276,4 +284,57 @@ export async function requestOnDemandSocialSync(
     queuedAt,
     nextAvailableAt,
   });
+}
+
+function sharingConsentsResponse(
+  consents: readonly AudienceSharingConsentRow[],
+): AudienceSharingConsentsResponse {
+  return audienceSharingConsentsResponseSchema.parse({ consents });
+}
+
+/**
+ * `GET /v1/me/social/accounts/:socialAccountId/sharing-consents` (04 RG-CONF04, CL-C1): the state of
+ * the four dimensions and their API availability, never a demographic value. Unknown or another
+ * creator's line fails with `404 not_found` (T14).
+ */
+export async function readAudienceSharingConsents(
+  tx: Transaction,
+  socialAccountId: string,
+): Promise<AudienceSharingConsentsResponse> {
+  const normalizedId = socialAccountId.toLowerCase();
+  try {
+    return sharingConsentsResponse(
+      await readOwnAudienceSharingConsents(tx, normalizedId),
+    );
+  } catch (error) {
+    throw mapSocialDoorError(error);
+  }
+}
+
+/**
+ * `PATCH` of the same route (04 RG-CONF08): the door writes the change, its event, the audit and the
+ * public projection in the caller's transaction, and returns the new state.
+ */
+export async function updateAudienceSharingConsents(
+  tx: Transaction,
+  socialAccountId: string,
+  body: AudienceSharingConsentsBody,
+  requestId: string,
+): Promise<AudienceSharingConsentsResponse> {
+  const normalizedId = socialAccountId.toLowerCase();
+  try {
+    return sharingConsentsResponse(
+      await setOwnAudienceSharingConsents(tx, {
+        socialAccountId: normalizedId,
+        audienceCountry: body.audienceCountry ?? null,
+        audienceAge: body.audienceAge ?? null,
+        audienceGender: body.audienceGender ?? null,
+        audienceOther: body.audienceOther ?? null,
+        labelVersion: body.labelVersion,
+        requestId,
+      }),
+    );
+  } catch (error) {
+    throw mapSocialDoorError(error);
+  }
 }

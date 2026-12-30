@@ -5,22 +5,30 @@
 // - GET    /v1/me/social/connections
 // - DELETE /v1/me/social/connections/:connectionId       (204, bodiless C-3)
 // - POST   /v1/me/social/connections/:connectionId/sync  (202)
+// - GET    /v1/me/social/accounts/:socialAccountId/sharing-consents
+// - PATCH  /v1/me/social/accounts/:socialAccountId/sharing-consents
 // Any role other than creator receives 404 (identical to an unknown route, T14.3/T14.4).
 // All responses carry `Cache-Control: no-store`.
 import {
+  audienceSharingConsentsBodySchema,
+  audienceSharingConsentsResponseSchema,
   oauthCompleteBodySchema,
   oauthCompleteResponseSchema,
   oauthStartBodySchema,
   oauthStartResponseSchema,
   onDemandSyncResponseSchema,
+  socialAccountParamsSchema,
   socialConnectionListResponseSchema,
   socialConnectionParamsSchema,
   socialNetworkParamsSchema,
+  type AudienceSharingConsentsBody,
+  type AudienceSharingConsentsResponse,
   type OAuthCompleteBody,
   type OAuthCompleteResponse,
   type OAuthStartBody,
   type OAuthStartResponse,
   type OnDemandSyncResponse,
+  type SocialAccountParams,
   type SocialConnectionListResponse,
   type SocialConnectionParams,
   type SocialNetworkParams,
@@ -47,8 +55,10 @@ import type { IdentityApp } from "../identity/routes.ts";
 import {
   disconnectCreatorSocialConnection,
   listCreatorSocialConnections,
+  readAudienceSharingConsents,
   requestOnDemandSocialSync,
   revokeDisconnectedTokens,
+  updateAudienceSharingConsents,
 } from "./connections-service.ts";
 import {
   completeOAuthConnection,
@@ -60,6 +70,8 @@ import type { SocialProviderRegistry } from "./registry.ts";
 export const SOCIAL_CONNECTIONS_ROUTE = "/v1/me/social/connections";
 export const SOCIAL_CONNECTION_ROUTE = `${SOCIAL_CONNECTIONS_ROUTE}/:connectionId`;
 export const SOCIAL_CONNECTION_SYNC_ROUTE = `${SOCIAL_CONNECTION_ROUTE}/sync`;
+export const SOCIAL_SHARING_CONSENTS_ROUTE =
+  "/v1/me/social/accounts/:socialAccountId/sharing-consents";
 export const SOCIAL_OAUTH_START_ROUTE =
   "/v1/me/social/connections/:networkCode/oauth/start";
 export const SOCIAL_OAUTH_COMPLETE_ROUTE =
@@ -187,6 +199,40 @@ export function registerSocialRoutes(
       );
       void reply.code(202);
       return result;
+    },
+  );
+
+  app.get(
+    SOCIAL_SHARING_CONSENTS_ROUTE,
+    {
+      schema: {
+        params: socialAccountParamsSchema,
+        response: { 200: audienceSharingConsentsResponseSchema },
+      },
+    },
+    async (request, reply): Promise<AudienceSharingConsentsResponse> => {
+      const { socialAccountId } = request.params as SocialAccountParams;
+      return asCreator(request, reply, (tx) =>
+        readAudienceSharingConsents(tx, socialAccountId),
+      );
+    },
+  );
+
+  app.patch(
+    SOCIAL_SHARING_CONSENTS_ROUTE,
+    {
+      schema: {
+        params: socialAccountParamsSchema,
+        body: audienceSharingConsentsBodySchema,
+        response: { 200: audienceSharingConsentsResponseSchema },
+      },
+    },
+    async (request, reply): Promise<AudienceSharingConsentsResponse> => {
+      const { socialAccountId } = request.params as SocialAccountParams;
+      const body = request.body as AudienceSharingConsentsBody;
+      return asCreator(request, reply, (tx) =>
+        updateAudienceSharingConsents(tx, socialAccountId, body, request.id),
+      );
     },
   );
 

@@ -175,6 +175,9 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/me/social/connections/:connectionId/sync",
   "POST /v1/me/social/connections/:networkCode/oauth/start",
   "POST /v1/me/social/oauth/:networkCode/complete",
+  // SAD-05: the demographic sharing consents of the creator's own line
+  "GET /v1/me/social/accounts/:socialAccountId/sharing-consents",
+  "PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents",
   "GET /v1/me/sessions",
   "DELETE /v1/me/sessions",
   "DELETE /v1/me/sessions/:id",
