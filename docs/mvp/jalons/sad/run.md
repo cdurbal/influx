@@ -9,6 +9,6 @@
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | official_api et _stale dans les seuls schemas Couche A et projection; saisie, backoffice, Couche I inchanges; date exigee; TM11 +3 |
 | 07 | 07.md | commit | sonnet | high | testeur | fait | Opt-in strict and revocation same transaction: nothing of a withdrawn or unshared demographic in Layer A or I; export without token, erasure purges (SAD-T6, 18) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite + expert-conformite-rgpd | fait | 0 bloquant, 2 jalon (SADS-1/SADR-1 en fix-1, SADT-1 en fix-2) ; SADS-2, SADS-3 joints à fix-1 ; détail : annexe § Revue |
-| fix-1 | fix-1.md | fix | opus | high | expert-database | à valider | 0459 : chiffres du badge officiel vidés à l'effacement, ligne publique non recréée, verrou du recalcul (SADS-1 à 3, SADR-1) |
-| fix-2 | fix-2.md | fix | sonnet | high | testeur | à valider | Semis des profils fictifs de staging : consentement des dimensions saisies (SADT-1) ; script jamais lancé |
+| fix-1 | fix-1.md | fix | opus | high | expert-database | à faire | Validé par le fondateur 2026-12-30 (Telegram). 0459 : badge officiel vidé à l'effacement, verrou du recalcul |
+| fix-2 | fix-2.md | fix | sonnet | high | testeur | à faire | Validé par le fondateur 2026-12-30 (Telegram). Semis staging : consentement des dimensions saisies, script jamais lancé |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
