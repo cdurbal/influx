@@ -7,6 +7,7 @@ import {
   probe,
   SOCIAL_CONNECTION_IDS,
   SOCIAL_CONTENT_ITEM_IDS,
+  shareLineAudience,
   type DataSet,
   type ProbeResult,
 } from "@influx/test-kit/db";
@@ -4492,6 +4493,306 @@ describe("0457 (SAD-T2): the public audience follows the sharing consents", () =
           { dimension: "country", code: "CH", shareBand: "10_25" },
         ],
         figures_source: "declared",
+      });
+    });
+  });
+});
+
+describe("0458 (SAD-T3): the erasure's rights on social, gated on a deleted account", () => {
+  it("SAD-T3-05 (modele §6, §7): influx_privacy_definer holds exactly the column rights of the export and the erasure on social, nothing on the tokens, the OAuth states, the content metrics, the providers nor the quotas, never the request id of a consent; influx_intro_owner holds USAGE on social and no table; the brand reaches nothing of social", async () => {
+    const found = await inRolledBackTransaction(
+      localSuperuser(),
+      async (tx) => ({
+        columns: await tx<
+          { table: string; privilege: string; columns: string }[]
+        >`
+        select table_name::text as table, privilege_type::text as privilege,
+               string_agg(column_name::text, ',' order by column_name) as columns
+          from information_schema.column_privileges
+         where grantee = 'influx_privacy_definer' and table_schema = 'social'
+         group by 1, 2
+         order by 1, 2`,
+        snapshotColumns: await tx<{ columns: string }[]>`
+        select string_agg(column_name::text, ',' order by column_name) as columns
+          from information_schema.columns
+         where table_schema = 'social' and table_name = 'account_snapshots'
+           and column_name not in ('connection_id', 'created_at', 'retention_expires_at',
+                                   'social_account_id', 'updated_at')`,
+        tables: await tx<{ table: string; privilege: string }[]>`
+        select table_name::text as table, privilege_type::text as privilege
+          from information_schema.role_table_grants
+         where grantee = 'influx_privacy_definer' and table_schema = 'social'
+         order by 1, 2`,
+        untouched: await tx<{ relation: string }[]>`
+        select t.relation
+          from (values ('social.oauth_tokens'), ('social.oauth_states'),
+                       ('social.content_metric_snapshots'), ('social.providers'),
+                       ('social.quota_usage_buckets')) t (relation)
+         where has_any_column_privilege('influx_privacy_definer', t.relation,
+                                        'SELECT, INSERT, UPDATE, REFERENCES')
+            or has_table_privilege('influx_privacy_definer', t.relation,
+                                   'DELETE, TRUNCATE, TRIGGER')`,
+        requestId: await tx<{ granted: boolean }[]>`
+        select has_column_privilege('influx_privacy_definer',
+                                    'social.audience_sharing_consent_events', 'request_id',
+                                    'SELECT') as granted`,
+        introOwner: await tx<{ usage: boolean; tables: string[] }[]>`
+        select has_schema_privilege('influx_intro_owner', 'social', 'USAGE') as usage,
+               (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
+                  from pg_class c
+                 where c.relnamespace = 'social'::regnamespace
+                   and c.relkind in ('r', 'p', 'v', 'm')
+                   and (has_any_column_privilege('influx_intro_owner', c.oid,
+                                                 'SELECT, INSERT, UPDATE, REFERENCES')
+                        or has_table_privilege('influx_intro_owner', c.oid,
+                                               'DELETE, TRUNCATE, TRIGGER'))) as tables`,
+        brand: await tx<{ usage: boolean }[]>`
+        select has_schema_privilege('influx_advertiser', 'social', 'USAGE') as usage`,
+      }),
+    );
+    expect(found.columns).toEqual([
+      {
+        table: "account_snapshots",
+        privilege: "SELECT",
+        columns: found.snapshotColumns[0]?.columns,
+      },
+      {
+        table: "audience_demographics_snapshots",
+        privilege: "SELECT",
+        columns:
+          "account_id,availability,collected_at,dimension,distribution,id,network_code," +
+          "provenance,window_end_date,window_start_date",
+      },
+      {
+        table: "audience_sharing_consent_events",
+        privilege: "INSERT",
+        columns:
+          "account_id,dimension,includes_official_api,is_shared_with_brands,network_code," +
+          "social_account_id,source",
+      },
+      {
+        table: "audience_sharing_consent_events",
+        privilege: "SELECT",
+        columns:
+          "account_id,dimension,id,includes_official_api,is_shared_with_brands,label_version," +
+          "network_code,occurred_at,social_account_id,source",
+      },
+      {
+        table: "audience_sharing_consents",
+        privilege: "SELECT",
+        columns:
+          "account_id,dimension,includes_official_api,is_shared_with_brands,label_version," +
+          "social_account_id,updated_at",
+      },
+      {
+        table: "audience_sharing_consents",
+        privilege: "UPDATE",
+        columns: "includes_official_api,is_shared_with_brands,last_event_id",
+      },
+      {
+        table: "connection_history",
+        privilege: "INSERT",
+        columns:
+          "account_id,actor_type,connection_id,event_kind,metadata,network_code,reason_code",
+      },
+      {
+        table: "connection_history",
+        privilege: "SELECT",
+        columns:
+          "account_id,actor_type,event_kind,id,network_code,occurred_at,reason_code",
+      },
+      {
+        table: "connections",
+        privilege: "SELECT",
+        columns:
+          "account_id,connected_at,disconnect_reason,disconnected_at,external_account_id," +
+          "external_account_type,external_display_name,external_handle,external_profile_url," +
+          "granted_scopes,id,last_synced_at,last_verified_at,network_code,status",
+      },
+      {
+        table: "connections",
+        privilege: "UPDATE",
+        columns:
+          "disconnect_reason,disconnected_at,external_account_id,external_display_name," +
+          "external_handle,external_profile_url,next_sync_at,status",
+      },
+      { table: "content_items", privilege: "SELECT", columns: "account_id" },
+      {
+        table: "sync_jobs",
+        privilege: "INSERT",
+        columns:
+          "account_id,connection_id,idempotency_key,job_kind,network_code,priority,status",
+      },
+      {
+        table: "sync_jobs",
+        privilege: "SELECT",
+        columns: "account_id,connection_id,id,idempotency_key,job_kind,status",
+      },
+      {
+        table: "sync_jobs",
+        privilege: "UPDATE",
+        columns: "finished_at,status",
+      },
+    ]);
+    // the three deletes of the erasure, nothing else at table level
+    expect(found.tables).toEqual([
+      { table: "account_snapshots", privilege: "DELETE" },
+      { table: "audience_demographics_snapshots", privilege: "DELETE" },
+      { table: "content_items", privilege: "DELETE" },
+    ]);
+    expect(found.untouched).toEqual([]);
+    expect(found.requestId).toEqual([{ granted: false }]);
+    expect(found.introOwner).toEqual([{ usage: true, tables: [] }]);
+    expect(found.brand).toEqual([{ usage: false }]);
+  });
+
+  it("SAD-T3-06 (modele §6): every write policy of influx_privacy_definer on social requires a deleted account; on one, the erasure's shapes pass and any other is refused (a free reason, a consent still shared, a creator_ui event, another job); the tokens and the OAuth states stay out of reach", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const policies = await tx<
+        { table: string; name: string; cmd: string; text: string }[]
+      >`
+        select tablename::text as table, policyname::text as name, cmd,
+               coalesce(qual, '') || ' ' || coalesce(with_check, '') as text
+          from pg_policies
+         where schemaname = 'social' and 'influx_privacy_definer' = any (roles)
+         order by 1, 2`;
+      const writes = policies.filter((policy) => policy.cmd !== "SELECT");
+      expect(writes.map(({ table, name, cmd }) => [table, name, cmd])).toEqual([
+        [
+          "account_snapshots",
+          "account_snapshots_privacy_definer_delete",
+          "DELETE",
+        ],
+        [
+          "audience_demographics_snapshots",
+          "audience_demographics_snapshots_privacy_definer_delete",
+          "DELETE",
+        ],
+        [
+          "audience_sharing_consent_events",
+          "audience_sharing_consent_events_privacy_definer_insert",
+          "INSERT",
+        ],
+        [
+          "audience_sharing_consents",
+          "audience_sharing_consents_privacy_definer_erase",
+          "UPDATE",
+        ],
+        [
+          "connection_history",
+          "connection_history_privacy_definer_insert",
+          "INSERT",
+        ],
+        ["connections", "connections_privacy_definer_erase", "UPDATE"],
+        ["content_items", "content_items_privacy_definer_delete", "DELETE"],
+        ["sync_jobs", "sync_jobs_privacy_definer_erase", "UPDATE"],
+        ["sync_jobs", "sync_jobs_privacy_definer_insert", "INSERT"],
+      ]);
+      for (const policy of writes) {
+        expect(policy.text).toMatch(
+          /a\.status = 'deleted'::identity\.account_status/,
+        );
+      }
+
+      // a creator of its own, its line connected and shared, then deleted outside the guards
+      const account = randomUUID();
+      const tag = account.replaceAll("-", "").slice(0, 10);
+      await tx`
+        insert into identity.accounts
+          (id, auth_user_id, email, email_verified_at, country_code, preferred_language,
+           display_name, is_adult_attested, adult_attested_at, declared_status)
+        values (${account}, ${randomUUID()}, ${`sad-t3-06-${account}@example.test`}, now(), 'FR',
+                'fr', 'SAD T3 06', true, now(), 'individual')`;
+      await tx`insert into identity.account_roles (account_id, role) values (${account}, 'creator')`;
+      await tx`
+        insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
+        values (${account}, profiles.new_creator_alias(), 'FR')`;
+      const line = await createTempSocialLine(
+        tx,
+        account,
+        "youtube",
+        `sad_t3_06_${tag}`,
+      );
+      const connection = await createTempConnection(tx, {
+        accountId: account,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: `sad-t3-06-${tag}`,
+        status: "connected",
+      });
+      await shareLineAudience(tx, line);
+      await tx.unsafe("set local session_replication_role = replica");
+      await tx`update identity.accounts set status = 'deleted', deleted_at = now()
+                where id = ${account}`;
+      await tx.unsafe("set local session_replication_role = origin");
+
+      await tx.unsafe("set local role influx_privacy_definer");
+      const disconnect = (reason: string) =>
+        probe(
+          tx,
+          "update social.connections set status = 'disconnected', disconnected_at = now(), " +
+            "disconnect_reason = $2, external_account_id = 'deleted:' || id, " +
+            "next_sync_at = null where id = $1::uuid",
+          [connection, reason],
+        );
+      const outcome = {
+        freeReason: await disconnect("user_disconnect"),
+        erased: await disconnect("account_erased"),
+        stillShared: await probe(
+          tx,
+          "update social.audience_sharing_consents set includes_official_api = false " +
+            "where social_account_id = $1::uuid",
+          [line],
+        ),
+        withdrawn: await probe(
+          tx,
+          "update social.audience_sharing_consents set is_shared_with_brands = false, " +
+            "includes_official_api = false where social_account_id = $1::uuid",
+          [line],
+        ),
+        creatorEvent: await probe(
+          tx,
+          "insert into social.audience_sharing_consent_events (account_id, social_account_id, " +
+            "network_code, dimension, is_shared_with_brands, includes_official_api, source) " +
+            "values ($1::uuid, $2::uuid, 'youtube', 'audience_age', false, false, 'creator_ui')",
+          [account, line],
+        ),
+        erasureEvent: await probe(
+          tx,
+          "insert into social.audience_sharing_consent_events (account_id, social_account_id, " +
+            "network_code, dimension, is_shared_with_brands, includes_official_api, source) " +
+            "values ($1::uuid, $2::uuid, 'youtube', 'audience_age', false, false, 'erasure')",
+          [account, line],
+        ),
+        otherJob: await probe(
+          tx,
+          "insert into social.sync_jobs (connection_id, account_id, network_code, job_kind, " +
+            "priority, status, idempotency_key) values ($1::uuid, $2::uuid, 'youtube', " +
+            "'periodic_sync', 0, 'pending', 'sad-t3-06:' || $1::text)",
+          [connection, account],
+        ),
+        cleanup: await probe(
+          tx,
+          "insert into social.sync_jobs (connection_id, account_id, network_code, job_kind, " +
+            "priority, status, idempotency_key) values ($1::uuid, $2::uuid, 'youtube', " +
+            "'revocation_cleanup', 0, 'pending', 'revocation_cleanup:' || $1::text)",
+          [connection, account],
+        ),
+        tokens: await probe(tx, "select 1 from social.oauth_tokens limit 1"),
+        states: await probe(tx, "select 1 from social.oauth_states limit 1"),
+      };
+      await tx.unsafe("reset role");
+      expect(outcome).toEqual({
+        freeReason: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        erased: { outcome: "rows", count: 1 },
+        stillShared: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        withdrawn: { outcome: "rows", count: 3 },
+        creatorEvent: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        erasureEvent: { outcome: "rows", count: 1 },
+        otherJob: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        cleanup: { outcome: "rows", count: 1 },
+        tokens: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        states: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
       });
     });
   });

@@ -6014,3 +6014,679 @@ describe("the closed lists of the owners (review F7) and the hourly purge (EC-J8
     });
   });
 });
+
+// SAD-T3 (0458; jalons/sad/04.md; sad/modele.md §6; social-apis 04 RG-CONF20 to RG-CONF22): the social
+// connections, the audience sharing consents and the aggregated snapshots in the export and the erasure.
+
+const SHARE_OWN =
+  "select dimension from social.set_own_audience_sharing_consents($1::uuid, $2::boolean, " +
+  "$3::boolean, $4::boolean, null::boolean, 'sad-2026-12', $5::uuid)";
+const TOKEN_CIPHERTEXT_HEX = "deadbeefcafe0458";
+
+type Social = {
+  tag: string;
+  instagram: string;
+  tiktok: string;
+  igConnection: string;
+  ttConnection: string;
+  externalId: string;
+  requestId: string;
+  contentItem: string;
+};
+
+/**
+ * A creator's two network lines and their connections (Instagram connected, TikTok to re-authorise),
+ * one history line, three shared dimensions through its own door, an account snapshot, an audience
+ * snapshot, a content and its metrics, a token and three pending jobs (one revocation_cleanup).
+ */
+async function giveSocial(tx: Tx, member: Member): Promise<Social> {
+  const tag = randomUUID().replaceAll("-", "").slice(0, 10);
+  const [instagram] = await tx<{ id: string }[]>`
+    insert into profiles.creator_social_accounts (account_id, network_code, is_primary, handle)
+    values (${member.id}, 'instagram', true, ${`t8_ig_${tag}`}) returning id::text`;
+  const [tiktok] = await tx<{ id: string }[]>`
+    insert into profiles.creator_social_accounts (account_id, network_code, is_primary, handle)
+    values (${member.id}, 'tiktok', false, ${`t8_tt_${tag}`}) returning id::text`;
+  if (instagram === undefined || tiktok === undefined) {
+    throw new Error("no line");
+  }
+  const externalId = `t8-ig-${tag}`;
+  const [ig] = await tx<{ id: string }[]>`
+    insert into social.connections
+      (account_id, social_account_id, network_code, external_account_id, external_handle,
+       external_display_name, external_profile_url, external_account_type, status,
+       granted_scopes, connected_at, last_synced_at, next_sync_at)
+    values (${member.id}, ${instagram.id}, 'instagram', ${externalId}, ${`t8_ig_${tag}`},
+            'T8 Display', ${`https://www.instagram.com/t8_ig_${tag}`}, 'business', 'connected',
+            '{instagram_basic,instagram_manage_insights}', '2026-12-01T09:00:00Z',
+            '2026-12-02T09:00:00Z', now() + interval '1 day')
+    returning id::text`;
+  const [tt] = await tx<{ id: string }[]>`
+    insert into social.connections
+      (account_id, social_account_id, network_code, external_account_id, status, connected_at)
+    values (${member.id}, ${tiktok.id}, 'tiktok', ${`t8-tt-${tag}`}, 'reauth_required',
+            '2026-12-03T09:00:00Z')
+    returning id::text`;
+  if (ig === undefined || tt === undefined) {
+    throw new Error("no connection");
+  }
+  await tx`
+    insert into social.connection_history
+      (connection_id, account_id, network_code, event_kind, actor_type, actor_account_id, metadata,
+       occurred_at)
+    values (${ig.id}, ${member.id}, 'instagram', 'connected', 'creator', ${member.id},
+            '{"jobId": 4580}', '2026-12-01T09:00:00Z')`;
+  const requestId = randomUUID();
+  for (const [line, country, age, gender] of [
+    [instagram.id, true, true, null],
+    [tiktok.id, null, null, true],
+  ] as const) {
+    rowsOf(
+      await asMember(tx, member, () =>
+        attempt(tx, SHARE_OWN, [line, country, age, gender, requestId]),
+      ),
+    );
+  }
+  await tx`
+    insert into social.account_snapshots
+      (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+       is_instantaneous, followers_count, followers_availability, platform_extras,
+       retention_expires_at)
+    values (${ig.id}, ${member.id}, ${instagram.id}, 'instagram', 'official_api_data',
+            '2026-12-02T09:00:00Z', true, 12345, 'available', '{"t8Extra": 7}',
+            now() + interval '30 days')`;
+  await tx`
+    insert into social.audience_demographics_snapshots
+      (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+       window_start_date, window_end_date, dimension, availability, distribution,
+       retention_expires_at)
+    values (${ig.id}, ${member.id}, ${instagram.id}, 'instagram', 'official_api_data',
+            '2026-12-02T09:00:00Z', '2026-11-04', '2026-12-01', 'country', 'available',
+            '[{"code": "FR", "shareBp": 5100}]', now() + interval '30 days')`;
+  const [item] = await tx<{ id: string }[]>`
+    insert into social.content_items
+      (connection_id, account_id, network_code, external_content_id, content_format, published_at)
+    values (${ig.id}, ${member.id}, 'instagram', ${`t8_post_${tag}`}, 'image',
+            '2026-11-30T09:00:00Z')
+    returning id::text`;
+  if (item === undefined) {
+    throw new Error("no content");
+  }
+  await tx`
+    insert into social.content_metric_snapshots (content_item_id, collected_at, views)
+    values (${item.id}, now(), 500)`;
+  await tx`
+    insert into social.oauth_tokens
+      (connection_id, key_version, access_token_iv, access_token_ciphertext, access_token_tag)
+    values (${ig.id}, 1, decode('000000000000000000000001', 'hex'),
+            decode(${TOKEN_CIPHERTEXT_HEX}, 'hex'), decode('00000000000000000000000000000001', 'hex'))`;
+  await tx`
+    insert into social.sync_jobs
+      (connection_id, account_id, network_code, job_kind, priority, idempotency_key)
+    values (${ig.id}, ${member.id}, 'instagram', 'periodic_sync', 50, ${`t8-periodic:${tag}`}),
+           (${tt.id}, ${member.id}, 'tiktok', 'token_refresh', 10, ${`t8-refresh:${tag}`}),
+           (${tt.id}, ${member.id}, 'tiktok', 'revocation_cleanup', 0,
+            ${`revocation_cleanup:${tt.id}`})`;
+  return {
+    tag,
+    instagram: instagram.id,
+    tiktok: tiktok.id,
+    igConnection: ig.id,
+    ttConnection: tt.id,
+    externalId,
+    requestId,
+    contentItem: item.id,
+  };
+}
+
+/** What the base holds of a creator's social data (the jobs and the tokens included). */
+async function socialStateOf(tx: Tx, account: string): Promise<Row> {
+  const [row] = await tx<Row[]>`
+    select
+      (select jsonb_agg(to_jsonb(c) - 'updated_at' order by c.id)
+         from social.connections c where c.account_id = ${account}) as connections,
+      (select count(*)::int from social.connection_history h
+        where h.account_id = ${account}) as history,
+      (select jsonb_agg(to_jsonb(s) - 'updated_at' order by s.social_account_id, s.dimension)
+         from social.audience_sharing_consents s where s.account_id = ${account}) as consents,
+      (select count(*)::int from social.audience_sharing_consent_events e
+        where e.account_id = ${account}) as events,
+      (select count(*)::int from social.account_snapshots n
+        where n.account_id = ${account}) as account_snapshots,
+      (select count(*)::int from social.audience_demographics_snapshots d
+        where d.account_id = ${account}) as audience_snapshots,
+      (select count(*)::int from social.content_items i
+        where i.account_id = ${account}) as contents,
+      (select count(*)::int from social.oauth_tokens t
+         join social.connections c on c.id = t.connection_id
+        where c.account_id = ${account}) as tokens,
+      (select jsonb_agg(jsonb_build_object('kind', j.job_kind, 'status', j.status)
+                        order by j.job_kind, j.id)
+         from social.sync_jobs j where j.account_id = ${account}) as jobs`;
+  return row ?? {};
+}
+
+type SocialExport = {
+  data: { creator_profile: { social?: Record<string, Row[]> } & Row };
+};
+
+describe("SAD-T3 the social connections, consents and snapshots in the export and the erasure (0458, sad/modele.md §6)", () => {
+  it("SAD-T3-01 (RG-CONF21) exports under creator_profile.social the connections (metadata), their history, the sharing consents and their log, the aggregated snapshots; never a token, a job, a content, a history metadata, an id nor the request id of a consent", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { member } = await newCreatorWithAlias(tx);
+      const social = await giveSocial(tx, member);
+      return { content: await exportOf(tx, member), social };
+    });
+    const { social } = outcome;
+    const file = JSON.parse(outcome.content) as SocialExport;
+    const exported = file.data.creator_profile.social;
+    expect(Object.keys(exported ?? {}).sort()).toEqual([
+      "account_snapshots",
+      "audience_sharing_consent_events",
+      "audience_sharing_consents",
+      "audience_snapshots",
+      "connection_history",
+      "connections",
+    ]);
+    expect(exported?.connections).toEqual([
+      {
+        network_code: "instagram",
+        external_account_id: social.externalId,
+        handle: `t8_ig_${social.tag}`,
+        display_name: "T8 Display",
+        profile_url: `https://www.instagram.com/t8_ig_${social.tag}`,
+        account_type: "business",
+        status: "connected",
+        granted_scopes: ["instagram_basic", "instagram_manage_insights"],
+        connected_at: "2026-12-01T09:00:00.000Z",
+        last_verified_at: null,
+        last_synced_at: "2026-12-02T09:00:00.000Z",
+        disconnected_at: null,
+        disconnect_reason: null,
+      },
+      {
+        network_code: "tiktok",
+        external_account_id: `t8-tt-${social.tag}`,
+        handle: null,
+        display_name: null,
+        profile_url: null,
+        account_type: "standard",
+        status: "reauth_required",
+        granted_scopes: [],
+        connected_at: "2026-12-03T09:00:00.000Z",
+        last_verified_at: null,
+        last_synced_at: null,
+        disconnected_at: null,
+        disconnect_reason: null,
+      },
+    ]);
+    expect(exported?.connection_history).toEqual([
+      {
+        network_code: "instagram",
+        event: "connected",
+        actor: "self",
+        reason_code: null,
+        occurred_at: "2026-12-01T09:00:00.000Z",
+      },
+    ]);
+    const consent = (network: string, dimension: string) => ({
+      network_code: network,
+      dimension,
+      shared_with_brands: true,
+      includes_official_api: true,
+      label_version: "sad-2026-12",
+      updated_at: expect.any(String),
+    });
+    expect(exported?.audience_sharing_consents).toEqual([
+      consent("instagram", "audience_age"),
+      consent("instagram", "audience_country"),
+      consent("tiktok", "audience_gender"),
+    ]);
+    expect(exported?.audience_sharing_consent_events).toEqual(
+      [
+        ["instagram", "audience_country"],
+        ["instagram", "audience_age"],
+        ["tiktok", "audience_gender"],
+      ].map(([network, dimension]) => ({
+        network_code: network,
+        dimension,
+        shared_with_brands: true,
+        includes_official_api: true,
+        source: "creator_ui",
+        label_version: "sad-2026-12",
+        occurred_at: expect.any(String),
+      })),
+    );
+    expect(exported?.account_snapshots).toEqual([
+      expect.objectContaining({
+        network_code: "instagram",
+        provenance: "official_api_data",
+        collected_at: "2026-12-02T09:00:00.000Z",
+        is_instantaneous: true,
+        followers_count: 12345,
+        followers_availability: "available",
+        platform_extras: { t8Extra: 7 },
+      }),
+    ]);
+    expect(exported?.audience_snapshots).toEqual([
+      {
+        network_code: "instagram",
+        dimension: "country",
+        provenance: "official_api_data",
+        availability: "available",
+        window_start_date: "2026-11-04",
+        window_end_date: "2026-12-01",
+        distribution: [{ code: "FR", shareBp: 5100 }],
+        collected_at: "2026-12-02T09:00:00.000Z",
+      },
+    ]);
+    for (const absent of [
+      TOKEN_CIPHERTEXT_HEX,
+      social.requestId,
+      social.instagram,
+      social.tiktok,
+      social.igConnection,
+      social.ttConnection,
+      social.contentItem,
+      `t8_post_${social.tag}`,
+      `t8-periodic:${social.tag}`,
+      "revocation_cleanup",
+      "jobId",
+    ]) {
+      expect(outcome.content).not.toContain(absent);
+    }
+  });
+
+  it("SAD-T3-02 (RG-CONF22, EC-SAD-04-3 to 5) the erasure pseudonymises and disconnects every connection (account_erased), releases the anti-hijack index, cancels the pending jobs but one revocation_cleanup per connection, keeps the token for it; the worker claims those jobs, wipes the token and runs the targeted purge", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { member } = await newCreatorWithAlias(tx);
+      const social = await giveSocial(tx, member);
+      const { member: other } = await newCreatorWithAlias(tx);
+      const [line] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts (account_id, network_code, is_primary, handle)
+        values (${other.id}, 'instagram', true, ${`t8_other_${social.tag}`}) returning id::text`;
+      const reuse =
+        "insert into social.connections (account_id, social_account_id, network_code, " +
+        "external_account_id, status) values ($1::uuid, $2::uuid, 'instagram', $3, 'connected') " +
+        "returning id";
+      const reuseBefore = codeOf(
+        await attempt(tx, reuse, [
+          other.id,
+          String(line?.id),
+          social.externalId,
+        ]),
+      );
+      await eraseOf(tx, member);
+      const connections = await tx<Row[]>`
+        select id::text, external_account_id, external_handle, external_display_name,
+               external_profile_url, status, disconnect_reason,
+               disconnected_at is not null as disconnected, next_sync_at
+          from social.connections where account_id = ${member.id} order by connected_at`;
+      const history = await tx<Row[]>`
+        select connection_id::text as connection, event_kind, actor_type, reason_code, metadata
+          from social.connection_history where account_id = ${member.id}
+         order by occurred_at, connection_id`;
+      const jobs = await tx<Row[]>`
+        select connection_id::text as connection, job_kind, status, priority, idempotency_key,
+               finished_at is not null as finished
+          from social.sync_jobs where account_id = ${member.id}
+         order by job_kind, connection_id`;
+      const [tokens] = await tx<{ count: number }[]>`
+        select count(*)::int as count from social.oauth_tokens
+         where connection_id = ${social.igConnection}`;
+      const reuseAfter = codeOf(
+        await attempt(tx, reuse, [
+          other.id,
+          String(line?.id),
+          social.externalId,
+        ]),
+      );
+      const claimed = await asWorker(
+        tx,
+        () =>
+          tx<{ connection: string; job_kind: string }[]>`
+          select connection_id::text as connection, job_kind
+            from social.claim_sync_jobs('worker-t8', 50, '{}'::jsonb)`,
+      );
+      const wiped = await asWorker(
+        tx,
+        () =>
+          tx<{ wiped: boolean }[]>`
+          select social.wipe_tokens(${social.igConnection}::uuid) as wiped`,
+      );
+      const purged = await asWorker(
+        tx,
+        () =>
+          tx<Row[]>`
+          select connection_id::text as connection, account_snapshots_deleted,
+                 content_items_deleted, demographics_deleted
+            from social.purge_expired_retention(${social.igConnection}::uuid, 1000)`,
+      );
+      return {
+        social,
+        reuseBefore,
+        reuseAfter,
+        connections,
+        history,
+        jobs,
+        tokens: tokens?.count,
+        claimed: claimed
+          .filter((job) =>
+            [social.igConnection, social.ttConnection].includes(job.connection),
+          )
+          .sort((a, b) => a.connection.localeCompare(b.connection)),
+        wiped: wiped[0]?.wiped,
+        purged,
+      };
+    });
+    const { social } = outcome;
+    expect(outcome.reuseBefore).toBe("23505");
+    expect(outcome.reuseAfter).toBe("rows");
+    expect(outcome.connections).toEqual(
+      [social.igConnection, social.ttConnection].map((id) => ({
+        id,
+        external_account_id: `deleted:${id}`,
+        external_handle: null,
+        external_display_name: null,
+        external_profile_url: null,
+        status: "disconnected",
+        disconnect_reason: "account_erased",
+        disconnected: true,
+        next_sync_at: null,
+      })),
+    );
+    expect(outcome.history).toEqual(
+      expect.arrayContaining([
+        {
+          connection: social.igConnection,
+          event_kind: "connected",
+          actor_type: "creator",
+          reason_code: null,
+          metadata: { jobId: 4580 },
+        },
+        {
+          connection: social.igConnection,
+          event_kind: "disconnected",
+          actor_type: "system",
+          reason_code: "account_erased",
+          metadata: { previousStatus: "connected" },
+        },
+        {
+          connection: social.ttConnection,
+          event_kind: "disconnected",
+          actor_type: "system",
+          reason_code: "account_erased",
+          metadata: { previousStatus: "reauth_required" },
+        },
+      ]),
+    );
+    expect(outcome.history).toHaveLength(3);
+    const ordered = [social.igConnection, social.ttConnection].sort();
+    expect(outcome.jobs).toEqual([
+      {
+        connection: social.igConnection,
+        job_kind: "periodic_sync",
+        status: "cancelled",
+        priority: 50,
+        idempotency_key: `t8-periodic:${social.tag}`,
+        finished: true,
+      },
+      ...ordered.map((connection) => ({
+        connection,
+        job_kind: "revocation_cleanup",
+        status: "pending",
+        priority: 0,
+        idempotency_key: `revocation_cleanup:${connection}`,
+        finished: false,
+      })),
+      {
+        connection: social.ttConnection,
+        job_kind: "token_refresh",
+        status: "cancelled",
+        priority: 10,
+        idempotency_key: `t8-refresh:${social.tag}`,
+        finished: true,
+      },
+    ]);
+    expect(outcome.tokens).toBe(1);
+    expect(outcome.claimed).toEqual(
+      ordered.map((connection) => ({
+        connection,
+        job_kind: "revocation_cleanup",
+      })),
+    );
+    expect(outcome.wiped).toBe(true);
+    expect(outcome.purged).toEqual([
+      {
+        connection: social.igConnection,
+        account_snapshots_deleted: 0,
+        content_items_deleted: 0,
+        demographics_deleted: 0,
+      },
+    ]);
+  });
+
+  it("SAD-T3-03 (RG-CONF20) the erasure deletes the account and audience snapshots, the contents and their metrics, turns every shared consent false with one erasure event each and one audit line per network line (codes only); the consent log is kept, the public line projects nothing", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { member } = await newCreatorWithAlias(tx);
+      const social = await giveSocial(tx, member);
+      await eraseOf(tx, member);
+      const [counts] = await tx<Row[]>`
+        select
+          (select count(*)::int from social.account_snapshots
+            where account_id = ${member.id}) as account_snapshots,
+          (select count(*)::int from social.audience_demographics_snapshots
+            where account_id = ${member.id}) as audience_snapshots,
+          (select count(*)::int from social.content_items
+            where account_id = ${member.id}) as contents,
+          (select count(*)::int from social.content_metric_snapshots
+            where content_item_id = ${social.contentItem}) as metrics,
+          (select count(*)::int from profiles.creator_public_networks
+            where account_id = ${member.id}) as public_networks,
+          (select count(*)::int from profiles.creator_public_audience
+            where account_id = ${member.id}) as public_audience`;
+      const consents = await tx<Row[]>`
+        select s.social_account_id::text as line, s.dimension, s.is_shared_with_brands,
+               s.includes_official_api, e.source as last_source
+          from social.audience_sharing_consents s
+          join social.audience_sharing_consent_events e on e.id = s.last_event_id
+         where s.account_id = ${member.id}
+         order by s.social_account_id, s.dimension`;
+      const events = await tx<Row[]>`
+        select network_code, dimension, is_shared_with_brands, includes_official_api, source,
+               label_version, request_id::text as request_id
+          from social.audience_sharing_consent_events
+         where account_id = ${member.id}
+         order by id`;
+      const audits = [
+        ...(await registerLines(
+          tx,
+          "social.audience_consent_changed",
+          social.instagram,
+        )),
+        ...(await registerLines(
+          tx,
+          "social.audience_consent_changed",
+          social.tiktok,
+        )),
+      ].filter((line) => line.payload.source === "erasure");
+      const anonymized = await registerLines(
+        tx,
+        "account.anonymized",
+        member.id,
+      );
+      return { social, counts, consents, events, audits, anonymized };
+    });
+    const { social } = outcome;
+    expect(outcome.counts).toEqual({
+      account_snapshots: 0,
+      audience_snapshots: 0,
+      contents: 0,
+      metrics: 0,
+      public_networks: 0,
+      public_audience: 0,
+    });
+    expect(outcome.consents).toEqual(
+      expect.arrayContaining(
+        [
+          [social.instagram, "audience_age"],
+          [social.instagram, "audience_country"],
+          [social.tiktok, "audience_gender"],
+        ].map(([line, dimension]) => ({
+          line,
+          dimension,
+          is_shared_with_brands: false,
+          includes_official_api: false,
+          last_source: "erasure",
+        })),
+      ),
+    );
+    expect(outcome.consents).toHaveLength(3);
+    const event = (
+      network: string,
+      dimension: string,
+      source: "creator_ui" | "erasure",
+    ) => ({
+      network_code: network,
+      dimension,
+      is_shared_with_brands: source === "creator_ui",
+      includes_official_api: source === "creator_ui",
+      source,
+      label_version: source === "creator_ui" ? "sad-2026-12" : null,
+      request_id: source === "creator_ui" ? social.requestId : null,
+    });
+    const erasureEvents = [
+      event("instagram", "audience_age", "erasure"),
+      event("instagram", "audience_country", "erasure"),
+      event("tiktok", "audience_gender", "erasure"),
+    ];
+    expect(outcome.events.slice(0, 3)).toEqual([
+      event("instagram", "audience_country", "creator_ui"),
+      event("instagram", "audience_age", "creator_ui"),
+      event("tiktok", "audience_gender", "creator_ui"),
+    ]);
+    expect(outcome.events.slice(3)).toEqual(
+      expect.arrayContaining(erasureEvents),
+    );
+    expect(outcome.events).toHaveLength(6);
+    expect(outcome.anonymized).toHaveLength(1);
+    expect(outcome.audits).toEqual([
+      {
+        actor_type: outcome.anonymized[0]?.actor_type,
+        payload: {
+          networkCode: "instagram",
+          dimensions: ["audience_age", "audience_country"],
+          source: "erasure",
+        },
+      },
+      {
+        actor_type: outcome.anonymized[0]?.actor_type,
+        payload: {
+          networkCode: "tiktok",
+          dimensions: ["audience_gender"],
+          source: "erasure",
+        },
+      },
+    ]);
+  });
+
+  it("SAD-T3-04 (EC-L4A-11-1) the erasure of a creator leaves another creator's social data as it was; a creator without social data exports no social key; influx_privacy_definer writes nothing of an active account", async () => {
+    const outcome = await scenario(async (tx) => {
+      const { member: erased } = await newCreatorWithAlias(tx);
+      const { member: kept } = await newCreatorWithAlias(tx);
+      const { member: bare } = await newCreatorWithAlias(tx);
+      await giveSocial(tx, erased);
+      const keptSocial = await giveSocial(tx, kept);
+      const before = await socialStateOf(tx, kept.id);
+      await eraseOf(tx, erased);
+      const after = await socialStateOf(tx, kept.id);
+      const bareFile = JSON.parse(await exportOf(tx, bare)) as SocialExport;
+      // the owner of the erasure, its policies alone judging, on the active account
+      await tx.unsafe("set local role influx_privacy_definer");
+      // the rows a statement wrote, or its SQLSTATE
+      const written = (result: Attempt): number | string =>
+        result.outcome === "error" ? result.code : result.rows.length;
+      const direct = {
+        connection: written(
+          await attempt(
+            tx,
+            "update social.connections set status = 'disconnected', disconnected_at = now(), " +
+              "disconnect_reason = 'account_erased', external_account_id = 'deleted:' || id, " +
+              "external_handle = null, external_display_name = null, external_profile_url = null, " +
+              "next_sync_at = null where account_id = $1::uuid returning id",
+            [kept.id],
+          ),
+        ),
+        consent: written(
+          await attempt(
+            tx,
+            "update social.audience_sharing_consents set is_shared_with_brands = false, " +
+              "includes_official_api = false where account_id = $1::uuid returning dimension",
+            [kept.id],
+          ),
+        ),
+        snapshots: written(
+          await attempt(
+            tx,
+            "delete from social.account_snapshots where account_id = $1::uuid returning id",
+            [kept.id],
+          ),
+        ),
+        jobs: written(
+          await attempt(
+            tx,
+            "update social.sync_jobs set status = 'cancelled', finished_at = now() " +
+              "where account_id = $1::uuid returning id",
+            [kept.id],
+          ),
+        ),
+        history: written(
+          await attempt(
+            tx,
+            "insert into social.connection_history (connection_id, account_id, network_code, " +
+              "event_kind, actor_type, reason_code) values ($1::uuid, $2::uuid, 'instagram', " +
+              "'disconnected', 'system', 'account_erased')",
+            [keptSocial.igConnection, kept.id],
+          ),
+        ),
+        cleanup: written(
+          await attempt(
+            tx,
+            "insert into social.sync_jobs (connection_id, account_id, network_code, job_kind, " +
+              "priority, status, idempotency_key) values ($1::uuid, $2::uuid, 'instagram', " +
+              "'revocation_cleanup', 0, 'pending', 'revocation_cleanup:' || $1::text)",
+            [keptSocial.igConnection, kept.id],
+          ),
+        ),
+      };
+      const counted = await attempt(
+        tx,
+        "select (select count(*)::int from social.connections where account_id = $1::uuid) as n",
+        [kept.id],
+      );
+      await tx.unsafe("reset role");
+      return { before, after, bareFile, direct, counted };
+    });
+    expect(outcome.after).toEqual(outcome.before);
+    expect(outcome.before).toMatchObject({
+      history: 1,
+      events: 3,
+      account_snapshots: 1,
+      audience_snapshots: 1,
+      contents: 1,
+      tokens: 1,
+    });
+    expect(outcome.bareFile.data.creator_profile).toBeDefined();
+    expect(outcome.bareFile.data.creator_profile).not.toHaveProperty("social");
+    // the updates and the delete see no row of an active account; the inserts are refused
+    expect(outcome.direct).toEqual({
+      connection: 0,
+      consent: 0,
+      snapshots: 0,
+      jobs: 0,
+      history: "42501",
+      cleanup: "42501",
+    });
+    expect(rowsOf(outcome.counted)).toEqual([{ n: 2 }]);
+  });
+});

@@ -90,7 +90,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-intro-invitation.test.ts": 13,
   // L4D-02 (T1.3 before 1, T1.3 after 1, T1.6 after 1, another account 1, erased party 1, T4 1): the
   // revealed party of both sides, 0427
-  "db-tests/matching-intro-revealed-reads.test.ts": 6,
+  // SAD-04: +4, 0458 the revealed audience (Couche I: refusals, exact shares, RG-CONF13 and erased, T4)
+  "db-tests/matching-intro-revealed-reads.test.ts": 10,
   // L4D-03 (X1 reminders 6, X1 closure 3, doors 2, X2 AL6 1, AL10 1, inactive 1, drain 1, outcome door 1): the
   // reminders, the closure at the deadline, AL6 and AL10, 0428
   "db-tests/matching-intro-expiry.test.ts": 16,
@@ -270,7 +271,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAC fix-3: +3, the identifier change and the audience restore keep the official badges out
   // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
   // SAD-03: +4, 0457 the public audience follows the sharing consents (SAD-T2)
-  "db-tests/social-schema.test.ts": 47,
+  // SAD-04: +2, 0458 the erasure's rights on social, gated on a deleted account (SAD-T3)
+  "db-tests/social-schema.test.ts": 49,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   "db-tests/social-oauth-and-sync.test.ts": 19,
   // SAC-08 (SAC-T7): real YouTube connector, OAuth to purge, D61, D115, AL66, AL68, SABT-1, C-2
@@ -333,7 +335,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t8-invitations.test.ts": 27,
   "db-tests/t8-mfa-throttle-journal.test.ts": 30,
   "db-tests/t8-new-browser-signal.test.ts": 8,
-  "db-tests/t8-privacy-execution.test.ts": 128,
+  // SAD-04: +4, 0458 the social data in the export and the erasure (SAD-T3)
+  "db-tests/t8-privacy-execution.test.ts": 132,
   "db-tests/t8-reauth-email-change.test.ts": 33,
   "db-tests/t8-request-code.test.ts": 12,
   "db-tests/t8-session-writes.test.ts": 43,

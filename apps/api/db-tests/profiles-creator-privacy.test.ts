@@ -488,6 +488,39 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
       campaign_searches: [],
       // 0318 (L3E): no block posed by this creator
       blocks: [],
+      // 0458 (SAD-04, EC-SAD-04-8): the line's audience shared by the D116 reprise of the fixture
+      // (one consent and one migration_d116 event per dimension); no connection, no snapshot
+      social: {
+        connections: [],
+        connection_history: [],
+        audience_sharing_consents: [
+          "audience_age",
+          "audience_country",
+          "audience_gender",
+        ].map((dimension) => ({
+          network_code: "instagram",
+          dimension,
+          shared_with_brands: true,
+          includes_official_api: false,
+          label_version: null,
+          updated_at: expect.stringMatching(/Z$/),
+        })),
+        audience_sharing_consent_events: [
+          "audience_country",
+          "audience_age",
+          "audience_gender",
+        ].map((dimension) => ({
+          network_code: "instagram",
+          dimension,
+          shared_with_brands: true,
+          includes_official_api: false,
+          source: "migration_d116",
+          label_version: null,
+          occurred_at: expect.stringMatching(/Z$/),
+        })),
+        account_snapshots: [],
+        audience_snapshots: [],
+      },
       created_at: expect.stringMatching(/Z$/),
       updated_at: expect.stringMatching(/Z$/),
     });

@@ -627,6 +627,355 @@ describe("L4D-02 the revealed party (0427; 13 RG76, RG77; 18 T1.3, T1.6)", () =>
   });
 });
 
+// SAD-04: the revealed audience (Couche I) ----------------------------------------------------------
+
+/** The columns of read_revealed_audience() (0458, EC-SAD-04-2). */
+const AUDIENCE_KEYS = [
+  "code",
+  "dimension",
+  "handle",
+  "introduction_id",
+  "measured_at",
+  "network_code",
+  "share_bp",
+  "share_percent",
+  "source",
+].sort();
+
+const READ_AUDIENCE =
+  "select to_jsonb(r) as row from matching.read_revealed_audience($1::uuid) r";
+// 0456: the creator's own door of its sharing consents (null leaves a dimension as it is)
+const SHARE =
+  "select dimension from social.set_own_audience_sharing_consents($1::uuid, $2::boolean, " +
+  "$3::boolean, $4::boolean, null::boolean, 'sad-2026-12', $5::uuid)";
+
+type Sharing = { country?: boolean; age?: boolean; gender?: boolean };
+
+function readAudience(
+  tx: Tx,
+  side: Side,
+  account: string,
+  intro: string,
+): Promise<Outcome<{ row: Row }>> {
+  return asParty(tx, side, account, READ_AUDIENCE, [intro]);
+}
+
+/** The creator shares (or withdraws) dimensions of one of its lines, through its own door. */
+async function share(
+  tx: Tx,
+  creator: string,
+  line: string,
+  sharing: Sharing,
+): Promise<void> {
+  const answer = await asParty(tx, "creator", creator, SHARE, [
+    line,
+    sharing.country,
+    sharing.age,
+    sharing.gender,
+    randomUUID(),
+  ]);
+  if (answer.outcome !== "rows")
+    throw new Error(`no consent: ${detailOf(answer)}`);
+}
+
+/**
+ * The audience of `creator`'s two lines: Instagram declared (no connection), TikTok declared and
+ * measured by the API (a live connection, its latest snapshots official); the creator shares the
+ * country and the gender of Instagram, the country and the age of TikTok.
+ */
+async function withAudience(
+  tx: Tx,
+  creator: string,
+): Promise<{ instagram: string; tiktok: string }> {
+  const lines = await tx<{ id: string; network_code: string }[]>`
+    select id::text, network_code from profiles.creator_social_accounts
+     where account_id = ${creator}`;
+  const instagram = lines.find((l) => l.network_code === "instagram")?.id;
+  const tiktok = lines.find((l) => l.network_code === "tiktok")?.id;
+  if (instagram === undefined || tiktok === undefined)
+    throw new Error("no line");
+  await tx`
+    insert into profiles.creator_audience_countries
+      (social_account_id, account_id, slot, country_code, share_percent)
+    values (${instagram}, ${creator}, 0, 'FR', 62), (${instagram}, ${creator}, 1, 'BE', 21),
+           (${tiktok}, ${creator}, 0, 'JP', 80)`;
+  await tx`
+    insert into profiles.creator_audience_ages
+      (social_account_id, account_id, age_band_code, share_percent)
+    values (${instagram}, ${creator}, '18_24', 40)`;
+  await tx`
+    insert into profiles.creator_audience_genders
+      (social_account_id, account_id, gender_code, share_percent)
+    values (${instagram}, ${creator}, 'female', 70), (${instagram}, ${creator}, 'male', 30),
+           (${tiktok}, ${creator}, 'male', 55)`;
+  const [connection] = await tx<{ id: string }[]>`
+    insert into social.connections
+      (account_id, social_account_id, network_code, external_account_id, external_account_type,
+       status)
+    values (${creator}, ${tiktok}, 'tiktok', ${`sad04-tt-${tag()}`}, 'standard', 'connected')
+    returning id::text`;
+  if (connection === undefined) throw new Error("no connection");
+  for (const [dimension, distribution] of [
+    [
+      "country",
+      [
+        { code: "US", shareBp: 6123 },
+        { code: "CA", shareBp: 2177 },
+      ],
+    ],
+    ["age", [{ code: "18_24", shareBp: 5512 }]],
+    ["gender", [{ code: "female", shareBp: 4100 }]],
+  ] as const) {
+    await tx`
+      insert into social.audience_demographics_snapshots
+        (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+         window_start_date, window_end_date, dimension, availability, distribution,
+         retention_expires_at)
+      values (${connection.id}, ${creator}, ${tiktok}, 'tiktok', 'official_api_data',
+              now() - interval '1 day', current_date - 28, current_date, ${dimension},
+              'available', ${tx.json(distribution)}, now() + interval '30 days')`;
+  }
+  await share(tx, creator, instagram, {
+    country: true,
+    age: false,
+    gender: true,
+  });
+  await share(tx, creator, tiktok, { country: true, age: true, gender: false });
+  return { instagram, tiktok };
+}
+
+describe("SAD-04 the revealed audience, Couche I (0458; modele §4; 13 RG76; 04 RG-CONF13; D46)", () => {
+  it("SAD-04 Couche I before: approved, the brand alone accepted, an unknown id, another brand's reveal, an account not holding the brand role: one 42501 introduction_forbidden; the creator, an agent and an admin execute the door not (42501)", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brandM = await newBrand(tx);
+      const brandN = await newBrand(tx);
+      const creatorA = await newCreator(tx);
+      const creatorB = await newCreator(tx);
+      const creatorC = await newCreator(tx);
+      await withAudience(tx, creatorA.id);
+      await withAudience(tx, creatorC.id);
+      const approved = await newIntro(tx, brandM.id, creatorA.id);
+      const brandOnly = await newIntro(tx, brandM.id, creatorB.id, {
+        brandAccepted: true,
+      });
+      const nc = await revealed(tx, brandN.id, creatorC.id);
+      const forbidden = [
+        detailOf(await readAudience(tx, "advertiser", brandM.id, approved)),
+        detailOf(await readAudience(tx, "advertiser", brandM.id, brandOnly)),
+        detailOf(await readAudience(tx, "advertiser", brandM.id, randomUUID())),
+        detailOf(await readAudience(tx, "advertiser", brandM.id, nc)),
+        // the creator's account under the brand role it does not hold
+        detailOf(await readAudience(tx, "advertiser", creatorC.id, nc)),
+      ];
+      const denied = [
+        codeOf(await readAudience(tx, "creator", creatorC.id, nc)),
+        codeOf(
+          await actAsMember(
+            tx,
+            "influx_creator",
+            session("creator", brandN.id),
+            () => run(tx, READ_AUDIENCE, [nc]),
+          ),
+        ),
+      ];
+      for (const [role, accountId] of [
+        ["agent", agentA],
+        ["admin", adminA],
+      ] as const) {
+        denied.push(
+          await actAsInternal(
+            tx,
+            role === "agent" ? "influx_agent" : "influx_admin",
+            { accountId, role, aal: "aal2" },
+            async () => codeOf(await run(tx, READ_AUDIENCE, [nc])),
+          ),
+        );
+      }
+      return { forbidden, denied };
+    });
+    expect(outcome.forbidden).toEqual(
+      Array.from({ length: 5 }, () => "42501 introduction_forbidden"),
+    );
+    expect(outcome.denied).toEqual(["42501", "42501", "42501", "42501"]);
+  });
+
+  it("SAD-04 Couche I after: the brand of a revealed introduction reads the exact shares of the shared dimensions alone, line by line, primary first, one source per dimension (the API when included, else declared); the closed list of columns, never an e-mail, a phone, layer N, an account id nor a line id", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const creator = await newCreator(tx);
+      await withAudience(tx, creator.id);
+      const intro = await revealed(tx, brand.id, creator.id);
+      const rows = rowsOf(
+        await readAudience(tx, "advertiser", brand.id, intro),
+      ).map((row) => row.row);
+      return { intro, rows, creator };
+    });
+    for (const row of outcome.rows) {
+      expect(Object.keys(row).sort()).toEqual(AUDIENCE_KEYS);
+      expect(row.measured_at).toEqual(expect.any(String));
+    }
+    const [instagram, tiktok] = outcome.creator.lines.map((line) =>
+      String(line.handle),
+    );
+    const of = (
+      network: string,
+      handle: string | undefined,
+      dimension: string,
+      code: string,
+      bp: number | null,
+      percent: number,
+    ) => ({
+      introduction_id: outcome.intro,
+      network_code: network,
+      handle,
+      dimension,
+      code,
+      share_bp: bp,
+      share_percent: percent,
+      source: bp === null ? "declared" : "official_api",
+      measured_at: expect.any(String),
+    });
+    // Instagram: country and gender declared, its age withheld; TikTok: country and age of the
+    // API (its declared country superseded), its gender withheld (declared and measured alike)
+    expect(outcome.rows).toEqual([
+      of("instagram", instagram, "country", "FR", null, 62),
+      of("instagram", instagram, "country", "BE", null, 21),
+      of("instagram", instagram, "gender", "female", null, 70),
+      of("instagram", instagram, "gender", "male", null, 30),
+      of("tiktok", tiktok, "age", "18_24", 5512, 55),
+      of("tiktok", tiktok, "country", "US", 6123, 61),
+      of("tiktok", tiktok, "country", "CA", 2177, 21),
+    ]);
+    expect(secretsIn(outcome.rows, outcome.creator.secrets)).toEqual([]);
+  });
+
+  it("SAD-04 RG-CONF13: a dimension withdrawn by the creator is gone at the brand's next read, in the same transaction; the creator erased, the brand reads zero rows and the reveal is not denied", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const creator = await newCreator(tx);
+      const lines = await withAudience(tx, creator.id);
+      const intro = await revealed(tx, brand.id, creator.id);
+      const dimensionsOf = async () =>
+        rowsOf(await readAudience(tx, "advertiser", brand.id, intro)).map(
+          (row) =>
+            `${String(row.row.network_code)}:${String(row.row.dimension)}`,
+        );
+      const before = await dimensionsOf();
+      await share(tx, creator.id, lines.instagram, { gender: false });
+      await share(tx, creator.id, lines.tiktok, { country: false });
+      const after = await dimensionsOf();
+      await tx.unsafe("set local session_replication_role = replica");
+      await tx`
+        update identity.accounts set status = 'deleted', deleted_at = now()
+         where id = ${creator.id}`;
+      await tx.unsafe("set local session_replication_role = origin");
+      const erased = await readAudience(tx, "advertiser", brand.id, intro);
+      return { before, after, erased };
+    });
+    expect([...new Set(outcome.before)]).toEqual([
+      "instagram:country",
+      "instagram:gender",
+      "tiktok:age",
+      "tiktok:country",
+    ]);
+    expect([...new Set(outcome.after)]).toEqual([
+      "instagram:country",
+      "tiktok:age",
+    ]);
+    expect(outcome.erased).toEqual({ outcome: "rows", rows: [] });
+  });
+
+  it("SAD-04 T4: read_revealed_audience is a STABLE SECURITY DEFINER of influx_intro_owner, empty search_path, executed by influx_advertiser alone; its owner holds USAGE on social and no table there, the line columns of 0427 and the key of a line; the brand reaches neither social, nor the declared audience, nor the rule", async () => {
+    const found = await scenario(async (tx) => ({
+      functions: await tx<Row[]>`
+        select p.oid::regprocedure::text as signature, pg_get_userbyid(p.proowner) as owner,
+               p.prosecdef as definer, p.proconfig as config, p.provolatile as volatility,
+               coalesce((select array_agg(pg_get_userbyid(a.grantee)::text
+                                          order by pg_get_userbyid(a.grantee))
+                           from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                          where a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner),
+                        '{}') as grantees
+          from pg_proc p
+         where p.oid in ('matching.read_revealed_audience(uuid)'::regprocedure,
+                         'social.shareable_line_audience(uuid)'::regprocedure)
+         order by 1`,
+      owner: await tx<Row[]>`
+        select has_schema_privilege('influx_intro_owner', 'social', 'USAGE') as social_usage,
+               (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
+                  from pg_class c
+                 where c.relnamespace = 'social'::regnamespace
+                   and c.relkind in ('r', 'p', 'v', 'm')
+                   and (has_any_column_privilege('influx_intro_owner', c.oid,
+                                                 'SELECT, INSERT, UPDATE, REFERENCES')
+                        or has_table_privilege('influx_intro_owner', c.oid,
+                                               'DELETE, TRUNCATE, TRIGGER'))) as social_tables,
+               (select coalesce(array_agg(a.attname::text order by a.attname), '{}')
+                  from pg_attribute a
+                 where a.attrelid = 'profiles.creator_social_accounts'::regclass
+                   and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('influx_intro_owner', a.attrelid, a.attnum,
+                                            'SELECT')) as line_columns`,
+      brand: await tx<Row[]>`
+        select has_schema_privilege('influx_advertiser', 'social', 'USAGE') as social_usage,
+               (select coalesce(array_agg(t.relation order by t.relation), '{}')
+                  from (values ('profiles.creator_audience_countries'),
+                               ('profiles.creator_audience_ages'),
+                               ('profiles.creator_audience_genders'),
+                               ('profiles.creator_social_accounts')) t (relation)
+                 where has_any_column_privilege('influx_advertiser', t.relation, 'SELECT'))
+                 as audience_tables,
+               has_function_privilege('influx_advertiser',
+                                      'social.shareable_line_audience(uuid)', 'EXECUTE')
+                 as rule`,
+    }));
+    expect(found.functions).toEqual([
+      {
+        signature: "matching.read_revealed_audience(uuid)",
+        owner: "influx_intro_owner",
+        definer: true,
+        config: ['search_path=""'],
+        volatility: "s",
+        grantees: ["influx_advertiser"],
+      },
+      {
+        signature: "social.shareable_line_audience(uuid)",
+        owner: "influx_audience_definer",
+        definer: true,
+        config: ['search_path=""'],
+        volatility: "s",
+        grantees: ["influx_identity_definer", "influx_intro_owner"],
+      },
+    ]);
+    // the columns its reveal policy of 0427 serves, and the key of a line the rule takes (0458)
+    expect(found.owner).toEqual([
+      {
+        social_usage: true,
+        social_tables: [],
+        line_columns: [
+          "account_id",
+          "avg_comments_per_post",
+          "avg_reach_per_post",
+          "created_at",
+          "engagement_rate_bp",
+          "figures_measured_at",
+          "figures_source",
+          "followers_count",
+          "handle",
+          "id",
+          "is_primary",
+          "network_code",
+          "posts_last_30_days",
+          "profile_url",
+          "pseudonym",
+        ],
+      },
+    ]);
+    expect(found.brand).toEqual([
+      { social_usage: false, audience_tables: [], rule: false },
+    ]);
+  });
+});
+
 // T4 ----------------------------------------------------------------------------------------------
 
 describe("L4D-02 the door and its two policies (T4)", () => {

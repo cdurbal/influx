@@ -287,6 +287,21 @@ const REVEAL_COUPLES: readonly Couple[] = [
   ].map((object) => ({ object, relation: REVEAL_COUPLE.relation })),
 ];
 const REVEAL_POLICY = "creator_social_accounts_intro_owner_revealed_select";
+/**
+ * 0458 (SAD-04, sad/modele.md §4; EC-SAD-04-7): the revealed audience of a brand. Its door, owned by
+ * the same influx_intro_owner, reads the network lines under the same reveal policy and the declared
+ * audience of the shared dimensions ONLY through the one rule of the shareable audience (0457), owned by
+ * influx_audience_definer; its owner holds nothing on that audience. Guarded apart
+ * (revealAudienceProblems): these four couples, no other.
+ */
+const REVEAL_AUDIENCE_DOOR = "matching.read_revealed_audience(uuid)";
+const SHAREABLE_AUDIENCE_RULE = "social.shareable_line_audience(uuid)";
+const REVEAL_AUDIENCE_COUPLES: readonly Couple[] = [
+  "profiles.creator_audience_ages",
+  "profiles.creator_audience_countries",
+  "profiles.creator_audience_genders",
+  REVEAL_COUPLE.relation,
+].map((relation) => ({ object: REVEAL_AUDIENCE_DOOR, relation }));
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */
 const REPRISE_SQL = (() => {
@@ -566,7 +581,7 @@ async function advertiserCouples(
   sql: Sql,
   exceptions: readonly Couple[] = ADVERTISER_EXCEPTIONS,
 ): Promise<Couple[]> {
-  const hidden = [...exceptions, ...REVEAL_COUPLES];
+  const hidden = [...exceptions, ...REVEAL_COUPLES, ...REVEAL_AUDIENCE_COUPLES];
   return (await rawAdvertiserCouples(sql)).filter(
     (row) =>
       !hidden.some(
@@ -632,18 +647,79 @@ async function revealGuardProblems(sql: Sql): Promise<string[]> {
           }`,
         ]),
     ...layerN.map((row) => `the owner holds a right on ${row.name}`),
+    ...(await revealAudienceProblems(sql, couples)),
   ];
 }
 
 /**
- * One door of the reveal couples: it reaches the network lines and no other creator relation, and it
- * is the static definer of influx_intro_owner (`label` names it in a problem).
+ * EC-SAD-04-7: what keeps the four couples of the revealed audience acceptable. The door reaches the
+ * network lines and the three declared audiences, nothing else; it is the static definer of
+ * influx_intro_owner; it names the rule of the shareable audience and never the declared audience
+ * itself; the rule is the static definer of influx_audience_definer, executed by the owner of the door.
+ */
+async function revealAudienceProblems(
+  sql: Sql,
+  couples: readonly Couple[],
+): Promise<string[]> {
+  const expected = REVEAL_AUDIENCE_COUPLES.map(
+    (couple) => couple.relation,
+  ).sort();
+  const [rule] = await sql<
+    {
+      ruleOwner: string;
+      ruleDefiner: boolean;
+      ruleConfig: string[] | null;
+      executed: boolean;
+      namesRule: boolean;
+      namesAudience: boolean;
+    }[]
+  >`
+    select pg_catalog.pg_get_userbyid(r.proowner)::text as "ruleOwner",
+           r.prosecdef as "ruleDefiner", r.proconfig as "ruleConfig",
+           pg_catalog.has_function_privilege(d.proowner, r.oid, 'EXECUTE') as executed,
+           strpos(d.prosrc, 'social.shareable_line_audience(') > 0 as "namesRule",
+           d.prosrc ~ 'creator_audience_' as "namesAudience"
+      from pg_catalog.pg_proc d, pg_catalog.pg_proc r
+     where d.oid = ${REVEAL_AUDIENCE_DOOR}::regprocedure
+       and r.oid = ${SHAREABLE_AUDIENCE_RULE}::regprocedure`;
+  return [
+    ...(await revealDoorProblems(
+      sql,
+      couples,
+      REVEAL_AUDIENCE_DOOR,
+      "the audience door",
+      expected,
+    )),
+    ...(rule?.namesRule === true && rule.namesAudience === false
+      ? []
+      : [
+          "the audience door does not read the audience through the rule alone",
+        ]),
+    ...(rule?.ruleOwner === "influx_audience_definer" &&
+    rule.ruleDefiner &&
+    rule.ruleConfig?.length === 1 &&
+    rule.ruleConfig[0] === 'search_path=""' &&
+    rule.executed
+      ? []
+      : [
+          `the rule is not the static definer of influx_audience_definer executed by the door's owner (${
+            rule?.ruleOwner ?? ""
+          })`,
+        ]),
+  ];
+}
+
+/**
+ * One door of the reveal couples: it reaches the network lines (or, for the audience door, exactly
+ * `expected`) and no other creator relation, and it is the static definer of influx_intro_owner
+ * (`label` names it in a problem).
  */
 async function revealDoorProblems(
   sql: Sql,
   couples: readonly Couple[],
   object: string,
   label: string,
+  expected: readonly string[] = [REVEAL_COUPLE.relation],
 ): Promise<string[]> {
   const reached = couples
     .filter((couple) => couple.object === object)
@@ -658,7 +734,8 @@ async function revealDoorProblems(
      where p.oid = ${object}::regprocedure`;
   const owner = door?.owner ?? "";
   return [
-    ...(reached.length === 1 && reached[0] === REVEAL_COUPLE.relation
+    ...(reached.length === expected.length &&
+    reached.every((relation, index) => relation === expected[index])
       ? []
       : [`${label} reaches ${reached.join(", ") || "nothing"}`]),
     ...(owner === "influx_intro_owner" &&
@@ -729,16 +806,28 @@ describe("T1-R: influx_advertiser reaches no creator object, examined by name (0
   it("accepts the door of the revealed party on the network lines alone, under the reveal of its owner", async () => {
     expect(() => checkedExceptions([REVEAL_COUPLE])).toThrow(/layer I refused/);
     expect(() => checkedExceptions(REVEAL_COUPLES)).toThrow(/layer I refused/);
+    expect(() => checkedExceptions(REVEAL_AUDIENCE_COUPLES)).toThrow(
+      /layer I refused/,
+    );
     expect(await rawAdvertiserCouples(migration)).toEqual(
-      expect.arrayContaining([...REVEAL_COUPLES]),
+      expect.arrayContaining([...REVEAL_COUPLES, ...REVEAL_AUDIENCE_COUPLES]),
     );
     expect(
       (await rawAdvertiserCouples(migration)).filter((couple) =>
         (NEVER_EXCEPTED as readonly string[]).includes(couple.relation),
       ),
     ).toEqual(
-      // 0433 (EC-L4F-01-11): the two doors of a member's conversation beside the reveal door
-      [...REVEAL_COUPLES].sort((a, b) => (a.object < b.object ? -1 : 1)),
+      // 0433 (EC-L4F-01-11): the two doors of a member's conversation beside the reveal door; 0458
+      // (EC-SAD-04-7): the four couples of the revealed audience
+      [...REVEAL_COUPLES, ...REVEAL_AUDIENCE_COUPLES].sort((a, b) =>
+        a.object === b.object
+          ? a.relation < b.relation
+            ? -1
+            : 1
+          : a.object < b.object
+            ? -1
+            : 1,
+      ),
     );
     expect(await revealGuardProblems(migration)).toEqual([]);
   });
