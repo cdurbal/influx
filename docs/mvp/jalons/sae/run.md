@@ -1,7 +1,7 @@
 # Exécution du jalon SAE
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | commit | sonnet | medium | dev-react-node | à faire | SADS-5 : labelVersion en liste fermée sae-2026-12, aucune migration |
+| 01 | 01.md | commit | sonnet | medium | dev-react-node | fait | labelVersion closed list sae-2026-12 (SADS-5), 400 validation_failed otherwise |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | à faire | modele.md et textes.md ; arrêt si D100, D101, D107 ou D110 amendés, ou aperçu après sans forme honnête |
 | 03 | 03.md | commit | sonnet | medium | dev-react-node | à faire | clés de textes.md seules, aucune clé gelée réécrite |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | connexion, scopes, mentions 06 §5.3, déconnexion confirmée ; vue pure testée |

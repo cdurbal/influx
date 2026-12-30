@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { z } from "../src/zod.ts";
 import {
+  AUDIENCE_SHARING_LABEL_VERSIONS,
+  CURRENT_AUDIENCE_SHARING_LABEL_VERSION,
+  audienceSharingConsentsBodySchema,
   METRIC_AVAILABILITIES,
   NORMALIZED_CONTENT_FORMATS,
   OAUTH_COMPLETE_OUTCOMES,
@@ -394,5 +397,22 @@ describe("connection summary, list and on-demand sync responses", () => {
       ),
     );
     expect(found).toEqual([]);
+  });
+});
+
+describe("sharing consent label versions", () => {
+  it("accepts only the closed list and exposes its last element", () => {
+    expect(CURRENT_AUDIENCE_SHARING_LABEL_VERSION).toBe(
+      AUDIENCE_SHARING_LABEL_VERSIONS[
+        AUDIENCE_SHARING_LABEL_VERSIONS.length - 1
+      ],
+    );
+    const body = (labelVersion: string) =>
+      audienceSharingConsentsBodySchema.safeParse({
+        audienceCountry: true,
+        labelVersion,
+      }).success;
+    expect(body("sae-2026-12")).toBe(true);
+    expect(body("sad-2026-12")).toBe(false);
   });
 });

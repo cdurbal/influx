@@ -2419,7 +2419,7 @@ describe("SAB-08: Social OAuth PKCE S256, routes, and E-7/E-9 worker integration
 
     const changed = await apiCall(server, "PATCH", url, {
       session: creator.session,
-      body: { audienceCountry: true, labelVersion: "sad-2026-12" },
+      body: { audienceCountry: true, labelVersion: "sae-2026-12" },
     });
     expect(changed.statusCode, changed.body).toBe(200);
     const country = (changed.json() as AudienceSharingConsentsResponse)
@@ -2432,7 +2432,7 @@ describe("SAB-08: Social OAuth PKCE S256, routes, and E-7/E-9 worker integration
       const foreign = await apiCall(server, method, url, {
         session: other.session,
         ...(method === "PATCH"
-          ? { body: { audienceCountry: false, labelVersion: "sad-2026-12" } }
+          ? { body: { audienceCountry: false, labelVersion: "sae-2026-12" } }
           : {}),
       });
       expect(foreign.statusCode, foreign.body).toBe(404);

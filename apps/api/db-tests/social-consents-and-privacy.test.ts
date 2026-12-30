@@ -81,7 +81,7 @@ import {
 } from "./support.ts";
 
 const WORKER_ID = "sad07-db-worker";
-const LABEL = "sad-2026-12";
+const LABEL = "sae-2026-12";
 const DAY_MS = 86_400_000;
 const SUBSCRIBERS = 4_871_000;
 const INSUFFICIENT_PRIVILEGE = "42501";

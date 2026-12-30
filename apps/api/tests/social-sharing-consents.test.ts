@@ -29,7 +29,7 @@ const UNKNOWN_LINE_ID = "99999999-9999-4999-8999-999999999999";
 const SESSION_CREATOR_A = randomBytes(32).toString("base64url");
 const SESSION_ADVERTISER = randomBytes(32).toString("base64url");
 
-const LABEL = "sad-2026-12";
+const LABEL = "sae-2026-12";
 const DIMENSIONS = [
   "audience_country",
   "audience_age",
@@ -418,6 +418,7 @@ describe("demographic sharing consents of a network line", () => {
       { audienceCountry: "true", labelVersion: LABEL },
       { audienceCountry: null, labelVersion: LABEL },
       { audienceCountry: true, labelVersion: "Not A Label" },
+      { audienceCountry: true, labelVersion: "sad-2026-12" },
       { audienceCountry: true, labelVersion: LABEL, marketing: true },
       { audienceCountry: true, labelVersion: LABEL, includesOfficialApi: true },
     ];
@@ -427,6 +428,20 @@ describe("demographic sharing consents of a network line", () => {
       expect(response.statusCode, JSON.stringify(body)).toBe(400);
     }
     expect((await call("GET", "not-a-line")).statusCode).toBe(400);
+    expect(db.doorCalls).toHaveLength(0);
+  });
+
+  it("answers an unknown label version with 400 validation_failed", async () => {
+    const { db, call } = setup();
+
+    const response = await call("PATCH", LINE_A_ID, {
+      body: { audienceCountry: true, labelVersion: "sad-2026-12" },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect((response.json() as { error: { code: string } }).error.code).toBe(
+      "validation_failed",
+    );
     expect(db.doorCalls).toHaveLength(0);
   });
 

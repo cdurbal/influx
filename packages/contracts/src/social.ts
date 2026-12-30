@@ -315,6 +315,21 @@ export type AudienceSharingConsentsResponse = z.infer<
 >;
 
 /**
+ * Closed list of the consent label versions the server accepts (SADS-5). A version is added when a
+ * consent text changes (sae/textes.md); none is ever removed, because the evidence journal keeps the
+ * version each consent was given under (RG-CONF20). `label_version` stays free in the database.
+ */
+export const AUDIENCE_SHARING_LABEL_VERSIONS = ["sae-2026-12"] as const;
+export const audienceSharingLabelVersionSchema = z.enum(
+  AUDIENCE_SHARING_LABEL_VERSIONS,
+);
+export type AudienceSharingLabelVersion = z.infer<
+  typeof audienceSharingLabelVersionSchema
+>;
+export const CURRENT_AUDIENCE_SHARING_LABEL_VERSION: AudienceSharingLabelVersion =
+  AUDIENCE_SHARING_LABEL_VERSIONS.at(-1) ?? "sae-2026-12";
+
+/**
  * PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents body (04 RG-CONF08, RG-CONF20): the
  * dimensions to change (an absent one is kept) and the version of the label shown to the creator.
  */
@@ -324,7 +339,7 @@ export const audienceSharingConsentsBodySchema = z
     audienceAge: z.boolean().optional(),
     audienceGender: z.boolean().optional(),
     audienceOther: z.boolean().optional(),
-    labelVersion: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,39}$/),
+    labelVersion: audienceSharingLabelVersionSchema,
   })
   .refine(
     (body) =>

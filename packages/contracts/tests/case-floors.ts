@@ -22,7 +22,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/ops.test.ts": 27,
   "tests/signup.test.ts": 34,
   // SAA-05: closed social enums, strict OAuth/connection/sync schemas, 0 token fields
-  "tests/social.test.ts": 11,
+  "tests/social.test.ts": 12,
   "tests/terms.test.ts": 5,
   "tests/user-agent.test.ts": 4,
   "tests/verification.test.ts": 16,
