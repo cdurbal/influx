@@ -29,11 +29,26 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import * as z from "zod";
+import { accountCreatorNetworkSchema } from "@influx/contracts/backoffice-accounts";
 import {
+  CREATOR_FIGURES_SOURCES,
+  creatorNetworkLineSchema,
+} from "@influx/contracts/creator-profile";
+import {
+  CREATOR_PUBLIC_FIGURES_SOURCES,
+  creatorProfileNetworkSchema,
   creatorProfileProjectionSchema,
   creatorProjectionAfterSchema,
   creatorProjectionBeforeSchema,
+  creatorProjectionNetworkSchema,
 } from "@influx/contracts/creator-projection";
+import { creatorReviewedLineSchema } from "@influx/contracts/creator-queues";
+import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
+import { revealedNetworkSchema } from "@influx/contracts/introduction-reveal";
+import {
+  searchCardProjectionOf,
+  searchProfileProjectionOf,
+} from "../src/domains/profiles/creator/public-projection.ts";
 import {
   routeInventoryOf,
   buildServer,
@@ -854,6 +869,148 @@ describe("TM11.4 (L2G 12): no column of the portfolio nor of queues 2 and 3 outs
     } finally {
       await witness.close();
     }
+  });
+});
+
+/** A card of search.search_creators() as the door serves it (0320), the line given. */
+function cardServing(line: Record<string, unknown>): Record<string, unknown> {
+  return {
+    alias: "Creator",
+    headline: null,
+    bio: null,
+    primary_topic: null,
+    residence_country: "FR",
+    travel_scope: null,
+    collaboration_experience: null,
+    main_audience_country: null,
+    main_audience_share_band: null,
+    audience_gender_band: null,
+    delivery_lead: null,
+    max_exclusivity: null,
+    accepts_non_monetary: false,
+    availability: null,
+    first_published_month: null,
+    secondary_topics: [],
+    tones: [],
+    publication_languages: [],
+    formats: [],
+    usage_rights: [],
+    audience_bands: [],
+    lines: [line],
+    visuals: [],
+  };
+}
+
+/** A listed line of layer A, its figures from an official audience badge (0457). */
+function officialLine(figuresSource: string): Record<string, unknown> {
+  return {
+    networkCode: "youtube",
+    isPrimary: true,
+    audienceBand: "10k_50k",
+    reachBand: null,
+    publicationFrequency: null,
+    commentBand: null,
+    engagementBand: null,
+    figuresSource,
+    figuresMeasuredAt: "2026-12-01",
+    badges: [],
+  };
+}
+
+describe("SAD-T5: layer A carries the official provenance, and nothing that identifies (04 RG-CONF02, RG-CONF11)", () => {
+  it("keeps the layer A schemas free of every identifying name, the official sources served there alone", () => {
+    const fieldNames = (schema: z.ZodType) =>
+      forbiddenFieldsOf(schema).map(
+        (found) => found.split(" ")[0]?.split(".").pop() ?? found,
+      );
+    for (const schema of [
+      creatorProjectionNetworkSchema,
+      creatorProfileNetworkSchema,
+    ]) {
+      expect(fieldNames(schema).sort()).toEqual([...LAYER_A_LINE_NAMES]);
+      expect(schema.shape.figuresSource.options).toEqual([
+        ...CREATOR_PUBLIC_FIGURES_SOURCES,
+      ]);
+    }
+    expect(fieldNames(creatorSearchProfileResponseSchema).sort()).toEqual([
+      ...LAYER_A_LINE_NAMES,
+    ]);
+    expect([...CREATOR_PUBLIC_FIGURES_SOURCES].sort()).toEqual([
+      "agent_observed",
+      "declared",
+      "official_api",
+      "official_api_stale",
+    ]);
+    // the lines of creator_social_accounts keep the two sources of a line: no official one (0457 §5)
+    for (const options of [
+      creatorNetworkLineSchema.shape.figuresSource.options,
+      revealedNetworkSchema.shape.figuresSource.options,
+      creatorReviewedLineSchema.shape.figuresSource.options,
+      accountCreatorNetworkSchema.shape.source.options,
+    ]) {
+      expect(options).toEqual([...CREATOR_FIGURES_SOURCES]);
+      expect(options).not.toContain("official_api");
+    }
+  });
+
+  it("serves an official_api line with its source and its day, and refuses a key that identifies or an undated one", () => {
+    const card = searchCardProjectionOf(
+      cardServing(officialLine("official_api")),
+    );
+    expect(card.networks).toEqual([officialLine("official_api")]);
+
+    // a handle, a URL or an exact figure beside it: a 500, never served
+    for (const extra of [
+      { handle: "@creator" },
+      { profileUrl: "https://example.test/creator" },
+      { followersCount: 24300 },
+    ]) {
+      expect(() =>
+        searchCardProjectionOf(
+          cardServing({ ...officialLine("official_api"), ...extra }),
+        ),
+      ).toThrow();
+    }
+    // an official line without its day: refused by the one module (RG-CONF02)
+    expect(() =>
+      searchCardProjectionOf(
+        cardServing({
+          ...officialLine("official_api"),
+          figuresMeasuredAt: null,
+        }),
+      ),
+    ).toThrow(/undated/);
+    // an unknown source: refused by the contract
+    expect(() =>
+      creatorProjectionNetworkSchema.parse(officialLine("oauth_official")),
+    ).toThrow();
+  });
+
+  it("serves an official_api_stale line on the opened profile, an audience not shared as null like one never typed", () => {
+    const stale = { ...officialLine("official_api_stale"), audience: null };
+    const opened = searchProfileProjectionOf(cardServing(stale));
+    expect(opened.networks).toEqual([stale]);
+    // a dimension refused and a dimension never typed: the same answer (RG-CONF11), never a 0
+    const absent = searchProfileProjectionOf(
+      cardServing({ ...officialLine("declared"), audience: null }),
+    );
+    expect(Object.keys(absent.networks[0] ?? {})).toEqual(
+      Object.keys(opened.networks[0] ?? {}),
+    );
+    expect(opened.networks[0]?.audience).toBeNull();
+    expect(opened.mainAudienceCountry).toBeNull();
+    expect(opened.audienceBands).toEqual([]);
+    expect(
+      creatorProfileNetworkSchema.safeParse({
+        ...stale,
+        audience: {
+          mainCountry: "FR",
+          mainShare: 62,
+          genderBand: null,
+          bands: [],
+        },
+      }).success,
+    ).toBe(false);
   });
 });
 

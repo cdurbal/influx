@@ -574,7 +574,11 @@ export const CREATOR_HANDLE_MAX_LENGTH = 100;
 export const CREATOR_PSEUDONYM_MAX_LENGTH = 60;
 export const CREATOR_PROFILE_URL_MAX_LENGTH = 500;
 
-/** The sources of a figure (07 RG49): typed by the creator, or seen by an agent (L2E). */
+/**
+ * The sources of the figures of a creator's line (07 RG49; creator_social_accounts): typed by the creator, or seen
+ * by an agent (L2E). Never an official source: layer A alone serves those, written by the database
+ * (`CREATOR_PUBLIC_FIGURES_SOURCES`, creator-projection.ts; SAD), and no input carries a source.
+ */
 export const CREATOR_FIGURES_SOURCES = ["declared", "agent_observed"] as const;
 /** The genders of an audience (07 RG61): about the AUDIENCE, never the creator (RG55). */
 export const CREATOR_AUDIENCE_GENDER_CODES = [

@@ -61,7 +61,27 @@ export type CreatorProjectionAudienceBand = z.infer<
   typeof creatorProjectionAudienceBandSchema
 >;
 
-/** A listed line, layer A: bands and codes (07 RG16 block 3), the source and the date of the figures (RG49, RG50). */
+/**
+ * The provenances of the figures of a line as layer A and the projection serve them (04 RG-CONF02; jalons/sad/
+ * modele.md §5): the two a creator's line holds (`CREATOR_FIGURES_SOURCES`) and the two the database alone writes
+ * from an official « Audience vérifiée » badge (0457, refresh_creator_public_network: `official_api` while the
+ * badge is active, `official_api_stale` once it is to refresh), read as they are, never computed here. Never an
+ * input: no schema a creator or an agent writes with carries a source, and the lines of creator_social_accounts,
+ * their owner's and the backoffice's contracts keep `CREATOR_FIGURES_SOURCES`.
+ */
+export const CREATOR_PUBLIC_FIGURES_SOURCES = [
+  ...CREATOR_FIGURES_SOURCES,
+  "official_api",
+  "official_api_stale",
+] as const;
+export type CreatorPublicFiguresSource =
+  (typeof CREATOR_PUBLIC_FIGURES_SOURCES)[number];
+
+/**
+ * A listed line, layer A: bands and codes (07 RG16 block 3), the source and the date of the figures (RG49, RG50;
+ * 04 RG-CONF02). Never a handle, a URL, an exact figure nor a key of the line; the date is null only on an undated
+ * declared line (the CHECK of creator_public_networks), which the one module of apps/api holds again.
+ */
 export const creatorProjectionNetworkSchema = z.strictObject({
   networkCode: z.string(),
   isPrimary: z.boolean(),
@@ -71,7 +91,7 @@ export const creatorProjectionNetworkSchema = z.strictObject({
   commentBand: z.string().nullable(),
   /** Only while an audience badge of the line holds (07 RG48, RG102): never from a declared rate. */
   engagementBand: z.string().nullable(),
-  figuresSource: z.enum(CREATOR_FIGURES_SOURCES),
+  figuresSource: z.enum(CREATOR_PUBLIC_FIGURES_SOURCES),
   /** The UTC day of the figures, "YYYY-MM-DD" (0345, RUHS-1), never their instant; null when undated. */
   figuresMeasuredAt: z.iso.date().nullable(),
   badges: z.array(creatorProjectionBadgeSchema),
@@ -162,8 +182,8 @@ export type CreatorProfileProjection = z.infer<
 /**
  * A listed line with its layer I, for the creator reading his own "after" tab (modele §6, EC-L2G-9). The
  * exact figures are the declared ones while `figuresSource` is `declared`; on a line whose figures are
- * `agent_observed` they are null: the creator's session reads no observed value (0221 §12.5), and a
- * declared value never stands for an observed one (08 RG19, RG40).
+ * `agent_observed`, `official_api` or `official_api_stale` they are null: the creator's session reads no
+ * observed nor official value (0221 §12.5), and a declared value never stands for one (08 RG19, RG40; SAD).
  */
 /** An exact share of the audience of a line (07 RG102 « pourcentages exacts »), as the creator typed it. */
 export const creatorProjectionAudienceShareSchema = z.strictObject({

@@ -110,7 +110,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-05 (SAB-T5): /v1/me/social/connections list, bodiless 204 disconnect & 6h cooldown 202/429 on-demand sync
   "tests/social-connections-routes.test.ts": 16,
   // SAD-05 (SAD-T4): the sharing consent routes and the preview that follows them
-  "tests/social-sharing-consents.test.ts": 11,
+  "tests/social-sharing-consents.test.ts": 12,
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
   "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,
@@ -123,7 +123,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/t11-runtime-files.test.ts": 1,
   "tests/t13-error-responses.test.ts": 17,
   "tests/t6-static.test.ts": 18,
-  "tests/tm11-identifying-fields.test.ts": 24,
+  "tests/tm11-identifying-fields.test.ts": 27,
   "tests/technical-alert-email.test.ts": 28,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings
   "tests/team-selection-queue.test.ts": 12,

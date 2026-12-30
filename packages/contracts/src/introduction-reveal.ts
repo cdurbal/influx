@@ -10,7 +10,11 @@
 import { CREATOR_FIGURES_SOURCES } from "./creator-profile.ts";
 import { z } from "./zod.ts";
 
-/** A network line of the revealed creator, as the brand reads it (layer I, after the reveal only). */
+/**
+ * A network line of the revealed creator, as the brand reads it (layer I, after the reveal only). Its exact
+ * figures are those of creator_social_accounts (0427), so their source is the line's own, never an official one
+ * (`CREATOR_FIGURES_SOURCES`); the official audience of a line is matching.read_revealed_audience() (0458).
+ */
 export const revealedNetworkSchema = z.strictObject({
   networkCode: z.string(),
   isPrimary: z.boolean(),

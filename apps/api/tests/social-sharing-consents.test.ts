@@ -507,12 +507,20 @@ describe("creator preview of the audience", () => {
 
   async function previewServing(
     audience: Record<string, unknown> | null,
-  ): Promise<{ main: unknown; line: unknown }> {
+    figures: { figuresSource: string; figuresMeasuredAt: string | null } = {
+      figuresSource: "declared",
+      figuresMeasuredAt: null,
+    },
+  ): Promise<{ main: unknown; line: unknown; network: unknown }> {
+    const served = {
+      ...layer,
+      lines: layer.lines.map((projected) => ({ ...projected, ...figures })),
+    };
     const tx = {
       async execute(statement: unknown): Promise<unknown[]> {
         const { sqlText } = inspect(statement);
         if (sqlText.includes("profiles.creator_layer_a")) {
-          return [{ layer }];
+          return [{ layer: served }];
         }
         if (sqlText.includes("profiles.creator_line_audiences")) {
           return [{ audiences: { [LINE_A_ID]: audience } }];
@@ -537,6 +545,7 @@ describe("creator preview of the audience", () => {
     return {
       main: preview?.after.audienceShares,
       line: preview?.after.networks[0]?.audienceShares,
+      network: preview?.after.networks[0],
     };
   }
 
@@ -551,6 +560,28 @@ describe("creator preview of the audience", () => {
     const countries = typedShares.filter((s) => s.dimension === "country");
     expect(main).toEqual(countries);
     expect(line).toEqual(countries);
+  });
+
+  it("shows no declared value as the exact figure of an official line (EC-L2G-09-3 extended, SAD)", async () => {
+    for (const figuresSource of ["official_api", "official_api_stale"]) {
+      const { network } = await previewServing(null, {
+        figuresSource,
+        figuresMeasuredAt: "2026-12-01",
+      });
+
+      expect(network).toMatchObject({
+        figuresSource,
+        figuresMeasuredAt: "2026-12-01",
+        handle: "@creator",
+        followersCount: null,
+        postsLast30Days: null,
+        avgCommentsPerPost: null,
+        avgReachPerPost: null,
+      });
+    }
+    // witness: the declared line of the same row shows its typed figures
+    const { network } = await previewServing(null);
+    expect(network).toMatchObject({ followersCount: 1000 });
   });
 
   it("shows no exact share when the projection serves nothing of the line", async () => {

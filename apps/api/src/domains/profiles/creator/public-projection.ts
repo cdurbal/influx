@@ -12,7 +12,11 @@
 // projected lines. It never reads creator_social_accounts, creator_identities nor identity.accounts, and
 // serves neither `public_ref`, `social_account_id`, an account identifier, a handle, a URL, an exact
 // figure, the completeness, the status (but `published`) nor the region (RG37, Lot 3). No price, rate,
-// net nor currency exists in it (D48, D78, RG103).
+// net nor currency exists in it (D48, D78, RG103). Each line carries the provenance of its figures and their day
+// (04 RG-CONF02; SAD): `declared`, `agent_observed`, or `official_api` / `official_api_stale`, written by the
+// database from an official audience badge (0457) and read as they are; only a declared line may be undated. A
+// dimension of the audience the creator does not share is absent from the projection (0457), served `null` or
+// left out as a value never typed is (RG-CONF11): never told apart.
 // - A projected line is a LISTED one (listed_at, modele point 6); a profile never published shows the
 //   lines its publication would list, every one of them (0244 lists them all). EC-L2G-09-2.
 // - The visuals are the approved ones in the creator's order, numbered 1 to n: the card shows the first
@@ -45,6 +49,7 @@ import {
   type CreatorProfileProjection,
   type CreatorProjectionBefore,
   type CreatorProjectionIdentifiedNetwork,
+  type CreatorProjectionNetwork,
 } from "@influx/contracts/creator-projection";
 import * as z from "zod";
 import type { Transaction } from "../../../db/index.ts";
@@ -82,15 +87,39 @@ type ProjectionWith<Network> = Omit<CreatorProjectionBefore, "networks"> & {
   networks: Network[];
 };
 
+/** The provenance of a line's figures and their day, as layer A serves them (04 RG-CONF02). */
+type DatedLine = Pick<
+  CreatorProjectionNetwork,
+  "figuresSource" | "figuresMeasuredAt"
+>;
+
+/**
+ * Every line served carries its source and its date (04 RG-CONF02, fiche SAD invariant 9): only a declared line
+ * may be undated (the CHECK of creator_public_networks). Another answer fails here (a 500), never served.
+ */
+function assertDatedProvenance(networks: readonly DatedLine[]): void {
+  for (const network of networks) {
+    if (
+      network.figuresSource !== "declared" &&
+      network.figuresMeasuredAt === null
+    ) {
+      throw new Error(
+        `layer A: an undated line of source ${network.figuresSource}`,
+      );
+    }
+  }
+}
+
 /**
  * THE mapping of layer A (07 RG104): the preview of the creator, the card of the brand's search (L3E) and
  * the opened profile (D110) all pass through it, so that what a brand is served is exactly what the preview
  * shows; generic on the line alone, so that the mapping of the rest is written once.
  */
-function projectionOf<Network>(
+function projectionOf<Network extends DatedLine>(
   row: LayerAFields,
   networks: Network[],
 ): ProjectionWith<Network> {
+  assertDatedProvenance(networks);
   return {
     alias: row.alias,
     headline: row.headline,
@@ -279,7 +308,8 @@ export async function readCreatorPreview(
   const networks: CreatorProjectionIdentifiedNetwork[] = profileLines.map(
     ({ lineKey, network }) => {
       const line = layerI.get(lineKey);
-      // 08 RG19, RG40: an observed line shows no declared value as its exact figure (EC-L2G-09-3)
+      // 08 RG19, RG40: an observed or official line shows no declared value as its exact figure (EC-L2G-09-3,
+      // extended by SAD to official_api and official_api_stale)
       const declared = network.figuresSource === "declared";
       return {
         ...network,
