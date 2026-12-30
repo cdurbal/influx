@@ -46,6 +46,12 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
+import { SocialConnectionBlock } from "@/components/social/SocialConnectionBlock";
+import { YOUTUBE_NETWORK_CODE } from "@/components/social/social-connection-view";
+import {
+  useSocialConnections,
+  type SocialConnectionsState,
+} from "@/components/social/use-social-connections";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import {
@@ -215,6 +221,12 @@ function Hub({
     now,
   );
   const editable = page.frozen === null;
+  // The official connection: one read for every YouTube line of the page; the notice of the return is written on the first
+  const youtubeSections = page.sections.filter(
+    (section) => section.networkCode === YOUTUBE_NETWORK_CODE,
+  );
+  const social = useSocialConnections({ enabled: youtubeSections.length > 0 });
+  const noticeLineId = youtubeSections[0]?.lineId ?? null;
   const addHref = withProfileOrigin(
     memberStepHref("accountProfile", locale, NETWORKS_STEP),
     FROM_NETWORKS,
@@ -285,6 +297,8 @@ function Hub({
               windowDays={state.disputes?.windowDays ?? null}
               runner={runner}
               asked={asked}
+              social={social}
+              showSocialNotice={section.lineId === noticeLineId}
               onOpen={(level) => void open(section.networkCode, level)}
             />
           ))}
@@ -362,11 +376,21 @@ type GestureProps = {
 
 type SectionProps = GestureProps & {
   section: NetworksSection;
+  /** The reads and gestures of the official connection, shared by the sections of the page. */
+  social: SocialConnectionsState;
+  /** The notice of the return of the consent screen is written under this section. */
+  showSocialNotice: boolean;
   /** False while the profile is frozen: neither « Modifier » nor « Ajouter » (E03-Q13). */
   editable: boolean;
 };
 
-function NetworkSection({ section, editable, ...gesture }: SectionProps) {
+function NetworkSection({
+  section,
+  editable,
+  social,
+  showSocialNotice,
+  ...gesture
+}: SectionProps) {
   const t = useTranslations("verification");
   const tProfile = useTranslations("creatorProfile");
   const locale = useLocale() as AppLocale;
@@ -448,6 +472,26 @@ function NetworkSection({ section, editable, ...gesture }: SectionProps) {
           {...gesture}
         />
       </div>
+      {section.networkCode === YOUTUBE_NETWORK_CODE ? (
+        <SocialConnectionBlock
+          state={social}
+          lineId={section.lineId}
+          networkCode={section.networkCode}
+          returnContext="networks_hub"
+          shareHref={withProfileOrigin(
+            memberStepNetworkHref(
+              "accountProfile",
+              locale,
+              AUDIENCE_STEP,
+              section.param,
+            ),
+            FROM_NETWORKS,
+          )}
+          titleAs="p"
+          showNotice={showSocialNotice}
+          className="border-t-(length:--border-width-thin) border-border-subtle pt-3"
+        />
+      ) : null}
     </section>
   );
 }

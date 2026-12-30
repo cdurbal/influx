@@ -51,6 +51,8 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
+import { SocialConnectionZone } from "@/components/social/SocialConnectionZone";
+import { YOUTUBE_NETWORK_CODE } from "@/components/social/social-connection-view";
 import { NetworkCheckZone } from "@/components/verification/NetworkCheckZone";
 import { NetworkVerificationState } from "@/components/verification/NetworkVerificationState";
 import type { CreatorVerificationState } from "@/components/verification/use-creator-verification";
@@ -858,6 +860,13 @@ function NetworkPanel({
           checks={check.checks}
         />
       )}
+      {line.networkCode === YOUTUBE_NETWORK_CODE ? (
+        <SocialConnectionZone
+          lineId={line.id}
+          networkCode={line.networkCode}
+          networkParam={networkParamOf(line, state.lines)}
+        />
+      ) : null}
       <Removal
         id={line.id}
         network={network}

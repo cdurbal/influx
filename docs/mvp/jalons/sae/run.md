@@ -4,7 +4,7 @@
 | 01 | 01.md | commit | sonnet | medium | dev-react-node | fait | labelVersion closed list sae-2026-12 (SADS-5), 400 validation_failed otherwise |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | fait | modele.md et textes.md : emplacements D100/D107 intacts, après sans parts officielles, texte juriste listé |
 | 03 | 03.md | commit | sonnet | medium | dev-react-node | fait | Clés de sae/textes.md FR/EN à parité, aucune clé existante réécrite, gelées intactes |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | connexion, scopes, mentions 06 §5.3, déconnexion confirmée ; vue pure testée |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Bloc connexion YouTube hub + étape 3 : scopes lus avant départ, états, actualiser daté, déconnexion confirmée, oauth_status retiré de l'adresse |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | quatre interrupteurs ; PATCH du seul interrupteur actionné (SADT-3) ; CL-C1, CL-C2, RG-CONF09 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | quatre provenances libellées, iconées, datées ; aperçu après selon modele.md §5 |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | Couche A : refus indistinguable (RG-CONF11), rien hors réponse, PhotoCard intacte (D101) |
