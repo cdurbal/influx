@@ -33,7 +33,14 @@
 - **Risques** : `refresh_creator_public_line_audience` réécrit la vitrine de la ligne principale (`F6`, raisons) : non-régression `D110`/`F6` obligatoire ; `0425` `export_document` long (l. 462–1559) : recréation fidèle, seule la section `social` ajoutée ; `sync-worker.ts` partagé, modification bornée ; `SA1-LIGNE` (suppression de ligne sans révocation) reste hors jalon.
 
 ## Revue
-Plage `b2c94bc2..67a591cd`, 2026-12-30. `expert-conformite-rgpd` et `expert-cybersecurite` rendues ; **`testeur` : à rendre**.
+Plage `b2c94bc2..67a591cd`, 2026-12-30. Les trois sections sont rendues.
+
+**`testeur`** : 0 bloquant, 1 jalon, 3 avant production, 1 plus tard. Planchers atteints, invariants et `CA-CONF01` à `04` prouvés par cas nommé, aucun attendu modifié, écart des éclats 42 s, aucun `skip`. Verdict : `main` non bloqué, clôture après `SADT-1`.
+- `SADT-1` (**jalon**, `fix-2`) : `seed-staging-fake-profiles.ts` l. 431-446 sème des audiences sans consentement ; tout profil semé après `0456` est sans audience côté marque et absent du filtre `F6`.
+- `SADT-2` (avant production, `SAE`) : aucune audience saisie après `0456` n'est visible des marques tant que l'écran de partage n'existe pas ; `0456` à `0458` ne vont pas en `production` sans `SAE`.
+- `SADT-3` (avant production, `SAE`) : `0456` l. 475, renvoyer `true` sur une dimension déjà partagée pendant une connexion vivante publie les chiffres API ; n'envoyer que l'interrupteur actionné, avec un cas.
+- `SADT-4` (avant production) : sans cas dédié : relevé expiré (`0457` l. 280), connexion `revoked` ou `suspended_by_admin`, reconnexion qui laisse l'API privée.
+- `SADT-5` (plus tard) : `e2e/support/creator-search.ts` force `main_audience_country` ; retirer ce forçage pour exercer la dérivation.
 
 **`expert-cybersecurite`** : 0 bloquant, 1 jalon, 4 avant production, 1 plus tard. Verdict : `main` et `staging` non bloqués ; clôture après `SADS-1` ; veto sur `production` tant que `SADS-1` à `SADS-5` sont ouverts. Attestation, après relecture du correctif : `009426aa 445a987c f86a4279` et le SHA de `fix-1`.
 - `SADS-1` (**jalon**, `fix-1`) : `0458` l. 1948 révoque le badge officiel sans vider ses chiffres ; le trigger de `0423` ne vise que les badges détenus : nombre exact d'abonnés, publications et commentaires gardés 1 095 jours après l'effacement.
@@ -52,4 +59,4 @@ Plage `b2c94bc2..67a591cd`, 2026-12-30. `expert-conformite-rgpd` et `expert-cybe
 - `SADR-6` (plus tard) : exclusions techniques de l'export sans raison écrite (`sync_jobs`, trois colonnes de `connections`).
 - `SADR-7` (plus tard) : jeton d'une connexion close depuis plus de 24 h à balayer (voir `SADS-4`).
 
-**CI** : run 52739893803 rouge sur deux e2e, semis d'audience sans consentement (`0457`) ; corrigé par `11c9b530` (28 e2e verts en local), run 52809367463.
+**CI** : run 52739893803 rouge sur deux e2e, semis d'audience sans consentement (`0457`) ; corrigé par `11c9b530` (28 e2e verts en local), run 52809367463 vert, `0456` à `0458` appliquées sur `staging`.
