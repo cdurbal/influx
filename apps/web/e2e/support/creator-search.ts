@@ -5,7 +5,7 @@
 // sees its creators alone), the switch of the search (D38) held under an advisory lock (the closed case is
 // exclusive, the open ones share), and a bucket of the account filled by lines of the journal. The states are
 // prepared here, never by the screens. Nothing here is an amount, a rate or a price (D78).
-import { connectAsMigrationRole } from "@influx/test-kit/db";
+import { connectAsMigrationRole, shareLineAudience } from "@influx/test-kit/db";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { seedMember } from "./account";
@@ -135,6 +135,8 @@ async function makeSearchable(
     insert into profiles.creator_audience_countries
       (social_account_id, account_id, slot, country_code, share_percent)
     values (${lineId}, ${accountId}, 0, ${country}, 83)`;
+  // 0457: a declared audience reaches a brand only once its creator shares it.
+  await shareLineAudience(tx, lineId);
   await tx`
     insert into profiles.creator_publication_languages (account_id, slot, language_code)
     values (${accountId}, 1, ${spec.language ?? "fr"})`;
@@ -325,6 +327,8 @@ export async function addListedLine(
             (social_account_id, account_id, gender_code, share_percent)
           values (${lineId}, ${accountId}, ${gender}, ${share})`;
       }
+      // 0457: shared with the brands, or its bands would not be projected.
+      await shareLineAudience(tx, lineId);
     }),
   );
   return { handle, profileUrl };

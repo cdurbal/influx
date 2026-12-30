@@ -6,6 +6,7 @@
 // publication) as the database leaves it, and what the database holds of the visuals. The decisions
 // themselves belong to the backoffice screens of the next commits: here they are only their outcome.
 // Nothing here is an amount, a rate or a price (D78).
+import { shareLineAudience } from "@influx/test-kit/db";
 import { expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { WEB_ORIGIN } from "./servers";
@@ -58,6 +59,8 @@ export async function seedCreatorWithoutPortfolio(
       insert into profiles.creator_audience_countries
         (social_account_id, account_id, slot, country_code, share_percent)
       values (${line?.id ?? ""}, ${accountId}, 0, 'FR', 70)`;
+    // 0457: a declared audience reaches a brand only once its creator shares it.
+    await shareLineAudience(sql, line?.id ?? "");
   });
   if (agentId !== null) {
     await grantAsAgent(accountId, agentId);
