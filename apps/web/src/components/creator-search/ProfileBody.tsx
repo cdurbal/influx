@@ -36,6 +36,7 @@ import {
   type PassThroughProps,
 } from "@/components/member/ui/pass-through";
 import { PropertyList } from "@/components/member/ui/PropertyList";
+import { ProvenanceMark } from "@/components/member/ui/ProvenanceMark";
 import { RangeBar } from "@/components/member/ui/RangeBar";
 import { ReasonList } from "@/components/member/ui/ReasonList";
 import { Section } from "@/components/member/ui/Section";
@@ -548,7 +549,14 @@ function NetworksSection({
               )}
               {network.revealed === undefined ? null : (
                 <p data-figures-source="" className={PROFILE_NOTE_CLASSES}>
-                  {network.source}
+                  {network.provenance === undefined ? (
+                    network.source
+                  ) : (
+                    <ProvenanceMark
+                      source={network.provenance}
+                      text={network.source}
+                    />
+                  )}
                 </p>
               )}
               {network.revealed?.observedNote == null ? null : (

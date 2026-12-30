@@ -6,7 +6,7 @@
 | 03 | 03.md | commit | sonnet | medium | dev-react-node | fait | Clés de sae/textes.md FR/EN à parité, aucune clé existante réécrite, gelées intactes |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Bloc connexion YouTube hub + étape 3 : scopes lus avant départ, états, actualiser daté, déconnexion confirmée, oauth_status retiré de l'adresse |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Panneau 4 interrupteurs par ligne : PATCH d'une seule dimension, CL-C1/CL-C2/RG-CONF09, audience_other désactivé, aucune valeur lue |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | quatre provenances libellées, iconées, datées ; aperçu après selon modele.md §5 |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Provenance marks (4 sources, icon+word+date); official lines in tab after: no exact share, preview.official, bands kept |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | Couche A : refus indistinguable (RG-CONF11), rien hors réponse, PhotoCard intacte (D101) |
 | 08 | 08.md | commit | sonnet | high | testeur | à faire | doublure lancée par Playwright, API en live vers elle, un tour de synchro sans worker |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | axe FR/EN des nouveaux états, ≤ 8 s |

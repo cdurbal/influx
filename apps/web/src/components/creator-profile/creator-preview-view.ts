@@ -14,6 +14,7 @@ import type {
   CreatorProjectionIdentifiedNetwork,
   CreatorProjectionNetwork,
 } from "@influx/contracts/creator-projection";
+import { isOfficialSource } from "@/components/member/ui/provenance-view";
 
 export type PreviewTab = "before" | "after";
 
@@ -66,8 +67,13 @@ export type PreviewNetwork = {
   figures: string;
   /** Handle and URL, the "after" tab only. */
   identity: PreviewRow[];
-  /** Said when the exact figures of an observed line are not read here (EC-L2G-09-3). */
+  /**
+   * Said when the exact figures of the line are not read here: an observed line (EC-L2G-09-3), or a line the official
+   * API feeds, whose exact figure no door gives the creator (SAE modele §5, EC-SAE-4). Never from a date or a badge.
+   */
   observedNote: string | null;
+  /** The source of the figures as served, for the mark of provenance (RG-CONF02). */
+  source: CreatorProjectionNetwork["figuresSource"];
 };
 
 export type PreviewVisual = {
@@ -375,7 +381,11 @@ function networkOf(
   labels: PreviewLabels,
 ): PreviewNetwork {
   const fields = ["networkCode", "isPrimary", "figuresSource"];
+  // an official line: the exact figures typed are never shown as the official ones (SAE modele §5)
   const identified = identifiedOf(network);
+  const official = isOfficialSource(network.figuresSource);
+  const exactOf = (value: number | null | undefined): number | null =>
+    official ? null : (value ?? null);
   const metrics: PreviewMetric[] = [];
   const metric = (
     field: string,
@@ -412,7 +422,7 @@ function networkOf(
     network.audienceBand === null
       ? null
       : labelOf(labels, "reference.audience_band", network.audienceBand),
-    identified?.followersCount ?? null,
+    exactOf(identified?.followersCount),
   );
   metric(
     "publicationFrequency",
@@ -425,7 +435,7 @@ function networkOf(
           "reference.publication_frequency",
           network.publicationFrequency,
         ),
-    identified?.postsLast30Days ?? null,
+    exactOf(identified?.postsLast30Days),
   );
   metric(
     "commentBand",
@@ -434,7 +444,7 @@ function networkOf(
     network.commentBand === null
       ? null
       : labelOf(labels, "reference.comment_band", network.commentBand),
-    identified?.avgCommentsPerPost ?? null,
+    exactOf(identified?.avgCommentsPerPost),
   );
   metric(
     "reachBand",
@@ -443,7 +453,7 @@ function networkOf(
     network.reachBand === null
       ? null
       : labelOf(labels, "reference.audience_band", network.reachBand),
-    identified?.avgReachPerPost ?? null,
+    exactOf(identified?.avgReachPerPost),
   );
   if (network.engagementBand !== null) {
     fields.push("engagementBand");
@@ -505,11 +515,15 @@ function networkOf(
     figures,
     identity,
     observedNote:
-      identified !== null &&
-      identified.figuresSource === "agent_observed" &&
-      identified.followersCount === null
-        ? labels.text("preview.observed")
-        : null,
+      identified === null
+        ? null
+        : official
+          ? labels.text("preview.official")
+          : identified.figuresSource === "agent_observed" &&
+              identified.followersCount === null
+            ? labels.text("preview.observed")
+            : null,
+    source: network.figuresSource,
   };
 }
 
@@ -518,6 +532,11 @@ function sharesOf(
   after: CreatorProjectionAfter,
   labels: PreviewLabels,
 ): PreviewRow[] {
+  // the shares of the main line are the creator's typed ones: never presented beside an official source (modele §5)
+  const main = after.networks.find((network) => network.isPrimary);
+  if (main !== undefined && isOfficialSource(main.figuresSource)) {
+    return [];
+  }
   return after.audienceShares.map((share) => {
     const label =
       share.dimension === "country"

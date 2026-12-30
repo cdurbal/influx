@@ -15,6 +15,7 @@ import type {
 } from "@influx/contracts/creator-projection";
 import type { CreatorSearchReason } from "@influx/contracts/creator-search";
 import type { SearchLabels } from "@/components/creator-search/creator-search-view";
+import { isOfficialSource } from "@/components/member/ui/provenance-view";
 import {
   keyFigureEntriesOf,
   keyFiguresLabelOf,
@@ -379,9 +380,14 @@ function revealedViewOf(
     after.networks.find((network) => network.networkCode === code);
   const main = after.networks.find((network) => network.isPrimary);
   const keyLabel = keyFiguresLabelOf(opened, labels);
+  // SAE modele §5: a line the official API feeds shows no exact figure and no exact share, whatever is typed
+  const exactLineOf = (line: CreatorProjectionIdentifiedNetwork | undefined) =>
+    line === undefined || isOfficialSource(line.figuresSource)
+      ? undefined
+      : line;
   const key = withExact(
     keyFigureEntriesOf(opened, labels),
-    main,
+    exactLineOf(main),
     keyExactOf(labels),
     KEY_EXACT_OF_BAND,
   );
@@ -396,20 +402,23 @@ function revealedViewOf(
     // the three figures of the mockup a line, exact or in bands (jalons/ruh R1): never the reach
     const figures = withExact(
       lineFigureEntriesOf(served, labels),
-      line,
+      exactLineOf(line),
       lineExactOf(labels),
       KEY_EXACT_OF_BAND,
     );
     return {
       ...network,
       figures: figures.items,
+      provenance: line.figuresSource,
       revealed: {
         identity: identityOf(line, labels),
         figures: figures.revealed,
-        // an observed line: this session reads none of its exact figures (EC-L2G-09-3), said rather than invented
-        observedNote:
-          line.figuresSource === "agent_observed" &&
-          line.followersCount === null
+        // an observed line: this session reads none of its exact figures (EC-L2G-09-3), said rather than invented;
+        // an official one likewise: no door gives the creator the official figure (SAE modele §5, EC-SAE-4)
+        observedNote: isOfficialSource(line.figuresSource)
+          ? labels.card.text("preview.official")
+          : line.figuresSource === "agent_observed" &&
+              line.followersCount === null
             ? labels.card.text("preview.observed")
             : null,
       },
@@ -422,9 +431,17 @@ function revealedViewOf(
   );
   const audiences = view.audiences.map((audience) => {
     const line = after.networks[afterKeys.indexOf(audience.key)];
-    const shares =
+    const typedShares =
       line?.audienceShares ??
-      (audience.key === MAIN_AUDIENCE_KEY ? after.audienceShares : []);
+      (audience.key === MAIN_AUDIENCE_KEY &&
+      (main === undefined || !isOfficialSource(main.figuresSource))
+        ? after.audienceShares
+        : []);
+    // an official line carries no exact share: the shares typed would pass for official ones (SAE modele §5)
+    const shares =
+      line !== undefined && isOfficialSource(line.figuresSource)
+        ? []
+        : typedShares;
     const source =
       view.networks[viewKeys.indexOf(audience.key)]?.source ??
       (audience.key === MAIN_AUDIENCE_KEY

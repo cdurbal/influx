@@ -7,7 +7,10 @@
 // D48, D78): a list sends nothing to the creator (RG51), a request sends nothing to anyone but the INFLUXX team.
 import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
-import type { CreatorProjectionLineAudience } from "@influx/contracts/creator-projection";
+import type {
+  CreatorProjectionLineAudience,
+  CreatorPublicFiguresSource,
+} from "@influx/contracts/creator-projection";
 import type { CreatorSearchProfileResponse } from "@influx/contracts/creator-search-profile";
 import {
   SELECTION_MESSAGE_ISSUE,
@@ -538,6 +541,11 @@ export type ProfileNetwork = {
    * the exact figures of the preview's tab « après » only, as the mockup does (jalons/ruh R1).
    */
   source: string;
+  /**
+   * The provenance of those figures as the API served it (RG-CONF02), drawn with its icon beside `source`: written by
+   * the creator's own preview today; the brand's page takes it in SAE-07.
+   */
+  provenance?: CreatorPublicFiguresSource;
   /**
    * What an introduction reveals of the line (E15.1-S17, S18), written by the creator's own preview alone and never by
    * `profileViewOf` (jalons/ruh S-3): the handle and the address typed as text, whether the figures are the exact ones,

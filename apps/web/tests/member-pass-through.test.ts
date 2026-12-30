@@ -53,6 +53,7 @@ import { PhotoCard } from "@/components/member/ui/PhotoCard";
 import { PortfolioGrid } from "@/components/member/ui/PortfolioGrid";
 import { PreviewFrame } from "@/components/member/ui/PreviewFrame";
 import { PropertyList } from "@/components/member/ui/PropertyList";
+import { ProvenanceMark } from "@/components/member/ui/ProvenanceMark";
 import { RangeBar } from "@/components/member/ui/RangeBar";
 import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
 import { ReasonList } from "@/components/member/ui/ReasonList";
@@ -491,6 +492,17 @@ const RENDERINGS = {
     shape("columns", PropertyList, {
       items: [{ label: "A", value: "1" }],
       columns: 2,
+    }),
+  ],
+  ProvenanceMark: [
+    shape("plain", ProvenanceMark, {
+      source: "declared",
+      text: "Declared · figures as of 1 December",
+    }),
+    shape("tip", ProvenanceMark, {
+      source: "official_api_stale",
+      text: "Sync to refresh",
+      tip: ["Last sync over 30 days ago"],
     }),
   ],
   RangeBar: [

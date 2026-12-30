@@ -21,6 +21,10 @@ import { previewBodyOf } from "@/components/creator-profile/creator-preview-body
 import type { SearchLabels } from "@/components/creator-search/creator-search-view";
 import { profileViewOf } from "@/components/creator-search/shortlists-view";
 import {
+  isOfficialSource,
+  provenanceViewOf,
+} from "@/components/member/ui/provenance-view";
+import {
   afterEmptyOf,
   PREVIEW_VISUALS_SHOWN,
   previewCardOf,
@@ -996,6 +1000,190 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
         const text = JSON.stringify(previewBodyOf(PREVIEW, tab, labels));
         expect(text).not.toMatch(/€|\$|\b(?:EUR|USD)\b|\bnet\b|commission/i);
       }
+    }
+  });
+});
+
+// SAE-T5 (jalons/sae/modele.md §4, §5; docs/social-apis/04 RG-CONF02; EC-SAE-4): the four provenances written with their
+// source and their date, the tab after without any exact share beside an official source, a dimension not served absent.
+const SOURCES = [
+  "declared",
+  "agent_observed",
+  "official_api",
+  "official_api_stale",
+] as const;
+
+/** The preview of one line under an official source, the way the database serves it: no exact figure for the creator. */
+function officialPreviewOf(
+  source: "official_api" | "official_api_stale",
+): CreatorPreviewResponse {
+  const served: CreatorProfileNetwork = {
+    ...DECLARED_LINE,
+    figuresSource: source,
+    figuresMeasuredAt: "2026-12-01",
+  };
+  return {
+    published: true,
+    before: { ...BEFORE, networks: [served] },
+    after: {
+      ...AFTER,
+      networks: [
+        {
+          ...IDENTIFIED_DECLARED,
+          ...served,
+          followersCount: null,
+          postsLast30Days: null,
+          avgCommentsPerPost: null,
+          avgReachPerPost: null,
+        },
+      ],
+    },
+  };
+}
+
+describe("SAE-06: the four provenances of the figures (RG-CONF02), in the preview", () => {
+  it("SAE-T5: writes each provenance with its source and its date, in French and in English, and says an undated one undated", () => {
+    for (const [labels, messages] of [
+      [FR, frCreatorProfile],
+      [EN, enCreatorProfile],
+    ] as const) {
+      for (const source of SOURCES) {
+        const preview: CreatorPreviewResponse = {
+          ...PREVIEW,
+          before: {
+            ...BEFORE,
+            networks: [
+              { ...DECLARED_LINE, figuresSource: source },
+              {
+                ...DECLARED_LINE,
+                isPrimary: false,
+                figuresSource: source,
+                figuresMeasuredAt: null,
+              },
+            ],
+          },
+        };
+        const [dated, undated] = previewCardOf(
+          preview,
+          "before",
+          labels,
+        ).networks;
+        const words = messages.preview.source[source];
+        expect(dated?.source).toBe(source);
+        expect(dated?.figures).toBe(
+          messages.preview.figuresAt
+            .replace("{source}", words)
+            .replace("{date}", "date:2026-11-02"),
+        );
+        expect(undated?.figures).toBe(
+          messages.preview.figuresUndated.replace("{source}", words),
+        );
+      }
+    }
+  });
+
+  it("SAE-T5: gives each source its own icon, the warning tone to the one to refresh alone, and tells the official ones", () => {
+    const views = SOURCES.map((source) => provenanceViewOf(source));
+    expect(new Set(views.map((view) => view.icon)).size).toBe(4);
+    expect(views.map((view) => [view.source, view.tone])).toEqual([
+      ["declared", "neutral"],
+      ["agent_observed", "neutral"],
+      ["official_api", "neutral"],
+      ["official_api_stale", "warning"],
+    ]);
+    expect(SOURCES.filter(isOfficialSource)).toEqual([
+      "official_api",
+      "official_api_stale",
+    ]);
+  });
+
+  it("SAE-T5: shows an official line in the tab after with its provenance and its bands, and no exact share, line or main (EC-SAE-4)", () => {
+    for (const source of ["official_api", "official_api_stale"] as const) {
+      const preview = officialPreviewOf(source);
+      const card = previewCardOf(preview, "after", FR);
+      expect(card.shares).toEqual([]);
+      expect(card.networks[0]?.observedNote).toBe(
+        frCreatorProfile.preview.official,
+      );
+      expect(
+        card.networks[0]?.metrics.every((metric) => !metric.revealed),
+      ).toBe(true);
+      const body = previewBodyOf(preview, "after", FR_BODY);
+      const [line] = body.view.networks;
+      expect(line?.provenance).toBe(source);
+      expect(line?.source).toBe(
+        frCreatorProfile.preview.figuresAt
+          .replace("{source}", frCreatorProfile.preview.source[source])
+          .replace("{date}", FR_BODY.card.date("2026-12-01")),
+      );
+      expect(line?.revealed?.observedNote).toBe(
+        frCreatorProfile.preview.official,
+      );
+      expect(line?.revealed?.figures).toBe(false);
+      // the bands of the tab before stay; no exact share is drawn, whatever the creator typed
+      expect(line?.figures.length).toBeGreaterThan(0);
+      expect(
+        body.view.audiences.every(
+          (audience) => audience.revealedNote === undefined,
+        ),
+      ).toBe(true);
+      expect(JSON.stringify(body.view.audiences)).not.toContain("72 %");
+      expect(body.view.keyFigures?.revealed).toBe(false);
+    }
+  });
+
+  it("SAE-T5: keeps the typed shares of a declared line, and shows a dimension the API does not serve in neither tab", () => {
+    const declared = previewBodyOf(PREVIEW, "after", FR_BODY);
+    expect(declared.view.networks[0]?.provenance).toBe("declared");
+    expect(JSON.stringify(declared.view.audiences)).toContain("72 %");
+    // a line with no gender and no age served: neither tab says anything of them
+    const served: CreatorProfileNetwork = {
+      ...DECLARED_LINE,
+      figuresSource: "official_api",
+      audience: {
+        mainCountry: "FR",
+        mainShareBand: "ge_80",
+        genderBand: null,
+        bands: [],
+      },
+    };
+    const bare: CreatorPreviewResponse = {
+      published: true,
+      before: {
+        ...BEFORE,
+        audienceGenderBand: null,
+        audienceBands: [],
+        networks: [served],
+      },
+      after: {
+        ...AFTER,
+        audienceGenderBand: null,
+        audienceBands: [],
+        audienceShares: [],
+        networks: [
+          {
+            ...IDENTIFIED_DECLARED,
+            ...served,
+            audienceShares: [],
+            followersCount: null,
+            postsLast30Days: null,
+            avgCommentsPerPost: null,
+            avgReachPerPost: null,
+          },
+        ],
+      },
+    };
+    for (const tab of ["before", "after"] as const) {
+      const audience = previewBodyOf(bare, tab, FR_BODY).view.audiences[0];
+      const card = previewCardOf(bare, tab, FR);
+      expect(audience?.gender).toBeNull();
+      expect(audience?.ages).toEqual([]);
+      expect(card.audience.map((row) => row.field)).not.toContain(
+        "audienceGenderBand",
+      );
+      expect(card.audience.map((row) => row.label)).not.toContain(
+        frCreatorProfile.preview.audienceAges,
+      );
     }
   });
 });

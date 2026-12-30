@@ -61,6 +61,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "PortfolioGrid.tsx",
   "PreviewFrame.tsx",
   "PropertyList.tsx",
+  "ProvenanceMark.tsx",
   "RangeBar.tsx",
   "ReadingLayout.tsx",
   "ReasonList.tsx",
