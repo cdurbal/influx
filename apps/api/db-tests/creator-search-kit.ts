@@ -8,7 +8,7 @@
 // and audience and a refused sector holding markers: what no brand may ever read (RG48). The switch
 // (D38) is opened for the time of a file and closed after it; the storefronts of these files leave
 // the search when it ends (they stay published: the stack is disposable, RG25 reads none of them).
-import { accountIdOf } from "@influx/test-kit/db";
+import { accountIdOf, shareLineAudience } from "@influx/test-kit/db";
 import type { LightMyRequestResponse } from "fastify";
 import { randomBytes, randomUUID } from "node:crypto";
 import { expect } from "vitest";
@@ -166,6 +166,8 @@ export async function searchableCreator(
     insert into profiles.creator_audience_countries
       (social_account_id, account_id, slot, country_code, share_percent)
     values (${lineId}, ${member.accountId}, 0, ${SEARCH_COUNTRY}, ${share})`;
+  // SAD (0457): the typed audience shared with the brands (D116 shape, preparation only)
+  await shareLineAudience(fx.migration, lineId);
   await fx.migration`
     insert into profiles.creator_identities (account_id, legal_first_name, legal_last_name, city)
     values (${member.accountId}, ${firstName}, ${lastName}, ${city})

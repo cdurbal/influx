@@ -9772,6 +9772,74 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_social_definer|function|${door}|EXECUTE`,
     `influx_creator|function|${door}|EXECUTE`,
   ]),
+  // 0457 (SAD-03, sad/modele.md §2, §3, §5, EC-SAD-01-2): the public audience filtered by the
+  // consents. influx_audience_definer (new) reads, by a policy each, the columns of the rule and of the
+  // official figures and owns social.shareable_line_audience (executed by the identity owner, USAGE on
+  // social and no table, and the introduction owner, line 04) and verification.official_line_figures
+  // (the identity owner only); three trigger functions with no EXECUTE for anyone. ZERO right for
+  // influx_advertiser (invariant 6).
+  ...["social", "profiles", "reference", "verification"].map(
+    (schema) => `influx_audience_definer|schema|${schema}|USAGE`,
+  ),
+  ...[
+    "social.audience_sharing_consents.social_account_id",
+    "social.audience_sharing_consents.dimension",
+    "social.audience_sharing_consents.is_shared_with_brands",
+    "social.audience_sharing_consents.includes_official_api",
+    "social.audience_demographics_snapshots.id",
+    "social.audience_demographics_snapshots.connection_id",
+    "social.audience_demographics_snapshots.social_account_id",
+    "social.audience_demographics_snapshots.dimension",
+    "social.audience_demographics_snapshots.availability",
+    "social.audience_demographics_snapshots.provenance",
+    "social.audience_demographics_snapshots.distribution",
+    "social.audience_demographics_snapshots.collected_at",
+    "social.audience_demographics_snapshots.retention_expires_at",
+    "social.connections.id",
+    "social.connections.status",
+    "profiles.creator_audience_countries.social_account_id",
+    "profiles.creator_audience_countries.slot",
+    "profiles.creator_audience_countries.country_code",
+    "profiles.creator_audience_countries.share_percent",
+    "profiles.creator_audience_countries.created_at",
+    "profiles.creator_audience_ages.social_account_id",
+    "profiles.creator_audience_ages.age_band_code",
+    "profiles.creator_audience_ages.share_percent",
+    "profiles.creator_audience_ages.created_at",
+    "profiles.creator_audience_genders.social_account_id",
+    "profiles.creator_audience_genders.gender_code",
+    "profiles.creator_audience_genders.share_percent",
+    "profiles.creator_audience_genders.created_at",
+    "reference.countries.code",
+    "reference.age_bands.code",
+    "reference.age_bands.min_age",
+    "verification.badges.id",
+    "verification.badges.social_account_id",
+    "verification.badges.level",
+    "verification.badges.evidence_source",
+    "verification.badges.state",
+    "verification.badges.granted_at",
+    "verification.badges.observed_followers",
+    "verification.badges.observed_posts_last_30_days",
+    "verification.badges.observed_avg_comments",
+    "verification.badges.observed_period_end",
+    "verification.badges.findings_erased_at",
+  ].map((column) => `influx_audience_definer|column|${column}|SELECT`),
+  "influx_identity_definer|schema|social|USAGE",
+  ...[
+    "influx_audience_definer",
+    "influx_identity_definer",
+    "influx_intro_owner",
+  ].map(
+    (role) => `${role}|function|social.shareable_line_audience(uuid)|EXECUTE`,
+  ),
+  ...["influx_audience_definer", "influx_identity_definer"].map(
+    (role) =>
+      `${role}|function|verification.official_line_figures(uuid)|EXECUTE`,
+  ),
+  "influx_social_definer|function|social.end_official_sharing_on_disconnect()|EXECUTE",
+  "influx_identity_definer|function|profiles.derive_line_audience_after_snapshots()|EXECUTE",
+  "influx_identity_definer|function|profiles.derive_public_network_after_official_badge()|EXECUTE",
   // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
   // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
   // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
@@ -10953,6 +11021,9 @@ export const EXPECTED_ROLES: Readonly<
       "pg_stat_scan_tables",
     ],
   },
+  // 0457 (SAD-03, sad/modele.md §3, EC-SAD-01-2): the owner of the shareable audience of a line and of
+  // the official figures, reads by policy only, executes no definer function of another owner
+  influx_audience_definer: { login: false, memberOf: [] },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -10977,6 +11048,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_social_definer",
   "influx_read_definer",
   "influx_stats_definer",
+  "influx_audience_definer",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */
@@ -11671,6 +11743,13 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "social.set_own_audience_sharing_consents(uuid,boolean,boolean,boolean,boolean,text,uuid)":
     "influx_social_definer",
   "profiles.derive_line_audience_after_consent()": "influx_identity_definer",
+  // 0457 (SAD-03): the rule of the shareable audience, the official figures and three triggers
+  "social.shareable_line_audience(uuid)": "influx_audience_definer",
+  "verification.official_line_figures(uuid)": "influx_audience_definer",
+  "social.end_official_sharing_on_disconnect()": "influx_social_definer",
+  "profiles.derive_line_audience_after_snapshots()": "influx_identity_definer",
+  "profiles.derive_public_network_after_official_badge()":
+    "influx_identity_definer",
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",

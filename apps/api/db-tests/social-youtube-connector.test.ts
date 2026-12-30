@@ -1211,7 +1211,7 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
     ).toEqual([{ level: "audience_verified", network_code: "youtube" }]);
   });
 
-  it("SAC-T7-21: the official badges stay invisible to the brand search, the public network row and Brevo, and raise no lead.updated at grant or at expiry", async () => {
+  it("SAC-T7-21: the official badges stay invisible to the brand search and Brevo, only their provenance reaches the card and the public network row (declared after the disconnection), and raise no lead.updated at grant or at expiry", async () => {
     const creator = await createTestMember("creator");
     const leadsBefore = await leadUpdatedCountOf(creator.accountId);
     const on = await onboard(channelWith("UC_SAC21_HIDDEN"), { creator });
@@ -1262,7 +1262,14 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
           return rows[0]?.answer as {
             state: string;
             cards?: {
-              creator: { alias: string; lines: { badges?: unknown[] }[] };
+              creator: {
+                alias: string;
+                lines: {
+                  badges?: unknown[];
+                  figuresSource?: string;
+                  figuresMeasuredAt?: string | null;
+                }[];
+              };
             }[];
           };
         },
@@ -1282,10 +1289,20 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
     expect(
       (card?.creator.lines ?? []).map((line) => line.badges ?? null),
     ).toEqual([[]]);
-    const serialized = JSON.stringify(card).toLowerCase();
+    // SAD 03 (sad/modele.md §5, EC-SAD-01-3): the provenance of the figures reaches Layer A, dated;
+    // the badge itself, the channel and anything else official do not
+    expect(
+      (card?.creator.lines ?? []).map((line) => [
+        line.figuresSource,
+        typeof line.figuresMeasuredAt,
+      ]),
+    ).toEqual([["official_api", "string"]]);
+    const serialized = JSON.stringify(card, (key, value: unknown) =>
+      key === "figuresSource" ? undefined : value,
+    ).toLowerCase();
     expect(serialized).not.toContain("official");
     expect(serialized).not.toContain("uc_sac21");
-    expect(seen.network).toEqual({ figures_source: "declared" });
+    expect(seen.network).toEqual({ figures_source: "official_api" });
 
     // Brevo's read of the badge level: the official badges are not seen (no manual one is held)
     const event = randomUUID();
@@ -1337,6 +1354,11 @@ describe("SAC-08: real YouTube connector, OAuth to purge, against Postgres and t
       "expired",
       "expired",
     ]);
+    // the official badge expired: the public network row falls back to the declared figures
+    const after = await migration<{ figures_source: string }[]>`
+      select figures_source from profiles.creator_public_networks
+       where social_account_id = ${on.socialAccountId}::uuid`;
+    expect(after.map((row) => row.figures_source)).toEqual(["declared"]);
     expect(await leadUpdatedCountOf(creator.accountId)).toBe(leadsBefore);
   });
 

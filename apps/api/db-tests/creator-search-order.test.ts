@@ -11,7 +11,11 @@
 // storefronts of earlier runs sharing the audience country of this file, opens the switch and
 // writes its fixtures outside the guards; a search runs as apps/api does (influx_advertiser and the
 // brand's context); another day is read from search.creator_order() run by its owner.
-import { accountIdOf, inRolledBackTransaction } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  inRolledBackTransaction,
+  shareLineAudience,
+} from "@influx/test-kit/db";
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -951,6 +955,8 @@ describe("L3E-T7 the reasons and the note (10 RG41, RG42; CA4, CA27, CA28)", () 
         insert into profiles.creator_audience_countries
           (social_account_id, account_id, slot, country_code, share_percent)
         values (${subject.lines[0] ?? null}, ${subject.id}, 0, ${COUNTRY}, 72)`;
+      // SAD (0457): the typed audience shared (D116 shape, preparation only)
+      await shareLineAudience(tx, subject.lines[0] ?? "");
       await tx`
         update profiles.creator_public_profiles
            set main_audience_share_band = profiles.main_audience_share_band(72)

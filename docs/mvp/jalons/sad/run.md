@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | arbitrage | opus | xhigh | architecte | fait | Clé = ligne ; API servie si partagée et includes_official_api ; manuel après SA-2 = false ; seul droit marque nouveau : EXECUTE read_revealed_audience |
 | 02 | 02.md | commit | opus | high | expert-database | fait | 0456 : consentements opt-in false, journal append-only, audit sans valeur, reprise D116 rejouable, zéro droit annonceur |
-| 03 | 03.md | commit | opus | xhigh | expert-database | à faire | 0457 I-4 : projection filtrée dans la même transaction, API prioritaire si partagée, D110 et F6 inchangés |
+| 03 | 03.md | commit | opus | xhigh | expert-database | fait | 0457 I-4: projection filtree par consentement, regle et chiffres officiels a influx_audience_definer, T9.6-O vert, aucun droit annonceur nouveau |
 | 04 | 04.md | commit | opus | xhigh | expert-database | à faire | 0458 I-4 : Couche I consentie (D46), export et effacement social.* (SA1-RGPD), révocation enfilée |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | GET/PATCH consentements, une transaction, no-store, aucune valeur démographique en réponse |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | official_api dans les contrats, official_api_stale, zéro fuite Couche A (TM11, T1) |

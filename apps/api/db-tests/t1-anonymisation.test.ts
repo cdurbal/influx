@@ -84,6 +84,7 @@ import {
   inRolledBackTransaction,
   localRoleUrl,
   type LoginRole,
+  shareLineAudience,
 } from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import type { LightMyRequestResponse } from "fastify";
@@ -816,6 +817,8 @@ async function secondaryLinesOf(
           (social_account_id, account_id, gender_code, share_percent)
         values (${line.id}, ${served.accountId}, ${gender}, ${share})`;
     }
+    // SAD (0457): the typed audience shared with the brands (D116 shape, preparation only)
+    await shareLineAudience(fx.migration, line.id);
     fx.watch(handle);
     ids[network] = line.id;
     markers.push(
@@ -1502,6 +1505,7 @@ async function l2gFixtures(server: Server): Promise<typeof l2g> {
     insert into profiles.creator_audience_countries
       (social_account_id, account_id, slot, country_code, share_percent)
     values (${lineId}, ${g.accountId}, 0, 'FR', 70)`;
+  await shareLineAudience(migration, lineId);
   const [request] = await migration<{ id: string }[]>`
     insert into verification.verification_requests
       (account_id, social_account_id, network_code, level, status)
@@ -4640,6 +4644,7 @@ describe("D110 (0350): the audience of every line, its rights (matching-audience
         insert into profiles.creator_audience_countries
           (social_account_id, account_id, slot, country_code, share_percent)
         values (${hiddenId}, ${subject.accountId}, 0, 'PM', 88)`;
+      await shareLineAudience(migration, hiddenId);
       await migration`
         update profiles.creator_public_networks set listed_at = now()
          where social_account_id = ${emptyId}`;

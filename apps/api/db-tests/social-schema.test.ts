@@ -4131,3 +4131,368 @@ describe("0456 (SAD-T1): demographic display consents, opt-in, append-only log a
     });
   });
 });
+
+// 0457 (SAD-03, SAD-T2): the public audience follows the sharing consents
+// ---------------------------------------------------------------------------------------------
+
+type PublicLineAudience = {
+  country: string | null;
+  share: string | null;
+  gender: string | null;
+  bands: { dimension: string; code: string; shareBand: string }[];
+  figures_source: string;
+};
+
+async function publicAudienceOf(
+  tx: postgres.TransactionSql,
+  line: string,
+): Promise<PublicLineAudience> {
+  const [row] = await tx<PublicLineAudience[]>`
+    select main_audience_country as country, main_audience_share_band as share,
+           audience_gender_band as gender, audience_bands as bands, figures_source
+      from profiles.creator_public_networks
+     where social_account_id = ${line}`;
+  return requireRow(row, "creator_public_networks row");
+}
+
+async function insertAudienceSnapshot(
+  tx: postgres.TransactionSql,
+  input: {
+    connectionId: string;
+    accountId: string;
+    line: string;
+    dimension: "country" | "age" | "gender";
+    availability: string;
+    distribution: { code: string; shareBp: number }[];
+    collectedAgo: string;
+  },
+): Promise<string> {
+  const [row] = await tx<{ id: string }[]>`
+    insert into social.audience_demographics_snapshots
+      (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+       window_start_date, window_end_date, dimension, availability, distribution,
+       retention_expires_at)
+    values (${input.connectionId}, ${input.accountId}, ${input.line}, 'youtube',
+            'official_api_analytics', now() - ${input.collectedAgo}::interval, current_date - 28,
+            current_date, ${input.dimension}, ${input.availability},
+            ${tx.json(input.distribution)}, now() + interval '30 days')
+    returning id::text`;
+  return requireRow(row, "audience snapshot").id;
+}
+
+describe("0457 (SAD-T2): the public audience follows the sharing consents", () => {
+  it("SAD-T2-01 (CL-C1, RG-CONF09): a refused dimension leaves creator_public_networks, creator_public_audience and the storefront; all refused, no band and never 0", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const line = CREATOR_SOCIAL_ACCOUNT_IDS.a;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const before = await publicAudienceOf(tx, line);
+      expect(before).toMatchObject({ country: "FR", share: "50_80" });
+      expect(before.gender).not.toBeNull();
+      expect(before.bands.length).toBeGreaterThan(0);
+
+      const storefront = async () => {
+        const [profile] = await tx<
+          {
+            country: string | null;
+            share: string | null;
+            gender: string | null;
+          }[]
+        >`
+          select main_audience_country as country, main_audience_share_band as share,
+                 audience_gender_band as gender
+            from profiles.creator_public_profiles
+           where account_id = ${creatorA}`;
+        const audience = await tx<{ dimension: string; bucket: string }[]>`
+          select dimension, bucket from profiles.creator_public_audience
+           where account_id = ${creatorA}
+           order by dimension, bucket`;
+        return { profile: requireRow(profile, "storefront"), audience };
+      };
+
+      await setConsents(tx, line, { country: false });
+      const countryRefused = await publicAudienceOf(tx, line);
+      expect(countryRefused).toMatchObject({
+        country: null,
+        share: null,
+        gender: before.gender,
+      });
+      expect(countryRefused.bands).toEqual(
+        before.bands.filter((band) => band.dimension !== "country"),
+      );
+      const afterCountry = await storefront();
+      expect(afterCountry.profile).toEqual({
+        country: null,
+        share: null,
+        gender: before.gender,
+      });
+      expect(
+        afterCountry.audience.filter((a) => a.dimension === "country"),
+      ).toEqual([]);
+
+      await setConsents(tx, line, { age: false, gender: false });
+      const allRefused = await publicAudienceOf(tx, line);
+      expect(allRefused).toMatchObject({
+        country: null,
+        share: null,
+        gender: null,
+        bands: [],
+      });
+      expect(await storefront()).toEqual({
+        profile: { country: null, share: null, gender: null },
+        audience: [],
+      });
+
+      // shared again: the declared audience comes back unchanged
+      await setConsents(tx, line, { country: true, age: true, gender: true });
+      expect(await publicAudienceOf(tx, line)).toEqual(before);
+    });
+  });
+
+  it("SAD-T2-02 (RG-CONF10, RG-CONF11): a shared API dimension wins over the declared one, known countries only; the disconnection ends it, one event, one audit line, back to the declared", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt2api",
+      );
+      const connection = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SADT2_API",
+        status: "connected",
+      });
+      await tx`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${line}, ${creatorA}, 0, 'FR', 60)`;
+      await insertAudienceSnapshot(tx, {
+        connectionId: connection,
+        accountId: creatorA,
+        line,
+        dimension: "country",
+        availability: "available",
+        distribution: [
+          { code: "DE", shareBp: 8000 },
+          { code: "BE", shareBp: 950 },
+          { code: "ZZ", shareBp: 1050 },
+        ],
+        collectedAgo: "1 day",
+      });
+
+      // nothing shared yet: nothing projected, neither the API nor the declared
+      expect(await publicAudienceOf(tx, line)).toMatchObject({
+        country: null,
+        share: null,
+        bands: [],
+      });
+
+      const states = await setConsents(tx, line, { country: true });
+      expect(sharedOf(states)["audience_country"]).toEqual([true, true]);
+      const shareable = await tx<
+        {
+          dimension: string;
+          slot: number;
+          code: string;
+          share_bp: number;
+          source: string;
+        }[]
+      >`
+        select dimension, slot, code, share_bp, source
+          from social.shareable_line_audience(${line}::uuid)`;
+      expect(shareable).toEqual([
+        {
+          dimension: "country",
+          slot: 0,
+          code: "DE",
+          share_bp: 8000,
+          source: "official_api",
+        },
+        {
+          dimension: "country",
+          slot: 1,
+          code: "BE",
+          share_bp: 950,
+          source: "official_api",
+        },
+      ]);
+      expect(await publicAudienceOf(tx, line)).toMatchObject({
+        country: "DE",
+        share: "ge_80",
+        gender: null,
+        bands: [],
+      });
+
+      // the official figures take precedence over the declared ones on the same row
+      await persistAndProject(tx, connection, {
+        followers: 25000,
+        posts: 6,
+        comments: 40,
+      });
+      expect((await publicAudienceOf(tx, line)).figures_source).toBe(
+        "official_api",
+      );
+
+      await tx`
+        update social.connections
+           set status = 'disconnected', disconnected_at = now()
+         where id = ${connection}`;
+      const [consent] = await tx<{ shared: boolean; includes: boolean }[]>`
+        select is_shared_with_brands as shared, includes_official_api as includes
+          from social.audience_sharing_consents
+         where social_account_id = ${line} and dimension = 'audience_country'`;
+      expect(consent).toEqual({ shared: true, includes: false });
+      const events = await tx<
+        { dimension: string; shared: boolean; includes: boolean }[]
+      >`
+        select dimension, is_shared_with_brands as shared, includes_official_api as includes
+          from social.audience_sharing_consent_events
+         where social_account_id = ${line} and source = 'oauth_disconnect'`;
+      expect(events).toEqual([
+        { dimension: "audience_country", shared: true, includes: false },
+      ]);
+      const audits = await tx<{ payload: Record<string, unknown> }[]>`
+        select payload from audit.audit_events
+         where event_type = 'social.audience_consent_changed'
+           and subject_id = ${line}::uuid
+           and payload ->> 'source' = 'oauth_disconnect'`;
+      expect(audits).toHaveLength(1);
+      expect(JSON.stringify(audits)).not.toContain("DE");
+      expect(await publicAudienceOf(tx, line)).toMatchObject({
+        country: "FR",
+        share: "50_80",
+      });
+    });
+  });
+
+  it("SAD-T2-03 (RG-CONF10): a latest snapshot restricted_by_threshold or without a valid row projects nothing; the snapshot triggers follow an insert and a delete", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt2restricted",
+      );
+      const connection = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SADT2_RESTRICTED",
+        status: "connected",
+      });
+      const states = await setConsents(tx, line, {
+        country: true,
+        gender: true,
+      });
+      expect(sharedOf(states)["audience_gender"]).toEqual([true, true]);
+      const snapshot = {
+        connectionId: connection,
+        accountId: creatorA,
+        line,
+      };
+
+      await insertAudienceSnapshot(tx, {
+        ...snapshot,
+        dimension: "gender",
+        availability: "available",
+        distribution: [
+          { code: "female", shareBp: 7000 },
+          { code: "male", shareBp: 3000 },
+        ],
+        collectedAgo: "3 days",
+      });
+      expect((await publicAudienceOf(tx, line)).gender).toBe("female_majority");
+
+      await insertAudienceSnapshot(tx, {
+        ...snapshot,
+        dimension: "gender",
+        availability: "restricted_by_threshold",
+        distribution: [],
+        collectedAgo: "2 days",
+      });
+      await insertAudienceSnapshot(tx, {
+        ...snapshot,
+        dimension: "country",
+        availability: "available",
+        distribution: [{ code: "ZZ", shareBp: 9000 }],
+        collectedAgo: "2 days",
+      });
+      expect(await publicAudienceOf(tx, line)).toMatchObject({
+        country: null,
+        share: null,
+        gender: null,
+        bands: [],
+      });
+
+      const newer = await insertAudienceSnapshot(tx, {
+        ...snapshot,
+        dimension: "gender",
+        availability: "available",
+        distribution: [{ code: "female", shareBp: 7000 }],
+        collectedAgo: "1 day",
+      });
+      expect((await publicAudienceOf(tx, line)).gender).toBe("female_majority");
+
+      await tx`
+        delete from social.audience_demographics_snapshots where id = ${newer}::bigint`;
+      expect((await publicAudienceOf(tx, line)).gender).toBeNull();
+    });
+  });
+
+  it("SAD-T2-04 (D110, RG58): a manual line without connection, once shared, projects its declared audience in the same bands as D110", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt2manual",
+      );
+      await tx`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${line}, ${creatorA}, 0, 'DE', 80), (${line}, ${creatorA}, 1, 'CH', 10)`;
+      await tx`
+        insert into profiles.creator_audience_ages
+          (social_account_id, account_id, age_band_code, share_percent)
+        values (${line}, ${creatorA}, '18_24', 25), (${line}, ${creatorA}, '25_34', 50),
+               (${line}, ${creatorA}, '35_44', 9)`;
+      await tx`
+        insert into profiles.creator_audience_genders
+          (social_account_id, account_id, gender_code, share_percent)
+        values (${line}, ${creatorA}, 'female', 59), (${line}, ${creatorA}, 'male', 41)`;
+
+      // RG-CONF05: an audience typed after D116 is not shown before the creator shares it
+      expect(await publicAudienceOf(tx, line)).toMatchObject({
+        country: null,
+        gender: null,
+        bands: [],
+      });
+
+      const states = await setConsents(tx, line, {
+        country: true,
+        age: true,
+        gender: true,
+      });
+      expect(sharedOf(states)).toMatchObject({
+        audience_country: [true, false],
+        audience_age: [true, false],
+        audience_gender: [true, false],
+      });
+      expect(await publicAudienceOf(tx, line)).toEqual({
+        country: "DE",
+        share: "ge_80",
+        gender: "mixed",
+        bands: [
+          { dimension: "age", code: "18_24", shareBand: "25_50" },
+          { dimension: "age", code: "25_34", shareBand: "25_50" },
+          { dimension: "country", code: "CH", shareBand: "10_25" },
+        ],
+        figures_source: "declared",
+      });
+    });
+  });
+});

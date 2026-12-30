@@ -9,7 +9,12 @@
 // may reach the route (T14.3, T14.4).
 import { creatorPreviewResponseSchema } from "@influx/contracts/creator-projection";
 import type { CreatorPreviewResponse } from "@influx/contracts/creator-projection";
-import { accountIdOf, localRoleUrl, type LoginRole } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  localRoleUrl,
+  shareLineAudience,
+  type LoginRole,
+} from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import type { LightMyRequestResponse } from "fastify";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -224,6 +229,7 @@ async function completeCreator(
     insert into profiles.creator_audience_countries
       (social_account_id, account_id, slot, country_code, share_percent)
     values (${line}, ${member.accountId}, 0, 'FR', 70)`;
+  await shareLineAudience(migration, line);
   const [request] = await migration<{ id: string }[]>`
     insert into verification.verification_requests
       (account_id, social_account_id, network_code, level, status)
@@ -563,6 +569,7 @@ describe("D110 (0350, B4; AC-9): each line of the preview carries its own audien
       insert into profiles.creator_audience_genders
         (social_account_id, account_id, gender_code, share_percent)
       values (${line}, ${member.accountId}, 'male', 66), (${line}, ${member.accountId}, 'female', 34)`;
+    await shareLineAudience(migration, line);
     await publish(member);
     const { body } = await preview(server, member);
     const [main, second] = body.before.networks;

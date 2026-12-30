@@ -6,7 +6,11 @@
 // again, no marker left in any table), and the bounds of influx_privacy_definer. The approval runs
 // as in t8-privacy-execution (2V requested by admin B, confirmed and consumed by admin A with R).
 // Each case runs in ONE rolled-back transaction of the local superuser.
-import { accountIdOf, inRolledBackTransaction } from "@influx/test-kit/db";
+import {
+  accountIdOf,
+  inRolledBackTransaction,
+  shareLineAudience,
+} from "@influx/test-kit/db";
 import { OUR_SCHEMAS } from "@influx/test-kit/rights";
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
@@ -204,6 +208,7 @@ async function fillCreatorProfile(tx: Tx, creator: Creator): Promise<Creator> {
     await tx`select profiles.confirm_own_creator_figures(${row.id}::uuid, 873541, 14, 35)`;
     return row.id;
   });
+  await shareLineAudience(tx, line);
   // an agent's observation (L2E writes it through its own door): the author is not the creator
   await tx`
     insert into profiles.creator_network_metrics_history
@@ -529,6 +534,7 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
   it("D110 (0352): exports the bands of audience of each line, a secondary one's its own, never the storefront's", async () => {
     const outcome = await scenario(async (tx) => {
       const creator = await fillCreatorProfile(tx, await newCreator(tx));
+      let tiktokLine = "";
       await asCreator(tx, creator.id, async () => {
         const [row] = await tx<{ id: string }[]>`
           insert into profiles.creator_social_accounts
@@ -547,7 +553,9 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
             (social_account_id, account_id, gender_code, share_percent)
           values (${row?.id ?? null}, ${creator.id}, 'male', 66),
                  (${row?.id ?? null}, ${creator.id}, 'female', 34)`;
+        tiktokLine = row?.id ?? "";
       });
+      await shareLineAudience(tx, tiktokLine);
       return { creator, ...(await exportOf(tx, creator.id)) };
     });
     const profile = outcome.file.data.creator_profile as {

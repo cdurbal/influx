@@ -23,6 +23,7 @@ import {
   accountIdOf,
   connectAsLocalSuperuser,
   inRolledBackTransaction,
+  shareLineAudience,
 } from "@influx/test-kit/db";
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
@@ -990,6 +991,7 @@ describe("L3F-T3 the profile served (10 RG15, RG47, RG48, RG50; CA6, CA14, CA15)
         insert into profiles.creator_audience_countries
           (social_account_id, account_id, slot, country_code, share_percent)
         values (${subject.line}, ${subject.id}, 0, ${COUNTRY}, 83)`;
+      await shareLineAudience(tx, subject.line);
       const [tiktok] = await tx<{ id: string }[]>`
         insert into profiles.creator_social_accounts
           (account_id, network_code, is_primary, handle, followers_count)
@@ -1022,6 +1024,8 @@ describe("L3F-T3 the profile served (10 RG15, RG47, RG48, RG50; CA6, CA14, CA15)
         insert into profiles.creator_audience_genders
           (social_account_id, account_id, gender_code, share_percent)
         values (${tiktok.id}, ${subject.id}, 'male', 66), (${tiktok.id}, ${subject.id}, 'female', 34)`;
+      await shareLineAudience(tx, tiktok.id);
+      await shareLineAudience(tx, youtube.id);
       const searched = await search(tx, brand);
       const opened = await open(tx, brand, subject.alias);
       const raw = await rawOpen(tx, brand, subject.alias);

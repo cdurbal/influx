@@ -14,6 +14,7 @@
 //     nor size parameter in the two search routers (TM12.3), nothing to the outbox (CA64).
 // Accounts COMMITTED through campaign-routes-kit.ts, creators through creator-search-kit.ts.
 import { creatorSearchBodySchema } from "@influx/contracts/creator-search";
+import { shareLineAudience } from "@influx/test-kit/db";
 import { openCampaignsQuerySchema } from "@influx/contracts/open-campaigns";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { routeInventoryOf } from "../src/server.ts";
@@ -295,6 +296,7 @@ describe("D110 (0350, 0351) the audience of a line stays off the search (C3, C4;
         insert into profiles.creator_audience_countries
           (social_account_id, account_id, slot, country_code, share_percent)
         values (${line.id}, ${subject.accountId}, 0, 'PF', 92)`;
+      await shareLineAudience(fx.migration, line.id);
       const [derived] = await fx.migration<{ country: string | null }[]>`
         select main_audience_country::text as country from profiles.creator_public_networks
          where social_account_id = ${line.id}`;

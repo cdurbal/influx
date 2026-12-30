@@ -11,6 +11,7 @@ import {
   accountIdOf,
   CREATOR_SOCIAL_ACCOUNT_IDS,
   inRolledBackTransaction,
+  shareLineAudience,
 } from "@influx/test-kit/db";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -967,6 +968,8 @@ describe("L2D-D13: a change of primary line derives the storefront again", () =>
   it("ignores the audience of another line, follows the new primary one, empties with its removal", async () => {
     const found = await scenario(async (tx) => {
       const second = await declareLine(tx, creatorA, { followers: 120000 });
+      // SAD (0457): the audience of the new line shared, as D116 does for a line entered before SA-2
+      await shareLineAudience(tx, second);
       await asCreator(tx, creatorA, async () => {
         await run(
           tx,
@@ -1272,6 +1275,8 @@ async function typeAudience(
     return found;
   });
   expect(outcomes.filter((outcome) => outcome.outcome !== "rows")).toEqual([]);
+  // SAD (0457): a typed audience is projected once shared (D116 shape, preparation only)
+  await shareLineAudience(tx, line);
 }
 
 /**
