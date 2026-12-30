@@ -1433,6 +1433,34 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          where not exists (select 1 from social.audience_demographics_snapshots d
                             where d.connection_id = ${connectionId})`;
     }
+    // 0456 (SAD-02): the manual audience of each primary line taken over as 0456 does (D116, modele
+    // §2): one migration_d116 event and one shared row per entered dimension, so that T2 observes
+    // `propre` on both consent tables and the line keeps its storefront audience after 0457.
+    for (const side of ["a", "b"] as const) {
+      const account = accountIdOf("creator", side);
+      const line = CREATOR_SOCIAL_ACCOUNT_IDS[side];
+      for (const dimension of [
+        "audience_country",
+        "audience_age",
+        "audience_gender",
+      ] as const) {
+        await tx`
+          with event as (
+            insert into social.audience_sharing_consent_events
+              (account_id, social_account_id, network_code, dimension, is_shared_with_brands,
+               includes_official_api, source, occurred_at)
+            select ${account}, ${line}, ${identityRows[side].network}, ${dimension}, true, false,
+                   'migration_d116', '2026-01-01T00:00:00Z'
+             where not exists (select 1 from social.audience_sharing_consents c
+                                where c.social_account_id = ${line} and c.dimension = ${dimension})
+            returning id)
+          insert into social.audience_sharing_consents
+            (social_account_id, account_id, dimension, is_shared_with_brands, includes_official_api,
+             last_event_id, updated_at)
+          select ${line}, ${account}, ${dimension}, true, false, event.id, '2026-01-01T00:00:00Z'
+            from event`;
+      }
+    }
     // 0242 (L2G): one purged visual per creator and its statement of RG83 (PORTFOLIO_IDS), inert
     for (const side of ["a", "b"] as const) {
       const account = accountIdOf("creator", side);

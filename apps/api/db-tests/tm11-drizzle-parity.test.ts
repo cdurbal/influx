@@ -195,13 +195,15 @@ describe("TM11-W witness: a gap makes the check fail", () => {
   });
 });
 
-describe("SAA-05: every table and column of `social` (0413, 0414) is declared in Drizzle", () => {
-  it("declares exactly the 11 base tables of schema `social`", () => {
+describe("SAA-05: every table and column of `social` (0413, 0414, 0456) is declared in Drizzle", () => {
+  it("declares exactly the 13 base tables of schema `social`", () => {
     const declared = Object.keys(socialColumns()).sort();
     expect(declared).toEqual(Object.keys(socialCatalogue).sort());
     expect(declared).toEqual([
       "account_snapshots",
       "audience_demographics_snapshots",
+      "audience_sharing_consent_events",
+      "audience_sharing_consents",
       "connection_history",
       "connections",
       "content_items",
@@ -214,7 +216,7 @@ describe("SAA-05: every table and column of `social` (0413, 0414) is declared in
     ]);
   });
 
-  it("social.ts: the same column names as the PostgreSQL catalogue across all 11 tables", () => {
+  it("social.ts: the same column names as the PostgreSQL catalogue across all 13 tables", () => {
     const declared = socialColumns();
     expect(gapsOf(declared, socialCatalogue)).toEqual([]);
     expect(declared.connections).toEqual(

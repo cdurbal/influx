@@ -11,6 +11,8 @@ import {
   type ProbeResult,
 } from "@influx/test-kit/db";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -3610,6 +3612,522 @@ describe("0422 (SAC fix-7, SACT-9): the voluntary disconnection hands back the e
         refresh_ct: null,
         refresh_tag: null,
       });
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// 0456 (SAD-02, SAD-T1): demographic display consents, append-only log, doors and reprise D116
+// ---------------------------------------------------------------------------------------------
+
+/** The reprise D116 of 0456 §7, replayed as written (between its two markers). */
+const SHARING_CONSENT_REPRISE_SQL = (() => {
+  const source = readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../../supabase/migrations/0456_social_audience_sharing_consents.sql",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  );
+  const start = source.indexOf("-- <reprise>");
+  const end = source.indexOf("-- </reprise>");
+  if (start < 0 || end < start) {
+    throw new Error("the reprise markers of 0456 are missing");
+  }
+  return source.slice(start, end);
+})();
+
+type SharingConsentState = {
+  dimension: string;
+  is_shared_with_brands: boolean;
+  includes_official_api: boolean;
+  api_availability: string | null;
+  updated_at: Date | null;
+};
+
+const SET_CONSENTS_SQL =
+  "select dimension, is_shared_with_brands, includes_official_api, api_availability, updated_at " +
+  "from social.set_own_audience_sharing_consents($1::uuid, $2::boolean, $3::boolean, $4::boolean, " +
+  "$5::boolean, $6::text, $7::uuid)";
+
+async function setConsents(
+  tx: postgres.TransactionSql,
+  line: string,
+  values: {
+    country?: boolean | null;
+    age?: boolean | null;
+    gender?: boolean | null;
+    other?: boolean | null;
+  },
+  labelVersion = "sad-2026-12",
+  requestId: string | null = randomUUID(),
+): Promise<SharingConsentState[]> {
+  return actAsMember(tx, "influx_creator", memberContext("creator", "a"), () =>
+    tx.unsafe<SharingConsentState[]>(SET_CONSENTS_SQL, [
+      line,
+      values.country ?? null,
+      values.age ?? null,
+      values.gender ?? null,
+      values.other ?? null,
+      labelVersion,
+      requestId,
+    ]),
+  );
+}
+
+function sharedOf(
+  states: SharingConsentState[],
+): Record<string, [boolean, boolean]> {
+  return Object.fromEntries(
+    states.map((state) => [
+      state.dimension,
+      [state.is_shared_with_brands, state.includes_official_api],
+    ]),
+  );
+}
+
+describe("0456 (SAD-T1): demographic display consents, opt-in, append-only log and doors", () => {
+  it("SAD-T1-01 (RG-CONF05): a new line and its new connection share nothing; the reading names the four dimensions, false, without date", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1one",
+      );
+      const connection = await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SADT1_ONE",
+        status: "connected",
+      });
+      await tx`
+        insert into social.audience_demographics_snapshots
+          (connection_id, account_id, social_account_id, network_code, collected_at,
+           window_start_date, window_end_date, dimension, availability, distribution)
+        values (${connection}, ${creatorA}, ${line}, 'youtube', now(), current_date - 28,
+                current_date, 'age', 'restricted_by_threshold', '[]'::jsonb)`;
+
+      const [count] = await tx<{ count: number }[]>`
+        select count(*)::int as count from social.audience_sharing_consents
+         where social_account_id = ${line}`;
+      expect(count?.count).toBe(0);
+
+      const states = await actAsMember(
+        tx,
+        "influx_creator",
+        memberContext("creator", "a"),
+        () =>
+          tx<SharingConsentState[]>`
+            select dimension, is_shared_with_brands, includes_official_api, api_availability,
+                   updated_at
+              from social.read_own_audience_sharing_consents(${line}::uuid)`,
+      );
+      expect(states).toEqual([
+        {
+          dimension: "audience_country",
+          is_shared_with_brands: false,
+          includes_official_api: false,
+          api_availability: null,
+          updated_at: null,
+        },
+        {
+          dimension: "audience_age",
+          is_shared_with_brands: false,
+          includes_official_api: false,
+          api_availability: "restricted_by_threshold",
+          updated_at: null,
+        },
+        {
+          dimension: "audience_gender",
+          is_shared_with_brands: false,
+          includes_official_api: false,
+          api_availability: null,
+          updated_at: null,
+        },
+        {
+          dimension: "audience_other",
+          is_shared_with_brands: false,
+          includes_official_api: false,
+          api_availability: null,
+          updated_at: null,
+        },
+      ]);
+    });
+  });
+
+  it("SAD-T1-02 (RG-CONF08, RG-CONF20): one event per change, one audit line without value; null leaves a dimension unchanged, a repeat writes nothing", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1two",
+      );
+      await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SADT1_TWO",
+        status: "connected",
+      });
+      const requestId = randomUUID();
+
+      const first = await setConsents(
+        tx,
+        line,
+        { country: true, age: true, other: false },
+        "sad-2026-12",
+        requestId,
+      );
+      expect(sharedOf(first)).toEqual({
+        audience_country: [true, true],
+        audience_age: [true, true],
+        audience_gender: [false, false],
+        audience_other: [false, false],
+      });
+
+      const events = await tx<
+        {
+          dimension: string;
+          is_shared_with_brands: boolean;
+          includes_official_api: boolean;
+          source: string;
+          label_version: string;
+          request_id: string;
+        }[]
+      >`
+        select dimension, is_shared_with_brands, includes_official_api, source, label_version,
+               request_id::text as request_id
+          from social.audience_sharing_consent_events
+         where social_account_id = ${line}
+         order by id`;
+      expect(events).toEqual([
+        {
+          dimension: "audience_country",
+          is_shared_with_brands: true,
+          includes_official_api: true,
+          source: "creator_ui",
+          label_version: "sad-2026-12",
+          request_id: requestId,
+        },
+        {
+          dimension: "audience_age",
+          is_shared_with_brands: true,
+          includes_official_api: true,
+          source: "creator_ui",
+          label_version: "sad-2026-12",
+          request_id: requestId,
+        },
+      ]);
+
+      const audits = await tx<
+        {
+          subject_type: string;
+          actor_type: string;
+          payload: Record<string, unknown>;
+        }[]
+      >`
+        select subject_type, actor_type::text as actor_type, payload
+          from audit.audit_events
+         where event_type = 'social.audience_consent_changed' and subject_id = ${line}
+         order by seq`;
+      expect(audits).toEqual([
+        {
+          subject_type: "creator_social_account",
+          actor_type: "member",
+          payload: {
+            networkCode: "youtube",
+            dimensions: ["audience_country", "audience_age"],
+            labelVersion: "sad-2026-12",
+          },
+        },
+      ]);
+
+      // the same values again, and a null: nothing written
+      await setConsents(tx, line, { country: true, age: null });
+      // a withdrawal: one more event, one more audit line, the other dimensions untouched
+      const withdrawn = await setConsents(tx, line, { country: false });
+      expect(sharedOf(withdrawn)).toEqual({
+        audience_country: [false, false],
+        audience_age: [true, true],
+        audience_gender: [false, false],
+        audience_other: [false, false],
+      });
+      const [counts] = await tx<{ events: number; audits: number }[]>`
+        select (select count(*)::int from social.audience_sharing_consent_events
+                 where social_account_id = ${line}) as events,
+               (select count(*)::int from audit.audit_events
+                 where event_type = 'social.audience_consent_changed'
+                   and subject_id = ${line}) as audits`;
+      expect(counts).toEqual({ events: 3, audits: 2 });
+      const [current] = await tx<{ last_event_matches: boolean }[]>`
+        select c.last_event_id = (select max(e.id) from social.audience_sharing_consent_events e
+                                   where e.social_account_id = ${line}
+                                     and e.dimension = 'audience_country') as last_event_matches
+          from social.audience_sharing_consents c
+         where c.social_account_id = ${line} and c.dimension = 'audience_country'`;
+      expect(current?.last_event_matches).toBe(true);
+    });
+  });
+
+  it("SAD-T1-03 (modele §1, EC-SAD-02-2): without a live connection the API is never included; a disconnected one counts as none", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const manual = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1manual",
+      );
+      expect(
+        sharedOf(await setConsents(tx, manual, { gender: true }))
+          .audience_gender,
+      ).toEqual([true, false]);
+
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1gone",
+      );
+      await createTempConnection(tx, {
+        accountId: creatorA,
+        socialAccountId: line,
+        networkCode: "youtube",
+        externalAccountId: "UC_SADT1_GONE",
+        status: "disconnected",
+        disconnectedAt: "2026-01-01T00:00:00Z",
+      });
+      expect(
+        sharedOf(await setConsents(tx, line, { age: true })).audience_age,
+      ).toEqual([true, false]);
+
+      // a CHECK holds the API to the sharing, on the state and on the log
+      const included = await probe(
+        tx,
+        `update social.audience_sharing_consents set includes_official_api = true,
+                is_shared_with_brands = false
+          where social_account_id = $1`,
+        [manual],
+      );
+      expect(sqlErrorCode(included)).toBe(CHECK_VIOLATION);
+    });
+  });
+
+  it("SAD-T1-04 (RG-CONF20): the log is append-only for every role, the owner included, and outlives its line", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1log",
+      );
+      await setConsents(tx, line, { country: true });
+
+      const updated = await probe(
+        tx,
+        "update social.audience_sharing_consent_events set is_shared_with_brands = false where social_account_id = $1",
+        [line],
+      );
+      const deleted = await probe(
+        tx,
+        "delete from social.audience_sharing_consent_events where social_account_id = $1",
+        [line],
+      );
+      const truncated = await probe(
+        tx,
+        "truncate social.audience_sharing_consent_events cascade",
+      );
+      expect([updated, deleted, truncated].map(sqlErrorCode)).toEqual([
+        INSUFFICIENT_PRIVILEGE,
+        INSUFFICIENT_PRIVILEGE,
+        INSUFFICIENT_PRIVILEGE,
+      ]);
+
+      await tx`delete from profiles.creator_social_accounts where id = ${line}`;
+      const [left] = await tx<{ consents: number; events: number }[]>`
+        select (select count(*)::int from social.audience_sharing_consents
+                 where social_account_id = ${line}) as consents,
+               (select count(*)::int from social.audience_sharing_consent_events
+                 where social_account_id = ${line}) as events`;
+      expect(left).toEqual({ consents: 0, events: 1 });
+    });
+  });
+
+  it("SAD-T1-05 (invariant 6, T14): another creator's line is P0002, bad parameters 22023; the brand reaches neither the doors nor the tables; agent and admin read in aal2 only", async () => {
+    const creatorB = dataSet.accounts.creator.b.id;
+    const lineB = CREATOR_SOCIAL_ACCOUNT_IDS.b;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const lineA = await createTempSocialLine(
+        tx,
+        dataSet.accounts.creator.a.id,
+        "youtube",
+        "@sadt1rights",
+      );
+      const asCreator = (statement: string, parameters: (string | null)[]) =>
+        actAsMember(tx, "influx_creator", memberContext("creator", "a"), () =>
+          probe(tx, statement, parameters),
+        );
+      const doorCall = (
+        line: string,
+        label: string | null,
+        country: string | null,
+      ) =>
+        asCreator(
+          "select * from social.set_own_audience_sharing_consents($1::uuid, $3::boolean, null, null, null, $2::text, null)",
+          [line, label, country],
+        );
+      expect(sqlErrorCode(await doorCall(lineB, "sad-2026-12", "true"))).toBe(
+        NO_DATA_FOUND,
+      );
+      expect(
+        sqlErrorCode(
+          await asCreator(
+            "select * from social.read_own_audience_sharing_consents($1::uuid)",
+            [lineB],
+          ),
+        ),
+      ).toBe(NO_DATA_FOUND);
+      expect(sqlErrorCode(await doorCall(lineA, "sad-2026-12", null))).toBe(
+        INVALID_PARAMETER,
+      );
+      expect(sqlErrorCode(await doorCall(lineA, "Bad Label", "true"))).toBe(
+        INVALID_PARAMETER,
+      );
+      expect(sqlErrorCode(await doorCall(lineA, null, "true"))).toBe(
+        INVALID_PARAMETER,
+      );
+
+      const asBrand = (statement: string, parameters: string[] = []) =>
+        actAsMember(
+          tx,
+          "influx_advertiser",
+          memberContext("advertiser", "a"),
+          () => probe(tx, statement, parameters),
+        );
+      const brand = [
+        await asBrand(
+          "select * from social.read_own_audience_sharing_consents($1::uuid)",
+          [lineB],
+        ),
+        await asBrand(
+          "select * from social.set_own_audience_sharing_consents($1::uuid, false, null, null, null, 'sad-2026-12', null)",
+          [lineB],
+        ),
+        await asBrand("select dimension from social.audience_sharing_consents"),
+        await asBrand(
+          "select dimension from social.audience_sharing_consent_events",
+        ),
+      ];
+      expect(brand.map(sqlErrorCode)).toEqual([
+        INSUFFICIENT_PRIVILEGE,
+        INSUFFICIENT_PRIVILEGE,
+        INSUFFICIENT_PRIVILEGE,
+        INSUFFICIENT_PRIVILEGE,
+      ]);
+
+      const internalCount = (aal: "aal1" | "aal2") =>
+        actAsInternal(
+          tx,
+          "influx_agent",
+          internalContext("agent", "a", aal),
+          () =>
+            tx<{ consents: number; events: number }[]>`
+            select (select count(*)::int from social.audience_sharing_consents
+                     where account_id = ${creatorB}) as consents,
+                   (select count(*)::int from social.audience_sharing_consent_events
+                     where account_id = ${creatorB}) as events`,
+        );
+      expect((await internalCount("aal1"))[0]).toEqual({
+        consents: 0,
+        events: 0,
+      });
+      const [aal2] = await internalCount("aal2");
+      expect(aal2?.consents).toBeGreaterThan(0);
+      expect(aal2?.events).toBeGreaterThan(0);
+    });
+  });
+
+  it("SAD-T1-06 (D116, modele §2): the reprise shares every dimension entered by hand, never audience_other nor the API, once; a withdrawal survives a replay", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const line = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1manualaud",
+      );
+      await tx`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${line}, ${creatorA}, 0, 'FR', 70)`;
+      await tx`
+        insert into profiles.creator_audience_genders
+          (social_account_id, account_id, gender_code, share_percent)
+        values (${line}, ${creatorA}, 'female', 60)`;
+      const blank = await createTempSocialLine(
+        tx,
+        creatorA,
+        "youtube",
+        "@sadt1blank",
+      );
+
+      await tx.unsafe(SHARING_CONSENT_REPRISE_SQL);
+      const taken = await tx<
+        {
+          dimension: string;
+          shared: boolean;
+          includes: boolean;
+          source: string;
+        }[]
+      >`
+        select c.dimension, c.is_shared_with_brands as shared,
+               c.includes_official_api as includes, e.source
+          from social.audience_sharing_consents c
+          join social.audience_sharing_consent_events e on e.id = c.last_event_id
+         where c.social_account_id in (${line}, ${blank})
+         order by c.dimension`;
+      expect(taken).toEqual([
+        {
+          dimension: "audience_country",
+          shared: true,
+          includes: false,
+          source: "migration_d116",
+        },
+        {
+          dimension: "audience_gender",
+          shared: true,
+          includes: false,
+          source: "migration_d116",
+        },
+      ]);
+
+      await tx`
+        with event as (
+          insert into social.audience_sharing_consent_events
+            (account_id, social_account_id, network_code, dimension, is_shared_with_brands,
+             includes_official_api, source, label_version)
+          values (${creatorA}, ${line}, 'youtube', 'audience_country', false, false, 'creator_ui',
+                  'sad-2026-12')
+          returning id)
+        update social.audience_sharing_consents c
+           set is_shared_with_brands = false, last_event_id = (select id from event)
+         where c.social_account_id = ${line} and c.dimension = 'audience_country'`;
+      await tx.unsafe(SHARING_CONSENT_REPRISE_SQL);
+
+      const [after] = await tx<{ events: number; country: boolean }[]>`
+        select (select count(*)::int from social.audience_sharing_consent_events
+                 where social_account_id = ${line}) as events,
+               (select is_shared_with_brands from social.audience_sharing_consents
+                 where social_account_id = ${line} and dimension = 'audience_country') as country`;
+      expect(after).toEqual({ events: 3, country: false });
     });
   });
 });

@@ -1257,6 +1257,60 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
+  // 0456 (SAD-02, sad/modele.md §1): placed BEFORE profiles.creator_social_accounts for the same
+  // cascade reason (FK on the line, ON DELETE CASCADE). ZERO right for influx_advertiser (invariant 6).
+  {
+    table: "social.audience_sharing_consents",
+    source:
+      "0456 (02 §3.2, 04 RG-CONF04 to RG-CONF08, D116): demographic display consent of a line per " +
+      "dimension, written by social.set_own_audience_sharing_consents only; ZERO right for influx_advertiser",
+    probeColumn: "dimension",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "02 §4, sad/modele.md §1: the creator reads the consents of his own lines",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "sad/modele.md §1, 15 RG36: agent and admin read the consents in aal2, never own account",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.audience_sharing_consent_events",
+    source:
+      "0456 (04 RG-CONF20): append-only probatory log of the demographic display consents, written " +
+      "by the doors of influx_social_definer and the reprise D116; ZERO right for influx_advertiser",
+    probeColumn: "dimension",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "04 RG-CONF20, identity.consent_events pattern: the creator reads his own consent history",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "04 RG-CONF20, 15 RG36: agent and admin read the consent history in aal2, never own account",
+        },
+      }),
+    ),
+  },
   {
     table: "profiles.creator_social_accounts",
     source:
@@ -9700,6 +9754,24 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_social_definer|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
   "influx_worker|function|social.apply_official_projection(uuid,bigint)|EXECUTE",
   "influx_social_definer|function|social.on_connection_status_change()|EXECUTE",
+  // 0456 (SAD-02, sad/modele.md §1): the demographic display consents. The creator reads his own rows
+  // and executes the two doors; agent and admin read in aal2; the social owner writes the two tables;
+  // the identity owner holds the trigger that refreshes the line (no EXECUTE for anyone, EC-SAD-02-5).
+  // ZERO right for influx_advertiser (invariant 6).
+  ...["influx_creator", "influx_agent", "influx_admin"].flatMap((role) => [
+    `${role}|table|social.audience_sharing_consents|SELECT`,
+    `${role}|table|social.audience_sharing_consent_events|SELECT`,
+  ]),
+  "influx_social_definer|table|social.audience_sharing_consents|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.audience_sharing_consent_events|INSERT,SELECT",
+  "influx_identity_definer|function|profiles.derive_line_audience_after_consent()|EXECUTE",
+  ...[
+    "social.read_own_audience_sharing_consents(uuid)",
+    "social.set_own_audience_sharing_consents(uuid,boolean,boolean,boolean,boolean,text,uuid)",
+  ].flatMap((door) => [
+    `influx_social_definer|function|${door}|EXECUTE`,
+    `influx_creator|function|${door}|EXECUTE`,
+  ]),
   // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
   // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
   // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
@@ -11594,6 +11666,11 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_verification_definer",
   "social.apply_official_projection(uuid,bigint)": "influx_social_definer",
   "social.on_connection_status_change()": "influx_social_definer",
+  // 0456 (SAD-02): the demographic display consents of the session creator
+  "social.read_own_audience_sharing_consents(uuid)": "influx_social_definer",
+  "social.set_own_audience_sharing_consents(uuid,boolean,boolean,boolean,boolean,text,uuid)":
+    "influx_social_definer",
+  "profiles.derive_line_audience_after_consent()": "influx_identity_definer",
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",

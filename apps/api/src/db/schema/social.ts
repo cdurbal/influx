@@ -1,4 +1,4 @@
-// Schema `social`, migrations 0413 (SAA-01) and 0414 (SAA-02). The SQL is the source of truth:
+// Schema `social`, migrations 0413 (SAA-01), 0414 (SAA-02) and 0456 (SAD-02). The SQL is the source of truth:
 // this file is aligned by hand, never generated, and held to the PostgreSQL catalogue by
 // db-tests/tm11-drizzle-parity.test.ts (SAA-05).
 // Declaring a column here grants nothing: influx_advertiser holds ZERO privilege on schema `social`
@@ -274,4 +274,46 @@ export const audienceDemographicsSnapshots = socialSchema.table(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },
+);
+
+/** 0456 (SAD): probatory log of the demographic display consents, append-only (RG-CONF20). */
+export const audienceSharingConsentEvents = socialSchema.table(
+  "audience_sharing_consent_events",
+  {
+    id: bigint("id", { mode: "number" })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    accountId: uuid("account_id").notNull(),
+    socialAccountId: uuid("social_account_id").notNull(),
+    networkCode: text("network_code").notNull(),
+    dimension: text("dimension").notNull(),
+    isSharedWithBrands: boolean("is_shared_with_brands").notNull(),
+    includesOfficialApi: boolean("includes_official_api").notNull(),
+    source: text("source").notNull(),
+    labelVersion: text("label_version"),
+    requestId: uuid("request_id"),
+    occurredAt: timestamptz("occurred_at").notNull().defaultNow(),
+  },
+);
+
+/** 0456 (SAD): current demographic display consent of a line, per dimension; absent row = false. */
+export const audienceSharingConsents = socialSchema.table(
+  "audience_sharing_consents",
+  {
+    socialAccountId: uuid("social_account_id").notNull(),
+    accountId: uuid("account_id").notNull(),
+    dimension: text("dimension").notNull(),
+    isSharedWithBrands: boolean("is_shared_with_brands")
+      .notNull()
+      .default(false),
+    includesOfficialApi: boolean("includes_official_api")
+      .notNull()
+      .default(false),
+    labelVersion: text("label_version"),
+    lastEventId: bigint("last_event_id", { mode: "number" }).notNull(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.socialAccountId, table.dimension] }),
+  ],
 );
