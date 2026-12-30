@@ -6015,7 +6015,7 @@ describe("the closed lists of the owners (review F7) and the hourly purge (EC-J8
   });
 });
 
-// SAD-T3 (0458; jalons/sad/04.md; sad/modele.md §6; social-apis 04 RG-CONF20 to RG-CONF22): the social
+// SAD-T3 (0458; archives/jalons/sad/04.md; sad/modele.md §6; social-apis 04 RG-CONF20 to RG-CONF22): the social
 // connections, the audience sharing consents and the aggregated snapshots in the export and the erasure.
 
 const SHARE_OWN =

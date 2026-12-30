@@ -289,7 +289,7 @@ export const socialAccountParamsSchema = z.strictObject({
 export type SocialAccountParams = z.infer<typeof socialAccountParamsSchema>;
 
 /**
- * State of one demographic display consent (04 RG-CONF05, RG-CONF08; jalons/sad/modele.md §1).
+ * State of one demographic display consent (04 RG-CONF05, RG-CONF08; archives/jalons/sad/modele.md §1).
  * `apiAvailability` is the availability of the latest official reading of that dimension, null when
  * there is none (CL-C1). Never carries a demographic value.
  */

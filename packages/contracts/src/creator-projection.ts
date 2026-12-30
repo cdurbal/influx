@@ -62,7 +62,7 @@ export type CreatorProjectionAudienceBand = z.infer<
 >;
 
 /**
- * The provenances of the figures of a line as layer A and the projection serve them (04 RG-CONF02; jalons/sad/
+ * The provenances of the figures of a line as layer A and the projection serve them (04 RG-CONF02; archives/jalons/sad/
  * modele.md §5): the two a creator's line holds (`CREATOR_FIGURES_SOURCES`) and the two the database alone writes
  * from an official « Audience vérifiée » badge (0457, refresh_creator_public_network: `official_api` while the
  * badge is active, `official_api_stale` once it is to refresh), read as they are, never computed here. Never an

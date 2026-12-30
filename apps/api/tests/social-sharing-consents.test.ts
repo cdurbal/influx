@@ -1,5 +1,5 @@
 // Routes of the demographic sharing consents and the preview that follows them (SAD-T4;
-// docs/social-apis/04 RG-CONF04, RG-CONF05, RG-CONF07, RG-CONF08, CL-C1; jalons/sad/modele.md §1).
+// docs/social-apis/04 RG-CONF04, RG-CONF05, RG-CONF07, RG-CONF08, CL-C1; archives/jalons/sad/modele.md §1).
 // buildServer() through fastify.inject() over an in-memory ApiDatabase that stands for the two doors of
 // 0456: what the doors do is proved in db-tests; here, what the route asks of them and what it serves.
 import { createHash, randomBytes } from "node:crypto";

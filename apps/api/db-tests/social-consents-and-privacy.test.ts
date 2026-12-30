@@ -1,4 +1,4 @@
-// SAD-07 (SAD-T6; docs/mvp/jalons/sad/annexe.md § Tests, sad/modele.md §1 to §6): the demographic
+// SAD-07 (SAD-T6; docs/mvp/archives/jalons/sad/annexe.md § Tests, sad/modele.md §1 to §6): the demographic
 // display consents from the creator's side to the brand's screen, end to end: the real YouTube
 // connector over the loopback social-api-double (no external call, 16 RG148), the creator's consent
 // routes, the brand's Layer A routes (profile and search), the revealed Layer I door, then the export

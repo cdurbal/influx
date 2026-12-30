@@ -1,4 +1,4 @@
-// SAD (0457, jalons/sad/modele.md §2, §3): since 0457 a declared audience is projected only when its
+// SAD (0457, archives/jalons/sad/modele.md §2, §3): since 0457 a declared audience is projected only when its
 // creator shares the dimension. A test that types an audience by hand on a line and reads its bands
 // shares it first, as the reprise D116 of 0456 does for the lines entered before SA-2: one
 // migration_d116 event and one shared row per dimension (includes_official_api = false), a dimension
