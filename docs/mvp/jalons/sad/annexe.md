@@ -33,4 +33,23 @@
 - **Risques** : `refresh_creator_public_line_audience` réécrit la vitrine de la ligne principale (`F6`, raisons) : non-régression `D110`/`F6` obligatoire ; `0425` `export_document` long (l. 462–1559) : recréation fidèle, seule la section `social` ajoutée ; `sync-worker.ts` partagé, modification bornée ; `SA1-LIGNE` (suppression de ligne sans révocation) reste hors jalon.
 
 ## Revue
-*(rempli par `/jalon-run` : `SADT-n`, `SADS-n`, `SADR-n`, une ligne chacun)*
+Plage `b2c94bc2..67a591cd`, 2026-12-30. `expert-conformite-rgpd` et `expert-cybersecurite` rendues ; **`testeur` : à rendre**.
+
+**`expert-cybersecurite`** : 0 bloquant, 1 jalon, 4 avant production, 1 plus tard. Verdict : `main` et `staging` non bloqués ; clôture après `SADS-1` ; veto sur `production` tant que `SADS-1` à `SADS-5` sont ouverts. Attestation, après relecture du correctif : `009426aa 445a987c f86a4279` et le SHA de `fix-1`.
+- `SADS-1` (**jalon**, `fix-1`) : `0458` l. 1948 révoque le badge officiel sans vider ses chiffres ; le trigger de `0423` ne vise que les badges détenus : nombre exact d'abonnés, publications et commentaires gardés 1 095 jours après l'effacement.
+- `SADS-2` (avant production, `fix-1`) : `0457` l. 781, le trigger des badges officiels recrée après l'effacement la ligne `creator_public_networks` supprimée (ni chiffre ni `listed_at`) ; `SAD-T6-17` ne la compte pas.
+- `SADS-3` (avant production, `fix-1`) : `0457` l. 430, consentements lus sans verrou ; une synchro simultanée à un retrait peut réécrire la dimension retirée jusqu'au recalcul suivant.
+- `SADS-4` (avant production, `SA1-RGPD`) : `sync-worker.ts` l. 552, aucune révocation chez le fournisseur ; après 5 échecs le jeton chiffré reste, sans balayage ni alerte.
+- `SADS-5` (avant production, `SAE`) : `labelVersion` libre côté client (`contracts/src/social.ts` l. 327) ; liste fermée côté serveur.
+- `SADS-6` (plus tard) : `PATCH` borné par adresse seulement ; plafond quotidien par compte.
+
+**`expert-conformite-rgpd`** (`0458`) : 0 bloquant, 1 jalon, 4 avant production, 2 plus tard. **`SA1-RGPD` ne sort pas de `21` §8** : export, purge `social.*` et index soldés ; reste `SADR-1` (sauf si `fix-1` livré) et `SADR-2` à `SADR-5`, avant tout passage en `live`.
+- `SADR-1` (**jalon**, `fix-1`) : même défaut que `SADS-1` ; `EC-SAC-06-6` n'est pas confirmé.
+- `SADR-2` (avant production) : même défaut que `SADS-4` ; porte worker qui rend le chiffré une fois, puis `revokeToken` hors transaction.
+- `SADR-3` (avant production) : `content_items` et `content_metric_snapshots` absents de l'export, motif d'`EC-SAD-01-1` jamais écrit ; les exporter (recommandé) ou écrire le motif et l'annoncer.
+- `SADR-4` (avant production) : aucune durée de conservation pour `connection_history`, le journal des consentements, les connexions pseudonymisées et `sync_jobs`.
+- `SADR-5` (avant production, juriste) : `data-export.json` FR et EN ne cite ni Google/YouTube, ni les données d'API, ni leurs 30 jours.
+- `SADR-6` (plus tard) : exclusions techniques de l'export sans raison écrite (`sync_jobs`, trois colonnes de `connections`).
+- `SADR-7` (plus tard) : jeton d'une connexion close depuis plus de 24 h à balayer (voir `SADS-4`).
+
+**CI** : run 52739893803 rouge sur deux e2e, semis d'audience sans consentement (`0457`) ; corrigé par `11c9b530` (28 e2e verts en local), run 52809367463.
