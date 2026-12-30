@@ -42,6 +42,7 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
+import { AudienceSharingConsentPanel } from "@/components/social/AudienceSharingConsentPanel";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import type { AppLocale } from "@/i18n/routing";
 import { memberStepPath } from "@/lib/member-paths";
@@ -219,6 +220,13 @@ export function AudienceFields({
           countries={countries}
           stepLayerId={stepLayerId}
           readOnly={readOnly}
+        />
+        {/* Outside the form of the audience (RG-CONF07): the consents are their own calls, a frozen profile keeps them. */}
+        <AudienceSharingConsentPanel
+          key={`sharing-${page.id}`}
+          lineId={page.id}
+          networkCode={page.networkCode}
+          isPrimary={page.isPrimary}
         />
       </>
     );
