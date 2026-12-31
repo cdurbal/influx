@@ -34,5 +34,6 @@
 - **Exécution du worker** : la boucle sociale ne tourne que si `SOCIAL_TOKEN_ENCRYPTION_KEYS` est posé ; un compte à badge manuel seul a aussi un Trust Score : la ligne 02 décide où tourne `E-8`.
 - **Export sans `anomaly_signals`** (`02` §3.1) : droit d'accès (art. 15) à confirmer par `expert-conformite-rgpd` au Lot 6.
 - **`D34`** : codes et libellés rattachés à la porte juriste (`SAF-D34`, `21` §8).
+- **`SAFS-2` tranché (2026-12-31, fondateur, option A)** : un signal `ANOM_*` ouvert ne change ni la note ni les codes servis en Couches A et I ; la déduction `T6` n'y entre qu'après `reviewed_actioned` (porte `SAI`), `reviewed_benign` n'ôte rien ; créateur et backoffice voient la déduction provisoire. Amendement de `D117` à proposer à la clôture.
 
 ## Revue
