@@ -4617,6 +4617,15 @@ describe("0458 (SAD-T3): the erasure's rights on social, gated on a deleted acco
           "external_handle,external_profile_url,next_sync_at,status",
       },
       { table: "content_items", privilege: "SELECT", columns: "account_id" },
+      // 0462 (SAG-07): the export reads the person's scores, never the signals nor the queue
+      {
+        table: "score_snapshots",
+        privilege: "SELECT",
+        columns:
+          "account_id,advice_codes,as_of,computed_at,confidence,explanation_codes," +
+          "formula_version,id,is_current,network_code,period_end,period_start,score_type," +
+          "status,value",
+      },
       {
         table: "sync_jobs",
         privilege: "INSERT",

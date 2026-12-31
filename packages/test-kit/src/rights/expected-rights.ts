@@ -10072,11 +10072,12 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "social.anomaly_signals.window_start",
     "social.score_snapshots.is_current",
   ].map((column) => `influx_social_definer|column|${column}|UPDATE`),
-  "influx_social_definer|table|social.anomaly_signals|INSERT,SELECT",
+  // 0462 (SAG-07): DELETE on the scores and the signals, gated on an account already deleted
+  "influx_social_definer|table|social.anomaly_signals|DELETE,INSERT,SELECT",
   "influx_social_definer|table|social.benchmark_cohort_samples|DELETE,INSERT,SELECT",
   "influx_social_definer|table|social.benchmark_priors|SELECT",
   "influx_social_definer|table|social.score_jobs|DELETE,INSERT,SELECT,UPDATE",
-  "influx_social_definer|table|social.score_snapshots|INSERT,SELECT",
+  "influx_social_definer|table|social.score_snapshots|DELETE,INSERT,SELECT",
   ...[
     "social.enqueue_score_job(uuid,text)",
     "social.enqueue_scores_after_badge()",
@@ -10145,6 +10146,32 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_social_definer|function|${fn}|EXECUTE`,
   ]),
   "influx_creator_search_definer|function|profiles.creator_open_scores(uuid)|EXECUTE",
+  // 0462 (SAG-07, sag/modele.md §7): influx_privacy_definer reads the exported columns of the scores
+  // (never a sub-score, a format breakdown, a signal, a job nor a cohort value) and executes the
+  // erasure door of their owner
+  ...[
+    "id",
+    "account_id",
+    "network_code",
+    "score_type",
+    "formula_version",
+    "status",
+    "value",
+    "confidence",
+    "period_start",
+    "period_end",
+    "as_of",
+    "computed_at",
+    "explanation_codes",
+    "advice_codes",
+    "is_current",
+  ].map(
+    (column) =>
+      `influx_privacy_definer|column|social.score_snapshots.${column}|SELECT`,
+  ),
+  ...["influx_privacy_definer", "influx_social_definer"].map(
+    (role) => `${role}|function|social.erase_account_scores(uuid)|EXECUTE`,
+  ),
   // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
   // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
   // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
@@ -12075,6 +12102,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // profiles.creator_open_scores() is SECURITY INVOKER, owned by the migration role
   "profiles.apply_line_scores(uuid,jsonb,jsonb)": "influx_identity_definer",
   "profiles.apply_account_composite(uuid,jsonb)": "influx_identity_definer",
+  // 0462 (SAG-07): the erasure of the scores of an erased account
+  "social.erase_account_scores(uuid)": "influx_social_definer",
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",

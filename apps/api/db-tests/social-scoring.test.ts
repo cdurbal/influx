@@ -6,11 +6,15 @@
 //           profiles.creator_layer_a() carry none; no raw figure; SAFS-2 (an open signal moves neither
 //           the note nor the codes served); the CHECKs of the columns and their closed lists (the
 //           contract's, family by family); the E-8 door the only writer (I-4).
+//   SAG-T4  (line 07, 0462, modele §7; D72) GDPR: the export carries the scores of the person (never a
+//           signal, a sub-score, a job nor a cohort value); the erasure deletes scores, signals, jobs
+//           and cohort values and clears layer A; nothing brings a score back; the rights of
+//           influx_privacy_definer at the least (I-4).
 // Each case runs in a rolled-back transaction of the local superuser, which sets aside the storefronts
 // of earlier runs sharing this file's audience country, opens the switch (D38: closed by default),
 // writes its fixtures outside the guards, persists the scores as the worker does (influx_worker_login,
 // influx_worker), and opens the profile as apps/api does (influx_app, then the brand's role).
-import { inRolledBackTransaction } from "@influx/test-kit/db";
+import { inRolledBackTransaction, type DataSet } from "@influx/test-kit/db";
 import {
   layerAScoreSchema,
   SCORE_EXPLANATION_CODES,
@@ -18,7 +22,14 @@ import {
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
-import { actAs, actAsMember, localSuperuser, testDataSet } from "./support.ts";
+import {
+  actAs,
+  actAsInternal,
+  actAsMember,
+  bindRequestSession,
+  localSuperuser,
+  testDataSet,
+} from "./support.ts";
 
 type Tx = postgres.TransactionSql;
 type Row = Record<string, unknown>;
@@ -60,8 +71,10 @@ const SCORE_MARKERS = [
   "perf-v",
 ];
 
+let dataSet: DataSet;
+
 beforeAll(async () => {
-  await testDataSet();
+  dataSet = await testDataSet();
 });
 
 /** One statement in a savepoint of `tx`: `ok`, or its SQLSTATE. */
@@ -805,6 +818,362 @@ describe("SAG-T3 layer A (0461; modele §4; D114, D117, D122; EC-SAG-1, D101, RG
       creator_public_profiles_composite_codes_closed: family((code) =>
         code.startsWith("perf.global."),
       ),
+    });
+  });
+});
+
+// SAG-T4 ------------------------------------------------------------------------------------------
+
+const NOTICE_CATEGORIES = [
+  "account",
+  "advertiser_profile",
+  "creator_profile",
+  "consents",
+  "terms_acceptances",
+  "sessions",
+  "transactional_emails",
+  "email_changes",
+  "email_delivery_incidents",
+  "delivery_reports",
+  "brevo_events",
+  "activity_log",
+  "error_reports",
+  "data_requests",
+  "recipients",
+];
+
+/** The request of the creator, approved under dual control (B asks, A confirms), then executed (E-5). */
+async function executeRequest(
+  tx: Tx,
+  account: string,
+  type: "access" | "erasure",
+): Promise<string> {
+  const [request] = await tx<{ id: string }[]>`
+    insert into backoffice.data_subject_requests (request_type, requester_account_id)
+    values (${type}::backoffice.data_request_type, ${account})
+    returning id::text`;
+  const id = request?.id ?? "";
+  const adminA = dataSet.accounts.admin.a.id;
+  const asAdmin = <T>(admin: string, fn: () => Promise<T>) =>
+    actAsInternal(
+      tx,
+      "influx_admin",
+      { accountId: admin, role: "admin", aal: "aal2" },
+      fn,
+    );
+  const [dual] = await asAdmin(
+    dataSet.accounts.admin.b.id,
+    () =>
+      tx<{ id: string }[]>`
+        select backoffice.request_dual_control('privacy.approve_data_request',
+          ${JSON.stringify({ request_id: id, request_type: type })}::text::jsonb,
+          'request_instructed')::text as id`,
+  );
+  const [session] = await tx<{ id: string }[]>`
+    insert into identity.sessions (token_hash, account_id, surface, mfa_method, user_agent_summary)
+    values (sha256(gen_random_uuid()::text::bytea), ${adminA}, 'backoffice', 'totp', 'firefox.linux')
+    returning id::text`;
+  const sessionId = session?.id ?? "";
+  const dualId = dual?.id ?? "";
+  await asAdmin(adminA, async () => {
+    await bindRequestSession(tx, sessionId);
+    await tx`select backoffice.confirm_dual_control(${sessionId}::uuid, ${dualId}::uuid, null)`;
+  });
+  await asAdmin(adminA, async () => {
+    await bindRequestSession(tx, sessionId);
+    await tx`
+      select backoffice.approve_data_request_execution(${sessionId}::uuid, ${dualId}::uuid,
+        ${id}::uuid, ${type}::backoffice.data_request_type, 'request_instructed')`;
+  });
+  const notice =
+    type === "erasure"
+      ? null
+      : JSON.stringify({
+          language: "en",
+          title: "Your data held by INFLUXX",
+          categories: Object.fromEntries(
+            NOTICE_CATEGORIES.map((key) => [key, `Purpose of ${key}`]),
+          ),
+        });
+  await actAs(
+    tx,
+    "privacy",
+    () =>
+      tx`select request_type from privacy.execute_request(${id}::uuid, ${notice}::text::jsonb)`,
+  );
+  return id;
+}
+
+/** The export of `account`: its creator_profile and its whole text. */
+async function exported(
+  tx: Tx,
+  account: string,
+): Promise<{ profile: Row; content: string }> {
+  const request = await executeRequest(tx, account, "access");
+  const [row] = await tx<{ content: string }[]>`
+    select content from privacy.data_exports where request_id = ${request}::uuid`;
+  const content = String(row?.content);
+  const parsed = JSON.parse(content) as { data: { creator_profile: Row } };
+  return { profile: parsed.data.creator_profile, content };
+}
+
+const SIGNAL = {
+  code: "ANOM_SUB_SPIKE",
+  key: "ANOM_SUB_SPIKE:2026-12-20",
+  windowStart: "2026-12-18",
+  windowEnd: "2026-12-20",
+  deduction: 16,
+  requiresReview: true,
+};
+
+/** A creator scored (with an open signal), then a job queued and a cohort value of its line. */
+async function scoredWithEverything(tx: Tx): Promise<Creator> {
+  const creator = await newCreator(tx);
+  await persist(tx, creator.line, {
+    snapshots: [trust(TRUST_87), performance(PERFORMANCE_73)],
+    composite: COMPOSITE,
+    signals: [SIGNAL],
+  });
+  await tx`select social.enqueue_score_job(${creator.line}::uuid, 'badge_changed')`;
+  await tx`
+    insert into social.benchmark_cohort_samples
+      (social_account_id, account_id, network_code, content_format, audience_tier, metric,
+       signature, value)
+    values (${creator.line}, ${creator.id}, 'instagram', 'short_video', 'micro', 'views',
+            'pets', 1200)`;
+  return creator;
+}
+
+/** What remains of the scores of `account`, in every table and in layer A. */
+async function remains(tx: Tx, account: string): Promise<Row | undefined> {
+  const [row] = await tx<Row[]>`
+    select (select count(*)::int from social.score_snapshots where account_id = ${account}::uuid)
+             as scores,
+           (select count(*)::int from social.anomaly_signals where account_id = ${account}::uuid)
+             as signals,
+           (select count(*)::int from social.score_jobs where account_id = ${account}::uuid)
+             as jobs,
+           (select count(*)::int from social.benchmark_cohort_samples
+             where account_id = ${account}::uuid) as samples,
+           (select count(*)::int from profiles.creator_public_networks
+             where account_id = ${account}::uuid
+               and (trust_value is not null or trust_status is not null
+                    or performance_status is not null or scores_as_of is not null))
+             as "lineScores",
+           (select count(*)::int from profiles.creator_public_profiles
+             where account_id = ${account}::uuid
+               and (composite_status is not null or composite_value is not null
+                    or composite_as_of is not null)) as composite`;
+  return row;
+}
+
+const EXPORTED_SCORE_KEYS = [
+  "advice_codes",
+  "as_of",
+  "computed_at",
+  "confidence",
+  "explanation_codes",
+  "formula_version",
+  "is_current",
+  "network_code",
+  "period_end",
+  "period_start",
+  "score_type",
+  "status",
+  "value",
+];
+
+describe("SAG-T4 GDPR (0462; modele §7; D72; 02 §3.1)", () => {
+  it("SAG-T4 the export carries every score of the person, current and past, with its formula version, status, confidence, codes and dates; never a signal, a sub-score, a job, a cohort value nor an id", async () => {
+    const out = await scenario(async (tx) => {
+      const creator = await scoredWithEverything(tx);
+      await persist(tx, creator.line, {
+        snapshots: [
+          trust({ ...TRUST_87, value: 80 }),
+          performance(PERFORMANCE_73),
+        ],
+        signals: [],
+      });
+      const { profile, content } = await exported(tx, creator.id);
+      return { profile, content, line: creator.line };
+    });
+    const scores = out.profile.scores as Row[];
+    expect(scores).toHaveLength(5);
+    for (const score of scores) {
+      expect(Object.keys(score).sort()).toEqual(EXPORTED_SCORE_KEYS);
+    }
+    const current = scores.filter((score) => score.is_current === true);
+    expect(
+      current.map((score) => `${score.score_type}:${score.value}`).sort(),
+    ).toEqual(["performance:73", "performance_global:64", "trust:80"]);
+    expect(scores.find((score) => score.value === 87)).toEqual({
+      network_code: "instagram",
+      score_type: "trust",
+      formula_version: "trust-v1.0",
+      status: "computed",
+      value: 87,
+      confidence: "high",
+      explanation_codes: TRUST_CODES,
+      advice_codes: [],
+      period_start: PERIOD.periodStart,
+      period_end: PERIOD.periodEnd,
+      as_of: PERIOD.asOf,
+      computed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
+      is_current: false,
+    });
+    for (const absent of [
+      "ANOM_SUB_SPIKE",
+      "sub_scores",
+      "format_breakdown",
+      "disparity",
+      '"t1"',
+      '"d1"',
+    ]) {
+      expect(out.content).not.toContain(absent);
+    }
+    expect(JSON.stringify(scores)).not.toContain(out.line);
+  });
+
+  it("SAG-T4 EC-L4A-11-1: the export of a creator without a score holds no scores key; the social keys stay those of 0458", async () => {
+    const profile = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      return (await exported(tx, creator.id)).profile;
+    });
+    expect(profile).toBeDefined();
+    expect(Object.keys(profile)).not.toContain("scores");
+  });
+
+  it("SAG-T4 the erasure deletes the scores, the signals, the jobs and the cohort values and clears the scores of layer A", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await scoredWithEverything(tx);
+      const before = await remains(tx, creator.id);
+      await executeRequest(tx, creator.id, "erasure");
+      return { before, after: await remains(tx, creator.id) };
+    });
+    expect(seen.before).toEqual({
+      scores: 3,
+      signals: 1,
+      jobs: 1,
+      samples: 1,
+      lineScores: 1,
+      composite: 1,
+    });
+    expect(seen.after).toEqual({
+      scores: 0,
+      signals: 0,
+      jobs: 0,
+      samples: 0,
+      lineScores: 0,
+      composite: 0,
+    });
+  });
+
+  it("SAG-T4 once erased, no score comes back: the queue refuses the line, the weekly refresh skips it, a persistence writes nothing", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      await scored(tx, creator);
+      await executeRequest(tx, creator.id, "erasure");
+      const [enqueued] = await tx<{ queued: boolean }[]>`
+        select social.enqueue_score_job(${creator.line}::uuid, 'badge_changed') as queued`;
+      await actAs(
+        tx,
+        "worker",
+        () => tx`select social.enqueue_all_score_jobs('benchmark_refresh')`,
+      );
+      const [persisted] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ answer: Row }[]>`
+            select social.persist_scores(${creator.line}::uuid, 1::bigint,
+              ${tx.json({
+                snapshots: [trust(TRUST_87), performance(PERFORMANCE_73)],
+                composite: COMPOSITE,
+                signals: [SIGNAL],
+              } as postgres.JSONValue)}::jsonb) as answer`,
+      );
+      return {
+        queued: enqueued?.queued,
+        answer: persisted?.answer,
+        after: await remains(tx, creator.id),
+      };
+    });
+    expect(seen.queued).toBe(false);
+    expect(seen.answer).toEqual({
+      persisted: false,
+      settled: false,
+      newSignals: 0,
+    });
+    expect(seen.after).toEqual({
+      scores: 0,
+      signals: 0,
+      jobs: 0,
+      samples: 0,
+      lineScores: 0,
+      composite: 0,
+    });
+  });
+
+  it("SAG-T4 I-4: influx_privacy_definer reads the exported score columns only, no signal, job, cohort value nor prior, writes none; the erasure door refuses a live account and is executed by it alone", async () => {
+    const seen = await scenario(async (tx) => {
+      const [rights] = await tx<Row[]>`
+        select
+          has_any_column_privilege('influx_privacy_definer', 'social.anomaly_signals', 'SELECT')
+            or has_table_privilege('influx_privacy_definer', 'social.anomaly_signals', 'SELECT,DELETE')
+            as signals,
+          has_any_column_privilege('influx_privacy_definer', 'social.score_jobs', 'SELECT')
+            or has_table_privilege('influx_privacy_definer', 'social.score_jobs', 'SELECT,DELETE')
+            as jobs,
+          has_any_column_privilege('influx_privacy_definer', 'social.benchmark_cohort_samples',
+                                   'SELECT')
+            or has_table_privilege('influx_privacy_definer', 'social.benchmark_cohort_samples',
+                                   'SELECT,DELETE') as samples,
+          has_any_column_privilege('influx_privacy_definer', 'social.benchmark_priors', 'SELECT')
+            as priors,
+          has_column_privilege('influx_privacy_definer', 'social.score_snapshots', 'value', 'SELECT')
+            as value,
+          has_column_privilege('influx_privacy_definer', 'social.score_snapshots', 'sub_scores',
+                               'SELECT') as "subScores",
+          has_column_privilege('influx_privacy_definer', 'social.score_snapshots',
+                               'format_breakdown', 'SELECT') as "formatBreakdown",
+          has_table_privilege('influx_privacy_definer', 'social.score_snapshots',
+                              'INSERT,UPDATE,DELETE') as writes`;
+      const executors = await tx<{ role: string }[]>`
+        select r.rolname as role from pg_catalog.pg_roles r
+         where r.rolname like 'influx\_%'
+           and has_function_privilege(r.oid, 'social.erase_account_scores(uuid)', 'EXECUTE')
+           and r.rolname <> 'influx_social_definer'
+         order by 1`;
+      const creator = await newCreator(tx);
+      await scored(tx, creator);
+      const refused = await stateOf(tx, async (sql) => {
+        await sql.unsafe("set local role influx_privacy_definer");
+        await sql`select social.erase_account_scores(${creator.id}::uuid)`;
+      });
+      await tx.unsafe("reset role");
+      return {
+        rights,
+        executors: executors.map((row) => row.role),
+        refused,
+        after: await remains(tx, creator.id),
+      };
+    });
+    expect(seen.rights).toEqual({
+      signals: false,
+      jobs: false,
+      samples: false,
+      priors: false,
+      value: true,
+      subScores: false,
+      formatBreakdown: false,
+      writes: false,
+    });
+    expect(seen.executors).toEqual(["influx_privacy_definer"]);
+    expect(seen.refused).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(seen.after).toMatchObject({
+      scores: 3,
+      lineScores: 1,
+      composite: 1,
     });
   });
 });
