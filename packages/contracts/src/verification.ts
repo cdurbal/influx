@@ -120,6 +120,17 @@ export const verificationEvidenceSourceSchema = z.enum(
 );
 
 /**
+ * What a creator reads on his own badges: the sources of the agent's decision, and the two an official connection
+ * writes (`oauth_official`, `official_api`, 0423). The public badge and the requests keep the narrower list.
+ */
+export const OWN_BADGE_EVIDENCE_SOURCES = [
+  ...VERIFICATION_EVIDENCE_SOURCES,
+  "oauth_official",
+  "official_api",
+] as const;
+export const ownBadgeEvidenceSourceSchema = z.enum(OWN_BADGE_EVIDENCE_SOURCES);
+
+/**
  * The refusals of a creator request (`verification.rejection_reasons`, population `creator`, 0221;
  * 08 RG56, RG57, RG59): a closed list, a refusal never goes without one. `minor` stops everything;
  * `other` and `terms_breach` ask for the agent's own message.
@@ -466,7 +477,7 @@ export const ownBadgeSchema = z.strictObject({
   grantedAt: instantSchema,
   periodStart: calendarDaySchema.nullable(),
   periodEnd: calendarDaySchema.nullable(),
-  evidenceSource: verificationEvidenceSourceSchema,
+  evidenceSource: ownBadgeEvidenceSourceSchema,
   /** 90 days after the decision for the audience (08 RG69), 12 months for a brand (06 RG54). */
   expiresAt: instantSchema.nullable(),
   /**

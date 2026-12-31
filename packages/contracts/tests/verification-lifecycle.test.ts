@@ -188,6 +188,29 @@ describe("L2F-11 the member's contest, closed (08 RG77, CA52; invariant 13)", ()
     ).toBe(false);
   });
 
+  it("serves a badge written by an official connection to its owner, and no other unknown source", () => {
+    const badge = {
+      level: "account_verified",
+      networkCode: "youtube",
+      state: "active",
+      grantedAt: INSTANT,
+      periodStart: null,
+      periodEnd: null,
+      evidenceSource: "oauth_official",
+      expiresAt: null,
+      graceEndsAt: null,
+      renewable: false,
+    };
+    expect(ownBadgeSchema.safeParse(badge).success).toBe(true);
+    expect(
+      ownBadgeSchema.safeParse({ ...badge, evidenceSource: "official_api" })
+        .success,
+    ).toBe(true);
+    expect(
+      ownBadgeSchema.safeParse({ ...badge, evidenceSource: "hearsay" }).success,
+    ).toBe(false);
+  });
+
   it("states whether the reminder window is open, always present, a boolean (L2F fix-1, 0240)", () => {
     const badge = {
       level: "audience_verified",
