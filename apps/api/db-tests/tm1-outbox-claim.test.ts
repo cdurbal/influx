@@ -1770,7 +1770,7 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
     expect(create).toEqual({ leads: false, identity: false });
   });
 
-  it("influx_worker holds no table right: USAGE on audit, leads, matching (0428), ops and social (0414), EXECUTE on its E-3, E-4 and E-7/E-9 vault functions only", async () => {
+  it("influx_worker holds no table right: USAGE on audit, leads, matching (0428), ops and social (0414), EXECUTE on its E-3, E-4, E-7/E-9 vault and E-8 score functions only", async () => {
     const schemas = OUR_SCHEMAS as unknown as string[];
     const relations = await migration<{ name: string }[]>`
       select c.oid::regclass::text as name
@@ -1895,14 +1895,22 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       // 0423 (SAC-06, sac/modele.md §2): the projection of a synced snapshot on the official badges
       "social.apply_official_projection(uuid,bigint)",
       // 0414 (SAA-02, DG-5) & 0415 (SAB-01, DG-5): E-7/E-9 worker token vault and sync/retention doors
+      // 0460 (SAG-03, D118): the E-8 doors of the scores interleave alphabetically
+      "social.claim_score_jobs(text,integer,integer)",
       "social.claim_sync_jobs(text,integer,jsonb)",
       "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
+      "social.enqueue_all_score_jobs(text)",
+      "social.fail_score_job(uuid,text,integer)",
+      "social.persist_scores(uuid,bigint,jsonb)",
       "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",
       "social.purge_expired_oauth_states(integer,integer)",
       "social.purge_expired_retention(uuid,integer)",
+      "social.read_benchmarks(text,integer)",
       "social.read_for_sync(uuid)",
+      "social.read_scoring_inputs(uuid,integer,integer)",
       "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)",
       "social.recover_stale_sync_jobs(integer)",
+      "social.replace_cohort_samples(uuid,jsonb)",
       "social.schedule_due_periodic_syncs(integer)",
       "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])",
       "social.wipe_tokens(uuid)",

@@ -272,7 +272,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAC fix-4: +2, AL68 strict at exactly 30 percent and on a second exit (SACT-2)
   // SAD-03: +4, 0457 the public audience follows the sharing consents (SAD-T2)
   // SAD-04: +2, 0458 the erasure's rights on social, gated on a deleted account (SAD-T3)
-  "db-tests/social-schema.test.ts": 49,
+  "db-tests/social-schema.test.ts": 57, // SAG-03: +8, 0460 scores, priors, queue, doors, triggers
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   // SAD-05: +1, the sharing consent routes on the doors of 0456
   "db-tests/social-oauth-and-sync.test.ts": 20,
@@ -324,7 +324,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t16-commission.test.ts": 37,
   "db-tests/t2-rls-matrix.test.ts": 29,
   "db-tests/t3-audit-chain.test.ts": 46,
-  "db-tests/t3-elevated-audit.test.ts": 41,
+  "db-tests/t3-elevated-audit.test.ts": 42, // SAG-03: +1, E-8 on the worker
   "db-tests/t4-roles.test.ts": 37,
   "db-tests/t8-account-actions.test.ts": 21,
   "db-tests/t8-auth-settings.test.ts": 26,

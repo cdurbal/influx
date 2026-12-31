@@ -14,7 +14,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/creator-portfolio.test.ts": 14,
   "tests/creator-queues.test.ts": 6,
   // SAB-07: +1 verifying E-7/E-9 promotion in ELEVATED_OPERATIONS (U = P, 17 motifs)
-  "tests/elevated-operations.test.ts": 5,
+  "tests/elevated-operations.test.ts": 6, // SAG-03: +1, E-8 in P before U
   // SAA-05: +1 closed social API error codes envelope verification
   "tests/errors.test.ts": 6,
   // D129 (3): the filters of the creator's campaign search and the page count of its answer

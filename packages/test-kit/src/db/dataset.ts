@@ -1461,6 +1461,37 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
             from event`;
       }
     }
+    // 0460 (SAG-03): one current trust score, one open signal and one cohort value per creator line,
+    // so that T2 probes the score tables and observes `propre` on the scores against B (EC-SAG-03-3);
+    // the score queue is fed by the triggers on the connection and the sync job above.
+    for (const side of ["a", "b"] as const) {
+      const account = accountIdOf("creator", side);
+      const line = CREATOR_SOCIAL_ACCOUNT_IDS[side];
+      const network = identityRows[side].network;
+      await tx`
+        insert into social.score_snapshots
+          (account_id, social_account_id, network_code, score_type, formula_version, status, value,
+           confidence, period_start, period_end, as_of, computed_at, sub_scores, explanation_codes)
+        select ${account}, ${line}, ${network}, 'trust', 'trust-v1.0', 'computed', 72, 'medium',
+               '2025-12-01', '2025-12-31', '2026-01-01', '2026-01-01T00:00:00Z',
+               '{"ownership":30,"consistency":20}'::jsonb, array['trust.ownership.official']
+         where not exists (select 1 from social.score_snapshots s
+                            where s.social_account_id = ${line} and s.score_type = 'trust')`;
+      await tx`
+        insert into social.anomaly_signals
+          (account_id, social_account_id, network_code, signal_code, signal_key, window_start,
+           window_end, deduction, requires_review, detected_at, last_detected_at)
+        values (${account}, ${line}, ${network}, 'ANOM_SUB_SPIKE', 'ANOM_SUB_SPIKE:2025-12-20',
+                '2025-12-18', '2025-12-20', 4, true, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+        on conflict do nothing`;
+      await tx`
+        insert into social.benchmark_cohort_samples
+          (social_account_id, account_id, network_code, content_format, audience_tier, topic_code,
+           metric, signature, value, refreshed_at)
+        values (${line}, ${account}, ${network}, 'short_video', 'nano', null, 'views', 'exposure',
+                1000, '2026-01-01T00:00:00Z')
+        on conflict do nothing`;
+    }
     // 0242 (L2G): one purged visual per creator and its statement of RG83 (PORTFOLIO_IDS), inert
     for (const side of ["a", "b"] as const) {
       const account = accountIdOf("creator", side);

@@ -123,7 +123,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/supabase-guards.test.ts": 11,
   "tests/t11-runtime-files.test.ts": 1,
   "tests/t13-error-responses.test.ts": 17,
-  "tests/t6-static.test.ts": 18,
+  "tests/t6-static.test.ts": 19, // SAG-03: +1, E-8 signed on the worker pool before its caller
   "tests/tm11-identifying-fields.test.ts": 27,
   "tests/technical-alert-email.test.ts": 28,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings

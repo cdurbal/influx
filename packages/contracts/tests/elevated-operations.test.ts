@@ -13,7 +13,7 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
     }
   });
 
-  it("signs exactly the motifs of the entries of 03 P7 (EC-5; E-6 at J4; EC-62 at J5; J7 decisions 2, 4 and 5; E-7/E-9 at SAA-02)", () => {
+  it("signs exactly the motifs of the entries of 03 P7 (EC-5; E-6 at J4; EC-62 at J5; J7 decisions 2, 4 and 5; E-7/E-9 at SAA-02; E-8 at SAG-03)", () => {
     expect([...SIGNED_ELEVATED_OPERATIONS].sort()).toEqual(
       [
         "identity.backoffice_enroll_totp",
@@ -30,12 +30,13 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
         "maintenance.run_periodic",
         "ops.record_telemetry",
         "privacy.execute_request",
+        "social.compute_scores",
         "social.purge_retention",
         "social.sync_accounts",
         "support.report_delivery_issue",
       ].sort(),
     );
-    expect(new Set(SIGNED_ELEVATED_OPERATIONS).size).toBe(17);
+    expect(new Set(SIGNED_ELEVATED_OPERATIONS).size).toBe(18);
   });
 
   it("binds the Brevo webhook to the api pool although leads.* runs on the worker (J7 decision 2)", () => {
@@ -57,11 +58,26 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
     }
   });
 
-  it("includes E-7 social.sync_accounts and E-9 social.purge_retention in U (U = P, 17 motifs)", () => {
+  it("includes E-7 social.sync_accounts and E-9 social.purge_retention in U (U = P minus E-8, 17 motifs)", () => {
     expect([...ELEVATED_OPERATIONS].sort()).toEqual(
-      [...SIGNED_ELEVATED_OPERATIONS].sort(),
+      SIGNED_ELEVATED_OPERATIONS.filter(
+        (operation) => operation !== "social.compute_scores",
+      ).sort(),
     );
     expect(isElevatedOperation("social.sync_accounts")).toBe(true);
     expect(isElevatedOperation("social.purge_retention")).toBe(true);
+  });
+
+  it("signs E-8 social.compute_scores in P before its caller (SAG-03, EC-SAG-03-1: U at SAG-05)", () => {
+    expect(SIGNED_ELEVATED_OPERATIONS).toContain("social.compute_scores");
+    expect(
+      (ELEVATED_OPERATIONS as readonly string[]).includes(
+        "social.compute_scores",
+      ),
+    ).toBe(false);
+    expect(isElevatedOperation("social.compute_scores")).toBe(false);
+    expect(ELEVATED_POOL_EXCEPTIONS).not.toHaveProperty(
+      "social.compute_scores",
+    );
   });
 });

@@ -1311,6 +1311,67 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
+  // 0460 (SAG-03, sag/modele.md §1): placed BEFORE profiles.creator_social_accounts for the same
+  // cascade reason (FK on the line, ON DELETE CASCADE). ZERO right for influx_advertiser (D118).
+  {
+    table: "social.score_snapshots",
+    source:
+      "0460 (02 l. 218-253, sag/modele.md §1, D118): history of the Trust and Performance scores of a " +
+      "line and of the account composite, written by social.persist_scores only; ZERO right for influx_advertiser",
+    probeColumn: "score_type",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "sag/modele.md §1, 03 US-SC: the creator reads his own scores (history and current)",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "sag/modele.md §1, 15 RG36: agent and admin read the scores in aal2, never own account",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.anomaly_signals",
+    source:
+      "0460 (sag/modele.md §1, SAFS-6): integrity signals of a line, one per domain key, written by " +
+      "social.persist_scores; the creator and the brand never read them; ZERO right for influx_advertiser",
+    probeColumn: "signal_code",
+    ownerColumn: "account_id",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "sag/modele.md §1, SAFS-2 option A, 15 RG36: agent and admin read the signals in aal2, never own account",
+      },
+    }),
+  },
+  {
+    table: "social.benchmark_cohort_samples",
+    source:
+      "0460 (sag/modele.md §1, D123): cohort values of a line, read grouped by social.read_benchmarks " +
+      "only, erased at a disconnection; no right for any execution role (definer only)",
+    probeColumn: "metric",
+    ownerColumn: "account_id",
+    expected: {},
+  },
+  {
+    table: "social.score_jobs",
+    source:
+      "0460 (sag/modele.md §1, RG-SC03): the score queue, one row per line, written by the triggers " +
+      "and the E-8 doors of influx_social_definer; no right for any execution role",
+    probeColumn: "reasons",
+    ownerColumn: "account_id",
+    expected: {},
+  },
   {
     table: "profiles.creator_social_accounts",
     source:
@@ -3198,6 +3259,14 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
         },
       }),
     ),
+  },
+  {
+    table: "social.benchmark_priors",
+    source:
+      "0460 (sag/modele.md §5, RG-SC02): versioned prior curves, seeded yt-v1-05s4, read by " +
+      "social.read_benchmarks only; no right for any execution role (definer only)",
+    probeColumn: "metric",
+    expected: {},
   },
   {
     table: "social.oauth_states",
@@ -9964,6 +10033,70 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "social.audience_demographics_snapshots",
     "social.content_items",
   ].map((table) => `influx_privacy_definer|table|${table}|DELETE`),
+  // 0460 (SAG-03, sag/modele.md §1, §3): the scores, the signals, the priors, the cohort values and
+  // the score queue. The creator reads its own scores; agent and admin read scores and signals in
+  // aal2; influx_worker executes the seven E-8 doors and holds no table right; influx_social_definer
+  // owns the doors and the triggers, writes the five tables and reads the badges, the identifier
+  // alerts, the tier and the topic (EC-SAG-03-2). ZERO right for influx_advertiser.
+  ...["influx_admin", "influx_agent"].map(
+    (role) => `${role}|table|social.anomaly_signals|SELECT`,
+  ),
+  ...["influx_admin", "influx_agent", "influx_creator"].map(
+    (role) => `${role}|table|social.score_snapshots|SELECT`,
+  ),
+  ...[
+    "profiles.creator_public_networks.audience_band",
+    "profiles.creator_public_networks.social_account_id",
+    "profiles.creator_public_profiles.primary_topic_code",
+    "verification.badges.declared_comments_at_decision",
+    "verification.badges.declared_followers_at_decision",
+    "verification.badges.evidence_source",
+    "verification.badges.expires_at",
+    "verification.badges.findings_erased_at",
+    "verification.badges.granted_at",
+    "verification.badges.id",
+    "verification.badges.level",
+    "verification.badges.observed_avg_comments",
+    "verification.badges.observed_followers",
+    "verification.badges.social_account_id",
+    "verification.badges.state",
+    "verification.identifier_change_reviews.closed_at",
+    "verification.identifier_change_reviews.created_at",
+    "verification.identifier_change_reviews.social_account_id",
+  ].map((column) => `influx_social_definer|column|${column}|SELECT`),
+  ...[
+    "social.anomaly_signals.deduction",
+    "social.anomaly_signals.last_detected_at",
+    "social.anomaly_signals.requires_review",
+    "social.anomaly_signals.window_end",
+    "social.anomaly_signals.window_start",
+    "social.score_snapshots.is_current",
+  ].map((column) => `influx_social_definer|column|${column}|UPDATE`),
+  "influx_social_definer|table|social.anomaly_signals|INSERT,SELECT",
+  "influx_social_definer|table|social.benchmark_cohort_samples|DELETE,INSERT,SELECT",
+  "influx_social_definer|table|social.benchmark_priors|SELECT",
+  "influx_social_definer|table|social.score_jobs|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.score_snapshots|INSERT,SELECT",
+  ...[
+    "social.enqueue_score_job(uuid,text)",
+    "social.enqueue_scores_after_badge()",
+    "social.enqueue_scores_after_connection()",
+    "social.enqueue_scores_after_publication()",
+    "social.enqueue_scores_after_review()",
+    "social.enqueue_scores_after_sync()",
+  ].map((fn) => `influx_social_definer|function|${fn}|EXECUTE`),
+  ...[
+    "social.claim_score_jobs(text,integer,integer)",
+    "social.enqueue_all_score_jobs(text)",
+    "social.fail_score_job(uuid,text,integer)",
+    "social.persist_scores(uuid,bigint,jsonb)",
+    "social.read_benchmarks(text,integer)",
+    "social.read_scoring_inputs(uuid,integer,integer)",
+    "social.replace_cohort_samples(uuid,jsonb)",
+  ].flatMap((fn) => [
+    `influx_social_definer|function|${fn}|EXECUTE`,
+    `influx_worker|function|${fn}|EXECUTE`,
+  ]),
   // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
   // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
   // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
@@ -11876,6 +12009,20 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_identity_definer",
   // 0458 (SAD-04): the revealed audience of a brand (Couche I)
   "matching.read_revealed_audience(uuid)": "influx_intro_owner",
+  // 0460 (SAG-03): the E-8 doors of the scores, the internal enqueue and the RG-SC03 triggers
+  "social.enqueue_score_job(uuid,text)": "influx_social_definer",
+  "social.claim_score_jobs(text,integer,integer)": "influx_social_definer",
+  "social.read_scoring_inputs(uuid,integer,integer)": "influx_social_definer",
+  "social.read_benchmarks(text,integer)": "influx_social_definer",
+  "social.persist_scores(uuid,bigint,jsonb)": "influx_social_definer",
+  "social.fail_score_job(uuid,text,integer)": "influx_social_definer",
+  "social.replace_cohort_samples(uuid,jsonb)": "influx_social_definer",
+  "social.enqueue_all_score_jobs(text)": "influx_social_definer",
+  "social.enqueue_scores_after_sync()": "influx_social_definer",
+  "social.enqueue_scores_after_badge()": "influx_social_definer",
+  "social.enqueue_scores_after_connection()": "influx_social_definer",
+  "social.enqueue_scores_after_review()": "influx_social_definer",
+  "social.enqueue_scores_after_publication()": "influx_social_definer",
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",

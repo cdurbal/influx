@@ -1231,7 +1231,7 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
         },
       ]);
 
-      // Unseeded E-8 operation fails with 22023; non-worker login roles fail with 42501.
+      // E-8 is seeded by 0460 (SAG-03): the worker journals it; non-worker login roles fail with 42501.
       expect(
         await actAs(tx, "worker", () =>
           probe(
@@ -1240,7 +1240,7 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
             [subjectA],
           ),
         ),
-      ).toEqual({ outcome: "error", code: INVALID_PARAMETER });
+      ).toEqual({ outcome: "rows", count: 1 });
 
       expect(
         await actAs(tx, "auth", () =>
@@ -4794,6 +4794,748 @@ describe("0458 (SAD-T3): the erasure's rights on social, gated on a deleted acco
         tokens: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
         states: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
       });
+    });
+  });
+});
+
+describe("0460 (SAG-03, SAG-T1): scores, signals, priors, cohorts and the score queue", () => {
+  const SCORE_TABLES = [
+    "social.score_snapshots",
+    "social.anomaly_signals",
+    "social.benchmark_priors",
+    "social.benchmark_cohort_samples",
+    "social.score_jobs",
+  ] as const;
+  const WORKER_DOORS = [
+    "social.claim_score_jobs(text,integer,integer)",
+    "social.read_scoring_inputs(uuid,integer,integer)",
+    "social.read_benchmarks(text,integer)",
+    "social.persist_scores(uuid,bigint,jsonb)",
+    "social.fail_score_job(uuid,text,integer)",
+    "social.replace_cohort_samples(uuid,jsonb)",
+    "social.enqueue_all_score_jobs(text)",
+  ] as const;
+  const INTERNAL_FUNCTIONS = [
+    "social.enqueue_score_job(uuid,text)",
+    "social.enqueue_scores_after_sync()",
+    "social.enqueue_scores_after_badge()",
+    "social.enqueue_scores_after_connection()",
+    "social.enqueue_scores_after_review()",
+    "social.enqueue_scores_after_publication()",
+  ] as const;
+
+  type ScoreJob = {
+    reasons: string[];
+    generation: string;
+    locked_by: string | null;
+  };
+
+  async function scoreJobOf(
+    tx: postgres.TransactionSql,
+    line: string,
+  ): Promise<ScoreJob | undefined> {
+    const [row] = await tx<ScoreJob[]>`
+      select reasons, generation::text as generation, locked_by
+        from social.score_jobs where social_account_id = ${line}`;
+    return row;
+  }
+
+  async function tempConnectedLine(
+    tx: postgres.TransactionSql,
+    tag: string,
+  ): Promise<{ line: string; connection: string }> {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const line = await createTempSocialLine(
+      tx,
+      creatorA,
+      "youtube",
+      `sag_${tag}`,
+    );
+    const connection = await createTempConnection(tx, {
+      accountId: creatorA,
+      socialAccountId: line,
+      networkCode: "youtube",
+      externalAccountId: `sag-${tag}-${randomUUID()}`,
+      status: "connected",
+    });
+    return { line, connection };
+  }
+
+  it("SAG-DB-01 (D118): the five tables force RLS and hold no right for influx_advertiser nor the worker", async () => {
+    const tables = await migration<
+      {
+        name: string;
+        rls: boolean;
+        forced: boolean;
+        advertiser: boolean;
+        worker: boolean;
+      }[]
+    >`
+      select n.nspname || '.' || c.relname as name, c.relrowsecurity as rls,
+             c.relforcerowsecurity as forced,
+             has_table_privilege('influx_advertiser', c.oid,
+                                 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+               or has_any_column_privilege('influx_advertiser', c.oid,
+                                           'SELECT, INSERT, UPDATE, REFERENCES') as advertiser,
+             has_table_privilege('influx_worker', c.oid, 'SELECT, INSERT, UPDATE, DELETE')
+               or has_any_column_privilege('influx_worker', c.oid, 'SELECT, INSERT, UPDATE')
+               as worker
+        from pg_catalog.pg_class c
+        join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+       where n.nspname || '.' || c.relname in ${migration(SCORE_TABLES)}
+       order by 1`;
+    expect(tables).toEqual(
+      [...SCORE_TABLES].sort().map((name) => ({
+        name,
+        rls: true,
+        forced: true,
+        advertiser: false,
+        worker: false,
+      })),
+    );
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const advertiser = memberContext("advertiser", "a");
+      for (const table of SCORE_TABLES) {
+        expect(
+          await actAsMember(tx, "influx_advertiser", advertiser, () =>
+            probe(tx, `select 1 from ${table} limit 1`),
+          ),
+          table,
+        ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+        expect(
+          await actAs(tx, "worker", () =>
+            probe(tx, `select 1 from ${table} limit 1`),
+          ),
+          table,
+        ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      }
+    });
+  });
+
+  it("SAG-DB-02 (modele §5, RG-SC02): seeds yt-v1-05s4 (3 cells x 4 metrics, one active version per cell) and refuses unordered or non-finite anchors", async () => {
+    const seed = await migration<{ cell: string; metrics: string[] }[]>`
+      select network_code || '/' || content_format || '/' || audience_tier as cell,
+             array_agg(metric || ':' || signature order by metric) as metrics
+        from social.benchmark_priors
+       where prior_version = 'yt-v1-05s4' and is_active
+       group by 1 order by 1`;
+    expect(seed).toEqual([
+      {
+        cell: "youtube/long_video/macro",
+        metrics: [
+          "activation:exposure",
+          "comment_ratio:comments",
+          "engagement:likes+comments+shares",
+          "views:exposure",
+        ],
+      },
+      {
+        cell: "youtube/long_video/micro",
+        metrics: [
+          "activation:exposure",
+          "comment_ratio:comments",
+          "engagement:likes+comments+shares",
+          "views:exposure",
+        ],
+      },
+      {
+        cell: "youtube/short_video/nano",
+        metrics: [
+          "activation:exposure",
+          "comment_ratio:comments",
+          "engagement:likes+comments",
+          "views:exposure",
+        ],
+      },
+    ]);
+    const [micro] = await migration<{ anchors: string[] }[]>`
+      select array[p10, p25, p50, p75, p90, p95]::text[] as anchors
+        from social.benchmark_priors
+       where content_format = 'long_video' and audience_tier = 'micro' and metric = 'views'
+         and is_active`;
+    expect(micro?.anchors).toEqual([
+      "5000",
+      "7000",
+      "9000",
+      "11800",
+      "14200",
+      "16000",
+    ]);
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const insert = (version: string, anchors: string, active: boolean) =>
+        probe(
+          tx,
+          "insert into social.benchmark_priors (network_code, content_format, audience_tier, " +
+            "metric, signature, prior_version, p10, p25, p50, p75, p90, p95, source, is_active) " +
+            "select 'youtube', 'long_video', 'micro', 'views', 'exposure', $1, a[1], a[2], a[3], " +
+            "a[4], a[5], a[6], 'SAG-DB-02', $3 from (select $2::numeric[] as a) x",
+          [version, anchors, active],
+        );
+      expect({
+        secondActive: await insert("yt-v2-test", "{1,2,3,4,5,6}", true),
+        inactive: await insert("yt-v2-test", "{1,2,3,4,5,6}", false),
+        unordered: await insert("yt-v3-test", "{1,2,4,3,5,6}", false),
+        zero: await insert("yt-v4-test", "{0,2,3,4,5,6}", false),
+        notANumber: await insert("yt-v5-test", "{1,2,3,4,5,NaN}", false),
+      }).toEqual({
+        secondActive: { outcome: "error", code: UNIQUE_VIOLATION },
+        inactive: { outcome: "rows", count: 1 },
+        unordered: { outcome: "error", code: CHECK_VIOLATION },
+        zero: { outcome: "error", code: CHECK_VIOLATION },
+        notANumber: { outcome: "error", code: CHECK_VIOLATION },
+      });
+    });
+  });
+
+  it("SAG-DB-03 (02 l. 218-253, SAG-T2): score_snapshots refuses an incoherent row, keeps one current row per line and type, and is immutable but for is_current", async () => {
+    const creatorA = dataSet.accounts.creator.a.id;
+    const lineA = CREATOR_SOCIAL_ACCOUNT_IDS.a;
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const insert = (
+        line: string | null,
+        type: string,
+        formula: string,
+        status: string,
+        value: number | null,
+        extra: {
+          subScores?: string;
+          advice?: string;
+          disparity?: boolean | null;
+        } = {},
+      ) =>
+        probe(
+          tx,
+          "insert into social.score_snapshots (account_id, social_account_id, network_code, " +
+            "score_type, formula_version, status, value, confidence, period_start, period_end, " +
+            "as_of, sub_scores, advice_codes, disparity) values ($1::uuid, $2::uuid, " +
+            "(select network_code from profiles.creator_social_accounts where id = $2::uuid), " +
+            "$3, $4, $5, $6::smallint, 'low', '2026-11-01', '2026-11-30', '2026-12-01', " +
+            "$7::text::jsonb, $8::text::text[], $9::boolean)",
+          [
+            creatorA,
+            line,
+            type,
+            formula,
+            status,
+            value,
+            extra.subScores ?? "{}",
+            extra.advice ?? "{}",
+            extra.disparity ?? null,
+          ],
+        );
+      expect({
+        valueWithoutStatus: await insert(
+          lineA,
+          "performance",
+          "perf-v1.0",
+          "computed",
+          null,
+        ),
+        statusWithoutValue: await insert(
+          lineA,
+          "performance",
+          "perf-v1.0",
+          "unverified",
+          40,
+        ),
+        trustInsufficient: await insert(
+          lineA,
+          "trust",
+          "trust-v1.0",
+          "insufficient_data",
+          null,
+        ),
+        wrongFormula: await insert(lineA, "trust", "perf-v1.0", "computed", 40),
+        compositeOnLine: await insert(
+          lineA,
+          "performance_global",
+          "perf-v1.0",
+          "computed",
+          40,
+          {
+            disparity: false,
+          },
+        ),
+        signalsInSubScores: await insert(
+          lineA,
+          "performance",
+          "perf-v1.0",
+          "computed",
+          40,
+          {
+            subScores: '{"signals":[]}',
+          },
+        ),
+        adviceOnTrust: await insert(
+          lineA,
+          "trust",
+          "trust-v1.0",
+          "computed",
+          40,
+          {
+            advice: "{advice.connect_official_api}",
+          },
+        ),
+        outOfRange: await insert(
+          lineA,
+          "performance",
+          "perf-v1.0",
+          "computed",
+          101,
+        ),
+        secondCurrentTrust: await insert(
+          lineA,
+          "trust",
+          "trust-v1.0",
+          "computed",
+          40,
+        ),
+        composite: await insert(
+          null,
+          "performance_global",
+          "perf-v1.0",
+          "computed",
+          40,
+          {
+            disparity: true,
+          },
+        ),
+      }).toEqual({
+        valueWithoutStatus: { outcome: "error", code: CHECK_VIOLATION },
+        statusWithoutValue: { outcome: "error", code: CHECK_VIOLATION },
+        trustInsufficient: { outcome: "error", code: CHECK_VIOLATION },
+        wrongFormula: { outcome: "error", code: CHECK_VIOLATION },
+        compositeOnLine: { outcome: "error", code: CHECK_VIOLATION },
+        signalsInSubScores: { outcome: "error", code: CHECK_VIOLATION },
+        adviceOnTrust: { outcome: "error", code: CHECK_VIOLATION },
+        outOfRange: { outcome: "error", code: CHECK_VIOLATION },
+        secondCurrentTrust: { outcome: "error", code: UNIQUE_VIOLATION },
+        composite: { outcome: "rows", count: 1 },
+      });
+      const update = (set: string) =>
+        probe(
+          tx,
+          `update social.score_snapshots set ${set} ` +
+            "where social_account_id = $1::uuid and score_type = 'trust'",
+          [lineA],
+        );
+      expect({
+        value: await update("value = 10"),
+        retired: await update("is_current = false"),
+        revived: await update("is_current = true"),
+      }).toEqual({
+        value: { outcome: "error", code: NOT_IN_PREREQUISITE_STATE },
+        retired: { outcome: "rows", count: 1 },
+        revived: { outcome: "error", code: NOT_IN_PREREQUISITE_STATE },
+      });
+    });
+  });
+
+  it("SAG-DB-04 (modele §1, 15 RG36): the creator reads only its own scores and no signal; agent and admin read scores and signals in aal2 only, never write", async () => {
+    const creatorA = memberContext("creator", "a");
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const own = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ own: number; other: number }[]>`
+          select count(*) filter (where account_id = ${creatorA.accountId})::int as own,
+                 count(*) filter (where account_id <> ${creatorA.accountId})::int as other
+            from social.score_snapshots`,
+      );
+      expect(own[0]?.own).toBeGreaterThanOrEqual(1);
+      expect(own[0]?.other).toBe(0);
+      expect(
+        await actAsMember(tx, "influx_creator", creatorA, () =>
+          probe(tx, "select 1 from social.anomaly_signals limit 1"),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      expect(
+        await actAsMember(tx, "influx_creator", creatorA, () =>
+          probe(
+            tx,
+            "update social.score_snapshots set is_current = false where account_id = $1::uuid",
+            [creatorA.accountId],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+
+      for (const role of ["influx_agent", "influx_admin"] as const) {
+        const kind = role === "influx_agent" ? "agent" : "admin";
+        const aal2 = internalContext(kind, "a", "aal2");
+        const aal1 = internalContext(kind, "a", "aal1");
+        const read = (context: ReturnType<typeof internalContext>) =>
+          actAsInternal(
+            tx,
+            role,
+            context,
+            () =>
+              tx<{ scores: number; signals: number }[]>`
+              select (select count(*) from social.score_snapshots
+                       where account_id in (${dataSet.accounts.creator.a.id},
+                                            ${dataSet.accounts.creator.b.id}))::int as scores,
+                     (select count(*) from social.anomaly_signals
+                       where account_id in (${dataSet.accounts.creator.a.id},
+                                            ${dataSet.accounts.creator.b.id}))::int as signals`,
+          );
+        const [granted] = await read(aal2);
+        expect(granted?.scores, role).toBeGreaterThanOrEqual(2);
+        expect(granted?.signals, role).toBeGreaterThanOrEqual(2);
+        expect(await read(aal1), role).toEqual([{ scores: 0, signals: 0 }]);
+        expect(
+          await actAsInternal(tx, role, aal2, () =>
+            probe(
+              tx,
+              "update social.anomaly_signals set status = 'reviewed_benign', reviewed_at = now()",
+            ),
+          ),
+          role,
+        ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+      }
+    });
+  });
+
+  it("SAG-DB-05 (E-8): the doors are SECURITY DEFINER of influx_social_definer, empty search_path, no dynamic SQL, executable by influx_worker only; the internal functions by no one", async () => {
+    const functions = await migration<
+      {
+        sig: string;
+        owner: string;
+        definer: boolean;
+        config: string[] | null;
+        dynamic: boolean;
+        callers: string[] | null;
+      }[]
+    >`
+      select p.oid::regprocedure::text as sig, pg_get_userbyid(p.proowner) as owner,
+             p.prosecdef as definer, p.proconfig as config,
+             p.prosrc ~* '\mexecute\M|query_to_xml|dblink' as dynamic,
+             (select array_agg(r.rolname order by r.rolname) from pg_roles r
+               where r.rolname like 'influx\_%' and r.rolname <> 'influx_social_definer'
+                 and has_function_privilege(r.oid, p.oid, 'EXECUTE')) as callers
+        from pg_proc p
+       where p.oid::regprocedure::text in ${migration([
+         ...WORKER_DOORS,
+         ...INTERNAL_FUNCTIONS,
+       ])}
+       order by 1`;
+    expect(functions).toHaveLength(
+      WORKER_DOORS.length + INTERNAL_FUNCTIONS.length,
+    );
+    for (const fn of functions) {
+      expect(
+        {
+          owner: fn.owner,
+          definer: fn.definer,
+          config: fn.config,
+          dynamic: fn.dynamic,
+        },
+        fn.sig,
+      ).toEqual({
+        owner: "influx_social_definer",
+        definer: true,
+        config: ['search_path=""'],
+        dynamic: false,
+      });
+      expect(fn.callers, fn.sig).toEqual(
+        (WORKER_DOORS as readonly string[]).includes(fn.sig)
+          ? ["influx_worker"]
+          : null,
+      );
+    }
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      expect({
+        auth: await actAs(tx, "auth", () =>
+          probe(tx, "select * from social.claim_score_jobs('w1', 1, 300)"),
+        ),
+        badLimit: await actAs(tx, "worker", () =>
+          probe(tx, "select * from social.claim_score_jobs('w1', 0, 300)"),
+        ),
+        badReason: await actAs(tx, "worker", () =>
+          probe(tx, "select social.enqueue_all_score_jobs('sync_completed')"),
+        ),
+        unknownLine: await actAs(tx, "worker", () =>
+          probe(
+            tx,
+            "select 1 where social.read_scoring_inputs(gen_random_uuid(), 90, 90) is null",
+          ),
+        ),
+      }).toEqual({
+        auth: { outcome: "error", code: INSUFFICIENT_PRIVILEGE },
+        badLimit: { outcome: "error", code: INVALID_PARAMETER },
+        badReason: { outcome: "error", code: INVALID_PARAMETER },
+        unknownLine: { outcome: "rows", count: 1 },
+      });
+    });
+  });
+
+  it("SAG-DB-06 (RG-SC03): a connection, a finished sync, a badge and a review enqueue the line idempotently, one row, the generation bumped", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const { line, connection } = await tempConnectedLine(tx, "db06");
+      // the line, its derived public network and badge and its connection: one row, one reason each
+      const created = requireRow(await scoreJobOf(tx, line), "created job");
+      expect(created.reasons).toContain("connection_changed");
+      expect(new Set(created.reasons).size).toBe(created.reasons.length);
+      expect(created.locked_by).toBeNull();
+      const start = BigInt(created.generation);
+      expect(start).toBeGreaterThanOrEqual(BigInt(created.reasons.length));
+      await tx`update social.connections set status = 'partial_scopes' where id = ${connection}`;
+      await tx`update social.connections set status = 'partial_scopes' where id = ${connection}`;
+      expect(await scoreJobOf(tx, line)).toEqual({
+        reasons: created.reasons,
+        generation: String(start + 1n),
+        locked_by: null,
+      });
+      const [job] = await tx<{ id: string }[]>`
+        insert into social.sync_jobs
+          (connection_id, account_id, network_code, job_kind, priority, status, idempotency_key)
+        values (${connection}, ${dataSet.accounts.creator.a.id}, 'youtube', 'periodic_sync', 0,
+                'pending', ${`sag-db-06:${connection}`})
+        returning id::text as id`;
+      const jobId = requireRow(job, "sync job").id;
+      await tx`update social.sync_jobs set status = 'cancelled', finished_at = now()
+                where id = ${jobId}`;
+      expect((await scoreJobOf(tx, line))?.generation).toBe(String(start + 1n));
+      await tx`update social.sync_jobs set status = 'succeeded' where id = ${jobId}`;
+      expect(await scoreJobOf(tx, line)).toEqual({
+        reasons: [...created.reasons, "sync_completed"],
+        generation: String(start + 2n),
+        locked_by: null,
+      });
+
+      const lineA = CREATOR_SOCIAL_ACCOUNT_IDS.a;
+      const before = requireRow(await scoreJobOf(tx, lineA), "dataset job");
+      await tx`update verification.badges set state = state where social_account_id = ${lineA}`;
+      const afterBadge = requireRow(await scoreJobOf(tx, lineA), "badge job");
+      expect(afterBadge.reasons).toContain("badge_changed");
+      expect(new Set(afterBadge.reasons).size).toBe(afterBadge.reasons.length);
+      expect(BigInt(afterBadge.generation)).toBeGreaterThan(
+        BigInt(before.generation),
+      );
+
+      await tx`update social.anomaly_signals set status = 'reviewed_benign', reviewed_at = now()
+                where social_account_id = ${lineA}`;
+      const afterReview = requireRow(await scoreJobOf(tx, lineA), "review job");
+      expect(afterReview.reasons).toContain("signal_reviewed");
+      expect(BigInt(afterReview.generation)).toBeGreaterThan(
+        BigInt(afterBadge.generation),
+      );
+    });
+  });
+
+  it("SAG-DB-07 (D123): a disconnection erases the cohort values of the line; read_benchmarks serves groups of n >= N_min without any identifier", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const { line, connection } = await tempConnectedLine(tx, "db07");
+      await tx`
+        insert into social.benchmark_cohort_samples
+          (social_account_id, account_id, network_code, content_format, audience_tier, metric,
+           signature, value)
+        values (${line}, ${dataSet.accounts.creator.a.id}, 'youtube', 'long_video', 'micro',
+                'views', 'exposure', 8000),
+               (${line}, ${dataSet.accounts.creator.a.id}, 'youtube', 'long_video', 'micro',
+                'activation', 'exposure', 0.3)`;
+      const benchmarks = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<
+            { doc: { priors: unknown[]; samples: Record<string, unknown>[] } }[]
+          >`
+          select social.read_benchmarks('youtube', 1) as doc`,
+      );
+      const doc = requireRow(benchmarks[0], "benchmarks").doc;
+      expect(doc.priors).toHaveLength(12);
+      expect(doc.samples.length).toBeGreaterThanOrEqual(2);
+      for (const sample of doc.samples) {
+        expect(Object.keys(sample).sort()).toEqual([
+          "format",
+          "metric",
+          "network",
+          "signature",
+          "tier",
+          "topic",
+          "values",
+        ]);
+      }
+      expect(JSON.stringify(doc)).not.toContain(line);
+      const strict = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ doc: { samples: unknown[] } }[]>`
+          select social.read_benchmarks('youtube', 100000) as doc`,
+      );
+      expect(strict[0]?.doc.samples).toEqual([]);
+
+      await tx`update social.connections set status = 'disconnected', disconnected_at = now()
+                where id = ${connection}`;
+      const [left] = await tx<{ n: number }[]>`
+        select count(*)::int as n from social.benchmark_cohort_samples
+         where social_account_id = ${line}`;
+      expect(left?.n).toBe(0);
+      expect(
+        await actAs(
+          tx,
+          "worker",
+          () =>
+            tx<{ n: number }[]>`
+            select social.replace_cohort_samples(${line}::uuid,
+              '[{"format":"long_video","metric":"views","signature":"exposure","value":1}]'::jsonb)
+              as n`,
+        ),
+      ).toEqual([{ n: 0 }]);
+    });
+  });
+
+  it("SAG-DB-08 (modele §3, §6): persist_scores keeps the history, settles the job of its generation only, raises AL69 once and keeps a reviewed status", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const { line, connection } = await tempConnectedLine(tx, "db08");
+      // the other due jobs of the base (left by other files) wait, so that the claim reaches ours
+      await tx`update social.score_jobs set available_at = now() + interval '1 day'
+                where social_account_id <> ${line}`;
+      const claimed = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<
+            {
+              social_account_id: string;
+              generation: string;
+              reasons: string[];
+            }[]
+          >`
+          select social_account_id::text, generation::text, reasons
+            from social.claim_score_jobs('sag-db-08', 100, 300)`,
+      );
+      const mine = requireRow(
+        claimed.find((row) => row.social_account_id === line),
+        "claimed job",
+      );
+      expect(mine.reasons).toContain("connection_changed");
+      const generation = Number(mine.generation);
+      const inputs = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<
+            {
+              doc: {
+                line: Record<string, unknown>;
+                connection: Record<string, unknown>;
+              };
+            }[]
+          >`
+          select social.read_scoring_inputs(${line}::uuid, 90, 90) as doc`,
+      );
+      expect(inputs[0]?.doc.line).toMatchObject({
+        socialAccountId: line,
+        networkCode: "youtube",
+      });
+      expect(inputs[0]?.doc.connection).toMatchObject({ status: "connected" });
+
+      const payload = {
+        snapshots: [
+          {
+            scoreType: "trust",
+            formulaVersion: "trust-v1.0",
+            status: "partial",
+            value: 55,
+            confidence: "low",
+            periodStart: "2026-10-01",
+            periodEnd: "2026-12-30",
+            asOf: "2026-12-31",
+            subScores: { ownership: 30 },
+            explanationCodes: ["trust.ownership.official"],
+          },
+        ],
+        composite: {
+          formulaVersion: "perf-v1.0",
+          status: "computed",
+          value: 61,
+          confidence: "medium",
+          periodStart: "2026-10-01",
+          periodEnd: "2026-12-30",
+          asOf: "2026-12-31",
+          subScores: { contributions: [] },
+          disparity: false,
+        },
+        signals: [
+          {
+            code: "ANOM_SUB_SPIKE",
+            key: "ANOM_SUB_SPIKE:2026-12-20",
+            windowStart: "2026-12-18",
+            windowEnd: "2026-12-20",
+            deduction: 4,
+            requiresReview: true,
+          },
+        ],
+      };
+      const persist = (generation: number) =>
+        actAs(
+          tx,
+          "worker",
+          () =>
+            tx<{ out: Record<string, unknown> }[]>`
+            select social.persist_scores(${line}::uuid, ${generation}::bigint,
+                                         ${tx.json(payload)}::jsonb) as out`,
+        );
+      const al69 = async () => {
+        const [row] = await tx<{ n: number }[]>`
+          select count(*)::int as n from audit.audit_events
+           where event_type = 'social.integrity_review_requested' and subject_id = ${line}`;
+        return row?.n;
+      };
+      expect((await persist(generation))[0]?.out).toEqual({
+        persisted: true,
+        settled: true,
+        newSignals: 1,
+      });
+      expect(await scoreJobOf(tx, line)).toBeUndefined();
+      expect(await al69()).toBe(1);
+
+      await tx`update social.anomaly_signals set status = 'reviewed_benign', reviewed_at = now()
+                where social_account_id = ${line}`;
+      await tx`update social.connections set status = 'partial_scopes' where id = ${connection}`;
+      // a new row after the settlement: the review then the connection, generation 2; a worker
+      // still holding generation 1 persists without settling it
+      const pending = requireRow(await scoreJobOf(tx, line), "re-enqueued job");
+      expect(pending).toMatchObject({
+        reasons: ["signal_reviewed", "connection_changed"],
+        generation: "2",
+      });
+      expect((await persist(1))[0]?.out).toEqual({
+        persisted: true,
+        settled: false,
+        newSignals: 0,
+      });
+      expect(await scoreJobOf(tx, line)).toMatchObject({
+        generation: "2",
+        locked_by: null,
+      });
+      expect(await al69()).toBe(1);
+
+      const history = await tx<{ type: string; current: boolean }[]>`
+        select score_type as type, is_current as current from social.score_snapshots
+         where social_account_id = ${line} order by id`;
+      expect(history).toEqual([
+        { type: "trust", current: false },
+        { type: "trust", current: true },
+      ]);
+      const [composite] = await tx<{ n: number }[]>`
+        select count(*)::int as n from social.score_snapshots
+         where account_id = ${dataSet.accounts.creator.a.id} and social_account_id is null
+           and is_current`;
+      expect(composite?.n).toBe(1);
+      const [signal] = await tx<{ status: string }[]>`
+        select status from social.anomaly_signals where social_account_id = ${line}`;
+      expect(signal?.status).toBe("reviewed_benign");
+      const [recomputed] = await tx<{ n: number }[]>`
+        select count(*)::int as n from audit.audit_events
+         where event_type = 'social.scores_recomputed' and subject_id = ${line}`;
+      expect(recomputed?.n).toBe(2);
     });
   });
 });

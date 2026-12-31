@@ -1424,6 +1424,8 @@ describe("L3A-T5 (L3B-T1): the allowlist of audit codes in the export (F3, 0302,
       // 0423 (SAC-06, sac/modele.md §3): the AL68 declared-versus-observed gap, a fraud signal
       "social.declared_gap_detected",
       "social.duplicate_claim_blocked",
+      // 0460 (SAG-03, sag/modele.md §6): the AL69 integrity review request, a fraud signal
+      "social.integrity_review_requested",
       "verification.escalated",
     ],
     // 0303 (04 §4.3, note under the Lot 3 table): the declaration of one party against another

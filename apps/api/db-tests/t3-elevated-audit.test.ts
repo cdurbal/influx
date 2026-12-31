@@ -202,6 +202,11 @@ describe("EC-36: audit.append_elevated()", () => {
         code: "elevated.privacy.execute_request",
         subject_type: "data_subject_request",
       },
+      // 0460 (SAG-03, D118): E-8 score computation, on the network line
+      {
+        code: "elevated.social.compute_scores",
+        subject_type: "creator_social_account",
+      },
       // 0414 (SAA-02, DG-5): E-9 retention purge, on the social connection
       {
         code: "elevated.social.purge_retention",
@@ -234,16 +239,18 @@ describe("J6S-2 (0115): the family of a motif is bound to its connection role", 
     ).toEqual({ outcome: "rows", count: 1 });
   });
 
-  it.each([["leads.drain_outbox"], ["maintenance.run_periodic"]])(
-    "lets influx_worker write %s",
-    async (operation) => {
-      expect(
-        await asWorker("select audit.append_elevated($1, gen_random_uuid())", [
-          operation,
-        ]),
-      ).toEqual({ outcome: "rows", count: 1 });
-    },
-  );
+  it.each([
+    ["leads.drain_outbox"],
+    ["maintenance.run_periodic"],
+    // 0460 (SAG-03): E-8, the social family on the worker
+    ["social.compute_scores"],
+  ])("lets influx_worker write %s", async (operation) => {
+    expect(
+      await asWorker("select audit.append_elevated($1, gen_random_uuid())", [
+        operation,
+      ]),
+    ).toEqual({ outcome: "rows", count: 1 });
+  });
 
   it.each([["leads.drain_outbox"], ["maintenance.run_periodic"]])(
     "refuses %s to influx_auth (42501)",

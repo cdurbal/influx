@@ -166,6 +166,8 @@ describe("T6.1: A = U and U ⊆ P", () => {
       // SAB-07 (DG-5): E-7 and E-9 on influx_worker_login
       "social.sync_accounts": "worker",
       "social.purge_retention": "worker",
+      // SAG-03 (D118): E-8 on influx_worker_login, its caller at SAG-05
+      "social.compute_scores": "worker",
     };
     for (const operation of SIGNED_ELEVATED_OPERATIONS) {
       expect(elevatedPoolKindOf(operation), operation).toBe(
@@ -175,6 +177,16 @@ describe("T6.1: A = U and U ⊆ P", () => {
     for (const operation of ELEVATED_OPERATIONS) {
       expect(expected[operation], operation).toBeDefined();
     }
+  });
+
+  it("signs E-8 social.compute_scores on the worker pool, outside U until its caller (SAG-03, EC-SAG-03-1)", () => {
+    expect(SIGNED_ELEVATED_OPERATIONS).toContain("social.compute_scores");
+    expect(elevatedPoolKindOf("social.compute_scores")).toBe("worker");
+    expect(
+      (ELEVATED_OPERATIONS as readonly string[]).includes(
+        "social.compute_scores",
+      ),
+    ).toBe(false);
   });
 });
 

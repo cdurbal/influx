@@ -11,6 +11,7 @@ import {
   date,
   integer,
   jsonb,
+  numeric,
   pgSchema,
   primaryKey,
   smallint,
@@ -317,3 +318,115 @@ export const audienceSharingConsents = socialSchema.table(
     primaryKey({ columns: [table.socialAccountId, table.dimension] }),
   ],
 );
+
+/** 0460 (SAG): history of the Trust and Performance scores of a line and of the account composite. */
+export const scoreSnapshots = socialSchema.table("score_snapshots", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  accountId: uuid("account_id").notNull(),
+  socialAccountId: uuid("social_account_id"),
+  networkCode: text("network_code"),
+  scoreType: text("score_type").notNull(),
+  formulaVersion: text("formula_version").notNull(),
+  status: text("status").notNull(),
+  value: smallint("value"),
+  confidence: text("confidence").notNull(),
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  asOf: date("as_of").notNull(),
+  computedAt: timestamptz("computed_at").notNull().defaultNow(),
+  subScores: jsonb("sub_scores").notNull().default({}),
+  formatBreakdown: jsonb("format_breakdown").notNull().default([]),
+  explanationCodes: text("explanation_codes")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  adviceCodes: text("advice_codes")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  disparity: boolean("disparity"),
+  isCurrent: boolean("is_current").notNull().default(true),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+/** 0460 (SAG, SAFS-6): integrity signals of a line, one per domain key, review status kept. */
+export const anomalySignals = socialSchema.table("anomaly_signals", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  accountId: uuid("account_id").notNull(),
+  socialAccountId: uuid("social_account_id").notNull(),
+  networkCode: text("network_code").notNull(),
+  signalCode: text("signal_code").notNull(),
+  signalKey: text("signal_key").notNull(),
+  windowStart: date("window_start").notNull(),
+  windowEnd: date("window_end").notNull(),
+  deduction: numeric("deduction", { precision: 6, scale: 2 }).notNull(),
+  requiresReview: boolean("requires_review").notNull(),
+  status: text("status").notNull().default("open"),
+  detectedAt: timestamptz("detected_at").notNull().defaultNow(),
+  lastDetectedAt: timestamptz("last_detected_at").notNull().defaultNow(),
+  reviewedByAccountId: uuid("reviewed_by_account_id"),
+  reviewedAt: timestamptz("reviewed_at"),
+});
+
+/** 0460 (SAG, RG-SC02): versioned prior curves, six anchors p10..p95, one active version per cell. */
+export const benchmarkPriors = socialSchema.table("benchmark_priors", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  networkCode: text("network_code").notNull(),
+  contentFormat: text("content_format").notNull(),
+  audienceTier: text("audience_tier").notNull(),
+  metric: text("metric").notNull(),
+  signature: text("signature").notNull(),
+  priorVersion: text("prior_version").notNull(),
+  p10: numeric("p10").notNull(),
+  p25: numeric("p25").notNull(),
+  p50: numeric("p50").notNull(),
+  p75: numeric("p75").notNull(),
+  p90: numeric("p90").notNull(),
+  p95: numeric("p95").notNull(),
+  source: text("source").notNull(),
+  isActive: boolean("is_active").notNull().default(false),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+/** 0460 (SAG, D123): cohort values of a line, never read with their identifier, erased at disconnection. */
+export const benchmarkCohortSamples = socialSchema.table(
+  "benchmark_cohort_samples",
+  {
+    socialAccountId: uuid("social_account_id").notNull(),
+    accountId: uuid("account_id").notNull(),
+    networkCode: text("network_code").notNull(),
+    contentFormat: text("content_format").notNull(),
+    audienceTier: text("audience_tier").notNull(),
+    topicCode: text("topic_code"),
+    metric: text("metric").notNull(),
+    signature: text("signature").notNull(),
+    value: numeric("value").notNull(),
+    refreshedAt: timestamptz("refreshed_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.socialAccountId,
+        table.contentFormat,
+        table.metric,
+        table.signature,
+      ],
+    }),
+  ],
+);
+
+/** 0460 (SAG, RG-SC03): the score queue, one row per line, settled when its generation is unchanged. */
+export const scoreJobs = socialSchema.table("score_jobs", {
+  socialAccountId: uuid("social_account_id").primaryKey(),
+  accountId: uuid("account_id").notNull(),
+  networkCode: text("network_code").notNull(),
+  reasons: text("reasons").array().notNull(),
+  generation: bigint("generation", { mode: "number" }).notNull().default(1),
+  availableAt: timestamptz("available_at").notNull().defaultNow(),
+  attempts: smallint("attempts").notNull().default(0),
+  lockedBy: text("locked_by"),
+  lockedAt: timestamptz("locked_at"),
+  lastErrorCode: text("last_error_code"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
