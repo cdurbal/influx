@@ -229,7 +229,7 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(
     line.getByText(fr.reference.audience_band_short.micro),
   ).toBeVisible();
-  // Replaced assertion (jalons/sae line 07, modele §4 and §6, RG-CONF02): the tab « avant » is the brand's page, whose
+  // Replaced assertion (archives/jalons/sae line 07, modele §4 and §6, RG-CONF02): the tab « avant » is the brand's page, whose
   // every listed line now says the provenance of its figures, its icon and its date.
   await expect(
     line.locator("[data-figures-source] [data-provenance]"),

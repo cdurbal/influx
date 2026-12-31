@@ -1,4 +1,4 @@
-// SAE-E3 (jalons/sae, line 10; modele.md §6; docs/social-apis 04 §5 CA-CONF01 to CA-CONF04, 08 SAE): the journey of a
+// SAE-E3 (archives/jalons/sae, line 10; modele.md §6; docs/social-apis 04 §5 CA-CONF01 to CA-CONF04, 08 SAE): the journey of a
 // creator's official YouTube data as a brand reads it, on the social API double and one turn of the sync worker
 // (support/social.ts; no worker process, 16 RG148). A published creator with a declared YouTube line connects it by the real
 // routes and one turn writes the snapshot, the audience of which stays private (CL-C2): the brand's profile shows the

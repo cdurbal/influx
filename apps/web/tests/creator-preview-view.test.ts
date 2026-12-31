@@ -1004,7 +1004,7 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
   });
 });
 
-// SAE-T5 (jalons/sae/modele.md §4, §5; docs/social-apis/04 RG-CONF02; EC-SAE-4): the four provenances written with their
+// SAE-T5 (archives/jalons/sae/modele.md §4, §5; docs/social-apis/04 RG-CONF02; EC-SAE-4): the four provenances written with their
 // source and their date, the tab after without any exact share beside an official source, a dimension not served absent.
 const SOURCES = [
   "declared",

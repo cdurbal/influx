@@ -1,5 +1,5 @@
 // What the panel of the demographic consents says and offers, decided outside the component (docs/social-apis/04
-// RG-CONF04 to RG-CONF10, CL-C1, CL-C2; jalons/sae/modele.md §3; D116): the four switches in a fixed order, the state of
+// RG-CONF04 to RG-CONF10, CL-C1, CL-C2; archives/jalons/sae/modele.md §3; D116): the four switches in a fixed order, the state of
 // each in words, the one that cannot be offered, the notice of the data imported in private mode, the effect of the
 // country on the search. Pure functions, no browser, no text: a result names a key of `creatorProfile.audience.sharing.*`.
 // No demographic value is read or kept here, only whether a dimension is shared and whether the network served it.

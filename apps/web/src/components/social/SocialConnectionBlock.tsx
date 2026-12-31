@@ -1,7 +1,7 @@
 "use client";
 
 // The official connection of a network account, as « Mes réseaux » and the page of a network of the profile draw it
-// (jalons/sae, line 04; modele.md §1 and §2; docs/social-apis/06 §1.2, §5.3; D107, D100, D116, D127): the state in a
+// (archives/jalons/sae, line 04; modele.md §1 and §2; docs/social-apis/06 §1.2, §5.3; D107, D100, D116, D127): the state in a
 // written badge, the scopes and the mentions read BEFORE the button that goes to the consent screen, « Actualiser »
 // (unavailable, and dated, until the API lets it run again), « Déconnecter » behind a dialog, and the notice of the
 // return of the consent screen. It draws; what each state says and offers is social-connection-view.ts, the calls

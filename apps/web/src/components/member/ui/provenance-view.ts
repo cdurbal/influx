@@ -1,4 +1,4 @@
-// How a source of figures is drawn (docs/social-apis/04 RG-CONF02; jalons/sae/modele.md §4): one icon and one tone per
+// How a source of figures is drawn (docs/social-apis/04 RG-CONF02; archives/jalons/sae/modele.md §4): one icon and one tone per
 // provenance, decided here and not in the component. The source is the one the API served (`figuresSource`, written by
 // the database alone): nothing here derives it from a date or from a badge, and the text written beside it is composed
 // by the caller (`preview.figuresAt`), so that the word and the date, not the colour, carry the meaning.

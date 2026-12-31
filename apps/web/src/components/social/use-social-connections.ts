@@ -1,6 +1,6 @@
 "use client";
 
-// The reads and the gestures of the official connection (jalons/sae, line 04; docs/social-apis/03 §3.A to §3.E): one
+// The reads and the gestures of the official connection (archives/jalons/sae, line 04; docs/social-apis/03 §3.A to §3.E): one
 // read of `GET /v1/me/social/connections` shared by the lines of a page, then the four gestures — connect (the address of
 // the consent screen, followed once its scopes are read), refresh, disconnect — each one call and nothing else, and the
 // notice of the return of the consent screen, read once from the address and taken out of it without a reload. Nothing is

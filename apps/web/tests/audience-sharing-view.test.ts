@@ -1,4 +1,4 @@
-// SAE-T4: the states of the panel of the demographic consents, decided outside the component (jalons/sae/modele.md §3;
+// SAE-T4: the states of the panel of the demographic consents, decided outside the component (archives/jalons/sae/modele.md §3;
 // docs/social-apis/04 RG-CONF04 to RG-CONF10, CL-C1, CL-C2; D116): the four switches, the state of each in words, the one
 // that the network does not offer, the notice of the data imported in private mode, the effect of the country on the
 // search, the body of a gesture. Pure functions, no browser.

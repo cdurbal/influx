@@ -1,6 +1,6 @@
 "use client";
 
-// The reads and the gestures of the demographic display consents of one line (jalons/sae, line 05; docs/social-apis/04
+// The reads and the gestures of the demographic display consents of one line (archives/jalons/sae, line 05; docs/social-apis/04
 // RG-CONF08): one read of the four consents, one read of the providers (for what each network offers), then one gesture
 // at a time, each a `PATCH` that carries the one dimension acted on. The state shown is the one the server answers; a
 // failed gesture is told and the state is read again. Nothing is kept in the browser's storage (D37); no polling.

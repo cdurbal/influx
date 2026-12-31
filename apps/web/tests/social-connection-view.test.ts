@@ -1,4 +1,4 @@
-// SAE-T3: the states of the official connection, decided outside the component (jalons/sae/modele.md §2; 06 §1.2,
+// SAE-T3: the states of the official connection, decided outside the component (archives/jalons/sae/modele.md §2; 06 §1.2,
 // §5.3): the badge and the gestures of each status, the provider that is off, the scopes read before the departure,
 // the wait before « Actualiser », the notices of the return of the consent screen. Pure functions, no browser.
 import type {

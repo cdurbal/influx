@@ -1,6 +1,6 @@
 "use client";
 
-// The four demographic display consents of one network line, on its page of step 4 (jalons/sae, line 05; modele.md §3;
+// The four demographic display consents of one network line, on its page of step 4 (archives/jalons/sae, line 05; modele.md §3;
 // docs/social-apis/04 RG-CONF04 to RG-CONF10, RG-CONF24, CL-C1, CL-C2; D107, D116): one `role="switch"` for the country,
 // the age, the gender and the others, each « of your audience » with its state written, never by colour alone. Outside the
 // form of the audience (RG-CONF07): a switch calls only the consents, never the connection nor the marketing consent

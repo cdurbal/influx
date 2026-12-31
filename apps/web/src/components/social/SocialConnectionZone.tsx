@@ -1,6 +1,6 @@
 "use client";
 
-// The official connection on the page of a network of step 3 of the profile (D100; jalons/sae, line 04): its own read,
+// The official connection on the page of a network of step 3 of the profile (D100; archives/jalons/sae, line 04): its own read,
 // the block drawn as a group of the page, and the return of the consent screen brought back to this very page.
 import { useLocale } from "next-intl";
 import { memberStepNetworkHref } from "@/lib/member-paths";

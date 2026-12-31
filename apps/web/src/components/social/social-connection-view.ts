@@ -1,5 +1,5 @@
 // What the block of the official connection says and offers, decided outside the component (docs/social-apis/06
-// §1.2, §5.2, §5.3; jalons/sae/modele.md §1 and §2; D107, D116, D127): the state of a connection written as a badge, the
+// §1.2, §5.2, §5.3; archives/jalons/sae/modele.md §1 and §2; D107, D116, D127): the state of a connection written as a badge, the
 // gestures it allows, the scopes read before the departure, the notices of the return of the consent screen. Pure
 // functions, no browser, no text: a result names a key of `verification.social.*`. No amount, rate or price (D78).
 import type {

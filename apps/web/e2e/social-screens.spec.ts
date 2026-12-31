@@ -1,4 +1,4 @@
-// SAE-E2 (jalons/sae, line 09; modele.md §2 and §3; docs/social-apis 08 SAE): the new states of the official YouTube
+// SAE-E2 (archives/jalons/sae, line 09; modele.md §2 and §3; docs/social-apis 08 SAE): the new states of the official YouTube
 // connection and of the demographic consent panel, in French then in English, with no axe violation and the titles in
 // order, on the social API double and one turn of the sync worker (support/social.ts; no worker process, 16 RG148). Every
 // state is reached by the real routes (oauth/start, the double's authorization, oauth/complete, the sharing consents, the

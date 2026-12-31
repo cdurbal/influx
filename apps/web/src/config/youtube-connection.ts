@@ -1,4 +1,4 @@
-// The fixed addresses of the official YouTube connection (docs/social-apis/06 §1.2, §5.3; D127; jalons/sae, line 04):
+// The fixed addresses of the official YouTube connection (docs/social-apis/06 §1.2, §5.3; D127; archives/jalons/sae, line 04):
 // the two read-only scopes the page tells before the departure, and the three mentions that go with the consent. Literal
 // URLs live in src/config/ only (G2); the screen and its view import them from here. Constants, never read from the
 // environment, never sent anywhere: the scopes are compared with what the API asks, the links are opened by the creator.

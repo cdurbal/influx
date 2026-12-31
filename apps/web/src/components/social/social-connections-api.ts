@@ -1,4 +1,4 @@
-// The calls of the official connection of a network account (docs/social-apis/03 §3.A to §3.E; jalons/sae, line 04):
+// The calls of the official connection of a network account (docs/social-apis/03 §3.A to §3.E; archives/jalons/sae, line 04):
 // four routes of the creator's own surface, each answered through the same-origin relay and read with the schema of
 // packages/contracts. What the API serves is what the screen shows: nothing is rebuilt here. The account is the
 // session's; no token, no secret and no identifier of Google ever reaches this module.

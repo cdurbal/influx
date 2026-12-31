@@ -19,13 +19,13 @@
 - **Base :** aucune migration ; `test:db` ciblé seulement si la ligne 01 touche un test base qui passe par la route (`social-consents-and-privacy`).
 
 ## Critère de fin
-- [ ] `sae/modele.md` et `sae/textes.md` committés (ligne 02) ; neuf commits aux titres exacts — preuve : SHA.
-- [ ] `pnpm check:fast` vert à chaque commit de code ; spec de l'écran verte à chaque commit d'écran ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdict `J run`.
-- [ ] `SAE-E3` vert : partage puis retrait visibles côté marque à la requête suivante — preuve : noms de cas, run CI `main`.
-- [ ] Budget e2e ≤ 20 s — preuve : sortie de `sum-e2e-durations.ts`.
-- [ ] `SADS-5` et `SADT-3` soldés (lignes 01, 05, `SAE-E3`) ; `SADT-2` soldé (l'écran de partage existe) — preuve : lignes retirées ou mises à jour en `21` §8.
-- [ ] Nouveaux libellés de provenance, de consentement et Google/YouTube listés pour le juriste (`D34`, `sae/textes.md` § Porte juriste) — preuve : ligne de `21` §8.
-- [ ] Revue groupée sans « bloquant » ni « jalon » ouvert ; remise `SA-2` écrite (`docs/ai/livraison-sa-2.md`).
+- [x] `sae/modele.md` et `sae/textes.md` committés (ligne 02) ; neuf commits aux titres exacts — preuve : `8989dfef` (02), `e8fba029`, `1a159ed9`, `eb5eb598`, `9fcb160b`, `ab7a16d2`, `05cda1fe`, `e9db109a`, `7dbc226d`, `49798a66`.
+- [x] `pnpm check:fast` vert à chaque commit de code ; spec de l'écran verte à chaque commit d'écran ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdict `J run`.
+- [x] `SAE-E3` vert : partage puis retrait visibles côté marque à la requête suivante — preuve : cas `SAE-E3, CL-C2, CA-CONF01, CA-CONF04` et `SAE-E3, SADT-3, CA-CONF02, CA-CONF03, RG-CONF11`, e2e locale 421/421 ; run CI `main` du push de clôture cité en `21` §8.
+- [x] Budget e2e ≤ 20 s — preuve : `sum-e2e-durations.ts`, trois passes, 19,999 s (0,49 + 10,9 + 8,6).
+- [x] `SADS-5` et `SADT-3` soldés (lignes 01, 05, `SAE-E3`) ; `SADT-2` soldé (l'écran de partage existe) — preuve : lignes retirées ou mises à jour en `21` §8.
+- [x] Nouveaux libellés de provenance, de consentement et Google/YouTube listés pour le juriste (`D34`, `sae/textes.md` § Porte juriste) — preuve : ligne de `21` §8.
+- [x] Revue groupée sans « bloquant » ni « jalon » ouvert ; remise `SA-2` écrite (`docs/ai/livraison-sa-2.md`).
 
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAE-0` (branche, base)** : le plan dit « `gemini-social-apis`, Option A » ; comme `EC-SAD-0`, SAE va sur `main`, base locale permise. Le fondateur confirme en validant cette fiche.

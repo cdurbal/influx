@@ -1,4 +1,4 @@
-// The calls of the demographic display consents of a network line (docs/social-apis/04 RG-CONF08; jalons/sae, line 05):
+// The calls of the demographic display consents of a network line (docs/social-apis/04 RG-CONF08; archives/jalons/sae, line 05):
 // `GET` and `PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents`, answered through the same-origin relay and
 // read with the schemas of packages/contracts. The body of a gesture carries the one dimension acted on and the version
 // of the label shown (SADT-3); what the API answers is what the screen shows. No demographic value passes here.
