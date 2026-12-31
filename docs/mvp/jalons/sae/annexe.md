@@ -38,3 +38,12 @@
 - **Risques** : un libellé de provenance réécrit casserait une clé gelée (`RUH`) : ajout seul ; `playwright.config.ts` partagé par tous les parcours (ligne 08 : une doublure de plus, aucun parcours existant modifié) ; mode *Testing* Google en `staging` (jeton révoqué au bout de 7 jours) ; capture vidéo de vérification OAuth (`D127`) possible après SAE, action du fondateur.
 
 ## Revue
+Revue `expert-ux` (2026-12-31, plage 04 à 07, lecture du code sans rendu : pas de shell) :
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAEU-1` | jalon | `AudienceSharingConsentPanel.tsx` l. 116 : l'annonce de l'interrupteur compose `label : état` en dur (espace française en EN, texte hors locale) | `fix-1` (clé `audience.sharing.announce`) |
+| `SAEU-2` | avant production | `SAE-E2` ne couvre ni axe ni ordre des titres sur la page réseau de l'étape 3 (`SocialConnectionZone`, titre `h4`) : hub et étape 4 seulement | Un cas ou une extension par `testeur` en revue |
+| `SAEU-3` | avant production | Aucun rendu à 360 px ni capture vérifiés (bloc déconnecté : intro, 2 puces, mention, 3 liens avant le bouton ; cibles des liens en ligne) | `dev-react-node` : captures 360 px, hub et étape 3 |
+| `SAEU-4` | plus tard | Squelette du panneau libellé par `networks.loading` (« Chargement de vos réseaux… ») au lieu d'une clé du panneau | Clé `audience.sharing.loading` au prochain passage |
+| `SAEU-5` | plus tard | `channelOf` retombe sur `externalAccountId` (identifiant technique) quand ni nom ni pseudo ; `modele.md` §2 s'arrête au pseudo | Phrase sans chaîne (`detail.first` sans `{channel}`) à écrire en `SAF` |
+| `SAEU-6` | plus tard | L'avis de retour OAuth naît déjà rempli (`role="status"`) : certains lecteurs d'écran ne l'annoncent pas | Déplacer le focus sur l'avis au retour, à arbitrer |
