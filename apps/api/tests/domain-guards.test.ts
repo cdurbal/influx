@@ -103,9 +103,40 @@ import {
   VERIFICATION_LEVELS,
   VERIFICATION_REQUEST_STATUSES,
 } from "@influx/domain/verification";
+import {
+  ANOMALY_CODES as CONTRACT_ANOMALY_CODES,
+  ANOMALY_REVIEW_STATES as CONTRACT_ANOMALY_REVIEW_STATES,
+  PERFORMANCE_DIMENSIONS as CONTRACT_PERFORMANCE_DIMENSIONS,
+  SCORE_ADVICE_CODES as CONTRACT_SCORE_ADVICE_CODES,
+  SCORE_ADVICE_MAX,
+  SCORE_CODES_MAX,
+  SCORE_CODES_MIN,
+  SCORE_COHORT_LEVELS,
+  SCORE_CONFIDENCE_LEVELS,
+  SCORE_EXPLANATION_CODES as CONTRACT_SCORE_EXPLANATION_CODES,
+  SCORE_FORMULA_VERSIONS,
+  SCORE_NETWORKS,
+  SCORE_STATUSES as CONTRACT_SCORE_STATUSES,
+  SCORED_FORMATS as CONTRACT_SCORED_FORMATS,
+  TRUST_COMPONENT_MAXIMA,
+} from "@influx/contracts/scoring";
+import {
+  ANOMALY_CODES,
+  ANOMALY_REVIEW_STATES,
+  CONFIDENCE_LEVELS,
+  FORMULA_VERSION,
+  PERFORMANCE_DIMENSIONS,
+  SCORE_ADVICE_CODES,
+  SCORE_EXPLANATION_CODES,
+  SCORE_STATUSES,
+  SCORED_FORMATS,
+  SCORING_NETWORKS,
+  SCORING_WEIGHTS,
+  type CohortSource,
+} from "@influx/domain/scoring";
 import { importSpecifiers } from "@influx/test-kit/guards";
 import { listSourceFiles, SCRIPT_EXTENSIONS } from "@influx/test-kit/static";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -583,6 +614,44 @@ describe("the contract repeats the code lists of the domain, equal (it has no de
     expect([...CONTRACT_OPENERS]).toEqual([...VERIFICATION_OPENERS]);
     expect([...CONTRACT_CONSTAT_CHANNELS]).toEqual([...OBSERVED_CHANNELS]);
     expect(VERIFICATION_DISPUTE_TEXT_MAX_LENGTH).toBe(DISPUTE_TEXT_MAX_LENGTH);
+  });
+
+  it("repeats the lists and bounds of the scores, equal and in the same order (SAF-T11)", () => {
+    expect([...CONTRACT_SCORE_STATUSES]).toEqual([...SCORE_STATUSES]);
+    expect([...SCORE_CONFIDENCE_LEVELS]).toEqual([...CONFIDENCE_LEVELS]);
+    expect([...CONTRACT_SCORE_EXPLANATION_CODES]).toEqual([
+      ...SCORE_EXPLANATION_CODES,
+    ]);
+    expect([...CONTRACT_SCORE_ADVICE_CODES]).toEqual([...SCORE_ADVICE_CODES]);
+    expect([...CONTRACT_ANOMALY_CODES]).toEqual([...ANOMALY_CODES]);
+    expect([...CONTRACT_ANOMALY_REVIEW_STATES]).toEqual([
+      ...ANOMALY_REVIEW_STATES,
+    ]);
+    expect({ ...SCORE_FORMULA_VERSIONS }).toEqual({ ...FORMULA_VERSION });
+    expect([...SCORE_NETWORKS]).toEqual([...SCORING_NETWORKS]);
+    expect([...CONTRACT_SCORED_FORMATS]).toEqual([...SCORED_FORMATS]);
+    expect([...CONTRACT_PERFORMANCE_DIMENSIONS]).toEqual([
+      ...PERFORMANCE_DIMENSIONS,
+    ]);
+    const { trust, explanations } = SCORING_WEIGHTS;
+    expect({ ...TRUST_COMPONENT_MAXIMA }).toEqual({
+      t1: trust.t1.max,
+      t2: trust.t2.max,
+      t3: trust.t3.max,
+      t4: trust.t4.max,
+      t5: trust.t5.max,
+      t6: trust.t6.max,
+    });
+    expect([SCORE_CODES_MIN, SCORE_CODES_MAX, SCORE_ADVICE_MAX]).toEqual([
+      explanations.minCodes,
+      explanations.maxCodes,
+      explanations.maxAdvice,
+    ]);
+    // The domain holds the levels of a peer group as a type only: held equal at type check.
+    expectTypeOf<
+      (typeof SCORE_COHORT_LEVELS)[number]
+    >().toEqualTypeOf<CohortSource>();
+    expect(new Set(SCORE_COHORT_LEVELS).size).toBe(SCORE_COHORT_LEVELS.length);
   });
 
   it("repeats the bounds of what an agent types, equal (L2E 11)", () => {

@@ -33,6 +33,7 @@
     "./message-document": "./src/message-document.ts",
     "./verification": "./src/verification.ts",
     "./social": "./src/social.ts",
+    "./scoring": "./src/scoring.ts",
     "./backoffice-auth": "./src/backoffice-auth.ts",
     "./backoffice-accounts": "./src/backoffice-accounts.ts",
     "./backoffice-actions": "./src/backoffice-actions.ts",

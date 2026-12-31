@@ -20,6 +20,8 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   // D129 (3): the filters of the creator's campaign search and the page count of its answer
   "tests/open-campaigns.test.ts": 6,
   "tests/ops.test.ts": 27,
+  // SAF-07 (SAF-T10): strict Layer A/I, creator and back office score views, raw fields refused
+  "tests/scoring.test.ts": 32,
   "tests/signup.test.ts": 34,
   // SAA-05: closed social enums, strict OAuth/connection/sync schemas, 0 token fields
   "tests/social.test.ts": 12,

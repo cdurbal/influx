@@ -45,7 +45,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/db-tests-never-skipped.test.ts": 1,
   // SAB-07: +2 T6.2 checks refusing E-7 social.sync_accounts & E-9 social.purge_retention on ApiDatabase
   "tests/db-unit.test.ts": 30,
-  "tests/domain-guards.test.ts": 20,
+  // SAF-07 (SAF-T11): +1 scoring code lists of @influx/contracts/scoring equal to the domain
+  "tests/domain-guards.test.ts": 21,
   "tests/dual-control.test.ts": 7,
   "tests/email-change-email.test.ts": 6,
   "tests/email-switch.test.ts": 5,
