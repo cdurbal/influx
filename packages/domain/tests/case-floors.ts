@@ -24,6 +24,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/scoring-anomalies.test.ts": 16,
   "tests/scoring-benchmarks.test.ts": 20,
   "tests/scoring-composite.test.ts": 10,
+  "tests/scoring-corpus.test.ts": 19,
   "tests/scoring-explanations.test.ts": 13,
   "tests/scoring-performance.test.ts": 34,
   "tests/scoring-trust.test.ts": 28,

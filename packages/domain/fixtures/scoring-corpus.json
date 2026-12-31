@@ -1,0 +1,382 @@
+{
+  "source": "docs/social-apis/05 §4 and docs/mvp/jalons/saf/modele.md §8 (EC-SAF-* applied)",
+  "asOf": "2027-01-01",
+  "formulaVersion": { "trust": "trust-v1.0", "performance": "perf-v1.0" },
+  "units": "every offset is a number of UTC days from asOf (negative: in the past); rates are shares of the views",
+  "priorSets": {
+    "micro-long": {
+      "network": "youtube",
+      "format": "long_video",
+      "tier": "micro",
+      "version": "v1",
+      "engagementSignature": "likes+comments+shares",
+      "curves": {
+        "views": [5000, 7000, 9000, 11800, 14200, 16000],
+        "activation": [0.15, 0.25, 0.4, 0.55, 0.7, 0.8],
+        "engagement": [0.02, 0.03, 0.035, 0.042, 0.057, 0.07],
+        "comment_ratio": [0.0008, 0.0015, 0.0025, 0.0037, 0.0052, 0.007]
+      }
+    },
+    "mega-long": {
+      "network": "youtube",
+      "format": "long_video",
+      "tier": "mega",
+      "version": "v1",
+      "engagementSignature": "likes+comments+shares",
+      "curves": {
+        "views": [15000, 28000, 60000, 120000, 250000, 400000],
+        "activation": [0.01, 0.02, 0.03, 0.052, 0.09, 0.12],
+        "engagement": [0.008, 0.0125, 0.0225, 0.035, 0.05, 0.06],
+        "comment_ratio": [0.0003, 0.0006, 0.0016, 0.003, 0.005, 0.006]
+      }
+    },
+    "nano-short": {
+      "network": "youtube",
+      "format": "short_video",
+      "tier": "nano",
+      "version": "v1",
+      "engagementSignature": "likes+comments",
+      "curves": {
+        "views": [2000, 4000, 6500, 9500, 14000, 18000],
+        "activation": [0.2, 0.4, 0.8, 1.3, 2.0, 2.6],
+        "engagement": [0.015, 0.022, 0.032, 0.042, 0.055, 0.065],
+        "comment_ratio": [0.0004, 0.0008, 0.0015, 0.0023, 0.0035, 0.0045]
+      }
+    },
+    "micro-short": {
+      "network": "youtube",
+      "format": "short_video",
+      "tier": "micro",
+      "version": "v1",
+      "engagementSignature": "likes+comments+shares",
+      "curves": {
+        "views": [3000, 5000, 7500, 10500, 15000, 19000],
+        "activation": [0.1, 0.2, 0.35, 0.5, 0.65, 0.8],
+        "engagement": [0.02, 0.03, 0.038, 0.048, 0.06, 0.075],
+        "comment_ratio": [0.0006, 0.0012, 0.002, 0.003, 0.0045, 0.006]
+      }
+    }
+  },
+  "profiles": [
+    {
+      "id": "P1",
+      "label": "micro YouTube VOD, tech, 18.5k followers, connected 120 days, fresh 2 days",
+      "priorSets": ["micro-long"],
+      "account": {
+        "tier": "micro",
+        "topic": "tech",
+        "connection": {
+          "status": "connected",
+          "connectedAtOffset": -120,
+          "analyticsGranted": true
+        },
+        "snapshots": [
+          [-120, 11000],
+          [-90, 12200],
+          [-60, 14300],
+          [-30, 16400],
+          [-2, 18500]
+        ],
+        "contentGroups": [
+          {
+            "format": "long_video",
+            "rates": { "likes": 0.035, "comments": 0.005, "shares": 0 },
+            "items": [
+              [-86, 8000],
+              [-76, 12400],
+              [-63, 14200],
+              [-56, 18000]
+            ]
+          },
+          {
+            "format": "long_video",
+            "rates": { "likes": 0.04, "comments": 0.005, "shares": 0 },
+            "items": [
+              [-44, 12000],
+              [-36, 13600],
+              [-27, 15000],
+              [-17, 16600],
+              [-4, 21000]
+            ]
+          }
+        ],
+        "checks": []
+      },
+      "expected": {
+        "trust": {
+          "value": 100,
+          "status": "computed",
+          "confidence": "high",
+          "components": [30, 20, 15, 15, 10, 10]
+        },
+        "performance": {
+          "value": 87,
+          "rawValue": 87.05,
+          "status": "computed",
+          "confidence": "medium",
+          "dimensions": { "d1": 91, "d2": 88, "d3": 86, "d4": 71 },
+          "rawDimensions": { "d1": 91.35, "d2": 88, "d3": 86.3, "d4": 71.02 },
+          "contentCount": 9
+        }
+      }
+    },
+    {
+      "id": "P2",
+      "label": "mega YouTube VOD losing ground, 650k followers, connected 180 days, declared 45 % too high",
+      "priorSets": ["mega-long"],
+      "account": {
+        "tier": "mega",
+        "topic": "tech",
+        "connection": {
+          "status": "connected",
+          "connectedAtOffset": -180,
+          "analyticsGranted": true
+        },
+        "snapshots": [
+          [-180, 640000],
+          [-90, 643500],
+          [-60, 646000],
+          [-30, 648000],
+          [-1, 650000]
+        ],
+        "contentGroups": [
+          {
+            "format": "long_video",
+            "rates": { "likes": 0.015, "comments": 0.001, "shares": 0.001 },
+            "items": [
+              [-89, 50000],
+              [-81, 12000],
+              [-72, 56000],
+              [-62, 16000]
+            ]
+          },
+          {
+            "format": "long_video",
+            "rates": { "likes": 0.008, "comments": 0.001, "shares": 0 },
+            "items": [
+              [-26, 40000],
+              [-19, 6000],
+              [-10, 90000],
+              [-2, 8000]
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "offset": -60,
+            "declared": { "followers": 942500, "averageComments": null },
+            "official": { "followers": 650000, "averageComments": null }
+          }
+        ]
+      },
+      "expected": {
+        "trust": {
+          "value": 85,
+          "status": "computed",
+          "confidence": "high",
+          "components": [30, 20, 15, 0, 10, 10]
+        },
+        "performance": {
+          "value": 39,
+          "rawValue": 38.95,
+          "status": "computed",
+          "confidence": "medium",
+          "dimensions": { "d1": 41, "d2": 35, "d3": 44, "d4": 30 },
+          "rawDimensions": { "d1": 40.94, "d2": 35, "d3": 44.47, "d4": 30 },
+          "contentCount": 8
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "label": "nano YouTube creator connected yesterday, 12 Shorts, no history before",
+      "priorSets": ["nano-short"],
+      "account": {
+        "tier": "nano",
+        "topic": "tech",
+        "connection": {
+          "status": "connected",
+          "connectedAtOffset": -1,
+          "analyticsGranted": false
+        },
+        "snapshots": [[-1, 8200]],
+        "contentGroups": [
+          {
+            "format": "short_video",
+            "rates": { "likes": 0.036, "comments": 0.002 },
+            "items": [
+              [-27, 9000],
+              [-25, 10000],
+              [-23, 8000],
+              [-20, 11000],
+              [-18, 9000],
+              [-16, 10000],
+              [-13, 7000],
+              [-11, 12000],
+              [-9, 9000],
+              [-6, 10000],
+              [-4, 11000],
+              [-2, 8000]
+            ]
+          }
+        ],
+        "checks": []
+      },
+      "expected": {
+        "trust": {
+          "value": 85,
+          "status": "partial",
+          "confidence": "medium",
+          "components": [30, 15, 15, 15, 3, 7]
+        },
+        "performance": {
+          "value": 78,
+          "rawValue": 78.34,
+          "status": "computed",
+          "confidence": "medium",
+          "dimensions": { "d1": 72, "d2": 73, "d3": 94, "d4": null },
+          "rawDimensions": { "d1": 72.17, "d2": 72.66, "d3": 93.8, "d4": null },
+          "contentCount": 12
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "label": "the account of P1 whose owner refuses every demographic sharing",
+      "sameAccountAs": "P1",
+      "privacyChoices": {
+        "shareAgeBand": false,
+        "shareGender": false,
+        "shareCountry": false,
+        "shareCity": false
+      },
+      "expected": {
+        "trust": { "value": 100 },
+        "performance": { "value": 87 }
+      }
+    },
+    {
+      "id": "P5",
+      "label": "CA-SC01: 30k followers, connected 120 days, no Analytics, two videos only",
+      "priorSets": ["micro-long"],
+      "account": {
+        "tier": "micro",
+        "topic": "tech",
+        "connection": {
+          "status": "connected",
+          "connectedAtOffset": -120,
+          "analyticsGranted": false
+        },
+        "snapshots": [
+          [-120, 25000],
+          [-90, 26000],
+          [-60, 27500],
+          [-30, 28800],
+          [-3, 30000]
+        ],
+        "contentGroups": [
+          {
+            "format": "long_video",
+            "rates": {},
+            "items": [
+              [-150, 20000],
+              [-40, 21000]
+            ]
+          }
+        ],
+        "checks": []
+      },
+      "expected": {
+        "trust": {
+          "value": 92,
+          "status": "computed",
+          "confidence": "high",
+          "components": [30, 15, 15, 15, 10, 7]
+        },
+        "performance": {
+          "value": null,
+          "status": "insufficient_data",
+          "confidence": "none"
+        }
+      }
+    }
+  ],
+  "ca-sc02": {
+    "label": "two formats of one network: each is scored on its own cohort, then averaged by bounded share",
+    "networkAverages": [
+      {
+        "name": "8 long videos at 85 and 15 Shorts at 76",
+        "formats": [
+          { "format": "long_video", "value": 85, "count": 8 },
+          { "format": "short_video", "value": 76, "count": 15 }
+        ],
+        "expectedValue": 79,
+        "expectedWeights": [0.3478260869565217, 0.6521739130434783]
+      },
+      {
+        "name": "20 long videos at 85 and 5 Shorts at 76: the long share is bounded to 0.70",
+        "formats": [
+          { "format": "long_video", "value": 85, "count": 20 },
+          { "format": "short_video", "value": 76, "count": 5 }
+        ],
+        "expectedValue": 82,
+        "expectedWeights": [0.7, 0.3]
+      }
+    ],
+    "channel": {
+      "tier": "micro",
+      "topic": "tech",
+      "snapshots": [[-2, 18500]],
+      "priorSets": ["micro-long", "micro-short"],
+      "longItems": [
+        [-10, 14000],
+        [-20, 14000],
+        [-30, 14000],
+        [-40, 14000],
+        [-50, 14000],
+        [-60, 14000],
+        [-70, 14000],
+        [-80, 14000]
+      ],
+      "shortItems": [
+        [-4, 9000],
+        [-10, 9000],
+        [-16, 9000],
+        [-22, 9000],
+        [-28, 9000],
+        [-34, 9000],
+        [-40, 9000],
+        [-46, 9000],
+        [-52, 9000],
+        [-58, 9000],
+        [-64, 9000],
+        [-70, 9000],
+        [-76, 9000],
+        [-82, 9000],
+        [-88, 9000]
+      ],
+      "rates": { "likes": 0.04, "comments": 0.005, "shares": 0 },
+      "expectedWeights": {
+        "long_video": 0.3478260869565217,
+        "short_video": 0.6521739130434783
+      }
+    }
+  },
+  "ca-sc03": {
+    "label": "P1 plus a jump of the audience from 15k to 23k (+53 %) between J-20 and J-14, no viral content around it",
+    "extraSnapshots": [
+      [-20, 15000],
+      [-14, 23000]
+    ],
+    "signalCode": "ANOM_SUB_SPIKE",
+    "signalWindowEnd": "2026-12-18",
+    "benignKey": "ANOM_SUB_SPIKE:2026-12-18",
+    "open": { "value": 96, "t6": 6, "deduction": 4, "requiresReview": true },
+    "benign": {
+      "value": 100,
+      "t6": 10,
+      "deduction": 0,
+      "requiresReview": false
+    }
+  }
+}

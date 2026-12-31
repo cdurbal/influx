@@ -205,6 +205,201 @@ describe("the completeness is computed in packages/domain only (stockage.md §9)
   });
 });
 
+const SCORE_FUNCTION_NAME =
+  "[A-Za-z0-9_$]*(?:[Tt]rust|[Pp]erformance)[Ss]core[A-Za-z0-9_$]*";
+const SCORE_FUNCTION_DECLARATION = new RegExp(
+  String.raw`\bfunction\s*\*?\s+(${SCORE_FUNCTION_NAME})\s*[(<]`,
+  "g",
+);
+const SCORE_FUNCTION_VALUE = new RegExp(
+  String.raw`\b(?:const|let|var)\s+(${SCORE_FUNCTION_NAME})\s*(?::[^=]+)?=\s*(?:async\s+)?(?:function\b|(?:\([^)]*\)|[A-Za-z0-9_$]+)\s*(?::[^=>]+)?=>)`,
+  "g",
+);
+
+/** Names of the functions a source defines whose name holds "TrustScore" or "PerformanceScore" (RG-SC01). */
+export function scoreFunctionsIn(source: string): string[] {
+  return [
+    ...[...source.matchAll(SCORE_FUNCTION_DECLARATION)].map(
+      (match) => match[1] ?? "",
+    ),
+    ...[...source.matchAll(SCORE_FUNCTION_VALUE)].map(
+      (match) => match[1] ?? "",
+    ),
+  ];
+}
+
+/** A source without its comments, strings and template literals (their length kept as blanks). */
+export function codeOnly(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, " "))
+    .replace(/\/\/[^\n]*/g, (match) => " ".repeat(match.length))
+    .replace(/(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g, (match) =>
+      " ".repeat(match.length),
+    );
+}
+
+/** The numeric literals of a source (comments and strings excluded), `-` signs dropped. */
+export function numericLiterals(source: string): string[] {
+  return [
+    ...codeOnly(source).matchAll(
+      /(?<![\w$.])\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w$])/g,
+    ),
+  ].map((match) => match[0]);
+}
+
+/** The literals jalons/saf/modele.md §9 allows outside weights.ts: 0, 1, 2, 100 (and their opposites). */
+export const ALLOWED_SCORING_LITERALS: readonly string[] = [
+  "0",
+  "1",
+  "2",
+  "100",
+];
+
+/** The impure calls RG-SC01 forbids in the scoring engine: the clock and the random source. */
+export function impureCallsIn(source: string): string[] {
+  const code = codeOnly(source);
+  return [
+    ...(/\bDate\s*\.\s*now\b/.test(code) ? ["Date.now"] : []),
+    ...(/\bnew\s+Date\s*\(\s*\)/.test(code) ? ["new Date()"] : []),
+    ...(/\bMath\s*\.\s*random\b/.test(code) ? ["Math.random"] : []),
+    ...(/\b(?:performance\s*\.\s*now|crypto\s*\.\s*(?:randomUUID|getRandomValues))\b/.test(
+      code,
+    )
+      ? ["clock or random source"]
+      : []),
+  ];
+}
+
+/** The module specifiers of a scoring source that are not a sibling file of scoring/. */
+export function importsOutsideScoring(source: string): string[] {
+  return importSpecifiers(source).filter(
+    (specifier) => !/^\.\/[a-z0-9-]+\.ts$/.test(specifier),
+  );
+}
+
+const SCORING_DIRECTORY = "packages/domain/src/scoring";
+const scoringFiles = (): string[] =>
+  listSourceFiles(path.join(ROOT, SCORING_DIRECTORY), SCRIPT_EXTENSIONS);
+
+describe("the scoring engine is pure and holds its numbers in weights.ts (SAF-T9; RG-SC01, RG-SC06)", () => {
+  it("has no numeric literal outside weights.ts but 0, 1, 2 and 100 (modele §9)", () => {
+    expect(numericLiterals("const a = 0.35 * x + 100; // 7 days")).toEqual([
+      "0.35",
+      "100",
+    ]);
+    expect(
+      numericLiterals('const t = [30, 15]; const s = "12 days"; log10(x) / t1'),
+    ).toEqual(["30", "15"]);
+    expect(
+      numericLiterals("/* 0.5 */ return values[index - 1] ?? 86_400_000;"),
+    ).toEqual(["1", "86_400_000"]);
+    const files = scoringFiles();
+    expect(files.map(relative)).toContain(`${SCORING_DIRECTORY}/weights.ts`);
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    const found = files
+      .filter((file) => path.basename(file) !== "weights.ts")
+      .flatMap((file) =>
+        numericLiterals(readFileSync(file, "utf8"))
+          .filter((literal) => !ALLOWED_SCORING_LITERALS.includes(literal))
+          .map((literal) => `${relative(file)}: ${literal}`),
+      );
+    expect(found).toEqual([]);
+    // the file the numbers live in does hold them, so the scan is not blind
+    expect(
+      numericLiterals(
+        readFileSync(path.join(ROOT, SCORING_DIRECTORY, "weights.ts"), "utf8"),
+      ).length,
+    ).toBeGreaterThan(100);
+  });
+
+  it("reads no clock and no random source, and imports nothing but its own files", () => {
+    expect(impureCallsIn("const now = Date.now();")).toEqual(["Date.now"]);
+    expect(impureCallsIn("const d = new Date();")).toEqual(["new Date()"]);
+    expect(impureCallsIn("const r = Math.random();")).toEqual(["Math.random"]);
+    expect(
+      impureCallsIn(
+        'const d = new Date(Date.parse(asOf)); // Date.now() is forbidden\nconst t = "Math.random";',
+      ),
+    ).toEqual([]);
+    expect(
+      importsOutsideScoring(
+        [
+          'import { a } from "./weights.ts";',
+          'import type { B } from "./types.ts";',
+          'import { c } from "../campaign/index.ts";',
+          'import { d } from "node:crypto";',
+          'export * from "@influx/contracts/social";',
+        ].join("\n"),
+      ),
+    ).toEqual([
+      "../campaign/index.ts",
+      "node:crypto",
+      "@influx/contracts/social",
+    ]);
+    const files = scoringFiles();
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    expect(
+      files.flatMap((file) =>
+        impureCallsIn(readFileSync(file, "utf8")).map(
+          (call) => `${relative(file)}: ${call}`,
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      files.flatMap((file) =>
+        importsOutsideScoring(readFileSync(file, "utf8")).map(
+          (specifier) => `${relative(file)}: ${specifier}`,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("defines no Trust Score or Performance Score function outside packages/domain/src (RG-SC01)", () => {
+    expect(
+      scoreFunctionsIn(
+        [
+          "export function computeTrustScore(account) {}",
+          "export const computePerformanceScore = (account: A): number => 1;",
+          "const trustScoreOf = async (a) => 1;",
+          "let recomputePerformanceScoreFor = function (a) {};",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      "computeTrustScore",
+      "computePerformanceScore",
+      "trustScoreOf",
+      "recomputePerformanceScoreFor",
+    ]);
+    expect(
+      scoreFunctionsIn(
+        [
+          'import { computeTrustScore } from "@influx/domain/scoring";',
+          "export const trustScoreSchema = z.strictObject({});",
+          "export type PerformanceScoreView = X;",
+          "const trustScore = computeTrustScore(input);",
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+    const outside = sourcesOf(
+      SOURCE_ROOTS.filter((root) => root !== "packages/domain/src"),
+    );
+    expect(outside.length).toBeGreaterThan(100);
+    expect(
+      outside.flatMap((file) =>
+        scoreFunctionsIn(readFileSync(file, "utf8")).map(
+          (name) => `${relative(file)}: ${name}`,
+        ),
+      ),
+    ).toEqual([]);
+    const inside = scoringFiles().flatMap((file) =>
+      scoreFunctionsIn(readFileSync(file, "utf8")),
+    );
+    expect(inside).toEqual(
+      expect.arrayContaining(["computeTrustScore", "computePerformanceScore"]),
+    );
+  });
+});
+
 describe("@influx/domain at L2B", () => {
   it("is imported by the profile domain of apps/api, the campaigns a brand writes (L3B 07), the alerts of queue 1 (L2C 11) the gap of the typing of queue 4 (L2E 14), the reasons of a withdrawal (L2F 13), the end of a grace period (L2F 13) and the text of a contest (L2F 14), the count of the portfolio (L2G 07), the alerts of queues 2 and 3 (L2G 11), the alerts of queue 7 (L3C 07), the contact check of the send routes (L4H 05), the amount check of an agent's send and recap (L4J 07), the ONE door of the campaign form (L3B 09: apps/web/src/components/campaign/campaign-domain.ts), and nobody else", () => {
     const importers = sourcesOf(

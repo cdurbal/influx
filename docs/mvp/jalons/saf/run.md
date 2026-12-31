@@ -6,7 +6,7 @@
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Repli exact/transversal/prior N_min 30, interpolation bornee [0,100], rang empirique, winsorisation P99 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Perf Score D1-D4, redistribution w'=w/sum, insufficient_data sans D1/D2, formats bornes [0,30;0,70]; P1=87; SAF-T5 34 cas |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | composite des 2 reseaux computed (log10 x gamma, disparite >=20, reseaux intacts); 2-4 codes fermes sans valeur brute, conseils et T6 separes |
-| 06 | 06.md | commit | sonnet | high | testeur | à faire | Corpus 05 §4 et CA-SC01 à 03 ; gardes : littéraux hors weights.ts, pureté, calcul en domaine seul |
+| 06 | 06.md | commit | sonnet | high | testeur | fait | Corpus 05 §4 (P1..P5, CA-SC01-03) 19 cas; gardes SAF-T9: litteraux hors weights.ts, purete, calcul en domaine seul |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | Couche A strictObject sans abonnés, vues, taux, handle ; listes égales domaine/contrats |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
