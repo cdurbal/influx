@@ -1,0 +1,69 @@
+// What a content exposes and how much it engages (05 §3.4, modele §4). Exposure is `views`, or
+// `reach` on Instagram and Facebook with `views` as the documented fallback. The weighted rate uses
+// only the interactions the network really gives, and its signature says which ones, so that a
+// content is never compared with a benchmark that counts more (05 l.133).
+import type { ContentMetrics, ScoringNetwork } from "./types.ts";
+import { SCORING_WEIGHTS } from "./weights.ts";
+
+const REACH_NETWORKS: readonly ScoringNetwork[] = ["instagram", "facebook"];
+
+/** The interactions in the fixed order of a signature. */
+const INTERACTIONS = [
+  { key: "likes", alpha: SCORING_WEIGHTS.performance.alpha.like },
+  { key: "comments", alpha: SCORING_WEIGHTS.performance.alpha.comment },
+  { key: "shares", alpha: SCORING_WEIGHTS.performance.alpha.share },
+  { key: "saves", alpha: SCORING_WEIGHTS.performance.alpha.save },
+] as const;
+
+export const COMMENT_SIGNATURE = "comments";
+
+export function exposureOf(
+  network: ScoringNetwork,
+  metrics: ContentMetrics,
+): number | null {
+  if (REACH_NETWORKS.includes(network)) return metrics.reach ?? metrics.views;
+  return metrics.views;
+}
+
+/** The interactions available on a content, joined in the fixed order (e.g. "likes+comments"). */
+export function interactionSignature(metrics: ContentMetrics): string {
+  return INTERACTIONS.filter(({ key }) => metrics[key] !== null)
+    .map(({ key }) => key)
+    .join("+");
+}
+
+/** `E_weighted`, or `null` when no interaction is available or the exposure is too small (RG: 100). */
+export function weightedEngagementOf(
+  network: ScoringNetwork,
+  metrics: ContentMetrics,
+): number | null {
+  const exposure = exposureOf(network, metrics);
+  if (exposure === null || exposure < SCORING_WEIGHTS.performance.minExposure) {
+    return null;
+  }
+  let sum = 0;
+  let available = false;
+  for (const { key, alpha } of INTERACTIONS) {
+    const count = metrics[key];
+    if (count === null) continue;
+    available = true;
+    sum += alpha * count;
+  }
+  return available ? sum / exposure : null;
+}
+
+/** Comments per exposure, or `null` when comments or exposure are missing or too small. */
+export function commentRatioOf(
+  network: ScoringNetwork,
+  metrics: ContentMetrics,
+): number | null {
+  const exposure = exposureOf(network, metrics);
+  if (
+    exposure === null ||
+    exposure < SCORING_WEIGHTS.performance.minExposure ||
+    metrics.comments === null
+  ) {
+    return null;
+  }
+  return metrics.comments / exposure;
+}

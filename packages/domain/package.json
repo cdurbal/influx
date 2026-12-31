@@ -8,6 +8,7 @@
     "./campaign": "./src/campaign/index.ts",
     "./creator-profile": "./src/creator-profile/index.ts",
     "./messaging": "./src/messaging/index.ts",
+    "./scoring": "./src/scoring/index.ts",
     "./verification": "./src/verification/index.ts"
   },
   "scripts": {
