@@ -47,3 +47,25 @@ Revue `expert-ux` (2026-12-31, plage 04 à 07, lecture du code sans rendu : pas 
 | `SAEU-4` | plus tard | Squelette du panneau libellé par `networks.loading` (« Chargement de vos réseaux… ») au lieu d'une clé du panneau | Clé `audience.sharing.loading` au prochain passage |
 | `SAEU-5` | plus tard | `channelOf` retombe sur `externalAccountId` (identifiant technique) quand ni nom ni pseudo ; `modele.md` §2 s'arrête au pseudo | Phrase sans chaîne (`detail.first` sans `{channel}`) à écrire en `SAF` |
 | `SAEU-6` | plus tard | L'avis de retour OAuth naît déjà rempli (`role="status"`) : certains lecteurs d'écran ne l'annoncent pas | Déplacer le focus sur l'avis au retour, à arbitrer |
+
+Revue groupée (2026-12-31, plage `4a91f0da..5989c559`) :
+- **`testeur`** : 1 bloquant, 2 jalon (`fix-2`, `fix-3`), 3 avant production, 3 plus tard.
+- **`expert-cybersecurite`** : autorisée sous conditions ; 0 bloquant, 0 jalon, 4 plus tard ; aucun commit I-4 (ni migration, ni politique, ni `GRANT`, ni `config.toml`).
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAET-1` | bloquant | `social-double`, `social-screens`, `social-consent-journey` partagent la doublure (port 4112) et une file de synchro unique ; `workers: 2` (`playwright.config.ts` l. 102) les fait se croiser (`resetDouble`, `runSocialSyncTurn`, `seedChannel`, `e2e/support/social.ts`) : 3 runs rouges sur 3, vert avec `--workers=1` | `fix-2` : trois fichiers sérialisés (projets chaînés par `dependencies`, hors `chromium`) ou doublure et file par worker |
+| `SAET-2` | jalon | `enableYoutubeProvider` laisse `social.providers.youtube.is_enabled = true`, jamais restauré ; `creator-profile.spec.ts` l. 1433 échoue ensuite : `expectNoTypedLink` (`e2e/support/screen-guards.ts` l. 15) voit les 3 liens légaux YouTube et Google | `fix-2` : `is_enabled = false` en `afterAll` de chaque spec sociale ; liens légaux obligatoires (`06` §5.3) exclus de `expectNoTypedLink` |
+| `SAET-3` | jalon | Budget e2e mesuré 20,5 s (E1 0,5 + E2 11,0 + E3 9,0) > 20 s ; § Tests, puce « Budget E2E » incohérente (2 + 13 + 10 = 25 s) ; le fondateur n'a relevé que `SAE-E2` à 13 s | `fix-3`, à trancher par le fondateur : total 25 s, ou `SAE-E2` réduit |
+| `SAET-4` | avant production | CI `main` non vérifiable : 13 commits non poussés | Push de clôture, run vert cité en preuve |
+| `SAET-5` | avant production | `RG-CONF07` non prouvé dans le navigateur | Compteur de requêtes autour du clic d'un interrupteur |
+| `SAET-6` | avant production | États réautorisation, erreur, hors ligne, session perdue prouvés en Vitest seulement | À documenter |
+| `SAET-7` | plus tard | Assertion d'horloge < 2 000 ms (`social-double.spec.ts` l. 106) | `21` §8 |
+| `SAET-8` | plus tard | Fuites de données locales entre parcours (pseudo `e2e_channel`) | `21` §8 |
+| `SAET-9` | plus tard | Même constat que `SAEU-2` | Suit `SAEU-2` |
+| `SAES-1` | plus tard | Origine de `authorizationUrl` non contrôlée avant `window.location.assign` (`use-social-connections.ts` l. 188) | N'autoriser que `https://accounts.google.com`, et la boucle locale hors production |
+| `SAES-2` | plus tard | `scope in YOUTUBE_SCOPE_KEYS` (`social-connection-view.ts` l. 41) | `Object.hasOwn` |
+| `SAES-3` | plus tard | `SAE-E3` ne vérifie pas les réponses JSON reçues par la marque | `page.on("response")` sur les réponses de la marque |
+| `SAES-4` | plus tard | `labelVersion` : aucune version retirée de la liste (`packages/contracts/src/social.ts` l. 316-322) | À trancher au Lot 6 avec `expert-conformite-rgpd` |
+
+- **Attestation**, à poser après le push de clôture : `security-reviewed: 2026-12-31 covers e8fba029 1a159ed9 eb5eb598 9fcb160b ab7a16d2 05cda1fe e9db109a 7dbc226d 49798a66 5989c559`. Les commits de `fix-2` et `fix-3` sont postérieurs à la revue.
