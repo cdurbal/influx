@@ -99,6 +99,8 @@ export function computeCompositePerformance(
   const values = contributions.map((entry) => entry.value);
   const score =
     sum(contributions.map((entry) => entry.weight * entry.value)) / total;
+  // Last gate: a composite that is not a finite number does not exist.
+  if (!Number.isFinite(score)) return null;
   const ranks = contributions.map((entry) =>
     CONFIDENCE_LEVELS.indexOf(entry.confidence),
   );

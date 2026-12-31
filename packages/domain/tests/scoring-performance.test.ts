@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  computeCompositePerformance,
   computeFormatPerformance,
   computeNetworkPerformance,
   computePerformanceScore,
@@ -19,9 +20,12 @@ import {
   AS_OF,
   baseAccount,
   content,
+  isScoreValue,
   microTech,
   nanoShorts,
   snapshot,
+  UNREADABLE_CASES,
+  withCount,
 } from "./support/scoring-accounts.ts";
 
 const near = (value: number | null, expected: number, digits = 1): void => {
@@ -744,5 +748,58 @@ describe("SAF-T5 the Performance Score of a network and its formats (05 §3.5, C
     );
     expect(lonely.value).toBe(lonely.formats[0]?.value);
     expect(lonely.formats[1]?.value).toBeNull();
+  });
+});
+
+describe("SAF-T5 an unreadable count is a missing figure, never a zero (SAFT-1, SAFS-1)", () => {
+  it.each(UNREADABLE_CASES)(
+    "%s = %s gives the Performance Score of the missing figure",
+    (field, value) => {
+      const missing = computePerformanceScore(
+        withCount(field, null),
+        AS_OF,
+        P1_COHORTS,
+      );
+      const result = computePerformanceScore(
+        withCount(field, value),
+        AS_OF,
+        P1_COHORTS,
+      );
+      expect(isScoreValue(result.value)).toBe(true);
+      for (const format of result.formats) {
+        expect(isScoreValue(format.value)).toBe(true);
+      }
+      expect(result).toEqual(missing);
+    },
+  );
+
+  it("a format score that is not finite leaves the network insufficient_data, with no value", () => {
+    const format = perf(microTech());
+    const network = computeNetworkPerformance(
+      [{ ...format, value: Number.NaN, rawValue: Number.NaN }],
+      AS_OF,
+    );
+    expect(network).toMatchObject({
+      value: null,
+      status: "insufficient_data",
+      confidence: "none",
+    });
+  });
+
+  it("a network score that is not finite gives no composite", () => {
+    const performance = computePerformanceScore(microTech(), AS_OF, P1_COHORTS);
+    const youtube = {
+      network: "youtube",
+      performance,
+      followers: 18500,
+    } as const;
+    const twin = { ...youtube, network: "instagram" } as const;
+    expect(computeCompositePerformance([youtube, twin])).not.toBeNull();
+    expect(
+      computeCompositePerformance([
+        youtube,
+        { ...twin, performance: { ...performance, value: Number.NaN } },
+      ]),
+    ).toBeNull();
   });
 });

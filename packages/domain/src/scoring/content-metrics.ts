@@ -2,6 +2,7 @@
 // `reach` on Instagram and Facebook with `views` as the documented fallback. The weighted rate uses
 // only the interactions the network really gives, and its signature says which ones, so that a
 // content is never compared with a benchmark that counts more (05 l.133).
+import { countOrNull } from "./evidence.ts";
 import type { ContentMetrics, ScoringNetwork } from "./types.ts";
 import { SCORING_WEIGHTS } from "./weights.ts";
 
@@ -21,17 +22,28 @@ export const EXPOSURE_SIGNATURE = "exposure";
 
 export type InteractionKey = (typeof INTERACTIONS)[number]["key"];
 
+/** An interaction of a content, `null` when it is missing or unreadable. */
+function interactionOf(
+  metrics: ContentMetrics,
+  key: InteractionKey,
+): number | null {
+  return countOrNull(metrics[key]);
+}
+
 export function exposureOf(
   network: ScoringNetwork,
   metrics: ContentMetrics,
 ): number | null {
-  if (REACH_NETWORKS.includes(network)) return metrics.reach ?? metrics.views;
-  return metrics.views;
+  const views = countOrNull(metrics.views);
+  if (REACH_NETWORKS.includes(network)) {
+    return countOrNull(metrics.reach) ?? views;
+  }
+  return views;
 }
 
 /** The interactions available on a content, joined in the fixed order (e.g. "likes+comments"). */
 export function interactionSignature(metrics: ContentMetrics): string {
-  return INTERACTIONS.filter(({ key }) => metrics[key] !== null)
+  return INTERACTIONS.filter(({ key }) => interactionOf(metrics, key) !== null)
     .map(({ key }) => key)
     .join("+");
 }
@@ -48,7 +60,7 @@ export function weightedEngagementOf(
   let sum = 0;
   let available = false;
   for (const { key, alpha } of INTERACTIONS) {
-    const count = metrics[key];
+    const count = interactionOf(metrics, key);
     if (count === null) continue;
     available = true;
     sum += alpha * count;
@@ -62,14 +74,15 @@ export function commentRatioOf(
   metrics: ContentMetrics,
 ): number | null {
   const exposure = exposureOf(network, metrics);
+  const comments = interactionOf(metrics, "comments");
   if (
     exposure === null ||
     exposure < SCORING_WEIGHTS.performance.minExposure ||
-    metrics.comments === null
+    comments === null
   ) {
     return null;
   }
-  return metrics.comments / exposure;
+  return comments / exposure;
 }
 
 /** The interactions available on every one of the contents, in the fixed order of a signature. */
@@ -78,7 +91,7 @@ export function commonInteractions(
 ): InteractionKey[] {
   if (list.length === 0) return [];
   return INTERACTIONS.filter(({ key }) =>
-    list.every((metrics) => metrics[key] !== null),
+    list.every((metrics) => interactionOf(metrics, key) !== null),
   ).map(({ key }) => key);
 }
 
@@ -103,7 +116,7 @@ export function weightedEngagementOver(
   let sum = 0;
   for (const { key, alpha } of INTERACTIONS) {
     if (!keys.includes(key)) continue;
-    const count = metrics[key];
+    const count = interactionOf(metrics, key);
     if (count === null) return null;
     sum += alpha * count;
   }

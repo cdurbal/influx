@@ -7,6 +7,7 @@
 import { scoreIntegrity, type AnomalySignal } from "./anomalies.ts";
 import { dayLabelOf, dayNumberOf } from "./days.ts";
 import {
+  countOrNull,
   isOfficial,
   verifiedSnapshotsOf,
   type DatedSnapshot,
@@ -157,10 +158,10 @@ function largestGap(
   let declaredAny = false;
   let gap: number | null = null;
   for (const key of ["followers", "averageComments"] as const) {
-    const said = declared[key];
+    const said = countOrNull(declared[key]);
     if (said === null) continue;
     declaredAny = true;
-    const seen = official?.[key] ?? null;
+    const seen = countOrNull(official?.[key]);
     if (seen === null) continue;
     const current = Math.abs(said - seen) / Math.max(seen, 1);
     gap = gap === null ? current : Math.max(gap, current);

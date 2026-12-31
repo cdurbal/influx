@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   computeTrustScore,
   type ScoringAccount,
+  type ScoringCohorts,
 } from "../src/scoring/index.ts";
 import {
   AS_OF,
   at,
   baseAccount,
   content,
+  isScoreValue,
   megaDeclared,
   microTech,
   nanoShorts,
   snapshot,
   thinCatalogue,
+  UNREADABLE_CASES,
+  withCount,
 } from "./support/scoring-accounts.ts";
 
 const trust = (account: ScoringAccount) => computeTrustScore(account, AS_OF);
@@ -397,4 +401,42 @@ describe("SAF-T2 the Trust Score (05 §2, D120, CA-SC01, CA-SC03)", () => {
     });
     expect(trust(account).components.t6).toBe(7);
   });
+});
+
+/** Peer groups wide enough for P1, so that the outlier search of T6 reads every interaction. */
+const PEERS: ScoringCohorts = {
+  samples: (
+    [
+      ["engagement", "likes+comments+shares", 0.02, 0.1],
+      ["comment_ratio", "comments", 0.001, 0.01],
+    ] as const
+  ).map(([metric, signature, low, high]) => ({
+    network: "youtube",
+    format: "long_video",
+    tier: "micro",
+    topic: "tech",
+    metric,
+    signature,
+    values: Array.from(
+      { length: 30 },
+      (_, index) => low + ((high - low) * index) / 29,
+    ),
+  })),
+  priors: [],
+};
+
+describe("SAF-T2 an unreadable count is a missing figure, never a zero (SAFT-1, SAFS-1)", () => {
+  it.each(UNREADABLE_CASES)(
+    "%s = %s gives the Trust Score of the missing figure",
+    (field, value) => {
+      const missing = computeTrustScore(withCount(field, null), AS_OF, PEERS);
+      const result = computeTrustScore(withCount(field, value), AS_OF, PEERS);
+      expect(isScoreValue(result.value)).toBe(true);
+      const known = new Set(missing.signals.map((signal) => signal.code));
+      expect(
+        result.signals.filter((signal) => !known.has(signal.code)),
+      ).toEqual([]);
+      expect(result).toEqual(missing);
+    },
+  );
 });

@@ -8,13 +8,27 @@ import type {
 } from "./types.ts";
 import { OFFICIAL_PROVENANCES, VERIFIED_PROVENANCES } from "./types.ts";
 
+/**
+ * The one gate of every count the engine reads (followers, exposure, interactions, declared and
+ * official figures): a finite, non-negative number is kept, anything else (`NaN`, an infinity, a
+ * negative count) is a MISSING figure, `null`, never a zero in its place.
+ */
+export function countOrNull(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : null;
+}
+
 export type DatedSnapshot = {
   readonly day: number;
   readonly provenance: SnapshotProvenance;
   readonly followers: number | null;
 };
 
-/** Verified statements taken no later than day `today`, oldest first. */
+/**
+ * Verified statements taken no later than day `today`, oldest first. An unreadable follower count
+ * leaves the statement dated, with `followers: null`.
+ */
 export function verifiedSnapshotsOf(
   account: ScoringAccount,
   today: number,
@@ -29,7 +43,7 @@ export function verifiedSnapshotsOf(
     dated.push({
       day,
       provenance: snapshot.provenance,
-      followers: snapshot.followers,
+      followers: countOrNull(snapshot.followers),
     });
   }
   return dated.sort((left, right) => left.day - right.day);

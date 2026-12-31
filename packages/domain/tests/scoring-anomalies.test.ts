@@ -14,6 +14,7 @@ import {
   content,
   microTech,
   snapshot,
+  UNREADABLE_COUNTS,
 } from "./support/scoring-accounts.ts";
 
 const codes = (
@@ -341,4 +342,40 @@ describe("SAF-T3 the statistical signals of T6 (05 §2.2, CA-SC03, D34)", () => 
       /fraud|fake|faux|certif/iu,
     );
   });
+});
+
+describe("SAF-T3 an unreadable follower count raises no signal (SAFT-1, SAFS-1)", () => {
+  it.each(UNREADABLE_COUNTS)(
+    "followers = %s, at either end of a week, are the signals of a missing statement",
+    (value) => {
+      const ends = [
+        [value, 23000],
+        [15000, value],
+      ] as const;
+      for (const [start, end] of ends) {
+        const unreadable = microTech({
+          snapshots: [
+            ...microTech().snapshots,
+            snapshot(-20, start),
+            snapshot(-14, end),
+          ],
+        });
+        const missing = microTech({
+          snapshots: [
+            ...microTech().snapshots,
+            snapshot(-20, start === value ? null : start),
+            snapshot(-14, end === value ? null : end),
+          ],
+        });
+        const signals = detectAnomalies(unreadable, AS_OF);
+        expect(signals).toEqual(detectAnomalies(missing, AS_OF));
+        expect(signals.map((signal) => signal.code)).not.toContain(
+          "ANOM_SUB_SPIKE",
+        );
+        expect(computeTrustScore(unreadable, AS_OF)).toEqual(
+          computeTrustScore(missing, AS_OF),
+        );
+      }
+    },
+  );
 });

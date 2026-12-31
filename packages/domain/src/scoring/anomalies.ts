@@ -12,6 +12,7 @@ import {
 } from "./content-metrics.ts";
 import {
   analyzableContentsOf,
+  countOrNull,
   verifiedSnapshotsOf,
   type DatedContent,
   type DatedSnapshot,
@@ -85,12 +86,8 @@ function followersIn(
 function viewsOf(entries: readonly DatedContent[]): number[] {
   const views: number[] = [];
   for (const { content } of entries) {
-    if (
-      content.metrics?.views !== null &&
-      content.metrics?.views !== undefined
-    ) {
-      views.push(content.metrics.views);
-    }
+    const count = countOrNull(content.metrics?.views);
+    if (count !== null) views.push(count);
   }
   return views;
 }

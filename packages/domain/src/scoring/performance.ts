@@ -19,7 +19,7 @@ import {
   weightedEngagementOver,
 } from "./content-metrics.ts";
 import { dayLabelOf, dayNumberOf } from "./days.ts";
-import { verifiedSnapshotsOf } from "./evidence.ts";
+import { countOrNull, verifiedSnapshotsOf } from "./evidence.ts";
 import { interquartileRangeOf, medianOf } from "./statistics.ts";
 import {
   CONFIDENCE_LEVELS,
@@ -122,9 +122,7 @@ function itemsOf(
     if (day === null || day < fromDay || day > toDay) continue;
     if (content.metrics === null) continue;
     const exposure = exposureOf(account.network, content.metrics);
-    if (exposure === null || !Number.isFinite(exposure) || exposure < 0) {
-      continue;
-    }
+    if (exposure === null) continue;
     found.push({ id: content.id, day, exposure, metrics: content.metrics });
   }
   return found.sort(
@@ -200,11 +198,10 @@ function engagementOf(
   }
   const includesComments = keys.includes("comments");
   const commentRatios = includesComments
-    ? qualifying.flatMap((item) =>
-        item.metrics.comments === null
-          ? []
-          : [item.metrics.comments / item.exposure],
-      )
+    ? qualifying.flatMap((item) => {
+        const comments = countOrNull(item.metrics.comments);
+        return comments === null ? [] : [comments / item.exposure];
+      })
     : [];
   return { signature: keys.join("+"), includesComments, byId, commentRatios };
 }
@@ -569,6 +566,10 @@ export function computeFormatPerformance(
       (key) => (effective[key] ?? 0) * (raw[key] ?? 0),
     ),
   );
+  // Last gate: a score that is not a finite number is no score at all, never a value.
+  if (!Number.isFinite(score)) {
+    return insufficient(rounded, effective, used, signature);
+  }
   const rule = PERF.confidence;
   const available = PERFORMANCE_DIMENSIONS.filter(
     (key) => raw[key] !== null,
@@ -684,7 +685,11 @@ export function computeNetworkPerformance(
     formulaVersion: FORMULA_VERSION.performance,
     asOf,
   };
-  if (used.length === 0) {
+  const score = sum(
+    used.map((entry, index) => (shares[index] ?? 0) * entry.rawValue),
+  );
+  // Last gate as for a format: a network score that is not finite is `insufficient_data`.
+  if (used.length === 0 || !Number.isFinite(score)) {
     return {
       ...common,
       value: null,
@@ -694,9 +699,6 @@ export function computeNetworkPerformance(
       periodEnd: dayLabelOf(today - PERF.window.latencyDays),
     };
   }
-  const score = sum(
-    used.map((entry, index) => (shares[index] ?? 0) * entry.rawValue),
-  );
   const starts = used.map((entry) => entry.periodStart).sort();
   const ends = used.map((entry) => entry.periodEnd).sort();
   return {

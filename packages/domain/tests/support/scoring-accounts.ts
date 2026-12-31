@@ -208,3 +208,74 @@ export const thinCatalogue = (
     contents: [content("v1", -150, 20000), content("v2", -40, 21000)],
     ...overrides,
   });
+
+/** Counts a source may hand over that are no count at all (SAFT-1): each one is a missing figure. */
+export const UNREADABLE_COUNTS = [
+  Number.NaN,
+  Number.POSITIVE_INFINITY,
+  Number.NEGATIVE_INFINITY,
+  -1,
+] as const;
+
+/** The counts the engine reads: followers, views, one interaction, declared and official figures. */
+export const COUNT_FIELDS = [
+  "followers",
+  "views",
+  "likes",
+  "declared",
+  "official",
+] as const;
+export type CountField = (typeof COUNT_FIELDS)[number];
+
+/** Every field crossed with every unreadable count, for `it.each`. */
+export const UNREADABLE_CASES = COUNT_FIELDS.flatMap((field) =>
+  UNREADABLE_COUNTS.map((value) => [field, value] as const),
+);
+
+/**
+ * P1 with a recent declared/observed check, one count of `field` set to `value` (`null`: the figure
+ * is simply missing): the last statement, the content of day -17, or the followers of the check.
+ */
+export const withCount = (
+  field: CountField,
+  value: number | null,
+): ScoringAccount => {
+  const account = microTech({
+    checks: [
+      {
+        checkedAt: at(-10),
+        declared: {
+          followers: field === "declared" ? value : 18000,
+          averageComments: 90,
+        },
+        official: {
+          followers: field === "official" ? value : 18500,
+          averageComments: 92,
+        },
+      },
+    ],
+  });
+  if (field === "followers") {
+    return {
+      ...account,
+      snapshots: account.snapshots.map((entry, index, all) =>
+        index === all.length - 1 ? { ...entry, followers: value } : entry,
+      ),
+    };
+  }
+  if (field === "views" || field === "likes") {
+    return {
+      ...account,
+      contents: account.contents.map((entry) =>
+        entry.id === "h2-17" && entry.metrics !== null
+          ? { ...entry, metrics: { ...entry.metrics, [field]: value } }
+          : entry,
+      ),
+    };
+  }
+  return account;
+};
+
+/** A score is `null` or a whole number of [0, 100], never `NaN`. */
+export const isScoreValue = (value: number | null): boolean =>
+  value === null || (Number.isInteger(value) && value >= 0 && value <= 100);
