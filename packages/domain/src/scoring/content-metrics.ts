@@ -16,6 +16,10 @@ const INTERACTIONS = [
 ] as const;
 
 export const COMMENT_SIGNATURE = "comments";
+/** Signature of the cohorts of exposure and of activation: no interaction is involved. */
+export const EXPOSURE_SIGNATURE = "exposure";
+
+export type InteractionKey = (typeof INTERACTIONS)[number]["key"];
 
 export function exposureOf(
   network: ScoringNetwork,
@@ -66,4 +70,42 @@ export function commentRatioOf(
     return null;
   }
   return metrics.comments / exposure;
+}
+
+/** The interactions available on every one of the contents, in the fixed order of a signature. */
+export function commonInteractions(
+  list: readonly ContentMetrics[],
+): InteractionKey[] {
+  if (list.length === 0) return [];
+  return INTERACTIONS.filter(({ key }) =>
+    list.every((metrics) => metrics[key] !== null),
+  ).map(({ key }) => key);
+}
+
+/**
+ * `E_weighted` over a given set of interactions only (the ones every content of the format shares,
+ * so that a cohort of the same signature compares like with like), or `null` when the exposure is
+ * unknown or too small.
+ */
+export function weightedEngagementOver(
+  network: ScoringNetwork,
+  metrics: ContentMetrics,
+  keys: readonly InteractionKey[],
+): number | null {
+  const exposure = exposureOf(network, metrics);
+  if (
+    exposure === null ||
+    exposure < SCORING_WEIGHTS.performance.minExposure ||
+    keys.length === 0
+  ) {
+    return null;
+  }
+  let sum = 0;
+  for (const { key, alpha } of INTERACTIONS) {
+    if (!keys.includes(key)) continue;
+    const count = metrics[key];
+    if (count === null) return null;
+    sum += alpha * count;
+  }
+  return sum / exposure;
 }

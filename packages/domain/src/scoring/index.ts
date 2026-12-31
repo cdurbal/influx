@@ -5,6 +5,7 @@ export * from "./benchmarks.ts";
 export * from "./content-metrics.ts";
 export * from "./days.ts";
 export * from "./evidence.ts";
+export * from "./performance.ts";
 export * from "./statistics.ts";
 export * from "./trust.ts";
 export * from "./types.ts";

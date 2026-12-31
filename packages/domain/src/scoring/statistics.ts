@@ -21,3 +21,16 @@ export function quantileOf(
 export function medianOf(values: readonly number[]): number | null {
   return quantileOf(values, SCORING_WEIGHTS.statistics.medianProbability);
 }
+
+/** The inter-quartile range P75 - P25 of the values, or `null` without any value. */
+export function interquartileRangeOf(values: readonly number[]): number | null {
+  const lower = quantileOf(
+    values,
+    SCORING_WEIGHTS.statistics.lowerQuartileProbability,
+  );
+  const upper = quantileOf(
+    values,
+    SCORING_WEIGHTS.statistics.upperQuartileProbability,
+  );
+  return lower === null || upper === null ? null : upper - lower;
+}

@@ -28,6 +28,9 @@ export const SCORING_WEIGHTS = freezeDeep({
   statistics: {
     /** Linear personal quantiles: position h = (M - 1) p. */
     medianProbability: 0.5,
+    /** The inter-quartile range IQR = P75 - P25 of the personal distributions (05 §3.4). */
+    lowerQuartileProbability: 0.25,
+    upperQuartileProbability: 0.75,
   },
 
   /** `trust-v1.0` (05 §2.2, modele §2): six sub-indicators, 100 points. */
@@ -201,6 +204,8 @@ export const SCORING_WEIGHTS = freezeDeep({
       highMinContents: 10,
       highMaxStatementAgeDays: 14,
       lowMinStatementAgeDays: 31,
+      /** Past this age of the last verified statement the score is `stale` (modele §4). */
+      staleStatementAgeDays: 90,
       lowExtendedMaxContents: 7,
     },
     /** Format split inside a network: bounds of the share of one format (EC-SAF-6). */
