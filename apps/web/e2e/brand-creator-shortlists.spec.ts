@@ -254,7 +254,11 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
     await expect(
       line.getByRole("img", { name: enCreatorProfile.networks.primary.label }),
     ).toBeVisible();
-    await expect(line.locator("[data-figures-source]")).toHaveCount(0);
+    // Replaced assertion (jalons/sae line 07, modele §4 and §6, RG-CONF02): every listed line says the provenance
+    // of its figures as served, its icon and its date, before any introduction; never a handle nor an exact figure.
+    await expect(
+      line.locator("[data-figures-source] [data-provenance]"),
+    ).toBeVisible();
     await expect(profile.locator("[data-badge-notice]")).toHaveCount(0);
     const audience = profile.locator("[data-audience]");
     await expect(audience).toContainText(
@@ -298,7 +302,17 @@ test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals
     // does not exist): the add (S05 by the title, S38 in the box, one state), the request for a selection, and since
     // jalons/l4b line 05 « Request an introduction » of the block « Introduction » with the detail of its sentence;
     // « Read more » is the one other button. Nothing else: no button to a conversation or to a list yet
-    const profileButtons = profile.getByRole("button");
+    // Replaced assertion (jalons/sae line 07, modele §4): the mark of provenance of a declared line, or of one to
+    // refresh, is the trigger of its tip, one per line; the actions are counted without it.
+    const provenanceTip = new RegExp(
+      `^(${enCreatorProfile.preview.source.declared}|${enCreatorProfile.preview.source.official_api_stale}) · `,
+    );
+    await expect(
+      profile.locator("[data-figures-source]").getByRole("button"),
+    ).toHaveText([provenanceTip]);
+    const profileButtons = profile
+      .getByRole("button")
+      .filter({ hasNotText: provenanceTip });
     await expect(profileButtons).toHaveCount(4);
     await expect(profileButtons).toHaveText([
       copy.profile.readMore,

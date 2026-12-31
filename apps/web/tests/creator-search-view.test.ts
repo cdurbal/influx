@@ -15,6 +15,7 @@ import {
   CREATOR_SEARCH_REASON_PARAM_KEYS,
   CREATOR_SEARCH_VIGILANCE_CODES,
 } from "@influx/contracts/creator-search";
+import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
 import { describe, expect, it } from "vitest";
 import {
   cardOfProjection,
@@ -70,6 +71,10 @@ import {
   type SearchQuery,
   type SearchState,
 } from "@/components/creator-search/creator-search-view";
+import {
+  profileViewOf,
+  type OpenedProfile,
+} from "@/components/creator-search/shortlists-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import enCreatorSearch from "@/locales/en/creator-search.json";
 import enVerification from "@/locales/en/verification.json";
@@ -1286,5 +1291,198 @@ describe("the numbers of the foot of the results (D103, ux-recette-3 section 3)"
       response: resultsOf(1, 2, 5),
     });
     expect(screenOf(state, "k", 1)).toMatchObject({ page: 1, pageCount: 5 });
+  });
+});
+
+describe("SAE-T6: the provenance of each line on the profile a brand opens (RG-CONF02, RG-CONF11, D114, RG48)", () => {
+  const LINE = {
+    isPrimary: false,
+    audienceBand: "micro",
+    reachBand: null,
+    publicationFrequency: "weekly",
+    commentBand: "10_49",
+    engagementBand: null,
+    figuresMeasuredAt: "2026-11-02",
+    badges: [],
+    audience: null,
+  };
+  /** Four lines, one a source, served as the API serves them; the audience of the main line as given. */
+  function openedOf(
+    audience: {
+      mainCountry: string | null;
+      mainShareBand: string | null;
+      genderBand: string | null;
+      bands: { dimension: string; code: string; shareBand: string }[];
+    } | null = null,
+  ): OpenedProfile {
+    const response = creatorSearchProfileResponseSchema.parse({
+      state: "profile",
+      creator: {
+        ...CARD.creator,
+        // D110 (D5): the main line's audience is the creator's, value for value
+        mainAudienceCountry: audience?.mainCountry ?? null,
+        mainAudienceShareBand: audience?.mainShareBand ?? null,
+        audienceGenderBand: audience?.genderBand ?? null,
+        audienceBands: audience?.bands ?? [],
+        networks: [
+          {
+            ...LINE,
+            networkCode: "youtube",
+            isPrimary: true,
+            figuresSource: "official_api",
+            audience,
+          },
+          {
+            ...LINE,
+            networkCode: "instagram",
+            figuresSource: "official_api_stale",
+          },
+          {
+            ...LINE,
+            networkCode: "tiktok",
+            figuresSource: "agent_observed",
+          },
+          {
+            ...LINE,
+            networkCode: "facebook",
+            figuresSource: "declared",
+            figuresMeasuredAt: null,
+          },
+        ],
+      },
+      residenceRegion: null,
+      reasons: CARD.reasons,
+      vigilance: CARD.vigilance,
+    });
+    if (response.state !== "profile") {
+      throw new Error("a profile was built");
+    }
+    return response;
+  }
+
+  it("dates each line by its served source, the one to refresh read as such, a tip on a declared line and on a stale one", () => {
+    const lines = profileViewOf(openedOf(), FR).networks;
+    expect(
+      lines.map(({ code, provenance, source, provenanceTip }) => ({
+        code,
+        provenance,
+        source,
+        provenanceTip,
+      })),
+    ).toEqual([
+      {
+        code: "youtube",
+        provenance: "official_api",
+        source:
+          "Synchronisés via l'API officielle · chiffres au date:2026-11-02",
+        provenanceTip: undefined,
+      },
+      {
+        code: "instagram",
+        provenance: "official_api_stale",
+        source: "Synchronisation à actualiser · chiffres au date:2026-11-02",
+        provenanceTip: [frCreatorSearch.profile.provenance.official_api_stale],
+      },
+      {
+        code: "tiktok",
+        provenance: "agent_observed",
+        source: "Constatés par INFLUXX · chiffres au date:2026-11-02",
+        provenanceTip: undefined,
+      },
+      {
+        code: "facebook",
+        provenance: "declared",
+        source: "Déclarés par le créateur · chiffres non datés",
+        provenanceTip: [frCreatorSearch.profile.provenance.declared],
+      },
+    ]);
+    // a brand's page never reveals: no slot of the creator's preview is written (S-3)
+    expect(lines.every((line) => line.revealed === undefined)).toBe(true);
+  });
+
+  it("says the same in English, from the keys of line 03 alone, on the card and on the profile (EC-SAE-2)", () => {
+    const lines = profileViewOf(openedOf(), EN).networks;
+    expect(lines[1]?.source).toBe(
+      `${enCreatorProfile.preview.source.official_api_stale} · figures as of date:2026-11-02`,
+    );
+    expect(lines[1]?.provenanceTip).toEqual([
+      enCreatorSearch.profile.provenance.official_api_stale,
+    ]);
+    expect(lines[0]?.source).toContain(
+      enCreatorProfile.preview.source.official_api,
+    );
+    const card: CreatorSearchCard = {
+      ...CARD,
+      creator: {
+        ...CARD.creator,
+        networks: [
+          {
+            networkCode: "youtube",
+            isPrimary: true,
+            audienceBand: "micro",
+            reachBand: null,
+            publicationFrequency: null,
+            commentBand: null,
+            engagementBand: null,
+            figuresSource: "official_api_stale",
+            figuresMeasuredAt: "2026-11-02",
+            badges: [],
+          },
+        ],
+      },
+    };
+    expect(searchCardViewOf(card, FR).network?.figures).toBe(
+      "Synchronisation à actualiser · chiffres au date:2026-11-02",
+    );
+    expect(searchCardViewOf(card, EN).network?.figures).toBe(
+      `${enCreatorProfile.preview.source.official_api_stale} · figures as of date:2026-11-02`,
+    );
+  });
+
+  it("RG-CONF11: a dimension not shared is drawn as one never filled in, with no word nor field that tells a refusal", () => {
+    const shared = {
+      mainCountry: "FR",
+      mainShareBand: "50_80",
+      genderBand: "female_majority",
+      bands: [
+        { dimension: "country", code: "BE", shareBand: "10_25" },
+        { dimension: "age", code: "25_34", shareBand: "25_50" },
+      ],
+    };
+    // the country withheld by the creator: the API serves it as absent, exactly as a country never typed
+    const withheld = {
+      ...shared,
+      mainCountry: null,
+      mainShareBand: null,
+      bands: shared.bands.filter((band) => band.dimension !== "country"),
+    };
+    const full = profileViewOf(openedOf(shared), FR).audiences[0];
+    const without = profileViewOf(openedOf(withheld), FR).audiences[0];
+    expect(full?.countries.length).toBeGreaterThan(0);
+    expect(without?.countries).toEqual([]);
+    expect(without?.mainCountry).toBeNull();
+    expect(without?.ages).toEqual(full?.ages);
+    expect(without?.gender).toBe(full?.gender);
+    expect(Object.keys(without ?? {}).sort()).toEqual(
+      Object.keys(full ?? {}).sort(),
+    );
+    // no word of a refusal more than on a profile with no audience at all, in either language
+    const telling = /priv|refus|partag|shar|masqu|hidden|consent/gi;
+    for (const labels of [FR, EN]) {
+      const said = JSON.stringify(profileViewOf(openedOf(withheld), labels));
+      const bare = JSON.stringify(profileViewOf(openedOf(), labels));
+      expect(said.match(telling) ?? []).toEqual(bare.match(telling) ?? []);
+    }
+  });
+
+  it("D114, RG48: no handle, no address, no exact figure on a line fed by the official API", () => {
+    const opened = openedOf();
+    const said = JSON.stringify(profileViewOf(opened, EN));
+    expect(said).not.toMatch(/https?:|@\w|youtube\.com/i);
+    for (const line of profileViewOf(opened, FR).networks) {
+      expect(line.figures.every((figure) => !/\d{4,}/.test(figure.value))).toBe(
+        true,
+      );
+    }
   });
 });

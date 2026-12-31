@@ -542,10 +542,15 @@ export type ProfileNetwork = {
    */
   source: string;
   /**
-   * The provenance of those figures as the API served it (RG-CONF02), drawn with its icon beside `source`: written by
-   * the creator's own preview today; the brand's page takes it in SAE-07.
+   * The provenance of those figures as the API served it (RG-CONF02, SAE modele §4 and §6), drawn with its icon beside
+   * `source` on every listed line, the brand's page and the creator's preview alike (one view, E15.1-CA07).
    */
   provenance?: CreatorPublicFiguresSource;
+  /**
+   * The tip of a declared line and of one to refresh (RUH R1, SAE modele §4): what the brand reads of the date shown;
+   * absent on the two other sources.
+   */
+  provenanceTip?: string[];
   /**
    * What an introduction reveals of the line (E15.1-S17, S18), written by the creator's own preview alone and never by
    * `profileViewOf` (jalons/ruh S-3): the handle and the address typed as text, whether the figures are the exact ones,
@@ -1223,6 +1228,21 @@ export function profileGalleryOf(
   });
 }
 
+/** The sources whose mark carries a tip on the brand's page (RUH R1, SAE modele §4). */
+const PROVENANCE_TIPPED: ReadonlySet<CreatorPublicFiguresSource> = new Set([
+  "declared",
+  "official_api_stale",
+]);
+
+function provenanceTipOf(
+  source: CreatorPublicFiguresSource,
+  labels: SearchLabels,
+): { provenanceTip?: string[] } {
+  return PROVENANCE_TIPPED.has(source)
+    ? { provenanceTip: [labels.text(`profile.provenance.${source}`)] }
+    : {};
+}
+
 export function profileViewOf(
   profile: OpenedProfile,
   labels: SearchLabels,
@@ -1268,6 +1288,9 @@ export function profileViewOf(
       source:
         drawn.networks.find((line) => line.code === network.networkCode)
           ?.figures ?? "",
+      // the source and its date as served (figuresSource, figuresMeasuredAt), never derived here (RG-CONF02, D114)
+      provenance: network.figuresSource,
+      ...provenanceTipOf(network.figuresSource, labels),
     };
   });
   return {

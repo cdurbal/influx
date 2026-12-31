@@ -547,7 +547,8 @@ function NetworksSection({
               ) : (
                 <KeyFigures variant="network" items={network.figures} />
               )}
-              {network.revealed === undefined ? null : (
+              {network.revealed === undefined &&
+              network.provenance === undefined ? null : (
                 <p data-figures-source="" className={PROFILE_NOTE_CLASSES}>
                   {network.provenance === undefined ? (
                     network.source
@@ -555,6 +556,9 @@ function NetworksSection({
                     <ProvenanceMark
                       source={network.provenance}
                       text={network.source}
+                      {...(network.provenanceTip === undefined
+                        ? {}
+                        : { tip: network.provenanceTip })}
                     />
                   )}
                 </p>

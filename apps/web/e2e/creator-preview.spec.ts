@@ -229,7 +229,11 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(
     line.getByText(fr.reference.audience_band_short.micro),
   ).toBeVisible();
-  await expect(line.locator("[data-figures-source]")).toHaveCount(0);
+  // Replaced assertion (jalons/sae line 07, modele §4 and §6, RG-CONF02): the tab « avant » is the brand's page, whose
+  // every listed line now says the provenance of its figures, its icon and its date.
+  await expect(
+    line.locator("[data-figures-source] [data-provenance]"),
+  ).toBeVisible();
   // jalons/ruh R1 (recette constat 5): « Compte vérifié », two words, its date in a tooltip; the network's logo.
   await expect(line.locator("[data-badge=account_verified]")).toContainText(
     frCreatorSearch.filters.badge.account_verified,
