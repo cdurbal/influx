@@ -287,6 +287,18 @@ describe("SAF-T5 the Performance Score of a format (05 §3, D121)", () => {
     expect(perf(withContents(mixed)).dimensions.d2).not.toBeNull();
   });
 
+  it("exposure bound: five contents at 99 leave D2 missing, at 100 D2 is computed", () => {
+    const five = REGULAR.slice(0, 5);
+    const { minExposure } = SCORING_WEIGHTS.performance;
+    expect(minExposure).toBe(100);
+    expect(
+      perf(withContents(flat(five, minExposure - 1))).dimensions.d2,
+    ).toBeNull();
+    expect(
+      perf(withContents(flat(five, minExposure))).dimensions.d2,
+    ).not.toBeNull();
+  });
+
   it("gives V1 the whole of D1 when the audience is hidden, one notch of confidence lower", () => {
     const views = flat(REGULAR, 14200);
     const visible = perf(withContents(views));

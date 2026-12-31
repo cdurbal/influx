@@ -306,6 +306,28 @@ describe("SAF-T3 the statistical signals of T6 (05 §2.2, CA-SC03, D34)", () => 
     expect(codes(withSnapshots([-96, 10000], [-91, 20000]))).toEqual([]);
   });
 
+  it("T6 cold bounds: 29 days of history or 4 contents give 7, 30 days and 5 contents give 10", () => {
+    const base = microTech();
+    const history = (days: number) =>
+      scoreIntegrity(
+        { ...base, snapshots: [snapshot(-days, 10000), snapshot(-2, 10400)] },
+        AS_OF,
+      );
+    const catalogue = (count: number) =>
+      scoreIntegrity(
+        { ...base, contents: base.contents.slice(0, count) },
+        AS_OF,
+      );
+    expect(history(29)).toMatchObject({ points: 7, cold: true });
+    expect(history(30)).toMatchObject({ points: 10, cold: false, signals: [] });
+    expect(catalogue(4)).toMatchObject({ points: 7, cold: true });
+    expect(catalogue(5)).toMatchObject({
+      points: 10,
+      cold: false,
+      signals: [],
+    });
+  });
+
   it("keeps a cold history at the neutral 7: signals are listed, flagged, and deduct nothing", () => {
     const cold = baseAccount({
       snapshots: [snapshot(-20, 15000), snapshot(-14, 23000)],

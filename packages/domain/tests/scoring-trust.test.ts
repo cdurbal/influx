@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeTrustScore,
+  SCORING_WEIGHTS,
   type ScoringAccount,
   type ScoringCohorts,
 } from "../src/scoring/index.ts";
@@ -340,6 +341,18 @@ describe("SAF-T2 the Trust Score (05 §2, D120, CA-SC01, CA-SC03)", () => {
     expect(depth(-100, -80, -60, -40, -20)).toBe(10);
     expect(depth(-100, -95, -90, -85, -2)).toBe(6);
     expect(depth()).toBe(0);
+  });
+
+  it("T5 bounds: the first statement at 29 days gives 3 and at 30 days 6, at 89 days 6 and at 90 days 10", () => {
+    const depth = (...offsets: number[]) =>
+      trust(withDays(microTech(), ...offsets)).components.t5;
+    const { deep, established, initial } = SCORING_WEIGHTS.trust.t5;
+    expect(established.minHistoryDays).toBe(30);
+    expect(deep.minHistoryDays).toBe(90);
+    expect(depth(-29, -22)).toBe(initial);
+    expect(depth(-30, -23)).toBe(established.points);
+    expect(depth(-89, -75, -61, -47)).toBe(established.points);
+    expect(depth(-90, -76, -62, -48)).toBe(deep.points);
   });
 
   it("T6: a history under 30 days or under 5 contents scores the neutral 7, never 0 nor 10", () => {
