@@ -1,7 +1,7 @@
 # Exécution du jalon SAF
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | arbitrage | opus | high | expert-matching | à faire | Formules ouvertes de 05 tranchées, corpus recalculé à la main ; barème D120 et poids D121 inchangés (opus : calcul) |
+| 01 | 01.md | arbitrage | opus | high | expert-matching | fait | Formules ouvertes de 05 tranchées (R3, T4, D4, formats, T6); barème D120 et poids D121 inchangés; corpus P1-P5 recalculé à la main |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | weights.ts seul porteur des constantes (RG-SC06) ; Trust T1-T6, cas froid 7/10, « Non vérifié » = null |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | Repli exact, transversal, priors (N_min = 30) ; interpolation monotone bornée [0, 100] |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Donnée manquante ≠ 0 : redistribution ou insufficient_data ; VOD et Shorts jamais comparés |
