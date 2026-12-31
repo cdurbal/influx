@@ -67,6 +67,7 @@
 | `audience.sharing.state.on` | Partagé avec les marques | Shared with brands |
 | `audience.sharing.state.off` | Privé : non affiché aux marques | Private: not shown to brands |
 | `audience.sharing.state.pending` | Activé : en attente de données disponibles sur ce réseau | On: waiting for data available on this network |
+| `audience.sharing.announce` | {label} : {state} | {label}: {state} |
 | `audience.sharing.reason.notOffered` | Ce réseau ne fournit pas cette donnée pour l'instant. | This network does not provide this data for now. |
 | `audience.sharing.reason.permission` | L'autorisation « statistiques d'audience » manque : reconnectez YouTube. | The “audience statistics” permission is missing: reconnect YouTube. |
 | `audience.sharing.f6` | Sans partage du pays de votre compte principal, votre profil n'apparaît pas quand une marque filtre par pays d'audience ; il reste trouvable par vos thématiques, réseaux, abonnés et langues. | Without sharing your main account's country, your profile does not appear when a brand filters by audience country; it stays findable by your topics, networks, followers and languages. |

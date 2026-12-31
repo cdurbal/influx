@@ -113,11 +113,14 @@ export function AudienceSharingConsentPanel({
     if (saved !== null) {
       // the label of the dimension and the word of its state, as the server now holds it
       announce(
-        `${labelOf(t, word)} : ${t(
-          saved.isSharedWithBrands
-            ? "audience.sharing.state.on"
-            : "audience.sharing.state.off",
-        )}`,
+        t("audience.sharing.announce", {
+          label: labelOf(t, word),
+          state: t(
+            saved.isSharedWithBrands
+              ? "audience.sharing.state.on"
+              : "audience.sharing.state.off",
+          ),
+        }),
       );
     }
   };

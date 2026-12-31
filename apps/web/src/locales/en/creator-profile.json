@@ -521,6 +521,7 @@
         "off": "Private: not shown to brands",
         "pending": "On: waiting for data available on this network"
       },
+      "announce": "{label}: {state}",
       "reason": {
         "notOffered": "This network does not provide this data for now.",
         "permission": "The “audience statistics” permission is missing: reconnect YouTube."

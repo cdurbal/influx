@@ -12,6 +12,6 @@
 | 09 | 09.md | commit | sonnet | high | testeur | fait | T7 +8 cas vues ; SAE-E2 3 cas axe FR/EN verts, 12,2 s, plafond relevé à 13 s (fondateur) |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | SAE-E3 2 cas, 9,1 s; ownBadge.evidenceSource élargi (oauth_official, official_api); CA-CONF01 à 04 vérifiés côté marque |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 6 constats SAEU : 1 jalon (fix-1), 2 avant production, 3 plus tard ; aucun bloquant |
+| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | SAEU-1: announce localized via audience.sharing.announce |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
-| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | à faire | SAEU-1 : annonce de l'interrupteur localisée (`audience.sharing.announce`) |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-2 |

@@ -521,6 +521,7 @@
         "off": "Privé : non affiché aux marques",
         "pending": "Activé : en attente de données disponibles sur ce réseau"
       },
+      "announce": "{label} : {state}",
       "reason": {
         "notOffered": "Ce réseau ne fournit pas cette donnée pour l'instant.",
         "permission": "L'autorisation « statistiques d'audience » manque : reconnectez YouTube."
