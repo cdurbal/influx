@@ -4,9 +4,13 @@
 // (e2e/backoffice.spec.ts). Everything runs on the loopback, against the local Supabase stack: the
 // Brevo double receives the codes (16 RG148), no worker runs (the queue stays as the journeys
 // leave it), no external service is ever called.
-// Four servers, started here and stopped at the end, never reused: a server already on one of
+// Six servers, started here and stopped at the end, never reused: a server already on one of
 // these ports is an error, not a shortcut (its configuration would not be this one).
 // - The Brevo double, whose `GET /messages` is the members' inbox.
+// - The social API double (SAE-08; Google OAuth, YouTube Data and Analytics, loopback only), towards
+//   which apps/api talks as `live` YouTube (YOUTUBE_API_BASE_URL, development only). Still no worker
+//   process: a test calls one sync turn itself (e2e/support/social.ts).
+// - The S3 double of the images.
 // - apps/api, from its sources, as `development` (02 §12.4, D70) in `redirect` mode towards the
 //   double: only the addresses of e2e/support/mailboxes.ts receive a code (verrou 3). No env file
 //   is ever loaded (16 RG148). The local stack's secret key is
@@ -16,6 +20,10 @@
 // The secrets below are fake values for this run only, like those of apps/api/tests/helpers.ts.
 import { defineConfig, devices } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import {
+  SOCIAL_API_DOUBLE_DEFAULT_CLIENT_ID,
+  SOCIAL_API_DOUBLE_DEFAULT_CLIENT_SECRET,
+} from "@influx/test-kit/social-api-double";
 import { E2E_RUN_VARIABLE, mailboxAddresses } from "./e2e/support/mailboxes";
 import {
   API_ORIGIN,
@@ -28,6 +36,9 @@ import {
   S3_DOUBLE_ORIGIN,
   S3_DOUBLE_PORT,
   S3_DOUBLE_SECRET_ACCESS_KEY,
+  SOCIAL_DOUBLE_ORIGIN,
+  SOCIAL_E2E_KEYRING,
+  SOCIAL_DOUBLE_PORT,
   WEB_ORIGIN,
   WEB_PORT,
 } from "./e2e/support/servers";
@@ -157,6 +168,13 @@ export default defineConfig({
           timeout: SERVER_TIMEOUT_MS,
         },
         {
+          command: "node ../../packages/test-kit/scripts/social-api-double.ts",
+          url: `${SOCIAL_DOUBLE_ORIGIN}/_double/state`,
+          env: { SOCIAL_API_DOUBLE_PORT: String(SOCIAL_DOUBLE_PORT) },
+          reuseExistingServer: false,
+          timeout: SERVER_TIMEOUT_MS,
+        },
+        {
           command: "node e2e/start-api.ts",
           url: `${API_ORIGIN}/health`,
           env: {
@@ -179,6 +197,12 @@ export default defineConfig({
             R2_ACCESS_KEY_ID: S3_DOUBLE_ACCESS_KEY_ID,
             R2_SECRET_ACCESS_KEY: S3_DOUBLE_SECRET_ACCESS_KEY,
             R2_BUCKET_PREFIX: "e2e-",
+            SOCIAL_YOUTUBE_MODE: "live",
+            SOCIAL_TOKEN_ENCRYPTION_KEYS: SOCIAL_E2E_KEYRING,
+            YOUTUBE_OAUTH_CLIENT_ID: SOCIAL_API_DOUBLE_DEFAULT_CLIENT_ID,
+            YOUTUBE_OAUTH_CLIENT_SECRET:
+              SOCIAL_API_DOUBLE_DEFAULT_CLIENT_SECRET,
+            YOUTUBE_API_BASE_URL: SOCIAL_DOUBLE_ORIGIN,
           },
           reuseExistingServer: false,
           timeout: SERVER_TIMEOUT_MS,

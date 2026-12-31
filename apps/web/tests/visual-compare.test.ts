@@ -1403,7 +1403,7 @@ describe("the `visual` project exists only under E2E_VISUAL (modele-archi.md §5
     expect((app.projects ?? []).map((project) => project.name)).toEqual([
       "visual",
     ]);
-    expect([app.webServer].flat()).toHaveLength(5);
+    expect([app.webServer].flat()).toHaveLength(6);
     const match = app.projects?.[0]?.testMatch as RegExp;
     expect(match.test("e2e/visual/app.spec.ts")).toBe(true);
     expect(match.test("e2e/visual/survey.spec.ts")).toBe(false);
