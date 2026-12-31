@@ -4,7 +4,7 @@
 | 01 | 01.md | fondateur | — | — | fondateur | fait | SAFS-2 : option A (fondateur, 2026-12-31) : signal T6 ouvert sans effet sur note ni codes A/I avant reviewed_actioned |
 | 02 | 02.md | arbitrage | opus | xhigh | architecte | fait | Priors yt-v1-05s4 : 3 cellules de 05 §4 (macro pour P2), une version active ; aucune constante de weights.ts en SQL ; scores A par open_creator_profile seul |
 | 03 | 03.md | commit | opus | high | expert-database | fait | 5 score tables FORCE RLS, zero advertiser right; E-8 doors definer search_path='' worker-only; RG-SC03 triggers idempotent; 12 priors yt-v1-05s4 |
-| 04 | 04.md | commit | opus | xhigh | expert-database | à faire | 0461 I-4 : colonnes A bornées, open_creator_profile seul, creator_layer_a et carte intactes |
+| 04 | 04.md | commit | opus | xhigh | expert-database | fait | current trust (never provisional) + performance projected to layer A by persist_scores only; served by opened profile alone, card/list intact |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | E-8 : mapping explicite (absent = null), dédoublonnage, calcul du domaine seul |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | benchmark_refresh hebdomadaire, Trust >= 50, N_min du domaine |
 | 07 | 07.md | commit | opus | high | expert-database | à faire | 0462 I-4 : export avec scores sans anomaly_signals, effacement complet |

@@ -688,11 +688,13 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
     });
     expect(outcome.reachable).toEqual([]);
     expect(outcome.door?.names).toBe(true);
-    // D110 (0351): the door of the opened profile reads the audience of each line (bands, never layer I)
+    // D110 (0351): the door of the opened profile reads the audience of each line (bands, never layer I);
+    // SAG-04 (0461): and the layer A scores, from the storefront's columns (never layer I)
     expect(outcome.named).toEqual([
       "creator_formats",
       "creator_layer_a",
       "creator_line_audiences",
+      "creator_open_scores",
       "creator_public_audience",
       "creator_public_networks",
       "creator_public_profiles",
@@ -773,6 +775,16 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
         "availability_band",
         "bio",
         "collaboration_experience_band",
+        // 0461 (SAG-04, D122): the composite of the account, served by the opened profile alone
+        "composite_as_of",
+        "composite_codes",
+        "composite_confidence",
+        "composite_disparity",
+        "composite_formula_version",
+        "composite_period_end",
+        "composite_period_start",
+        "composite_status",
+        "composite_value",
         "delivery_lead_band",
         "headline",
         "is_searchable",

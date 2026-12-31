@@ -377,8 +377,29 @@ describe("L2E-D19: the public bands are derived from the observed figures of the
                   and ((a.attname = 'main_audience_country'
                         and format_type(a.atttypid, a.atttypmod) = 'character(2)')
                        or (a.attname = 'audience_bands'
-                           and format_type(a.atttypid, a.atttypmod) = 'jsonb')))`;
+                           and format_type(a.atttypid, a.atttypmod) = 'jsonb')))
+         -- SAG-04 (0461; D114, D117, sag/modele.md §4): the Trust and Performance SCORES of a line, an
+         -- index 0 to 100 bounded by CHECK (never a figure of the line), their codes from a closed list
+         -- (CHECK) and the days of their period
+         and not (c.relname = 'creator_public_networks'
+                  and ((a.attname in ('trust_value', 'performance_value')
+                        and format_type(a.atttypid, a.atttypmod) = 'smallint')
+                       or (a.attname in ('trust_codes', 'performance_codes')
+                           and format_type(a.atttypid, a.atttypmod) = 'text[]')
+                       or (a.attname in ('trust_period_start', 'trust_period_end',
+                                         'performance_period_start', 'performance_period_end',
+                                         'scores_as_of')
+                           and format_type(a.atttypid, a.atttypmod) = 'date')))`;
     expect(columns).toEqual([]);
+    // SAG-04 (0461): the two scores bounded 0 to 100, their codes closed, by their CHECKs
+    const [bounded] = await migration<{ count: number }[]>`
+      select count(*)::int as count from pg_catalog.pg_constraint k
+       where k.conrelid = 'profiles.creator_public_networks'::regclass and k.contype = 'c'
+         and k.conname in ('creator_public_networks_trust_value',
+                           'creator_public_networks_performance_value',
+                           'creator_public_networks_trust_codes_closed',
+                           'creator_public_networks_performance_codes_closed')`;
+    expect(bounded?.count).toBe(4);
     // D110 (0350): no number at any depth of the bands of a line, whatever line of the base
     const [numbers] = await migration<{ count: number }[]>`
       select count(*)::int as count from profiles.creator_public_networks

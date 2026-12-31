@@ -565,11 +565,13 @@ describe("L3F-T3 the doors, their helpers and the openings in the catalogue (03 
       },
       {
         name: "search.open_creator_profile(text)",
-        // D110 (0351): the audience of each line, from the read of the four derived columns (bands)
+        // D110 (0351): the audience of each line, from the read of the four derived columns (bands);
+        // SAG-04 (0461): the layer A scores, from their one read of the storefront's columns
         profiles: [
           "advertiser_profiles",
           "creator_layer_a",
           "creator_line_audiences",
+          "creator_open_scores",
           "creator_public_profiles",
         ],
         layer_i: false,
@@ -951,10 +953,12 @@ describe("L3F-T3 the profile served (10 RG15, RG47, RG48, RG50; CA6, CA14, CA15)
       };
     });
     expect(outcome.card).toBeDefined();
+    // SAG-04 (0461): the layer A scores beside the card, never in it (social-scoring.test.ts)
     expect(Object.keys(outcome.answer).sort()).toEqual([
       "creator",
       "reasons",
       "residenceRegion",
+      "scores",
       "state",
       "vigilance",
     ]);

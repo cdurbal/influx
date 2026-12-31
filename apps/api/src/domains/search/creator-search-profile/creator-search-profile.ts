@@ -51,6 +51,9 @@ const doorAnswerSchema = z.discriminatedUnion("state", [
     residenceRegion: z.string().nullable(),
     reasons: z.array(creatorSearchReasonSchema).min(2).max(4),
     vigilance: creatorSearchVigilanceSchema.nullable(),
+    // 0461 (SAG-04): the layer A scores beside the card, admitted here and not served yet; the route
+    // maps them with layerAScoreSchema at SAG line 08
+    scores: z.unknown(),
   }),
 ]);
 

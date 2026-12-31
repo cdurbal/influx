@@ -10097,6 +10097,54 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_social_definer|function|${fn}|EXECUTE`,
     `influx_worker|function|${fn}|EXECUTE`,
   ]),
+  // 0461 (SAG-04, sag/modele.md §4): the current Trust and Performance scores of layer A. The owner of
+  // the opened profile's door reads the 15 line columns and the 9 composite columns (influx_creator,
+  // agent and admin by their table SELECT of 0216 and 0218); influx_identity_definer writes the
+  // composite (its table rights of 0218 cover the line columns) and owns the two writers, executed by
+  // influx_social_definer (social.persist_scores) alone; profiles.creator_open_scores() is SECURITY
+  // INVOKER, owned by the migration role. ZERO right for influx_advertiser
+  ...[
+    "trust_value",
+    "trust_status",
+    "trust_confidence",
+    "trust_codes",
+    "trust_formula_version",
+    "trust_period_start",
+    "trust_period_end",
+    "performance_value",
+    "performance_status",
+    "performance_confidence",
+    "performance_codes",
+    "performance_formula_version",
+    "performance_period_start",
+    "performance_period_end",
+    "scores_as_of",
+  ].map(
+    (column) =>
+      `influx_creator_search_definer|column|profiles.creator_public_networks.${column}|SELECT`,
+  ),
+  ...[
+    "composite_value",
+    "composite_status",
+    "composite_confidence",
+    "composite_codes",
+    "composite_formula_version",
+    "composite_period_start",
+    "composite_period_end",
+    "composite_as_of",
+    "composite_disparity",
+  ].flatMap((column) => [
+    `influx_creator_search_definer|column|profiles.creator_public_profiles.${column}|SELECT`,
+    `influx_identity_definer|column|profiles.creator_public_profiles.${column}|UPDATE`,
+  ]),
+  ...[
+    "profiles.apply_line_scores(uuid,jsonb,jsonb)",
+    "profiles.apply_account_composite(uuid,jsonb)",
+  ].flatMap((fn) => [
+    `influx_identity_definer|function|${fn}|EXECUTE`,
+    `influx_social_definer|function|${fn}|EXECUTE`,
+  ]),
+  "influx_creator_search_definer|function|profiles.creator_open_scores(uuid)|EXECUTE",
   // 0418 (L4B line 01, l4b/modele.md §1 to §3): the member reads its own counters; the creator writes
   // its draft through two functions; influx_intro_owner holds P5, reads the caller's storefront state
   // and writes the session creator's drafts; influx_maintenance_definer purges the drafts for the
@@ -12023,6 +12071,10 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "social.enqueue_scores_after_connection()": "influx_social_definer",
   "social.enqueue_scores_after_review()": "influx_social_definer",
   "social.enqueue_scores_after_publication()": "influx_social_definer",
+  // 0461 (SAG-04): the two writers of layer A, executed by social.persist_scores alone;
+  // profiles.creator_open_scores() is SECURITY INVOKER, owned by the migration role
+  "profiles.apply_line_scores(uuid,jsonb,jsonb)": "influx_identity_definer",
+  "profiles.apply_account_composite(uuid,jsonb)": "influx_identity_definer",
   // 0426 (L4D line 01): the invitation and the one door of an acceptance
   "matching.read_invitation(uuid)": "influx_intro_owner",
   "matching.accept_introduction(uuid,boolean,uuid)": "influx_intro_owner",

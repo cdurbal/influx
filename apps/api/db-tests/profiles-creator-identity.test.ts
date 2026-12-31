@@ -176,6 +176,8 @@ const INVITATION_DOOR = "matching.read_invitation(uuid)";
 
 /** D110 (0350): the read of the audience in share bands of the served lines, the profile door's alone. */
 const PROFILE_LINE_AUDIENCES = "profiles.creator_line_audiences(uuid)";
+/** SAG-04 (0461): the read of the layer A scores of a storefront, the profile door's alone. */
+const PROFILE_OPEN_SCORES = "profiles.creator_open_scores(uuid)";
 
 /** The relations of layer A the engine of the search reaches, and the refused sectors (E6). */
 const ENGINE_RELATIONS = [
@@ -218,6 +220,7 @@ const CARD_RELATIONS = [
  * status) and the refused sectors (a predicate of the campaign feed), layer A alone. From 0419
  * (L4B-02): the member's cards and the brand's pair state reach the storefront alone, layer A. From
  * 0426 (L4D-01): the invitation reaches the storefront alone (the alias and the public line), layer A.
+ * From 0461 (SAG-04): the door of the profile also reaches profiles.creator_open_scores, layer A alone.
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -231,6 +234,9 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   // D110 (0351, B3): the door of the profile alone reads the audience in share bands of the lines its card
   // serves, through profiles.creator_line_audiences (layer A: creator_layer_a() joined to the public lines)
   { object: CREATOR_PROFILE_DOOR, relation: PROFILE_LINE_AUDIENCES },
+  // SAG-04 (0461; D114, D117): the door of the profile alone reads the layer A scores of the storefront,
+  // through profiles.creator_open_scores (layer A: the score columns of the public lines and storefront)
+  { object: CREATOR_PROFILE_DOOR, relation: PROFILE_OPEN_SCORES },
   ...ENGINE_RELATIONS.map((relation) => ({
     object: CREATOR_VISUAL_DOOR,
     relation,

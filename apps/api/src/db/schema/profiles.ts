@@ -6,6 +6,7 @@
 import {
   boolean,
   char,
+  date,
   pgSchema,
   primaryKey,
   smallint,
@@ -48,6 +49,17 @@ export const creatorPublicProfiles = profiles.table("creator_public_profiles", {
   acceptsNonMonetary: boolean("accepts_non_monetary").notNull().default(false),
   availabilityBand: text("availability_band"),
   availabilityDeclaredAt: timestamptz("availability_declared_at"),
+  // 0461 (SAG-04): the current composite Performance Score of the account, all null or all set,
+  // written by profiles.apply_account_composite only (social.persist_scores)
+  compositeValue: smallint("composite_value"),
+  compositeStatus: text("composite_status"),
+  compositeConfidence: text("composite_confidence"),
+  compositeCodes: text("composite_codes").array(),
+  compositeFormulaVersion: text("composite_formula_version"),
+  compositePeriodStart: date("composite_period_start"),
+  compositePeriodEnd: date("composite_period_end"),
+  compositeAsOf: date("composite_as_of"),
+  compositeDisparity: boolean("composite_disparity"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });

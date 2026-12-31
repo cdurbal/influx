@@ -276,6 +276,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // 319.8 s, shard 2 422.5 s before). These three files went from shard 2 to shard 1 (42.4 s), with the
     // new file (introduction-cycle-script, 2.3 s: a real process, rolled-back transactions, 4 cases).
     "db-tests/introduction-cycle-script.test.ts",
+    // SAG-04: a new file (rolled-back transactions, 8 cases, about 1 s locally), in shard 1, enriched by
+    // line 10 of SAG
+    "db-tests/social-scoring.test.ts",
     "db-tests/profiles-portfolio-privacy.test.ts",
     "db-tests/t4-roles.test.ts",
     "db-tests/tm1-brevo-connector.test.ts",
