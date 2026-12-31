@@ -35,3 +35,24 @@
 - **`SAEU-5`** (phrase sans identifiant technique) : écran, hors SAF ; reporté à `SAH`.
 
 ## Revue
+Revue groupée (2026-12-31, plage `3225b66c..b8dfb67f`) :
+- **`testeur`** : 0 bloquant, 2 jalon (`fix-1`, `fix-2`), 1 avant production, 2 plus tard ; planchers `SAF-T1` à `SAF-T11` atteints, aucun `skip`. CI `main` non vérifiable : aucun push avant la clôture (run vert du push de clôture cité en preuve).
+- **`expert-cybersecurite`** : 0 bloquant, 1 jalon (même défaut que `SAFT-1`), 3 avant production, 5 plus tard ; aucun commit I-4 (ni migration, ni politique, ni `GRANT`, ni `config.toml`).
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAFT-1` = `SAFS-1` | jalon | Entrée non finie ou négative (`NaN`, `±Infinity`, négatif) en abonnés, vues, interactions, chiffres déclarés ou officiels : `performance.ts` l. 222, 235, 396-399, 598 la laissent passer (score `NaN` `computed`, composite `NaN`) ; `anomalies.ts` l. 113-115 lève un faux `ANOM_SUB_SPIKE` sur `NaN` ; `benchmarks.ts` lève une erreur sur likes `NaN` ou comments `Infinity` | `fix-1` : un utilitaire d'entrée unique, toute valeur hors `Number.isFinite(x) && x >= 0` → `null` (manquante, jamais 0) ; garde finale score non fini → `insufficient_data` ; tests paramétrés |
+| `SAFT-2` | jalon | Bornes non testées des deux côtés : `T5` 29/30 et 89/90 j (`scoring-trust.test.ts` l. 330) ; cas froid `T6` 29/30 j et 4/5 contenus (`scoring-anomalies.test.ts` l. 308) ; exposition 99/100 (`scoring-performance.test.ts` l. 274) | `fix-2` : un cas par borne |
+| `SAFS-2` | avant production | La Couche A laisse déduire `T6` : `integrity.variation_under_review` et la valeur exacte révèlent un `ANOM_SUB_SPIKE`, suspicion non revue (`D34`, art. 22 RGPD) | À arbitrer avant `SAG-02` (fondateur, `product-owner`, `expert-conformite-rgpd`) ; option : un signal ouvert n'affecte ni valeur ni codes A/I avant revue d'un agent |
+| `SAFT-3` | avant production | Deux contenus de même `id` comptés deux fois (`D3` 87 → 82) | Unicité garantie par le schéma de `SAG`, ou dédoublonnage dans le moteur |
+| `SAFS-5` | avant production | Les routes de `SAG` pourraient servir un résultat du domaine brut | Mapping explicite puis `layerAScoreSchema.parse`, test de refus (`SAG`) |
+| `SAFS-6` | avant production | `benignKeys`, `excluded`, `checks.declared` font monter un score | Écriture privilégiée backoffice, journalisée, sous RLS ; `excluded` non librement modifiable par le créateur (`SAG`) |
+| `SAFT-4` | plus tard | Gardes `numericLiterals` et `impureCallsIn` contournables (`.5`, `Date()`, alias) | Durcir les gardes `SAF-T9` |
+| `SAFT-5` | plus tard | Invariant 12 (explicabilité) sans cas nommé hors corpus | Un cas nommé hors corpus : `status`, `confidence`, `formulaVersion`, période, `asOf`, codes |
+| `SAFS-3` | plus tard | `asOf` illisible → 1970, `RangeError` non typée | Erreur typée `invalid_as_of` |
+| `SAFS-4` | plus tard | `statusSince` futur accepté | Borner à `asOf` |
+| `SAFS-7` | plus tard | Le composite laisse approcher le rapport des poids d'audience | Risque accepté (`D122`) |
+| `SAFS-8` | plus tard | `asOf` à la milliseconde en Couche A | Date seule |
+| `SAFS-9` | plus tard | Un prior malformé fait échouer tout le groupe | `CHECK` en base et capture par compte (`SAG`) |
+
+- **Attestation**, à poser après le push de clôture : `security-reviewed: 2026-12-31 covers 741b7f6e dba9d423 ab54d2f5 9285268c de351c8f b8dfb67f` et le SHA de `fix-1` (`fix-2` : tests seuls).
