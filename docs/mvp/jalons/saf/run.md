@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | arbitrage | opus | high | expert-matching | fait | Formules ouvertes de 05 tranchées (R3, T4, D4, formats, T6); barème D120 et poids D121 inchangés; corpus P1-P5 recalculé à la main |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | weights.ts seul porteur des constantes; Trust T1-T6 pur; P1-P5 et CA-SC03 verifies; unverified=null; reviewed_benign sans deduction |
-| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | Repli exact, transversal, priors (N_min = 30) ; interpolation monotone bornée [0, 100] |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Repli exact/transversal/prior N_min 30, interpolation bornee [0,100], rang empirique, winsorisation P99 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Donnée manquante ≠ 0 : redistribution ou insufficient_data ; VOD et Shorts jamais comparés |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | Composite dès 2 réseaux computed (D122) ; 2 à 4 codes fermés, aucune valeur brute en Couche A (RG-SC04) |
 | 06 | 06.md | commit | sonnet | high | testeur | à faire | Corpus 05 §4 et CA-SC01 à 03 ; gardes : littéraux hors weights.ts, pureté, calcul en domaine seul |

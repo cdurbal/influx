@@ -1,6 +1,7 @@
 // The scoring engine (docs/social-apis/05, jalons/saf/modele.md; RG-SC01: the only place a Trust
 // Score or a Performance Score is computed). Pure functions, no I/O, no clock.
 export * from "./anomalies.ts";
+export * from "./benchmarks.ts";
 export * from "./content-metrics.ts";
 export * from "./days.ts";
 export * from "./evidence.ts";
