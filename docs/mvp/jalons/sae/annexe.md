@@ -14,7 +14,7 @@
 | `SAE-E2` | E2E | `apps/web/e2e/social-screens.spec.ts` *(nouveau)* | `axe` sans violation FR/EN : bloc de connexion (trois états), panneau (partagé, privé, en attente, indisponible), clavier, ordre des titres. | ≥ 3 cas, ≤ 13 s (relevé de 8 s, accord fondateur 2026-12-31) |
 | `SAE-E3` | E2E | `apps/web/e2e/social-consent-journey.spec.ts` *(nouveau)* | `CA-CONF01` à `CA-CONF03` dans le navigateur, côté marque ; `SADT-3` (corps observé) ; déconnexion → provenance `declared`. | ≥ 2 cas, ≤ 10 s |
 
-- **Budget E2E :** ≤ 20 s pour le jalon (`SAE-E1` 2 s, `SAE-E2` 13 s, relevé par accord fondateur, `SAE-E3` 10 s), mesuré par `sum-e2e-durations.ts` en clôture.
+- **Budget E2E :** plafonds par fichier `SAE-E1` 2 s, `SAE-E2` 13 s, `SAE-E3` 10 s ; **le total de 20 s pour le jalon fait foi** (choix B du fondateur, 2026-12-31) ; mesuré par `sum-e2e-durations.ts` sur trois passes du projet `social` : 19,7 s (0,5 + 10,4 + 8,8), `SAE-E2` ramené de 11,0 à 10,4 s en ne rouvrant plus la page française déjà à jour.
 - **Planchers :** `apps/web/tests/case-floors.ts`, `apps/web/e2e/case-floors.ts`, `apps/api/tests/case-floors.ts` relevés par la ligne qui ajoute les cas ; aucun plancher baissé.
 - **Base :** aucune migration ; `test:db` ciblé seulement si la ligne 01 touche un test base qui passe par la route (`social-consents-and-privacy`).
 

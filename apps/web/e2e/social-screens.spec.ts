@@ -107,7 +107,7 @@ async function inBothLocales(
   page: Page,
   run: (page: Page, locale: Locale) => Promise<void>,
   path: (locale: Locale) => string,
-  reopen = true,
+  reopen: readonly Locale[] = BOTH,
 ): Promise<void> {
   let english = pages.get(page);
   if (english === undefined) {
@@ -117,7 +117,7 @@ async function inBothLocales(
   const byLocale = { fr: page, en: english } as const;
   await Promise.all(
     BOTH.map(async (locale) => {
-      if (reopen) {
+      if (reopen.includes(locale)) {
         await open(byLocale[locale], path(locale));
       }
       await run(byLocale[locale], locale);
@@ -211,6 +211,8 @@ test("SAE-E2, RG-CONF02: the connection block, connected then disconnected by th
       );
     },
     (locale) => LOCALES[locale].hub,
+    // the French page was disconnected in place by the keyboard: only the English page is opened again
+    ["en"],
   );
 });
 
@@ -336,5 +338,7 @@ test("SAE-E2, RG-CONF04, RG-CONF05, RG-CONF09, CL-C1, CL-C2: the consent panel, 
       await expectAccessible(shown, `consent panel, shared, ${locale}`);
     },
     audience,
+    // the French page shows what the server answered to its own switches: only the English page is opened again
+    ["en"],
   );
 });
