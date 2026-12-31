@@ -1,7 +1,8 @@
 // Worker-only SQL repository for schema `social` (docs/social-apis/02 §3.1–3.2, 03 §3.C–E,
 // 0413/0415/0417; sab/07.md). Calls only the 8 SECURITY DEFINER worker doors of 0415/0417 and the
-// 3 SECURITY DEFINER token vault doors of 0413 under `influx_worker_login` — zero direct table
-// privileges and zero elevated operation literals (`T6.3`).
+// 3 SECURITY DEFINER token vault doors of 0413 under `influx_worker_login`, plus the 5 E-8 score
+// doors of 0460/0461 (SAG-05) — zero direct table privileges and zero elevated operation literals
+// (`T6.3`).
 // Placed at `worker/repository.ts` to obey the ESLint `**/repository.ts` Drizzle boundary
 // (`EC-SAB-03-1`, 02 §5 rule 6).
 import type {
@@ -544,4 +545,147 @@ export async function wipeSocialTokens(
     sql`select social.wipe_tokens(${connectionId}::uuid) as wiped`,
   );
   return rows[0]?.wiped ?? false;
+}
+
+// E-8 `social.compute_scores` (SAG-05, 0460/0461, sag/modele.md §2-§3): the five worker doors of the
+// score queue. The documents are returned as they come (jsonb, parsed by the driver); the worker maps
+// them explicitly into the engine input (score-worker.ts), a missing field never becoming a 0.
+
+export type ClaimedScoreJob = {
+  readonly socialAccountId: string;
+  readonly accountId: string;
+  readonly networkCode: string;
+  /** `bigint` kept as its decimal text, handed back unchanged to `persist_scores`. */
+  readonly generation: string;
+  readonly reasons: readonly string[];
+  readonly attempts: number;
+};
+
+export type PersistScoresResult = {
+  readonly persisted: boolean;
+  readonly settled: boolean;
+  readonly newSignals: number;
+};
+
+function jsonDocument(value: unknown): unknown {
+  return typeof value === "string" ? (JSON.parse(value) as unknown) : value;
+}
+
+/** 0460 §10.2: claims due score jobs (FOR UPDATE SKIP LOCKED, stale locks taken over). */
+export async function claimScoreJobs(
+  tx: Transaction,
+  params: {
+    readonly worker: string;
+    readonly limit: number;
+    readonly staleAfterSeconds: number;
+  },
+): Promise<ClaimedScoreJob[]> {
+  const rows = await tx.execute<{
+    social_account_id: string;
+    account_id: string;
+    network_code: string;
+    generation: string;
+    reasons: string[] | null;
+    attempts: number;
+  }>(
+    sql`select social_account_id::text as social_account_id,
+               account_id::text as account_id,
+               network_code,
+               generation::text as generation,
+               pg_catalog.to_jsonb(reasons) as reasons,
+               attempts::integer as attempts
+          from social.claim_score_jobs(
+            ${params.worker}::text,
+            ${params.limit}::integer,
+            ${params.staleAfterSeconds}::integer
+          )`,
+  );
+  return rows.map((row) => ({
+    socialAccountId: row.social_account_id,
+    accountId: row.account_id,
+    networkCode: row.network_code,
+    generation: row.generation,
+    reasons: row.reasons ?? [],
+    attempts: row.attempts,
+  }));
+}
+
+/** 0460 §10.3: the inputs of the engine for one line, one document (`null`: unknown line). */
+export async function readScoringInputs(
+  tx: Transaction,
+  params: {
+    readonly socialAccountId: string;
+    readonly contentDays: number;
+    readonly snapshotDays: number;
+  },
+): Promise<unknown> {
+  const rows = await tx.execute<{ document: unknown }>(
+    sql`select social.read_scoring_inputs(
+            ${params.socialAccountId}::uuid,
+            ${params.contentDays}::integer,
+            ${params.snapshotDays}::integer
+          ) as document`,
+  );
+  return jsonDocument(rows[0]?.document ?? null);
+}
+
+/** 0460 §10.4: the active priors and the cohort groups of at least `minSample` values. */
+export async function readBenchmarks(
+  tx: Transaction,
+  params: { readonly networkCode: string; readonly minSample: number },
+): Promise<unknown> {
+  const rows = await tx.execute<{ document: unknown }>(
+    sql`select social.read_benchmarks(
+            ${params.networkCode}::text,
+            ${params.minSample}::integer
+          ) as document`,
+  );
+  return jsonDocument(rows[0]?.document ?? null);
+}
+
+/** 0460 §10.5 / 0461: scores, composite, signals, layer A, audit and queue in one call. */
+export async function persistScores(
+  tx: Transaction,
+  params: {
+    readonly socialAccountId: string;
+    readonly generation: string;
+    readonly payload: object;
+  },
+): Promise<PersistScoresResult> {
+  const rows = await tx.execute<{ result: unknown }>(
+    sql`select social.persist_scores(
+            ${params.socialAccountId}::uuid,
+            ${params.generation}::bigint,
+            ${JSON.stringify(params.payload)}::text::jsonb
+          ) as result`,
+  );
+  const result = jsonDocument(rows[0]?.result ?? null);
+  if (typeof result !== "object" || result === null) {
+    throw new Error("social.persist_scores returned no row");
+  }
+  const fields = result as Record<string, unknown>;
+  return {
+    persisted: fields.persisted === true,
+    settled: fields.settled === true,
+    newSignals: typeof fields.newSignals === "number" ? fields.newSignals : 0,
+  };
+}
+
+/** 0460 §10.6: releases a score job with its error code, due again after a delay. */
+export async function failScoreJob(
+  tx: Transaction,
+  params: {
+    readonly socialAccountId: string;
+    readonly errorCode: string;
+    readonly retryAfterSeconds: number;
+  },
+): Promise<boolean> {
+  const rows = await tx.execute<{ failed: boolean }>(
+    sql`select social.fail_score_job(
+            ${params.socialAccountId}::uuid,
+            ${params.errorCode}::text,
+            ${params.retryAfterSeconds}::integer
+          ) as failed`,
+  );
+  return rows[0]?.failed ?? false;
 }

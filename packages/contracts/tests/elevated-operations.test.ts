@@ -58,24 +58,22 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
     }
   });
 
-  it("includes E-7 social.sync_accounts and E-9 social.purge_retention in U (U = P minus E-8, 17 motifs)", () => {
+  it("includes E-7 social.sync_accounts, E-9 social.purge_retention and E-8 social.compute_scores in U (U = P, 18 motifs)", () => {
     expect([...ELEVATED_OPERATIONS].sort()).toEqual(
-      SIGNED_ELEVATED_OPERATIONS.filter(
-        (operation) => operation !== "social.compute_scores",
-      ).sort(),
+      [...SIGNED_ELEVATED_OPERATIONS].sort(),
     );
     expect(isElevatedOperation("social.sync_accounts")).toBe(true);
     expect(isElevatedOperation("social.purge_retention")).toBe(true);
   });
 
-  it("signs E-8 social.compute_scores in P before its caller (SAG-03, EC-SAG-03-1: U at SAG-05)", () => {
+  it("signs E-8 social.compute_scores in P and admits it in U with its caller (SAG-05, EC-SAG-03-1)", () => {
     expect(SIGNED_ELEVATED_OPERATIONS).toContain("social.compute_scores");
     expect(
       (ELEVATED_OPERATIONS as readonly string[]).includes(
         "social.compute_scores",
       ),
-    ).toBe(false);
-    expect(isElevatedOperation("social.compute_scores")).toBe(false);
+    ).toBe(true);
+    expect(isElevatedOperation("social.compute_scores")).toBe(true);
     expect(ELEVATED_POOL_EXCEPTIONS).not.toHaveProperty(
       "social.compute_scores",
     );

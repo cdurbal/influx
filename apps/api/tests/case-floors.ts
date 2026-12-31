@@ -44,7 +44,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/database-variables.test.ts": 10,
   "tests/db-tests-never-skipped.test.ts": 1,
   // SAB-07: +2 T6.2 checks refusing E-7 social.sync_accounts & E-9 social.purge_retention on ApiDatabase
-  "tests/db-unit.test.ts": 30,
+  // SAG-05: +1 T6.2 check refusing E-8 social.compute_scores on ApiDatabase
+  "tests/db-unit.test.ts": 31,
   // SAF-07 (SAF-T11): +1 scoring code lists of @influx/contracts/scoring equal to the domain
   "tests/domain-guards.test.ts": 21,
   "tests/dual-control.test.ts": 7,
@@ -112,6 +113,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/social-connections-routes.test.ts": 16,
   // SAD-05 (SAD-T4): the sharing consent routes and the preview that follows them
   "tests/social-sharing-consents.test.ts": 13,
+  // SAG-05 (SAG-T6): E-8 score worker, explicit mapping, two Trust passages, payload, SAFS-9 isolation
+  "tests/social-score-worker.test.ts": 17,
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
   "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,

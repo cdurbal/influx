@@ -99,6 +99,7 @@ import {
 import { createYouTubeProvider } from "./domains/social/providers/youtube/index.ts";
 import { createSocialProviderRegistry } from "./domains/social/registry.ts";
 import { createSocialRetentionWorker } from "./domains/social/retention-worker.ts";
+import { createSocialScoreWorker } from "./domains/social/score-worker.ts";
 import {
   createSocialSyncWorker,
   type SocialSyncWorker,
@@ -559,10 +560,21 @@ async function main(): Promise<void> {
     },
     "social sync worker configured",
   );
+  // E-8 (SAG-05, sag/modele.md §2): the score loop ALWAYS runs, keys or not: a manual badge alone
+  // has a Trust Score and no token is ever read (D119).
+  const socialScores = createSocialScoreWorker({
+    database,
+    worker,
+    logger,
+    now: () => Date.now(),
+    sleep: pause,
+  });
+  logger.info({ socialScoresActive: true }, "social score worker configured");
   // A turn runs to its end even when a stop is requested meanwhile (02 §11.2).
   const loops: Promise<void>[] = [
     drain.run(stop.signal),
     monitor.run(stop.signal),
+    socialScores.run(stop.signal),
   ];
   if (socialSync !== null) {
     loops.push(socialSync.run(stop.signal));

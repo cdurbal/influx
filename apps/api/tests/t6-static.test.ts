@@ -122,6 +122,8 @@ describe("T6.1: A = U and U ⊆ P", () => {
         "apps/api/src/domains/social/retention-worker.ts",
       ],
       "social.sync_accounts": ["apps/api/src/domains/social/sync-worker.ts"],
+      // SAG-05 (D118): E-8 score computation
+      "social.compute_scores": ["apps/api/src/domains/social/score-worker.ts"],
       "support.report_delivery_issue": [
         "apps/api/src/domains/identity/code-delivery-report.ts",
       ],
@@ -179,14 +181,14 @@ describe("T6.1: A = U and U ⊆ P", () => {
     }
   });
 
-  it("signs E-8 social.compute_scores on the worker pool, outside U until its caller (SAG-03, EC-SAG-03-1)", () => {
+  it("signs E-8 social.compute_scores on the worker pool, in U with its caller (SAG-05, EC-SAG-03-1)", () => {
     expect(SIGNED_ELEVATED_OPERATIONS).toContain("social.compute_scores");
     expect(elevatedPoolKindOf("social.compute_scores")).toBe("worker");
     expect(
       (ELEVATED_OPERATIONS as readonly string[]).includes(
         "social.compute_scores",
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -228,6 +230,7 @@ describe("T6.3: separation by process, on the import graph", () => {
       "privacy.execute_request",
       "social.sync_accounts",
       "social.purge_retention",
+      "social.compute_scores",
     ]);
     expect(offenders(modules, (name) => forbidden.has(name))).toEqual([]);
   });

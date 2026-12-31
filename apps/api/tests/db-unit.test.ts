@@ -125,6 +125,8 @@ describe("T6.2: an operation outside the closed union, or without its pool here,
     // In U since SAB-07 (E-7 / E-9), on the worker pool: refused on ApiDatabase.
     "social.sync_accounts",
     "social.purge_retention",
+    // In U since SAG-05 (E-8), on the worker pool: refused on ApiDatabase.
+    "social.compute_scores",
     "anything",
     "",
   ])(

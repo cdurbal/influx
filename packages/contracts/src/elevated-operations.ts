@@ -37,7 +37,7 @@ export const SIGNED_ELEVATED_OPERATIONS = [
   "ops.record_telemetry", // E-6, influx_ops (J4, D60: errors and metrics, never business data)
   "social.sync_accounts", // E-7, influx_worker (SAA-02, DG-5: caller enters in SAB-07)
   "social.purge_retention", // E-9, influx_worker (SAA-02, DG-5: caller enters in SAB-07)
-  "social.compute_scores", // E-8, influx_worker (SAG-03, D118, 0460: caller enters in SAG-05)
+  "social.compute_scores", // E-8, influx_worker (SAG-03, D118, 0460; caller since SAG-05)
 ] as const;
 
 export type SignedElevatedOperation =
@@ -69,7 +69,8 @@ export const ELEVATED_POOL_EXCEPTIONS: Readonly<
  * (J8 commit 8, apps/api/src/domains/privacy/execution.ts, migration 0136); E-7 with the social
  * sync worker loop (SAB-07, apps/api/src/domains/social/sync-worker.ts, migrations 0414/0415);
  * E-9 with the social retention & OAuth state purge worker (SAB-07,
- * apps/api/src/domains/social/retention-worker.ts, migrations 0414/0415).
+ * apps/api/src/domains/social/retention-worker.ts, migrations 0414/0415); E-8 with the social score
+ * worker loop (SAG-05, apps/api/src/domains/social/score-worker.ts, migrations 0460/0461).
  */
 export const ELEVATED_OPERATIONS = [
   "identity.request_code",
@@ -89,6 +90,7 @@ export const ELEVATED_OPERATIONS = [
   "ops.record_telemetry",
   "social.sync_accounts",
   "social.purge_retention",
+  "social.compute_scores",
 ] as const satisfies readonly SignedElevatedOperation[];
 
 export type ElevatedOperation = (typeof ELEVATED_OPERATIONS)[number];
