@@ -5,8 +5,10 @@
 // the account are profile P1 of the SAF corpus (05 §4): Trust 100, Performance 87 on 9 contents.
 import { describe, expect, it } from "vitest";
 import {
+  cohortSamplesOf,
   computeLineScores,
   createSocialScoreWorker,
+  isoWeekOf,
   SCORE_RETRY_BACKOFF_SECONDS,
   scoreRetryDelaySeconds,
   scoringCohortsOf,
@@ -14,7 +16,10 @@ import {
   type ScorePayload,
   type ScoreStore,
 } from "../src/domains/social/score-worker.ts";
-import type { ClaimedScoreJob } from "../src/domains/social/worker/repository.ts";
+import type {
+  ClaimedScoreJob,
+  CohortSampleRow,
+} from "../src/domains/social/worker/repository.ts";
 
 const NOW = Date.parse("2027-01-01T08:00:00.000Z");
 const AS_OF = "2027-01-01";
@@ -184,13 +189,14 @@ function job(
   socialAccountId: string,
   networkCode = "youtube",
   attempts = 1,
+  reasons: readonly string[] = ["sync_completed"],
 ): ClaimedScoreJob {
   return {
     socialAccountId,
     accountId: ACCOUNT,
     networkCode,
     generation: "3",
-    reasons: ["sync_completed"],
+    reasons,
     attempts,
   };
 }
@@ -201,6 +207,8 @@ type Calls = {
   benchmarks: string[];
   persisted: { line: string; generation: string; payload: ScorePayload }[];
   failed: { line: string; code: string; retry: number }[];
+  replaced: { line: string; samples: readonly CohortSampleRow[] }[];
+  enqueued: string[];
 };
 
 function fakeStore(setup: {
@@ -216,6 +224,8 @@ function fakeStore(setup: {
     benchmarks: [],
     persisted: [],
     failed: [],
+    replaced: [],
+    enqueued: [],
   };
   const store: ScoreStore = {
     async claim(params) {
@@ -252,6 +262,14 @@ function fakeStore(setup: {
     async fail(line, code, retry) {
       calls.failed.push({ line, code, retry });
       return true;
+    },
+    async replaceSamples(line, samples) {
+      calls.replaced.push({ line, samples });
+      return samples.length;
+    },
+    async enqueueAll(reason) {
+      calls.enqueued.push(reason);
+      return 3;
     },
   };
   return { store, calls };
@@ -780,6 +798,7 @@ describe("SAG-T6: the turn of E-8", () => {
     const sleeps: number[] = [];
     const controller = new AbortController();
     let claims = 0;
+    const enqueued: string[] = [];
     const store: ScoreStore = {
       async claim() {
         claims += 1;
@@ -791,6 +810,11 @@ describe("SAG-T6: the turn of E-8", () => {
       readBenchmarks: async () => ({}),
       persist: async () => ({ persisted: true, settled: true, newSignals: 0 }),
       fail: async () => true,
+      replaceSamples: async () => 0,
+      enqueueAll: async (reason) => {
+        enqueued.push(reason);
+        return 0;
+      },
     };
     const logger = recordingLogger();
     await createSocialScoreWorker({
@@ -805,6 +829,8 @@ describe("SAG-T6: the turn of E-8", () => {
       idleIntervalMs: 2,
     }).run(controller.signal);
     expect(sleeps).toEqual([1, 2, 2]);
+    // the first turn of the week enqueues the refresh, the first empty turn after it the recomputation
+    expect(enqueued).toEqual(["benchmark_refresh", "recompute"]);
     expect(
       logger.entries.some(
         (entry) => entry.message === "social.scores.turn_failed",
@@ -816,5 +842,171 @@ describe("SAG-T6: the turn of E-8", () => {
     expect(scoreRetryDelaySeconds(0)).toBe(SCORE_RETRY_BACKOFF_SECONDS[0]);
     expect(scoreRetryDelaySeconds(3)).toBe(900);
     expect(scoreRetryDelaySeconds(40)).toBe(21_600);
+  });
+});
+
+// SAG-06: the weekly benchmark refresh (05 §3.3) -----------------------------------------------------
+
+/** `n` values of one metric around an anchor curve, ascending: a cohort of `n` accounts. */
+function cohortOf(n: number): Doc[] {
+  return (["views", "activation", "engagement", "comment_ratio"] as const).map(
+    (metric) => ({
+      network: "youtube",
+      format: "long_video",
+      tier: "micro",
+      topic: "tech",
+      metric,
+      signature: SIGNATURES[metric],
+      values: Array.from(
+        { length: n },
+        (_, index) => (CURVES[metric][0] ?? 0) * (1 + index / n),
+      ),
+    }),
+  );
+}
+
+const sourceOfFormat = (payload: ScorePayload): unknown => {
+  const formats = (
+    snapshotOf(payload, "performance").subScores as {
+      formats: { cohortSource: string | null }[];
+    }
+  ).formats;
+  return formats[0]?.cohortSource;
+};
+
+describe("SAG-T6: the weekly benchmark refresh (05 §3.3)", () => {
+  it("a refresh job replaces the cohort values of its line with the figures the engine ranks, by format, metric and signature", async () => {
+    const { store, calls } = fakeStore({
+      turns: [[job(LINE, "youtube", 1, ["benchmark_refresh"])]],
+      inputs: { [LINE]: documentP1() },
+      benchmarks: { youtube: benchmarksOf("youtube") },
+    });
+    await workerWith(store).turn();
+    expect(calls.replaced).toHaveLength(1);
+    const { line, samples } = calls.replaced[0] ?? { line: "", samples: [] };
+    expect(line).toBe(LINE);
+    expect(
+      samples.map((entry) => [entry.format, entry.metric, entry.signature]),
+    ).toEqual([
+      ["long_video", "views", "exposure"],
+      ["long_video", "activation", "exposure"],
+      ["long_video", "engagement", "likes+comments+shares"],
+      ["long_video", "comment_ratio", "comments"],
+    ]);
+    // the median exposure of the 9 contents of P1 and its ratio to the 18 500 verified followers
+    expect(samples[0]?.value).toBe(14200);
+    expect(samples[1]?.value).toBeCloseTo(14200 / 18500, 10);
+    for (const entry of samples) {
+      expect(Number.isFinite(entry.value)).toBe(true);
+      expect(entry.value).toBeGreaterThan(0);
+    }
+    expect(calls.persisted).toHaveLength(1);
+  });
+
+  it("a job without the refresh reason writes no cohort value", async () => {
+    const { store, calls } = fakeStore({
+      turns: [[job(LINE)]],
+      inputs: { [LINE]: documentP1() },
+      benchmarks: { youtube: benchmarksOf("youtube") },
+    });
+    await workerWith(store).turn();
+    expect(calls.replaced).toEqual([]);
+  });
+
+  it("the Trust filter: a line at 49 feeds no cohort, a line at 50 does (the threshold of weights.ts)", () => {
+    const { inputs, network } = inputsOrThrow(documentP1());
+    expect(cohortSamplesOf(inputs, network, 49, AS_OF)).toEqual([]);
+    expect(cohortSamplesOf(inputs, network, 50, AS_OF).length).toBe(4);
+    expect(cohortSamplesOf(inputs, network, 100, AS_OF).length).toBe(4);
+    expect(cohortSamplesOf(inputs, network, null, AS_OF)).toEqual([]);
+  });
+
+  it("a suspended or lost connection, or a line without a tier, feeds no cohort and withdraws its values", async () => {
+    const { store, calls } = fakeStore({
+      turns: [
+        [
+          job(LINE, "youtube", 1, ["benchmark_refresh"]),
+          job(LINE_B, "youtube", 1, ["benchmark_refresh"]),
+        ],
+      ],
+      inputs: {
+        [LINE]: documentP1({
+          connection: {
+            status: "suspended_by_admin",
+            connectedAt: pg(-120),
+            statusSince: pg(-5),
+            grantedScopes: [READONLY],
+          },
+        }),
+        [LINE_B]: documentP1({
+          socialAccountId: LINE_B,
+          line: { audienceTier: null },
+        }),
+      },
+      benchmarks: { youtube: benchmarksOf("youtube") },
+    });
+    await workerWith(store).turn();
+    expect(calls.replaced).toEqual([
+      { line: LINE, samples: [] },
+      { line: LINE_B, samples: [] },
+    ]);
+  });
+
+  it("N_min: a group of 29 accounts leaves the prior curve in force, a group of 30 is used", async () => {
+    const run = async (n: number): Promise<unknown> => {
+      const { store, calls } = fakeStore({
+        turns: [[job(LINE)]],
+        inputs: { [LINE]: documentP1() },
+        benchmarks: {
+          youtube: { ...benchmarksOf("youtube"), samples: cohortOf(n) },
+        },
+      });
+      const worker = workerWith(store);
+      await worker.turn();
+      return sourceOfFormat(calls.persisted[0]?.payload as ScorePayload);
+    };
+    expect(await run(29)).toBe("prior");
+    expect(await run(30)).toBe("exact");
+  });
+
+  it("is idempotent per ISO week: one enqueue a week, the next week enqueues again", async () => {
+    let clock = NOW;
+    const { store, calls } = fakeStore({ turns: [], inputs: {} });
+    const worker = createSocialScoreWorker({
+      store,
+      worker: "worker-test-1",
+      logger: recordingLogger(),
+      now: () => clock,
+      sleep: async () => {},
+    });
+    expect(await worker.refreshBenchmarks()).toBe(3);
+    expect(await worker.refreshBenchmarks()).toBeNull();
+    clock += 2 * DAY;
+    expect(await worker.refreshBenchmarks()).toBeNull();
+    expect(calls.enqueued).toEqual(["benchmark_refresh"]);
+    clock += 7 * DAY;
+    expect(await worker.refreshBenchmarks()).toBe(3);
+    expect(calls.enqueued).toEqual(["benchmark_refresh", "benchmark_refresh"]);
+  });
+
+  it("once the refresh wave is drained (an empty turn) every line is recomputed against the new cohorts, once", async () => {
+    const { store, calls } = fakeStore({
+      turns: [[], [], []],
+      inputs: {},
+    });
+    const worker = workerWith(store);
+    await worker.turn();
+    expect(calls.enqueued).toEqual([]);
+    await worker.refreshBenchmarks();
+    await worker.turn();
+    await worker.turn();
+    expect(calls.enqueued).toEqual(["benchmark_refresh", "recompute"]);
+  });
+
+  it("names the ISO week of an instant, UTC, the Thursday deciding its year", () => {
+    expect(isoWeekOf(Date.parse("2027-01-01T08:00:00Z"))).toBe("2026-W53");
+    expect(isoWeekOf(Date.parse("2027-01-04T00:00:00Z"))).toBe("2027-W01");
+    expect(isoWeekOf(Date.parse("2027-01-10T23:59:59Z"))).toBe("2027-W01");
+    expect(isoWeekOf(Date.parse("2027-01-11T00:00:00Z"))).toBe("2027-W02");
   });
 });

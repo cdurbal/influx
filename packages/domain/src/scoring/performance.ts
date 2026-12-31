@@ -445,19 +445,20 @@ const priorVersionOf = (used: readonly CohortSelection[]): string | null => {
 };
 
 /**
- * The Performance Score of ONE format of an account on the day `asOf` (an ISO date): the contents
- * of that format over `[J-90, J-2]` (`[J-180, J-2]` for three or four long videos), at least `M_min`
- * of them, compared with the peer groups of `cohorts` only. Without them (`null`) nothing can be
- * ranked and the score is `insufficient_data`.
+ * The contents of a format over its window: `[J-90, J-2]`, or `[J-180, J-2]` for three or four long
+ * videos (the extended window). Shared by the score of a format and by the cohort values of a line.
  */
-export function computeFormatPerformance(
+function windowedItemsOf(
   format: ScoredFormat,
   contents: readonly ScoringContent[],
   account: ScoringAccount,
-  cohorts: ScoringCohorts | null,
-  asOf: string,
-): FormatPerformance {
-  const today = dayNumberOf(asOf) ?? 0;
+  today: number,
+): {
+  items: Item[];
+  windowDays: number;
+  windowEnd: number;
+  extended: boolean;
+} {
   const windowEnd = today - PERF.window.latencyDays;
   const standard = itemsOf(
     contents,
@@ -476,6 +477,29 @@ export function computeFormatPerformance(
   const items = extended
     ? itemsOf(contents, format, account, today - windowDays, windowEnd)
     : standard;
+  return { items, windowDays, windowEnd, extended };
+}
+
+/**
+ * The Performance Score of ONE format of an account on the day `asOf` (an ISO date): the contents
+ * of that format over `[J-90, J-2]` (`[J-180, J-2]` for three or four long videos), at least `M_min`
+ * of them, compared with the peer groups of `cohorts` only. Without them (`null`) nothing can be
+ * ranked and the score is `insufficient_data`.
+ */
+export function computeFormatPerformance(
+  format: ScoredFormat,
+  contents: readonly ScoringContent[],
+  account: ScoringAccount,
+  cohorts: ScoringCohorts | null,
+  asOf: string,
+): FormatPerformance {
+  const today = dayNumberOf(asOf) ?? 0;
+  const { items, windowDays, windowEnd, extended } = windowedItemsOf(
+    format,
+    contents,
+    account,
+    today,
+  );
   const base = {
     format,
     windowDays,
@@ -734,4 +758,75 @@ export function computePerformanceScore(
     ),
     asOf,
   );
+}
+
+/** One value a line feeds a peer group with (05 §3.3): what `rankIn` ranks, for one format. */
+export type LineCohortValue = {
+  readonly format: ScoredFormat;
+  readonly metric: CohortMetric;
+  readonly signature: string;
+  readonly value: number;
+};
+
+/**
+ * The values a line gives to the peer groups on the day `asOf`: for each scored format with at least
+ * `M_min` contents, the median exposure (`views`), its ratio to the audience (`activation`, with a
+ * known audience only), the median weighted engagement on the signature every content shares
+ * (`engagement`) and the median share of comments (`comment_ratio`). These are exactly the figures
+ * the Performance Score ranks, so a cohort of them compares like with like. A figure that cannot be
+ * computed is left out, never zero.
+ */
+export function cohortValuesOf(
+  account: ScoringAccount,
+  asOf: string,
+): LineCohortValue[] {
+  const today = dayNumberOf(asOf);
+  if (today === null) return [];
+  const snapshots = verifiedSnapshotsOf(account, today);
+  const followers = snapshots[snapshots.length - 1]?.followers ?? null;
+  const values: LineCohortValue[] = [];
+  for (const format of SCORED_FORMATS) {
+    const { items } = windowedItemsOf(format, account.contents, account, today);
+    if (items.length < PERF.minContents) continue;
+    const exposure = medianOf(items.map((item) => item.exposure));
+    if (exposure !== null) {
+      values.push({
+        format,
+        metric: "views",
+        signature: EXPOSURE_SIGNATURE,
+        value: exposure,
+      });
+      if (followers !== null && followers > 0) {
+        values.push({
+          format,
+          metric: "activation",
+          signature: EXPOSURE_SIGNATURE,
+          value: exposure / followers,
+        });
+      }
+    }
+    const engagement = engagementOf(account, items);
+    if (engagement === null) continue;
+    const weighted = medianOf([...engagement.byId.values()]);
+    if (weighted !== null) {
+      values.push({
+        format,
+        metric: "engagement",
+        signature: engagement.signature,
+        value: weighted,
+      });
+    }
+    const comments = engagement.includesComments
+      ? medianOf(engagement.commentRatios)
+      : null;
+    if (comments !== null) {
+      values.push({
+        format,
+        metric: "comment_ratio",
+        signature: COMMENT_SIGNATURE,
+        value: comments,
+      });
+    }
+  }
+  return values.filter((entry) => Number.isFinite(entry.value));
 }

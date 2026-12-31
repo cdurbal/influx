@@ -216,6 +216,8 @@ export const SCORING_WEIGHTS = freezeDeep({
   cohorts: {
     /** `N_min`. */
     minSampleSize: 30,
+    /** A line feeds the peer groups only with a current Trust Score of at least this (05 §3.3, EC-SAG-06-1). */
+    minTrustScore: 50,
     anchorProbabilities: [10, 25, 50, 75, 90, 95],
     /** Activation ratio is capped at this percentile of its cohort. */
     winsorProbability: 0.99,

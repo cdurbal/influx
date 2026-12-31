@@ -689,3 +689,39 @@ export async function failScoreJob(
   );
   return rows[0]?.failed ?? false;
 }
+
+/** One value a line feeds a peer group with (0460 §10.7: tier and topic are taken from the base). */
+export type CohortSampleRow = {
+  readonly format: string;
+  readonly metric: string;
+  readonly signature: string;
+  readonly value: number;
+};
+
+/** 0460 §10.7: replaces the cohort values of a line (empty: the line feeds no cohort any more). */
+export async function replaceCohortSamples(
+  tx: Transaction,
+  params: {
+    readonly socialAccountId: string;
+    readonly samples: readonly CohortSampleRow[];
+  },
+): Promise<number> {
+  const rows = await tx.execute<{ stored: number }>(
+    sql`select social.replace_cohort_samples(
+            ${params.socialAccountId}::uuid,
+            ${JSON.stringify(params.samples)}::text::jsonb
+          )::integer as stored`,
+  );
+  return rows[0]?.stored ?? 0;
+}
+
+/** 0460 §10.8: enqueues every scorable line for a reason, idempotent per line; returns the count. */
+export async function enqueueAllScoreJobs(
+  tx: Transaction,
+  params: { readonly reason: "recompute" | "benchmark_refresh" },
+): Promise<number> {
+  const rows = await tx.execute<{ enqueued: number }>(
+    sql`select social.enqueue_all_score_jobs(${params.reason}::text)::integer as enqueued`,
+  );
+  return rows[0]?.enqueued ?? 0;
+}

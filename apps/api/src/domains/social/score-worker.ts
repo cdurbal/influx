@@ -16,6 +16,7 @@ import {
   COHORT_METRICS,
   computeCompositePerformance,
   computePerformanceScore,
+  cohortValuesOf,
   computeTrustScore,
   CONNECTION_STATUSES,
   dayLabelOf,
@@ -23,6 +24,7 @@ import {
   explainComposite,
   explainPerformance,
   explainTrust,
+  feedsCohorts,
   SCORED_FORMATS,
   SCORING_NETWORKS,
   SCORING_WEIGHTS,
@@ -58,11 +60,14 @@ import { sqlStateOf } from "../../db/sql-state.ts";
 import { YOUTUBE_SCOPE_ANALYTICS_READONLY } from "./providers/youtube/endpoints.ts";
 import {
   claimScoreJobs,
+  enqueueAllScoreJobs,
   failScoreJob,
   persistScores,
   readBenchmarks,
   readScoringInputs,
+  replaceCohortSamples,
   type ClaimedScoreJob,
+  type CohortSampleRow,
   type PersistScoresResult,
 } from "./worker/repository.ts";
 
@@ -131,6 +136,13 @@ export type ScoreStore = {
     errorCode: string,
     retryAfterSeconds: number,
   ): Promise<boolean>;
+  /** SAG-06: replaces the cohort values of a line (empty: it feeds no cohort any more). */
+  replaceSamples(
+    socialAccountId: string,
+    samples: readonly CohortSampleRow[],
+  ): Promise<number>;
+  /** SAG-06: enqueues every scorable line for a reason; the count of lines enqueued. */
+  enqueueAll(reason: "recompute" | "benchmark_refresh"): Promise<number>;
 };
 
 /** The production store: E-8 on the worker pool, one audit line per recomputation written. */
@@ -184,6 +196,16 @@ export function createScoreStore(database: WorkerDatabase): ScoreStore {
           errorCode,
           retryAfterSeconds,
         }),
+        auditSubject: null,
+      })),
+    replaceSamples: (socialAccountId, samples) =>
+      elevated(async (tx) => ({
+        value: await replaceCohortSamples(tx, { socialAccountId, samples }),
+        auditSubject: null,
+      })),
+    enqueueAll: (reason) =>
+      elevated(async (tx) => ({
+        value: await enqueueAllScoreJobs(tx, { reason }),
         auditSubject: null,
       })),
   };
@@ -552,6 +574,47 @@ export function lastVerifiedFollowers(
   return verified[verified.length - 1]?.followers ?? null;
 }
 
+// The weekly cohort refresh (05 §3.3, modele §2, SAG-06) ----------------------------------------------
+
+/** The reason that makes a job also refresh the cohort values of its line. */
+export const BENCHMARK_REFRESH_REASON = "benchmark_refresh";
+
+/**
+ * The cohort values a line feeds the peer groups with: its figures when its current Trust Score and
+ * its connection allow it (`feedsCohorts`), none otherwise, so that a line that no longer qualifies
+ * is withdrawn at the next refresh. Computed by the engine only (RG-SC01).
+ */
+export function cohortSamplesOf(
+  inputs: ScoringInputs,
+  network: ScoringNetwork,
+  trustValue: number | null,
+  asOf: string,
+): CohortSampleRow[] {
+  if (
+    inputs.audienceTier === null ||
+    !feedsCohorts(trustValue, inputs.connection?.status ?? null)
+  ) {
+    return [];
+  }
+  return cohortValuesOf(
+    scoringAccountOf(inputs, network, inputs.benignKeys),
+    asOf,
+  );
+}
+
+/** The ISO 8601 week of an instant, UTC (`2027-W01`): the period of the weekly refresh. */
+export function isoWeekOf(instant: number): string {
+  const date = new Date(instant);
+  const day = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+  // the Thursday of the week decides its year
+  day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
+  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1);
+  const week = Math.ceil(((day.getTime() - yearStart) / 86_400_000 + 1) / 7);
+  return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
 // The payload of persist_scores (0460 §10.5, EC-SAG-03-3) ----------------------------------------------
 
 export type ScoreSnapshotPayload = {
@@ -721,6 +784,11 @@ export type ScoreJobOutcome =
 export type SocialScoreWorker = {
   /** One turn: claims and processes due jobs; returns the number claimed. */
   turn(signal?: AbortSignal): Promise<number>;
+  /**
+   * The weekly `benchmark_refresh` (05 §3.3): once per ISO week, enqueues every scorable line with
+   * the reason `benchmark_refresh`; returns the lines enqueued, or `null` when the week is done.
+   */
+  refreshBenchmarks(): Promise<number | null>;
   run(signal: AbortSignal): Promise<void>;
 };
 
@@ -781,6 +849,9 @@ export function createSocialScoreWorker(
     dependencies.activeIntervalMs ?? SCORE_ACTIVE_INTERVAL_MS;
   const idleIntervalMs = dependencies.idleIntervalMs ?? SCORE_IDLE_INTERVAL_MS;
   const minSample = SCORING_WEIGHTS.cohorts.minSampleSize;
+  // EC-SAG-06-2: the week of the last refresh enqueued, and the recomputation owed once it is drained
+  let refreshedWeek: string | null = null;
+  let recomputeOwed = false;
 
   async function processJob(
     job: ClaimedScoreJob,
@@ -811,6 +882,22 @@ export function createSocialScoreWorker(
     const scores = await stage("compute_failed", () =>
       computeLineScores(inputs, network, cohorts, asOf),
     );
+    if (job.reasons.includes(BENCHMARK_REFRESH_REASON)) {
+      const samples = await stage("compute_failed", () =>
+        cohortSamplesOf(inputs, network, scores.provisional.value, asOf),
+      );
+      const stored = await stage("persist_failed", () =>
+        store.replaceSamples(job.socialAccountId, samples),
+      );
+      logger.info(
+        {
+          socialAccountId: job.socialAccountId,
+          networkCode: job.networkCode,
+          samples: stored,
+        },
+        "social.scores.cohort_refreshed",
+      );
+    }
 
     // EC-SAG-05-2: the composite needs the period of every network; the sibling lines are computed by
     // the engine from their own inputs on the same day, never from a stored figure.
@@ -921,13 +1008,37 @@ export function createSocialScoreWorker(
     }
   }
 
+  async function refreshBenchmarks(): Promise<number | null> {
+    const week = isoWeekOf(now());
+    if (refreshedWeek === week) return null;
+    const enqueued = await store.enqueueAll(BENCHMARK_REFRESH_REASON);
+    refreshedWeek = week;
+    recomputeOwed = true;
+    logger.info({ week, enqueued }, "social.scores.benchmark_refresh_enqueued");
+    return enqueued;
+  }
+
+  /**
+   * The refresh wave is drained (an empty turn): the cohorts are new, so every line is recomputed
+   * against them, once. A failed enqueue stays owed and is retried by the next empty turn.
+   */
+  async function recomputeAfterRefresh(): Promise<void> {
+    if (!recomputeOwed) return;
+    const enqueued = await store.enqueueAll("recompute");
+    recomputeOwed = false;
+    logger.info({ enqueued }, "social.scores.recompute_after_refresh_enqueued");
+  }
+
   async function turn(signal?: AbortSignal): Promise<number> {
     const jobs = await store.claim({
       worker,
       limit: claimLimit,
       staleAfterSeconds,
     });
-    if (jobs.length === 0) return 0;
+    if (jobs.length === 0) {
+      await recomputeAfterRefresh();
+      return 0;
+    }
     const asOf = dayLabelOf(dayNumberOf(new Date(now()).toISOString()) ?? 0);
     // the benchmarks of a network are read once per turn
     const cache = new Map<ScoringNetwork, Promise<ScoringCohorts>>();
@@ -967,6 +1078,14 @@ export function createSocialScoreWorker(
     while (!signal.aborted) {
       let claimed = 0;
       try {
+        await refreshBenchmarks();
+      } catch (error) {
+        logger.error(
+          { sqlState: sqlStateOf(error) },
+          "social.scores.benchmark_refresh_failed",
+        );
+      }
+      try {
         claimed = await turn(signal);
       } catch (error) {
         logger.error(
@@ -979,5 +1098,5 @@ export function createSocialScoreWorker(
     }
   }
 
-  return { turn, run };
+  return { turn, run, refreshBenchmarks };
 }

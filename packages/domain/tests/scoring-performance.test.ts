@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cohortValuesOf,
   computeCompositePerformance,
   computeFormatPerformance,
   computeNetworkPerformance,
@@ -813,5 +814,39 @@ describe("SAF-T5 an unreadable count is a missing figure, never a zero (SAFT-1, 
         { ...twin, performance: { ...performance, value: Number.NaN } },
       ]),
     ).toBeNull();
+  });
+});
+
+describe("SAG-06 the values a line gives to the peer groups (05 §3.3)", () => {
+  it("gives, per format, the median exposure, its ratio to the audience, the engagement on its signature and the comment share", () => {
+    const values = cohortValuesOf(withContents(flat(REGULAR, 14000)), AS_OF);
+    expect(values.map((entry) => [entry.metric, entry.signature])).toEqual([
+      ["views", "exposure"],
+      ["activation", "exposure"],
+      ["engagement", FULL],
+      ["comment_ratio", "comments"],
+    ]);
+    expect(values.every((entry) => entry.format === "long_video")).toBe(true);
+    near(values[0]?.value ?? null, 14000, 0);
+    near(values[1]?.value ?? null, 14000 / 18500, 6);
+    near(values[2]?.value ?? null, 0.04 + 3 * 0.005, 4);
+    near(values[3]?.value ?? null, 0.005, 4);
+  });
+
+  it("leaves out what cannot be computed, never a zero: no audience, too few contents", () => {
+    const noAudience = cohortValuesOf(
+      withContents(flat(REGULAR, 14000), { snapshots: [] }),
+      AS_OF,
+    );
+    expect(noAudience.map((entry) => entry.metric)).not.toContain("activation");
+    expect(noAudience.map((entry) => entry.metric)).toContain("views");
+    const thin = cohortValuesOf(
+      withContents(flat([-10, -20, -30, -40], 14000)),
+      AS_OF,
+    );
+    expect(thin).toEqual([]);
+    for (const entry of [...noAudience, ...thin]) {
+      expect(entry.value).toBeGreaterThan(0);
+    }
   });
 });

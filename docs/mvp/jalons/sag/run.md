@@ -6,7 +6,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | 5 score tables FORCE RLS, zero advertiser right; E-8 doors definer search_path='' worker-only; RG-SC03 triggers idempotent; 12 priors yt-v1-05s4 |
 | 04 | 04.md | commit | opus | xhigh | expert-database | fait | current trust (never provisional) + performance projected to layer A by persist_scores only; served by opened profile alone, card/list intact |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | E-8 computes only via @influx/domain/scoring, explicit mapping (absent=null), SAFS-2 A: served trust ignores open signals; SAFS-9 isolates a line |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | benchmark_refresh hebdomadaire, Trust >= 50, N_min du domaine |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | benchmark_refresh weekly in E-8, Trust>=50 (weights), N_min from domain, recompute after refresh, in-process week gate |
 | 07 | 07.md | commit | opus | high | expert-database | à faire | 0462 I-4 : export avec scores sans anomaly_signals, effacement complet |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | GET /v1/me/social/scores ; profil ouvert : mapping explicite puis layerAScoreSchema.parse |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | AL69 au seuil de weights.ts, idempotent, aucune sanction (D34) |

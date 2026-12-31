@@ -114,7 +114,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAD-05 (SAD-T4): the sharing consent routes and the preview that follows them
   "tests/social-sharing-consents.test.ts": 13,
   // SAG-05 (SAG-T6): E-8 score worker, explicit mapping, two Trust passages, payload, SAFS-9 isolation
-  "tests/social-score-worker.test.ts": 17,
+  "tests/social-score-worker.test.ts": 25,
   // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
   "tests/social-sync-worker.test.ts": 30,
   "tests/staging-check.test.ts": 32,

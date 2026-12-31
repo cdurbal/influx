@@ -7,6 +7,7 @@ import { SCORING_WEIGHTS } from "./weights.ts";
 import {
   ALL_TOPICS,
   type AudienceTier,
+  type ConnectionStatus,
   type CohortMetric,
   type CohortPrior,
   type CohortSample,
@@ -257,5 +258,28 @@ export function percentileInCohort(
   return empiricalPercentile(
     Math.min(value, cap),
     winsorize(selection.values, cap),
+  );
+}
+
+/** The connection statuses of an active, unsuspended line (the only ones that feed a cohort). */
+const ACTIVE_CONNECTIONS: readonly ConnectionStatus[] = [
+  "connected",
+  "partial_scopes",
+];
+
+/**
+ * Whether a line may feed the peer groups (05 §3.3): a live connection that is not revoked or
+ * suspended, and a current Trust Score of at least `minTrustScore`, so that an unverified or
+ * anomalous account never pollutes a benchmark. A missing score (`null`) never qualifies.
+ */
+export function feedsCohorts(
+  trustValue: number | null,
+  connectionStatus: ConnectionStatus | null,
+): boolean {
+  return (
+    trustValue !== null &&
+    connectionStatus !== null &&
+    ACTIVE_CONNECTIONS.includes(connectionStatus) &&
+    trustValue >= SCORING_WEIGHTS.cohorts.minTrustScore
   );
 }

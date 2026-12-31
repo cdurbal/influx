@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   empiricalPercentile,
+  feedsCohorts,
   percentileFromPriors,
   percentileInCohort,
+  SCORING_WEIGHTS,
   ScoringBenchmarkError,
   selectCohort,
   winsorizationCap,
@@ -218,5 +220,28 @@ describe("SAF-T4 the empirical rank and the winsorisation", () => {
       version: "v1",
     } as const;
     near(percentileInCohort(30, selection, "views"), 37.5);
+  });
+});
+
+describe("SAG-06 which lines feed a cohort (05 §3.3: Trust >= 50, active, not suspended)", () => {
+  it("takes the threshold from the weights: 49 is out, 50 and above are in", () => {
+    expect(SCORING_WEIGHTS.cohorts.minTrustScore).toBe(50);
+    expect(feedsCohorts(49, "connected")).toBe(false);
+    expect(feedsCohorts(50, "connected")).toBe(true);
+    expect(feedsCohorts(100, "partial_scopes")).toBe(true);
+  });
+
+  it("never admits a missing score, a missing connection or a connection that is not live", () => {
+    expect(feedsCohorts(null, "connected")).toBe(false);
+    expect(feedsCohorts(90, null)).toBe(false);
+    for (const status of [
+      "reauth_required",
+      "revoked",
+      "disconnected",
+      "external_unavailable",
+      "suspended_by_admin",
+    ] as const) {
+      expect(feedsCohorts(90, status)).toBe(false);
+    }
   });
 });
