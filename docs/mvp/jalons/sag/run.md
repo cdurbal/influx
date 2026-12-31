@@ -1,0 +1,15 @@
+# Exécution du jalon SAG
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | fondateur | — | — | fondateur | à faire | SAFS-2 : effet d'un signal T6 ouvert sur la note et les codes A/I (A recommandée) ; avant SAG-02 |
+| 02 | 02.md | arbitrage | opus | xhigh | architecte | à faire | Tables, file, portes E-8, colonnes A (open_creator_profile seul, D122), priors v1 sourcés, AL69, RGPD |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | 0460 I-4 : 4 tables + file, priors YT v1, portes et déclencheurs E-8, zéro droit annonceur |
+| 04 | 04.md | commit | opus | xhigh | expert-database | à faire | 0461 I-4 : colonnes A bornées, open_creator_profile seul, creator_layer_a et carte intactes |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | E-8 : mapping explicite (absent = null), dédoublonnage, calcul du domaine seul |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | benchmark_refresh hebdomadaire, Trust >= 50, N_min du domaine |
+| 07 | 07.md | commit | opus | high | expert-database | à faire | 0462 I-4 : export avec scores sans anomaly_signals, effacement complet |
+| 08 | 08.md | commit | opus | high | dev-react-node | à faire | GET /v1/me/social/scores ; profil ouvert : mapping explicite puis layerAScoreSchema.parse |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | AL69 au seuil de weights.ts, idempotent, aucune sanction (D34) |
+| 10 | 10.md | commit | sonnet | high | testeur | à faire | social-scoring.test.ts : CA-SC01-03, déclencheurs, T1/TM11, RGPD, AL69 ; shards <= 8 min |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
