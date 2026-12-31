@@ -11,10 +11,14 @@ import {
   type SocialApiFaultInput,
 } from "@influx/test-kit/social-api-double";
 import { connectAsMigrationRole, localRoleUrl } from "@influx/test-kit/db";
-import { request } from "@playwright/test";
+import { request, type Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { SOCIAL_DOUBLE_ORIGIN, SOCIAL_E2E_KEYRING } from "./servers";
+import {
+  SOCIAL_DOUBLE_ORIGIN,
+  SOCIAL_E2E_KEYRING,
+  WEB_ORIGIN,
+} from "./servers";
 
 const API_SRC = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -204,4 +208,64 @@ export async function runSocialSyncTurn(): Promise<number> {
   } finally {
     await m.db.closeDatabase(database);
   }
+}
+
+/** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
+const SAME_ORIGIN = { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" };
+
+/** The main YouTube line of a creator (a row of `profiles.creator_social_accounts`); resolves with its identifier. */
+export async function seedYoutubeLine(accountId: string): Promise<string> {
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    const rows = await sql<{ id: string }[]>`
+      insert into profiles.creator_social_accounts (account_id, network_code, is_primary, handle)
+      values (${accountId}, 'youtube', true, 'e2e_channel')
+      returning id::text as id`;
+    return rows[0]!.id;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * The real routes of a connection, the way the browser takes them: `oauth/start` through the web relay, the double's
+ * authorization (a 302 with a code), `oauth/complete`. Resolves with the outcome (`connected`, `partial_scopes`).
+ */
+export async function connectYoutubeLine(
+  page: Page,
+  lineId: string,
+): Promise<string> {
+  const start = await page.request.post(
+    "/api/v1/me/social/connections/youtube/oauth/start",
+    {
+      data: { socialAccountId: lineId, returnContext: "networks_hub" },
+      headers: SAME_ORIGIN,
+    },
+  );
+  if (start.status() !== 200) {
+    throw new Error(`oauth/start: ${start.status()} ${await start.text()}`);
+  }
+  const { authorizationUrl } = (await start.json()) as {
+    authorizationUrl: string;
+  };
+  const authorized = await page.request.get(authorizationUrl, {
+    maxRedirects: 0,
+  });
+  const callback = new URL(authorized.headers()["location"] ?? "");
+  const complete = await page.request.post(
+    "/api/v1/me/social/oauth/youtube/complete",
+    {
+      data: {
+        code: callback.searchParams.get("code"),
+        state: callback.searchParams.get("state"),
+      },
+      headers: SAME_ORIGIN,
+    },
+  );
+  if (complete.status() !== 200) {
+    throw new Error(
+      `oauth/complete: ${complete.status()} ${await complete.text()}`,
+    );
+  }
+  return ((await complete.json()) as { outcome: string }).outcome;
 }

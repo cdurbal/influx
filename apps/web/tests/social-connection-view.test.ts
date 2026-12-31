@@ -6,7 +6,7 @@ import type {
   SocialConnectionSummary,
   SocialProviderPublic,
 } from "@influx/contracts/social";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { YOUTUBE_SCOPES } from "@/config/youtube-connection";
 import {
   OAUTH_STATUS_VALUES,
@@ -24,6 +24,12 @@ import {
   waitAfterSync,
   withoutOAuthStatus,
 } from "@/components/social/social-connection-view";
+import {
+  disconnectSocialConnection,
+  readSocialConnections,
+  requestSocialSync,
+  startSocialOAuth,
+} from "@/components/social/social-connections-api";
 import { OAUTH_CALLBACK_STATUSES } from "@/server/social-oauth-callback";
 
 const LINE_ID = "5c1f0a3e-8a47-4c0b-9b53-0e2b9a1d7f10";
@@ -343,5 +349,158 @@ describe("the return of the consent screen (modele §2, oauth_status)", () => {
       withoutOAuthStatus("?step=3&network=youtube&oauth_status=partial_scopes"),
     ).toBe("?step=3&network=youtube");
     expect(withoutOAuthStatus("")).toBe("");
+  });
+});
+
+// SAE-T7 (line 09): the states a read or a gesture of the block can end in (loading, error, offline, refusal, session
+// lost), taken at the one place the hook reads them from: the calls through the relay, with a stubbed `fetch` and the
+// real client. The hook maps `ok` to the badge, `unauthenticated` to the sign-out and anything else to « Réessayer »
+// (read) or `social.failed` (gesture); the unit environment has no DOM to draw it (the browser cases are SAE-E2).
+describe("the states of the reads and gestures of the block (SAE-T7)", () => {
+  type Sent = { url: string; method: string };
+
+  function stubFetch(
+    status: number,
+    payload: unknown,
+    headers: Record<string, string> = {},
+  ): Sent[] {
+    const sent: Sent[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init: RequestInit) => {
+        sent.push({ url, method: String(init.method) });
+        return Promise.resolve(
+          status === 204
+            ? new Response(null, { status })
+            : new Response(JSON.stringify(payload), {
+                status,
+                headers: { "content-type": "application/json", ...headers },
+              }),
+        );
+      }),
+    );
+    return sent;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("stays unsettled while the read runs, then gives the badge the API's list (loading, then ready)", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          }),
+      ),
+    );
+    let settled = false;
+    const reading = readSocialConnections().then((result) => {
+      settled = true;
+      return result;
+    });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    answer(
+      new Response(
+        JSON.stringify({
+          connections: [connection()],
+          providers: [provider("youtube", true)],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const result = await reading;
+    expect(result.kind).toBe("ok");
+    if (result.kind === "ok") {
+      const found = connectionOfLine(
+        result.data.connections,
+        LINE_ID,
+        "youtube",
+      );
+      expect(
+        connectionViewOf(
+          found,
+          isProviderOffered(result.data.providers, "youtube"),
+        )?.state,
+      ).toBe("connected");
+    }
+  });
+
+  it("reads a server error, a network failure and an answer of another shape as a failure with no detail to show", async () => {
+    stubFetch(500, { error: { code: "internal_error" } });
+    expect(await readSocialConnections()).toEqual({
+      kind: "failed",
+      code: "internal_error",
+      issues: [],
+    });
+    // offline: `fetch` itself rejects, nothing else is known
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    expect(await readSocialConnections()).toEqual({ kind: "failed" });
+    for (const gesture of [
+      () => requestSocialSync(CONNECTION_ID),
+      () => startSocialOAuth("youtube", LINE_ID, "networks_hub"),
+      () => disconnectSocialConnection(CONNECTION_ID),
+    ]) {
+      expect(await gesture()).toEqual({ kind: "failed" });
+    }
+    // 200 with a body that is not the list: refused by the schema, never drawn
+    stubFetch(200, { connections: "none" });
+    expect(await readSocialConnections()).toEqual({ kind: "failed" });
+  });
+
+  it("carries the refusal of a gesture (a code, a pace) and answers « nothing » to a disconnection", async () => {
+    stubFetch(
+      429,
+      { error: { code: "rate_limited" } },
+      { "retry-after": "120" },
+    );
+    const refused = await requestSocialSync(CONNECTION_ID);
+    expect(refused).toMatchObject({
+      kind: "failed",
+      code: "rate_limited",
+      retryAfterSeconds: 120,
+    });
+    const wait = waitAfterRateLimit(
+      refused.kind === "failed" ? refused.retryAfterSeconds : undefined,
+      NOW,
+    );
+    expect(wait?.dated).toBe(false);
+    expect(wait?.until.getTime()).toBe(NOW.getTime() + 120_000);
+
+    stubFetch(403, { error: { code: "social_provider_disabled" } });
+    expect(
+      await startSocialOAuth("youtube", LINE_ID, "profile_step3_network"),
+    ).toMatchObject({ kind: "failed", code: "social_provider_disabled" });
+
+    const sent = stubFetch(204, null);
+    expect(await disconnectSocialConnection(CONNECTION_ID)).toEqual({
+      kind: "ok",
+      data: undefined,
+    });
+    expect(sent).toEqual([
+      {
+        url: `/api/v1/me/social/connections/${CONNECTION_ID}`,
+        method: "DELETE",
+      },
+    ]);
+  });
+
+  it("tells a lost session on the read and on each gesture, which the hook turns into a sign-out and no message", async () => {
+    stubFetch(401, { error: { code: "unauthenticated" } });
+    for (const call of [
+      () => readSocialConnections(),
+      () => requestSocialSync(CONNECTION_ID),
+      () => startSocialOAuth("youtube", LINE_ID, "networks_hub"),
+      () => disconnectSocialConnection(CONNECTION_ID),
+    ]) {
+      expect(await call()).toEqual({ kind: "unauthenticated" });
+    }
   });
 });

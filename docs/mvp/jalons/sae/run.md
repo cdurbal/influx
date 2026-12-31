@@ -9,7 +9,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Provenance marks (4 sources, icon+word+date); official lines in tab after: no exact share, preview.official, bands kept |
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | Profil marque : provenance et date servies par ligne, infobulle declared/stale, refus indistinguable (RG-CONF11), ni handle ni URL ni chiffre exact |
 | 08 | 08.md | commit | sonnet | high | testeur | fait | doublure sociale lancée par Playwright (port 4112), API en live, un tour de synchro appelé par le test, aucun worker |
-| 09 | 09.md | commit | sonnet | high | testeur | à faire | axe FR/EN des nouveaux états, ≤ 8 s |
+| 09 | 09.md | commit | sonnet | high | testeur | fait | T7 +8 cas vues ; SAE-E2 3 cas axe FR/EN verts, 12,2 s, plafond relevé à 13 s (fondateur) |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | CA-CONF01 à 04 côté marque, ≤ 10 s, trois passes |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

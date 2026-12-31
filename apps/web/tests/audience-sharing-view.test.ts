@@ -10,7 +10,7 @@ import {
   type AudienceSharingDimension,
   type SocialProviderPublic,
 } from "@influx/contracts/social";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   isF6NoticeShown,
   isPrivateImportNoticeShown,
@@ -18,6 +18,10 @@ import {
   sharingRowsOf,
   sharingStateOf,
 } from "@/components/social/audience-sharing-view";
+import {
+  readAudienceSharing,
+  writeAudienceSharing,
+} from "@/components/social/audience-sharing-api";
 
 const AT = "2026-12-30T09:00:00.000Z";
 
@@ -313,5 +317,148 @@ describe("the consent of a hand-typed audience keeps its date out of the view", 
       consents({ audience_country: { updatedAt: AT } }),
     );
     expect(Object.keys(row)).not.toContain("updatedAt");
+  });
+});
+
+// SAE-T7 (line 09): the states a read or a gesture of the panel can end in (loading, error, offline, refusal, session
+// lost), at the one place the hook reads them from: the two calls through the relay, with a stubbed `fetch` and the real
+// client. The hook maps `ok` to the rows, `unauthenticated` to the sign-out and anything else to « Réessayer » (read) or
+// `audience.sharing.error` and a new read (gesture); the unit environment has no DOM (the browser cases are SAE-E2).
+describe("the states of the reads and gestures of the panel (SAE-T7)", () => {
+  const LINE = "5c1f0a3e-8a47-4c0b-9b53-0e2b9a1d7f10";
+  const PATH = `/api/v1/me/social/accounts/${LINE}/sharing-consents`;
+  type Sent = { url: string; method: string; body: unknown };
+
+  function stubFetch(
+    status: number,
+    payload: unknown,
+    headers: Record<string, string> = {},
+  ): Sent[] {
+    const sent: Sent[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init: RequestInit) => {
+        sent.push({
+          url,
+          method: String(init.method),
+          body: typeof init.body === "string" ? JSON.parse(init.body) : null,
+        });
+        return Promise.resolve(
+          new Response(JSON.stringify(payload), {
+            status,
+            headers: { "content-type": "application/json", ...headers },
+          }),
+        );
+      }),
+    );
+    return sent;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("stays unsettled while the read runs, then gives the four rows of the server's consents (loading, then ready)", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          }),
+      ),
+    );
+    let settled = false;
+    const reading = readAudienceSharing(LINE).then((result) => {
+      settled = true;
+      return result;
+    });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    answer(
+      new Response(
+        JSON.stringify({
+          consents: consents({
+            audience_country: { isSharedWithBrands: true },
+          }),
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const result = await reading;
+    expect(result.kind).toBe("ok");
+    if (result.kind === "ok") {
+      expect(
+        rowsOf(result.data.consents).map((row) => [row.dimension, row.state]),
+      ).toEqual([
+        ["audience_country", "on"],
+        ["audience_age", "off"],
+        ["audience_gender", "off"],
+        ["audience_other", "off"],
+      ]);
+    }
+  });
+
+  it("reads a server error, a network failure, a short list and a failed gesture as a failure with nothing to draw", async () => {
+    stubFetch(500, { error: { code: "internal_error" } });
+    expect(await readAudienceSharing(LINE)).toEqual({
+      kind: "failed",
+      code: "internal_error",
+      issues: [],
+    });
+    // offline: `fetch` itself rejects
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    expect(await readAudienceSharing(LINE)).toEqual({ kind: "failed" });
+    expect(
+      await writeAudienceSharing(LINE, sharingBodyOf("audience_age", true)),
+    ).toEqual({ kind: "failed" });
+    // three consents instead of four: the schema refuses the list, no row is drawn from it
+    stubFetch(200, { consents: consents().slice(0, 3) });
+    expect(await readAudienceSharing(LINE)).toEqual({ kind: "failed" });
+  });
+
+  it("carries the refusal of a gesture with its code, and sends the one dimension acted on to the line's own route", async () => {
+    const body = sharingBodyOf("audience_country", true);
+    stubFetch(422, {
+      error: {
+        code: "validation_failed",
+        details: [{ issue: "label_version" }],
+      },
+    });
+    expect(await writeAudienceSharing(LINE, body)).toEqual({
+      kind: "failed",
+      code: "validation_failed",
+      issues: ["label_version"],
+    });
+    stubFetch(403, { error: { code: "forbidden" } });
+    expect(await writeAudienceSharing(LINE, body)).toMatchObject({
+      kind: "failed",
+      code: "forbidden",
+    });
+
+    const sent = stubFetch(200, {
+      consents: consents({ audience_country: { isSharedWithBrands: true } }),
+    });
+    const done = await writeAudienceSharing(LINE, body);
+    expect(done.kind).toBe("ok");
+    expect(sent).toEqual([{ url: PATH, method: "PATCH", body }]);
+    expect(Object.keys(body).sort()).toEqual([
+      "audienceCountry",
+      "labelVersion",
+    ]);
+  });
+
+  it("tells a lost session on the read and on the gesture, which the hook turns into a sign-out and no message", async () => {
+    stubFetch(401, { error: { code: "unauthenticated" } });
+    expect(await readAudienceSharing(LINE)).toEqual({
+      kind: "unauthenticated",
+    });
+    expect(
+      await writeAudienceSharing(LINE, sharingBodyOf("audience_other", true)),
+    ).toEqual({ kind: "unauthenticated" });
   });
 });
