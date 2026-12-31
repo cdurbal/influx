@@ -23,6 +23,8 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/messaging-contact-detection.test.ts": 18,
   "tests/scoring-anomalies.test.ts": 16,
   "tests/scoring-benchmarks.test.ts": 20,
+  "tests/scoring-composite.test.ts": 10,
+  "tests/scoring-explanations.test.ts": 13,
   "tests/scoring-performance.test.ts": 34,
   "tests/scoring-trust.test.ts": 28,
   "tests/scoring-weights.test.ts": 8,

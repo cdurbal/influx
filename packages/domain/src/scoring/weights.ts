@@ -235,8 +235,12 @@ export const SCORING_WEIGHTS = freezeDeep({
 
   /** Thresholds of the explanation codes (EC-SAF-10, modele §6). */
   explanations: {
+    /** Ranks of D1 and D2: `strong_vs_peers` from `strong`, `in_line_with_peers` from `inLine`. */
+    peers: { strong: 70, inLine: 40 },
     regularity: { consistent: 70, variable: 40 },
     progression: { growing: 60, stable: 40 },
+    /** Points of T3: `trust.freshness.current` from `currentMin`; `advice.refresh_data` up to `refreshMax`. */
+    freshness: { currentMin: 12, refreshMax: 7 },
     minCodes: 2,
     maxCodes: 4,
     maxAdvice: 3,
