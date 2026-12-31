@@ -1,5 +1,5 @@
 // Contracts of the Trust Score and the Performance Score as the API returns them
-// (docs/social-apis/05 RG-SC04; jalons/saf/modele.md §6, §7; D114, D117, D120, D122, D34).
+// (docs/social-apis/05 RG-SC04; archives/jalons/saf/modele.md §6, §7; D114, D117, D120, D122, D34).
 // Four views, each a strict superset of the previous one:
 // - Layer A (before the reveal, any member): per network a Trust and a Performance score, each a
 //   whole number out of 100 (or `null`), a confidence, a period and 2 to 4 closed codes; a composite

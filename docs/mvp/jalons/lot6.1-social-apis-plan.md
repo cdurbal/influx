@@ -3,7 +3,7 @@
 
 Sources : `docs/social-apis/{README,01..08}.md` et `docs/ai/decisions-gemini.md` (`DG-1`–`DG-14` ✅).
 Organisation (`DG-13` amendée) : **Lot 6.1 MVP (`SA`)** en **5 jalons macro** (`SA-1` Socle+YT · `SA-2` Consentements+UI · `SA-3` Scoring+UI · `SA-4` Backoffice+Sécu · `SA-5` IG+TT+FB) = **13 sous-jalons D77 (`SAA`–`SAM`, 80 commits)**. Fiches : `docs/mvp/jalons/sa*-fiche.md` (`archives/jalons/sa*-fiche.md` une fois clos).
-**Avancement :** **SAA** ✅ clos le 2026-12-16 (archivé : `archives/jalons/saa-fiche.md`) ; **SAB** ✅ clos le 2026-12-17 (archivé : `archives/jalons/sab-fiche.md`) ; **SAC** ✅ clos le 2026-12-23 (archivé : `archives/jalons/sac-fiche.md` ; remise `SA-1` : `docs/ai/livraison-sa-1.md`) ; **SAD** ✅ clos le 2026-12-30 (archivé : `archives/jalons/sad-fiche.md`) ; **SAE** ✅ clos le 2026-12-31 (archivé : `archives/jalons/sae-fiche.md` ; remise `SA-2` : `docs/ai/livraison-sa-2.md`) ; suite : `/jalon-prepare saf`. Rappel fondateur : provisionner le projet Google Cloud *Testing* de `staging`.
+**Avancement :** **SAA** ✅ clos le 2026-12-16 (archivé : `archives/jalons/saa-fiche.md`) ; **SAB** ✅ clos le 2026-12-17 (archivé : `archives/jalons/sab-fiche.md`) ; **SAC** ✅ clos le 2026-12-23 (archivé : `archives/jalons/sac-fiche.md` ; remise `SA-1` : `docs/ai/livraison-sa-1.md`) ; **SAD** ✅ clos le 2026-12-30 (archivé : `archives/jalons/sad-fiche.md`) ; **SAE** ✅ clos le 2026-12-31 (archivé : `archives/jalons/sae-fiche.md` ; remise `SA-2` : `docs/ai/livraison-sa-2.md`) ; **SAF** ✅ clos le 2026-12-31 (archivé : `archives/jalons/saf-fiche.md`) ; suite : `/jalon-prepare sag`. Rappel fondateur : provisionner le projet Google Cloud *Testing* de `staging`.
 
 ## Préalables
 | Décision ou question | Arbitre | Bloque quel jalon | État |

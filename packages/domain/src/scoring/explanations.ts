@@ -1,4 +1,4 @@
-// The explanations of a score (docs/social-apis/05 l.17 and RG-SC04, jalons/saf/modele.md §6; D117,
+// The explanations of a score (docs/social-apis/05 l.17 and RG-SC04, archives/jalons/saf/modele.md §6; D117,
 // D34). A score is never shown alone: it comes with 2 to 4 codes of a closed list, translated by the
 // fronts, in a stable order. A code carries NO raw value (no figure, no unit, no handle, no signal
 // identifier): it states a position against peers or a state of the proof, nothing a member could

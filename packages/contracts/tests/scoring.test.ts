@@ -1,4 +1,4 @@
-// SAF-T10: the response contracts of the Trust Score and the Performance Score (jalons/saf/modele.md
+// SAF-T10: the response contracts of the Trust Score and the Performance Score (archives/jalons/saf/modele.md
 // §7; D114, D117, D120, D122, D34). Layer A refuses every raw field and every unknown key.
 import { describe, expect, it } from "vitest";
 import { z } from "../src/zod.ts";

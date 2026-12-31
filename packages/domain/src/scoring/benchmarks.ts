@@ -1,4 +1,4 @@
-// Peer groups (05 §3.3, jalons/saf/modele.md §3): the three-level fallback ladder, the linear
+// Peer groups (05 §3.3, archives/jalons/saf/modele.md §3): the three-level fallback ladder, the linear
 // interpolation of a prior curve, the empirical rank and the winsorisation of an activation ratio.
 // `N_min`, the anchor probabilities, the winsorisation probability and the extrapolation constants
 // are read from `weights.ts`; nothing here is a weight. A malformed cohort is never accepted in

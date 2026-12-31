@@ -19,7 +19,7 @@ import {
   type ScoringContent,
 } from "../src/scoring/index.ts";
 
-// SAF-T8: the corpus of docs/social-apis/05 §4 and jalons/saf/modele.md §8 (the EC-SAF-* of §9
+// SAF-T8: the corpus of docs/social-apis/05 §4 and archives/jalons/saf/modele.md §8 (the EC-SAF-* of §9
 // applied), with CA-SC01, CA-SC02 and CA-SC03 on the engine side. The accounts and the expected
 // figures live in fixtures/scoring-corpus.json; this file only builds the engine input from the
 // day offsets and compares. A wrong expected figure is reported, never corrected here.
@@ -270,7 +270,7 @@ const componentsOf = (result: {
   result.components.t6 ?? Number.NaN,
 ];
 
-describe("SAF-T8 the corpus of 05 §4 (jalons/saf/modele.md §8, §9)", () => {
+describe("SAF-T8 the corpus of 05 §4 (archives/jalons/saf/modele.md §8, §9)", () => {
   it("is dated 2027-01-01, holds the five profiles and names the stored formula versions", () => {
     expect(AS_OF).toBe("2027-01-01");
     expect(corpus.profiles.map((profile) => profile.id)).toEqual([

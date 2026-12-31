@@ -1,4 +1,4 @@
-// The multi-network composite Performance Score (docs/social-apis/05 §3.5, jalons/saf/modele.md §5;
+// The multi-network composite Performance Score (docs/social-apis/05 §3.5, archives/jalons/saf/modele.md §5;
 // D122). Optional and never in place of the per-network scores: it exists only once two distinct
 // networks have a `computed` Performance Score, and the per-network results are handed back as they
 // came. Each network weighs `log10(max(followers, 100)) x gamma_conf`, so that a large dormant

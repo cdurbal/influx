@@ -1,5 +1,5 @@
 {
-  "source": "docs/social-apis/05 §4 and docs/mvp/jalons/saf/modele.md §8 (EC-SAF-* applied)",
+  "source": "docs/social-apis/05 §4 and docs/mvp/archives/jalons/saf/modele.md §8 (EC-SAF-* applied)",
   "asOf": "2027-01-01",
   "formulaVersion": { "trust": "trust-v1.0", "performance": "perf-v1.0" },
   "units": "every offset is a number of UTC days from asOf (negative: in the past); rates are shares of the views",

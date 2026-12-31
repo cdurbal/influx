@@ -1,4 +1,4 @@
-// Accounts of the scoring corpus (jalons/saf/modele.md §8), built from day offsets against J.
+// Accounts of the scoring corpus (archives/jalons/saf/modele.md §8), built from day offsets against J.
 import type {
   ScoringAccount,
   ScoringContent,

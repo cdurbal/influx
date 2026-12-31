@@ -19,12 +19,12 @@
 - **Base et e2e :** aucun ; budget e2e du jalon : **0 s**. Palier de test : `pnpm check:fast` à chaque commit ; `pnpm check` et `pnpm test:e2e` en clôture seulement.
 
 ## Critère de fin
-- [ ] `saf/modele.md` committé (ligne 01) ; six commits aux titres exacts — preuve : SHA.
-- [ ] `pnpm check:fast` vert à chaque commit ; `pnpm check` puis `pnpm test:e2e` verts en clôture — preuve : verdict `J run`.
-- [ ] `SAF-T1` à `SAF-T11` à leur plancher — preuve : `vitest-report.json` et `check-case-floors`.
-- [ ] Corpus `05` §4 reproduit, écarts écrits — preuve : `SAF-T8` et `saf/modele.md` § Écarts.
-- [ ] `@influx/domain/scoring` et `@influx/contracts/scoring` exportés, aucun importeur en production encore (`SAG`) — preuve : `package.json`.
-- [ ] Revue groupée sans « bloquant » ni « jalon » ouvert ; reliquat en `21` §8.
+- [x] `saf/modele.md` committé (ligne 01) ; six commits aux titres exacts — preuve : SHA `edcf69d7`, `741b7f6e`, `dba9d423`, `ab54d2f5`, `9285268c`, `de351c8f`, `b8dfb67f`.
+- [x] `pnpm check:fast` vert à chaque commit ; `pnpm check` puis `pnpm test:e2e` verts en clôture — preuve : verdicts `J run` du 2026-12-31 (`prettier` rouge sur `CLAUDE.local.md` et lint sur `playwright.local.config.ts`, deux fichiers locaux non versionnés ; trois cas base rouges par données résiduelles, verts après remise à zéro locale).
+- [x] `SAF-T1` à `SAF-T11` à leur plancher — preuve : `pnpm test` (domain, contracts, api unit) et `check-case-floors`, planchers 21/57/49.
+- [x] Corpus `05` §4 reproduit, écarts écrits — preuve : `SAF-T8` (`scoring-corpus.test.ts`, 19 cas) et `saf/modele.md` § Écarts.
+- [x] `@influx/domain/scoring` et `@influx/contracts/scoring` exportés, aucun importeur en production encore (`SAG`) — preuve : `package.json` des deux paquets.
+- [x] Revue groupée sans « bloquant » ni « jalon » ouvert ; reliquat en `21` §8 (`SAF-D34`, `SAFS-2` et suivants) — `fix-1` `4324d2e5`, `fix-2` `efe22cd3`.
 
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAF-0`** : branche `main` et base locale (comme SAE), sans base ni e2e nouveaux.

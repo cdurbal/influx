@@ -1,4 +1,4 @@
-// `T6`, statistical integrity (05 §2.2, jalons/saf/modele.md §2; D120, D34). Four objective signals,
+// `T6`, statistical integrity (05 §2.2, archives/jalons/saf/modele.md §2; D120, D34). Four objective signals,
 // named neutrally: a signal is a variation worth a second look, never a verdict. A cold history
 // scores a neutral 7/10; otherwise the score starts at 10 and loses what the open signals carry,
 // each code once, capped at 10. A signal an agent classed `reviewed_benign` (key `CODE:endDay`)

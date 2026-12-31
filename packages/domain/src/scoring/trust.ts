@@ -1,4 +1,4 @@
-// The INFLUXX Trust Score, `trust-v1.0` (docs/social-apis/05 §2, jalons/saf/modele.md §2; D120).
+// The INFLUXX Trust Score, `trust-v1.0` (docs/social-apis/05 §2, archives/jalons/saf/modele.md §2; D120).
 // It states how well the ownership, the provenance, the freshness, the consistency, the depth and the
 // statistical integrity of an account are PROVEN. It never states that an account is « certified »
 // or that a variation is wrong (D34). Pure: the day of the calculation is an argument (RG-SC01) and

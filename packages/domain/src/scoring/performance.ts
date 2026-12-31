@@ -1,4 +1,4 @@
-// The INFLUXX Performance Score, `perf-v1.0` (docs/social-apis/05 §3, jalons/saf/modele.md §4; D121).
+// The INFLUXX Performance Score, `perf-v1.0` (docs/social-apis/05 §3, archives/jalons/saf/modele.md §4; D121).
 // It states how well the content of an account performs against its peers: visibility (D1),
 // engagement (D2), regularity (D3) and progression (D4), one format at a time (a long video never
 // meets a Short, RG: formats separated), then one network at a time. Pure: the day of the

@@ -1,4 +1,4 @@
-// The closed vocabularies and the input of the scoring engine (jalons/saf/modele.md §1, §7; 05).
+// The closed vocabularies and the input of the scoring engine (archives/jalons/saf/modele.md §1, §7; 05).
 // The input carries NO demographic or consent field (05 l.20): privacy choices never move a score.
 // Dates are ISO strings (a day "YYYY-MM-DD" or an instant ending in `Z`); the engine reads UTC days.
 // A metric that is not available is `null`, never 0 (05 l.18).

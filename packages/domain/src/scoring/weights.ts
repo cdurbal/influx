@@ -1,5 +1,5 @@
 // THE ONLY FILE OF THE SCORING ENGINE THAT HOLDS A WEIGHT, A SCALE, A COEFFICIENT, A THRESHOLD OR A
-// FORMULA VERSION (docs/social-apis/05 RG-SC06, D121; jalons/saf/modele.md; D120, D122).
+// FORMULA VERSION (docs/social-apis/05 RG-SC06, D121; archives/jalons/saf/modele.md; D120, D122).
 // Every other file of `scoring/` reads from here and carries no numeric literal other than 0, 1, 2
 // and 100 (a median takes the middle of two, a percentage is out of 100). Changing a value here is a
 // change of formula: bump `FORMULA_VERSION` in the same commit so that a stored score stays

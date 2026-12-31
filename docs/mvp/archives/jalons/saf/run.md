@@ -11,4 +11,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 2 jalon (SAFT-1=SAFS-1 en F1, SAFT-2 en F2) ; 4 avant prod, 7 plus tard ; 0 I-4 ; detail : annexe § Revue |
 | F1 | fix-1.md | fix | opus | high | dev-react-node | fait | countOrNull a l'entree: compte non fini ou negatif = donnee manquante (null), jamais 0; score non fini -> insufficient_data |
 | F2 | fix-2.md | fix | sonnet | high | testeur | fait | T5, T6 cold and exposure thresholds tested on both sides; floors 21/57/49 |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | pnpm check et e2e verts (421), revue soldee, attestation I-4, archive |
