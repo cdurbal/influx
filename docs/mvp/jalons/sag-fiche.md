@@ -40,7 +40,7 @@ Le détail par ligne est dans le champ **Tranches** de chaque prompt (`J brief s
 |---|---|---|
 | 01 | — *(décision fondateur)* | `SAFS-2` : effet d'un signal `T6` ouvert, non revu, sur la note et les codes servis aux marques. |
 | 02 | — *(arbitrage `architecte`)* | `sag/modele.md` : tables, file de recalcul, portes `E-8`, colonnes A, source des priors v1, `AL69`, RGPD, routes, écarts `EC-SAG-*`. |
-| 03 | `feat(db): add score_snapshots, benchmark_priors, cohorts and anomaly_signals tables` | Migration `0460` : quatre tables, file, priors YouTube v1 (`long_video`, `short_video` × 5 tranches), portes et déclencheurs `E-8`, `ELEVATED_OPERATIONS`, droits (**I-4**). |
+| 03 | `feat(db): add score_snapshots, benchmark_priors, cohorts and anomaly_signals tables` | Migration `0460` : quatre tables, file, priors YouTube `yt-v1-05s4` (3 cellules, `modele.md` §5), portes et déclencheurs `E-8`, `ELEVATED_OPERATIONS`, droits (**I-4**). |
 | 04 | `feat(db): project current Trust and Performance scores to Layer A storefront` | Migration `0461` : colonnes dérivées bornées sur `creator_public_networks` et `creator_public_profiles`, servies par `search.open_creator_profile` seul (**I-4**). |
 | 05 | `feat(api): implement worker E-8 score computation` | `score-worker.ts` : file drainée, entrées lues et dédoublonnées, calcul du domaine, persistance et projection, branché dans `worker.ts`. |
 | 06 | `feat(api): add weekly benchmark cohort refresh filtered on Trust Score` | `benchmark_refresh` hebdomadaire dans `E-8` : cohortes empiriques des comptes `Trust ≥ 50`, `N_min` lu du domaine. |

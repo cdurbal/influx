@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | fondateur | — | — | fondateur | fait | SAFS-2 : option A (fondateur, 2026-12-31) : signal T6 ouvert sans effet sur note ni codes A/I avant reviewed_actioned |
-| 02 | 02.md | arbitrage | opus | xhigh | architecte | à faire | Tables, file, portes E-8, colonnes A (open_creator_profile seul, D122), priors v1 sourcés, AL69, RGPD |
+| 02 | 02.md | arbitrage | opus | xhigh | architecte | fait | Priors yt-v1-05s4 : 3 cellules de 05 §4 (macro pour P2), une version active ; aucune constante de weights.ts en SQL ; scores A par open_creator_profile seul |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | 0460 I-4 : 4 tables + file, priors YT v1, portes et déclencheurs E-8, zéro droit annonceur |
 | 04 | 04.md | commit | opus | xhigh | expert-database | à faire | 0461 I-4 : colonnes A bornées, open_creator_profile seul, creator_layer_a et carte intactes |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | E-8 : mapping explicite (absent = null), dédoublonnage, calcul du domaine seul |

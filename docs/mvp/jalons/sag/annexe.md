@@ -3,7 +3,7 @@
 ## Tests
 | ID | Niveau | Fichier *(nouveau sauf mention)* | Ce qu'il prouve | Plancher |
 |---|---|---|---|---|
-| `SAG-T1` | Base | `apps/api/db-tests/social-schema.test.ts` *(étendu)* | T2 des quatre tables et de la file : RLS forcée, zéro droit `influx_advertiser`, créateur limité à ses `score_snapshots`, `anomaly_signals` fermée au créateur et à la marque ; `CHECK` des priors (ancres croissantes) ; priors v1 semés (2 formats × 5 tranches). | +8 |
+| `SAG-T1` | Base | `apps/api/db-tests/social-schema.test.ts` *(étendu)* | T2 des quatre tables et de la file : RLS forcée, zéro droit `influx_advertiser`, créateur limité à ses `score_snapshots`, `anomaly_signals` fermée au créateur et à la marque ; `CHECK` des priors (ancres croissantes) ; priors `yt-v1-05s4` semés (3 cellules × 4 métriques, `modele.md` §5). | +8 |
 | `SAG-T2` | Base | `apps/api/db-tests/social-scoring.test.ts` | Persistance : `formula_version`, un seul `is_current`, historique gardé ; `CA-SC01`, `CA-SC02`, `CA-SC03` ; déclencheurs `RG-SC03` (synchro, badge, déconnexion, `reviewed_benign`) enfilent un recalcul idempotent. | ≥ 14 |
 | `SAG-T3` | Base | `apps/api/db-tests/social-scoring.test.ts` | Couche A (T1, TM11) : le profil ouvert porte note, statut, confiance, 2 à 4 codes ; la carte, la liste et `creator_layer_a()` n'en portent aucun ; aucun chiffre brut ; règle `SAFS-2` appliquée. | ≥ 6 |
 | `SAG-T4` | Base | `apps/api/db-tests/social-scoring.test.ts` | RGPD : export avec les scores, sans `anomaly_signals` ni file ; effacement : scores, signaux, file et colonnes A vidés. | ≥ 4 |

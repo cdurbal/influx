@@ -34,13 +34,19 @@ Sources : `02s`, `05s` = `docs/social-apis/02`, `05` ; `W` = `scoring/weights.ts
 - Écriture : `profiles.apply_line_scores`, `apply_account_composite` (`influx_identity_definer`). Lecture : `profiles.creator_open_scores`, appelée par `search.open_creator_profile` seul (clé `scores`) ; carte, liste, `creator_layer_a()` intactes.
 - Une entrée par réseau (`C`) : ligne primaire, sinon connectée, sinon la plus ancienne (`EC-SAG-02-1`).
 
-## 5. Priors v1 YouTube — question au fondateur (arrêt)
+## 5. Priors v1 YouTube (option A, fondateur, 2026-12-31)
 
-Aucune valeur dans `docs/social-apis` ni en décision ; `saf/annexe.md` l. 33 : « source à trancher ». SAF n'a que 3 courbes de fixture calibrées sur `05s` §4 (`saf/modele.md` : micro, méga `long_video` ; nano `short_video`). Aucune source publique connue ne donne P10 à P95 par format × tranche pour ces 4 métriques. Cible : 2 × 5 × 4 courbes, `prior_version` `yt-v1`.
+Faute de source publique (`saf/annexe.md` l. 33), les courbes de SAF calibrées sur `05s` §4 (`saf/modele.md` §8, `domain/fixtures/scoring-corpus`). `prior_version` `yt-v1-05s4`, **provisoire** ; `source` `05s §4 (SAF corpus)` ; `is_active` unique par clé hors version. 12 lignes (`SAG-T1`) ; signature `exposure` pour `views`, `activation`, `comments` pour `comment_ratio`.
 
-- **A (recommandée)** : les 3 cellules de `05s` §4 seules (`yt-v1-05s4`, provisoire) ; ailleurs `insufficient_data` jusqu'à `N ≥ 30` (`D121`) ; `SAG-T1` à 3 cellules.
-- **B** : 7 cellules de plus, interpolées en log (règle écrite) : fiche intacte, valeurs dérivées.
-- **C** : source fournie par le fondateur.
+| Cellule | `views` | `activation` | `engagement` | `comment_ratio` |
+|---|---|---|---|---|
+| `long_video` `micro` (P1) | `5000,7000,9000,11800,14200,16000` | `.15,.25,.4,.55,.7,.8` | `.02,.03,.035,.042,.057,.07` (`likes+comments+shares`) | `.0008,.0015,.0025,.0037,.0052,.007` |
+| `long_video` `macro` (P2) | `15000,28000,60000,120000,250000,400000` | `.01,.02,.03,.052,.09,.12` | `.008,.0125,.0225,.035,.05,.06` (`likes+comments+shares`) | `.0003,.0006,.0016,.003,.005,.006` |
+| `short_video` `nano` (P3) | `2000,4000,6500,9500,14000,18000` | `.2,.4,.8,1.3,2,2.6` | `.015,.022,.032,.042,.055,.065` (`likes+comments`) | `.0004,.0008,.0015,.0023,.0035,.0045` |
+
+- Autre cellule ou signature : aucune courbe voisine ; sans groupe `n ≥ N_min`, `insufficient_data`, `null` (`saf/modele.md` §3-4, `D120`).
+- `EC-SAG-02-4` : P2 (650 k) est `macro` (`0201` l. 480), `mega` au corpus SAF (« Méga », `05s` §4) : `macro` semée, `mega` sans prior.
+- Révision : nouvelle version activée, l'ancienne gardée (`RG-SC02`).
 
 ## 6. `AL69` (`02s` l. 300-320)
 
