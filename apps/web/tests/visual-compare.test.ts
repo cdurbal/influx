@@ -1367,12 +1367,23 @@ describe("the `visual` project exists only under E2E_VISUAL (modele-archi.md §5
   it("unset: chromium ignores e2e/visual/, no project `visual`, no reference template", async () => {
     const unset = await config(undefined);
     const names = (unset.projects ?? []).map((project) => project.name);
-    expect(names).toEqual(["chromium", "charter-headings"]);
+    expect(names).toEqual(["chromium", "social", "charter-headings"]);
     const chromium = unset.projects?.[0];
     const ignored = [chromium?.testIgnore ?? []].flat() as RegExp[];
     expect(
       ignored.some((pattern) => pattern.test("e2e/visual/survey.spec.ts")),
     ).toBe(true);
+    // SAET-1: the three files of the social API double, in a project of one worker, and only there.
+    const social = unset.projects?.[1];
+    expect(social?.workers).toBe(1);
+    for (const file of [
+      "e2e/social-double.spec.ts",
+      "e2e/social-screens.spec.ts",
+      "e2e/social-consent-journey.spec.ts",
+    ]) {
+      expect(ignored.some((pattern) => pattern.test(file))).toBe(true);
+      expect((social?.testMatch as RegExp).test(file)).toBe(true);
+    }
     expect(unset.snapshotPathTemplate).toBeUndefined();
     expect(unset.globalSetup).toBe("./e2e/global-setup.ts");
   });

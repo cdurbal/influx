@@ -14,6 +14,6 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 6 constats SAEU : 1 jalon (fix-1), 2 avant production, 3 plus tard ; aucun bloquant |
 | F1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | SAEU-1: announce localized via audience.sharing.announce |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | SAET 9 : 1 bloquant, 2 jalon (F2, F3), 3 avant prod, 3 plus tard ; SAES 4 plus tard, 0 I-4, autorisée sous conditions |
-| F2 | fix-2.md | fix | opus | high | testeur | à valider | SAET-1, SAET-2 : parcours sociaux sérialisés, fournisseur YouTube remis désactivé, liens légaux YouTube/Google hors expectNoTypedLink |
-| F3 | fix-3.md | fix | sonnet | medium | testeur | à valider | SAET-3 : budget e2e mesuré 20,5 s > 20 s ; question fondateur : total relevé à 25 s (A) ou SAE-E2 réduit (B) |
+| F2 | fix-2.md | fix | opus | high | testeur | fait | Fichiers sociaux en projet Playwright social a un worker (CI --project=social), provider YouTube remis a false en afterAll, liens legaux hors expectNoTypedLink |
+| F3 | fix-3.md | fix | sonnet | medium | testeur | à faire | valider tout: accord du fondateur |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | remise SA-2 |

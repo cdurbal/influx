@@ -6,6 +6,7 @@
 import { seedMember } from "./support/account";
 import { expect, test } from "./support/journey";
 import {
+  disableYoutubeProvider,
   enableYoutubeProvider,
   prepareSocialSyncTurn,
   resetDouble,
@@ -17,6 +18,10 @@ import { withSql } from "./support/verification";
 
 /** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
 const SAME_ORIGIN = { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" };
+
+test.afterAll(async () => {
+  await disableYoutubeProvider();
+});
 
 /** A day of the double's analytics, `back` days before today (UTC). */
 function day(back: number): string {

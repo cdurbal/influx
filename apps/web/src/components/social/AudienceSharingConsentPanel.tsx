@@ -35,7 +35,8 @@ import {
 import { useAudienceSharing } from "./use-audience-sharing";
 
 const GROUP_CLASSES = "flex min-w-0 flex-col gap-3";
-const TITLE_CLASSES = "text-md font-semibold text-text-primary";
+// TK3.1: a title of the member screens is in Manrope (font-display), at a fixed KEO size.
+const TITLE_CLASSES = "font-display text-md font-semibold text-text-primary";
 const SENTENCE_CLASSES = "text-sm text-text-secondary";
 
 type Translate = ReturnType<typeof useTranslations>;

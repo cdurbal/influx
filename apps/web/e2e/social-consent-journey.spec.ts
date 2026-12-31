@@ -20,6 +20,7 @@ import {
 import { expect, open, test } from "./support/journey";
 import {
   connectYoutubeLine,
+  disableYoutubeProvider,
   enableYoutubeProvider,
   prepareSocialSyncTurn,
   resetDouble,
@@ -47,6 +48,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  await disableYoutubeProvider();
   if (published.length > 0) {
     const ids = published;
     published = [];

@@ -3,6 +3,16 @@
 // none of the values only INFLUXX reads on a screen a brand reads (RUBS-4, RUFS-5). Read on `main` and never on the
 // page: the shell around it has its own links.
 import { expect, type Page } from "@playwright/test";
+import { YOUTUBE_LEGAL_LINKS } from "@/config/youtube-connection";
+
+/**
+ * SAET-2: the three mentions of the official YouTube connection (06 §5.3, D127) are fixed addresses of src/config/, never
+ * typed by a member, and the connection block must show them: the sweep leaves out these three exact addresses, and only
+ * them.
+ */
+const NOT_A_LEGAL_LINK = Object.values(YOUTUBE_LEGAL_LINKS)
+  .map((href) => `:not([href="${href}"])`)
+  .join("");
 
 /**
  * A currency sign, or one of the words of a tariff, a price or an amount, in French and English. « rate » is not
@@ -10,9 +20,14 @@ import { expect, type Page } from "@playwright/test";
  */
 export const NO_AMOUNT = /[€$£]|\b(tarifs?|prix|montants?|price|fee|amount)\b/i;
 
-/** `main a[href^="http"]` is empty: an address typed is a value of its field or a line of text, never a link. */
+/**
+ * `main a[href^="http"]`, the legal links of YouTube and Google aside, is empty: an address typed is a value of its field
+ * or a line of text, never a link.
+ */
 export async function expectNoTypedLink(page: Page): Promise<void> {
-  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  await expect(
+    page.locator(`main a[href^="http"]${NOT_A_LEGAL_LINK}`),
+  ).toHaveCount(0);
 }
 
 /**

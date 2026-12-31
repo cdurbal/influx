@@ -66,15 +66,27 @@ export const SOCIAL_DOUBLE_CLIENT = {
   secret: SOCIAL_API_DOUBLE_DEFAULT_CLIENT_SECRET,
 } as const;
 
-/** `social.providers` ships disabled (the kill-switch of the table): the journeys of this double turn YouTube on. */
-export async function enableYoutubeProvider(): Promise<void> {
+async function setYoutubeProvider(enabled: boolean): Promise<void> {
   const sql = connectAsMigrationRole({ max: 1 });
   try {
     await sql`
-      update social.providers set is_enabled = true where network_code = 'youtube'`;
+      update social.providers set is_enabled = ${enabled} where network_code = 'youtube'`;
   } finally {
     await sql.end({ timeout: 1 });
   }
+}
+
+/** `social.providers` ships disabled (the kill-switch of the table): the journeys of this double turn YouTube on. */
+export async function enableYoutubeProvider(): Promise<void> {
+  await setYoutubeProvider(true);
+}
+
+/**
+ * SAET-2: puts the kill-switch back as the stack ships it, in the `afterAll` of every social file. Left on, it showed the
+ * connection block (and its links to Google and YouTube) to the journeys that run after, and in the runs after.
+ */
+export async function disableYoutubeProvider(): Promise<void> {
+  await setYoutubeProvider(false);
 }
 
 // What the turn borrows from apps/api (typechecked by its own package, not through this file: computed

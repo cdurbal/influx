@@ -300,8 +300,8 @@ jobs:
       - name: Every file ran in one shard, and the floors of executed cases are met
         run: pnpm --filter @influx/api test:db:check-shards
 
-  # L2C-14, L2D-01, L4D-00: four shards (`--project=chromium` is needed: without it, the `chromium` project, which the
-  # TK3.1 project depends on, is never split and every case goes to shard 1). The 5-minute cap of the
+  # L2C-14, L2D-01, L4D-00: four shards (`--project=chromium --project=social` is needed: without it, the `chromium` and
+  # `social` projects, which the TK3.1 project depends on, are never split and every case goes to shard 1). The 5-minute cap of the
   # Playwright step holds for each shard. Playwright cuts the list of cases in consecutive runs of
   # files: with two shards, 1/2 took backoffice.spec.ts (serial, 55 cases) with six other files and
   # ran 396 to 424 s of the job against 300 s for 2/2 (L2CT-5); with three, backoffice.spec.ts
@@ -400,7 +400,8 @@ jobs:
         # by `e2e-merge`, which also runs TK3.1 and checks the floors of executed cases.
         timeout-minutes: 5
         working-directory: apps/web
-        run: pnpm exec playwright test --project=chromium --shard=${{ matrix.shard }}/4 --reporter=list,blob
+        # SAET-1: `social` too, the three files of the social API double (one worker, apps/web/playwright.config.ts).
+        run: pnpm exec playwright test --project=chromium --project=social --shard=${{ matrix.shard }}/4 --reporter=list,blob
 
       - name: Keep the blob report of the shard
         if: ${{ !cancelled() }}

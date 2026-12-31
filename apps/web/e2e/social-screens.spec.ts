@@ -11,6 +11,7 @@ import { expectHeadingOrder, expectNoAxeViolation } from "./support/axe";
 import { expect, open, test } from "./support/journey";
 import {
   connectYoutubeLine,
+  disableYoutubeProvider,
   enableYoutubeProvider,
   prepareSocialSyncTurn,
   resetDouble,
@@ -137,6 +138,10 @@ test.afterEach(async () => {
     await english.close();
   }
   pages.clear();
+});
+
+test.afterAll(async () => {
+  await disableYoutubeProvider();
 });
 
 test("SAE-E2, RG-CONF02: the connection block, connected then disconnected by the keyboard, in French and in English, with no axe violation and the titles in order", async ({

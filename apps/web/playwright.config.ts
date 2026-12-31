@@ -73,6 +73,10 @@ if (VISUAL !== undefined && VISUAL !== "mockup" && VISUAL !== "app") {
 }
 const NO_SERVER = HEADINGS_FROM !== undefined || VISUAL === "mockup";
 
+// SAET-1: the files of the "social" project (below), and only them.
+const SOCIAL_JOURNEYS =
+  /(?:^|\/)social-(?:double|screens|consent-journey)\.spec\.ts$/;
+
 export default defineConfig({
   testDir: "e2e",
   globalSetup:
@@ -115,8 +119,15 @@ export default defineConfig({
     // 12:00 UTC) or Pacific/Kiritimati (a day ahead from 10:00 UTC). Unset, the zone of the host, as before.
     timezoneId: process.env.E2E_TIMEZONE_ID,
   },
-  // TK3.1 (D75; 18 §12.6) reads what the axe passes of "chromium" recorded: a project of its own,
-  // run once they all passed. Its spec navigates nowhere.
+  // TK3.1 (D75; 18 §12.6) reads what the axe passes of "chromium" and "social" recorded: a project of
+  // its own, run once they all passed. Its spec navigates nowhere.
+  // SAET-1: "social" holds the three files that share the social API double (one port) and the queue
+  // of the sync (a turn claims every job due): one worker for the project, so they never run at the
+  // same time, while "chromium" keeps its two. No `dependencies` on "chromium": a project that another
+  // selected project depends on is never split by `--shard` (ci.yml runs both, `--project=chromium
+  // --project=social`), and a dependency runs whole, even for a single file named on the command line.
+  // What "chromium" may see of them while they run, the YouTube kill-switch they turn on, is
+  // harmless (expectNoTypedLink, e2e/support/screen-guards.ts) and turned off again by each file.
   projects:
     VISUAL !== undefined
       ? [
@@ -138,12 +149,22 @@ export default defineConfig({
           {
             name: "chromium",
             use: { ...devices["Desktop Chrome"] },
-            testIgnore: [/charter-headings\.spec\.ts$/, /visual\//],
+            testIgnore: [
+              /charter-headings\.spec\.ts$/,
+              /visual\//,
+              SOCIAL_JOURNEYS,
+            ],
+          },
+          {
+            name: "social",
+            testMatch: SOCIAL_JOURNEYS,
+            workers: 1,
+            use: { ...devices["Desktop Chrome"] },
           },
           {
             name: "charter-headings",
             testMatch: /charter-headings\.spec\.ts$/,
-            dependencies: ["chromium"],
+            dependencies: ["chromium", "social"],
           },
         ],
   webServer: NO_SERVER

@@ -2,7 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { median, sumE2eDurations } from "../src/e2e-durations.ts";
 
-type Spec = { title: string; durations: number[]; status?: string };
+type Spec = {
+  title: string;
+  durations: number[];
+  status?: string;
+  project?: string;
+};
 
 /** A Playwright JSON report: one suite per file, specs nested one describe deep for `nested`. */
 function report(files: Record<string, Spec[]>, nested = false) {
@@ -11,7 +16,7 @@ function report(files: Record<string, Spec[]>, nested = false) {
       title: spec.title,
       tests: [
         {
-          projectName: "chromium",
+          projectName: spec.project ?? "chromium",
           results: spec.durations.map((duration) => ({
             status: spec.status ?? "passed",
             duration,
@@ -108,6 +113,37 @@ describe("sum of the median durations of listed browser cases", () => {
     expect(sumE2eDurations(CASES, [{ testResults: [] }]).problems).toEqual([
       "report 1: not a Playwright JSON report",
     ]);
+  });
+
+  it("reads the cases of the social project (SAET-1), never those of another project", () => {
+    const tests = (...runs: [string, number][]) =>
+      runs.map(([projectName, duration]) => ({
+        projectName,
+        results: [{ status: "passed", duration }],
+      }));
+    const verdict = sumE2eDurations(CASES, [
+      {
+        suites: [
+          {
+            title: "a.spec.ts",
+            file: "a.spec.ts",
+            specs: [{ title: "first", tests: tests(["social", 700]) }],
+          },
+          {
+            title: "b.spec.ts",
+            file: "b.spec.ts",
+            specs: [
+              {
+                title: "second",
+                tests: tests(["chromium", 300], ["charter-headings", 9000]),
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    expect(verdict.problems).toEqual([]);
+    expect(verdict.medians.map((m) => m.medianMs)).toEqual([700, 300]);
   });
 
   it("computes the median of an even count as the mean of the middle two", () => {

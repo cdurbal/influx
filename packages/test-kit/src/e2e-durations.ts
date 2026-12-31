@@ -15,6 +15,12 @@ export type E2eDurationVerdict = {
   totalMs: number;
 };
 
+/**
+ * The projects of apps/web/playwright.config.ts whose cases are journeys: "chromium", and "social" (SAET-1: the files of
+ * the social API double, one worker). Never "charter-headings" (it navigates nowhere) nor "visual".
+ */
+const JOURNEY_PROJECTS: ReadonlySet<string> = new Set(["chromium", "social"]);
+
 type PlaywrightTest = {
   projectName?: string;
   results?: { status?: string; duration?: number }[];
@@ -101,7 +107,8 @@ export function sumE2eDurations(
       const results = (matches[0]?.tests ?? [])
         .filter(
           (test) =>
-            test.projectName === undefined || test.projectName === "chromium",
+            test.projectName === undefined ||
+            JOURNEY_PROJECTS.has(test.projectName),
         )
         .flatMap((test) => test.results ?? []);
       if (results.length === 0 || results.some((r) => r.status !== "passed")) {
