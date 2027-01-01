@@ -46,6 +46,7 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
+import { CreatorScoresSection } from "@/components/social/CreatorScoresSection";
 import { SocialConnectionBlock } from "@/components/social/SocialConnectionBlock";
 import { YOUTUBE_NETWORK_CODE } from "@/components/social/social-connection-view";
 import {
@@ -314,6 +315,7 @@ function Hub({
           ) : null}
         </>
       )}
+      <CreatorScoresSection />
       <p className="text-xs text-text-secondary">
         {t("hub.advertiserQuote", {
           sentence: t("verif.advertiser.disclaimer"),

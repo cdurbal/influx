@@ -79,7 +79,9 @@ const DETAIL_OF_STATE = {
 
 export type DetailKey =
   | "detail.connected"
+  | "detail.connectedAnon"
   | "detail.first"
+  | "detail.firstAnon"
   | "detail.failures"
   | "detail.partial"
   | "detail.reauth"
@@ -120,13 +122,12 @@ export function isProviderOffered(
   );
 }
 
-/** The channel as a creator knows it: its name, else its handle (never an identifier of a person). */
-export function channelOf(connection: SocialConnectionSummary): string {
-  return (
-    connection.externalDisplayName ??
-    connection.externalHandle ??
-    connection.externalAccountId
-  );
+/**
+ * The channel as a creator knows it: its name, else its handle; `null` when it has neither, and the sentence then
+ * says « Chaîne connectée » without naming it. The identifier of the account is never shown (SAEU-5, J4S-7, D60).
+ */
+export function channelOf(connection: SocialConnectionSummary): string | null {
+  return connection.externalDisplayName ?? connection.externalHandle ?? null;
 }
 
 /** The connection of a line: the one whose `socialAccountId` is the line's identifier (modele §1). */
@@ -180,15 +181,21 @@ export function connectionViewOf(
   }
   if (state === "connected") {
     const channel = channelOf(connection);
-    details.push(
-      connection.lastSyncedAt === null
-        ? { key: "detail.first", values: { channel }, at: null }
-        : {
-            key: "detail.connected",
-            values: { channel },
-            at: connection.lastSyncedAt,
-          },
-    );
+    const values = channel === null ? {} : { channel };
+    const synced = connection.lastSyncedAt;
+    if (synced === null) {
+      details.push({
+        key: channel === null ? "detail.firstAnon" : "detail.first",
+        values,
+        at: null,
+      });
+    } else {
+      details.push({
+        key: channel === null ? "detail.connectedAnon" : "detail.connected",
+        values,
+        at: synced,
+      });
+    }
     if (connection.consecutiveFailures >= 1) {
       details.push({ key: "detail.failures", values: {}, at: null });
     }

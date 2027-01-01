@@ -199,14 +199,25 @@ describe("connectionViewOf: the badge and the gestures of each status (modele §
     });
   });
 
-  it("names the channel by its name, else its handle, else its identifier", () => {
+  it("names the channel by its name, else its handle, else not at all (SAEU-5: never its identifier)", () => {
     expect(channelOf(connection())).toBe("Léa Cuisine");
     expect(channelOf(connection({ externalDisplayName: null }))).toBe("@lea");
     expect(
       channelOf(
         connection({ externalDisplayName: null, externalHandle: null }),
       ),
-    ).toBe("UCabcdefghijklmnopqrstuv");
+    ).toBeNull();
+  });
+
+  it("says « Chaîne connectée » without a name when the channel has neither name nor handle (SAEU-5)", () => {
+    const anonymous = { externalDisplayName: null, externalHandle: null };
+    expect(connectionViewOf(connection(anonymous), true)?.details).toEqual([
+      { key: "detail.connectedAnon", values: {}, at: AT },
+    ]);
+    expect(
+      connectionViewOf(connection({ ...anonymous, lastSyncedAt: null }), true)
+        ?.details,
+    ).toEqual([{ key: "detail.firstAnon", values: {}, at: null }]);
   });
 });
 
