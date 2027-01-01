@@ -7,6 +7,8 @@
 //   card of the search plus the audience of each line (D110, 0351): never built here (CA6);
 // - the region is the door's (search.displayed_region, null below the threshold), its reasons and note
 //   the codes of the search;
+// - the scores are profiles.creator_open_scores() as the door serves them (0461), checked strict and
+//   mapped field by field to layerAScoreSchema (social/score-views.ts; SAG 08, SAFS-5);
 // - a visual is the object of an approved one the door named: its bytes are read from Storage by the
 //   key of the base and relayed as JSON, the key never in an answer nor a log line.
 // A door's answer of another shape fails here (a 500), rather than reach a brand.
@@ -29,6 +31,7 @@ import {
   portfolioImageOf,
 } from "../../profiles/creator/portfolio.ts";
 import { searchProfileProjectionOf } from "../../profiles/creator/public-projection.ts";
+import { layerAScoresOf } from "../../social/score-views.ts";
 import { callCreatorProfileDoor, callCreatorVisualDoor } from "./repository.ts";
 
 /** The bucket of the account full: committed with its line, answered after the COMMIT (modele §2). */
@@ -51,8 +54,7 @@ const doorAnswerSchema = z.discriminatedUnion("state", [
     residenceRegion: z.string().nullable(),
     reasons: z.array(creatorSearchReasonSchema).min(2).max(4),
     vigilance: creatorSearchVigilanceSchema.nullable(),
-    // 0461 (SAG-04): the layer A scores beside the card, admitted here and not served yet; the route
-    // maps them with layerAScoreSchema at SAG line 08
+    // 0461 (SAG 04): the layer A scores beside the card, checked strict and mapped by layerAScoresOf
     scores: z.unknown(),
   }),
 ]);
@@ -75,6 +77,8 @@ export async function openCreatorProfile(
         residenceRegion: answer.residenceRegion,
         reasons: answer.reasons,
         vigilance: answer.vigilance,
+        // SAG 08 (D114, D117, SAFS-5): field by field, then layerAScoreSchema.parse; a raw figure fails
+        scores: layerAScoresOf(answer.scores),
       });
     default:
       return creatorSearchProfileResponseSchema.parse({ state: answer.state });

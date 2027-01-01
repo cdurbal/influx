@@ -299,6 +299,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/me/social/connections/:connectionId/sync",
   "/v1/me/social/connections/:networkCode/oauth/start",
   "/v1/me/social/oauth/:networkCode/complete",
+  "/v1/me/social/scores",
   "/v1/me/terms/accept",
   "/v1/me/verification",
   "/v1/me/verification/disputes",

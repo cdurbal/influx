@@ -8,7 +8,7 @@
     "dev:worker": "node --watch --env-file-if-exists=.env.local src/worker.ts",
     "start": "node src/main.ts",
     "start:worker": "node src/worker.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm run test:unit && pnpm run test:db",
     "test:unit": "node scripts/run-tests.ts unit",

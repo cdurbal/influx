@@ -178,6 +178,8 @@ const SESSION_ROUTES: readonly string[] = [
   // SAD-05: the demographic sharing consents of the creator's own line
   "GET /v1/me/social/accounts/:socialAccountId/sharing-consents",
   "PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents",
+  // SAG 08: the creator's own scores
+  "GET /v1/me/social/scores",
   "GET /v1/me/sessions",
   "DELETE /v1/me/sessions",
   "DELETE /v1/me/sessions/:id",

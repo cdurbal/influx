@@ -8,7 +8,7 @@
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | E-8 computes only via @influx/domain/scoring, explicit mapping (absent=null), SAFS-2 A: served trust ignores open signals; SAFS-9 isolates a line |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | benchmark_refresh weekly in E-8, Trust>=50 (weights), N_min from domain, recompute after refresh, in-process week gate |
 | 07 | 07.md | commit | opus | high | expert-database | fait | 0462: privacy_definer reads score_snapshots only; export creator_profile.scores without signals/queue; erasure door wipes scores, signals, jobs, Layer A |
-| 08 | 08.md | commit | opus | high | dev-react-node | à faire | GET /v1/me/social/scores ; profil ouvert : mapping explicite puis layerAScoreSchema.parse |
+| 08 | 08.md | commit | opus | high | dev-react-node | fait | creator view = own rows (RLS), passage P; Layer A = strict door schema, explicit mapping, layerAScoreSchema.parse; raw field fails (SAFS-5) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | AL69 au seuil de weights.ts, idempotent, aucune sanction (D34) |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | social-scoring.test.ts : CA-SC01-03, déclencheurs, T1/TM11, RGPD, AL69 ; shards <= 8 min |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

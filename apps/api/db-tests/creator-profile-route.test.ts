@@ -141,6 +141,7 @@ type Profile = {
   residenceRegion: string | null;
   reasons: { code: string; params: Record<string, unknown> }[];
   vigilance: string | null;
+  scores?: unknown;
 };
 
 function withoutRequestId(response: LightMyRequestResponse): string {
@@ -225,10 +226,13 @@ describe("L3F-T7 CA6, CA1 the profile is the card of the search, whole (10 RG48,
       "creator",
       "reasons",
       "residenceRegion",
+      // SAG 08: the layer A scores beside the card (0461), none computed for this creator
+      "scores",
       "state",
       "vigilance",
     ]);
     expect(profile.state).toBe("profile");
+    expect(profile.scores).toEqual({ networks: [], composite: null });
     expect(Object.keys(profile.creator).sort()).toEqual(CARD_KEYS);
     const page = (
       await postSearch(server, brand, { filters: HERE })

@@ -7,6 +7,7 @@
 // - POST   /v1/me/social/connections/:connectionId/sync  (202)
 // - GET    /v1/me/social/accounts/:socialAccountId/sharing-consents
 // - PATCH  /v1/me/social/accounts/:socialAccountId/sharing-consents
+// - GET    /v1/me/social/scores                           (SAG 08: his own scores, creatorScoreViewSchema)
 // Any role other than creator receives 404 (identical to an unknown route, T14.3/T14.4).
 // All responses carry `Cache-Control: no-store`.
 import {
@@ -33,6 +34,10 @@ import {
   type SocialConnectionParams,
   type SocialNetworkParams,
 } from "@influx/contracts/social";
+import {
+  creatorScoreViewSchema,
+  type CreatorScoreView,
+} from "@influx/contracts/scoring";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import * as z from "zod";
 import type { ApiDatabase, Transaction } from "../../db/index.ts";
@@ -66,6 +71,7 @@ import {
   type SocialOAuthDependencies,
 } from "./oauth-service.ts";
 import type { SocialProviderRegistry } from "./registry.ts";
+import { readCreatorScoreView } from "./score-views.ts";
 
 export const SOCIAL_CONNECTIONS_ROUTE = "/v1/me/social/connections";
 export const SOCIAL_CONNECTION_ROUTE = `${SOCIAL_CONNECTIONS_ROUTE}/:connectionId`;
@@ -76,6 +82,8 @@ export const SOCIAL_OAUTH_START_ROUTE =
   "/v1/me/social/connections/:networkCode/oauth/start";
 export const SOCIAL_OAUTH_COMPLETE_ROUTE =
   "/v1/me/social/oauth/:networkCode/complete";
+/** SAG 08 (sag/modele.md §8): the creator's own Trust and Performance scores, read only (RG-SC03). */
+export const SOCIAL_SCORES_ROUTE = "/v1/me/social/scores";
 
 export type SocialRoutesDependencies = {
   readonly database: ApiDatabase;
@@ -144,6 +152,18 @@ export function registerSocialRoutes(
       asCreator(request, reply, (tx) =>
         listCreatorSocialConnections(tx, registry),
       ),
+  );
+
+  // SAG 08: his current rows alone (RLS), passage P (SAFS-2); never a recomputation in a route
+  app.get(
+    SOCIAL_SCORES_ROUTE,
+    {
+      schema: {
+        response: { 200: creatorScoreViewSchema },
+      },
+    },
+    async (request, reply): Promise<CreatorScoreView> =>
+      asCreator(request, reply, (tx) => readCreatorScoreView(tx)),
   );
 
   app.delete(

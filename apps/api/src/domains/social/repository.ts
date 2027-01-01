@@ -765,3 +765,88 @@ export async function setOwnAudienceSharingConsents(
   );
   return rows.map(audienceSharingConsentOf);
 }
+
+/** A current row of social.score_snapshots of the signed-in creator (0460; SAG 08). */
+export type OwnScoreSnapshotRow = {
+  readonly socialAccountId: string | null;
+  readonly networkCode: string | null;
+  readonly scoreType: string;
+  readonly formulaVersion: string;
+  readonly status: string;
+  readonly value: number | null;
+  readonly confidence: string;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly asOf: string;
+  readonly subScores: unknown;
+  readonly explanationCodes: readonly string[];
+  readonly adviceCodes: readonly string[];
+  readonly disparity: boolean | null;
+};
+
+/**
+ * The CURRENT score rows of the signed-in creator a view may show (`influx_creator` RLS of 0460 +
+ * explicit `current_account_id()` predicate): `trust_provisional` (passage P, SAFS-2), `performance`
+ * and the composite; never the served `trust` (layer A's), never a signal (social.anomaly_signals is
+ * not granted to him). Primary line first, then the oldest (EC-SAG-08-2). Arrays through `to_jsonb`
+ * (`fetch_types: false`), days as text, never an instant.
+ */
+export async function readOwnScoreSnapshots(
+  tx: Transaction,
+): Promise<OwnScoreSnapshotRow[]> {
+  const rows = await tx.execute<{
+    social_account_id: string | null;
+    network_code: string | null;
+    score_type: string;
+    formula_version: string;
+    status: string;
+    value: number | null;
+    confidence: string;
+    period_start: string;
+    period_end: string;
+    as_of: string;
+    sub_scores: unknown;
+    explanation_codes: string[];
+    advice_codes: string[];
+    disparity: boolean | null;
+  }>(
+    sql`select s.social_account_id::text as social_account_id,
+               s.network_code::text as network_code,
+               s.score_type::text as score_type,
+               s.formula_version::text as formula_version,
+               s.status::text as status,
+               s.value::integer as value,
+               s.confidence::text as confidence,
+               to_char(s.period_start, 'YYYY-MM-DD') as period_start,
+               to_char(s.period_end, 'YYYY-MM-DD') as period_end,
+               to_char(s.as_of, 'YYYY-MM-DD') as as_of,
+               s.sub_scores,
+               pg_catalog.to_jsonb(s.explanation_codes) as explanation_codes,
+               pg_catalog.to_jsonb(s.advice_codes) as advice_codes,
+               s.disparity
+          from social.score_snapshots s
+          left join profiles.creator_social_accounts l
+            on l.id = s.social_account_id
+         where s.account_id = (select influx.current_account_id())
+           and s.is_current
+           and s.score_type in ('trust_provisional', 'performance', 'performance_global')
+         order by l.is_primary desc nulls last, l.created_at asc nulls last,
+                  s.social_account_id asc nulls last, s.score_type asc`,
+  );
+  return rows.map((row) => ({
+    socialAccountId: row.social_account_id,
+    networkCode: row.network_code,
+    scoreType: row.score_type,
+    formulaVersion: row.formula_version,
+    status: row.status,
+    value: row.value,
+    confidence: row.confidence,
+    periodStart: row.period_start,
+    periodEnd: row.period_end,
+    asOf: row.as_of,
+    subScores: row.sub_scores,
+    explanationCodes: row.explanation_codes,
+    adviceCodes: row.advice_codes,
+    disparity: row.disparity,
+  }));
+}

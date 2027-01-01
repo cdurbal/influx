@@ -8,7 +8,8 @@
 // The profile is EXACTLY the card of the search (`creatorProjectionBeforeSchema`, built by the one
 // module of apps/api), plus the region of residence when RG15 lets it show (null below the threshold,
 // the country alone, nothing else), its reasons and note as the search gives them (fiche invariant
-// 1, CA6), and, from D110, the audience of each line in share bands (`creatorProfileProjectionSchema`).
+// 1, CA6), from D110, the audience of each line in share bands (`creatorProfileProjectionSchema`), and,
+// from SAG 08, the scores of layer A (`layerAScoreSchema`: notes, statuses, confidences, closed codes).
 // No handle, URL, exact figure or share, completeness, state, refused sector, account identifier,
 // `public_ref`, rank, price, rate, currency nor net exists in it, not even empty. The visual
 // is a type, its sides and its bytes in base64: never a key of Storage, an address, a host nor a token
@@ -22,6 +23,7 @@ import {
   creatorSearchReasonSchema,
   creatorSearchVigilanceSchema,
 } from "./creator-search.ts";
+import { layerAScoreSchema } from "./scoring.ts";
 
 /**
  * The alias of the path, as the client gives it (RG65): checked by the door alone, so that a malformed
@@ -66,6 +68,12 @@ export const creatorSearchProfileResponseSchema = z.discriminatedUnion(
       residenceRegion: regionCodeSchema.nullable(),
       reasons: z.array(creatorSearchReasonSchema).min(2).max(4),
       vigilance: creatorSearchVigilanceSchema.nullable(),
+      /**
+       * SAG 08 (D114, D117, D122, SAFS-5): the Trust and Performance scores of layer A, each a note out
+       * of 100 (or null), a status, a confidence, a period and 2 to 4 closed codes; never a figure.
+       * Always served by apps/api; optional until the screen reads it (SAH, EC-SAG-08-1).
+       */
+      scores: layerAScoreSchema.optional(),
     }),
   ],
 );
