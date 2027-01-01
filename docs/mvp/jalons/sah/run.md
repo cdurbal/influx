@@ -1,0 +1,17 @@
+# Exécution du jalon SAH
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | arbitrage | opus | xhigh | architecte | à faire | Aperçu : scores de Couche A servis par le serveur, jamais la vue créateur (SAFS-2) ; migration et I-4 tranchés |
+| 02 | 02.md | arbitrage | sonnet | high | expert-ux | à faire | modele.md et textes.md : jamais 0/100 (D120), global après les réseaux (D122), vocabulaire D34 |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | Aperçu porte layerAScoreSchema de son seul compte, mapping unique de score-views.ts ; I-4 si un droit change |
+| 04 | 04.md | commit | sonnet | medium | dev-react-node | à faire | Clés de sah/textes.md FR/EN, une par code d'explication et de conseil, aucune clé gelée réécrite |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | ScoreGauge et ScoreExplanation : tokens seuls, valeur null jamais 0, confiance et période jointes |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Espace créateur : formats, T1-T6, conseils sans compteur (EC-SAH-4), SAEU-5 |
+| 07 | 07.md | commit | opus | high | dev-react-node | à faire | Profil ouvert marque : scores servis seuls, global et disparité (D122), PhotoCard intacte (D101) |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Aperçu avant = rendu marque ; après selon sah/donnees.md ; rien recalculé |
+| 09 | 09.md | commit | sonnet | high | testeur | à faire | runSocialScoreTurn en processus, chaîne VOD et Shorts, SAH-E1 ≤ 2 s |
+| 10 | 10.md | commit | sonnet | high | testeur | à faire | Matrice d'états des vues ; SAH-E2 axe FR/EN ≤ 10 s |
+| 11 | 11.md | commit | sonnet | high | testeur | à faire | SAH-E3 synchro, calcul, créateur puis marque, zéro chiffre brut ≤ 8 s ; total ≤ 20 s |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
