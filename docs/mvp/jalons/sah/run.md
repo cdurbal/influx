@@ -11,7 +11,7 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Apercu: scores servis rendus par la section marque, meme cle avant/apres, note et vide; SAH-T7 +4 (40) |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | runSocialScoreTurn + scoredChannelSeed; SAH-E1: Trust partial, Performance computed (Shorts nano), long insufficient (EC-SAH-09-1) |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Matrice d'etats des vues +6 (T4 a T7); SAH-E2 axe FR/EN, 2 cas, vraies routes, 10.1 s |
-| 11 | 11.md | commit | sonnet | high | testeur | à faire | SAH-E3 synchro, calcul, créateur puis marque, zéro chiffre brut ≤ 8 s ; total ≤ 20 s |
+| 11 | 11.md | commit | sonnet | high | testeur | fait | SAH-E3: 2 parcours synchro->calcul->lecture createur et marque, aucun chiffre brut/format/point/conseil cote marque, carte sans score |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
