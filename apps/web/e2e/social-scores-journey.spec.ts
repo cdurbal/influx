@@ -114,6 +114,43 @@ test("SAH-E3, D117, D120, invariant 7: the creator reads both scores with confid
     section.getByRole("heading", { level: 2, name: mine.title }),
   ).toBeVisible();
 
+  // SAHU-3: « Mes réseaux » leads to the scores from its top, and the advice comes before the formats
+  const toScores = page.getByRole("link", { name: "Voir mes scores" });
+  await expect(toScores).toHaveCount(1);
+  await expect(toScores).toHaveAttribute("href", "#scores");
+  await toScores.click();
+  await expect(page).toHaveURL(/#scores$/);
+  await expect(
+    section.getByRole("heading", { level: 2, name: mine.title }),
+  ).toBeInViewport();
+  await expect(section.locator("[data-scores-advice]").first()).toBeVisible();
+  // in the DOM, the advice of a card comes before its formats and its points; the doubled accounts
+  // never give one card both, so the order is read on the whole section too
+  const order = await section.evaluate((root) => {
+    const before = (a: Element | null, b: Element | null): boolean =>
+      a !== null &&
+      b !== null &&
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const cards = [...root.querySelectorAll("[data-scores-network]")];
+    return {
+      section: before(
+        root.querySelector("[data-scores-advice]"),
+        root.querySelector("[data-scores-formats]"),
+      ),
+      cards: cards.every((card) => {
+        const advice = card.querySelector("[data-scores-advice]");
+        return (
+          advice === null ||
+          ["[data-scores-formats]", "[data-scores-points]"].every((sel) => {
+            const later = card.querySelector(sel);
+            return later === null || before(advice, later);
+          })
+        );
+      }),
+    };
+  });
+  expect(order).toEqual({ section: true, cards: true });
+
   // both scores, each with its confidence and its period (D117)
   for (const kind of ["trust", "performance"]) {
     const block = gauge(section, kind);

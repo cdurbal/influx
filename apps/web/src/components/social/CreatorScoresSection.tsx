@@ -134,10 +134,6 @@ function NetworkCard({ network }: { network: NetworkScoresView }) {
         <ScoreAndWhy block={network.trust} kind="trust" />
         <ScoreAndWhy block={network.performance} kind="performance" />
       </div>
-      {network.formats.length === 0 ? null : (
-        <FormatsDetail formats={network.formats} />
-      )}
-      <PointsDetail network={network} />
       {adviceKeys.length === 0 ? null : (
         <div className="flex flex-col gap-2" data-scores-advice="">
           <h4 className={SUBTITLE_CLASSES}>{t("scores.advice.title")}</h4>
@@ -148,6 +144,10 @@ function NetworkCard({ network }: { network: NetworkScoresView }) {
           </ul>
         </div>
       )}
+      {network.formats.length === 0 ? null : (
+        <FormatsDetail formats={network.formats} />
+      )}
+      <PointsDetail network={network} />
     </Card>
   );
 }

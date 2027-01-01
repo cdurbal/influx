@@ -23,6 +23,7 @@ import {
 import { useOnline } from "@/components/auth/use-online";
 import { formatFiguresDate } from "@/components/creator-profile/creator-networks-view";
 import { useMember } from "@/components/member/member-context";
+import { actionLinkClasses } from "@/components/member/ui/action-link-classes";
 import { Button } from "@/components/member/ui/Button";
 import { buttonClasses } from "@/components/member/ui/button-classes";
 import { EmptyState } from "@/components/member/ui/EmptyState";
@@ -46,7 +47,10 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
-import { CreatorScoresSection } from "@/components/social/CreatorScoresSection";
+import {
+  CreatorScoresSection,
+  SCORES_ANCHOR,
+} from "@/components/social/CreatorScoresSection";
 import { SocialConnectionBlock } from "@/components/social/SocialConnectionBlock";
 import { YOUTUBE_NETWORK_CODE } from "@/components/social/social-connection-view";
 import {
@@ -290,6 +294,13 @@ function Hub({
         />
       ) : (
         <>
+          <Link
+            href={`#${SCORES_ANCHOR}`}
+            className={cn(actionLinkClasses("inline", true), "self-start")}
+            data-networks-see-scores=""
+          >
+            {t("hub.seeScores")}
+          </Link>
           {page.sections.map((section) => (
             <NetworkSection
               key={section.lineId}

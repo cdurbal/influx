@@ -15,7 +15,7 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | UX rendue, 4 constats jalon passés en fix F1-F4 |
 | F1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | confidence.* renamed Fiabilite/reliability, points.title FR; T3 floor 6 |
 | F2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | period is a line under the note (scores.period), tip keeps the reliability sentence; SAH-T4 floor 19 |
-| F3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
+| F3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Conseils après la paire Trust/Performance ; lien « Voir mes scores » (#scores) en tête de « Mes réseaux » non vide ; SAH-E3 à jour |
 | F4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

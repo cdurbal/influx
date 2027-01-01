@@ -120,5 +120,10 @@ Clés nouvelles seulement, sans chiffre brut (RG-SC04), vocabulaire `D34`. `{…
 | `connectedAnon` | Chaîne connectée. Dernière synchronisation : {date}. | Channel connected. Last sync: {date}. |
 | `firstAnon` | Chaîne connectée. Première synchronisation en cours. | Channel connected. First sync in progress. |
 
+## `verification.json` sous `hub` (`SAHU-3`)
+| Clé | FR | EN |
+|---|---|---|
+| `seeScores` | Voir mes scores | See my scores |
+
 ## Porte juriste (`D34`, `D117`, `SAFS-2`)
 Avant `production`, avis `product-owner` et `expert-conformite-rgpd` : `note` (aucune garantie) ; `code.trust.*` (surtout `manual_badge`, `agent_observed`, `declared_only`, `gap`, `variation_under_review`) ; `status.*`, `statusNote.*`, `confidence.*` (renommés « fiabilité », `SAHU-1`), `points.title` ; `differs` et `preview.scoresNote` (`SAFS-2`) ; `advice.*` (jamais un moyen de « gonfler » un score). Aucun mot exclu de `saf/modele.md` §6. `SAF-D34` : `21` §8.
