@@ -521,7 +521,7 @@ describe("SAG-T3 layer A (0461; modele §4; D114, D117, D122; EC-SAG-1, D101, RG
     );
   });
 
-  it("SAG-T3 a network is served when its line holds both scores and is listed, the composite beside at least one network only, cleared by a null composite; the earlier date served", async () => {
+  it("SAG-T3 EC-SAG-02-1, EC-SAG-04-3, EC-SAG-03-5, EC-SAG-04-4: a network is served when its line holds both scores and is listed, the composite beside at least one network only, cleared by a null composite; the earlier date served", async () => {
     const outcome = await scenario(async (tx) => {
       const creator = await newCreator(tx);
       // the trust alone: nothing served, not even the composite (D122)
@@ -1056,7 +1056,25 @@ describe("SAG-T4 GDPR (0462; modele §7; D72; 02 §3.1)", () => {
     expect(Object.keys(profile)).not.toContain("scores");
   });
 
-  it("SAG-T4 the erasure deletes the scores, the signals, the jobs and the cohort values and clears the scores of layer A", async () => {
+  it("SAG-T4 EC-SAG-07-1: the scores are exported under creator_profile.scores, beside creator_profile.social and not inside it; the keys of social stay those of 0458", async () => {
+    const profile = await scenario(async (tx) => {
+      const creator = await scoredWithEverything(tx);
+      return (await exported(tx, creator.id)).profile;
+    });
+    expect(Array.isArray(profile.scores)).toBe(true);
+    expect(profile.scores as Row[]).not.toHaveLength(0);
+    // the keys of social (SAD-T6-15: connections, consents, snapshots) carry no score of SAG
+    const social = (profile.social ?? {}) as Record<string, unknown>;
+    expect(Object.keys(social).sort()).toEqual(
+      Object.keys(social)
+        .filter((key) => !/score|signal|cohort|benchmark|anomal/.test(key))
+        .sort(),
+    );
+    expect(Object.keys(social)).not.toContain("scores");
+    expect(JSON.stringify(social)).not.toContain("formula_version");
+  });
+
+  it("SAG-T4 EC-SAG-07-3: the erasure deletes the scores, the signals, the jobs and the cohort values and clears the scores of layer A", async () => {
     const seen = await scenario(async (tx) => {
       const creator = await scoredWithEverything(tx);
       const before = await remains(tx, creator.id);
@@ -1081,7 +1099,7 @@ describe("SAG-T4 GDPR (0462; modele §7; D72; 02 §3.1)", () => {
     });
   });
 
-  it("SAG-T4 once erased, no score comes back: the queue refuses the line, the weekly refresh skips it, a persistence writes nothing", async () => {
+  it("SAG-T4 EC-SAG-07-2: once erased, no score comes back: the queue refuses the line, the weekly refresh skips it, a persistence writes nothing", async () => {
     const seen = await scenario(async (tx) => {
       const creator = await newCreator(tx);
       await scored(tx, creator);
@@ -2002,7 +2020,7 @@ describe("SAG-T2 the triggers of RG-SC03 enqueue an idempotent recomputation (04
     expect(seen.rows.filter((row) => !row.is_current)).toHaveLength(0);
   });
 
-  it("SAG-T2 RG-SC03, D123: a disconnection enqueues the line and erases its cohort values at once, before any computation", async () => {
+  it("SAG-T2 RG-SC03, D123, EC-SAG-03-4: a disconnection enqueues the line and erases its cohort values at once, before any computation", async () => {
     const seen = await scenario(async (tx) => {
       const { creator, worker } = await settledChannel(tx);
       await tx`
@@ -2286,7 +2304,7 @@ describe("SAG-T2 SAGS-1 a suspended account, storefront or connection weighs on 
     expect(seen.storefrontKept).toBe(0);
   });
 
-  it("SAG-T2 SAGS-1, D123: a connection suspended by an administrator erases the cohort values of its line at once and enqueues it; an unavailable provider keeps them", async () => {
+  it("SAG-T2 SAGS-1, D123, EC-SAG-03-4: a connection suspended by an administrator erases the cohort values of its line at once and enqueues it; an unavailable provider keeps them", async () => {
     const seen = await scenario(async (tx) => {
       const suspended = await newCreator(tx, "youtube", 18_500);
       const unavailable = await newCreator(tx, "youtube", 18_500);

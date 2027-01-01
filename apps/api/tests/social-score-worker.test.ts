@@ -443,7 +443,7 @@ describe("SAG-T6: the explicit mapping of the documents of 0460", () => {
     );
   });
 
-  it("skips the exact cohort without a topic and every cohort without a tier: Performance null, never 0 (D120)", () => {
+  it("EC-SAG-05-1: skips the exact cohort without a topic and every cohort without a tier: Performance null, never 0 (D120)", () => {
     const noTopic = scoringInputsOf(
       documentP1({ line: { primaryTopicCode: null } }),
     );
@@ -741,7 +741,7 @@ describe("SAG-T6: the turn of E-8", () => {
     expect(calls.persisted.map((entry) => entry.line)).toEqual([LINE_IG]);
   });
 
-  it("settles a line of a network that is not scored without any score, and leaves a vanished line alone", async () => {
+  it("EC-SAG-05-3: settles a line of a network that is not scored without any score, and leaves a vanished line alone", async () => {
     const { store, calls } = fakeStore({
       turns: [[job(LINE, "linkedin"), job(LINE_B)]],
       inputs: { [LINE]: documentP1({ networkCode: "linkedin" }) },
@@ -914,7 +914,7 @@ describe("SAG-T6: the weekly benchmark refresh (05 §3.3)", () => {
     expect(calls.replaced).toEqual([]);
   });
 
-  it("the Trust filter: a line at 49 feeds no cohort, a line at 50 does (the threshold of weights.ts)", () => {
+  it("EC-SAG-06-1: the Trust filter: a line at 49 feeds no cohort, a line at 50 does (the threshold of weights.ts)", () => {
     const { inputs, network } = inputsOrThrow(documentP1());
     expect(cohortSamplesOf(inputs, network, 49, AS_OF)).toEqual([]);
     expect(cohortSamplesOf(inputs, network, 50, AS_OF).length).toBe(4);
@@ -970,7 +970,7 @@ describe("SAG-T6: the weekly benchmark refresh (05 §3.3)", () => {
     expect(await run(30)).toBe("exact");
   });
 
-  it("is idempotent per ISO week: one enqueue a week, the next week enqueues again", async () => {
+  it("EC-SAG-06-2: is idempotent per ISO week: one enqueue a week, the next week enqueues again", async () => {
     let clock = NOW;
     const { store, calls } = fakeStore({ turns: [], inputs: {} });
     const worker = createSocialScoreWorker({

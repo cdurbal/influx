@@ -8,6 +8,7 @@
 //   layerAScoreSchema; a raw figure, an identifier or an unexpected key fails the answer (a 500).
 // The base itself (RLS, 0461 projection, TM11 by value) is db-tests/social-scoring.test.ts's.
 import { randomBytes, createHash } from "node:crypto";
+import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
 import { creatorScoreViewSchema } from "@influx/contracts/scoring";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -713,7 +714,7 @@ describe("SAG-T7 layer A: the scores of the opened profile, mapped then parsed s
     }
   });
 
-  it("refuses scores the contract does not hold: a value without its status, 1 code, a duplicate network", () => {
+  it("EC-SAG-04-1: refuses scores the contract does not hold: a value without its status, 1 code, a duplicate network", () => {
     expect(() =>
       layerAScoresOf(
         doorScores({ trust: doorScore({ status: "unverified" }) }),
@@ -732,6 +733,23 @@ describe("SAG-T7 layer A: the scores of the opened profile, mapped then parsed s
       }),
     ).toThrow();
     // the door's answer without its scores key: a fault, never a profile served without them
+    expect(() => layerAScoresOf(undefined)).toThrow();
+  });
+  it("EC-SAG-08-1: scores stay optional in the response contract until the screen reads them (SAH), but a scores object present is still parsed strict", () => {
+    const profile = creatorSearchProfileResponseSchema.options[2];
+    expect(profile.shape.state.value).toBe("profile");
+    expect(profile.shape.scores.safeParse(undefined).success).toBe(true);
+    expect(
+      profile.shape.scores.safeParse({ networks: [], composite: null }).success,
+    ).toBe(true);
+    expect(
+      profile.shape.scores.safeParse({
+        networks: [],
+        composite: null,
+        followersCount: 24300,
+      }).success,
+    ).toBe(false);
+    // apps/api always serves them: the door's answer without scores is a fault, never a profile
     expect(() => layerAScoresOf(undefined)).toThrow();
   });
 });
