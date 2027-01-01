@@ -19,7 +19,9 @@ import {
   layerAScoreSchema,
   SCORE_EXPLANATION_CODES,
 } from "@influx/contracts/scoring";
+import { FORMULA_VERSION, SCORING_WEIGHTS } from "@influx/domain/scoring";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -30,6 +32,11 @@ import {
   localSuperuser,
   testDataSet,
 } from "./support.ts";
+import {
+  createSocialScoreWorker,
+  type ScoreStore,
+} from "../src/domains/social/score-worker.ts";
+import { YOUTUBE_SCOPE_ANALYTICS_READONLY } from "../src/domains/social/providers/youtube/endpoints.ts";
 
 type Tx = postgres.TransactionSql;
 type Row = Record<string, unknown>;
@@ -141,12 +148,16 @@ type Creator = { id: string; alias: string; line: string };
  * A creator and its storefront, published, searchable, its main audience in the file's country; one
  * listed Instagram line of 47 312 followers.
  */
-async function newCreator(tx: Tx): Promise<Creator> {
+async function newCreator(
+  tx: Tx,
+  network = "instagram",
+  followers = 47312,
+): Promise<Creator> {
   const id = await newAccount(tx, "creator");
   await tx`
     insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
     values (${id}, profiles.new_creator_alias(), 'FR')`;
-  const line = await newLine(tx, id, "instagram", true);
+  const line = await newLine(tx, id, network, true, followers);
   await tx`insert into profiles.creator_publication_languages (account_id, slot, language_code)
            values (${id}, 1, 'fr')`;
   await tx`insert into profiles.creator_formats (account_id, format_code)
@@ -168,12 +179,13 @@ async function newLine(
   account: string,
   network: string,
   primary: boolean,
+  followers = 47312,
 ): Promise<string> {
   const [line] = await tx<{ id: string }[]>`
     insert into profiles.creator_social_accounts
       (account_id, network_code, is_primary, handle, followers_count, posts_last_30_days,
        avg_comments_per_post, figures_measured_at)
-    values (${account}, ${network}, ${primary}, ${`sag_t3_${randomUUID().slice(0, 8)}`}, 47312, 12,
+    values (${account}, ${network}, ${primary}, ${`sag_t3_${randomUUID().slice(0, 8)}`}, ${followers}, 12,
             30, now())
     returning id::text`;
   if (line === undefined) throw new Error("no line");
@@ -1175,5 +1187,1017 @@ describe("SAG-T4 GDPR (0462; modele §7; D72; 02 §3.1)", () => {
       lineScores: 1,
       composite: 1,
     });
+  });
+});
+
+// SAG-T2 and SAG-T5: the real worker over the real doors --------------------------------------------
+// The computation is the engine's (RG-SC01): `createSocialScoreWorker` runs here on a store bound to the
+// rolled-back transaction of the case, which calls the seven doors of 0460 as influx_worker does. The
+// accounts are those of the corpus of 05 §4 (packages/domain/fixtures/scoring-corpus.json), their day
+// offsets taken from today, so that the figures are the ones the engine's own tests expect.
+
+type Rates = { likes?: number; comments?: number; shares?: number };
+type ChannelSpec = {
+  tier: string;
+  topic: string;
+  connection: {
+    status: string;
+    connectedAtOffset: number;
+    analyticsGranted: boolean;
+  };
+  snapshots: [number, number][];
+  contentGroups: {
+    format: string;
+    rates: Rates;
+    items: [number, number][];
+  }[];
+};
+type PriorSetSpec = {
+  network: string;
+  format: string;
+  tier: string;
+  version: string;
+  engagementSignature: string;
+  curves: Record<string, number[]>;
+};
+type Corpus = {
+  priorSets: Record<string, PriorSetSpec>;
+  profiles: {
+    id: string;
+    account?: ChannelSpec;
+    sameAccountAs?: string;
+    privacyChoices?: Record<string, boolean>;
+    expected: {
+      trust: { value: number | null; components?: number[] };
+      performance: { value: number | null };
+    };
+  }[];
+  "ca-sc02": {
+    channel: {
+      tier: string;
+      topic: string;
+      snapshots: [number, number][];
+      priorSets: string[];
+      longItems: [number, number][];
+      shortItems: [number, number][];
+      rates: Rates;
+      expectedWeights: Record<string, number>;
+    };
+  };
+  "ca-sc03": {
+    extraSnapshots: [number, number][];
+    signalCode: string;
+    open: { value: number; deduction: number; requiresReview: boolean };
+    benign: { value: number; deduction: number; requiresReview: boolean };
+  };
+};
+
+const corpus = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../packages/domain/fixtures/scoring-corpus.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as Corpus;
+
+/** The day of the computation: the worker's `now`, and the origin of every offset of the corpus. */
+const NOW = Date.now();
+const TODAY = new Date(NOW).toISOString().slice(0, 10);
+const DAY_MS = 86_400_000;
+const at = (offset: number): string =>
+  new Date(Date.parse(TODAY) + offset * DAY_MS).toISOString();
+
+function profileSpec(id: string): ChannelSpec {
+  const profile = corpus.profiles.find((entry) => entry.id === id);
+  const spec =
+    profile?.account ??
+    corpus.profiles.find((entry) => entry.id === profile?.sameAccountAs)
+      ?.account;
+  if (spec === undefined) throw new Error(`no account for ${id}`);
+  return spec;
+}
+
+function expectedOf(id: string) {
+  const profile = corpus.profiles.find((entry) => entry.id === id);
+  if (profile === undefined) throw new Error(`no profile ${id}`);
+  return profile.expected;
+}
+
+const noop = (): void => undefined;
+const SILENT = { info: noop, warn: noop, error: noop };
+
+/** The doors of 0460 as `influx_worker` calls them, on the transaction of the case. */
+function storeOver(tx: Tx): ScoreStore {
+  const asWorker = <T>(fn: () => Promise<T>): Promise<T> =>
+    actAs(tx, "worker", fn);
+  return {
+    claim: (params) =>
+      asWorker(
+        () =>
+          tx<
+            {
+              socialAccountId: string;
+              accountId: string;
+              networkCode: string;
+              generation: string;
+              reasons: string[];
+              attempts: number;
+            }[]
+          >`
+          select social_account_id::text as "socialAccountId", account_id::text as "accountId",
+                 network_code as "networkCode", generation::text as generation, reasons,
+                 attempts::integer as attempts
+            from social.claim_score_jobs(${params.worker}::text, ${params.limit}::integer,
+                                         ${params.staleAfterSeconds}::integer)`,
+      ),
+    readInputs: (line, days) =>
+      asWorker(async () => {
+        const [row] = await tx<{ doc: unknown }[]>`
+          select social.read_scoring_inputs(${line}::uuid, ${days}::integer, ${days}::integer)
+                 as doc`;
+        return row?.doc ?? null;
+      }),
+    readBenchmarks: (network, minSample) =>
+      asWorker(async () => {
+        const [row] = await tx<{ doc: unknown }[]>`
+          select social.read_benchmarks(${network}::text, ${minSample}::integer) as doc`;
+        return row?.doc ?? null;
+      }),
+    persist: (line, generation, payload) =>
+      asWorker(async () => {
+        const [row] = await tx<{ out: Row }[]>`
+          select social.persist_scores(${line}::uuid, ${generation}::bigint,
+                                       ${tx.json(payload as unknown as postgres.JSONValue)}::jsonb)
+                 as out`;
+        return {
+          persisted: row?.out["persisted"] === true,
+          settled: row?.out["settled"] === true,
+          newSignals: Number(row?.out["newSignals"] ?? 0),
+        };
+      }),
+    fail: (line, errorCode, retryAfterSeconds) =>
+      asWorker(async () => {
+        const [row] = await tx<{ done: boolean }[]>`
+          select social.fail_score_job(${line}::uuid, ${errorCode}::text,
+                                       ${retryAfterSeconds}::integer) as done`;
+        return row?.done === true;
+      }),
+    replaceSamples: (line, samples) =>
+      asWorker(async () => {
+        const [row] = await tx<{ stored: number }[]>`
+          select social.replace_cohort_samples(${line}::uuid,
+                   ${tx.json(samples as unknown as postgres.JSONValue)}::jsonb)::integer
+                 as stored`;
+        return row?.stored ?? 0;
+      }),
+    enqueueAll: (reason) =>
+      asWorker(async () => {
+        const [row] = await tx<{ enqueued: number }[]>`
+          select social.enqueue_all_score_jobs(${reason}::text)::integer as enqueued`;
+        return row?.enqueued ?? 0;
+      }),
+  };
+}
+
+/** The worker of the case: every other due job of the base waits, so that a turn reaches the lines of the case. */
+async function workerOf(tx: Tx, ...lines: string[]) {
+  await tx`update social.score_jobs set available_at = now() + interval '1 day'
+            where social_account_id <> all(${lines}::uuid[])`;
+  return createSocialScoreWorker({
+    store: storeOver(tx),
+    worker: "sag-t2",
+    logger: SILENT,
+    now: () => NOW,
+    sleep: () => Promise.resolve(),
+  });
+}
+
+/** One turn, drained: the claims until a turn claims nothing. */
+async function drain(
+  worker: { turn(): Promise<number> },
+  limit = 5,
+): Promise<number> {
+  let total = 0;
+  for (let round = 0; round < limit; round += 1) {
+    const claimed = await worker.turn();
+    if (claimed === 0) break;
+    total += claimed;
+  }
+  return total;
+}
+
+/** A creator whose main line is a YouTube channel of `followers`, connected as `spec` says, with its contents. */
+async function channelOf(
+  tx: Tx,
+  spec: ChannelSpec,
+  followers: number,
+  extraSnapshots: [number, number][] = [],
+): Promise<Creator & { connection: string }> {
+  const creator = await newCreator(tx, "youtube", followers);
+  const scopes = spec.connection.analyticsGranted
+    ? [YOUTUBE_SCOPE_ANALYTICS_READONLY]
+    : [];
+  const [connected] = await tx<{ id: string }[]>`
+    insert into social.connections
+      (account_id, social_account_id, network_code, external_account_id, external_account_type,
+       status, granted_scopes, connected_at)
+    values (${creator.id}, ${creator.line}, 'youtube', ${`UC_sag_t2_${randomUUID()}`}, 'standard',
+            ${spec.connection.status}, ${scopes}::text[], ${at(spec.connection.connectedAtOffset)})
+    returning id::text`;
+  const connection = connected?.id ?? "";
+  for (const [offset, count] of [...spec.snapshots, ...extraSnapshots]) {
+    await tx`
+      insert into social.account_snapshots
+        (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+         is_instantaneous, followers_count, followers_availability)
+      values (${connection}, ${creator.id}, ${creator.line}, 'youtube', 'official_api_data',
+              ${at(offset)}, true, ${count}, 'available')`;
+  }
+  for (const group of spec.contentGroups) {
+    for (const [offset, views] of group.items) {
+      const count = (rate: number | undefined): number | null =>
+        rate === undefined ? null : Math.round(views * rate);
+      const [item] = await tx<{ id: string }[]>`
+        insert into social.content_items
+          (connection_id, account_id, network_code, external_content_id, content_format,
+           published_at)
+        values (${connection}, ${creator.id}, 'youtube',
+                ${`${group.format}:${offset}:${randomUUID().slice(0, 8)}`}, ${group.format},
+                ${at(offset)})
+        returning id::text`;
+      await tx`
+        insert into social.content_metric_snapshots
+          (content_item_id, collected_at, views, likes, comments, shares)
+        values (${item?.id ?? ""}::uuid, ${at(offset + 1)}, ${views}, ${count(group.rates.likes)},
+                ${count(group.rates.comments)}, ${count(group.rates.shares)})`;
+    }
+  }
+  return { ...creator, connection };
+}
+
+type Stored = {
+  score_type: string;
+  formula_version: string;
+  status: string;
+  value: number | null;
+  confidence: string;
+  is_current: boolean;
+  explanation_codes: string[];
+  advice_codes: string[];
+  format_breakdown: Row[];
+  disparity: boolean | null;
+};
+
+/** What the base holds for `account`, oldest first. */
+async function storedOf(tx: Tx, account: string): Promise<Stored[]> {
+  return tx<Stored[]>`
+    select score_type, formula_version, status, value::integer as value, confidence, is_current,
+           explanation_codes, advice_codes, format_breakdown, disparity
+      from social.score_snapshots where account_id = ${account}::uuid order by id`;
+}
+
+const currentOf = (rows: Stored[], type: string): Stored | undefined =>
+  rows.find((row) => row.score_type === type && row.is_current);
+
+describe("SAG-T2 persistence by the worker E-8 (0460; 05 §5 CA-SC01 to CA-SC03, RG-SC02, RG-SC03)", () => {
+  it("SAG-T2 CA-SC01: two videos in 180 days leave a computed Trust of 90 or more and a Performance insufficient_data with no value", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await channelOf(tx, profileSpec("P5"), 30_000);
+      const worker = await workerOf(tx, creator.line);
+      const claimed = await drain(worker);
+      return { claimed, rows: await storedOf(tx, creator.id) };
+    });
+    expect(seen.claimed).toBeGreaterThanOrEqual(1);
+    const served = currentOf(seen.rows, "trust");
+    expect(served?.status).toBe("computed");
+    expect(served?.value).toBeGreaterThanOrEqual(90);
+    expect(served?.value).toBe(expectedOf("P5").trust.value);
+    expect(currentOf(seen.rows, "performance")).toMatchObject({
+      status: "insufficient_data",
+      value: null,
+      confidence: "none",
+    });
+    // never a 0 in place of a missing figure (D120)
+    expect(seen.rows.filter((row) => row.value === 0)).toEqual([]);
+  });
+});
+
+/** The four metrics of a cell of the corpus, as the priors of 0460 (modele §5), active for their cell. */
+async function seedCorpusPriors(tx: Tx, name: string): Promise<void> {
+  const set = corpus.priorSets[name];
+  if (set === undefined) throw new Error(`no prior set ${name}`);
+  const signatures: Record<string, string> = {
+    views: "exposure",
+    activation: "exposure",
+    engagement: set.engagementSignature,
+    comment_ratio: "comments",
+  };
+  for (const [metric, signature] of Object.entries(signatures)) {
+    const anchors = set.curves[metric] ?? [];
+    await tx`
+      insert into social.benchmark_priors
+        (network_code, content_format, audience_tier, metric, signature, prior_version,
+         p10, p25, p50, p75, p90, p95, source, is_active)
+      values (${set.network}, ${set.format}, ${set.tier}, ${metric}, ${signature}, 'yt-v1-05s4',
+              ${anchors[0] ?? 0}, ${anchors[1] ?? 0}, ${anchors[2] ?? 0}, ${anchors[3] ?? 0},
+              ${anchors[4] ?? 0}, ${anchors[5] ?? 0}, 'SAG-T2 corpus of 05 4', true)`;
+  }
+}
+
+const CA_SC02 = corpus["ca-sc02"].channel;
+const CA_SC02_SPEC: ChannelSpec = {
+  tier: CA_SC02.tier,
+  topic: CA_SC02.topic,
+  connection: {
+    status: "connected",
+    connectedAtOffset: -120,
+    analyticsGranted: true,
+  },
+  snapshots: CA_SC02.snapshots,
+  contentGroups: [
+    { format: "long_video", rates: CA_SC02.rates, items: CA_SC02.longItems },
+    { format: "short_video", rates: CA_SC02.rates, items: CA_SC02.shortItems },
+  ],
+};
+
+type FormatLine = {
+  format: string;
+  value: number | null;
+  status: string;
+  weight?: number;
+  contentCount?: number;
+};
+
+const formatsOf = (row: Stored | undefined): FormatLine[] =>
+  (row?.format_breakdown ?? []) as FormatLine[];
+
+describe("SAG-T2 CA-SC02 the formats never mix (0460; 05 §5)", () => {
+  it("SAG-T2 CA-SC02: a long video meets long_video peers alone, a Short none without a short_video cohort; the sub-scores are stored apart", async () => {
+    const rows = await scenario(async (tx) => {
+      const creator = await channelOf(tx, CA_SC02_SPEC, 18_500);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      return storedOf(tx, creator.id);
+    });
+    const breakdown = formatsOf(currentOf(rows, "performance"));
+    expect(breakdown.map((line) => line.format).sort()).toEqual([
+      "long_video",
+      "short_video",
+    ]);
+    const long = breakdown.find((line) => line.format === "long_video");
+    const short = breakdown.find((line) => line.format === "short_video");
+    expect(long?.status).toBe("computed");
+    expect(typeof long?.value).toBe("number");
+    // the seeded priors hold no micro short_video cell: the Shorts never borrow the long curves (D120)
+    expect(short).toMatchObject({ status: "insufficient_data", value: null });
+    expect(currentOf(rows, "performance")?.value).toBe(long?.value);
+  });
+
+  it("SAG-T2 CA-SC02: with a micro short_video cohort both formats are computed, stored apart and averaged by the bounded share of publications", async () => {
+    const rows = await scenario(async (tx) => {
+      await seedCorpusPriors(tx, "micro-short");
+      const creator = await channelOf(tx, CA_SC02_SPEC, 18_500);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      return storedOf(tx, creator.id);
+    });
+    const performance = currentOf(rows, "performance");
+    const breakdown = formatsOf(performance);
+    const long = breakdown.find((line) => line.format === "long_video");
+    const short = breakdown.find((line) => line.format === "short_video");
+    expect(long).toMatchObject({ status: "computed" });
+    expect(short).toMatchObject({ status: "computed" });
+    expect(long?.weight).toBeCloseTo(
+      CA_SC02.expectedWeights["long_video"] ?? Number.NaN,
+      9,
+    );
+    expect(short?.weight).toBeCloseTo(
+      CA_SC02.expectedWeights["short_video"] ?? Number.NaN,
+      9,
+    );
+    const average =
+      (long?.weight ?? 0) * (long?.value ?? 0) +
+      (short?.weight ?? 0) * (short?.value ?? 0);
+    // each sub-score is kept on its own (rounded); the average is of the raw ones, so within a point
+    expect(Math.abs((performance?.value ?? Number.NaN) - average)).toBeLessThan(
+      1.5,
+    );
+  });
+});
+
+const CA_SC03 = corpus["ca-sc03"];
+const REVIEWER = (): string => dataSet.accounts.agent.a.id;
+
+/** The audit lines of `type` about `subject`, oldest first. */
+async function auditOf(tx: Tx, type: string, subject: string): Promise<Row[]> {
+  const rows = await tx<{ payload: Row }[]>`
+    select payload from audit.audit_events
+     where event_type = ${type} and subject_id = ${subject}::uuid order by seq`;
+  return rows.map((row) => row.payload);
+}
+
+/** The score job of a line, if it is still queued. */
+async function jobOf(
+  tx: Tx,
+  line: string,
+): Promise<{ reasons: string[]; generation: number } | undefined> {
+  const [row] = await tx<{ reasons: string[]; generation: number }[]>`
+    select reasons, generation::integer as generation from social.score_jobs
+     where social_account_id = ${line}::uuid`;
+  return row;
+}
+
+/** P1 of 05 4 plus the jump of the audience of CA-SC03: a Trust of 96 with an open ANOM_SUB_SPIKE. */
+async function spikedChannel(tx: Tx) {
+  return channelOf(tx, profileSpec("P1"), 18_500, CA_SC03.extraSnapshots);
+}
+
+/** The classification of an agent, written as the owner does until the door of SAI exists. */
+async function classify(
+  tx: Tx,
+  line: string,
+  status: "reviewed_benign" | "reviewed_actioned",
+): Promise<void> {
+  const changed = await tx`
+    update social.anomaly_signals
+       set status = ${status}, reviewed_by_account_id = ${REVIEWER()}::uuid, reviewed_at = now()
+     where social_account_id = ${line}::uuid and status = 'open'
+    returning 1`;
+  expect(changed).toHaveLength(1);
+}
+
+describe("SAG-T2 CA-SC03 the review of an anomaly (0460; 05 §5; SAFS-2, RG-SC03)", () => {
+  it("SAG-T2 CA-SC03: an open ANOM_SUB_SPIKE costs the creator's provisional Trust 4 points; reviewed_benign enqueues a recomputation that gives them back, the history kept and journalised", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      const first = await storedOf(tx, creator.id);
+      const [signal] = await tx<Row[]>`
+        select signal_code as code, status, deduction::integer as deduction, requires_review as review
+          from social.anomaly_signals where social_account_id = ${creator.line}::uuid`;
+      await classify(tx, creator.line, "reviewed_benign");
+      // no recomputation in the transaction of the classification: a job is queued, the scores stay
+      const queued = await jobOf(tx, creator.line);
+      const unchanged = await storedOf(tx, creator.id);
+      await drain(worker);
+      return {
+        first,
+        signal,
+        queued,
+        unchanged,
+        after: await storedOf(tx, creator.id),
+        recomputed: await auditOf(tx, "social.scores_recomputed", creator.line),
+      };
+    });
+    expect(seen.signal).toEqual({
+      code: CA_SC03.signalCode,
+      status: "open",
+      deduction: CA_SC03.open.deduction,
+      review: CA_SC03.open.requiresReview,
+    });
+    expect(currentOf(seen.first, "trust_provisional")?.value).toBe(
+      CA_SC03.open.value,
+    );
+    expect(seen.queued?.reasons).toContain("signal_reviewed");
+    expect(seen.unchanged).toEqual(seen.first);
+    expect(currentOf(seen.after, "trust_provisional")?.value).toBe(
+      CA_SC03.benign.value,
+    );
+    // the earlier rows are kept, retired: the history is never rewritten (RG-SC02)
+    const provisional = seen.after.filter(
+      (row) => row.score_type === "trust_provisional",
+    );
+    expect(provisional.map((row) => [row.value, row.is_current])).toEqual([
+      [CA_SC03.open.value, false],
+      [CA_SC03.benign.value, true],
+    ]);
+    // one recomputation journalised per computation, a code list and no value (D60)
+    expect(seen.recomputed).toHaveLength(2);
+    for (const line of seen.recomputed) {
+      expect(Object.keys(line).sort()).toEqual([
+        "generation",
+        "networkCode",
+        "scoreTypes",
+      ]);
+    }
+  });
+
+  it("SAG-T2 CA-SC03 SAFS-2: an open signal leaves the note served to the brands untouched, reviewed_actioned alone takes its points off the note served", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      const whileOpen = await openedScores(tx, creator);
+      const provisionalOpen = currentOf(
+        await storedOf(tx, creator.id),
+        "trust_provisional",
+      )?.value;
+      await classify(tx, creator.line, "reviewed_actioned");
+      await drain(worker);
+      const rows = await storedOf(tx, creator.id);
+      return {
+        whileOpen,
+        provisionalOpen,
+        afterActioned: await openedScores(tx, creator),
+        provisional: currentOf(rows, "trust_provisional")?.value,
+        served: currentOf(rows, "trust")?.value,
+      };
+    });
+    const trustOf = (scores: unknown): unknown =>
+      (scores as { networks: { trust: { value: number } }[] }).networks[0]
+        ?.trust.value;
+    // the creator sees the provisional figure from the start; the brands see it only once actioned
+    expect(seen.provisionalOpen).toBe(CA_SC03.open.value);
+    expect(trustOf(seen.whileOpen)).toBe(CA_SC03.benign.value);
+    expect(trustOf(seen.afterActioned)).toBe(CA_SC03.open.value);
+    expect(seen.provisional).toBe(CA_SC03.open.value);
+    expect(seen.served).toBe(CA_SC03.open.value);
+  });
+});
+
+describe("SAG-T2 the history and the profiles of 05 4 (0460; RG-SC02, D120, D114)", () => {
+  it("SAG-T2 RG-SC02: every row carries its formula version, one row per line and type is current, a recomputation retires and never rewrites", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await channelOf(tx, profileSpec("P1"), 18_500);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      const first = await storedOf(tx, creator.id);
+      await tx`select social.enqueue_score_job(${creator.line}::uuid, 'badge_changed')`;
+      await drain(worker);
+      const rows = await storedOf(tx, creator.id);
+      const [copy] = await tx<Row[]>`
+        select id from social.score_snapshots
+         where account_id = ${creator.id}::uuid and score_type = 'trust' and is_current`;
+      const duplicate = await stateOf(
+        tx,
+        (sql) => sql`
+          insert into social.score_snapshots
+            (account_id, social_account_id, network_code, score_type, formula_version, status, value,
+             confidence, period_start, period_end, as_of, is_current)
+          select account_id, social_account_id, network_code, score_type, formula_version, status,
+                 value, confidence, period_start, period_end, as_of, true
+            from social.score_snapshots where id = ${String(copy?.["id"])}::bigint`,
+      );
+      const rewrite = await stateOf(
+        tx,
+        (sql) => sql`
+          update social.score_snapshots set value = 1 where id = ${String(copy?.["id"])}::bigint`,
+      );
+      return { first, rows, duplicate, rewrite };
+    });
+    // a single network has no composite (05 3.5): three rows a computation, six after two
+    expect(seen.first).toHaveLength(3);
+    expect(seen.rows).toHaveLength(6);
+    for (const row of seen.rows) {
+      const expected = row.score_type.startsWith("trust")
+        ? FORMULA_VERSION.trust
+        : FORMULA_VERSION.performance;
+      expect(row.formula_version).toBe(expected);
+    }
+    for (const type of ["trust", "trust_provisional", "performance"]) {
+      const ofType = seen.rows.filter((row) => row.score_type === type);
+      expect(ofType.map((row) => row.is_current)).toEqual([false, true]);
+    }
+    // the unique indexes refuse a second current row; the immutable history refuses a rewrite
+    expect(seen.duplicate).toBe("23505");
+    expect(seen.rewrite).toBe("55000");
+  });
+
+  it("SAG-T2 the accounts of 05 4: the seeded priors give profile 1 its 100 and 87, a single network has no composite (05 3.5), none is a zero", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await channelOf(tx, profileSpec("P1"), 18_500);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      return {
+        rows: await storedOf(tx, creator.id),
+        scores: await openedScores(tx, creator),
+      };
+    });
+    const expected = expectedOf("P1");
+    expect(currentOf(seen.rows, "trust")).toMatchObject({
+      value: expected.trust.value,
+      status: "computed",
+    });
+    expect(currentOf(seen.rows, "performance")?.value).toBe(
+      expected.performance.value,
+    );
+    expect(currentOf(seen.rows, "performance_global")).toBeUndefined();
+    expect(seen.rows.filter((row) => row.value === 0)).toEqual([]);
+    const served = layerAScoreSchema.parse(seen.scores);
+    expect(served.networks.map((entry) => entry.network)).toEqual(["youtube"]);
+    expect(served.networks[0]?.performance.value).toBe(
+      expected.performance.value,
+    );
+    expect(served.composite).toBeNull();
+  });
+
+  it("SAG-T2 profiles 1 and 4 of 05 4: a creator who shares the four audience dimensions and one who shares none hold the same scores in base and serve the same", async () => {
+    const seen = await scenario(async (tx) => {
+      const sharing = await channelOf(tx, profileSpec("P1"), 18_500);
+      const refusing = await channelOf(tx, profileSpec("P4"), 18_500);
+      const share = (creator: Creator, value: boolean) =>
+        actAsMember(
+          tx,
+          "influx_creator",
+          { accountId: creator.id, role: "creator", aal: "aal1" },
+          () =>
+            tx<Row[]>`select dimension, is_shared_with_brands
+                        from social.set_own_audience_sharing_consents(
+                 ${creator.line}::uuid, ${value}, ${value}, ${value}, ${value},
+                 'sae-2026-12', ${randomUUID()}::uuid)`,
+        );
+      const shared = await share(sharing, true);
+      const refused = await share(refusing, false);
+      const worker = await workerOf(tx, sharing.line, refusing.line);
+      await drain(worker);
+      return {
+        shared: shared.map((row) => row["is_shared_with_brands"]),
+        refused: refused.map((row) => row["is_shared_with_brands"]),
+        sharing: await storedOf(tx, sharing.id),
+        refusing: await storedOf(tx, refusing.id),
+        sharingServed: await openedScores(tx, sharing),
+        refusingServed: await openedScores(tx, refusing),
+      };
+    });
+    // the consents differ (the proof is not empty) and the scores do not (05 4, profile 4)
+    expect(seen.shared).toContain(true);
+    expect(seen.refused.filter((value) => value === true)).toEqual([]);
+    expect(seen.refusing).toEqual(seen.sharing);
+    expect(currentOf(seen.refusing, "trust")?.value).toBe(
+      expectedOf("P4").trust.value,
+    );
+    expect(currentOf(seen.refusing, "performance")?.value).toBe(
+      expectedOf("P4").performance.value,
+    );
+    expect(seen.refusingServed).toEqual(seen.sharingServed);
+  });
+
+  it("SAG-T2 D120: a line nobody connected is unverified, its value null, never a zero, and the opened profile serves it null", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      return {
+        rows: await storedOf(tx, creator.id),
+        scores: await openedScores(tx, creator),
+      };
+    });
+    const trustRow = currentOf(seen.rows, "trust");
+    expect(trustRow?.value).toBeNull();
+    expect(trustRow?.status).toBe("unverified");
+    expect(currentOf(seen.rows, "performance")?.value).toBeNull();
+    expect(seen.rows.filter((row) => row.value === 0)).toEqual([]);
+    const served = layerAScoreSchema.parse(seen.scores);
+    expect(served.networks[0]?.trust.value).toBeNull();
+    expect(served.networks[0]?.performance.value).toBeNull();
+  });
+});
+
+/** A sync job of the connection, finished as `status` (the trigger of RG-SC03 watches the transition). */
+async function finishedSync(
+  tx: Tx,
+  creator: Creator & { connection: string },
+  kind: string,
+  status: string,
+): Promise<void> {
+  const [job] = await tx<{ id: string }[]>`
+    insert into social.sync_jobs
+      (connection_id, account_id, network_code, job_kind, priority, status, idempotency_key)
+    values (${creator.connection}, ${creator.id}, 'youtube', ${kind}, 0, 'pending',
+            ${`sag-t2:${randomUUID()}`})
+    returning id::text`;
+  await tx`update social.sync_jobs
+              set status = ${status}, finished_at = now() where id = ${job?.id ?? ""}::bigint`;
+}
+
+/** A settled channel: scored, its queue drained. */
+async function settledChannel(tx: Tx) {
+  const creator = await channelOf(tx, profileSpec("P1"), 18_500);
+  const worker = await workerOf(tx, creator.line);
+  await drain(worker);
+  expect(await jobOf(tx, creator.line)).toBeUndefined();
+  return { creator, worker };
+}
+
+describe("SAG-T2 the triggers of RG-SC03 enqueue an idempotent recomputation (0460)", () => {
+  it("SAG-T2 RG-SC03: a synchronisation finished (initial, periodic, on demand; succeeded or partial) enqueues the line once, a cancelled one does not", async () => {
+    const seen = await scenario(async (tx) => {
+      const { creator } = await settledChannel(tx);
+      await finishedSync(tx, creator, "periodic_sync", "cancelled");
+      const cancelled = await jobOf(tx, creator.line);
+      await finishedSync(tx, creator, "initial_sync", "succeeded");
+      const first = await jobOf(tx, creator.line);
+      await finishedSync(tx, creator, "periodic_sync", "partial");
+      await finishedSync(tx, creator, "on_demand_sync", "succeeded");
+      return { cancelled, first, last: await jobOf(tx, creator.line) };
+    });
+    expect(seen.cancelled).toBeUndefined();
+    expect(seen.first).toEqual({ reasons: ["sync_completed"], generation: 1 });
+    // one row, the reason once, the generation bumped at each event (idempotent upsert)
+    expect(seen.last).toEqual({ reasons: ["sync_completed"], generation: 3 });
+  });
+
+  it("SAG-T2 RG-SC03: the decision on a badge enqueues the line, and its figures are read again by the next computation", async () => {
+    const seen = await scenario(async (tx) => {
+      const { creator, worker } = await settledChannel(tx);
+      const badges = await tx`
+        update verification.badges set state = state
+         where social_account_id = ${creator.line}::uuid returning 1`;
+      const queued = await jobOf(tx, creator.line);
+      await drain(worker);
+      return {
+        badges: badges.length,
+        queued,
+        rows: await storedOf(tx, creator.id),
+      };
+    });
+    expect(seen.badges).toBe(1);
+    expect(seen.queued?.reasons).toEqual(["badge_changed"]);
+    expect(seen.rows.filter((row) => row.is_current)).toHaveLength(3);
+    expect(seen.rows.filter((row) => !row.is_current)).toHaveLength(3);
+  });
+
+  it("SAG-T2 RG-SC03, D123: a disconnection enqueues the line and erases its cohort values at once, before any computation", async () => {
+    const seen = await scenario(async (tx) => {
+      const { creator, worker } = await settledChannel(tx);
+      await tx`
+        insert into social.benchmark_cohort_samples
+          (social_account_id, account_id, network_code, content_format, audience_tier, metric,
+           signature, value)
+        values (${creator.line}, ${creator.id}, 'youtube', 'long_video', 'micro', 'views',
+                'exposure', 14200)`;
+      await tx`update social.connections set status = 'disconnected', disconnected_at = now()
+                where id = ${creator.connection}::uuid`;
+      const [samples] = await tx<{ n: number }[]>`
+        select count(*)::int as n from social.benchmark_cohort_samples
+         where social_account_id = ${creator.line}::uuid`;
+      const queued = await jobOf(tx, creator.line);
+      await drain(worker);
+      return {
+        samples: samples?.n,
+        queued,
+        rows: await storedOf(tx, creator.id),
+      };
+    });
+    expect(seen.samples).toBe(0);
+    expect(seen.queued?.reasons).toContain("connection_changed");
+    // a recomputation followed: the history holds the two computations, the disconnected one current
+    expect(seen.rows.filter((row) => row.score_type === "trust")).toHaveLength(
+      2,
+    );
+  });
+
+  it("SAG-T2 RG-SC03: only a classification (reviewed_benign, reviewed_actioned) enqueues the line, a signal left open or refreshed does not", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      await tx`update social.anomaly_signals set last_detected_at = now()
+                where social_account_id = ${creator.line}::uuid`;
+      const open = await jobOf(tx, creator.line);
+      await classify(tx, creator.line, "reviewed_actioned");
+      const actioned = await jobOf(tx, creator.line);
+      await drain(worker);
+      // a classed signal keeps its status across the recomputation (the door never reopens it)
+      const [kept] = await tx<{ status: string }[]>`
+        select status from social.anomaly_signals where social_account_id = ${creator.line}::uuid`;
+      return { open, actioned, kept: kept?.status };
+    });
+    expect(seen.open).toBeUndefined();
+    expect(seen.actioned).toEqual({
+      reasons: ["signal_reviewed"],
+      generation: 1,
+    });
+    expect(seen.kept).toBe("reviewed_actioned");
+  });
+
+  it("SAG-T2 RG-SC03: no route computes: the events leave the scores as they were until the worker turns, and several events cost one computation", async () => {
+    const seen = await scenario(async (tx) => {
+      const { creator, worker } = await settledChannel(tx);
+      const before = await storedOf(tx, creator.id);
+      await tx`update verification.badges set state = state
+                where social_account_id = ${creator.line}::uuid`;
+      await finishedSync(tx, creator, "periodic_sync", "succeeded");
+      await tx`update social.connections set status = 'partial_scopes'
+                where id = ${creator.connection}::uuid`;
+      const queued = await jobOf(tx, creator.line);
+      const during = await storedOf(tx, creator.id);
+      const claimed = await drain(worker);
+      const after = await storedOf(tx, creator.id);
+      return {
+        before,
+        queued,
+        during,
+        claimed,
+        after,
+        idle: await drain(worker),
+      };
+    });
+    expect(seen.queued?.reasons).toEqual([
+      "badge_changed",
+      "sync_completed",
+      "connection_changed",
+    ]);
+    expect(seen.queued?.generation).toBe(3);
+    expect(seen.during).toEqual(seen.before);
+    // one job, one computation: three new rows, the three of before retired; nothing left to claim
+    expect(seen.claimed).toBe(1);
+    expect(seen.after).toHaveLength(seen.before.length * 2);
+    expect(seen.idle).toBe(0);
+  });
+});
+
+describe("SAG-T2 the cohorts of the weekly refresh take Trust 50 and more only (05 3.3; SAFS-9, D123)", () => {
+  it("SAG-T2 05 3.3: a line of Trust 50 or more feeds its cohort without any identifier, a line below feeds none, and N_min of the domain keeps a small group out", async () => {
+    const seen = await scenario(async (tx) => {
+      const feeding = await channelOf(tx, profileSpec("P1"), 18_500);
+      const weak = await channelOf(
+        tx,
+        {
+          ...profileSpec("P1"),
+          connection: {
+            status: "revoked",
+            connectedAtOffset: -1,
+            analyticsGranted: false,
+          },
+          snapshots: [],
+          contentGroups: [],
+        },
+        18_500,
+      );
+      const worker = await workerOf(tx, feeding.line, weak.line);
+      await drain(worker);
+      const trusts = {
+        feeding: currentOf(await storedOf(tx, feeding.id), "trust_provisional")
+          ?.value,
+        weak: currentOf(await storedOf(tx, weak.id), "trust_provisional")
+          ?.value,
+      };
+      for (const line of [feeding.line, weak.line]) {
+        await tx`select social.enqueue_score_job(${line}::uuid, 'benchmark_refresh')`;
+      }
+      await drain(worker);
+      const samples = async (line: string) =>
+        tx<{ content_format: string; audience_tier: string; metric: string }[]>`
+          select content_format, audience_tier, metric from social.benchmark_cohort_samples
+           where social_account_id = ${line}::uuid`;
+      const read = (minSample: number) =>
+        actAs(
+          tx,
+          "worker",
+          () =>
+            tx<{ doc: { samples: Row[] } }[]>`
+              select social.read_benchmarks('youtube', ${minSample}::integer) as doc`,
+        );
+      const [small] = await read(1);
+      const [strict] = await read(SCORING_WEIGHTS.cohorts.minSampleSize);
+      return {
+        trusts,
+        feeds: await samples(feeding.line),
+        weakFeeds: await samples(weak.line),
+        small: JSON.stringify(small?.doc),
+        smallGroups: small?.doc.samples.length,
+        strictGroups: strict?.doc.samples.length,
+        lines: [feeding.line, weak.line],
+      };
+    });
+    expect(seen.trusts.feeding).toBeGreaterThanOrEqual(
+      SCORING_WEIGHTS.cohorts.minTrustScore,
+    );
+    expect(seen.trusts.weak ?? 0).toBeLessThan(
+      SCORING_WEIGHTS.cohorts.minTrustScore,
+    );
+    expect(seen.feeds.length).toBeGreaterThan(0);
+    expect(new Set(seen.feeds.map((row) => row.audience_tier))).toEqual(
+      new Set(["micro"]),
+    );
+    expect(seen.weakFeeds).toEqual([]);
+    // a group is served without any identifier; a group below N_min is not served at all
+    expect(seen.smallGroups).toBeGreaterThan(0);
+    for (const line of seen.lines) expect(seen.small).not.toContain(line);
+    expect(seen.strictGroups).toBe(0);
+  });
+});
+
+const AL69_EVENT = "social.integrity_review_requested";
+
+/** The recomputation the weekly refresh queues, played by the worker again. */
+async function recompute(
+  tx: Tx,
+  worker: ReturnType<typeof createSocialScoreWorker>,
+  line: string,
+): Promise<void> {
+  await tx`select social.enqueue_score_job(${line}::uuid, 'benchmark_refresh')`;
+  await drain(worker);
+}
+
+describe("SAG-T5 the alert AL69 asks for a review and sanctions nothing (0460; 05 §5; SAFS-2, D34, D60)", () => {
+  it("SAG-T5 AL69: a signal that requires a review raises one journalised event at its first insertion, with the network, the code and the alert only", async () => {
+    const seen = await scenario(async (tx) => {
+      const calm = await channelOf(tx, profileSpec("P1"), 18_500);
+      const spiked = await spikedChannel(tx);
+      const worker = await workerOf(tx, calm.line, spiked.line);
+      await drain(worker);
+      return {
+        calm: await auditOf(tx, AL69_EVENT, calm.line),
+        spiked: await auditOf(tx, AL69_EVENT, spiked.line),
+      };
+    });
+    expect(seen.calm).toEqual([]);
+    expect(seen.spiked).toEqual([
+      {
+        networkCode: "youtube",
+        signalCode: CA_SC03.signalCode,
+        alertCode: "AL69",
+      },
+    ]);
+  });
+
+  it("SAG-T5 AL69: the event is raised once; a recomputation, a refresh of the same signal and its review raise none again", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      const first = await auditOf(tx, AL69_EVENT, creator.line);
+      await recompute(tx, worker, creator.line);
+      const refreshed = await auditOf(tx, AL69_EVENT, creator.line);
+      await classify(tx, creator.line, "reviewed_benign");
+      await drain(worker);
+      await recompute(tx, worker, creator.line);
+      return {
+        first,
+        refreshed,
+        reviewed: await auditOf(tx, AL69_EVENT, creator.line),
+        recomputations: (
+          await auditOf(tx, "social.scores_recomputed", creator.line)
+        ).length,
+      };
+    });
+    expect(seen.first).toHaveLength(1);
+    expect(seen.refreshed).toEqual(seen.first);
+    expect(seen.reviewed).toEqual(seen.first);
+    expect(seen.recomputations).toBeGreaterThanOrEqual(4);
+  });
+
+  it("SAG-T5 AL69, SAFS-2: the alert sanctions nothing; the storefront, the listing, the connection and the badge stay as they were and the profile still opens", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const state = async (): Promise<unknown> => ({
+        storefront: await tx`
+          select status, is_searchable from profiles.creator_public_profiles
+           where account_id = ${creator.id}::uuid`,
+        connection: await tx`
+          select status from social.connections where id = ${creator.connection}::uuid`,
+        badges: await tx`
+          select state from verification.badges where social_account_id = ${creator.line}::uuid`,
+        line: await tx`
+          select is_primary from profiles.creator_social_accounts where id = ${creator.line}::uuid`,
+      });
+      const before = await state();
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      return {
+        before,
+        after: await state(),
+        alerts: await auditOf(tx, AL69_EVENT, creator.line),
+        scores: await openedScores(tx, creator),
+      };
+    });
+    expect(seen.alerts).toHaveLength(1);
+    expect(seen.after).toEqual(seen.before);
+    expect((seen.before as { storefront: Row[] }).storefront).toEqual([
+      { status: "published", is_searchable: true },
+    ]);
+    // the profile opens and still carries its note: the alert is a request for a review, nothing more
+    expect(
+      (seen.scores as { networks: unknown[] }).networks.length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("SAG-T5 AL69, D34, D60: the journalised payload keeps a neutral vocabulary and no figure, no value, no identifier of a person", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await spikedChannel(tx);
+      const worker = await workerOf(tx, creator.line);
+      await drain(worker);
+      const events = await tx<Row[]>`
+        select event_type, subject_type, payload::text as text
+          from audit.audit_events
+         where event_type = ${AL69_EVENT} and subject_id = ${creator.line}::uuid`;
+      return { events, creator };
+    });
+    expect(seen.events).toHaveLength(1);
+    const [event] = seen.events;
+    const text = String(event?.text);
+    expect(event?.subject_type).toBe("creator_social_account");
+    expect(text).not.toMatch(
+      /fraud|fake|suspect|cheat|bot\b|faux|fraude|manipul|frauduleu/i,
+    );
+    // AL69 is the only digit run: no count, no percentage, no deduction
+    expect(text.replace("AL69", "")).not.toMatch(/\d/);
+    expect(text).not.toContain(seen.creator.id);
+    expect(text).not.toContain(seen.creator.alias);
   });
 });

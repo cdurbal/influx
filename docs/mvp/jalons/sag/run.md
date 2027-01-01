@@ -10,6 +10,6 @@
 | 07 | 07.md | commit | opus | high | expert-database | fait | 0462: privacy_definer reads score_snapshots only; export creator_profile.scores without signals/queue; erasure door wipes scores, signals, jobs, Layer A |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | creator view = own rows (RLS), passage P; Layer A = strict door schema, explicit mapping, layerAScoreSchema.parse; raw field fails (SAFS-5) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | AL69 raised by persist_scores at first insertion of a T6 signal >= weights threshold; idempotent; no sanction (D34) |
-| 10 | 10.md | commit | sonnet | high | testeur | à faire | social-scoring.test.ts : CA-SC01-03, déclencheurs, T1/TM11, RGPD, AL69 ; shards <= 8 min |
+| 10 | 10.md | commit | sonnet | high | testeur | fait | Vrai worker E-8 sur les portes 0460: CA-SC01/02/03, historique, declencheurs RG-SC03, cohortes Trust>=50, AL69 sans sanction; 32 cas |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
