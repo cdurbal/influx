@@ -43,7 +43,7 @@ const CARD_TITLE_CLASSES = cn(
   CARD_TITLE,
   "flex flex-wrap items-center gap-2 text-text-primary",
 );
-const SUBTITLE_CLASSES = "text-sm font-semibold text-text-primary";
+const SUBTITLE_CLASSES = "font-display text-sm font-bold text-text-primary";
 const SENTENCE_CLASSES = "text-sm text-text-secondary";
 const LIST_CLASSES = "flex flex-col gap-3";
 const FORMAT_CLASSES =

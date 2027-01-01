@@ -26,6 +26,12 @@ import { withSql } from "./support/verification";
 /** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
 const SAME_ORIGIN = { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" };
 
+// SAH-E1: the jobs every earlier spec of the suite queued are drained here, outside the case, so that its 2 s
+// budget measures the journey and not the backlog of the shared database.
+test.beforeAll(async () => {
+  await runSocialScoreTurn();
+});
+
 test.afterAll(async () => {
   await disableYoutubeProvider();
 });

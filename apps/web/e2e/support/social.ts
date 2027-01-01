@@ -234,6 +234,9 @@ export async function runSocialSyncTurn(): Promise<number> {
   }
 }
 
+/** The most a score worker turn may claim (the door's limit). */
+const CLAIM_LIMIT = 100;
+
 /**
  * One `turn` of the social score worker, in this process (SAH-09): it claims the score jobs due (the ones a snapshot
  * queued), reads the inputs through the worker's own doors and writes the Trust and Performance scores. No process, no
@@ -261,9 +264,17 @@ export async function runSocialScoreTurn(): Promise<number> {
       sleep: async () => undefined,
       // The most the door allows: the jobs every earlier sync of the stack queued (no process drains them here) are
       // claimed first (oldest first) and must not keep the journey's own job out of the turn.
-      claimLimit: 100,
+      claimLimit: CLAIM_LIMIT,
     });
-    return await worker.turn(new AbortController().signal);
+    // A full suite leaves more than one door's worth of jobs (every earlier sync of the stack): turns go on while one
+    // claims its whole limit, so the journey's own job is never left behind the backlog.
+    let claimed = 0;
+    for (let pass = 0; pass < 50; pass += 1) {
+      const done = await worker.turn(new AbortController().signal);
+      claimed += done;
+      if (done < CLAIM_LIMIT) break;
+    }
+    return claimed;
   } finally {
     await m.db.closeDatabase(database);
   }
