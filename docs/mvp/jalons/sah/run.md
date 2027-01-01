@@ -12,6 +12,6 @@
 | 09 | 09.md | commit | sonnet | high | testeur | fait | runSocialScoreTurn + scoredChannelSeed; SAH-E1: Trust partial, Performance computed (Shorts nano), long insufficient (EC-SAH-09-1) |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Matrice d'etats des vues +6 (T4 a T7); SAH-E2 axe FR/EN, 2 cas, vraies routes, 10.1 s |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | SAH-E3: 2 parcours synchro->calcul->lecture createur et marque, aucun chiffre brut/format/point/conseil cote marque, carte sans score |
-| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | arrêt | UX: 4 constats jalon SAHU-1 à 4 (confiance/fiabilité, période visible, conseils, global doublé) à passer en fix |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
