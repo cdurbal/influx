@@ -454,9 +454,7 @@
         "low": "Old or scarce data."
       }
     },
-    "tip": {
-      "period": "Reference period: {start} to {end}."
-    },
+    "period": "Reference period: {start} to {end}.",
     "code": {
       "trust": {
         "ownership": {

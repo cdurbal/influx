@@ -454,9 +454,7 @@
         "low": "Données anciennes ou peu nombreuses."
       }
     },
-    "tip": {
-      "period": "Période de référence : du {start} au {end}."
-    },
+    "period": "Période de référence : du {start} au {end}.",
     "code": {
       "trust": {
         "ownership": {

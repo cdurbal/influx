@@ -123,7 +123,7 @@ describe("SAH-T4: no value is never a zero (D120)", () => {
 });
 
 describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
-  it("joins the confidence word, then the period and the sentence of the confidence, as its tip", () => {
+  it("joins the confidence word and its sentence as the tip, and the period as a line of its own", () => {
     const texts = scoreTextsOf(
       served("computed", 82, "medium"),
       "performance",
@@ -131,23 +131,52 @@ describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
       day,
     );
     expect(texts.confidence).toBe("scores.confidence.medium");
-    expect(texts.tip).toEqual([
-      'scores.tip.period|{"start":"day:2026-05-01","end":"day:2026-05-31"}',
-      "scores.confidence.hint.medium",
-    ]);
+    expect(texts.period).toBe(
+      'scores.period|{"start":"day:2026-05-01","end":"day:2026-05-31"}',
+    );
+    expect(texts.tip).toEqual(["scores.confidence.hint.medium"]);
   });
 
-  it("keeps the sentences of a tip distinct, for every level", () => {
-    for (const level of ["low", "medium", "high"] as const) {
+  it("keeps the sentence of a tip distinct for every level, the period staying out of it", () => {
+    const sentences = (["low", "medium", "high"] as const).map((level) => {
       const { tip } = scoreTextsOf(
         served("stale", 60, level),
         "trust",
         translate,
         day,
       );
-      expect(new Set(tip).size).toBe(tip.length);
-      expect(tip).toHaveLength(2);
+      expect(tip).toHaveLength(1);
+      return tip[0];
+    });
+    expect(new Set(sentences).size).toBe(3);
+  });
+
+  it("gives a period to every note joined to a confidence, and none to a format, a null value or the confidence none", () => {
+    for (const level of ["low", "medium", "high"] as const) {
+      const { period } = scoreTextsOf(
+        served("computed", 70, level),
+        "trust",
+        translate,
+        day,
+      );
+      expect(period).toContain("scores.period|");
     }
+    expect(
+      scoreTextsOf({ status: "computed", value: 64 }, "format", translate, day)
+        .period,
+    ).toBeNull();
+    expect(
+      scoreTextsOf(
+        served("insufficient_data", null, "low"),
+        "trust",
+        translate,
+        day,
+      ).period,
+    ).toBeNull();
+    expect(
+      scoreTextsOf(served("computed", 70, "none"), "trust", translate, day)
+        .period,
+    ).toBeNull();
   });
 
   it("joins none without a value, and never the confidence none", () => {
@@ -159,6 +188,7 @@ describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
     );
     expect(none.confidence).toBeNull();
     expect(none.tip).toEqual([]);
+    expect(none.period).toBeNull();
     const valueless = scoreTextsOf(
       served("insufficient_data", null, "low"),
       "performance",
@@ -181,6 +211,7 @@ describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
     );
     expect(texts.kind).toBe("scores.kind.format");
     expect(texts.tip).toEqual([]);
+    expect(texts.period).toBeNull();
   });
 
   it("names the label of each kind", () => {
@@ -220,7 +251,7 @@ describe("SAH-T4: the matrix of the five statuses and the four confidences", () 
           expect(view.value, label).toBe(55);
           expect(view.band, label).not.toBeNull();
           expect(texts.statusNote, label).toBeNull();
-          expect(texts.tip, label).toHaveLength(confidence === "none" ? 0 : 2);
+          expect(texts.tip, label).toHaveLength(confidence === "none" ? 0 : 1);
         }
       }
     }

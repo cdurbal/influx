@@ -14,6 +14,7 @@ import {
   SCORE_KIND_CLASSES,
   SCORE_NOTE_CLASSES,
   SCORE_SCALE_CLASSES,
+  SCORE_PERIOD_CLASSES,
   SCORE_STATUS_NOTE_CLASSES,
   SCORE_TRACK_CLASSES,
   SCORE_VALUE_CLASSES,
@@ -96,6 +97,9 @@ export function ScoreGauge({
             </svg>
           )}
         </>
+      )}
+      {texts.period === null ? null : (
+        <p className={SCORE_PERIOD_CLASSES}>{texts.period}</p>
       )}
       <StatusBadge tone={view.tone} variant="text" icon={Icon}>
         {texts.status}

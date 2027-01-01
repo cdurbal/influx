@@ -26,7 +26,7 @@ Clés nouvelles seulement, sans chiffre brut (RG-SC04), vocabulaire `D34`. `{…
 | `confidence.hint.high` | Données récentes et solides. | Recent, solid data. |
 | `confidence.hint.medium` | Données partielles ou moins récentes. | Partial or less recent data. |
 | `confidence.hint.low` | Données anciennes ou peu nombreuses. | Old or scarce data. |
-| `tip.period` | Période de référence : du {start} au {end}. | Reference period: {start} to {end}. |
+| `period` | Période de référence : du {start} au {end}. | Reference period: {start} to {end}. |
 
 **`scores.code.trust.*`** (clé relative)
 

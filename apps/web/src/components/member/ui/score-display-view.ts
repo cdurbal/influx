@@ -131,7 +131,9 @@ export type ScoreGaugeTexts = {
   statusNote: string | null;
   /** The word of the confidence (« Fiabilité élevée »), the trigger of the tip; `null` without a value. */
   confidence: string | null;
-  /** The period then the sentence of the confidence, always read with the note (D117); empty without a value. */
+  /** « Reference period: 1 to 31 May », a line under the note, read without a gesture (D117); `null` without a confidence. */
+  period: string | null;
+  /** The sentence of the confidence, the content of the tip; empty without a value. */
   tip: readonly string[];
 };
 
@@ -153,15 +155,13 @@ export function scoreTextsOf(
       view.statusNoteKey === null ? null : translate(view.statusNoteKey),
     confidence:
       view.confidence === null ? null : translate(view.confidence.labelKey),
-    tip:
+    period:
       view.confidence === null
-        ? []
-        : [
-            translate("scores.tip.period", {
-              start: formatDay(view.confidence.periodStart),
-              end: formatDay(view.confidence.periodEnd),
-            }),
-            translate(view.confidence.hintKey),
-          ],
+        ? null
+        : translate("scores.period", {
+            start: formatDay(view.confidence.periodStart),
+            end: formatDay(view.confidence.periodEnd),
+          }),
+    tip: view.confidence === null ? [] : [translate(view.confidence.hintKey)],
   };
 }

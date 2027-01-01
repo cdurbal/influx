@@ -31,6 +31,8 @@ export function scoreBandClasses(band: ScoreBand): string {
 export const SCORE_CONFIDENCE_CLASSES =
   "text-sm text-text-secondary underline decoration-dotted underline-offset-4";
 
+export const SCORE_PERIOD_CLASSES = "text-sm text-text-secondary";
+
 export const SCORE_STATUS_NOTE_CLASSES = "text-sm text-text-secondary";
 
 export const SCORE_EXPLANATION_CLASSES = "flex min-w-0 flex-col gap-2";

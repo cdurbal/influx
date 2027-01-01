@@ -556,7 +556,8 @@ const RENDERINGS = {
         value: "82 out of 100",
         statusNote: null,
         confidence: "High reliability",
-        tip: ["Reference period: 1 to 31 May", "Recent, solid data."],
+        period: "Reference period: 1 to 31 May.",
+        tip: ["Recent, solid data."],
       },
     }),
     shape("valueless", ScoreGauge, {
@@ -568,6 +569,7 @@ const RENDERINGS = {
         value: null,
         statusNote: "No score: account neither connected nor verified.",
         confidence: null,
+        period: null,
         tip: [],
       },
     }),
