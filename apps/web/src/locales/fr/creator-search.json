@@ -422,5 +422,110 @@
       "campaignSaved": "Campagne enregistrée.",
       "deleted": "Sélection supprimée."
     }
+  },
+  "scores": {
+    "title": "Scores INFLUXX",
+    "note": "Repères d'INFLUXX : ils ne changent pas l'ordre de la recherche et ne garantissent ni une audience authentique ni un résultat.",
+    "kind": {
+      "trust": "Score de confiance",
+      "performance": "Score de performance",
+      "global": "Score global"
+    },
+    "value": "{value} sur 100",
+    "explain": "Ce qui explique cette note",
+    "status": {
+      "computed": "Calculé",
+      "partial": "Partiel",
+      "stale": "À actualiser",
+      "insufficient_data": "Pas encore calculable",
+      "unverified": "Non vérifié"
+    },
+    "statusNote": {
+      "unverified": "Aucune note : compte ni connecté ni vérifié.",
+      "insufficient_data": "Publications trop rares pour comparer ce compte."
+    },
+    "confidence": {
+      "high": "Confiance élevée",
+      "medium": "Confiance moyenne",
+      "low": "Confiance faible",
+      "hint": {
+        "high": "Données récentes et solides.",
+        "medium": "Données partielles ou moins récentes.",
+        "low": "Données anciennes ou peu nombreuses."
+      }
+    },
+    "tip": {
+      "period": "Période de référence : du {start} au {end}."
+    },
+    "code": {
+      "trust": {
+        "ownership": {
+          "official": "Propriété établie par l'API officielle",
+          "reauth_pending": "Reconnexion à l'API officielle attendue",
+          "manual_badge": "Propriété constatée sur pièce par INFLUXX",
+          "interrupted": "Connexion à l'API officielle interrompue",
+          "not_verified": "Propriété non établie"
+        },
+        "data": {
+          "api_full": "API officielle : statistiques et audience",
+          "api_partial": "API officielle : statistiques sans audience",
+          "agent_observed": "Statistiques constatées sur pièce",
+          "declared_only": "Statistiques uniquement déclarées"
+        },
+        "freshness": {
+          "current": "Données à jour",
+          "to_refresh": "Données à actualiser",
+          "outdated": "Données anciennes"
+        },
+        "consistency": {
+          "matches": "Chiffres déclarés cohérents avec le compte",
+          "gap": "Écart entre chiffres déclarés et compte"
+        },
+        "history": {
+          "stable": "Historique stable",
+          "building": "Historique encore court"
+        },
+        "integrity": {
+          "steady": "Statistiques stables",
+          "history_building": "Historique en cours de constitution",
+          "variation_under_review": "Variation inhabituelle détectée, en cours de vérification"
+        }
+      },
+      "perf": {
+        "visibility": {
+          "strong_vs_peers": "Visibilité supérieure à ses pairs",
+          "in_line_with_peers": "Visibilité proche de ses pairs",
+          "below_peers": "Visibilité inférieure à ses pairs"
+        },
+        "engagement": {
+          "strong_vs_peers": "Engagement supérieur à ses pairs",
+          "in_line_with_peers": "Engagement proche de ses pairs",
+          "below_peers": "Engagement inférieur à ses pairs"
+        },
+        "regularity": {
+          "consistent": "Rythme de publication régulier",
+          "variable": "Rythme de publication variable",
+          "irregular": "Rythme de publication irrégulier"
+        },
+        "progression": {
+          "growing": "Progression en hausse",
+          "stable": "Progression stable",
+          "declining": "Progression en baisse",
+          "not_yet_available": "Progression pas encore disponible"
+        },
+        "reference": {
+          "extended_period": "Période de référence étendue (publications trop rares)"
+        },
+        "data": {
+          "insufficient_history": "Historique trop court pour comparer",
+          "more_publications_needed": "Plus de publications nécessaires pour comparer"
+        },
+        "global": {
+          "weighted": "Moyenne pondérée des scores par réseau",
+          "contrasted": "Performance contrastée selon les réseaux : consultez le détail par plateforme",
+          "consistent": "Performance homogène d'un réseau à l'autre"
+        }
+      }
+    }
   }
 }

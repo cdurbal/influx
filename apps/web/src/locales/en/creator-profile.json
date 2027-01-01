@@ -797,6 +797,52 @@
       "title": "Portfolio · preview of what a brand sees",
       "close": "Close the gallery"
     },
-    "official": "Exact figures synced via the official API are not shown in this preview."
+    "official": "Exact figures synced via the official API are not shown in this preview.",
+    "scoresNote": "Same scores before and after the introduction: no format, points or advice for the brand.",
+    "scoresEmpty": "Your scores will appear here once an account is connected or verified."
+  },
+  "scores": {
+    "title": "My scores",
+    "lead": "Detail by format, points and advice: visible to you only.",
+    "differs": "During a review, your score may differ from a brand's, which is adjusted after review.",
+    "empty": "No score: connect or verify an account.",
+    "failed": "Your scores are unavailable for now.",
+    "retry": "Retry",
+    "formats": {
+      "title": "Detail by format"
+    },
+    "format": {
+      "long_video": "Long videos",
+      "short_video": "Shorts",
+      "image": "Images",
+      "carousel": "Carousels"
+    },
+    "dimension": {
+      "d1": "Visibility",
+      "d2": "Engagement",
+      "d3": "Regularity",
+      "d4": "Growth",
+      "none": "Not calculated"
+    },
+    "points": {
+      "title": "Trust Score detail",
+      "value": "{points} out of {max}",
+      "t1": "Account ownership",
+      "t2": "Data source",
+      "t3": "Data freshness",
+      "t4": "Consistency with your declared figures",
+      "t5": "History depth",
+      "t6": "Statistical steadiness"
+    },
+    "advice": {
+      "title": "To improve your scores",
+      "connect_official_api": "Connect this account through the official API: it best establishes ownership and source.",
+      "reconnect_account": "Reconnect this account: connection interrupted or due for renewal.",
+      "grant_analytics_access": "Grant access to audience statistics.",
+      "refresh_data": "Refresh your data: the latest figures are old.",
+      "align_declared_figures": "Align your declared figures with the account's.",
+      "publish_more_in_format": "Publish more in formats marked “Not yet calculable”.",
+      "publish_regularly": "Publish at a more regular pace."
+    }
   }
 }

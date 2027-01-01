@@ -797,6 +797,52 @@
       "title": "Portfolio · aperçu de ce que voit une marque",
       "close": "Fermer la galerie"
     },
-    "official": "Chiffres exacts synchronisés via l'API officielle : ils ne s'affichent pas dans cet aperçu."
+    "official": "Chiffres exacts synchronisés via l'API officielle : ils ne s'affichent pas dans cet aperçu.",
+    "scoresNote": "Mêmes scores avant et après la mise en relation : ni format, ni points, ni conseils pour la marque.",
+    "scoresEmpty": "Vos scores apparaîtront ici dès qu'un compte sera connecté ou vérifié."
+  },
+  "scores": {
+    "title": "Mes scores",
+    "lead": "Détail par format, points et conseils : visibles de vous seul.",
+    "differs": "Pendant une vérification en cours, votre note peut différer de celle d'une marque, ajustée après examen.",
+    "empty": "Aucun score : connectez ou faites vérifier un compte.",
+    "failed": "Vos scores sont indisponibles pour l'instant.",
+    "retry": "Réessayer",
+    "formats": {
+      "title": "Détail par format"
+    },
+    "format": {
+      "long_video": "Vidéos longues",
+      "short_video": "Shorts",
+      "image": "Images",
+      "carousel": "Carrousels"
+    },
+    "dimension": {
+      "d1": "Visibilité",
+      "d2": "Engagement",
+      "d3": "Régularité",
+      "d4": "Progression",
+      "none": "Non calculé"
+    },
+    "points": {
+      "title": "Détail du Trust Score",
+      "value": "{points} sur {max}",
+      "t1": "Propriété du compte",
+      "t2": "Source des données",
+      "t3": "Fraîcheur des données",
+      "t4": "Cohérence avec vos chiffres déclarés",
+      "t5": "Profondeur d'historique",
+      "t6": "Stabilité des statistiques"
+    },
+    "advice": {
+      "title": "Pour améliorer vos scores",
+      "connect_official_api": "Connectez ce compte par l'API officielle : elle établit le mieux propriété et source.",
+      "reconnect_account": "Reconnectez ce compte : connexion interrompue ou à renouveler.",
+      "grant_analytics_access": "Accordez l'accès aux statistiques d'audience.",
+      "refresh_data": "Actualisez vos données : les derniers chiffres sont anciens.",
+      "align_declared_figures": "Alignez vos chiffres déclarés sur ceux du compte.",
+      "publish_more_in_format": "Publiez davantage dans les formats « Pas encore calculable ».",
+      "publish_regularly": "Publiez à un rythme plus régulier."
+    }
   }
 }

@@ -422,5 +422,110 @@
       "campaignSaved": "Campaign saved.",
       "deleted": "Selection deleted."
     }
+  },
+  "scores": {
+    "title": "INFLUXX scores",
+    "note": "INFLUXX indicators: they do not change the search order and guarantee neither an authentic audience nor a result.",
+    "kind": {
+      "trust": "Trust Score",
+      "performance": "Performance Score",
+      "global": "Overall score"
+    },
+    "value": "{value} out of 100",
+    "explain": "What explains this score",
+    "status": {
+      "computed": "Calculated",
+      "partial": "Partial",
+      "stale": "To refresh",
+      "insufficient_data": "Not yet calculable",
+      "unverified": "Not verified"
+    },
+    "statusNote": {
+      "unverified": "No score: account neither connected nor verified.",
+      "insufficient_data": "Too few posts to compare this account."
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence",
+      "hint": {
+        "high": "Recent, solid data.",
+        "medium": "Partial or less recent data.",
+        "low": "Old or scarce data."
+      }
+    },
+    "tip": {
+      "period": "Reference period: {start} to {end}."
+    },
+    "code": {
+      "trust": {
+        "ownership": {
+          "official": "Ownership established through the official API",
+          "reauth_pending": "Reconnection to the official API expected",
+          "manual_badge": "Ownership confirmed by INFLUXX from evidence",
+          "interrupted": "Official API connection interrupted",
+          "not_verified": "Ownership not established"
+        },
+        "data": {
+          "api_full": "Official API: statistics and audience",
+          "api_partial": "Official API: statistics without audience",
+          "agent_observed": "Statistics confirmed from evidence",
+          "declared_only": "Statistics declared only"
+        },
+        "freshness": {
+          "current": "Data up to date",
+          "to_refresh": "Data to refresh",
+          "outdated": "Outdated data"
+        },
+        "consistency": {
+          "matches": "Declared figures match the account",
+          "gap": "Gap between declared figures and account"
+        },
+        "history": {
+          "stable": "Stable history",
+          "building": "History still short"
+        },
+        "integrity": {
+          "steady": "Steady statistics",
+          "history_building": "History being built",
+          "variation_under_review": "Unusual variation detected, under review"
+        }
+      },
+      "perf": {
+        "visibility": {
+          "strong_vs_peers": "Visibility above peers",
+          "in_line_with_peers": "Visibility in line with peers",
+          "below_peers": "Visibility below peers"
+        },
+        "engagement": {
+          "strong_vs_peers": "Engagement above peers",
+          "in_line_with_peers": "Engagement in line with its peers",
+          "below_peers": "Engagement below peers"
+        },
+        "regularity": {
+          "consistent": "Consistent publishing rhythm",
+          "variable": "Variable publishing rhythm",
+          "irregular": "Irregular publishing rhythm"
+        },
+        "progression": {
+          "growing": "Growth on the rise",
+          "stable": "Steady growth",
+          "declining": "Growth declining",
+          "not_yet_available": "Growth not yet available"
+        },
+        "reference": {
+          "extended_period": "Reference period extended (too few posts)"
+        },
+        "data": {
+          "insufficient_history": "Too little history to compare",
+          "more_publications_needed": "More posts needed to compare this account"
+        },
+        "global": {
+          "weighted": "Weighted average of the per-network scores",
+          "contrasted": "Performance varies across networks: see the detail for each platform",
+          "consistent": "Performance consistent across networks"
+        }
+      }
+    }
   }
 }

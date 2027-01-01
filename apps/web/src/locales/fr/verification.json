@@ -635,7 +635,9 @@
       "revoked": "Accès retiré côté Google. Les données YouTube sont supprimées sous 24 heures.",
       "unavailable": "YouTube ne répond pas. Nouvel essai automatique.",
       "suspended": "INFLUXX a suspendu cette connexion ; elle ne peut pas être relancée.",
-      "disconnected": "Déconnecté le {date}."
+      "disconnected": "Déconnecté le {date}.",
+      "connectedAnon": "Chaîne connectée. Dernière synchronisation : {date}.",
+      "firstAnon": "Chaîne connectée. Première synchronisation en cours."
     },
     "refresh": {
       "cta": "Actualiser",

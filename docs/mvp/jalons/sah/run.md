@@ -4,7 +4,7 @@
 | 01 | 01.md | arbitrage | opus | xhigh | architecte | fait | Apercu: creator_open_scores executee par influx_creator (0465, I-4), layerAScoresOf, cle scores a la racine; apres = Couche A seule |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | fait | modele.md et textes.md : jamais 0/100 (D120), global après les réseaux (D122), vocabulaire D34, porte juriste listée |
 | 03 | 03.md | commit | opus | high | expert-database | fait | preview.scores = profiles.creator_open_scores (0465 GRANT EXECUTE a influx_creator) via layerAScoresOf, seul mapping; after sans scores |
-| 04 | 04.md | commit | sonnet | medium | dev-react-node | à faire | Clés de sah/textes.md FR/EN, une par code d'explication et de conseil, aucune clé gelée réécrite |
+| 04 | 04.md | commit | sonnet | medium | dev-react-node | fait | Cles FR/EN de textes.md a leur chemin, 1 test par code (SAH-T3), aucune cle gelee touchee |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | ScoreGauge et ScoreExplanation : tokens seuls, valeur null jamais 0, confiance et période jointes |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Espace créateur : formats, T1-T6, conseils sans compteur (EC-SAH-4), SAEU-5 |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | Profil ouvert marque : scores servis seuls, global et disparité (D122), PhotoCard intacte (D101) |
