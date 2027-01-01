@@ -35,3 +35,22 @@
 - **Risques** : `expected-rights.ts` (12 k lignes) et `tm3` partagés avec `main` ; durée des éclats base.
 
 ## Revue
+Constats `expert-ux` (ligne U, 2027-01-01, commits 06 à 08, `e5b3e41c..209a65e5`) : 0 bloquant, 2 jalon (`fix-1`, `fix-2`, validés par le fondateur le 2027-01-01), 3 avant production, 10 plus tard.
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAIU-1` | jalon | L'ancre `#social` ne mène nulle part : la `Section` de `AccountSocialBlock.tsx` (l. 285-299) n'a que `data-record-section="social"`, pas `id="social"` (`Section` transmet `id` par `pass-through.ts`), et le bloc est lu en asynchrone ; `alertLink` (`alert-words.ts` l. 67-79) envoie `AL68`–`AL71` vers `/inscrits/<id>#social`, `alertDecisionLink` aussi pour `AL69` (`contact-detections-view.ts` l. 309). Scénario : « Ouvrir la fiche » depuis une alerte laisse le commercial en haut de la fiche, loin du bloc social, sans focus | `fix-1` : `id="social"` et marge de défilement sous la bande de tête ; hash `#social` et bloc passé de `loading` à `ok`/`error` : `scrollIntoView` puis focus du `h2` (`titleRef`) ; `AL69` vers `#social-signaux` (`id` sur `[data-social-signals]`) ; `health-social-view.test.ts` l. 189-219 ajusté ; cas ajoutés |
+| `SAIU-2` | jalon | La phrase d'effet du motif (`AccountSocialSignals.tsx` l. 108-113, `data-review-effect`) n'est ni annoncée ni reliée au bouton. Scénario : au lecteur d'écran, choisir « Traité » ne dit pas que les points de déduction entrent dans la note, et « Confirmer le classement », irréversible, n'en porte rien | `fix-2` : conteneur `role="status"` permanent, vide tant qu'aucun motif n'est choisi, son `id` dans l'`aria-describedby` de « Confirmer le classement » ; cas ajouté |
+| `SAIU-3` | avant production | « Traité » se lit comme « j'ai fait ce qu'il fallait » | Renommer « Confirmé » (textes `reasons.*`), porte juriste `D34` |
+| `SAIU-4` | avant production | Seuils « 25 jours », « 60 min », « 5 échecs » écrits en dur dans les textes | Invariant 6 : servir la valeur, ou dire « seuil courant » |
+| `SAIU-5` | avant production | `scoreWords` de la carte de recherche sans suffixe pour un statut non `computed` ou une fiabilité `low` | Suffixe écrit ; `ecrans.md` §4 amendé aussi |
+| `SAIU-6` | plus tard | Vocabulaire : fiche « Pas encore calculable » contre recherche « non calculée » ; « 72 sur 100 » contre « 72/100 » | — |
+| `SAIU-7` | plus tard | « Reconnexion attendue » sans acteur | — |
+| `SAIU-8` | plus tard | `AL66` à l'accueil sans l'heure de la pause | — |
+| `SAIU-9` | plus tard | Un agent voit `AL66`, `AL67`, `AL72` sans indication qu'elles relèvent de l'admin | — |
+| `SAIU-10` | plus tard | Pause « Saturé » sans jour quand elle passe minuit | — |
+| `SAIU-11` | plus tard | `role="status"` de la resynchro inséré avec son contenu | Le rendre permanent |
+| `SAIU-12` | plus tard | Densité de la cellule Déclaré/API | À mesurer en `SAJ-05` à 1280 px |
+| `SAIU-13` | plus tard | `ecrans.md` à amender (« Attention : seuil d'alerte atteint ») | — |
+| `SAIU-14` | plus tard | `AL71` : affichage sans ligne de connexion | À vérifier en `SAJ-05` |
+| `SAIU-15` | plus tard | Dates et nombres en `fr-FR` fixe | Suit `D36` (ouverte) |
