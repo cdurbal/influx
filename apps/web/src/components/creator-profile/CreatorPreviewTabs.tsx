@@ -383,6 +383,8 @@ export function CreatorPreviewTabs({
                         )
                       }
                       edit={edit}
+                      scores={body.scores}
+                      scoresPreview={body.scoresText}
                     />
                   }
                   aside={

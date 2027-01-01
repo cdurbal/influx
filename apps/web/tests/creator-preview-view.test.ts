@@ -15,10 +15,14 @@ import {
   type CreatorProjectionAfter,
   type CreatorProjectionIdentifiedNetwork,
 } from "@influx/contracts/creator-projection";
+import { layerAScoreSchema } from "@influx/contracts/scoring";
 import { createTranslator } from "next-intl";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { previewBodyOf } from "@/components/creator-profile/creator-preview-body";
-import type { SearchLabels } from "@/components/creator-search/creator-search-view";
+import {
+  profileScoresViewOf,
+  type SearchLabels,
+} from "@/components/creator-search/creator-search-view";
 import { profileViewOf } from "@/components/creator-search/shortlists-view";
 import {
   isOfficialSource,
@@ -1196,6 +1200,113 @@ describe("SAE-06: the four provenances of the figures (RG-CONF02), in the previe
       expect(card.audience.map((row) => row.label)).not.toContain(
         frCreatorProfile.preview.audienceAges,
       );
+    }
+  });
+});
+
+// SAH-T7 (jalons/sah/modele.md §5, donnees.md §1 et §2; D114, D117, D122, SAFS-2): the tab before draws the layer A scores
+// the preview serves, with the brand's own builder; the tab after the same key, nothing more; none served, a notice.
+describe("SAH-T7: the scores in the preview, before and after (SAFS-2, D117)", () => {
+  const PERIOD = {
+    periodStart: "2026-05-01",
+    periodEnd: "2026-05-31",
+    asOf: "2026-06-01",
+  };
+  const score = (kind: "trust" | "performance", value: number | null) => ({
+    status: value === null ? "unverified" : "computed",
+    value,
+    confidence: "medium",
+    formulaVersion: kind === "trust" ? "trust-v1.0" : "perf-v1.0",
+    ...PERIOD,
+    codes:
+      kind === "trust"
+        ? ["trust.ownership.official", "trust.data.api_full"]
+        : ["perf.visibility.strong_vs_peers", "perf.regularity.consistent"],
+  });
+  const SCORED = layerAScoreSchema.parse({
+    networks: [
+      // served in the reverse order of the section « Réseaux »: the view follows the section, not the server
+      {
+        network: "tiktok",
+        trust: score("trust", 55),
+        performance: score("performance", null),
+      },
+      {
+        network: "instagram",
+        trust: score("trust", 74),
+        performance: score("performance", 61),
+      },
+    ],
+    composite: {
+      ...score("performance", 58),
+      codes: ["perf.global.weighted", "perf.global.consistent"],
+      disparity: false,
+    },
+  });
+  const withScores = (scores: CreatorPreviewResponse["scores"]) => ({
+    ...PREVIEW,
+    scores,
+  });
+
+  it("draws in the tab before the scores the preview serves, as the brand's page builds them, in the order of the networks", () => {
+    const body = previewBodyOf(withScores(SCORED), "before", FR_BODY);
+    expect(body.scores).toEqual(
+      profileScoresViewOf(
+        SCORED,
+        body.view.networks.map((network) => network.code),
+        (code) => FR_BODY.card.network(code),
+      ),
+    );
+    expect(body.scores?.networks.map((network) => network.network)).toEqual([
+      "instagram",
+      "tiktok",
+    ]);
+    // nothing recomputed: the value served is the value drawn, a null stays null (D120)
+    expect(body.scores?.networks[0]?.trust.score.value).toBe(74);
+    expect(body.scores?.networks[1]?.performance.score.value).toBeNull();
+    expect(body.scores?.composite).not.toBeNull();
+  });
+
+  it("serves the tab after the same scores under the same key, with no format, point, advice or figure in them", () => {
+    const before = previewBodyOf(withScores(SCORED), "before", EN_BODY);
+    const after = previewBodyOf(withScores(SCORED), "after", EN_BODY);
+    expect(after.scores).toEqual(before.scores);
+    const text = JSON.stringify(after.scores);
+    for (const secret of ["formats", "trustPoints", "advice", "provisional"]) {
+      expect(text, secret).not.toContain(secret);
+    }
+    // no `after.scores`: one source, no gap possible (donnees.md §2)
+    expect("scores" in withScores(SCORED).after).toBe(false);
+  });
+
+  it("keeps the notice and the empty text for the section: none served, no section and the notice in its place", () => {
+    const none = previewBodyOf(PREVIEW, "before", FR_BODY);
+    expect(none.scores).toBeNull();
+    expect(none.scoresText.empty).toBe(frCreatorProfile.preview.scoresEmpty);
+    expect(previewBodyOf(PREVIEW, "after", FR_BODY).scores).toBeNull();
+    // a global served without a network is never drawn alone (D122)
+    const alone = layerAScoreSchema.parse({
+      networks: [],
+      composite: SCORED.composite,
+    });
+    expect(
+      previewBodyOf(withScores(alone), "before", FR_BODY).scores,
+    ).toBeNull();
+  });
+
+  it("writes the same-scores sentence in both languages, without any word the juriste forbids (D34)", () => {
+    for (const [labels, file] of [
+      [FR_BODY, frCreatorProfile],
+      [EN_BODY, enCreatorProfile],
+    ] as const) {
+      for (const tab of ["before", "after"] as const) {
+        const { scoresText } = previewBodyOf(withScores(SCORED), tab, labels);
+        expect(scoresText.note).toBe(file.preview.scoresNote);
+        expect(scoresText.empty).toBe(file.preview.scoresEmpty);
+        expect(`${scoresText.note} ${scoresText.empty}`).not.toMatch(
+          /certifi|certif|faux abonn|fake follower|fraud|roi\b/i,
+        );
+      }
     }
   });
 });

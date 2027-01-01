@@ -39,6 +39,7 @@ import { PropertyList } from "@/components/member/ui/PropertyList";
 import { ProvenanceMark } from "@/components/member/ui/ProvenanceMark";
 import { RangeBar } from "@/components/member/ui/RangeBar";
 import { ReasonList } from "@/components/member/ui/ReasonList";
+import { Notice } from "@/components/member/ui/Notice";
 import { Section } from "@/components/member/ui/Section";
 import { sectionClasses } from "@/components/member/ui/section-classes";
 import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
@@ -146,6 +147,11 @@ export type ProfileBodyProps = {
    * absent, no section. Never a format, a point, an advice or a figure (D114, RG-SC04).
    */
   scores?: ProfileScoresView | null;
+  /**
+   * The preview only (SAH-08, modele §5): the sentence above the section, the same in both tabs, and the notice that
+   * stands in its place when no score is served. A brand's page passes none and sees nothing where no score exists.
+   */
+  scoresPreview?: { note: string; empty: string };
 };
 
 /** The sections of the body, in the order of E02b §3; a section not served is not drawn, unless it carries a « Modifier ». */
@@ -156,6 +162,7 @@ export function ProfileBody({
   reasonsIntro,
   edit = {},
   scores = null,
+  scoresPreview,
 }: ProfileBodyProps) {
   return (
     <>
@@ -163,7 +170,22 @@ export function ProfileBody({
       <ReasonsSection view={view} vigilance={vigilance} intro={reasonsIntro} />
       <PresentationSection bio={view.card.bio} />
       <NetworksSection view={view} note={networksNote} edit={edit.networks} />
-      {scores === null ? null : <ScoresSection scores={scores} />}
+      {scores === null ? (
+        scoresPreview === undefined ? null : (
+          <Notice tone="info" announce={false}>
+            <span data-preview-scores-empty="">{scoresPreview.empty}</span>
+          </Notice>
+        )
+      ) : (
+        <>
+          {scoresPreview === undefined ? null : (
+            <p data-preview-scores-note="" className={PROFILE_NOTE_CLASSES}>
+              {scoresPreview.note}
+            </p>
+          )}
+          <ScoresSection scores={scores} />
+        </>
+      )}
       <AudienceSection view={view} edit={edit.audience} />
       <OfferSection view={view} edit={edit.offer} />
     </>

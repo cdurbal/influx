@@ -14,7 +14,11 @@ import type {
   CreatorProjectionIdentifiedNetwork,
 } from "@influx/contracts/creator-projection";
 import type { CreatorSearchReason } from "@influx/contracts/creator-search";
-import type { SearchLabels } from "@/components/creator-search/creator-search-view";
+import {
+  profileScoresViewOf,
+  type ProfileScoresView,
+  type SearchLabels,
+} from "@/components/creator-search/creator-search-view";
 import { isOfficialSource } from "@/components/member/ui/provenance-view";
 import {
   keyFigureEntriesOf,
@@ -46,6 +50,13 @@ export type PreviewBody = {
   mode: string;
   /** E15.1-S14: « Exemple : … » above the reasons; null when the section is absent (no reason drawn either). */
   example: string | null;
+  /**
+   * SAH-08 (modele §5): « Scores INFLUXX » as the preview serves them, one key for both tabs, drawn by the brand's own
+   * section (layer A: no format, no point, no advice); null when none is served (the screen says so).
+   */
+  scores: ProfileScoresView | null;
+  /** The sentence above the section (« mêmes scores avant et après ») and the notice standing in for it. */
+  scoresText: { note: string; empty: string };
   /** The tab « après » reveals nothing more: why (the screen says so instead of drawing the same page twice). */
   afterEmpty: PreviewAfterEmpty | null;
 };
@@ -488,6 +499,15 @@ export function previewBodyOf(
       ? afterEmptyOf(previewCardOf(preview, "after", labels.card))
       : null;
   return {
+    scores: profileScoresViewOf(
+      preview.scores,
+      before.networks.map((network) => network.code),
+      (code) => labels.card.network(code),
+    ),
+    scoresText: {
+      note: labels.card.text("preview.scoresNote"),
+      empty: labels.card.text("preview.scoresEmpty"),
+    },
     view:
       tab === "after"
         ? revealedViewOf(before, opened, preview.after, labels)
