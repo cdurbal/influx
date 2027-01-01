@@ -73,4 +73,16 @@ describe("SAH-T3: the score codes have their text in both languages", () => {
     const en = load("en", "creator-profile").preview as Texts;
     expect(leaves(en).sort()).toEqual(leaves(fr).sort());
   });
+
+  it("no reliability label says confidence (SAHU-1)", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const scores = load(locale, "creator-search").scores as Texts;
+      const block = scores.confidence as Texts;
+      for (const level of ["high", "medium", "low"]) {
+        expect(block[level] as string, `${locale} ${level}`).not.toMatch(
+          /confiance|confidence/i,
+        );
+      }
+    }
+  });
 });

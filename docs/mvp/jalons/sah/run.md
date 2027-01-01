@@ -13,7 +13,7 @@
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Matrice d'etats des vues +6 (T4 a T7); SAH-E2 axe FR/EN, 2 cas, vraies routes, 10.1 s |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | SAH-E3: 2 parcours synchro->calcul->lecture createur et marque, aucun chiffre brut/format/point/conseil cote marque, carte sans score |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | UX rendue, 4 constats jalon passés en fix F1-F4 |
-| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
+| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | fait | confidence.* renamed Fiabilite/reliability, points.title FR; T3 floor 6 |
 | F2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
 | F3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
 | F4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |

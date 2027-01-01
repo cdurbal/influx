@@ -555,7 +555,7 @@ const RENDERINGS = {
         status: "Calculated",
         value: "82 out of 100",
         statusNote: null,
-        confidence: "High confidence",
+        confidence: "High reliability",
         tip: ["Reference period: 1 to 31 May", "Recent, solid data."],
       },
     }),

@@ -445,9 +445,9 @@
       "insufficient_data": "Publications trop rares pour comparer ce compte."
     },
     "confidence": {
-      "high": "Confiance élevée",
-      "medium": "Confiance moyenne",
-      "low": "Confiance faible",
+      "high": "Fiabilité élevée",
+      "medium": "Fiabilité moyenne",
+      "low": "Fiabilité faible",
       "hint": {
         "high": "Données récentes et solides.",
         "medium": "Données partielles ou moins récentes.",

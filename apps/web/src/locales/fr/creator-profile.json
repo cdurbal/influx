@@ -825,7 +825,7 @@
       "none": "Non calculé"
     },
     "points": {
-      "title": "Détail du Trust Score",
+      "title": "Détail du score de confiance",
       "value": "{points} sur {max}",
       "t1": "Propriété du compte",
       "t2": "Source des données",

@@ -445,9 +445,9 @@
       "insufficient_data": "Too few posts to compare this account."
     },
     "confidence": {
-      "high": "High confidence",
-      "medium": "Medium confidence",
-      "low": "Low confidence",
+      "high": "High reliability",
+      "medium": "Medium reliability",
+      "low": "Low reliability",
       "hint": {
         "high": "Recent, solid data.",
         "medium": "Partial or less recent data.",

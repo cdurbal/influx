@@ -129,7 +129,7 @@ export type ScoreGaugeTexts = {
   /** « 82 sur 100 », read by a screen reader in place of the drawn figure; `null` without a value. */
   value: string | null;
   statusNote: string | null;
-  /** The word of the confidence (« Confiance élevée »), the trigger of the tip; `null` without a value. */
+  /** The word of the confidence (« Fiabilité élevée »), the trigger of the tip; `null` without a value. */
   confidence: string | null;
   /** The period then the sentence of the confidence, always read with the note (D117); empty without a value. */
   tip: readonly string[];

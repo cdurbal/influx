@@ -20,9 +20,9 @@ Clés nouvelles seulement, sans chiffre brut (RG-SC04), vocabulaire `D34`. `{…
 | `status.unverified` | Non vérifié | Not verified |
 | `statusNote.unverified` | Aucune note : compte ni connecté ni vérifié. | No score: account neither connected nor verified. |
 | `statusNote.insufficient_data` | Publications trop rares pour comparer ce compte. | Too few posts to compare this account. |
-| `confidence.high` | Confiance élevée | High confidence |
-| `confidence.medium` | Confiance moyenne | Medium confidence |
-| `confidence.low` | Confiance faible | Low confidence |
+| `confidence.high` | Fiabilité élevée | High reliability |
+| `confidence.medium` | Fiabilité moyenne | Medium reliability |
+| `confidence.low` | Fiabilité faible | Low reliability |
 | `confidence.hint.high` | Données récentes et solides. | Recent, solid data. |
 | `confidence.hint.medium` | Données partielles ou moins récentes. | Partial or less recent data. |
 | `confidence.hint.low` | Données anciennes ou peu nombreuses. | Old or scarce data. |
@@ -95,7 +95,7 @@ Clés nouvelles seulement, sans chiffre brut (RG-SC04), vocabulaire `D34`. `{…
 | `dimension.d3` | Régularité | Regularity |
 | `dimension.d4` | Progression | Growth |
 | `dimension.none` | Non calculé | Not calculated |
-| `points.title` | Détail du Trust Score | Trust Score detail |
+| `points.title` | Détail du score de confiance | Trust Score detail |
 | `points.value` | {points} sur {max} | {points} out of {max} |
 | `points.t1` | Propriété du compte | Account ownership |
 | `points.t2` | Source des données | Data source |
@@ -121,4 +121,4 @@ Clés nouvelles seulement, sans chiffre brut (RG-SC04), vocabulaire `D34`. `{…
 | `firstAnon` | Chaîne connectée. Première synchronisation en cours. | Channel connected. First sync in progress. |
 
 ## Porte juriste (`D34`, `D117`, `SAFS-2`)
-Avant `production`, avis `product-owner` et `expert-conformite-rgpd` : `note` (aucune garantie) ; `code.trust.*` (surtout `manual_badge`, `agent_observed`, `declared_only`, `gap`, `variation_under_review`) ; `status.*`, `statusNote.*`, `confidence.*` ; `differs` et `preview.scoresNote` (`SAFS-2`) ; `advice.*` (jamais un moyen de « gonfler » un score). Aucun mot exclu de `saf/modele.md` §6. `SAF-D34` : `21` §8.
+Avant `production`, avis `product-owner` et `expert-conformite-rgpd` : `note` (aucune garantie) ; `code.trust.*` (surtout `manual_badge`, `agent_observed`, `declared_only`, `gap`, `variation_under_review`) ; `status.*`, `statusNote.*`, `confidence.*` (renommés « fiabilité », `SAHU-1`), `points.title` ; `differs` et `preview.scoresNote` (`SAFS-2`) ; `advice.*` (jamais un moyen de « gonfler » un score). Aucun mot exclu de `saf/modele.md` §6. `SAF-D34` : `21` §8.

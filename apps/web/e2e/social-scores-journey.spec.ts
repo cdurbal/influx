@@ -119,7 +119,7 @@ test("SAH-E3, D117, D120, invariant 7: the creator reads both scores with confid
     const block = gauge(section, kind);
     await expect(block).toHaveAttribute("data-status", /^(computed|partial)$/);
     await expect(block).toContainText(scores.kind[kind as "trust"]);
-    await expect(block).toContainText(/Confiance (élevée|moyenne|faible)/);
+    await expect(block).toContainText(/Fiabilité (élevée|moyenne|faible)/);
     await expect(block).toContainText("Période de référence : du");
   }
 
@@ -194,7 +194,7 @@ test("SAH-E3, D114, D117, D122, RG-SC04: the brand reads the note, the confidenc
           "data-status",
           /^(computed|partial)$/,
         );
-        await expect(block).toContainText(/Confiance (élevée|moyenne|faible)/);
+        await expect(block).toContainText(/Fiabilité (élevée|moyenne|faible)/);
         await expect(block).toContainText("Période de référence : du");
       }
       // one network: no overall score in place of nor beside it (D122)
