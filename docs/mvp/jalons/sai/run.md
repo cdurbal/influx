@@ -1,0 +1,15 @@
+# Exécution du jalon SAI
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| 01 | 01.md | arbitrage | opus | xhigh | architecte | à faire | Familles AL66-AL72 (RG64), portes journalisées (SA1-JOURNAL), motifs T6 sans amender SAFS-2 |
+| 02 | 02.md | arbitrage | sonnet | high | expert-ux | à faire | ecrans.md : fiche, santé, accueil, recherche identifiée ; null jamais 0 (D120), vocabulaire D34 |
+| 03 | 03.md | commit | opus | high | expert-database | à faire | 0466 I-4 : définitions AL66-AL72, portes aal2 journalisées, review_anomaly_signal ; toute la suite base |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Seuils en table, cadence D108, aucune PII ni handle dans alerte, e-mail ou journal |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | /v1/bo/social/* aal2, santé admin seul, aucun jeton ni identifiant OAuth servi |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Bloc social de la fiche, Resynchroniser et Classer l'anomalie (motifs fermés) |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | Panneau quotas /sante-technique admin seul ; libellés AL66-AL72 à l'accueil |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Scores exacts et provenance en recherche identifiée ; tri intact (D11) ; solde EC-SAE-5 |
+| 09 | 09.md | commit | sonnet | high | testeur | à faire | backoffice-social.test.ts : aal2, journal, agent/admin, levée et clôture AL66-AL72 |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | Constats sur 06 à 08, sans commit |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | I-4 : 03 au moins |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | 15 §F et 17b amendés ; suite SAJ |
