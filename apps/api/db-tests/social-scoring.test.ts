@@ -1002,7 +1002,8 @@ describe("SAG-T4 GDPR (0462; modele §7; D72; 02 §3.1)", () => {
       await persist(tx, creator.line, {
         snapshots: [
           trust({ ...TRUST_87, value: 80 }),
-          performance(PERFORMANCE_73),
+          // a changed entry (SAGT-1: an identical score keeps its row)
+          performance({ ...PERFORMANCE_73, asOf: "2027-01-01" }),
         ],
         signals: [],
       });
@@ -1719,14 +1720,33 @@ describe("SAG-T2 CA-SC03 the review of an anomaly (0460; 05 §5; SAFS-2, RG-SC03
 });
 
 describe("SAG-T2 the history and the profiles of 05 4 (0460; RG-SC02, D120, D114)", () => {
-  it("SAG-T2 RG-SC02: every row carries its formula version, one row per line and type is current, a recomputation retires and never rewrites", async () => {
+  it("SAG-T2 RG-SC02, SAGT-1: every row carries its formula version, one row per line and type is current, an identical recomputation keeps the rows (0464), a changed one retires and never rewrites", async () => {
     const seen = await scenario(async (tx) => {
       const creator = await channelOf(tx, profileSpec("P1"), 18_500);
+      const idsOf = async (): Promise<string[]> =>
+        (
+          await tx<{ id: string }[]>`
+            select id::text as id from social.score_snapshots
+             where account_id = ${creator.id}::uuid order by id`
+        ).map((row) => row.id);
       const worker = await workerOf(tx, creator.line);
       await drain(worker);
       const first = await storedOf(tx, creator.id);
+      const firstIds = await idsOf();
       await tx`select social.enqueue_score_job(${creator.line}::uuid, 'badge_changed')`;
       await drain(worker);
+      const same = await storedOf(tx, creator.id);
+      const sameIds = await idsOf();
+      // the next day: every score of the line carries another as_of, a changed entry
+      const nextDay = createSocialScoreWorker({
+        store: storeOver(tx),
+        worker: "sag-t2-next-day",
+        logger: SILENT,
+        now: () => NOW + DAY_MS,
+        sleep: () => Promise.resolve(),
+      });
+      await tx`select social.enqueue_score_job(${creator.line}::uuid, 'recompute')`;
+      await drain(nextDay);
       const rows = await storedOf(tx, creator.id);
       const [copy] = await tx<Row[]>`
         select id from social.score_snapshots
@@ -1746,10 +1766,13 @@ describe("SAG-T2 the history and the profiles of 05 4 (0460; RG-SC02, D120, D114
         (sql) => sql`
           update social.score_snapshots set value = 1 where id = ${String(copy?.["id"])}::bigint`,
       );
-      return { first, rows, duplicate, rewrite };
+      return { first, firstIds, same, sameIds, rows, duplicate, rewrite };
     });
-    // a single network has no composite (05 3.5): three rows a computation, six after two
+    // a single network has no composite (05 3.5): three rows a computation; an identical
+    // recomputation keeps the same three rows (SAGT-1), a changed one adds three, six in all
     expect(seen.first).toHaveLength(3);
+    expect(seen.same).toEqual(seen.first);
+    expect(seen.sameIds).toEqual(seen.firstIds);
     expect(seen.rows).toHaveLength(6);
     for (const row of seen.rows) {
       const expected = row.score_type.startsWith("trust")
@@ -1764,6 +1787,62 @@ describe("SAG-T2 the history and the profiles of 05 4 (0460; RG-SC02, D120, D114
     // the unique indexes refuse a second current row; the immutable history refuses a rewrite
     expect(seen.duplicate).toBe("23505");
     expect(seen.rewrite).toBe("55000");
+  });
+
+  it("SAG-T2 SAGT-1: an identical composite adds no performance_global row and keeps the current one; a changed composite retires it, a null one retires it with no successor", async () => {
+    const seen = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      const composites = async (): Promise<Row[]> =>
+        tx<Row[]>`
+          select id::text as id, value::integer as value, is_current from social.score_snapshots
+           where account_id = ${creator.id}::uuid and social_account_id is null
+             and score_type = 'performance_global' order by id`;
+      await scored(tx, creator);
+      const first = await composites();
+      const lines = (await storedOf(tx, creator.id)).length;
+      await scored(tx, creator);
+      const same = await composites();
+      const sameLines = (await storedOf(tx, creator.id)).length;
+      const recomputed = await auditOf(
+        tx,
+        "social.scores_recomputed",
+        creator.line,
+      );
+      await persist(tx, creator.line, {
+        snapshots: [],
+        composite: { ...COMPOSITE, value: 65 },
+        signals: [],
+      });
+      const changed = await composites();
+      await persist(tx, creator.line, {
+        snapshots: [],
+        composite: null,
+        signals: [],
+      });
+      return {
+        first,
+        lines,
+        same,
+        sameLines,
+        recomputed,
+        changed,
+        retired: await composites(),
+      };
+    });
+    expect(seen.first).toEqual([
+      { id: expect.any(String), value: 64, is_current: true },
+    ]);
+    // the identical run: the same row, current, and no line score row added either
+    expect(seen.same).toEqual(seen.first);
+    expect(seen.sameLines).toBe(seen.lines);
+    // still one recomputation journalised per run, the composite listed among its types
+    expect(seen.recomputed).toHaveLength(2);
+    expect(seen.recomputed[1]?.["scoreTypes"]).toContain("performance_global");
+    expect(seen.changed.map((row) => [row.value, row.is_current])).toEqual([
+      [64, false],
+      [65, true],
+    ]);
+    expect(seen.retired.map((row) => row.is_current)).toEqual([false, false]);
   });
 
   it("SAG-T2 the accounts of 05 4: the seeded priors give profile 1 its 100 and 87, a single network has no composite (05 3.5), none is a zero", async () => {
@@ -1912,12 +1991,15 @@ describe("SAG-T2 the triggers of RG-SC03 enqueue an idempotent recomputation (04
         badges: badges.length,
         queued,
         rows: await storedOf(tx, creator.id),
+        recomputed: await auditOf(tx, "social.scores_recomputed", creator.line),
       };
     });
     expect(seen.badges).toBe(1);
     expect(seen.queued?.reasons).toEqual(["badge_changed"]);
+    // the computation ran again (journalised); the figures unchanged, its rows are kept (SAGT-1)
+    expect(seen.recomputed).toHaveLength(2);
     expect(seen.rows.filter((row) => row.is_current)).toHaveLength(3);
-    expect(seen.rows.filter((row) => !row.is_current)).toHaveLength(3);
+    expect(seen.rows.filter((row) => !row.is_current)).toHaveLength(0);
   });
 
   it("SAG-T2 RG-SC03, D123: a disconnection enqueues the line and erases its cohort values at once, before any computation", async () => {
@@ -1993,6 +2075,7 @@ describe("SAG-T2 the triggers of RG-SC03 enqueue an idempotent recomputation (04
         during,
         claimed,
         after,
+        recomputed: await auditOf(tx, "social.scores_recomputed", creator.line),
         idle: await drain(worker),
       };
     });
@@ -2003,9 +2086,14 @@ describe("SAG-T2 the triggers of RG-SC03 enqueue an idempotent recomputation (04
     ]);
     expect(seen.queued?.generation).toBe(3);
     expect(seen.during).toEqual(seen.before);
-    // one job, one computation: three new rows, the three of before retired; nothing left to claim
+    // one job, one computation journalised (the settlement, then this one), one current row per
+    // type; a type left identical keeps its row (SAGT-1); nothing left to claim
     expect(seen.claimed).toBe(1);
-    expect(seen.after).toHaveLength(seen.before.length * 2);
+    expect(seen.recomputed).toHaveLength(2);
+    expect(seen.after.filter((row) => row.is_current)).toHaveLength(
+      seen.before.length,
+    );
+    expect(seen.after.length).toBeGreaterThan(seen.before.length);
     expect(seen.idle).toBe(0);
   });
 });

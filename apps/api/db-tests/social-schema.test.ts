@@ -5482,14 +5482,14 @@ describe("0460 (SAG-03, SAG-T1): scores, signals, priors, cohorts and the score 
           },
         ],
       };
-      const persist = (generation: number) =>
+      const persist = (generation: number, body: typeof payload = payload) =>
         actAs(
           tx,
           "worker",
           () =>
             tx<{ out: Record<string, unknown> }[]>`
             select social.persist_scores(${line}::uuid, ${generation}::bigint,
-                                         ${tx.json(payload)}::jsonb) as out`,
+                                         ${tx.json(body)}::jsonb) as out`,
         );
       const al69 = async () => {
         const [row] = await tx<{ n: number }[]>`
@@ -5515,7 +5515,12 @@ describe("0460 (SAG-03, SAG-T1): scores, signals, priors, cohorts and the score 
         reasons: ["signal_reviewed", "connection_changed"],
         generation: "2",
       });
-      expect((await persist(1))[0]?.out).toEqual({
+      // a changed trust (0464, SAGT-1: an identical score keeps its row), the composite identical
+      const changed = {
+        ...payload,
+        snapshots: payload.snapshots.map((score) => ({ ...score, value: 56 })),
+      };
+      expect((await persist(1, changed))[0]?.out).toEqual({
         persisted: true,
         settled: false,
         newSignals: 0,
