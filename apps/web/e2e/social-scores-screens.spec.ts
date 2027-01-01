@@ -2,8 +2,10 @@
 // scores, in French then in English, with no axe violation and the titles in order: the creator's space (a score not
 // computable yet, then computed), the profile a brand opens, and the creator's preview. Every state is reached by the
 // real routes and the real turns of the sync and score workers on the social API double (support/social.ts; no worker
-// process, 16 RG148): no `page.route` on `/api/v1/*`. The states are the ones the stack gives: a YouTube line without
-// an audience band leaves its Performance `insufficient_data`; the band, and one more turn, compute it.
+// process, 16 RG148): no `page.route` on `/api/v1/*`, except the two failures of « Mes scores » that the stack does
+// not give (SAHT-1): the read of `/api/v1/me/social/scores` aborted, then lifted (« Réessayer », then the empty state),
+// and answered 401 (the page of the ended session); no other route. The states are the ones the stack gives: a YouTube
+// line without an audience band leaves its Performance `insufficient_data`; the band, and one more turn, compute it.
 import type { Browser, Page } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectHeadingOrder, expectNoAxeViolation } from "./support/axe";
@@ -14,7 +16,7 @@ import {
   withSearchSwitch,
   PROFILE_COUNTRY,
 } from "./support/creator-search";
-import { expect, open, test } from "./support/journey";
+import { expect, open, test, title } from "./support/journey";
 import {
   connectYoutubeLine,
   disableYoutubeProvider,
@@ -30,6 +32,8 @@ import {
   seedYoutubeLine,
 } from "./support/social";
 import { WEB_ORIGIN } from "./support/servers";
+import frAccount from "@/locales/fr/account.json" with { type: "json" };
+import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
 
@@ -235,4 +239,52 @@ test("SAH-E2, D114, D117, RG-SC04: the profile a brand opens and the creator's p
   } finally {
     await brand.context().close();
   }
+});
+
+const SCORES_READ = "**/api/v1/me/social/scores";
+
+test("SAHT-1, D120: a failed read of my scores says so with no axe violation, then « Réessayer » shows the empty state of an account with no line", async ({
+  page,
+}) => {
+  await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  const words = frCreatorProfile.scores;
+  await page.route(SCORES_READ, (route) => route.abort());
+  await open(page, LOCALES.fr.hub);
+  const failed = page.locator("[data-scores-failed]");
+  await expect(failed).toBeVisible();
+  await expect(failed).toContainText(words.failed);
+  await expectAccessible(page, "creator scores, failed, fr");
+  await page.unroute(SCORES_READ);
+  await failed.getByRole("button", { name: words.retry }).click();
+  const empty = page.locator("[data-scores-empty]");
+  await expect(empty).toBeVisible();
+  await expect(empty).toContainText(words.empty);
+  await expect(failed).toHaveCount(0);
+  await expectAccessible(page, "creator scores, empty, fr");
+});
+
+test("SAHT-1: a 401 on the read of my scores leaves the page for the ended session (account.signedOut)", async ({
+  page,
+}) => {
+  await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  await page.route(SCORES_READ, (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "unauthenticated" }),
+    }),
+  );
+  await open(page, LOCALES.fr.hub);
+  await expect(title(page)).toHaveText(frAccount.signedOut.title);
+  await expect(page.locator("[data-creator-scores]")).toHaveCount(0);
 });

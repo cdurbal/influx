@@ -11,10 +11,10 @@
 | `SAH-T6` | Unitaire | `apps/web/tests/creator-search-view.test.ts` *(étendu)* | Profil ouvert : un réseau (pas de global), deux réseaux (global après), disparité ; ni format, ni point, ni conseil. | +5 (43 → ≥ 48) |
 | `SAH-T7` | Unitaire | `apps/web/tests/creator-preview-view.test.ts` *(étendu)* | « Avant » = scores servis par l'aperçu ; « après » selon `sah/donnees.md`. | +4 (36 → ≥ 40) |
 | `SAH-E1` | E2E | `apps/web/e2e/social-double.spec.ts` *(étendu)* | Un tour de synchro puis un tour de calcul écrivent un Trust et un Performance par format. | +1 cas, ≤ 2 s |
-| `SAH-E2` | E2E | `apps/web/e2e/social-scores-screens.spec.ts` | `axe` FR/EN et ordre des titres : espace créateur (calculé, pas encore calculable), profil ouvert marque (un réseau), aperçu. | ≥ 2 cas, ≤ 10 s |
+| `SAH-E2` | E2E | `apps/web/e2e/social-scores-screens.spec.ts` | `axe` FR/EN et ordre des titres : espace créateur (calculé, pas encore calculable), profil ouvert marque (un réseau), aperçu ; échec avec réessai puis vide, session perdue (401) de « Mes scores ». | ≥ 4 cas, ≤ 13 s |
 | `SAH-E3` | E2E | `apps/web/e2e/social-scores-journey.spec.ts` | Synchro → calcul → lecture créateur (formats, conseils) → marque (note, confiance, codes, zéro chiffre brut, aucune fuite sur la carte). | ≥ 2 cas, ≤ 8 s |
 
-- **Budget E2E :** plafonds `SAH-E1` 2 s, `SAH-E2` 10 s, `SAH-E3` 8 s ; **total ≤ 20 s pour le jalon** ; mesuré par `node packages/test-kit/scripts/sum-e2e-durations.ts`, trois passes du projet `social` (nouveaux fichiers ajoutés à son motif dans `playwright.config.ts`).
+- **Budget E2E :** plafonds `SAH-E1` 2 s, `SAH-E2` 13 s (relevé par `fix-5` : 12,8 s mesurés pour quatre cas, `SAH-E1` 0,7 s + `SAH-E3` 5,2 s, soit 18,7 s ≤ 20 s), `SAH-E3` 8 s ; **total ≤ 20 s pour le jalon** ; mesuré par `node packages/test-kit/scripts/sum-e2e-durations.ts`, trois passes du projet `social` (nouveaux fichiers ajoutés à son motif dans `playwright.config.ts`).
 - **Planchers :** `apps/web/tests/case-floors.ts`, `apps/web/e2e/case-floors.ts`, `apps/api/db-tests/case-floors.ts`, `apps/api/tests/case-floors.ts` relevés par la ligne qui ajoute les cas ; aucun plancher baissé.
 - **Base :** ligne 03 seulement : `test:db` du domaine (`profiles-creator-preview-route`, `social-scoring`) ; **toute la suite base** si elle pose une migration ou un `GRANT`.
 
@@ -69,7 +69,7 @@ Revue groupée `testeur` et `expert-cybersecurite` (ligne R, 2027-01-01, `33e2e3
 | `SAHT-3` | avant production | CI non éprouvée sur la plage | `pnpm check` puis `pnpm test:e2e` complets avant le push (clôture, étape 2) |
 | `SAHT-4` | avant production | Score global à deux réseaux non prouvé en e2e | Un parcours à deux réseaux |
 | `SAHT-5` | avant production | `scores` obligatoire au contrat du profil ouvert | Déployer l'API avant le web (runbook) |
-| `SAHT-6` | avant production | Plafond `SAH-E2` presque atteint (9,4 s sur 10 s) | Suivi par `fix-5` et à la clôture |
+| `SAHT-6` | avant production | Plafond `SAH-E2` presque atteint (9,4 s sur 10 s) | Plafond relevé à 13 s par `fix-5` (total 18,7 s sur 20 s) ; à resuivre à la clôture |
 | `SAHS-4` | plus tard | e2e marque sur le JSON du relais | — |
 | `SAHS-5` | plus tard | `SAHU-12` : indicateur seulement depuis `GET /v1/me/social/scores` | — |
 | `SAHS-6` | plus tard | `creator_open_scores` doit rester `SECURITY INVOKER` | Ne jamais retirer `SAH-T1` T14 |
