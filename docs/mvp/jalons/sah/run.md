@@ -7,7 +7,7 @@
 | 04 | 04.md | commit | sonnet | medium | dev-react-node | fait | Cles FR/EN de textes.md a leur chemin, 1 test par code (SAH-T3), aucune cle gelee touchee |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | Jauge et explication KEO sans traduction, valeur null jamais 0, confiance+periode en InfoTip, SAH-T4 16 cas |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Mes scores en fin de Mes réseaux: Trust/Perf, formats, T1-T6, conseils, global; SAEU-5 sans identifiant |
-| 07 | 07.md | commit | opus | high | dev-react-node | à faire | Profil ouvert marque : scores servis seuls, global et disparité (D122), PhotoCard intacte (D101) |
+| 07 | 07.md | commit | opus | high | dev-react-node | fait | Profil marque: scores Couche A servis seuls (Trust/Performance, confiance, periode, codes), global apres reseaux avec disparite; scores obligatoire au contrat |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Aperçu avant = rendu marque ; après selon sah/donnees.md ; rien recalculé |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | runSocialScoreTurn en processus, chaîne VOD et Shorts, SAH-E1 ≤ 2 s |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | Matrice d'états des vues ; SAH-E2 axe FR/EN ≤ 10 s |

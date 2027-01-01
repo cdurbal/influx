@@ -9,6 +9,7 @@ import {
   TRUST_COMPONENT_MAXIMA,
   type CompositeScore,
   type CreatorScoreView,
+  type ScoreExplanationCode,
 } from "@influx/contracts/scoring";
 import {
   explanationKeysOf,
@@ -99,6 +100,21 @@ function servedScoreOf(score: {
   };
 }
 
+/** A Trust or Performance score of a network as served, and the keys of its codes in the served order. */
+export function scoreBlockOf(score: {
+  status: ServedScore["status"];
+  value: number | null;
+  confidence: NonNullable<ServedScore["confidence"]>;
+  periodStart: string;
+  periodEnd: string;
+  codes: readonly ScoreExplanationCode[];
+}): ScoreBlock {
+  return {
+    score: servedScoreOf(score),
+    explanationKeys: explanationKeysOf(score.codes),
+  };
+}
+
 function formatRowsOf(network: ServedNetworkScore): FormatRow[] {
   return network.formats.map((format) => ({
     format: format.format,
@@ -125,14 +141,8 @@ function pointRowsOf(network: ServedNetworkScore): PointRow[] {
 function networkViewOf(network: ServedNetworkScore): NetworkScoresView {
   return {
     network: network.network,
-    trust: {
-      score: servedScoreOf(network.trust),
-      explanationKeys: explanationKeysOf(network.trust.codes),
-    },
-    performance: {
-      score: servedScoreOf(network.performance),
-      explanationKeys: explanationKeysOf(network.performance.codes),
-    },
+    trust: scoreBlockOf(network.trust),
+    performance: scoreBlockOf(network.performance),
     formats: formatRowsOf(network),
     points: pointRowsOf(network),
     // the code is « advice.x »: its text is at `scores.advice.x`

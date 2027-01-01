@@ -22,9 +22,16 @@ import {
   type CreatorSearchResponse,
   type CreatorSearchSort,
 } from "@influx/contracts/creator-search";
+import type { LayerAScore } from "@influx/contracts/scoring";
 import type { ResultCountBand } from "@influx/contracts/search-settings";
 import { shortlistParamsSchema } from "@influx/contracts/shortlists";
 import type { PreviewLabels } from "@/components/creator-profile/creator-preview-view";
+import {
+  compositeViewOf,
+  scoreBlockOf,
+  type CompositeView,
+  type ScoreBlock,
+} from "@/components/social/creator-scores-view";
 
 /** The sort on opening (RG44): the default order, named « Pertinence » on the screen. */
 export const DEFAULT_SEARCH_SORT: CreatorSearchSort = "default";
@@ -1341,4 +1348,61 @@ export function cardMediaOf(
         alt: "",
       };
     });
+}
+
+// --- the scores of the opened profile (docs/mvp/jalons/sah/modele.md §4; D114, D117, D122, RG-SC04, RG-SC05) ----
+
+/** One network of « Scores INFLUXX »: its name, its Trust and Performance scores; no format, no point, no advice. */
+export type ProfileScoresNetwork = {
+  network: LayerAScore["networks"][number]["network"];
+  name: string;
+  trust: ScoreBlock;
+  performance: ScoreBlock;
+};
+
+/** The section « Scores INFLUXX » of the profile a brand opens: the networks, then the overall score when served. */
+export type ProfileScoresView = {
+  networks: ProfileScoresNetwork[];
+  /** After every network, never in place of them (D122); null when not served or with one network. */
+  composite: CompositeView | null;
+};
+
+/**
+ * The layer A scores as served (D114, D117), for the profile: the networks in the order of its section « Réseaux »
+ * (`listed`), those it does not list after them in the served order; the overall score after them, when it is served
+ * and the section holds two networks or more (D122, modele §4). Null without a network: no section is drawn.
+ * Nothing is computed, rounded or compared, and the order of the search is never touched (RG-SC05, D11).
+ */
+export function profileScoresViewOf(
+  scores: LayerAScore,
+  listed: readonly string[],
+  networkName: (code: string) => string,
+): ProfileScoresView | null {
+  // a global without a network to follow is never drawn alone (D122): no network, no section
+  if (scores.networks.length === 0) {
+    return null;
+  }
+  const rank = (code: string): number => {
+    const index = listed.indexOf(code);
+    return index === -1 ? listed.length : index;
+  };
+  const networks = scores.networks
+    .map((entry, served) => ({ entry, served }))
+    .sort(
+      (a, b) =>
+        rank(a.entry.network) - rank(b.entry.network) || a.served - b.served,
+    )
+    .map(({ entry }) => ({
+      network: entry.network,
+      name: networkName(entry.network),
+      trust: scoreBlockOf(entry.trust),
+      performance: scoreBlockOf(entry.performance),
+    }));
+  return {
+    networks,
+    composite:
+      scores.composite === null || networks.length < 2
+        ? null
+        : compositeViewOf(scores.composite),
+  };
 }

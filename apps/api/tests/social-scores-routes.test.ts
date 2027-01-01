@@ -735,10 +735,10 @@ describe("SAG-T7 layer A: the scores of the opened profile, mapped then parsed s
     // the door's answer without its scores key: a fault, never a profile served without them
     expect(() => layerAScoresOf(undefined)).toThrow();
   });
-  it("EC-SAG-08-1: scores stay optional in the response contract until the screen reads them (SAH), but a scores object present is still parsed strict", () => {
+  it("EC-SAG-08-1: scores are required in the response contract since the screen reads them (SAH 07), and parsed strict", () => {
     const profile = creatorSearchProfileResponseSchema.options[2];
     expect(profile.shape.state.value).toBe("profile");
-    expect(profile.shape.scores.safeParse(undefined).success).toBe(true);
+    expect(profile.shape.scores.safeParse(undefined).success).toBe(false);
     expect(
       profile.shape.scores.safeParse({ networks: [], composite: null }).success,
     ).toBe(true);

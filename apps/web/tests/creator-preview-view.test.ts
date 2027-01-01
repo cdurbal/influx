@@ -708,6 +708,7 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
                 { code: "audience_verified", params: { network: "instagram" } },
               ],
         vigilance: null,
+        scores: PREVIEW.scores,
       },
       FR_BODY,
     );

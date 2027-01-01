@@ -253,6 +253,4 @@ export const PINNED_KEYS: readonly string[] = [
   // SAE-03: texts of sae/textes.md written before their readers (lines 04 to 07); remove each key once read.
   "creatorProfile.figures.source.official_api",
   "creatorProfile.figures.source.official_api_stale",
-  // SAH-04: texts of sah/textes.md written before their readers (lines 07 and 08); remove each key once read.
-  "creatorSearch.scores.note",
 ];

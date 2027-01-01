@@ -16,6 +16,7 @@ import {
   CREATOR_SEARCH_VIGILANCE_CODES,
 } from "@influx/contracts/creator-search";
 import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
+import { layerAScoreSchema } from "@influx/contracts/scoring";
 import { describe, expect, it } from "vitest";
 import {
   cardOfProjection,
@@ -47,6 +48,7 @@ import {
   PENDING_VISUAL_SRC,
   pagerSlotsOf,
   pillLabelOf,
+  profileScoresViewOf,
   queryKeyOf,
   reasonTextOf,
   reasonTextsOf,
@@ -1355,6 +1357,7 @@ describe("SAE-T6: the provenance of each line on the profile a brand opens (RG-C
       residenceRegion: null,
       reasons: CARD.reasons,
       vigilance: CARD.vigilance,
+      scores: { networks: [], composite: null },
     });
     if (response.state !== "profile") {
       throw new Error("a profile was built");
@@ -1486,5 +1489,180 @@ describe("SAE-T6: the provenance of each line on the profile a brand opens (RG-C
         true,
       );
     }
+  });
+});
+
+describe("SAH-T6: « Scores INFLUXX » on the profile a brand opens (modele §4; D114, D117, D122, RG-SC04, EC-SAG-08-1)", () => {
+  const PERIOD = {
+    periodStart: "2026-05-01",
+    periodEnd: "2026-05-31",
+    asOf: "2026-06-01",
+  };
+  const trust = (over: Record<string, unknown> = {}) => ({
+    status: "computed",
+    value: 74,
+    confidence: "high",
+    formulaVersion: "trust-v1.0",
+    ...PERIOD,
+    codes: ["trust.ownership.official", "trust.data.api_full"],
+    ...over,
+  });
+  const performance = (over: Record<string, unknown> = {}) => ({
+    status: "computed",
+    value: 61,
+    confidence: "medium",
+    formulaVersion: "perf-v1.0",
+    ...PERIOD,
+    codes: ["perf.visibility.strong_vs_peers", "perf.regularity.consistent"],
+    ...over,
+  });
+  const entry = (network: string) => ({
+    network,
+    trust: trust(),
+    performance: performance(),
+  });
+  const composite = (disparity: boolean) => ({
+    status: "computed",
+    value: 58,
+    confidence: "medium",
+    formulaVersion: "perf-v1.0",
+    ...PERIOD,
+    codes: disparity
+      ? ["perf.global.weighted", "perf.global.contrasted"]
+      : ["perf.global.weighted", "perf.global.consistent"],
+    disparity,
+  });
+  const served = (networks: unknown[], global: unknown = null) =>
+    layerAScoreSchema.parse({ networks, composite: global });
+  const name = (code: string) => `network:${code}`;
+
+  it("EC-SAG-08-1: the opened profile requires its scores; none computed, no section", () => {
+    const base = {
+      state: "profile",
+      creator: { ...CARD.creator, networks: [] },
+      residenceRegion: null,
+      reasons: CARD.reasons,
+      vigilance: CARD.vigilance,
+    };
+    expect(creatorSearchProfileResponseSchema.safeParse(base).success).toBe(
+      false,
+    );
+    const opened = creatorSearchProfileResponseSchema.parse({
+      ...base,
+      scores: { networks: [], composite: null },
+    });
+    if (opened.state !== "profile") {
+      throw new Error("a profile was built");
+    }
+    expect(profileScoresViewOf(opened.scores, [], name)).toBeNull();
+  });
+
+  it("orders the networks as the section « Réseaux » lists them, the unlisted ones after, in the served order", () => {
+    const view = profileScoresViewOf(
+      served([
+        entry("facebook"),
+        entry("tiktok"),
+        entry("youtube"),
+        entry("instagram"),
+      ]),
+      ["instagram", "youtube"],
+      name,
+    );
+    expect(view?.networks.map((network) => network.network)).toEqual([
+      "instagram",
+      "youtube",
+      "facebook",
+      "tiktok",
+    ]);
+    expect(view?.networks.map((network) => network.name)).toEqual([
+      "network:instagram",
+      "network:youtube",
+      "network:facebook",
+      "network:tiktok",
+    ]);
+  });
+
+  it("says Trust and Performance as served, with confidence, period and codes, and nothing else; a null stays null (D120)", () => {
+    const view = profileScoresViewOf(
+      served([
+        {
+          network: "youtube",
+          trust: trust({
+            status: "unverified",
+            value: null,
+            codes: ["trust.ownership.not_verified", "trust.data.declared_only"],
+          }),
+          performance: performance(),
+        },
+      ]),
+      ["youtube"],
+      name,
+    );
+    const [network] = view?.networks ?? [];
+    expect(Object.keys(network ?? {}).sort()).toEqual([
+      "name",
+      "network",
+      "performance",
+      "trust",
+    ]);
+    expect(network?.trust.score.value).toBeNull();
+    expect(network?.trust.score.status).toBe("unverified");
+    expect(network?.performance).toEqual({
+      score: {
+        status: "computed",
+        value: 61,
+        confidence: "medium",
+        periodStart: "2026-05-01",
+        periodEnd: "2026-05-31",
+      },
+      explanationKeys: [
+        "scores.code.perf.visibility.strong_vs_peers",
+        "scores.code.perf.regularity.consistent",
+      ],
+    });
+  });
+
+  it("D122: the overall score comes after the networks, its disparity in its own notice, the code not repeated", () => {
+    const view = profileScoresViewOf(
+      served([entry("youtube"), entry("instagram")], composite(true)),
+      ["youtube", "instagram"],
+      name,
+    );
+    expect(view?.networks).toHaveLength(2);
+    expect(view?.composite?.score.value).toBe(58);
+    expect(view?.composite?.score.confidence).toBe("medium");
+    expect(view?.composite?.explanationKeys).toEqual([
+      "scores.code.perf.global.weighted",
+    ]);
+    expect(view?.composite?.disparityKey).toBe(
+      "scores.code.perf.global.contrasted",
+    );
+    const agreed = profileScoresViewOf(
+      served([entry("youtube"), entry("instagram")], composite(false)),
+      [],
+      name,
+    );
+    expect(agreed?.composite?.disparityKey).toBeNull();
+    expect(agreed?.composite?.explanationKeys).toEqual([
+      "scores.code.perf.global.weighted",
+      "scores.code.perf.global.consistent",
+    ]);
+  });
+
+  it("D122: no overall score when none is served or with one network alone", () => {
+    expect(
+      profileScoresViewOf(
+        served([entry("youtube"), entry("instagram")]),
+        [],
+        name,
+      )?.composite,
+    ).toBeNull();
+    const alone = profileScoresViewOf(
+      served([entry("youtube")], composite(false)),
+      ["youtube"],
+      name,
+    );
+    expect(alone?.networks).toHaveLength(1);
+    expect(alone?.composite).toBeNull();
   });
 });

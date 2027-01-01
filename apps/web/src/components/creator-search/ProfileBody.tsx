@@ -114,7 +114,12 @@ import {
   PROFILE_WHO_TEXT_CLASSES,
   profileKeyFiguresClasses,
 } from "./creator-search-classes";
-import { CARD_SEPARATOR } from "./creator-search-view";
+import {
+  CompositeScoreBody,
+  SCORE_PAIR_CLASSES,
+  ScoreAndWhy,
+} from "@/components/social/ScoreBlocks";
+import { CARD_SEPARATOR, type ProfileScoresView } from "./creator-search-view";
 import type {
   AnonymousProfileView,
   OpenedProfile,
@@ -136,6 +141,11 @@ export type ProfileBodyProps = {
   /** Above the reasons: what says they are an example (E15.1-S14); none on a brand's page. */
   reasonsIntro?: ReactNode;
   edit?: ProfileBodyEdit;
+  /**
+   * « Scores INFLUXX » (SAH-07, modele §4): the layer A scores served, between the networks and the audience; null or
+   * absent, no section. Never a format, a point, an advice or a figure (D114, RG-SC04).
+   */
+  scores?: ProfileScoresView | null;
 };
 
 /** The sections of the body, in the order of E02b §3; a section not served is not drawn, unless it carries a « Modifier ». */
@@ -145,6 +155,7 @@ export function ProfileBody({
   networksNote,
   reasonsIntro,
   edit = {},
+  scores = null,
 }: ProfileBodyProps) {
   return (
     <>
@@ -152,6 +163,7 @@ export function ProfileBody({
       <ReasonsSection view={view} vigilance={vigilance} intro={reasonsIntro} />
       <PresentationSection bio={view.card.bio} />
       <NetworksSection view={view} note={networksNote} edit={edit.networks} />
+      {scores === null ? null : <ScoresSection scores={scores} />}
       <AudienceSection view={view} edit={edit.audience} />
       <OfferSection view={view} edit={edit.offer} />
     </>
@@ -572,6 +584,51 @@ function NetworksSection({
           ))}
         </ul>
       )}
+    </Section>
+  );
+}
+
+/**
+ * « Scores INFLUXX » (docs/mvp/jalons/sah/modele.md §4; D114, D117, D122, RG-SC04): one block a network (`h3`), its
+ * Trust and Performance gauges and what explains them, and nothing else; then the overall score, after them and never
+ * in place of them, its disparity in its own notice. The sentence under the title says they are INFLUXX's marks, with
+ * no effect on the order of the search and no promise (RG-SC05, D11, D34). The view decides; this draws.
+ */
+function ScoresSection({ scores }: { scores: ProfileScoresView }) {
+  const tSearch = useTranslations("creatorSearch");
+  return (
+    <Section
+      variant="reading"
+      title={tSearch("scores.title")}
+      description={tSearch("scores.note")}
+      data-profile-scores=""
+    >
+      <ul className={PROFILE_NETWORKS_CLASSES}>
+        {scores.networks.map((network) => (
+          <li
+            key={network.network}
+            data-scores-network={network.network}
+            className={PROFILE_NETWORK_CLASSES}
+          >
+            <h3 className={PROFILE_NETWORK_NAME_CLASSES}>
+              <NetworkIcon code={network.network} />
+              {network.name}
+            </h3>
+            <div className={SCORE_PAIR_CLASSES}>
+              <ScoreAndWhy block={network.trust} kind="trust" />
+              <ScoreAndWhy block={network.performance} kind="performance" />
+            </div>
+          </li>
+        ))}
+        {scores.composite === null ? null : (
+          <li data-scores-composite="" className={PROFILE_NETWORK_CLASSES}>
+            <h3 className={PROFILE_NETWORK_NAME_CLASSES}>
+              {tSearch("scores.kind.global")}
+            </h3>
+            <CompositeScoreBody composite={scores.composite} />
+          </li>
+        )}
+      </ul>
     </Section>
   );
 }

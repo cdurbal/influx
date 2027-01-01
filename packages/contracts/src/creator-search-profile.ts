@@ -71,9 +71,9 @@ export const creatorSearchProfileResponseSchema = z.discriminatedUnion(
       /**
        * SAG 08 (D114, D117, D122, SAFS-5): the Trust and Performance scores of layer A, each a note out
        * of 100 (or null), a status, a confidence, a period and 2 to 4 closed codes; never a figure.
-       * Always served by apps/api; optional until the screen reads it (SAH, EC-SAG-08-1).
+       * Always served by apps/api; required since the profile draws them (SAH 07, EC-SAG-08-1).
        */
-      scores: layerAScoreSchema.optional(),
+      scores: layerAScoreSchema,
     }),
   ],
 );

@@ -278,6 +278,8 @@ export async function showMockupProfile(
         { code: "audience_verified", params: { network: "instagram" } },
       ],
       vigilance: null,
+      // SAH 07: no score computed, so the compared page holds no section « Scores INFLUXX »
+      scores: { networks: [], composite: null },
     };
     return route.fulfill({ json: answer });
   });

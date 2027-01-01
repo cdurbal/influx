@@ -227,6 +227,7 @@ function profileOf(region: string | null, visuals = 3): OpenedProfile {
       residenceRegion: region,
       reasons: card.reasons,
       vigilance: card.vigilance,
+      scores: { networks: [], composite: null },
     });
   if (response.state !== "profile") {
     throw new Error("a profile was built");

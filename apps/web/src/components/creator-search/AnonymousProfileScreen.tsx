@@ -65,7 +65,12 @@ import {
   PROFILE_SCREEN_CLASSES,
   SEARCH_PAGE_CLASSES,
 } from "./creator-search-classes";
-import { cardVisualsOf, waitOf, type SearchQuery } from "./creator-search-view";
+import {
+  cardVisualsOf,
+  profileScoresViewOf,
+  waitOf,
+  type SearchQuery,
+} from "./creator-search-view";
 import { ProfileBody, ProfileName } from "./ProfileBody";
 import {
   ProfileSelectionBox,
@@ -335,6 +340,16 @@ function OpenedProfileView({
     const list = new Intl.ListFormat(locale, { type: "conjunction" });
     return profileViewOf(profile, labels, (items) => list.format(items));
   }, [profile, labels, locale]);
+  // « Scores INFLUXX » as served (SAH-07, D114, D122): the networks in the order of « Réseaux », nothing recomputed
+  const scores = useMemo(
+    () =>
+      profileScoresViewOf(
+        profile.scores,
+        view.networks.map((network) => network.code),
+        (code) => labels.card.network(code),
+      ),
+    [profile.scores, view.networks, labels],
+  );
   // every approved visual served, each read once per mount: never again for the dialog or a width (A §3)
   const refs = useMemo(
     () => cardVisualsOf(profile, PROFILE_VISUALS_SHOWN),
@@ -424,6 +439,7 @@ function OpenedProfileView({
               view={view}
               vigilance={profile.vigilance}
               networksNote={t("profile.networksNote")}
+              scores={scores}
             />
             <IntroductionAction
               request={introduction}

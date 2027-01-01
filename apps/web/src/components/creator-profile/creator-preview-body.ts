@@ -144,10 +144,14 @@ function exampleOf(
   });
 }
 
-/** The page a brand would open, from the layer A served to the creator: no region, no vigilance (not served here). */
+/**
+ * The page a brand would open, from the layer A served to the creator: no region, no vigilance (not served here); the
+ * scores are the ones the preview serves for his storefront, as the opened profile serves them (SAH 03, D117).
+ */
 function openedOf(
   before: CreatorProfileProjection,
   reasons: CreatorSearchReason[],
+  scores: CreatorPreviewResponse["scores"],
 ): OpenedProfile {
   return {
     state: "profile",
@@ -155,6 +159,7 @@ function openedOf(
     residenceRegion: null,
     reasons,
     vigilance: null,
+    scores,
   };
 }
 
@@ -469,7 +474,11 @@ export function previewBodyOf(
 ): PreviewBody {
   const reasons = exampleReasonsOf(preview.before);
   const example = exampleOf(preview.before, reasons, labels);
-  const opened = openedOf(preview.before, example === null ? [] : reasons);
+  const opened = openedOf(
+    preview.before,
+    example === null ? [] : reasons,
+    preview.scores,
+  );
   const before = withExampleDetails(
     profileViewOf(opened, labels, list),
     labels,
