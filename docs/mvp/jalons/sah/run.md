@@ -9,7 +9,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Mes scores en fin de Mes réseaux: Trust/Perf, formats, T1-T6, conseils, global; SAEU-5 sans identifiant |
 | 07 | 07.md | commit | opus | high | dev-react-node | fait | Profil marque: scores Couche A servis seuls (Trust/Performance, confiance, periode, codes), global apres reseaux avec disparite; scores obligatoire au contrat |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Apercu: scores servis rendus par la section marque, meme cle avant/apres, note et vide; SAH-T7 +4 (40) |
-| 09 | 09.md | commit | sonnet | high | testeur | à faire | runSocialScoreTurn en processus, chaîne VOD et Shorts, SAH-E1 ≤ 2 s |
+| 09 | 09.md | commit | sonnet | high | testeur | fait | runSocialScoreTurn + scoredChannelSeed; SAH-E1: Trust partial, Performance computed (Shorts nano), long insufficient (EC-SAH-09-1) |
 | 10 | 10.md | commit | sonnet | high | testeur | à faire | Matrice d'états des vues ; SAH-E2 axe FR/EN ≤ 10 s |
 | 11 | 11.md | commit | sonnet | high | testeur | à faire | SAH-E3 synchro, calcul, créateur puis marque, zéro chiffre brut ≤ 8 s ; total ≤ 20 s |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |

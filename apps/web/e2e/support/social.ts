@@ -140,6 +140,16 @@ type Modules = {
       random: () => number;
     }) => { turn: (signal: AbortSignal) => Promise<number> };
   };
+  scores: {
+    createSocialScoreWorker: (options: {
+      database: unknown;
+      worker: string;
+      logger: Logger;
+      now: () => number;
+      sleep: () => Promise<void>;
+      claimLimit?: number;
+    }) => { turn: (signal?: AbortSignal) => Promise<number> };
+  };
 };
 
 async function load<T>(file: string): Promise<T> {
@@ -148,22 +158,24 @@ async function load<T>(file: string): Promise<T> {
 
 let loaded: Promise<Modules> | null = null;
 
-/** Loads (once) the modules of the api the turn borrows: a test calls it before its clock starts (the first import transpiles them). */
+/** Loads (once) the modules of the api the turns borrow (sync and score): a test calls it before its clock starts (the first import transpiles them). */
 export function prepareSocialSyncTurn(): Promise<unknown> {
   loaded ??= modules();
   return loaded;
 }
 
 async function modules(): Promise<Modules> {
-  const [db, cipher, registry, youtube, retention, sync] = await Promise.all([
-    load<Modules["db"]>("db/index.ts"),
-    load<Modules["cipher"]>("platform/token-cipher.ts"),
-    load<Modules["registry"]>("domains/social/registry.ts"),
-    load<Modules["youtube"]>("domains/social/providers/youtube/index.ts"),
-    load<Modules["retention"]>("domains/social/retention-worker.ts"),
-    load<Modules["sync"]>("domains/social/sync-worker.ts"),
-  ]);
-  return { db, cipher, registry, youtube, retention, sync };
+  const [db, cipher, registry, youtube, retention, sync, scores] =
+    await Promise.all([
+      load<Modules["db"]>("db/index.ts"),
+      load<Modules["cipher"]>("platform/token-cipher.ts"),
+      load<Modules["registry"]>("domains/social/registry.ts"),
+      load<Modules["youtube"]>("domains/social/providers/youtube/index.ts"),
+      load<Modules["retention"]>("domains/social/retention-worker.ts"),
+      load<Modules["sync"]>("domains/social/sync-worker.ts"),
+      load<Modules["scores"]>("domains/social/score-worker.ts"),
+    ]);
+  return { db, cipher, registry, youtube, retention, sync, scores };
 }
 
 const SILENT: Logger = {
@@ -222,8 +234,99 @@ export async function runSocialSyncTurn(): Promise<number> {
   }
 }
 
+/**
+ * One `turn` of the social score worker, in this process (SAH-09): it claims the score jobs due (the ones a snapshot
+ * queued), reads the inputs through the worker's own doors and writes the Trust and Performance scores. No process, no
+ * loop: the same database role and the same silent journal as `runSocialSyncTurn()`. Resolves with the number of jobs
+ * the turn claimed (the computations done).
+ */
+export async function runSocialScoreTurn(): Promise<number> {
+  const m = await (loaded ??= modules());
+  const database = m.db.createWorkerDatabase(
+    {
+      worker: {
+        url: localRoleUrl("influx_worker_login"),
+        role: "influx_worker_login",
+        tls: false,
+      },
+    },
+    SILENT,
+  );
+  try {
+    const worker = m.scores.createSocialScoreWorker({
+      database,
+      worker: "e2e-social-score-turn",
+      logger: SILENT,
+      now: () => Date.now(),
+      sleep: async () => undefined,
+      // The most the door allows: the jobs every earlier sync of the stack queued (no process drains them here) are
+      // claimed first (oldest first) and must not keep the journey's own job out of the turn.
+      claimLimit: 100,
+    });
+    return await worker.turn(new AbortController().signal);
+  } finally {
+    await m.db.closeDatabase(database);
+  }
+}
+
 /** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
 const SAME_ORIGIN = { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" };
+
+/** A day, `back` days before today (UTC): `YYYY-MM-DD`. */
+function dayOf(back: number): string {
+  return new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * A channel to score (SAH-09): 5 long videos (8 min) and 5 Shorts (45 s, at most 180 s, which the double tells as
+ * `SHORTS`), all published inside the scoring window, so that each format has its own Performance Score. Hand it to
+ * `seedChannel()`.
+ */
+export function scoredChannelSeed(channelId: string): SeedSocialChannelInput {
+  const publishedAt = (back: number): string =>
+    new Date(Date.now() - back * 86_400_000).toISOString();
+  const videos = [
+    ...[4, 7, 10, 13, 16].map((back) => ({
+      id: `${channelId}_long${back}`,
+      duration: "PT8M",
+      publishedAt: publishedAt(back),
+      viewCount: 9_000,
+      likeCount: 400,
+      commentCount: 30,
+    })),
+    ...[5, 8, 11, 14, 17].map((back) => ({
+      id: `${channelId}_short${back}`,
+      duration: "PT45S",
+      publishedAt: publishedAt(back),
+      viewCount: 30_000,
+      likeCount: 900,
+      commentCount: 20,
+    })),
+  ];
+  return {
+    channelId,
+    title: "E2E scored channel",
+    subscriberCount: 12_400,
+    viewCount: 610_000,
+    videoCount: videos.length,
+    videos,
+    analytics: {
+      daily: [1, 2, 3, 4, 5, 6, 7].map((back) => ({
+        day: dayOf(back),
+        views: 1_000,
+        likes: 50,
+        comments: 5,
+        shares: 2,
+        averageViewDuration: 200,
+        averageViewPercentage: 50,
+      })),
+      country: [{ country: "FR", views: 800 }],
+      ageGender: [
+        { ageGroup: "age25-34", gender: "female", viewerPercentage: 40 },
+      ],
+    },
+  };
+}
 
 /** The main YouTube line of a creator (a row of `profiles.creator_social_accounts`); resolves with its identifier. */
 export async function seedYoutubeLine(accountId: string): Promise<string> {
@@ -234,6 +337,27 @@ export async function seedYoutubeLine(accountId: string): Promise<string> {
       values (${accountId}, 'youtube', true, 'e2e_channel')
       returning id::text as id`;
     return rows[0]!.id;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * The audience band of a line's public row (`profiles.creator_public_networks`): the score worker picks the
+ * peer group of a line from that band, and a line without one is computed without cohorts (Performance
+ * `insufficient_data`, EC-SAG-05-1). The SAF priors hold YouTube Shorts for `nano` alone, and the long videos for `micro` and `macro` on `likes+comments+shares`, a signature the provider cannot give (no per-video shares, data-client.ts): only `nano` reaches a computed Performance.
+ */
+export async function publishYoutubeLine(
+  accountId: string,
+  lineId: string,
+  audienceBand: "nano" | "micro" | "mid" | "macro" | "mega",
+): Promise<void> {
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      update profiles.creator_public_networks
+         set audience_band = ${audienceBand}
+       where social_account_id = ${lineId} and account_id = ${accountId}`;
   } finally {
     await sql.end({ timeout: 1 });
   }

@@ -59,7 +59,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/recette-loaders.spec.ts": 2,
   "e2e/security-headers.spec.ts": 30,
   "e2e/signup-nominal.spec.ts": 2,
-  "e2e/social-double.spec.ts": 1,
+  "e2e/social-double.spec.ts": 2,
   "e2e/social-screens.spec.ts": 3,
   "e2e/social-consent-journey.spec.ts": 2,
   "e2e/state-board.spec.ts": 15,

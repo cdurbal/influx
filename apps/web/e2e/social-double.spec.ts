@@ -2,16 +2,23 @@
 // session starts the YouTube connection through the web relay: apps/api, `live` towards the double, answers an
 // authorization URL OF THE DOUBLE (never Google); the double authorizes (302 with a code), the connection completes, and one
 // turn of the sync worker, called by the test (no worker process, playwright.config.ts), writes the first snapshot.
+// SAH-E1 (SAH-09): a second turn, the score worker's, then computes Trust and Performance from what the sync wrote.
 // Loopback only, 16 RG148.
+import { creatorScoreViewSchema } from "@influx/contracts/scoring";
 import { seedMember } from "./support/account";
 import { expect, test } from "./support/journey";
 import {
+  connectYoutubeLine,
   disableYoutubeProvider,
   enableYoutubeProvider,
   prepareSocialSyncTurn,
+  publishYoutubeLine,
   resetDouble,
+  runSocialScoreTurn,
   runSocialSyncTurn,
+  scoredChannelSeed,
   seedChannel,
+  seedYoutubeLine,
 } from "./support/social";
 import { SOCIAL_DOUBLE_ORIGIN, WEB_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification";
@@ -118,4 +125,52 @@ test("SAE-E1, RG148: oauth/start answers an authorization URL of the double, the
        where c.account_id = ${accountId}`,
   );
   expect(snapshots).toEqual([{ followers_count: 12_400 }]);
+});
+
+test("SAH-E1: one sync turn then one score turn write Trust and Performance, read by GET /v1/me/social/scores with a score per format", async ({
+  page,
+}) => {
+  await prepareSocialSyncTurn();
+  await enableYoutubeProvider();
+  await resetDouble();
+  const channelId = `UC_E2E_S_${Date.now().toString(36)}`;
+  await seedChannel(scoredChannelSeed(channelId));
+  const { accountId } = await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  // A score belongs to a line of the profile: the connection is made on one (the scores need its identifier).
+  const lineId = await seedYoutubeLine(accountId);
+
+  const started = Date.now();
+  expect(await connectYoutubeLine(page, lineId)).toBe("connected");
+
+  expect(await runSocialSyncTurn()).toBeGreaterThanOrEqual(1);
+  // after the sync (which leaves the band empty), before the score turn that reads it
+  await publishYoutubeLine(accountId, lineId, "nano");
+  expect(await runSocialScoreTurn()).toBeGreaterThanOrEqual(1);
+  expect(Date.now() - started).toBeLessThan(2_000);
+
+  const scores = await page.request.get("/api/v1/me/social/scores");
+  expect(scores.status(), await scores.text()).toBe(200);
+  const view = creatorScoreViewSchema.parse(await scores.json());
+  const youtube = view.networks.find((entry) => entry.network === "youtube");
+  expect(youtube).toBeDefined();
+  // Trust: the double's snapshots alone (no badge, no statement) leave it `partial`, with a value.
+  expect(youtube?.trust.value).not.toBeNull();
+  expect(youtube?.trust.status).toBe("partial");
+  expect(youtube?.performance.status).toBe("computed");
+  expect(youtube?.performance.value).not.toBeNull();
+  // Both formats are read. Only Shorts reach a value: the SAF priors of the long videos compare `likes+comments+shares`
+  // and the provider reads no per-video shares (EC-SAH-09-1), so the long videos stay `insufficient_data`, with no value.
+  const formats = new Map(
+    youtube?.formats.map((entry) => [entry.format, entry]),
+  );
+  expect([...formats.keys()].sort()).toEqual(["long_video", "short_video"]);
+  expect(formats.get("short_video")?.status).toBe("computed");
+  expect(formats.get("short_video")?.value).not.toBeNull();
+  expect(formats.get("long_video")?.status).toBe("insufficient_data");
+  expect(formats.get("long_video")?.value).toBeNull();
 });
