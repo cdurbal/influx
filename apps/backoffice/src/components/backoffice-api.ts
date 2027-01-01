@@ -369,10 +369,12 @@ import {
 import {
   accountSocialResponseSchema,
   reviewAnomalyResponseSchema,
+  socialHealthResponseSchema,
   socialSyncResponseSchema,
   type AccountSocialResponse,
   type AnomalyReviewReasonCode,
   type ReviewAnomalyResponse,
+  type SocialHealthResponse,
   type SocialSyncResponse,
 } from "@influx/contracts/backoffice-social";
 import {
@@ -782,6 +784,11 @@ export function readOpsTraffic(
 
 export function readOpsProcesses(): Promise<RelayResult<OpsProcessesResponse>> {
   return callRelay("GET", "/v1/bo/ops/processes", opsProcessesResponseSchema);
+}
+
+/** « Connecteurs sociaux et quotas » (SAI-07; administrators alone): the quotas and the errors by provider, read only. */
+export function readSocialHealth(): Promise<RelayResult<SocialHealthResponse>> {
+  return callRelay("GET", "/v1/bo/social/health", socialHealthResponseSchema);
 }
 
 const ENTRIES = "/v1/bo/queues/profiles-advertiser/entries";

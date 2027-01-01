@@ -21,6 +21,7 @@ import {
 } from "@influx/contracts/backoffice-safety";
 import { messages } from "@/messages/fr";
 import { threadHref } from "./agent-conversations-view";
+import { accountHref } from "./campaign-record-view";
 import { anchoredHref } from "./message-anchor-view";
 import { plainText } from "./team-selection-view";
 
@@ -283,7 +284,8 @@ export function subjectWords(subjectType: string): string {
 
 /** The screen an alert is decided on, for the two that close by the decision of their subject; null for the others. */
 export function alertDecisionLink(
-  row: Pick<EventAlertRow, "alertCode" | "closedByDecisionOnly">,
+  row: Pick<EventAlertRow, "alertCode" | "closedByDecisionOnly"> &
+    Partial<Pick<EventAlertRow, "creatorAccountId">>,
 ): { href: string; label: string } | null {
   if (!row.closedByDecisionOnly) {
     return null;
@@ -293,6 +295,41 @@ export function alertDecisionLink(
       return { href: DETECTIONS_LIST, label: a.openDetections };
     case "AL11":
       return { href: REPORTS_LIST_HREF, label: a.openReports };
+    case "AL69":
+      return socialRecordLink(
+        row.creatorAccountId ?? null,
+        messages.alert.openSignal,
+      );
+    default:
+      return null;
+  }
+}
+
+/** The social block of a creator's record (`#social`), the screen that answers AL68 to AL71 (SAI-07); null without its account. */
+export const SOCIAL_RECORD_ANCHOR = "#social";
+
+function socialRecordLink(
+  accountId: string | null,
+  label: string,
+): { href: string; label: string } | null {
+  return accountId === null
+    ? null
+    : { href: `${accountHref(accountId)}${SOCIAL_RECORD_ANCHOR}`, label };
+}
+
+/** AL68 to AL71: where to look at the creator's connections, by the identifier of the account alone (RG70). */
+export function alertRecordLink(
+  row: Pick<EventAlertRow, "alertCode"> &
+    Partial<Pick<EventAlertRow, "creatorAccountId">>,
+): { href: string; label: string } | null {
+  switch (row.alertCode) {
+    case "AL68":
+    case "AL70":
+    case "AL71":
+      return socialRecordLink(
+        row.creatorAccountId ?? null,
+        messages.alert.openRecord,
+      );
     default:
       return null;
   }

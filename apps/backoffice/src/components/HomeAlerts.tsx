@@ -31,6 +31,7 @@ import {
   type AlertGroup,
 } from "./home-view";
 import { HomeSkeleton } from "./HomeSkeleton";
+import { useMe } from "./Shell";
 import { ServicesLink } from "./ServicesLink";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
@@ -52,7 +53,8 @@ const NAMED_ACCOUNTS = 4;
 
 function Group({ group, asOf }: { group: AlertGroup; asOf: string }) {
   const { alert, accounts } = group;
-  const link = alertLink(alert);
+  const me = useMe();
+  const link = alertLink(alert, me.role);
   const others = accounts.length - NAMED_ACCOUNTS;
   return (
     <li className={ALERT_LINE_CLASSES}>

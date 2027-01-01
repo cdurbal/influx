@@ -21,6 +21,7 @@ import {
   CLOSURE_OPTIONS,
   alertByDecisionWords,
   alertDecisionLink,
+  alertRecordLink,
   alertSubjectOf,
   alertTitle,
   closureCheck,
@@ -224,6 +225,7 @@ export function EventAlertsScreen() {
           rows={load.items.map((alert) => {
             const link = alertDecisionLink(alert);
             const subject = alertSubjectOf(alert);
+            const record = alertRecordLink(alert);
             const heading = `${alert.alertCode} · ${alertTitle(alert.alertCode)}`;
             return {
               id: alert.id,
@@ -242,6 +244,14 @@ export function EventAlertsScreen() {
                 subject.href === null ? (
                   <span key="subject" data-alert-subject="">
                     {subject.text}
+                    {record === null ? null : (
+                      <Link
+                        href={record.href}
+                        className="block text-sm font-semibold text-text-primary underline"
+                      >
+                        {record.label}
+                      </Link>
+                    )}
                   </span>
                 ) : (
                   <Link

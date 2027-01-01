@@ -628,6 +628,26 @@ export const messages = {
         "Le contrôle croisé de la nuit n’a pas pu comparer les lectures : les statistiques de la base ont été remises à zéro.",
       read_crosscheck_unavailable: () =>
         "Le contrôle croisé de la nuit n’a pas pu mesurer les lectures de conversations.",
+      // AL66, AL67, AL72 (SAI-07; jalons/sai/ecrans.md §3): the social connectors; the first word is the network, when named
+      social_quota: (network: string, count: number) =>
+        `Quota ${network === "" ? "d’un réseau social" : network} à ${count} % de la tranche courante.`,
+      social_quota_saturated: (network: string) =>
+        `Quota ${network === "" ? "d’un réseau social" : network} épuisé : pause jusqu’à la prochaine tranche.`,
+      social_sync: (network: string, count: number) =>
+        `Synchronisations ${network === "" ? "d’un réseau social" : network} : ${count} % en échec sur 60 min.`,
+      social_sync_halted: (network: string, count: number) =>
+        `Synchronisations ${network === "" ? "d’un réseau social" : network} interrompues après ${count} échecs de suite.`,
+      social_stale: (_network: string, count: number) =>
+        count > 1
+          ? `${count} connexions sociales n’ont pas été synchronisées depuis plus de 25 jours.`
+          : "Une connexion sociale n’a pas été synchronisée depuis plus de 25 jours.",
+      // AL68 to AL71 (SAI-07): the events on a creator's connections; the record of the creator says the rest
+      social_gap: () => "Écart entre chiffres déclarés et API officielle.",
+      social_signal: () => "Signal statistique à examiner sur un compte.",
+      social_unavailable: () =>
+        "Compte indisponible chez le réseau : introuvable ou suspendu.",
+      social_duplicate: () =>
+        "Compte de réseau déjà rattaché à un autre créateur : bloqué.",
     } as Readonly<
       Record<
         string,
@@ -640,6 +660,10 @@ export const messages = {
     openSearchSettings: "Réglages de la recherche",
     openReadRanking: "Ouvrir le classement des lectures",
     openReadingLog: "Ouvrir le journal des lectures",
+    /** AL66, AL67, AL72: the health screen, an administrator's; AL68 to AL71: the social block of the record. */
+    openHealth: "Ouvrir la santé technique",
+    openRecord: "Ouvrir la fiche",
+    openSignal: "Examiner le signal",
     line: (code: string, text: string, since: string | null) =>
       `Alerte ${code} — ${text}${since === null ? "" : ` (depuis le ${since})`}`,
     /**
@@ -2297,8 +2321,48 @@ export const messages = {
         AL61: "Webhook Brevo : appels ignorés",
         AL62: "Webhook Brevo hors plages",
         AL63: "Demande de données exécutée, non close",
+        AL66: "Quota d’un réseau social",
+        AL67: "Synchronisations d’un réseau social en échec",
+        AL72: "Connexion sociale sans synchronisation",
       } as Readonly<Record<string, string>>,
       untitled: "Alerte technique",
+    },
+    /** SAI-07 (jalons/sai/ecrans.md §2): the quotas and the errors of the social connectors, by provider. */
+    social: {
+      title: "Connecteurs sociaux et quotas",
+      lead: "Lecture seule : le quota de la tranche courante de chaque réseau actif, les synchronisations de la dernière heure et les connexions à rafraîchir. Aucune mesure n’est prise d’ici.",
+      empty: "Aucun fournisseur social actif.",
+      asOf: (time: string) => `Mesuré à ${time}`,
+      columns: {
+        provider: "Fournisseur",
+        quota: "Quota",
+        sync: "Synchros 60 min",
+        error: "Dernier code d’erreur",
+        stale: "Connexions à rafraîchir",
+      },
+      quota: {
+        /** « 812 sur 1 000 (81 %) ». */
+        used: (used: string, budget: string, share: string) =>
+          `${used} sur ${budget} (${share} %)`,
+        none: "Aucune tranche en cours",
+        states: {
+          normal: "Normal",
+          warning: "Attention : seuil d’alerte atteint",
+        },
+        saturated: "Saturé : en pause",
+        saturatedUntil: (time: string) => `Saturé : en pause jusqu’à ${time}`,
+      },
+      sync: {
+        none: "Aucune synchronisation",
+        counts: (done: number, failed: number) =>
+          `${done} terminée${done > 1 ? "s" : ""}, ${failed} en échec`,
+      },
+      error: { none: "Aucun" },
+      stale: {
+        none: "Aucune",
+        count: (count: string) =>
+          `${count} sans synchronisation depuis plus de 25 jours`,
+      },
     },
     worker: {
       title: "Worker et tâches périodiques",
@@ -7526,6 +7590,10 @@ export const messages = {
       AL11: "Signalement à instruire",
       AL36: "Rupture de la chaîne d’audit",
       AL75: "Blocage posé dans un fil",
+      AL68: "Écart entre chiffres déclarés et API officielle",
+      AL69: "Signal statistique à examiner",
+      AL70: "Compte indisponible chez le réseau",
+      AL71: "Compte de réseau déjà rattaché à un autre créateur",
     } as Readonly<Record<string, string>>,
     unknownCode: "Alerte d’événement",
     subjects: {
@@ -7533,6 +7601,8 @@ export const messages = {
       report: "Un signalement",
       party_block: "Un blocage",
       chain_check: "Une vérification de la chaîne",
+      audit_event: "Un événement sur un compte social",
+      anomaly_signal: "Un signal statistique",
     } as Readonly<Record<string, string>>,
     /** What an alert is about, before the reference of its thread (« Blocage · MER-… »; L4HU-J1). */
     messageSubject: "Message",
@@ -7545,6 +7615,7 @@ export const messages = {
     byDecision: {
       AL9: "Se ferme au classement de la dernière détection du message.",
       AL11: "Se ferme à la décision du signalement.",
+      AL69: "Se ferme au classement du signal, sur la fiche du créateur.",
     } as Readonly<Record<string, string>>,
     openDetections: "Classer les détections",
     openReports: "Ouvrir les signalements",

@@ -1,9 +1,9 @@
 "use client";
 
 // The "Santé technique" screen (E21.7, proto-bo-admin state `sante`; docs/mvp/02 §20.5; 15 RG165; 17b §3.15):
-// the head with its hour of reading and « Actualiser », then six sections, the three the mockup draws first
+// the head with its hour of reading and « Actualiser », then seven sections, the three the mockup draws first
 // (availability, worker and tasks, error groups) and the three kept from the screen before it (open alerts,
-// traffic per route, processes and base). ADMINS ONLY, READ ONLY, workstation only (on a phone the shell
+// traffic per route, processes and base) and the social connectors and quotas (SAI-07). ADMINS ONLY, READ ONLY, workstation only (on a phone the shell
 // draws C67). The sections read apart, so that one that fails leaves the others readable; the whole screen is
 // read again every minute while the tab is visible, or on request. An agent who reaches the address is refused
 // by apps/api (and the attempt journaled): the screen then asks once, to leave that trace, and says so.
@@ -18,6 +18,7 @@ import {
   AvailabilitySection,
   WorkerSection,
 } from "./HealthStatus";
+import { SocialHealthSection } from "./HealthSocial";
 import { TrafficSection } from "./HealthTraffic";
 import { ICON_CLASSES } from "./home-classes";
 import { useMe } from "./Shell";
@@ -93,6 +94,7 @@ function Health() {
       <WorkerSection {...status} />
       <ErrorsSection refresh={refresh} />
       <AlertsSection {...status} />
+      <SocialHealthSection refresh={refresh} />
       <TrafficSection refresh={refresh} />
       <ProcessesSection refresh={refresh} />
     </div>
