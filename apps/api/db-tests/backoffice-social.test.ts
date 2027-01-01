@@ -1363,3 +1363,148 @@ describe("SAI-T4 AL68 to AL71: raised by their fact, addressed to their recipien
     ).toBe(false);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// No automatic sanction (15 RG65, D125, invariant 3): an alert informs a human, it never touches a badge, a note or a signal
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * What a sanction would change for creator A: its badges, the snapshots of its scores and the status of its signals, whole
+ * rows (a timestamp moved by a trigger counts), as one comparable text.
+ */
+async function sanctionSnapshot(
+  sql: Pick<ReturnType<typeof localSuperuser>, "unsafe">,
+): Promise<{ text: string; badges: number; scores: number; signals: number }> {
+  const [row] = await sql.unsafe<
+    { text: string; badges: number; scores: number; signals: number }[]
+  >(`
+    select jsonb_build_object(
+             'badges', (select coalesce(jsonb_agg(to_jsonb(b) order by b.id), '[]'::jsonb)
+                          from verification.badges b where b.account_id = '${CREATOR_A}'),
+             'scores', (select coalesce(jsonb_agg(to_jsonb(s) order by s.id), '[]'::jsonb)
+                          from social.score_snapshots s where s.account_id = '${CREATOR_A}'),
+             'signals', (select coalesce(jsonb_agg(to_jsonb(g) order by g.id), '[]'::jsonb)
+                           from social.anomaly_signals g where g.account_id = '${CREATOR_A}'))::text as text,
+           (select count(*)::int from verification.badges where account_id = '${CREATOR_A}') as badges,
+           (select count(*)::int from social.score_snapshots where account_id = '${CREATOR_A}') as scores,
+           (select count(*)::int from social.anomaly_signals where account_id = '${CREATOR_A}') as signals`);
+  if (row === undefined) {
+    throw new Error("no snapshot read");
+  }
+  return row;
+}
+
+describe("SAI-T4 AL66 to AL72 apply no automatic sanction (15 RG65, D125; invariant 3)", () => {
+  it("SAI-T4.21 leaves the badges, the score snapshots and the signal statuses of the creator identical while AL66 to AL72 are raised (AL69 open) and the worker evaluation runs twice", async () => {
+    const owner = await newInternal("agent");
+    await makeLive(owner.accountId);
+    const network = before.networkCode;
+    const sql = localSuperuser();
+    const [original] = await sql<{ synced: string | null }[]>`
+      select last_synced_at::text as synced from social.connections where id = ${CONNECTION_A}`;
+    // the state alerts AL66, AL67 and AL72 as in SAI-T4.15 to SAI-T4.17; AL69 from an open signal of the creator
+    const signal = await newSignal();
+    try {
+      await sql`
+        insert into social.quota_usage_buckets
+          (network_code, bucket_key, units_used, units_budget, paused_until, updated_at)
+        values (${network}, ${BUCKET}, 9000, 10000, null, now() + interval '1 hour')
+        on conflict (network_code, bucket_key) do update set units_used = 9000, paused_until = null`;
+      await sql.begin(async (tx) => {
+        for (let index = 0; index < 5; index += 1) {
+          await tx`
+            insert into social.sync_jobs
+              (connection_id, account_id, network_code, job_kind, status, idempotency_key,
+               attempts, finished_at, error_code)
+            values (${CONNECTION_A}, ${CREATOR_A}, ${network}, 'periodic_sync', 'failed',
+                    ${`sai09-${RUN}-provider_unavailable-${String(index)}`}, 1, now(), 'provider_unavailable')`;
+        }
+      });
+      await sql`update social.connections
+                   set last_synced_at = now() - interval '30 days' where id = ${CONNECTION_A}`;
+
+      const initial = await sanctionSnapshot(sql);
+      // the snapshot is not empty: a revoked badge, a current score and the open signal of the set
+      expect(initial.badges).toBeGreaterThan(0);
+      expect(initial.scores).toBeGreaterThan(0);
+      expect(initial.signals).toBeGreaterThan(0);
+      expect(initial.text).toContain(`"status": "open"`);
+
+      const worker = monitor();
+      for (const round of [1, 2]) {
+        await worker.tick();
+        expect(
+          (await sanctionSnapshot(sql)).text,
+          `after tick ${String(round)}`,
+        ).toBe(initial.text);
+      }
+      // the alerts were raised and the signal is still awaiting its human
+      for (const code of ["AL66", "AL67", "AL72"]) {
+        expect(
+          (await statesOf(code)).some((row) => row.state === "open"),
+          code,
+        ).toBe(true);
+      }
+      expect(await alertOf(signal)).toEqual({ closed: false });
+
+      // the event alerts AL68, AL70 and AL71 from their facts, opened twice, in a transaction rolled back
+      const inside = await inRolledBackTransaction(sql, async (tx) => {
+        const start = await sanctionSnapshot(tx);
+        const ids: string[] = [];
+        for (const fact of [
+          {
+            eventType: "social.declared_gap_detected",
+            connection: CONNECTION_A,
+            payload: { networkCode: network, alertCode: "AL68" },
+          },
+          {
+            eventType: "social.external_unavailable",
+            connection: CONNECTION_A,
+            payload: {
+              networkCode: network,
+              reasonCode: "account_not_found",
+              alertCode: "AL70",
+            },
+          },
+          {
+            eventType: "social.duplicate_claim_blocked",
+            connection: SOCIAL_CONNECTION_IDS.b,
+            payload: { networkCode: network, alertCode: "AL71" },
+          },
+        ]) {
+          const [appended] = await tx<{ seq: string }[]>`
+            select audit.append(${fact.eventType}, 'social_connection', ${fact.connection}::uuid,
+                                ${JSON.stringify(fact.payload)}::text::jsonb)::text as seq`;
+          const [row] = await tx<{ id: string }[]>`
+            select id::text from audit.audit_events
+             where chain_key = 'global' and seq = ${appended?.seq ?? "0"}::bigint`;
+          ids.push(row?.id ?? "");
+        }
+        for (let pass = 0; pass < 2; pass += 1) {
+          await actAs(
+            tx,
+            "worker",
+            () => tx`select * from backoffice.open_social_event_alerts()`,
+          );
+        }
+        const raised = await tx<{ alert_code: string }[]>`
+          select alert_code from backoffice.alert_instances
+           where subject_type = 'audit_event' and subject_id = any(${ids}::text[])
+           order by alert_code`;
+        return {
+          start: start.text,
+          end: (await sanctionSnapshot(tx)).text,
+          codes: raised.map((row) => row.alert_code),
+        };
+      });
+      expect(inside.codes).toEqual(["AL68", "AL70", "AL71"]);
+      expect(inside.end).toBe(inside.start);
+      expect(inside.start).toBe(initial.text);
+      expect((await sanctionSnapshot(sql)).text).toBe(initial.text);
+    } finally {
+      await sql`update social.connections
+                   set last_synced_at = ${original?.synced ?? null}::timestamptz where id = ${CONNECTION_A}`;
+      await clearStates();
+    }
+  });
+});
