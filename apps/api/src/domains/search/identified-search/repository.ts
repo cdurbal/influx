@@ -15,6 +15,9 @@
 //   here: the door stays the judge, S-9), by the trading name of the brand, never its registered name
 //   (S-7), titles and states only (D48, D78);
 // - `teamAgents`: the first names of the active internal accounts, the break-glass account left out.
+// SAI-08 (jalons/sai/modele.md §6) adds `readAccountsScores`: the current scores of the accounts a page served and of
+// no other, through social.read_accounts_scores() (0466), which journals `social.scores_read` for each account in the
+// same transaction (no row, nothing served).
 // Parameterised queries only.
 import { sql } from "drizzle-orm";
 import type { Transaction } from "../../../db/index.ts";
@@ -50,6 +53,43 @@ export async function callCampaignPrefillDoor(
     sql`select search.prefill_campaign_filters(${campaignId}::uuid) as answer`,
   );
   return rows[0]?.answer ?? null;
+}
+
+/** One line of social.read_accounts_scores(), as the door returns it (dates and the value as text and integers). */
+export type AccountScoreLine = {
+  account_id: string;
+  network_code: string | null;
+  score_type: string;
+  formula_version: string;
+  status: string;
+  value: number | null;
+  confidence: string;
+  period_start: string;
+  period_end: string;
+  as_of: string;
+  data_provenance: string | null;
+  explanation_codes: string[];
+  disparity: boolean | null;
+};
+
+/**
+ * social.read_accounts_scores(ids): the current score lines of the creator accounts among `ids` (50 at most; the
+ * page holds 20). An empty list reads nothing and calls nothing. The door journals one line per account served.
+ */
+export async function readAccountsScores(
+  tx: Transaction,
+  accountIds: readonly string[],
+): Promise<AccountScoreLine[]> {
+  if (accountIds.length === 0) {
+    return [];
+  }
+  const rows = await tx.execute<AccountScoreLine>(sql`
+    select r.account_id::text as account_id, r.network_code, r.score_type, r.formula_version, r.status,
+           r.value::integer as value, r.confidence, r.period_start::text as period_start,
+           r.period_end::text as period_end, r.as_of::text as as_of, r.data_provenance,
+           to_jsonb(r.explanation_codes) as explanation_codes, r.disparity
+      from social.read_accounts_scores(${arrayLiteral(accountIds)}::uuid[]) r`);
+  return [...rows];
 }
 
 export type IdentifiedRowExtras = {

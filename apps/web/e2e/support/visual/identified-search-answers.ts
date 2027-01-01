@@ -210,6 +210,8 @@ function rowOf(creator: Creator, linked: boolean): IdentifiedCreatorRow {
     ],
     vigilance: null,
     headline: creator.headline,
+    // SAI-08: no score is held by the fixtures (the card writes the absence)
+    scores: [],
     topics: {
       primary: creator.topics[0] ?? null,
       secondary: creator.topics.slice(1),

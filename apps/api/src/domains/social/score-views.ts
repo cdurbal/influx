@@ -9,6 +9,7 @@
 //   `trust_provisional` (passage P, SAFS-2: an open signal shows its deduction to him alone) and
 //   `performance` per network, the composite, mapped field by field, then `creatorScoreViewSchema.parse`.
 // A stored value of another shape fails here (a 500), rather than reach anyone.
+import type { IdentifiedNetworkScores } from "@influx/contracts/identified-creator-search";
 import {
   creatorScoreViewSchema,
   layerAScoreSchema,
@@ -89,7 +90,7 @@ export function layerAScoresOf(value: unknown): LayerAScore {
 // The identified view of the backoffice ----------------------------------------------------------------
 
 /** One current score as the doors of 0466 build it (read_account_social `scores`): these keys, no other. */
-const identifiedRowSchema = z.strictObject({
+export const identifiedRowSchema = z.strictObject({
   networkCode: z.string().nullable(),
   scoreType: z.string(),
   formulaVersion: z.string(),
@@ -168,6 +169,56 @@ export function layerAScoresFromRows(
         ? null
         : { ...asServed(composite), disparity: composite.disparity === true },
   });
+}
+
+/** A current score line of social.read_accounts_scores(), with the provenance of the last snapshot behind it. */
+export const identifiedSearchRowSchema = identifiedRowSchema.extend({
+  provenance: z.string().nullable(),
+});
+export type IdentifiedSearchScoreRow = z.infer<
+  typeof identifiedSearchRowSchema
+>;
+
+/** The word of the provenance a card shows: the two official-API provenances are one (SAI-08); another is none. */
+function provenanceWordOf(
+  provenance: string | null,
+): IdentifiedNetworkScores["provenance"] {
+  switch (provenance) {
+    case "official_api_data":
+    case "official_api_analytics":
+      return "official_api";
+    case "agent_observed":
+    case "declared":
+      return provenance;
+    default:
+      return null;
+  }
+}
+
+/**
+ * The scores of ONE creator for a search card (SAI-08; sai/modele.md §6): the layer A mapping of his current rows, each
+ * network with the provenance of its Trust line (else of its Performance line). Nothing is computed; the composite
+ * is not served here.
+ */
+export function identifiedNetworkScoresOf(
+  rows: readonly IdentifiedSearchScoreRow[],
+): IdentifiedNetworkScores[] {
+  const provenanceOf = (network: string): string | null => {
+    const line =
+      rows.find(
+        (row) => row.networkCode === network && row.scoreType === "trust",
+      ) ??
+      rows.find(
+        (row) => row.networkCode === network && row.scoreType === "performance",
+      );
+    return line?.provenance ?? null;
+  };
+  return layerAScoresFromRows(rows).networks.map((entry) => ({
+    network: entry.network,
+    provenance: provenanceWordOf(provenanceOf(entry.network)),
+    trust: entry.trust,
+    performance: entry.performance,
+  }));
 }
 
 /** The `scores` key of social.read_account_social(), checked strict, then mapped by layerAScoresFromRows. */

@@ -27,6 +27,7 @@ import {
   type IdentifiedCreatorRow,
   type IdentifiedCreatorSearchBody,
   type IdentifiedNetwork,
+  type IdentifiedNetworkScores,
   type LinkableCampaign,
 } from "@influx/contracts/identified-creator-search";
 import { messages } from "@/messages/fr";
@@ -859,6 +860,10 @@ export type CardView = {
   /** The exact values on one line; whole in « Tout voir ». */
   exactLine: string;
   exact: string[];
+  /** SAI-08: « Confiance 72/100 · Performance 64/100 · API officielle » for the main network; absence in words. */
+  scoresLine: string;
+  /** SAI-08: one line per network for « Tout voir »: the scores with their confidence, period and provenance. */
+  scoreDetails: string[];
   badges: string[];
   vigilance: string | null;
   blocked: boolean;
@@ -957,6 +962,62 @@ export function networkExactWords(network: IdentifiedNetwork): string {
     network.isPrimary,
     parts.length === 1 ? [r.noFigures, ...parts] : parts,
   );
+}
+
+type ServedScore = {
+  status: string;
+  value: number | null;
+  confidence: string;
+  periodStart: string;
+  periodEnd: string;
+};
+
+/** The word of one score, exact: « Confiance 72/100 », or its absence in words (never 0, D120). */
+function scoreWords(
+  score: ServedScore | undefined,
+  present: (value: number) => string,
+  absent: string,
+  qualified: boolean,
+): string {
+  if (score === undefined || score.value === null) {
+    return absent;
+  }
+  const words = present(score.value);
+  if (!qualified) {
+    return words;
+  }
+  const a = messages.accountSocial.scores;
+  return t.row.scores.detail(words, [
+    ...(score.status === "computed"
+      ? []
+      : [a.status[score.status] ?? score.status]),
+    ...(a.confidence[score.confidence] === undefined
+      ? []
+      : [a.confidence[score.confidence] as string]),
+    a.period(formatDay(score.periodStart), formatDay(score.periodEnd)),
+  ]);
+}
+
+/** The scores of a network on a line (SAI-08, sai/ecrans.md §4): the card's, or the detailed one of « Tout voir ». */
+export function networkScoresWords(
+  scores: IdentifiedNetworkScores | undefined,
+  qualified: boolean,
+): string {
+  const s = t.row.scores;
+  const provenance =
+    scores?.provenance == null
+      ? []
+      : [s.provenance[scores.provenance] ?? humanCode(scores.provenance)];
+  return [
+    scoreWords(scores?.trust, s.trust, s.trustNone, qualified),
+    scoreWords(
+      scores?.performance,
+      s.performance,
+      s.performanceNone,
+      qualified,
+    ),
+    ...provenance,
+  ].join(s.join);
 }
 
 function badgeLines(row: IdentifiedCreatorRow): string[] {
@@ -1133,6 +1194,20 @@ export function cardViewOf(row: IdentifiedCreatorRow): CardView {
     brandSees: brandSeesOf(row),
     exactLine: exact.join(" ; "),
     exact,
+    scoresLine: networkScoresWords(
+      main === undefined
+        ? undefined
+        : row.scores.find((scores) => scores.network === main.network),
+      false,
+    ),
+    scoreDetails: row.networks.map((network) =>
+      t.row.networkLine(networkWords(network.network), false, [
+        networkScoresWords(
+          row.scores.find((scores) => scores.network === network.network),
+          true,
+        ),
+      ]),
+    ),
     badges,
     vigilance:
       row.vigilance === null

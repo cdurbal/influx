@@ -202,6 +202,9 @@ function CardBody({ view }: { view: CardView }) {
           </>
         )}
       </p>
+      <p data-scores="" className={CARD_AUDIENCE_CLASSES}>
+        {view.scoresLine}
+      </p>
       {view.blocked ? (
         <p data-photo-blocked="" className={CARD_BLOCKED_CLASSES}>
           <CloseIcon aria-hidden="true" className={CARD_BLOCKED_ICON_CLASSES} />
@@ -252,6 +255,14 @@ function CardBody({ view }: { view: CardView }) {
                   ))}
                 </ul>
               )}
+              <ul
+                data-score-details=""
+                className="flex flex-col gap-1 tabular-nums"
+              >
+                {view.scoreDetails.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
               <ul className="flex flex-col gap-1 tabular-nums">
                 {[...view.badges, ...view.exact].map((line) => (
                   <li key={line}>{line}</li>
@@ -512,6 +523,7 @@ export function IdentifiedResults({
         </h2>
         {context}
         <p className={FOOT_NOTE_CLASSES}>{t.results.exactNote}</p>
+        <p className={FOOT_NOTE_CLASSES}>{t.results.scoresNote}</p>
       </div>
       {notice}
       {load.kind === "loading" ? (

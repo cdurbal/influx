@@ -5928,6 +5928,7 @@ export const messages = {
       notScore: "Ce n’est pas un score",
       exactNote:
         "Compte exact : aucun seuil de confidentialité en vue identifiée.",
+      scoresNote: "Repères : ils ne changent pas l’ordre.",
       loading: "Recherche en cours…",
       page: (page: number, pages: number) =>
         `Page ${page} sur ${pages} · 20 par page`,
@@ -6167,6 +6168,28 @@ export const messages = {
         share === null
           ? `Audience principale : ${country}`
           : `Audience principale : ${country}, ${share}`,
+      /**
+       * SAI-08 (sai/ecrans.md §4; D34, D120): the Trust and the Performance of a network, exact and sourced, as
+       * repères; a score without a value is written, never 0. « API officielle » is the word of `official_api`
+       * in this back office (EC-SAE-5).
+       */
+      scores: {
+        trust: (value: number) => `Confiance ${value}/100`,
+        trustNone: "Confiance : non vérifiée",
+        performance: (value: number) => `Performance ${value}/100`,
+        performanceNone: "Performance : non calculée",
+        provenance: {
+          official_api: "API officielle",
+          agent_observed: "Constaté",
+          declared: "Déclaré",
+        } as Readonly<Record<string, string>>,
+        join: " · ",
+        /** The score with what qualifies it, in « Tout voir »: « Confiance 72/100 (Fiabilité élevée, du … au …) ». */
+        detail: (score: string, qualifiers: readonly string[]) =>
+          qualifiers.length === 0
+            ? score
+            : `${score} (${qualifiers.join(", ")})`,
+      },
     },
     reasons: {
       topic_match: (topic: string) => `thématique ${topic}`,

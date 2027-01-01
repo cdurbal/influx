@@ -78,6 +78,8 @@ const ROW_KEYS = [
   "reasons",
   "refusedSectors",
   "residence",
+  // SAI-08 (sai/modele.md §6): the scores of the networks that hold both, read by the journaled door
+  "scores",
   "status",
   "topics",
   "vigilance",
@@ -585,6 +587,75 @@ describe("L3G-T9 the entry closed, the cap and the journal (10 RG63, RG76, RG78;
       impressions: page.rows.length,
     });
     expect(await sideEffectsOf(kit.fx)).toEqual(before);
+  });
+
+  it("SAI-08: serves the scores of the page's creators alone, [] without any, and journals one social.scores_read per account served (modele §6)", async () => {
+    const [mark] = await kit.fx.migration<{ seq: string }[]>`
+      select coalesce(max(seq), 0)::text as seq from audit.audit_events where chain_key = 'global'`;
+    // one creator holds a Trust and a Performance on his Instagram line (two codes each, as the worker stores them)
+    const scored = creators[1];
+    if (scored === undefined) {
+      throw new Error("no creator to score");
+    }
+    const [line] = await kit.fx.migration<{ id: string }[]>`
+      select id::text as id from profiles.creator_social_accounts
+       where account_id = ${scored.accountId} and network_code = 'instagram'`;
+    await kit.fx.migration`
+      insert into social.score_snapshots
+        (account_id, social_account_id, network_code, score_type, formula_version, status, value, confidence,
+         period_start, period_end, as_of, explanation_codes)
+      values
+        (${scored.accountId}, ${line?.id ?? ""}, 'instagram', 'trust', 'trust-v1.0', 'computed', 72, 'high',
+         '2026-10-01', '2026-10-31', '2026-11-01', array['trust.ownership.official', 'trust.data.api_full']),
+        (${scored.accountId}, ${line?.id ?? ""}, 'instagram', 'performance', 'perf-v1.0', 'insufficient_data', null,
+         'none', '2026-10-01', '2026-10-31', '2026-11-01',
+         array['perf.data.insufficient_history', 'perf.data.more_publications_needed'])`;
+    try {
+      const response = await search(agent.session, { filters: HERE });
+      expect(response.statusCode, response.body).toBe(200);
+      const page = response.json() as Page;
+      expect(page.rows.length).toBeGreaterThan(0);
+      for (const row of page.rows) {
+        const found = (row as Row & { scores: Record<string, unknown>[] })
+          .scores;
+        if (row.accountId === scored.accountId) {
+          // exact, as layer A serves it: the absent Performance is a null value, never 0
+          expect(found).toEqual([
+            expect.objectContaining({
+              network: "instagram",
+              provenance: null,
+              trust: expect.objectContaining({
+                status: "computed",
+                value: 72,
+                confidence: "high",
+              }),
+              performance: expect.objectContaining({
+                status: "insufficient_data",
+                value: null,
+              }),
+            }),
+          ]);
+        } else {
+          expect(found).toEqual([]);
+        }
+      }
+      const read = await kit.fx.migration<
+        { subject_id: string; actor: string }[]
+      >`
+        select subject_id::text as subject_id, actor_type as actor
+          from audit.audit_events
+         where chain_key = 'global' and seq > ${mark?.seq ?? "0"}::bigint
+           and event_type = 'social.scores_read'`;
+      expect(read.map((entry) => entry.subject_id).sort()).toEqual(
+        page.rows.map((row) => row.accountId).sort(),
+      );
+      expect(new Set(read.map((entry) => entry.actor))).toEqual(
+        new Set(["agent"]),
+      );
+    } finally {
+      await kit.fx.migration`
+        delete from social.score_snapshots where account_id = ${scored.accountId}`;
+    }
   });
 
   it("503: a setting of the view missing from the base is the answer of an unavailable service, the transaction rolled back", async () => {

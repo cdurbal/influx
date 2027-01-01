@@ -36,7 +36,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4E-02 (L4E-T4): the proposal facets G4, G5, G6, RG64, RG16
   "db-tests/creator-identified-search-door.test.ts": 30,
   // L3G-09 (L3G-T9): the identified search and the prefill routes of the agents, T14, TM12.3, TM12.5, T15
-  "db-tests/creator-identified-search-route.test.ts": 17,
+  "db-tests/creator-identified-search-route.test.ts": 18,
   "db-tests/campaign-prefill-route.test.ts": 7,
   "db-tests/creator-profile-parity.test.ts": 24,
   // L3F-07 (L3F-T7): the profile a brand opens and its visuals, T14, T15.2 to T15.5

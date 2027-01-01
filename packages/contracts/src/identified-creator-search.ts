@@ -14,7 +14,7 @@
 //   boolean, never its motive nor its author), every line of network with its exact figures, the
 //   exact share of the main audience, and the reasons and the note of vigilance of the card (RG77).
 // No e-mail, phone nor address (D46), no price, rate, budget, currency nor net (D48, D78, CLAUDE.md §2),
-// no rank nor score exists in it, not even empty.
+// no rank exists in it, not even empty; the scores of SAI-08 are repères beside a card, never a rank.
 //
 // RUD-04 (jalons/rud/modele-archi.md §4 E13-Q01 to Q03; modele-secu.md S-1, S-7, S-9; D82) adds, without
 // removing anything:
@@ -37,6 +37,12 @@ import {
   creatorSearchSortSchema,
   creatorSearchVigilanceSchema,
 } from "./creator-search.ts";
+import {
+  performanceScoreSchema,
+  SCORE_NETWORKS,
+  scoreNetworkSchema,
+  trustScoreSchema,
+} from "./scoring.ts";
 import { countryCodeSchema } from "./signup.ts";
 
 /** The issue of `page` beyond the cap of the base (RG76), the same word as the brand's. */
@@ -164,6 +170,37 @@ export const identifiedNetworkSchema = z.strictObject({
 export type IdentifiedNetwork = z.infer<typeof identifiedNetworkSchema>;
 
 /**
+ * SAI-08 (jalons/sai/modele.md §6): where the figures behind a network's scores come from, the one word the
+ * agent reads beside them. The two official-API provenances of the base (data, analytics) are one here.
+ */
+export const IDENTIFIED_SCORE_PROVENANCES = [
+  "official_api",
+  "agent_observed",
+  "declared",
+] as const;
+export const identifiedScoreProvenanceSchema = z.enum(
+  IDENTIFIED_SCORE_PROVENANCES,
+);
+export type IdentifiedScoreProvenance = z.infer<
+  typeof identifiedScoreProvenanceSchema
+>;
+
+/**
+ * SAI-08: the Trust and the Performance of ONE network exactly as layer A serves them (value, status, confidence,
+ * period, codes: none computed here), and the provenance of the last snapshot behind them (null when none is
+ * held). A network holding one of the two scores alone is not served. Repères only: they never order the page.
+ */
+export const identifiedNetworkScoresSchema = z.strictObject({
+  network: scoreNetworkSchema,
+  provenance: identifiedScoreProvenanceSchema.nullable(),
+  trust: trustScoreSchema,
+  performance: performanceScoreSchema,
+});
+export type IdentifiedNetworkScores = z.infer<
+  typeof identifiedNetworkScoresSchema
+>;
+
+/**
  * RUD-04 (E13-Q01, S-1 (2)): the cover of a card, the first approved visual (by its place) of a PUBLISHED
  * storefront, its sides only: never its key, its caption nor its bytes, which leave at their own request,
  * journaled. A storefront not published has none (the screen shows a neutral photo).
@@ -242,6 +279,8 @@ export const identifiedCreatorRowSchema = z.strictObject({
   }),
   /** RUD-04 (E13-Q01): null for a storefront not published or without an approved visual. */
   coverVisual: identifiedCoverVisualSchema.nullable(),
+  /** SAI-08 (sai/modele.md §6): the scores of the networks that hold both, read by the journaled door; [] when none. */
+  scores: z.array(identifiedNetworkScoresSchema).max(SCORE_NETWORKS.length),
   /** L4E (modele §4): the facts G4 to G6 and the refusal on the campaign, served in this view alone. */
   proposal: identifiedProposalFactsSchema,
 });

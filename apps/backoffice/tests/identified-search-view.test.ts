@@ -9,6 +9,7 @@ import {
   campaignPrefillFiltersSchema,
   identifiedCreatorRowSchema,
   identifiedCreatorSearchBodySchema,
+  identifiedNetworkScoresSchema,
   IDENTIFIED_DECLARED_STATUSES,
   IDENTIFIED_PROFILE_STATES,
   type IdentifiedCreatorRow,
@@ -107,6 +108,8 @@ function rowOf(
     headline: null,
     topics: { primary: "beauty", secondary: [] },
     coverVisual: null,
+    // SAI-08: the scores of the networks that hold both (none by default)
+    scores: [],
     // L4E: the proposal facts of the row
     proposal: {
       openIntroductions: 0,
@@ -440,6 +443,121 @@ describe("L3G-T12: a row in words (RG71, RG77, D46, D78)", () => {
     ]);
     expect(words).not.toMatch(/€|\b(?:EUR|USD)\b/);
     expect(words).not.toMatch(/tarif|prix|budget|commission|net créateur/i);
+  });
+});
+
+/** SAI-08: a score as layer A serves it, parsed by the contract itself. */
+function scoreOf(
+  kind: "trust" | "performance",
+  value: number | null,
+  overrides: Record<string, unknown> = {},
+) {
+  const valueless = value === null;
+  return {
+    status: valueless
+      ? kind === "trust"
+        ? "unverified"
+        : "insufficient_data"
+      : "computed",
+    value,
+    confidence: valueless ? "none" : "high",
+    formulaVersion: kind === "trust" ? "trust-v1.0" : "perf-v1.0",
+    periodStart: "2026-10-01",
+    periodEnd: "2026-10-31",
+    asOf: "2026-11-01",
+    codes:
+      kind === "trust"
+        ? ["trust.ownership.official", "trust.data.api_full"]
+        : [
+            "perf.visibility.strong_vs_peers",
+            "perf.engagement.strong_vs_peers",
+          ],
+    ...overrides,
+  };
+}
+
+function scoresOfRow(
+  network: string,
+  trust: number | null,
+  performance: number | null,
+  provenance: string | null,
+) {
+  return identifiedNetworkScoresSchema.parse({
+    network,
+    provenance,
+    trust: scoreOf("trust", trust),
+    performance: scoreOf("performance", performance),
+  });
+}
+
+describe("SAI-T7: the Trust and Performance scores of a result (sai/ecrans.md §4; modele §6; D120, D11)", () => {
+  it("writes the exact Trust and Performance of the line's network with their provenance, one line under the audience", () => {
+    const view = cardViewOf(
+      rowOf({ scores: [scoresOfRow("instagram", 72, 64, "official_api")] }),
+    );
+    expect(view.scoresLine).toBe(
+      "Confiance 72/100 · Performance 64/100 · API officielle",
+    );
+    const markup = cardOf({
+      scores: [scoresOfRow("instagram", 72, 64, "official_api")],
+    });
+    expect(markup).toMatch(
+      /<p data-scores="" class="[^"]*">Confiance 72\/100 · Performance 64\/100 · API officielle<\/p>/,
+    );
+  });
+
+  it("words the three provenances, and none when the base holds none, without ever writing « official_api »", () => {
+    const lineOf = (provenance: string | null) =>
+      cardViewOf(
+        rowOf({ scores: [scoresOfRow("instagram", 72, 64, provenance)] }),
+      ).scoresLine;
+    expect(lineOf("official_api")).toMatch(/ · API officielle$/);
+    expect(lineOf("agent_observed")).toMatch(/ · Constaté$/);
+    expect(lineOf("declared")).toMatch(/ · Déclaré$/);
+    expect(lineOf(null)).toBe("Confiance 72/100 · Performance 64/100");
+    expect(JSON.stringify(messages.identifiedSearch.row.scores)).not.toMatch(
+      /official_api"\s*:\s*"official/,
+    );
+  });
+
+  it("writes an absence in words, never 0: no score at all, a Trust without a value, a Performance not yet computable", () => {
+    expect(cardViewOf(rowOf()).scoresLine).toBe(
+      "Confiance : non vérifiée · Performance : non calculée",
+    );
+    const partial = cardViewOf(
+      rowOf({ scores: [scoresOfRow("instagram", null, null, "declared")] }),
+    );
+    expect(partial.scoresLine).toBe(
+      "Confiance : non vérifiée · Performance : non calculée · Déclaré",
+    );
+    expect(partial.scoresLine).not.toMatch(/\b0\b/);
+    // the scores of another network are not the main line's
+    expect(
+      cardViewOf(
+        rowOf({ scores: [scoresOfRow("youtube", 80, 70, "official_api")] }),
+      ).scoresLine,
+    ).toBe("Confiance : non vérifiée · Performance : non calculée");
+  });
+
+  it("keeps the other networks and the confidence and period in « Tout voir », and the note that the repères do not order the page", () => {
+    const base = rowOf();
+    const view = cardViewOf(
+      rowOf({
+        networks: [
+          ...base.networks,
+          { ...base.networks[0]!, network: "youtube", isPrimary: false },
+        ],
+        scores: [
+          scoresOfRow("instagram", 72, 64, "official_api"),
+          scoresOfRow("youtube", null, null, null),
+        ],
+      }),
+    );
+    expect(view.scoreDetails).toEqual([
+      "Instagram — Confiance 72/100 (Fiabilité élevée, du 01/10/2026 au 31/10/2026) · Performance 64/100 (Fiabilité élevée, du 01/10/2026 au 31/10/2026) · API officielle",
+      "YouTube — Confiance : non vérifiée · Performance : non calculée",
+    ]);
+    expect(t.results.scoresNote).toBe("Repères : ils ne changent pas l’ordre.");
   });
 });
 
