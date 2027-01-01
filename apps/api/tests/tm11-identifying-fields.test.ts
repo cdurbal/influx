@@ -21,6 +21,8 @@
 //           the creator's own, the verification module and the backoffice's, not by the « before »
 //           tab Lot 3 reuses, and by no
 //           response schema of the web surface but /v1/me/creator-profile*.
+//   SAH-T2  (SAH 03) the scores of the preview are the opened profile's layerAScoreSchema, strict: no
+//           format, no T1 to T6, no advice, no raw figure.
 // The allowances below are the member's OWN contact details in their own contracts (a brand's
 // e-mail on its account, a visitor's address on the support form). Each is checked to still be
 // declared, so that none outlives its field.
@@ -41,7 +43,9 @@ import {
   creatorProjectionAfterSchema,
   creatorProjectionBeforeSchema,
   creatorProjectionNetworkSchema,
+  creatorPreviewResponseSchema,
 } from "@influx/contracts/creator-projection";
+import { layerAScoreSchema } from "@influx/contracts/scoring";
 import { creatorReviewedLineSchema } from "@influx/contracts/creator-queues";
 import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
 import { revealedNetworkSchema } from "@influx/contracts/introduction-reveal";
@@ -1078,5 +1082,69 @@ describe("TM11 witnesses: a field added to a schema makes the check fail", () =>
     } finally {
       await witness.close();
     }
+  });
+});
+
+describe("SAH-T2 (SAH 03, sah/donnees.md §1, §2; D114, D117, SAFS-2): the preview's scores are layer A, strict", () => {
+  const PERIOD = {
+    periodStart: "2026-10-01",
+    periodEnd: "2026-12-30",
+    asOf: "2026-12-31",
+  };
+  const trust = {
+    status: "computed",
+    value: 87,
+    confidence: "high",
+    formulaVersion: "trust-v1.0",
+    ...PERIOD,
+    codes: [
+      "trust.ownership.official",
+      "trust.data.api_full",
+      "trust.freshness.current",
+    ],
+  };
+  const performance = {
+    status: "computed",
+    value: 73,
+    confidence: "medium",
+    formulaVersion: "perf-v1.0",
+    ...PERIOD,
+    codes: [
+      "perf.visibility.strong_vs_peers",
+      "perf.engagement.in_line_with_peers",
+    ],
+  };
+  const network = { network: "instagram", trust, performance };
+  const scoresOf = (entry: Record<string, unknown>, extra = {}) =>
+    creatorPreviewResponseSchema.shape.scores.safeParse({
+      networks: [entry],
+      composite: null,
+      ...extra,
+    }).success;
+
+  it("SAH-T2 serves the key of the opened profile, and refuses a format, T1 to T6, an advice or a raw figure in it", () => {
+    // one schema, the opened profile's: the preview never holds a second one
+    expect(creatorPreviewResponseSchema.shape.scores).toBe(layerAScoreSchema);
+    expect(scoresOf(network)).toBe(true);
+    for (const [name, entry] of Object.entries({
+      formats: { ...network, formats: [] },
+      trustPoints: {
+        ...network,
+        trustPoints: { t1: 30, t2: 20, t3: 15, t4: 15, t5: 10, t6: 10 },
+      },
+      advice: { ...network, advice: [] },
+      followersCount: {
+        ...network,
+        trust: { ...trust, followersCount: 48731 },
+      },
+      rawValue: { ...network, performance: { ...performance, d1: 71 } },
+    })) {
+      expect({ name, accepted: scoresOf(entry) }).toEqual({
+        name,
+        accepted: false,
+      });
+    }
+    // no signal nor unknown key beside the networks
+    expect(scoresOf(network, { signals: [] })).toBe(false);
   });
 });

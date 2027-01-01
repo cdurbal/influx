@@ -207,7 +207,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L4D-02: the guarded couple of the reveal and its mutation (2)
   "db-tests/profiles-creator-identity.test.ts": 93,
   "db-tests/profiles-creator-networks.test.ts": 25,
-  "db-tests/profiles-creator-preview-route.test.ts": 11,
+  // SAH-03 (SAH-T1): +4, the layer A scores of his own storefront, 0465
+  "db-tests/profiles-creator-preview-route.test.ts": 15,
   "db-tests/profiles-creator-privacy.test.ts": 13,
   "db-tests/profiles-creator-route.test.ts": 28,
   // RUH-11 (RUH-S11): +4, the requests sent with the profile through the route, their refusals, T14

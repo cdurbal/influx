@@ -319,6 +319,8 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
         ],
         audienceShares: [{ dimension: "country", code: "FR", share: 70 }],
       },
+      // SAH 03: the layer A scores, nothing computed yet
+      scores: { networks: [], composite: null },
     };
     expect(creatorPreviewResponseSchema.safeParse(preview).success).toBe(true);
     expect(

@@ -35,6 +35,9 @@
 // D110 (0350, 0351; C3): the OPENED profile and the preview carry the audience of each line in share
 // bands (`creatorProfileProjectionSchema`); the card of the search, the selections and the backoffice's
 // anonymous view keep the card without it (`searchCardProjectionOf`, `readCreatorPublicProjection`).
+// SAH 03 (0465, sah/donnees.md §1, §2): the preview carries `scores` beside its two tabs, the layer A scores of
+// his storefront read by profiles.creator_open_scores() (the opened profile's read) and mapped by
+// `layerAScoresOf` (score-views.ts), never his own provisional view nor a second mapping.
 import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import {
   creatorProfileNetworkSchema,
@@ -53,10 +56,12 @@ import {
 } from "@influx/contracts/creator-projection";
 import * as z from "zod";
 import type { Transaction } from "../../../db/index.ts";
+import { layerAScoresOf } from "../../social/score-views.ts";
 import {
   readProjectionLayerA,
   readProjectionLayerI,
   readProjectionLineAudiences,
+  readProjectionOpenScores,
   type ProjectedLineRow,
   type ProjectionLayerARow,
 } from "./projection/repository.ts";
@@ -338,5 +343,8 @@ export async function readCreatorPreview(
       networks,
       audienceShares: main?.audienceShares ?? [],
     },
+    // SAH 03 (sah/donnees.md §1, §2; SAFS-2): the layer A scores of his own storefront, the read of the
+    // opened profile and its one mapping, one key for both tabs (never his own provisional view)
+    scores: layerAScoresOf(await readProjectionOpenScores(tx, accountId)),
   };
 }

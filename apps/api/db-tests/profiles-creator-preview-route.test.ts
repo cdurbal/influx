@@ -7,10 +7,14 @@
 // L2G-P1 the visuals (TM5.5, RG81, RG84, CA47), L2G-P2 the "before" tab holds layer A alone (CA4,
 // T1.5), L2G-P3 the "after" tab adds his own layer I, L2G-P4 the lines projected (listed), L2G-P5 who
 // may reach the route (T14.3, T14.4).
+// SAH-T1 (SAH 03, 0465; sah/donnees.md §1, §2; D114, D117, SAFS-2) the preview carries the layer A scores
+// of his own storefront, equal to those of the opened profile; an open T6 signal leaves them on layer A,
+// never his provisional view; none computed: empty; the read run by a creator on another account: empty.
 import { creatorPreviewResponseSchema } from "@influx/contracts/creator-projection";
 import type { CreatorPreviewResponse } from "@influx/contracts/creator-projection";
 import {
   accountIdOf,
+  inRolledBackTransaction,
   localRoleUrl,
   shareLineAudience,
   type LoginRole,
@@ -30,8 +34,15 @@ import {
   LOCAL_SEED_DRAFTS,
 } from "../scripts/terms-publication.ts";
 import { buildServer } from "../src/server.ts";
+import { layerAScoresOf } from "../src/domains/social/score-views.ts";
 import { captureLogs, testApiConfig, WEB_SECRET } from "../tests/helpers.ts";
-import { migrationRole, testDataSet } from "./support.ts";
+import {
+  actAs,
+  actAsMember,
+  localSuperuser,
+  migrationRole,
+  testDataSet,
+} from "./support.ts";
 
 let database: ApiDatabase;
 let migration: postgres.Sql;
@@ -644,6 +655,251 @@ describe("L2G-P4 the lines projected: the listed ones (modele point 6)", () => {
       youtube.handle,
     );
     expect(published.raw).not.toContain(youtube.handle);
+  });
+});
+
+// SAH-T1: the layer A scores ---------------------------------------------------------------------------
+
+const SCORE_PERIOD = {
+  periodStart: "2026-10-01",
+  periodEnd: "2026-12-30",
+  asOf: "2026-12-31",
+};
+const TRUST_CODES = [
+  "trust.ownership.official",
+  "trust.data.api_full",
+  "trust.freshness.current",
+];
+const PERFORMANCE_CODES = [
+  "perf.visibility.strong_vs_peers",
+  "perf.engagement.in_line_with_peers",
+];
+const NO_SCORES = { networks: [], composite: null };
+
+type ScoreRow = Record<string, unknown>;
+
+function trustRow(
+  type: "trust" | "trust_provisional",
+  value: number,
+  codes: string[],
+): ScoreRow {
+  return {
+    scoreType: type,
+    formulaVersion: "trust-v1.0",
+    status: "computed",
+    value,
+    confidence: "high",
+    ...SCORE_PERIOD,
+    subScores: {
+      t1: 30,
+      t2: 20,
+      t3: 15,
+      t4: 10,
+      t5: 10,
+      t6: type === "trust" ? 10 : 0,
+    },
+    explanationCodes: codes,
+  };
+}
+
+const PERFORMANCE_ROW: ScoreRow = {
+  scoreType: "performance",
+  formulaVersion: "perf-v1.0",
+  status: "computed",
+  value: 73,
+  confidence: "medium",
+  ...SCORE_PERIOD,
+  subScores: { formats: [] },
+  formatBreakdown: [],
+  explanationCodes: PERFORMANCE_CODES,
+};
+
+const COMPOSITE_ROW: ScoreRow = {
+  formulaVersion: "perf-v1.0",
+  status: "computed",
+  value: 64,
+  confidence: "medium",
+  ...SCORE_PERIOD,
+  subScores: { contributions: [] },
+  explanationCodes: ["perf.global.weighted", "perf.global.consistent"],
+  disparity: false,
+};
+
+/** social.persist_scores as the worker calls it (E-8), committed. */
+async function persistScores(line: string, payload: ScoreRow): Promise<void> {
+  await localSuperuser().begin(async (tx) => {
+    await actAs(
+      tx,
+      "worker",
+      () =>
+        tx`select social.persist_scores(${line}::uuid, 1::bigint,
+                                        ${tx.json(payload as postgres.JSONValue)}::jsonb)`,
+    );
+  });
+}
+
+/** Trust 87, performance 73, composite 64 on `line`. */
+async function scoreLine(line: string): Promise<void> {
+  await persistScores(line, {
+    snapshots: [trustRow("trust", 87, TRUST_CODES), PERFORMANCE_ROW],
+    composite: COMPOSITE_ROW,
+    signals: [],
+  });
+}
+
+/**
+ * The scores of the profile a published brand opens (search.open_creator_profile, as apps/api runs it),
+ * in a rolled-back transaction: the switch opened (D38) and the storefront made searchable there only.
+ */
+async function openedScores(creator: Member): Promise<unknown> {
+  return inRolledBackTransaction(localSuperuser(), async (tx) => {
+    await tx`update search.search_settings set value = 'true'::jsonb
+              where key = 'is_open_to_advertisers'`;
+    const [storefront] = await tx<{ alias: string }[]>`
+      update profiles.creator_public_profiles set is_searchable = true
+       where account_id = ${creator.accountId}
+       returning alias`;
+    const brand = randomUUID();
+    await tx`
+      insert into identity.accounts
+        (id, auth_user_id, email, email_verified_at, country_code, preferred_language,
+         display_name, is_adult_attested, adult_attested_at, declared_status)
+      values (${brand}, ${randomUUID()}, ${`sah-t1-${brand}@example.test`}, now(), 'FR', 'fr',
+              'SAH T1 Person', true, now(), 'business')`;
+    await tx`insert into identity.account_roles (account_id, role) values (${brand}, 'advertiser')`;
+    await tx`
+      insert into profiles.advertiser_profiles
+        (account_id, legal_name, primary_sector_code, company_size_band, website_domain,
+         presentation, exclusivity_band, collaboration_rhythm, offers_non_monetary, contact_role)
+      values (${brand}, 'SAH T1 Brand', 'sports_leisure', '11_50',
+              ${`sah-t1-${brand.slice(0, 8)}.example`},
+              'A brand of the SAH tests, which writes its own words.', 'le_3m', 'recurring', true,
+              'partnerships_influence')`;
+    await tx`update profiles.advertiser_profiles set status = 'published'
+              where account_id = ${brand}`;
+    const [row] = await actAsMember(
+      tx,
+      "influx_advertiser",
+      { accountId: brand, role: "advertiser", aal: "aal1" },
+      () =>
+        tx<{ answer: { state: string; scores?: unknown } }[]>`
+          select search.open_creator_profile(${storefront?.alias ?? ""}::text) as answer`,
+    );
+    expect(row?.answer.state).toBe("profile");
+    return row?.answer.scores;
+  });
+}
+
+describe("SAH-T1 the preview carries the layer A scores of his own storefront (0465; sah/donnees.md §1, §2)", () => {
+  it("SAH-T1 serves the scores the opened profile serves, published and visible, beside both tabs and in neither", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    const { line } = await completeCreator(server, member);
+    await publish(member);
+    await scoreLine(line);
+    const { body } = await preview(server, member);
+    expect(body.scores).toEqual(layerAScoresOf(await openedScores(member)));
+    expect(body.scores.networks.map((entry) => entry.network)).toEqual([
+      "instagram",
+    ]);
+    expect(body.scores.networks[0]?.trust).toMatchObject({
+      status: "computed",
+      value: 87,
+      confidence: "high",
+      codes: TRUST_CODES,
+    });
+    expect(body.scores.composite?.value).toBe(64);
+    // one key for both tabs (donnees §2): no score inside « before » nor « after »
+    for (const tab of [body.before, body.after]) {
+      const bytes = JSON.stringify(tab);
+      expect(bytes).not.toContain("trust");
+      expect(bytes).not.toContain("composite");
+    }
+  });
+
+  it("SAH-T1 SAFS-2: an open T6 signal leaves the layer A note, never the provisional trust of GET /v1/me/social/scores", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    const { line } = await completeCreator(server, member);
+    await publish(member);
+    await persistScores(line, {
+      snapshots: [
+        trustRow("trust", 87, TRUST_CODES),
+        trustRow("trust_provisional", 71, [
+          "trust.ownership.official",
+          "trust.integrity.variation_under_review",
+        ]),
+        PERFORMANCE_ROW,
+      ],
+      composite: COMPOSITE_ROW,
+      signals: [
+        {
+          code: "ANOM_SUB_SPIKE",
+          key: "ANOM_SUB_SPIKE:2026-12-20",
+          windowStart: "2026-12-18",
+          windowEnd: "2026-12-20",
+          deduction: 16,
+          requiresReview: true,
+        },
+      ],
+    });
+    const { raw, body } = await preview(server, member);
+    const own = await call(
+      server,
+      "GET",
+      "/v1/me/social/scores",
+      member.session,
+    );
+    expect(own.statusCode, own.body).toBe(200);
+    const view = own.json() as {
+      networks: { trust: { value: number | null; codes: string[] } }[];
+    };
+    // his own view deducts the open signal (D117 amended) ...
+    expect(view.networks[0]?.trust.value).toBe(71);
+    // ... the preview shows what a brand reads: layer A, the note and codes without the deduction
+    expect(body.scores.networks[0]?.trust).toMatchObject({
+      value: 87,
+      codes: TRUST_CODES,
+    });
+    expect(body.scores).toEqual(layerAScoresOf(await openedScores(member)));
+    expect(raw).not.toContain("variation_under_review");
+  });
+
+  it("SAH-T1 serves no network and never a composite when nothing is computed (D120, D122)", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member);
+    await publish(member);
+    const { body } = await preview(server, member);
+    expect(body.scores).toEqual(NO_SCORES);
+  });
+
+  it("SAH-T1 T14: the read run by a creator reads his own account alone, another scored one answers empty", async () => {
+    const server = app();
+    const scoredOne = await newMember("creator");
+    const other = await newMember("creator");
+    const { line } = await completeCreator(server, scoredOne);
+    await publish(scoredOne);
+    await scoreLine(line);
+    const read = (reader: Member, account: string) =>
+      inRolledBackTransaction(localSuperuser(), (tx) =>
+        actAsMember(
+          tx,
+          "influx_creator",
+          { accountId: reader.accountId, role: "creator", aal: "aal1" },
+          async () => {
+            const [row] = await tx<{ scores: unknown }[]>`
+              select profiles.creator_open_scores(${account}::uuid) as scores`;
+            return row?.scores;
+          },
+        ),
+      );
+    // the proof is not empty: his own account reads its scores ...
+    expect(
+      layerAScoresOf(await read(scoredOne, scoredOne.accountId)).networks,
+    ).toHaveLength(1);
+    // ... another creator reads nothing of it (RLS, SECURITY INVOKER)
+    expect(await read(other, scoredOne.accountId)).toEqual(NO_SCORES);
   });
 });
 

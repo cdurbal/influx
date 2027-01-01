@@ -540,6 +540,10 @@ describe("creator preview of the audience", () => {
         if (sqlText.includes("profiles.creator_line_audiences")) {
           return [{ audiences: { [LINE_A_ID]: audience } }];
         }
+        // SAH 03 (0465): the layer A scores of the storefront, none computed
+        if (sqlText.includes("profiles.creator_open_scores")) {
+          return [{ scores: { networks: [], composite: null } }];
+        }
         return [
           {
             line: {

@@ -197,10 +197,17 @@ const AFTER: CreatorProjectionAfter = {
   ],
 };
 
+/** SAH 03: the layer A scores of the preview, nothing computed yet (sah/donnees.md §1). */
+const NO_SCORES: CreatorPreviewResponse["scores"] = {
+  networks: [],
+  composite: null,
+};
+
 const PREVIEW: CreatorPreviewResponse = {
   published: true,
   before: BEFORE,
   after: AFTER,
+  scores: NO_SCORES,
 };
 
 /** The keys the contract serves: what the view must render, no more, no less. */
@@ -283,6 +290,7 @@ describe("L2G-14: the view renders every field the API serves, and no other (RG1
     const card = previewCardOf(
       {
         published: false,
+        scores: NO_SCORES,
         before: empty,
         after: { ...empty, networks: [], audienceShares: [] },
       },
@@ -468,6 +476,7 @@ describe("L2G-14: the card (17 §7.1, RG84, RG113)", () => {
     const card = previewCardOf(
       {
         published: false,
+        scores: NO_SCORES,
         before: { ...BEFORE, visuals: [] },
         after: { ...AFTER, visuals: [] },
       },
@@ -1024,6 +1033,7 @@ function officialPreviewOf(
   };
   return {
     published: true,
+    scores: NO_SCORES,
     before: { ...BEFORE, networks: [served] },
     after: {
       ...AFTER,
@@ -1149,6 +1159,7 @@ describe("SAE-06: the four provenances of the figures (RG-CONF02), in the previe
     };
     const bare: CreatorPreviewResponse = {
       published: true,
+      scores: NO_SCORES,
       before: {
         ...BEFORE,
         audienceGenderBand: null,

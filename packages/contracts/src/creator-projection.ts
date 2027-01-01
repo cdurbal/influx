@@ -24,6 +24,7 @@ import {
   PORTFOLIO_MAX_ITEMS,
   portfolioCaptionSchema,
 } from "./creator-portfolio.ts";
+import { layerAScoreSchema } from "./scoring.ts";
 
 /** An approved visual of the card and of the page (RG84, RG85): its id for the relay, its order, its caption. */
 export const creatorProjectionVisualSchema = z.strictObject({
@@ -231,6 +232,12 @@ export const creatorPreviewResponseSchema = z.strictObject({
   published: z.boolean(),
   before: creatorProfileProjectionSchema,
   after: creatorProjectionAfterSchema,
+  /**
+   * SAH 03 (sah/donnees.md §1, §2; D114, D117, SAFS-2): the layer A scores of his own storefront, as the
+   * opened profile serves them (`creatorSearchProfileResponseSchema.scores`), one key for both tabs: no
+   * format, no T1 to T6, no advice, never the provisional trust of his own view.
+   */
+  scores: layerAScoreSchema,
 });
 export type CreatorPreviewResponse = z.infer<
   typeof creatorPreviewResponseSchema

@@ -10146,6 +10146,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     `influx_social_definer|function|${fn}|EXECUTE`,
   ]),
   "influx_creator_search_definer|function|profiles.creator_open_scores(uuid)|EXECUTE",
+  // 0465 (SAH-03, sah/donnees.md §1): the preview of the creator reads the layer A scores of his own
+  // storefront through the same read, SECURITY INVOKER, bounded to his account by his policies
+  "influx_creator|function|profiles.creator_open_scores(uuid)|EXECUTE",
   // 0462 (SAG-07, sag/modele.md §7): influx_privacy_definer reads the exported columns of the scores
   // (never a sub-score, a format breakdown, a signal, a job nor a cohort value) and executes the
   // erasure door of their owner

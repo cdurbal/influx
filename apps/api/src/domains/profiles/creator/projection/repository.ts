@@ -83,6 +83,20 @@ export async function readProjectionLineAudiences(
   return rows[0]?.audiences ?? {};
 }
 
+/**
+ * SAH 03 (0465, sah/donnees.md §1): the layer A scores of the storefront, THE read of the opened profile
+ * (profiles.creator_open_scores, SECURITY INVOKER), run by the creator on his own account. Unchecked
+ * here: score-views.ts `layerAScoresOf` is the one mapping.
+ */
+export async function readProjectionOpenScores(
+  tx: Transaction,
+  accountId: string,
+): Promise<unknown> {
+  const rows = await tx.execute<{ scores: unknown }>(sql`
+    select profiles.creator_open_scores(${accountId}::uuid) as scores`);
+  return rows[0]?.scores;
+}
+
 /** The layer I of a line and the exact audience of that line (D110 B4: every line, never null). */
 export type ProjectionLayerIRow = {
   lineKey: string;

@@ -846,6 +846,8 @@ describe("L3F-T10: the card and « Proposé car » (RG41, RG42; 17 §7.1)", () =
           })),
         },
         after: { ...CARD.creator, audienceShares: [] } as never,
+        // SAH 03: the layer A scores beside the tabs, none computed
+        scores: { networks: [], composite: null },
       },
       "before",
       FR.card,
