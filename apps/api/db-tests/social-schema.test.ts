@@ -1311,36 +1311,27 @@ describe("0413 + 0414: social core schema, vault, queue, snapshots and RLS", () 
         ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
       }
 
-      // Agent in aal1 sees 0 rows across all internal-readable 0414 tables.
-      await actAsInternal(tx, "influx_agent", agentA1, async () => {
-        expect(await tx`select 1 from social.sync_jobs`).toHaveLength(0);
-        expect(await tx`select 1 from social.quota_usage_buckets`).toHaveLength(
-          0,
-        );
-        expect(await tx`select 1 from social.account_snapshots`).toHaveLength(
-          0,
-        );
-        expect(
-          await tx`select 1 from social.audience_demographics_snapshots`,
-        ).toHaveLength(0);
-      });
-
-      // Agent & admin in aal2 read those 4 tables, while content_items and content_metric_snapshots stay locked.
-      await actAsInternal(tx, "influx_agent", agentA2, async () => {
-        expect(
-          (await tx`select 1 from social.sync_jobs`).length,
-        ).toBeGreaterThanOrEqual(2);
-        expect(
-          (await tx`select 1 from social.quota_usage_buckets`).length,
-        ).toBeGreaterThanOrEqual(1);
-        expect(
-          (await tx`select 1 from social.account_snapshots`).length,
-        ).toBeGreaterThanOrEqual(2);
-        expect(
-          (await tx`select 1 from social.audience_demographics_snapshots`)
-            .length,
-        ).toBeGreaterThanOrEqual(2);
-      });
+      // 0466 (SA1-JOURNAL settled by withdrawal): no internal session reads those 4 tables
+      // directly, in aal1 or aal2; the logged doors of 0466 serve them (social-backoffice-doors).
+      for (const internal of [
+        { role: "influx_agent" as const, ctx: agentA1 },
+        { role: "influx_agent" as const, ctx: agentA2 },
+        { role: "influx_admin" as const, ctx: adminA2 },
+      ]) {
+        for (const table of [
+          "sync_jobs",
+          "quota_usage_buckets",
+          "account_snapshots",
+          "audience_demographics_snapshots",
+        ]) {
+          expect(
+            await actAsInternal(tx, internal.role, internal.ctx, () =>
+              probe(tx, `select 1 from social.${table}`),
+            ),
+            `${internal.role} ${table}`,
+          ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+        }
+      }
 
       for (const internal of [
         { role: "influx_agent" as const, ctx: agentA2 },
@@ -4034,25 +4025,28 @@ describe("0456 (SAD-T1): demographic display consents, opt-in, append-only log a
         INSUFFICIENT_PRIVILEGE,
       ]);
 
-      const internalCount = (aal: "aal1" | "aal2") =>
-        actAsInternal(
-          tx,
-          "influx_agent",
-          internalContext("agent", "a", aal),
-          () =>
-            tx<{ consents: number; events: number }[]>`
-            select (select count(*)::int from social.audience_sharing_consents
-                     where account_id = ${creatorB}) as consents,
-                   (select count(*)::int from social.audience_sharing_consent_events
-                     where account_id = ${creatorB}) as events`,
-        );
-      expect((await internalCount("aal1"))[0]).toEqual({
-        consents: 0,
-        events: 0,
-      });
-      const [aal2] = await internalCount("aal2");
-      expect(aal2?.consents).toBeGreaterThan(0);
-      expect(aal2?.events).toBeGreaterThan(0);
+      // 0466 (SA1-JOURNAL settled by withdrawal): no direct read of an internal session
+      for (const aal of ["aal1", "aal2"] as const) {
+        for (const table of [
+          "audience_sharing_consents",
+          "audience_sharing_consent_events",
+        ]) {
+          expect(
+            await actAsInternal(
+              tx,
+              "influx_agent",
+              internalContext("agent", "a", aal),
+              () =>
+                probe(
+                  tx,
+                  `select 1 from social.${table} where account_id = $1::uuid`,
+                  [creatorB],
+                ),
+            ),
+            `${aal} ${table}`,
+          ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+        }
+      }
     });
   });
 
@@ -5176,24 +5170,17 @@ describe("0460 (SAG-03, SAG-T1): scores, signals, priors, cohorts and the score 
         const kind = role === "influx_agent" ? "agent" : "admin";
         const aal2 = internalContext(kind, "a", "aal2");
         const aal1 = internalContext(kind, "a", "aal1");
-        const read = (context: ReturnType<typeof internalContext>) =>
-          actAsInternal(
-            tx,
-            role,
-            context,
-            () =>
-              tx<{ scores: number; signals: number }[]>`
-              select (select count(*) from social.score_snapshots
-                       where account_id in (${dataSet.accounts.creator.a.id},
-                                            ${dataSet.accounts.creator.b.id}))::int as scores,
-                     (select count(*) from social.anomaly_signals
-                       where account_id in (${dataSet.accounts.creator.a.id},
-                                            ${dataSet.accounts.creator.b.id}))::int as signals`,
-          );
-        const [granted] = await read(aal2);
-        expect(granted?.scores, role).toBeGreaterThanOrEqual(2);
-        expect(granted?.signals, role).toBeGreaterThanOrEqual(2);
-        expect(await read(aal1), role).toEqual([{ scores: 0, signals: 0 }]);
+        // 0466 (SA1-JOURNAL settled by withdrawal): read through the logged doors alone
+        for (const context of [aal2, aal1]) {
+          for (const table of ["score_snapshots", "anomaly_signals"]) {
+            expect(
+              await actAsInternal(tx, role, context, () =>
+                probe(tx, `select 1 from social.${table}`),
+              ),
+              `${role} ${context.aal} ${table}`,
+            ).toEqual({ outcome: "error", code: INSUFFICIENT_PRIVILEGE });
+          }
+        }
         expect(
           await actAsInternal(tx, role, aal2, () =>
             probe(

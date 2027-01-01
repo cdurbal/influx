@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | 01 | 01.md | arbitrage | opus | xhigh | architecte | fait | AL66/67/72 etat D60, AL68-71 evenement ; T6 traitee=actioned, benign sinon, other refuse ; SELECT directs social.* revoques, portes journalisees |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | fait | ecrans.md : 4 ecrans, textes FR, null jamais 0, D34, porte juriste ; EC-SAI-02-1 read_social_health |
-| 03 | 03.md | commit | opus | high | expert-database | à faire | 0466 I-4 : définitions AL66-AL72, portes aal2 journalisées, review_anomaly_signal ; toute la suite base |
+| 03 | 03.md | commit | opus | high | expert-database | fait | AL66-AL72 seeded; social backoffice reads only through journaled aal2 social_definer doors, SA1-JOURNAL; no BYPASSRLS, zero advertiser or creator right |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Seuils en table, cadence D108, aucune PII ni handle dans alerte, e-mail ou journal |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | /v1/bo/social/* aal2, santé admin seul, aucun jeton ni identifiant OAuth servi |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Bloc social de la fiche, Resynchroniser et Classer l'anomalie (motifs fermés) |

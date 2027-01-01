@@ -276,6 +276,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/social-schema.test.ts": 57, // SAG-03: +8, 0460 scores, priors, queue, doors, triggers
   // SAG-04 (SAG-T3): 0461 layer A, the opened profile alone carries the scores, SAFS-2, CHECKs, I-4
   // SAG fix-1 (SAGS-1): +2, 0463 the cohorts exclude suspended accounts, storefronts and connections
+  "db-tests/social-backoffice-doors.test.ts": 12, // SAI-03: new, SAI-T1 doors, SA1-JOURNAL, opener
   "db-tests/social-scoring.test.ts": 36,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   // SAD-05: +1, the sharing consent routes on the doors of 0456
@@ -379,7 +380,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm11-drizzle-parity.test.ts": 8,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
-  "db-tests/tm3-backoffice-catalogue.test.ts": 37,
+  "db-tests/tm3-backoffice-catalogue.test.ts": 44, // SAI-03: +7, AL66-AL72
   "db-tests/tm9-monitoring-loop.test.ts": 4,
   "db-tests/tm9-ops-health-reads.test.ts": 14,
   "db-tests/tm9-ops-monitoring.test.ts": 66,

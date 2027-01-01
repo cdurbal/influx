@@ -1185,24 +1185,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "NOTHING for influx_advertiser (DG-5, P1-P7)",
     probeColumn: "account_id",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "02 §3.1, 03 RG-SA03: creator reads own OAuth connections without tokens",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "02 §3.1, 03 RG-SA03: creator reads own OAuth connections without tokens",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "02 §3.1, 15 RG36: agent and admin read connections in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   // 0414 (SAA-02, DG-5): placed BEFORE profiles.creator_social_accounts for the same cascade reason.
   {
@@ -1212,24 +1204,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "ZERO right for influx_advertiser",
     probeColumn: "account_id",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "02 §3.1: creator reads own normalized account snapshots only",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "02 §3.1: creator reads own normalized account snapshots only",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "02 §3.1, 15 RG36: agent and admin read account snapshots in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   {
     table: "social.audience_demographics_snapshots",
@@ -1238,24 +1222,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "demographics; ZERO right for influx_advertiser",
     probeColumn: "account_id",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "04 §2: creator reads own aggregated API audience demographics",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "04 §2: creator reads own aggregated API audience demographics",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "04 §2, 15 RG36: agent and admin read aggregated demographics in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   // 0456 (SAD-02, sad/modele.md §1): placed BEFORE profiles.creator_social_accounts for the same
   // cascade reason (FK on the line, ON DELETE CASCADE). ZERO right for influx_advertiser (invariant 6).
@@ -1266,24 +1242,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "dimension, written by social.set_own_audience_sharing_consents only; ZERO right for influx_advertiser",
     probeColumn: "dimension",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "02 §4, sad/modele.md §1: the creator reads the consents of his own lines",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "02 §4, sad/modele.md §1: the creator reads the consents of his own lines",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "sad/modele.md §1, 15 RG36: agent and admin read the consents in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   {
     table: "social.audience_sharing_consent_events",
@@ -1292,24 +1260,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "by the doors of influx_social_definer and the reprise D116; ZERO right for influx_advertiser",
     probeColumn: "dimension",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "04 RG-CONF20, identity.consent_events pattern: the creator reads his own consent history",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "04 RG-CONF20, identity.consent_events pattern: the creator reads his own consent history",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "04 RG-CONF20, 15 RG36: agent and admin read the consent history in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   // 0460 (SAG-03, sag/modele.md §1): placed BEFORE profiles.creator_social_accounts for the same
   // cascade reason (FK on the line, ON DELETE CASCADE). ZERO right for influx_advertiser (D118).
@@ -1320,24 +1280,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "line and of the account composite, written by social.persist_scores only; ZERO right for influx_advertiser",
     probeColumn: "score_type",
     ownerColumn: "account_id",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "propre",
-            source:
-              "sag/modele.md §1, 03 US-SC: the creator reads his own scores (history and current)",
-          },
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
+        select: {
+          form: "propre",
+          source:
+            "sag/modele.md §1, 03 US-SC: the creator reads his own scores (history and current)",
         },
       },
-      forRoles(INTERNAL, {
-        select: {
-          form: "autorisé",
-          source:
-            "sag/modele.md §1, 15 RG36: agent and admin read the scores in aal2, never own account",
-        },
-      }),
-    ),
+    },
   },
   {
     table: "social.anomaly_signals",
@@ -1346,13 +1298,8 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "social.persist_scores; the creator and the brand never read them; ZERO right for influx_advertiser",
     probeColumn: "signal_code",
     ownerColumn: "account_id",
-    expected: forRoles(INTERNAL, {
-      select: {
-        form: "autorisé",
-        source:
-          "sag/modele.md §1, SAFS-2 option A, 15 RG36: agent and admin read the signals in aal2, never own account",
-      },
-    }),
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {},
   },
   {
     table: "social.benchmark_cohort_samples",
@@ -3241,24 +3188,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0413 (02 §3.2, 03 RG-SA01/RG-SA02, DG-12): OAuth provider configuration and capabilities",
     probeColumn: "network_code",
-    expected: merge(
-      {
-        influx_creator: {
-          select: {
-            form: "autorisé",
-            source:
-              "03 RG-SA01: active creator reads provider catalogue and capabilities, never daily_quota_budget",
-          },
-        },
-      },
-      forRoles(INTERNAL, {
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {
+      influx_creator: {
         select: {
           form: "autorisé",
           source:
-            "02 §3.1, saa/01.md: agent and admin read provider configuration in aal2",
+            "03 RG-SA01: active creator reads provider catalogue and capabilities, never daily_quota_budget",
         },
-      }),
-    ),
+      },
+    },
   },
   {
     table: "social.benchmark_priors",
@@ -3280,13 +3219,8 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0413 (02 §3.2): append-only OAuth connection lifecycle log; agent and admin read in aal2 only",
     probeColumn: "connection_id",
-    expected: forRoles(INTERNAL, {
-      select: {
-        form: "autorisé",
-        source:
-          "02 §3.2, 03 US-SA5, 15 RG36: agent and admin read connection history in aal2, never own account",
-      },
-    }),
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {},
   },
   {
     table: "social.oauth_tokens",
@@ -3304,26 +3238,16 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "read in aal2 only, never influx_advertiser or influx_creator",
     // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
     probeColumn: "status",
-    expected: forRoles(INTERNAL, {
-      select: {
-        form: "autorisé",
-        source:
-          "02 §3.1, 15 RG36: agent and admin read sync jobs in aal2, never own account",
-      },
-    }),
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {},
   },
   {
     table: "social.quota_usage_buckets",
     source:
       "0414 (02 §3.1-3.2, 03 RG-SA22): provider API quota usage buckets; agent and admin read in aal2 only",
     probeColumn: "network_code",
-    expected: forRoles(INTERNAL, {
-      select: {
-        form: "autorisé",
-        source:
-          "02 §3.1, 06 §3.2: agent and admin read provider quota buckets in aal2",
-      },
-    }),
+    // 0466 (SAI-03, SA1-JOURNAL): agent and admin read through the journaled doors only
+    expected: {},
   },
   {
     table: "social.content_items",
@@ -9711,13 +9635,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     "sync_interval_hours",
     "updated_at",
   ].map((column) => `influx_creator|column|social.providers.${column}|SELECT`),
-  "influx_admin|table|social.providers|SELECT",
-  "influx_agent|table|social.providers|SELECT",
   "influx_creator|table|social.connections|SELECT",
-  "influx_admin|table|social.connections|SELECT",
-  "influx_agent|table|social.connections|SELECT",
-  "influx_admin|table|social.connection_history|SELECT",
-  "influx_agent|table|social.connection_history|SELECT",
   "influx_social_definer|column|identity.accounts.id|SELECT",
   "influx_social_definer|column|identity.accounts.status|SELECT",
   // 0415 (SAB-01, DG-5): 13 SECURITY DEFINER OAuth/worker doors, audit.append, reference URL guard,
@@ -9787,16 +9705,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_worker|function|social.read_for_sync(uuid)|EXECUTE",
   "influx_worker|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
   "influx_worker|function|social.wipe_tokens(uuid)|EXECUTE",
-  "influx_admin|table|social.sync_jobs|SELECT",
-  "influx_agent|table|social.sync_jobs|SELECT",
-  "influx_admin|table|social.quota_usage_buckets|SELECT",
-  "influx_agent|table|social.quota_usage_buckets|SELECT",
   "influx_creator|table|social.account_snapshots|SELECT",
-  "influx_admin|table|social.account_snapshots|SELECT",
-  "influx_agent|table|social.account_snapshots|SELECT",
   "influx_creator|table|social.audience_demographics_snapshots|SELECT",
-  "influx_admin|table|social.audience_demographics_snapshots|SELECT",
-  "influx_agent|table|social.audience_demographics_snapshots|SELECT",
   // 0423 (SAC 06, sac/modele.md §2, §5): the official provenance of the badges. The verification
   // owner also UPDATEs the figures, period, declared figures, handle, reference, expiry and erasure
   // of a badge (merged into its 0224/0232 entries above); it reads six columns of a connection; the
@@ -9833,10 +9743,9 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // and executes the two doors; agent and admin read in aal2; the social owner writes the two tables;
   // the identity owner holds the trigger that refreshes the line (no EXECUTE for anyone, EC-SAD-02-5).
   // ZERO right for influx_advertiser (invariant 6).
-  ...["influx_creator", "influx_agent", "influx_admin"].flatMap((role) => [
-    `${role}|table|social.audience_sharing_consents|SELECT`,
-    `${role}|table|social.audience_sharing_consent_events|SELECT`,
-  ]),
+  // 0466 (SAI-03, SA1-JOURNAL): agent and admin no longer read these tables directly.
+  "influx_creator|table|social.audience_sharing_consents|SELECT",
+  "influx_creator|table|social.audience_sharing_consent_events|SELECT",
   "influx_social_definer|table|social.audience_sharing_consents|INSERT,SELECT,UPDATE",
   "influx_social_definer|table|social.audience_sharing_consent_events|INSERT,SELECT",
   "influx_identity_definer|function|profiles.derive_line_audience_after_consent()|EXECUTE",
@@ -10038,12 +9947,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // aal2; influx_worker executes the seven E-8 doors and holds no table right; influx_social_definer
   // owns the doors and the triggers, writes the five tables and reads the badges, the identifier
   // alerts, the tier and the topic (EC-SAG-03-2). ZERO right for influx_advertiser.
-  ...["influx_admin", "influx_agent"].map(
-    (role) => `${role}|table|social.anomaly_signals|SELECT`,
-  ),
-  ...["influx_admin", "influx_agent", "influx_creator"].map(
-    (role) => `${role}|table|social.score_snapshots|SELECT`,
-  ),
+  // 0466 (SAI-03, SA1-JOURNAL): agent and admin no longer read signals and scores directly.
+  "influx_creator|table|social.score_snapshots|SELECT",
   ...[
     "profiles.creator_public_networks.audience_band",
     "profiles.creator_public_networks.social_account_id",
@@ -10937,9 +10842,10 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_maintenance_definer|column|audit.chain_checks.${column}|INSERT`,
   ),
   "influx_maintenance_definer|table|audit.nightly_chain_checks|INSERT,SELECT",
+  // 0466 (SAI-03): the social opener also reads these three columns (dedup of its instances).
   ...["alert_code", "subject_id", "subject_type"].map(
     (column) =>
-      `influx_maintenance_definer|column|backoffice.alert_instances.${column}|INSERT`,
+      `influx_maintenance_definer|column|backoffice.alert_instances.${column}|INSERT,SELECT`,
   ),
   "influx_maintenance_definer|function|audit.verify_chain(text,boolean,boolean)|EXECUTE",
   "influx_maintenance_definer|function|audit.payload_hash(text,bigint,timestamp with time zone,timestamp with time zone,text,audit.actor_type,uuid,text,uuid,jsonb,text)|EXECUTE",
@@ -11272,6 +11178,63 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (role) =>
       `${role}|function|matching.read_own_campaign_revised_on()|EXECUTE`,
   ),
+  // 0466 (SAI-03, sai/modele.md §1, §3): the social backoffice doors, owned by influx_social_definer
+  // and executed by agent and admin (read_social_health: admin) or the worker; the social event
+  // alerts opener, owned by influx_maintenance_definer and executed by the worker (EC-SAI-03-9); the
+  // creator account of an instance (EC-SAI-03-10). ZERO right for influx_advertiser, influx_creator.
+  ...[
+    "social.read_account_social(uuid)",
+    "social.read_accounts_scores(uuid[])",
+    "social.request_agent_sync(uuid)",
+    "social.review_anomaly_signal(bigint,text)",
+  ].flatMap((door) => [
+    `influx_admin|function|${door}|EXECUTE`,
+    `influx_agent|function|${door}|EXECUTE`,
+    `influx_social_definer|function|${door}|EXECUTE`,
+  ]),
+  "influx_admin|function|social.read_social_health()|EXECUTE",
+  "influx_social_definer|function|social.read_social_health()|EXECUTE",
+  "influx_social_definer|function|social.provider_health_measures()|EXECUTE",
+  "influx_social_definer|function|social.require_internal_caller(boolean)|EXECUTE",
+  "influx_social_definer|function|social.technical_alert_measures()|EXECUTE",
+  "influx_worker|function|social.technical_alert_measures()|EXECUTE",
+  "influx_social_definer|function|influx.current_aal()|EXECUTE",
+  "influx_social_definer|function|influx.has_aal2()|EXECUTE",
+  "influx_social_definer|schema|backoffice|USAGE",
+  "influx_social_definer|column|identity.accounts.owner_agent_id|SELECT",
+  ...["code", "is_active", "threshold_value"].map(
+    (column) =>
+      `influx_social_definer|column|backoffice.alert_definitions.${column}|SELECT`,
+  ),
+  ...["acknowledged_at", "acknowledged_by_account_id", "closed_at"].map(
+    (column) =>
+      `influx_social_definer|column|backoffice.alert_instances.${column}|SELECT,UPDATE`,
+  ),
+  "influx_social_definer|column|backoffice.alert_instances.closure_reason_code|UPDATE",
+  ...["alert_code", "id", "subject_id", "subject_type"].map(
+    (column) =>
+      `influx_social_definer|column|backoffice.alert_instances.${column}|SELECT`,
+  ),
+  ...["reviewed_at", "reviewed_by_account_id", "status"].map(
+    (column) =>
+      `influx_social_definer|column|social.anomaly_signals.${column}|UPDATE`,
+  ),
+  "influx_maintenance_definer|schema|social|USAGE",
+  "influx_maintenance_definer|function|backoffice.open_social_event_alerts()|EXECUTE",
+  "influx_maintenance_definer|column|backoffice.alert_instances.closed_at|SELECT",
+  "influx_maintenance_definer|column|backoffice.alert_instances.id|SELECT",
+  "influx_maintenance_definer|column|backoffice.alert_instances.creator_account_id|INSERT",
+  ...["account_id", "id", "last_detected_at", "requires_review", "status"].map(
+    (column) =>
+      `influx_maintenance_definer|column|social.anomaly_signals.${column}|SELECT`,
+  ),
+  ...["account_id", "id"].map(
+    (column) =>
+      `influx_maintenance_definer|column|social.connections.${column}|SELECT`,
+  ),
+  "influx_intro_owner|column|backoffice.alert_instances.creator_account_id|SELECT",
+  "influx_worker|schema|backoffice|USAGE",
+  "influx_worker|function|backoffice.open_social_event_alerts()|EXECUTE",
 ];
 
 /**
@@ -12251,4 +12214,13 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0452 (L4K line 01): the brand saves a published campaign; queue 7 tells the candidates of a revision
   "campaigns.save_published_campaign(uuid,jsonb)": "influx_campaign_definer",
   "matching.queue_campaign_revised_emails(uuid)": "influx_intro_owner",
+  // 0466 (SAI-03, sai/modele.md §1 to §4): the backoffice doors of the social data, the measures of
+  // the technical alerts and the opener of the social event alerts
+  "social.technical_alert_measures()": "influx_social_definer",
+  "social.read_social_health()": "influx_social_definer",
+  "social.read_account_social(uuid)": "influx_social_definer",
+  "social.request_agent_sync(uuid)": "influx_social_definer",
+  "social.review_anomaly_signal(bigint,text)": "influx_social_definer",
+  "social.read_accounts_scores(uuid[])": "influx_social_definer",
+  "backoffice.open_social_event_alerts()": "influx_maintenance_definer",
 };

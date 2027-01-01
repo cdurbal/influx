@@ -1792,6 +1792,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
        order by 1`;
     expect(usage.map((row) => row.name)).toEqual([
       "audit",
+      // 0466 (SAI-03, EC-SAI-03-9): the opener of the social event alerts, nothing on a table
+      "backoffice",
       "leads",
       // 0428 (L4D line 03): the two doors of the acceptance deadlines, nothing on a table
       "matching",
@@ -1811,6 +1813,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       // 0441 (L4H line 04): the nightly verification of the chain and its head, E-4
       "audit.latest_ok_chain_head(uuid,smallint)",
       "audit.run_nightly_chain_check(uuid,smallint)",
+      // 0466 (SAI-03, sai/modele.md §1): the social event alerts AL68 to AL71
+      "backoffice.open_social_event_alerts()",
       // 0139 (D68), 0140 (D69): the Brevo list ids of the environment, at start
       "leads.apply_brevo_ids_from_environment(jsonb)",
       "leads.begin_outbox_attempt(bigint,text)",
@@ -1912,6 +1916,8 @@ describe("E-3: the four functions belong to influx_leads_definer and run for inf
       "social.recover_stale_sync_jobs(integer)",
       "social.replace_cohort_samples(uuid,jsonb)",
       "social.schedule_due_periodic_syncs(integer)",
+      // 0466 (SAI-03, sai/modele.md §1): the measures of AL66, AL67 and AL72
+      "social.technical_alert_measures()",
       "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])",
       "social.wipe_tokens(uuid)",
     ]);

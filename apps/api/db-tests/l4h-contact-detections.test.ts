@@ -874,6 +874,8 @@ describe("L4H-T2 the detections written with the message (0439)", () => {
           "closed_at",
           "closure_reason_code",
           "closure_comment",
+          // 0466 (SAI-03, EC-SAI-03-10): the creator account of a social alert
+          "creator_account_id",
         ],
         contact_detections: [
           "id",

@@ -49,4 +49,6 @@ export const alertInstances = backoffice.table("alert_instances", {
   closedAt: timestamptz("closed_at"),
   closureReasonCode: text("closure_reason_code"),
   closureComment: text("closure_comment"),
+  // 0466 (SAI-03, EC-SAI-03-10): the creator account of a social event alert
+  creatorAccountId: uuid("creator_account_id"),
 });

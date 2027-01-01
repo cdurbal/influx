@@ -866,6 +866,16 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       ["AL63", "etat", ["admin", "on_call"]],
       // 0331 (L3G-07): AL65, the critical mass of the creator search (10 RG2, CA60, D38)
       ["AL65", "etat", ["admin"]],
+      // 0466 (SAI-03, sai/modele.md §1): the social alerts of 02 §4.5 — AL66 the quota, AL67 the
+      // failed jobs and the breaker, AL72 a stale connection (state, D60); AL68 a declared gap, AL69
+      // a signal to review, AL70 an unavailable account, AL71 a duplicate claim (event)
+      ["AL66", "etat", ["on_call", "admin"]],
+      ["AL67", "etat", ["on_call"]],
+      ["AL68", "evenement", ["owner_agent"]],
+      ["AL69", "evenement", ["owner_agent", "admin"]],
+      ["AL70", "evenement", ["owner_agent"]],
+      ["AL71", "evenement", ["admin"]],
+      ["AL72", "etat", ["on_call"]],
       // 0433 (L4F-01, l4f/modele.md §3): AL73, the message caps refused in the last 24 hours (12 RG40)
       ["AL73", "etat", ["admin"]],
       // 0438 (L4G-04, l4g/modele.md §6): AL74, the last X3 cross-check that is not ok (03 §5.3)
@@ -882,6 +892,174 @@ describe("backoffice.alert_definitions: the alerts of Lot 1 (15 §F, 16 RG98) an
       ["AL78", "evenement", ["admin"]],
     ]);
     expect(rows.every((row) => row.is_active)).toBe(true);
+  });
+
+  it("0466 AL66: the quota slice of a network: warning at 80 % of its budget, saturated in pause", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL66'`;
+    expect(row?.nature).toBe("etat");
+    expect(row?.threshold).toEqual({ warningShareBp: 8000 });
+    expect(row?.recipients).toEqual(["on_call", "admin"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL66");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL67: the jobs failed over 60 min, quota codes excluded, and the breaker of five retryable attempts", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL67'`;
+    expect(row?.nature).toBe("etat");
+    expect(row?.threshold).toEqual({
+      windowMinutes: 60,
+      failedShareBp: 1500,
+      minJobs: 5,
+      breakerFailures: 5,
+    });
+    expect(row?.recipients).toEqual(["on_call"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL67");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL68: a declared gap (0423), its threshold named by its setting, never copied", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL68'`;
+    expect(row?.nature).toBe("evenement");
+    expect(row?.threshold).toEqual({ settingKey: "figures_gap_alert_percent" });
+    expect(row?.recipients).toEqual(["owner_agent"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL68");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL69: an open signal that requires a review, closed by its review (modele §2)", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL69'`;
+    expect(row?.nature).toBe("evenement");
+    expect(row?.threshold).toEqual({ weightsKey: "T6.reviewFlagMinPoints" });
+    expect(row?.recipients).toEqual(["owner_agent", "admin"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL69");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL70: an account unavailable at its provider (0417), for two reasons alone", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL70'`;
+    expect(row?.nature).toBe("evenement");
+    expect(row?.threshold).toEqual({
+      reasonCodes: ["account_not_found", "account_suspended"],
+    });
+    expect(row?.recipients).toEqual(["owner_agent"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL70");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL71: a duplicate claim blocked (0416), the first of a connection, for the administrators alone", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL71'`;
+    expect(row?.nature).toBe("evenement");
+    expect(row?.threshold).toEqual({});
+    expect(row?.recipients).toEqual(["admin"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL71");
+    expect(row?.active).toBe(true);
+  });
+
+  it("0466 AL72: a connection not synchronised for 25 days", async () => {
+    const [row] = await migration<
+      {
+        nature: string;
+        threshold: unknown;
+        recipients: string[];
+        source: string;
+        label: string;
+        active: boolean;
+      }[]
+    >`
+      select nature::text as nature, threshold_value as threshold,
+             recipient_roles as recipients, source_document as source,
+             label_key as label, is_active as active
+        from backoffice.alert_definitions where code = 'AL72'`;
+    expect(row?.nature).toBe("etat");
+    expect(row?.threshold).toEqual({ staleDays: 25 });
+    expect(row?.recipients).toEqual(["on_call"]);
+    expect(row?.source.startsWith("02 §4.5; sai/modele.md §1")).toBe(true);
+    expect(row?.label).toBe("alert.AL72");
+    expect(row?.active).toBe(true);
   });
 
   it("writes the starting thresholds as data (05 RG79, 15 §F, 16 RG98, EC-43)", async () => {
