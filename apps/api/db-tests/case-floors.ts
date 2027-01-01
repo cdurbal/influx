@@ -274,7 +274,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAD-04: +2, 0458 the erasure's rights on social, gated on a deleted account (SAD-T3)
   "db-tests/social-schema.test.ts": 57, // SAG-03: +8, 0460 scores, priors, queue, doors, triggers
   // SAG-04 (SAG-T3): 0461 layer A, the opened profile alone carries the scores, SAFS-2, CHECKs, I-4
-  "db-tests/social-scoring.test.ts": 32,
+  // SAG fix-1 (SAGS-1): +2, 0463 the cohorts exclude suspended accounts, storefronts and connections
+  "db-tests/social-scoring.test.ts": 34,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   // SAD-05: +1, the sharing consent routes on the doors of 0456
   "db-tests/social-oauth-and-sync.test.ts": 20,

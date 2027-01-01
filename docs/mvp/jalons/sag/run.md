@@ -12,7 +12,7 @@
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | AL69 raised by persist_scores at first insertion of a T6 signal >= weights threshold; idempotent; no sanction (D34) |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Vrai worker E-8 sur les portes 0460: CA-SC01/02/03, historique, declencheurs RG-SC03, cohortes Trust>=50, AL69 sans sanction; 32 cas |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 3 jalon (SAGT-2=SAGS-1 en F1, SAGT-1 en F2, SAGT-3 en F3) ; 6 avant prod, 7 plus tard ; I-4 0460-0462 ; detail : annexe § Revue |
-| F1 | fix-1.md | fix | opus | high | expert-database | à valider | |
-| F2 | fix-2.md | fix | opus | high | expert-database | à valider | |
-| F3 | fix-3.md | fix | sonnet | high | testeur | à valider | |
+| F1 | fix-1.md | fix | opus | high | expert-database | fait | 0463: cohorts count active accounts with a non-suspended storefront only; suspended_by_admin erases samples; no new right, threshold p_min_sample |
+| F2 | fix-2.md | fix | opus | high | expert-database | à faire | valider tout (accord fondateur) |
+| F3 | fix-3.md | fix | sonnet | high | testeur | à faire | valider tout (accord fondateur) |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

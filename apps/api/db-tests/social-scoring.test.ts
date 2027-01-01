@@ -2082,6 +2082,146 @@ describe("SAG-T2 the cohorts of the weekly refresh take Trust 50 and more only (
   });
 });
 
+/** The signature of the SAGS-1 cases: the group holds the values of the case alone. */
+const SAGS1_SIGNATURE = "sags_suspension";
+
+/** A live connection of `creator`'s YouTube line (the cohorts need one, D123). */
+async function connectLine(tx: Tx, creator: Creator): Promise<string> {
+  const [connected] = await tx<{ id: string }[]>`
+    insert into social.connections
+      (account_id, social_account_id, network_code, external_account_id, external_account_type,
+       status, granted_scopes, connected_at)
+    values (${creator.id}, ${creator.line}, 'youtube', ${`UC_sags1_${randomUUID()}`}, 'standard',
+            'connected', ${[]}::text[], now() - interval '30 days')
+    returning id::text`;
+  return connected?.id ?? "";
+}
+
+/** One cohort value of the case's signature for `creator`'s line, written as the owner does. */
+async function seedSample(
+  tx: Tx,
+  creator: Creator,
+  value: number,
+): Promise<void> {
+  await tx`
+    insert into social.benchmark_cohort_samples
+      (social_account_id, account_id, network_code, content_format, audience_tier, topic_code,
+       metric, signature, value)
+    values (${creator.line}, ${creator.id}, 'youtube', 'long_video', 'micro', 'pets', 'views',
+            ${SAGS1_SIGNATURE}, ${value})`;
+}
+
+async function samplesOfLine(tx: Tx, line: string): Promise<number> {
+  const [row] = await tx<{ n: number }[]>`
+    select count(*)::int as n from social.benchmark_cohort_samples
+     where social_account_id = ${line}::uuid`;
+  return row?.n ?? 0;
+}
+
+describe("SAG-T2 SAGS-1 a suspended account, storefront or connection weighs on no cohort (0463; 05 3.3; D123)", () => {
+  it("SAG-T2 SAGS-1: a suspended account, then a suspended storefront, takes a group of N_min below the threshold of read_benchmarks, and replace_cohort_samples keeps nothing of it", async () => {
+    const minSample = SCORING_WEIGHTS.cohorts.minSampleSize;
+    const seen = await scenario(async (tx) => {
+      const creators: Creator[] = [];
+      for (let index = 0; index < minSample; index += 1) {
+        const creator = await newCreator(tx, "youtube", 18_500);
+        await seedSample(tx, creator, 1_000 + index * 10);
+        creators.push(creator);
+      }
+      const [account, storefront] = creators as [Creator, Creator];
+      await connectLine(tx, account);
+      await connectLine(tx, storefront);
+      const groups = async (): Promise<string[]> => {
+        const [row] = await actAs(
+          tx,
+          "worker",
+          () =>
+            tx<{ doc: { samples: { topic: string; signature: string }[] } }[]>`
+              select social.read_benchmarks('youtube', ${minSample}::integer) as doc`,
+        );
+        return (row?.doc.samples ?? [])
+          .filter((group) => group.signature === SAGS1_SIGNATURE)
+          .map((group) => group.topic)
+          .sort();
+      };
+      const replace = async (line: string): Promise<number> => {
+        const [row] = await actAs(
+          tx,
+          "worker",
+          () =>
+            tx<{ stored: number }[]>`
+              select social.replace_cohort_samples(${line}::uuid,
+                       ${tx.json([{ format: "long_video", metric: "views", signature: SAGS1_SIGNATURE, value: 1_500 }])}::jsonb)::integer
+                     as stored`,
+        );
+        return row?.stored ?? 0;
+      };
+
+      const whole = await groups();
+      await tx`update identity.accounts set status = 'suspended', suspended_at = now()
+                where id = ${account.id}::uuid`;
+      const accountSuspended = await groups();
+      const accountStored = await replace(account.line);
+      const accountKept = await samplesOfLine(tx, account.line);
+      await tx`update identity.accounts set status = 'active', suspended_at = null
+                where id = ${account.id}::uuid`;
+      const reactivatedStored = await replace(account.line);
+      const reactivated = await groups();
+      await tx`update profiles.creator_public_profiles set status = 'suspended'
+                where account_id = ${storefront.id}::uuid`;
+      const storefrontSuspended = await groups();
+      const storefrontStored = await replace(storefront.line);
+      return {
+        whole,
+        accountSuspended,
+        accountStored,
+        accountKept,
+        reactivatedStored,
+        reactivated,
+        storefrontSuspended,
+        storefrontStored,
+        storefrontKept: await samplesOfLine(tx, storefront.line),
+      };
+    });
+    // N_min values: the group per topic and the transversal one are served
+    expect(seen.whole).toEqual(["all", "pets"]);
+    // one suspended account: N_min - 1 values, no group served; its line stores nothing, no exception
+    expect(seen.accountSuspended).toEqual([]);
+    expect(seen.accountStored).toBe(0);
+    expect(seen.accountKept).toBe(0);
+    // active again, it feeds again (the gate is the suspension, not the line)
+    expect(seen.reactivatedStored).toBe(1);
+    expect(seen.reactivated).toEqual(["all", "pets"]);
+    // a suspended storefront, on an active account, is out in the same way
+    expect(seen.storefrontSuspended).toEqual([]);
+    expect(seen.storefrontStored).toBe(0);
+    expect(seen.storefrontKept).toBe(0);
+  });
+
+  it("SAG-T2 SAGS-1, D123: a connection suspended by an administrator erases the cohort values of its line at once and enqueues it; an unavailable provider keeps them", async () => {
+    const seen = await scenario(async (tx) => {
+      const suspended = await newCreator(tx, "youtube", 18_500);
+      const unavailable = await newCreator(tx, "youtube", 18_500);
+      const suspendedConnection = await connectLine(tx, suspended);
+      const unavailableConnection = await connectLine(tx, unavailable);
+      await seedSample(tx, suspended, 1_200);
+      await seedSample(tx, unavailable, 1_300);
+      await tx`update social.connections set status = 'suspended_by_admin'
+                where id = ${suspendedConnection}::uuid`;
+      await tx`update social.connections set status = 'external_unavailable'
+                where id = ${unavailableConnection}::uuid`;
+      return {
+        suspendedKept: await samplesOfLine(tx, suspended.line),
+        unavailableKept: await samplesOfLine(tx, unavailable.line),
+        queued: await jobOf(tx, suspended.line),
+      };
+    });
+    expect(seen.suspendedKept).toBe(0);
+    expect(seen.unavailableKept).toBe(1);
+    expect(seen.queued?.reasons).toContain("connection_changed");
+  });
+});
+
 const AL69_EVENT = "social.integrity_review_requested";
 
 /** The recomputation the weekly refresh queues, played by the worker again. */
