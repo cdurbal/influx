@@ -80,6 +80,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/selection-gesture.test.ts": 6,
   "tests/shortlist-detail.test.ts": 17,
   "tests/shortlists-view.test.ts": 46,
+  "tests/score-display-view.test.ts": 16,
   "tests/score-keys.test.ts": 5,
   "tests/signup-form.test.ts": 32,
   "tests/social-oauth-callback.test.ts": 37,

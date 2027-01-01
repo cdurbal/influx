@@ -9,7 +9,7 @@ export const CATALOGUE_DIRECTORY = "src/components/member/ui";
 
 /**
  * Every `.tsx` module of the folder, and none other: the catalogue of RUB, the controls of C18 and
- * the dated exception `VerifiedBadge` (RUB-A §1; `ScoreGauge` left with its last caller, RUF-08). An old name that comes back
+ * the dated exception `VerifiedBadge` (RUB-A §1; the old `ScoreGauge` left with its last caller, RUF-08; the KEO `ScoreGauge` and `ScoreExplanation` of SAH-05 are new). An old name that comes back
  * (`MemberButton.tsx`, renamed by line 02) is outside the list.
  */
 export const CATALOGUE_MODULES: readonly string[] = [
@@ -69,6 +69,8 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "RoleBadge.tsx",
   "RowList.tsx",
   "SaveStatus.tsx",
+  "ScoreExplanation.tsx",
+  "ScoreGauge.tsx",
   "Section.tsx",
   "SegmentedControl.tsx",
   "SingleChoiceField.tsx",
@@ -266,14 +268,4 @@ export const PINNED_KEYS: readonly string[] = [
   "creatorProfile.scores.dimension.d4",
   "creatorProfile.scores.dimension.none",
   "creatorSearch.scores.note",
-  "creatorSearch.scores.explain",
-  "creatorSearch.scores.statusNote.unverified",
-  "creatorSearch.scores.statusNote.insufficient_data",
-  "creatorSearch.scores.confidence.high",
-  "creatorSearch.scores.confidence.medium",
-  "creatorSearch.scores.confidence.low",
-  "creatorSearch.scores.confidence.hint.high",
-  "creatorSearch.scores.confidence.hint.medium",
-  "creatorSearch.scores.confidence.hint.low",
-  "creatorSearch.scores.tip.period",
 ];

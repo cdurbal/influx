@@ -61,6 +61,8 @@ import { Recap } from "@/components/member/ui/Recap";
 import { RoleBadge } from "@/components/member/ui/RoleBadge";
 import { RowList } from "@/components/member/ui/RowList";
 import { SaveStatus } from "@/components/member/ui/SaveStatus";
+import { ScoreExplanation } from "@/components/member/ui/ScoreExplanation";
+import { ScoreGauge } from "@/components/member/ui/ScoreGauge";
 import { Section } from "@/components/member/ui/Section";
 import { SegmentedControl } from "@/components/member/ui/SegmentedControl";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
@@ -532,6 +534,44 @@ const RENDERINGS = {
     }),
   ],
   SaveStatus: [shape("status", SaveStatus, SAVE)],
+  ScoreExplanation: [
+    shape("list", ScoreExplanation, {
+      title: "What explains this score",
+      items: ["Data up to date", "Steady statistics"],
+    }),
+  ],
+  ScoreGauge: [
+    shape("valued", ScoreGauge, {
+      score: {
+        status: "computed",
+        value: 82,
+        confidence: "high",
+        periodStart: "2026-05-01",
+        periodEnd: "2026-05-31",
+      },
+      kind: "trust",
+      texts: {
+        kind: "Trust Score",
+        status: "Calculated",
+        value: "82 out of 100",
+        statusNote: null,
+        confidence: "High confidence",
+        tip: ["Reference period: 1 to 31 May", "Recent, solid data."],
+      },
+    }),
+    shape("valueless", ScoreGauge, {
+      score: { status: "unverified", value: null },
+      kind: "performance",
+      texts: {
+        kind: "Performance Score",
+        status: "Not verified",
+        value: null,
+        statusNote: "No score: account neither connected nor verified.",
+        confidence: null,
+        tip: [],
+      },
+    }),
+  ],
   Section: [
     shape("section", Section, {
       title: "Title",
