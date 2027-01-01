@@ -17,5 +17,7 @@
 | F2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | period is a line under the note (scores.period), tip keeps the reliability sentence; SAH-T4 floor 19 |
 | F3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Conseils après la paire Trust/Performance ; lien « Voir mes scores » (#scores) en tête de « Mes réseaux » non vide ; SAH-E3 à jour |
 | F4 | fix-4.md | fix | sonnet | medium | dev-react-node | fait | global gauge draws no label (kind null), card h3 names it; hub spec h2:not(#scores) |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 2 jalon: F5 SAHT-1 (e2e echec/session/vide de Mes scores), F6 SAHS-1 (attestation de cloture); 7 avant production, 5 plus tard |
+| F5 | fix-5.md | fix | sonnet | high | testeur | à valider | |
+| F6 | fix-6.md | fix | sonnet | low | testeur | à valider | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

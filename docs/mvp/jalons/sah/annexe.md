@@ -56,3 +56,22 @@ Constats `expert-ux` (ligne U, 2027-01-01, commits 05 à 08, `962a337f..71885bfd
 | `SAHU-11` | plus tard | Deux `InfoTip` de même nom accessible (Trust et Performance, même mot de fiabilité) | Nom distinct, joint au `kind` |
 | `SAHU-12` | plus tard | `differs` affiché sans vérification en cours | Seulement si le serveur signale une vérification en cours |
 | `SAHU-13` | plus tard | EN `in_line_with_peers` non harmonisé (« Visibility in line with peers » / « Engagement in line with its peers ») | Une seule tournure |
+
+Revue groupée `testeur` et `expert-cybersecurite` (ligne R, 2027-01-01, `33e2e3be..d021cf67`) : 0 bloquant, 2 jalon (`fix-5`, `fix-6`, à valider), 7 avant production, 5 plus tard.
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAHT-1` | jalon | Les états « échec avec réessai », « session perdue » et « aucun score » de « Mes scores » ne sont prouvés par aucun test (`use-social-scores.ts` l. 29-60, `CreatorScoresSection.tsx` l. 63-90, `data-scores-failed`, `data-scores-empty`). Scénario : une régression de « Réessayer », du renvoi hors session ou du vide passe la CI | `fix-5` : deux cas dans `social-scores-screens.spec.ts` (`page.route` sur `/api/v1/me/social/scores`, panne seule) : abandon → échec → levée → « Réessayer » → vide (compte sans ligne listée) ; 401 → page de session terminée ; plancher 2 → 4 ; plafond `SAH-E2` surveillé (`SAHT-6`) |
+| `SAHS-1` | jalon | Le format d'attestation de `cloture.md` l. 6 est rejeté par `check-security-review.ts` (l. 48-50 : le marqueur simple doit accompagner la ligne `covers`). Scénario : le commit de clôture porte une attestation malformée, `33e2e3be` et `c072f653` (I-4) restent non attestés | `fix-6` (documentation seule) : `cloture.md` étapes 3 et 9, deux lignes `security-reviewed: 2027-01-01` et `… covers <SHA>`, script lancé avant le push |
+| `SAHS-2` | avant production | Contrôle I-4 en retard : 46 commits non attestés dont 10 introuvables ; cause aussi dans `.claude/skills/jalon-prepare/SKILL.md` l. 88 | Arbitrage `architecte` et fondateur |
+| `SAHS-3` | avant production | Libellé `variation_under_review` affirmé à la marque seulement après sanction | Arbitrage `product-owner` et juriste (`D34`) |
+| `SAHT-2` | avant production | Un run instable unique de `global-setup.ts:41` sur `/v1/status` | À surveiller, cause à établir |
+| `SAHT-3` | avant production | CI non éprouvée sur la plage | `pnpm check` puis `pnpm test:e2e` complets avant le push (clôture, étape 2) |
+| `SAHT-4` | avant production | Score global à deux réseaux non prouvé en e2e | Un parcours à deux réseaux |
+| `SAHT-5` | avant production | `scores` obligatoire au contrat du profil ouvert | Déployer l'API avant le web (runbook) |
+| `SAHT-6` | avant production | Plafond `SAH-E2` presque atteint (9,4 s sur 10 s) | Suivi par `fix-5` et à la clôture |
+| `SAHS-4` | plus tard | e2e marque sur le JSON du relais | — |
+| `SAHS-5` | plus tard | `SAHU-12` : indicateur seulement depuis `GET /v1/me/social/scores` | — |
+| `SAHS-6` | plus tard | `creator_open_scores` doit rester `SECURITY INVOKER` | Ne jamais retirer `SAH-T1` T14 |
+| `SAHT-7` | plus tard | `axe` sur l'onglet « après » de l'aperçu | — |
+| `SAHT-8` | plus tard | Planchers de la suite base | À relever à la clôture |
