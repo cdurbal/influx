@@ -30,7 +30,7 @@ const LANGUAGES: readonly { locale: UiLocale; texts: Texts }[] = [
   { locale: "en", texts: english.email.internal.technicalAlert },
 ];
 
-/** The codes the e-mail knows: every alert of RG165, and AL48. */
+/** The codes the e-mail knows: every alert of RG165, AL48, and the social state alerts AL66, AL67, AL72. */
 export const TECHNICAL_ALERT_CODES = Object.keys(
   french.email.internal.technicalAlert.codes,
 ) as readonly (keyof Texts["codes"])[];
@@ -81,6 +81,7 @@ const NONE_WHEN_MISSING: ReadonlySet<string> = new Set([
   "lastBeatAt",
   "ageSeconds",
   "lastAt",
+  "pausedUntilAt",
 ]);
 
 /**
@@ -126,6 +127,13 @@ function presented(
     ) {
       out[key] =
         (texts.targets as Readonly<Record<string, string>>)[raw] ?? raw;
+      continue;
+    }
+    if (
+      (key === "state" || key === "breakerState") &&
+      typeof raw === "string"
+    ) {
+      out[key] = (texts.states as Readonly<Record<string, string>>)[raw] ?? raw;
       continue;
     }
     out[key] = typeof raw === "number" ? number.format(raw) : raw;

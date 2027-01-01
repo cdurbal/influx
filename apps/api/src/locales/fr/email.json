@@ -502,6 +502,12 @@
         "screen": "Le détail est à l'écran « Santé technique » du backoffice.",
         "notSet": "non fixé",
         "none": "aucun",
+        "states": {
+          "warning": "attention, seuil atteint",
+          "saturated": "saturé, en pause",
+          "open": "ouvert",
+          "closed": "fermé"
+        },
         "p95Within": "≤ {bound} ms",
         "p95Beyond": "> {bound} ms",
         "targets": {
@@ -605,6 +611,21 @@
             "title": "Demande de données personnelles exécutée, non close",
             "measure": "Exécution {executionId}, exécutée le {executedAt}, non close au-delà de {thresholdHours} h.",
             "action": "Achever et clore : le délai légal court."
+          },
+          "AL66": {
+            "title": "Quota d'un connecteur social proche de la saturation ou épuisé",
+            "measure": "Réseau {network} : {unitsUsed} unités sur {unitsBudget} dans la tranche courante, soit {share} (seuil : {threshold}). État : {state}. Pause jusqu'à : {pausedUntilAt}.",
+            "action": "Vérifier le rythme des synchronisations, demander une hausse de quota au fournisseur ou réduire la cadence."
+          },
+          "AL67": {
+            "title": "Taux d'erreurs élevé sur un connecteur social",
+            "measure": "Réseau {network} : {failed} synchronisations en échec sur {finished} en {windowMinutes} min, soit {share} (seuil : {threshold}, au moins {minJobs} synchronisations). Disjoncteur : {breakerState} (seuil : {breakerFailures} échecs temporaires consécutifs).",
+            "action": "Vérifier les changements d'API du fournisseur et les identifiants OAuth."
+          },
+          "AL72": {
+            "title": "Connexion sociale sans synchronisation depuis trop longtemps",
+            "measure": "Réseau {network}, connexion {connectionId} : aucune synchronisation réussie depuis plus de {staleDays} jours.",
+            "action": "Diagnostiquer l'échec de la synchronisation avant la purge obligatoire à 30 jours."
           }
         }
       },

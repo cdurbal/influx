@@ -536,7 +536,7 @@ export type AlertSnapshot = {
   measures: AlertMeasures;
 };
 
-type Evaluation = { code: string; conditions: AlertCondition[] };
+export type Evaluation = { code: string; conditions: AlertCondition[] };
 
 /**
  * Every alert of the worker but AL49 and AL54 (the probe, in memory) and AL51 (its own rhythm,
@@ -897,6 +897,224 @@ export function evaluateSnapshot(snapshot: AlertSnapshot): Evaluation[] {
   });
 
   return evaluations;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The social connectors (AL66, AL67, AL72: sai/modele.md §1; 02 §4.5 of the social APIs)
+// ---------------------------------------------------------------------------------------------
+
+/** One enabled provider, as social.technical_alert_measures() serves it (0466): counts, no handle. */
+export type SocialNetworkMeasure = {
+  networkCode: string;
+  /** The current slice of the quota: all null when the provider has none yet. */
+  unitsUsed: number | null;
+  unitsBudget: number | null;
+  pausedUntil: string | null;
+  jobsFinished: number;
+  jobsFailed: number;
+  /** The last attempts counted by the breaker, and those that failed for a retryable cause. */
+  breakerSample: number;
+  breakerRetryableFailures: number;
+  staleConnections: number;
+  /** Opaque ids of the stale connections, the oldest first, 200 at most. */
+  staleConnectionIds: readonly string[];
+};
+
+/** A line of the thresholds of the door: the definition's activity and its threshold object. */
+export type SocialThreshold = {
+  isActive: boolean;
+  value: Readonly<Record<string, unknown>>;
+};
+
+export type SocialAlertMeasures = {
+  networks: readonly SocialNetworkMeasure[];
+  thresholds: Readonly<Record<string, SocialThreshold | undefined>>;
+};
+
+/** The codes the worker evaluates from the social measures. */
+export const SOCIAL_STATE_ALERT_CODES = ["AL66", "AL67", "AL72"] as const;
+
+/**
+ * Who reads them (sai/modele.md §1, 0466): the door serves the thresholds and the activity of the
+ * definitions, not their roles, and the snapshot of 0147 does not name these codes. The roles of
+ * the catalogue are the starting value (EC-SAI-04-1).
+ */
+const SOCIAL_RECIPIENT_ROLES: Readonly<Record<string, readonly string[]>> = {
+  AL66: ["on_call", "admin"],
+  AL67: ["on_call"],
+  AL72: ["on_call"],
+};
+
+/** The quota state of a provider: the slice itself, judged against the threshold of AL66. */
+export type QuotaState = "normal" | "warning" | "saturated";
+
+export function quotaState(
+  network: Pick<
+    SocialNetworkMeasure,
+    "unitsUsed" | "unitsBudget" | "pausedUntil"
+  >,
+  warningShareBp: number,
+  now: Date,
+): QuotaState {
+  if (
+    network.pausedUntil !== null &&
+    Date.parse(network.pausedUntil) > now.getTime()
+  ) {
+    return "saturated";
+  }
+  const { unitsUsed, unitsBudget } = network;
+  if (unitsUsed === null || unitsBudget === null || unitsBudget <= 0) {
+    return "normal";
+  }
+  return unitsUsed * 10_000 >= unitsBudget * warningShareBp
+    ? "warning"
+    : "normal";
+}
+
+/**
+ * The state alerts of the social connectors, PURE: AL66 per provider (warning at the share of the
+ * budget of the current slice, saturated while paused), AL67 per provider (the failed share of the
+ * jobs of the window above the threshold with enough jobs, or the breaker: the last attempts all
+ * failed for a retryable cause), AL72 per stale connection (its opaque id). Thresholds are read in
+ * the measures, never written here; a code without a readable threshold is not evaluated, and an
+ * empty provider list (social off) evaluates to nothing open, the states left over ending. The definitions it returns carry the
+ * activity of the table and the starting roles of the catalogue (EC-SAI-04-1).
+ */
+export function evaluateSocialAlerts(
+  measures: SocialAlertMeasures,
+  now: Date,
+): {
+  definitions: Record<string, AlertDefinition>;
+  evaluations: Evaluation[];
+} {
+  const definitions: Record<string, AlertDefinition> = {};
+  const evaluations: Evaluation[] = [];
+  for (const code of SOCIAL_STATE_ALERT_CODES) {
+    const stored = measures.thresholds[code];
+    if (stored === undefined) {
+      continue;
+    }
+    definitions[code] = {
+      nature: "etat",
+      threshold: stored.value,
+      recipientRoles: SOCIAL_RECIPIENT_ROLES[code] ?? [],
+      isActive: stored.isActive,
+    };
+  }
+
+  if (measures.networks.length === 0) {
+    // No enabled provider (social off): nothing can be open, the states left over end silently.
+    return {
+      definitions,
+      evaluations: SOCIAL_STATE_ALERT_CODES.map((code) => ({
+        code,
+        conditions: [],
+      })),
+    };
+  }
+
+  const al66 = definitions.AL66;
+  const warningBp =
+    al66 === undefined
+      ? null
+      : thresholdNumber(al66.threshold, "warningShareBp");
+  if (warningBp !== null) {
+    evaluations.push({
+      code: "AL66",
+      conditions: measures.networks.map((network) => {
+        const state = quotaState(network, warningBp, now);
+        return {
+          code: "AL66",
+          subjectKey: network.networkCode,
+          active: state !== "normal",
+          value: {
+            network: network.networkCode,
+            state,
+            unitsUsed: network.unitsUsed,
+            unitsBudget: network.unitsBudget,
+            shareBp:
+              network.unitsUsed === null || network.unitsBudget === null
+                ? null
+                : shareBp(network.unitsUsed, network.unitsBudget),
+            thresholdBp: warningBp,
+            pausedUntilAt: state === "saturated" ? network.pausedUntil : null,
+          },
+        };
+      }),
+    });
+  }
+
+  const al67 = definitions.AL67;
+  const failedBp =
+    al67 === undefined
+      ? null
+      : thresholdNumber(al67.threshold, "failedShareBp");
+  const minJobs =
+    al67 === undefined ? null : thresholdNumber(al67.threshold, "minJobs");
+  const windowMinutes =
+    al67 === undefined
+      ? null
+      : thresholdNumber(al67.threshold, "windowMinutes");
+  const breakerFailures =
+    al67 === undefined
+      ? null
+      : thresholdNumber(al67.threshold, "breakerFailures");
+  if (
+    failedBp !== null &&
+    minJobs !== null &&
+    windowMinutes !== null &&
+    breakerFailures !== null &&
+    breakerFailures >= 1
+  ) {
+    evaluations.push({
+      code: "AL67",
+      conditions: measures.networks.map((network) => {
+        const share = shareBp(network.jobsFailed, network.jobsFinished);
+        const overShare = network.jobsFinished >= minJobs && share > failedBp;
+        const breakerOpen =
+          network.breakerSample >= breakerFailures &&
+          network.breakerRetryableFailures >= breakerFailures;
+        return {
+          code: "AL67",
+          subjectKey: network.networkCode,
+          active: overShare || breakerOpen,
+          value: {
+            network: network.networkCode,
+            finished: network.jobsFinished,
+            failed: network.jobsFailed,
+            shareBp: share,
+            thresholdBp: failedBp,
+            minJobs,
+            windowMinutes,
+            breakerState: breakerOpen ? "open" : "closed",
+            breakerFailures,
+          },
+        };
+      }),
+    });
+  }
+
+  const al72 = definitions.AL72;
+  const staleDays =
+    al72 === undefined ? null : thresholdNumber(al72.threshold, "staleDays");
+  if (staleDays !== null) {
+    evaluations.push({
+      code: "AL72",
+      conditions: measures.networks.flatMap((network) =>
+        network.staleConnectionIds.map((id) => ({
+          code: "AL72",
+          subjectKey: id,
+          active: true,
+          value: {
+            network: network.networkCode,
+            connectionId: id,
+            staleDays,
+          },
+        })),
+      ),
+    });
+  }
+  return { definitions, evaluations };
 }
 
 function round1(value: number): number {

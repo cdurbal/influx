@@ -7,7 +7,9 @@
 //   probe      every minute, the four targets (probe.ts), kept in memory (AL49, AL54 work without
 //              the base) and written to ops.probe_results (buffered while the base is away);
 //   alerts     every minute, under the advisory lock of the scope `worker` (one instance at a time):
-//              the snapshot of the base, the conditions of AL48, AL49, AL51 to AL63, the states
+//              the snapshot of the base, the conditions of AL48, AL49, AL51 to AL63, those of the
+//              social connectors AL66, AL67, AL72 (social.technical_alert_measures()), the opening
+//              of the social event alerts AL68 to AL71 (no e-mail), the states
 //              (dedup, "resolved"), then the e-mails AFTER the transaction (G4), directly to Brevo
 //              with the worker's own key, never through the queue: a critical alert at once, every
 //              other one in the single e-mail of the day (D108).
@@ -32,10 +34,12 @@ import {
 import {
   adminAlertRecipients,
   beginAlertRound,
+  openSocialEventAlerts,
   recordDatabaseSample,
   recordProbeResults,
   recordWorkerHeartbeat,
   saveAlertStates,
+  socialAlertMeasures,
   technicalAlertSnapshot,
 } from "./repository.ts";
 import type { NewErrorGroups } from "./technical-alert-email.ts";
@@ -46,6 +50,7 @@ import {
   digestAudiences,
   digestItems,
   evaluateSnapshot,
+  evaluateSocialAlerts,
   NEW_ERRORS_CODE,
   newErrorsSince,
   PROBE_HISTORY_LENGTH,
@@ -58,6 +63,7 @@ import {
   type AlertDefinition,
   type AlertNotification,
   type DigestItem,
+  type Evaluation,
   type ProbeResult,
   type ProbeTarget,
   type StoredAlertState,
@@ -255,6 +261,52 @@ export function createWorkerMonitor(
   let memoryStates: StoredAlertState[] = [];
   let al49Definition: AlertDefinition = DEFAULT_AL49_DEFINITION;
   let databaseAway = false;
+  // The definitions of AL66, AL67 and AL72 as last read: they name the alerts of the e-mail of the
+  // day when a round cannot read the social measures (EC-SAI-04-1).
+  let socialDefinitions: Record<string, AlertDefinition> = {};
+  let socialAway = false;
+
+  /**
+   * The social part of the round, each door under its own savepoint: a social schema that cannot be
+   * read (or switched off) leaves the other alerts of the round untouched. The event alerts are
+   * opened from the facts already written (no double write); only codes and counts are logged.
+   */
+  async function socialRound(tx: Transaction, at: Date): Promise<Evaluation[]> {
+    let evaluations: Evaluation[] = [];
+    let failed = false;
+    try {
+      const measures = await tx.transaction((savepoint) =>
+        socialAlertMeasures(savepoint),
+      );
+      const social = evaluateSocialAlerts(measures, at);
+      if (Object.keys(social.definitions).length > 0) {
+        socialDefinitions = social.definitions;
+      }
+      evaluations = social.evaluations;
+    } catch {
+      failed = true;
+    }
+    try {
+      const opened = await tx.transaction((savepoint) =>
+        openSocialEventAlerts(savepoint),
+      );
+      if (Object.values(opened).some((count) => count > 0)) {
+        dependencies.logger.info({ opened }, "ops.monitor.social_event_alerts");
+      }
+    } catch {
+      failed = true;
+    }
+    if (failed && !socialAway) {
+      dependencies.logger.warn(
+        { failureCode: "social_unavailable" },
+        "ops.monitor.social_unavailable",
+      );
+    } else if (!failed && socialAway) {
+      dependencies.logger.info({}, "ops.monitor.social_restored");
+    }
+    socialAway = failed;
+    return evaluations;
+  }
 
   function remember(results: readonly ProbeResult[]): void {
     for (const result of results) {
@@ -290,7 +342,8 @@ export function createWorkerMonitor(
         // The new errors are read once a day, for the e-mail of the day (planDigest).
         const snapshot = await technicalAlertSnapshot(tx, now().toISOString());
         const at = new Date(snapshot.now);
-        const definitions = snapshot.definitions;
+        const social = await socialRound(tx, at);
+        const definitions = { ...snapshot.definitions, ...socialDefinitions };
         al49Definition = definitions.AL49 ?? al49Definition;
 
         const conditions: AlertCondition[] = [];
@@ -309,7 +362,7 @@ export function createWorkerMonitor(
             conditions.push(...list);
           }
         }
-        for (const evaluation of evaluateSnapshot(snapshot)) {
+        for (const evaluation of [...evaluateSnapshot(snapshot), ...social]) {
           evaluated.add(evaluation.code);
           conditions.push(...evaluation.conditions);
         }

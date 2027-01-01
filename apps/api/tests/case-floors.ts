@@ -105,6 +105,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/server.test.ts": 29,
   "tests/signup-route.test.ts": 11,
   // SAB-02 (SAB-T2): modular social provider contracts, boundedFetch, error taxonomy & registry
+  // SAI-04 (SAI-T3): conditions, dedup and rising/falling of AL66, AL67, AL72
+  "tests/social-alerts.test.ts": 14,
   "tests/social-registry.test.ts": 16,
   // SAB-03 (SAB-T3): PKCE S256, opaque OAuth state, closed redirect URI & AES-256-GCM AAD state repo
   "tests/social-oauth-state.test.ts": 14,
@@ -132,7 +134,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/t6-static.test.ts": 19, // SAG-03: +1, E-8 signed on the worker pool before its caller
   // SAH-03 (SAH-T2): +1, the preview's scores are layerAScoreSchema, strict
   "tests/tm11-identifying-fields.test.ts": 28,
-  "tests/technical-alert-email.test.ts": 28,
+  "tests/technical-alert-email.test.ts": 31,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings
   "tests/team-selection-queue.test.ts": 12,
   "tests/search-settings-reads.test.ts": 8,

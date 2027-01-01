@@ -107,6 +107,32 @@ const SAMPLE_VALUES: Readonly<
     executedAt: "2026-10-21T07:00:00Z",
     thresholdHours: 24,
   },
+  // SAI-04: the social state alerts, codes and counts only
+  AL66: {
+    network: "youtube",
+    state: "saturated",
+    unitsUsed: 9800,
+    unitsBudget: 10000,
+    shareBp: 9800,
+    thresholdBp: 8000,
+    pausedUntilAt: "2026-10-22T14:02:00Z",
+  },
+  AL67: {
+    network: "youtube",
+    finished: 20,
+    failed: 6,
+    shareBp: 3000,
+    thresholdBp: 1500,
+    minJobs: 5,
+    windowMinutes: 60,
+    breakerState: "closed",
+    breakerFailures: 5,
+  },
+  AL72: {
+    network: "youtube",
+    connectionId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    staleDays: 25,
+  },
 };
 
 /** Intl writes French with narrow no-break spaces (2 500 ms, 2 %): compared as plain spaces. */
@@ -129,11 +155,14 @@ function input(
 }
 
 describe("15 RG165: content of internal.technical_alert", () => {
-  it("knows AL48 and AL49 to AL63, with the same keys in French and in English", () => {
+  it("knows AL48, AL49 to AL63 and the social AL66, AL67, AL72, with the same keys in French and in English", () => {
     expect([...TECHNICAL_ALERT_CODES].sort()).toEqual(
       [
         "AL48",
         ...Array.from({ length: 15 }, (_, index) => `AL${String(49 + index)}`),
+        "AL66",
+        "AL67",
+        "AL72",
       ].sort(),
     );
     expect(

@@ -502,6 +502,12 @@
         "screen": "The details are on the \"Santé technique\" screen of the backoffice.",
         "notSet": "not set",
         "none": "none",
+        "states": {
+          "warning": "warning, threshold reached",
+          "saturated": "saturated, paused",
+          "open": "open",
+          "closed": "closed"
+        },
         "p95Within": "≤ {bound} ms",
         "p95Beyond": "> {bound} ms",
         "targets": {
@@ -605,6 +611,21 @@
             "title": "Executed personal data request not closed",
             "measure": "Execution {executionId}, executed on {executedAt}, not closed beyond {thresholdHours} h.",
             "action": "Complete and close it: the legal deadline runs."
+          },
+          "AL66": {
+            "title": "Social connector quota close to saturation or exhausted",
+            "measure": "Network {network}: {unitsUsed} units out of {unitsBudget} in the current slice, that is {share} (threshold: {threshold}). State: {state}. Paused until: {pausedUntilAt}.",
+            "action": "Check the pace of the synchronisations, ask the provider for a higher quota or lower the cadence."
+          },
+          "AL67": {
+            "title": "High error rate on a social connector",
+            "measure": "Network {network}: {failed} failed synchronisations out of {finished} in {windowMinutes} min, that is {share} (threshold: {threshold}, at least {minJobs} synchronisations). Breaker: {breakerState} (threshold: {breakerFailures} consecutive temporary failures).",
+            "action": "Check the provider's API changes and the OAuth credentials."
+          },
+          "AL72": {
+            "title": "Social connection not synchronised for too long",
+            "measure": "Network {network}, connection {connectionId}: no successful synchronisation for more than {staleDays} days.",
+            "action": "Diagnose the synchronisation failure before the mandatory purge at 30 days."
           }
         }
       },

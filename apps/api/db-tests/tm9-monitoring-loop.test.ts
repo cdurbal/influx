@@ -279,3 +279,61 @@ describe("the e-mail of the day: every alert that is not critical (D108)", () =>
     expect(digests().map((email) => email.to)).toContain(ON_CALL[0]);
   });
 });
+
+describe("AL66: the quota of a social connector, end to end (SAI-04)", () => {
+  const BUCKET = `tm9-${RUN}`;
+
+  async function useBucket(unitsUsed: number): Promise<void> {
+    await superuser.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        insert into social.quota_usage_buckets
+          (network_code, bucket_key, units_used, units_budget, updated_at)
+        values ('youtube', ${BUCKET}, ${unitsUsed}, 10000, now() + interval '1 hour')
+        on conflict (network_code, bucket_key) do update set units_used = ${unitsUsed}`;
+    });
+  }
+
+  afterEach(async () => {
+    await superuser.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`delete from social.quota_usage_buckets where bucket_key = ${BUCKET}`;
+    });
+  });
+
+  it("opens it at 80 % of the slice, says nothing at once, and ends it when the quota falls", async () => {
+    const worker = createWorkerMonitor({
+      database: workerDatabase(),
+      probe: null,
+      sender,
+      onCallRecipients: ON_CALL,
+      instance: `tm9-${RUN}-social`,
+      logger: {
+        info: () => undefined,
+        warn: (_object, message) => warnings.push(message),
+      },
+      sleep: async () => undefined,
+    });
+    const warnings: string[] = [];
+    const state = async () =>
+      superuser<{ subject_key: string; state: string; last_value: unknown }[]>`
+        select subject_key, state, last_value from ops.alert_states where code = 'AL66'`;
+
+    await useBucket(9000);
+    await worker.tick();
+    const opened = await state();
+    // Only when youtube is an enabled provider of this base (0413 seed); the state carries codes.
+    expect(opened).toEqual([
+      expect.objectContaining({ subject_key: "youtube", state: "open" }),
+    ]);
+    expect(JSON.stringify(opened[0]?.last_value)).not.toContain("@");
+    expect(sentFor("AL66")).toEqual([]);
+    // Both doors of the worker answered: no "social unavailable" line.
+    expect(warnings).toEqual([]);
+
+    await useBucket(100);
+    await worker.tick();
+    expect((await state()).map((row) => row.state)).toEqual(["resolved"]);
+    expect(sentFor("AL66")).toEqual([]);
+  });
+});

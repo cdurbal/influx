@@ -15,6 +15,7 @@ import type {
   AlertDefinition,
   AlertSnapshot,
   ProbeResult,
+  SocialAlertMeasures,
   StoredAlertState,
   WorkerLiveness,
 } from "./technical-alerts.ts";
@@ -472,4 +473,91 @@ export async function saveAlertStates(
   await tx.execute(
     sql`select ops.save_alert_states(${scope}, ${payload}::jsonb)`,
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The social connectors (0466; sai/modele.md §1): two doors of the worker, counts and codes only
+// ---------------------------------------------------------------------------------------------
+
+const optionalCount = z.number().int().nonnegative().nullable();
+const optionalInstant = z
+  .union([z.string(), z.date()])
+  .nullable()
+  .transform((value) =>
+    value === null ? null : value instanceof Date ? value.toISOString() : value,
+  );
+
+const socialThresholdSchema = z.object({
+  isActive: z.boolean(),
+  value: z.record(z.string(), z.unknown()),
+});
+
+const socialMeasureRowSchema = z
+  .object({
+    network_code: z.string(),
+    units_used: optionalCount,
+    units_budget: optionalCount,
+    paused_until: optionalInstant,
+    jobs_finished: count.nullable(),
+    jobs_failed: count.nullable(),
+    breaker_sample: count.nullable(),
+    breaker_retryable_failures: count.nullable(),
+    stale_connections: count.nullable(),
+    stale_connection_ids: z.array(z.string()).nullable(),
+    thresholds: z.record(z.string(), socialThresholdSchema).nullable(),
+  })
+  .transform((row) => ({
+    networkCode: row.network_code,
+    unitsUsed: row.units_used,
+    unitsBudget: row.units_budget,
+    pausedUntil: row.paused_until,
+    jobsFinished: row.jobs_finished ?? 0,
+    jobsFailed: row.jobs_failed ?? 0,
+    breakerSample: row.breaker_sample ?? 0,
+    breakerRetryableFailures: row.breaker_retryable_failures ?? 0,
+    staleConnections: row.stale_connections ?? 0,
+    staleConnectionIds: row.stale_connection_ids ?? [],
+    thresholds: row.thresholds ?? {},
+  }));
+
+/**
+ * The measures of AL66, AL67 and AL72 per enabled provider (social.technical_alert_measures(): no
+ * register, no account, no handle), with the thresholds of the three definitions.
+ */
+export async function socialAlertMeasures(
+  tx: Transaction,
+): Promise<SocialAlertMeasures> {
+  const rows = await tx.execute<{ measures: unknown }>(
+    sql`select coalesce(pg_catalog.jsonb_agg(pg_catalog.to_jsonb(m)), '[]'::jsonb) as measures
+          from social.technical_alert_measures() m`,
+  );
+  const parsed = z.array(socialMeasureRowSchema).parse(rows[0]?.measures ?? []);
+  return {
+    networks: parsed.map((row) => ({
+      networkCode: row.networkCode,
+      unitsUsed: row.unitsUsed,
+      unitsBudget: row.unitsBudget,
+      pausedUntil: row.pausedUntil,
+      jobsFinished: row.jobsFinished,
+      jobsFailed: row.jobsFailed,
+      breakerSample: row.breakerSample,
+      breakerRetryableFailures: row.breakerRetryableFailures,
+      staleConnections: row.staleConnections,
+      staleConnectionIds: row.staleConnectionIds,
+    })),
+    thresholds: parsed[0]?.thresholds ?? {},
+  };
+}
+
+/**
+ * Opens the social event alerts (AL68 to AL71) on their facts (backoffice.open_social_event_alerts():
+ * once per fact, the last 7 days); returns the count opened per code. No e-mail (EC-SAI-01-4).
+ */
+export async function openSocialEventAlerts(
+  tx: Transaction,
+): Promise<Record<string, number>> {
+  const rows = await tx.execute<{ alert_code: string; opened: number }>(
+    sql`select alert_code, opened from backoffice.open_social_event_alerts()`,
+  );
+  return Object.fromEntries(rows.map((row) => [row.alert_code, row.opened]));
 }
