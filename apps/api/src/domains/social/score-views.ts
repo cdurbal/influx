@@ -86,6 +86,95 @@ export function layerAScoresOf(value: unknown): LayerAScore {
   });
 }
 
+// The identified view of the backoffice ----------------------------------------------------------------
+
+/** One current score as the doors of 0466 build it (read_account_social `scores`): these keys, no other. */
+const identifiedRowSchema = z.strictObject({
+  networkCode: z.string().nullable(),
+  scoreType: z.string(),
+  formulaVersion: z.string(),
+  status: z.string(),
+  value: z.number().nullable(),
+  confidence: z.string(),
+  periodStart: z.string(),
+  periodEnd: z.string(),
+  asOf: z.string(),
+  explanationCodes: z.array(z.string()),
+  disparity: z.boolean().nullable(),
+});
+export type IdentifiedScoreRow = z.infer<typeof identifiedRowSchema>;
+
+/**
+ * The scores an agent or an administrator reads (jalon SAI, invariant 7): the current rows of an account served
+ * by a logged door, mapped to the SAME schema as layer A, so that there is one mapping and one shape. The served
+ * Trust (`trust`) and the Performance (`performance`) of each network, the composite (`performance_global`)
+ * beside at least one network (D122); a network holding one of the two alone is left out, as the creator's view
+ * does; the provisional Trust is the creator's own and never read here. Nothing is computed. Several lines of one
+ * network: the first row of each type (EC-SAI-05-2).
+ */
+export function layerAScoresFromRows(
+  rows: readonly IdentifiedScoreRow[],
+): LayerAScore {
+  const trust = new Map<string, IdentifiedScoreRow>();
+  const performance = new Map<string, IdentifiedScoreRow>();
+  let composite: IdentifiedScoreRow | undefined;
+  for (const row of rows) {
+    if (row.scoreType === "performance_global") {
+      composite ??= row;
+      continue;
+    }
+    if (row.networkCode === null || !isScoreNetwork(row.networkCode)) {
+      continue;
+    }
+    const kept =
+      row.scoreType === "trust"
+        ? trust
+        : row.scoreType === "performance"
+          ? performance
+          : null;
+    if (kept !== null && !kept.has(row.networkCode)) {
+      kept.set(row.networkCode, row);
+    }
+  }
+  const asServed = (row: IdentifiedScoreRow) => ({
+    status: row.status,
+    value: row.value,
+    confidence: row.confidence,
+    formulaVersion: row.formulaVersion,
+    periodStart: row.periodStart,
+    periodEnd: row.periodEnd,
+    asOf: row.asOf,
+    codes: [...row.explanationCodes],
+  });
+  const networks = SCORE_NETWORKS.flatMap((network) => {
+    const served = trust.get(network);
+    const measured = performance.get(network);
+    return served === undefined || measured === undefined
+      ? []
+      : [
+          {
+            network,
+            trust: asServed(served),
+            performance: asServed(measured),
+          },
+        ];
+  });
+  return layerAScoreSchema.parse({
+    networks,
+    composite:
+      composite === undefined ||
+      networks.length === 0 ||
+      composite.status !== "computed"
+        ? null
+        : { ...asServed(composite), disparity: composite.disparity === true },
+  });
+}
+
+/** The `scores` key of social.read_account_social(), checked strict, then mapped by layerAScoresFromRows. */
+export function identifiedScoresOf(value: unknown): LayerAScore {
+  return layerAScoresFromRows(z.array(identifiedRowSchema).parse(value));
+}
+
 // The creator's own view ---------------------------------------------------------------------------------
 
 /** The points T1 to T6 of a stored trust row (score-worker.ts trustPayload); other keys unread. */

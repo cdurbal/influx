@@ -325,6 +325,8 @@ export type EventAlertListed = {
   conversationId: string | null;
   introductionReference: string | null;
   messageChannel: string | null;
+  /** AL66 to AL72 (0466): the creator the social alert concerns; null otherwise. */
+  creatorAccountId: string | null;
 };
 
 /** The open event alerts the session RECEIVES (the door decides by code and subject), at most 200, newest first. */
@@ -344,13 +346,15 @@ export async function listEventAlerts(
     conversation_id: string | null;
     introduction_reference: string | null;
     message_channel: string | null;
+    creator_account_id: string | null;
   }>(sql`
     select to_char(now() at time zone 'UTC', ${ISO_UTC}) as as_of,
            e.alert_id, e.alert_code, e.subject_type, e.subject_id,
            to_char(e.opened_at at time zone 'UTC', ${ISO_UTC}) as opened_at,
            e.acknowledged_by_account_id as acknowledged_by, a.display_name as acknowledged_name,
            to_char(e.acknowledged_at at time zone 'UTC', ${ISO_UTC}) as acknowledged_at,
-           e.conversation_id, e.introduction_reference, e.message_channel::text as message_channel
+           e.conversation_id, e.introduction_reference, e.message_channel::text as message_channel,
+           e.creator_account_id
       from backoffice.list_event_alerts() e
       left join identity.accounts a on a.id = e.acknowledged_by_account_id
      order by e.opened_at desc, e.alert_id`);
@@ -369,6 +373,7 @@ export async function listEventAlerts(
         conversationId: row.conversation_id,
         introductionReference: row.introduction_reference,
         messageChannel: row.message_channel,
+        creatorAccountId: row.creator_account_id,
       })),
     };
   }

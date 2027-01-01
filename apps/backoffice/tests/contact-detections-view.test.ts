@@ -70,6 +70,7 @@ function alert(over: Partial<EventAlertRow> = {}): EventAlertRow {
     conversationId: null,
     introductionReference: null,
     messageChannel: null,
+    creatorAccountId: null,
     ...over,
   };
 }

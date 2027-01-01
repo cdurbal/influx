@@ -46,6 +46,12 @@ import {
   creatorPreviewResponseSchema,
 } from "@influx/contracts/creator-projection";
 import { layerAScoreSchema } from "@influx/contracts/scoring";
+import {
+  accountSocialResponseSchema,
+  reviewAnomalyResponseSchema,
+  socialHealthResponseSchema,
+  socialSyncResponseSchema,
+} from "@influx/contracts/backoffice-social";
 import { creatorReviewedLineSchema } from "@influx/contracts/creator-queues";
 import { creatorSearchProfileResponseSchema } from "@influx/contracts/creator-search-profile";
 import { revealedNetworkSchema } from "@influx/contracts/introduction-reveal";
@@ -1146,5 +1152,126 @@ describe("SAH-T2 (SAH 03, sah/donnees.md §1, §2; D114, D117, SAFS-2): the prev
     }
     // no signal nor unknown key beside the networks
     expect(scoresOf(network, { signals: [] })).toBe(false);
+  });
+});
+
+describe("SAI-T2 (SAI 01, sai/modele.md §3; SAFS-2, SA1-JOURNAL): the social backoffice contract carries no token, identifier, handle or URL", () => {
+  const SOCIAL_SCHEMAS = {
+    health: socialHealthResponseSchema,
+    record: accountSocialResponseSchema,
+    sync: socialSyncResponseSchema,
+    review: reviewAnomalyResponseSchema,
+  };
+  // the names a social answer must never carry, whatever the screen (invariants 7 and 8 of the jalon)
+  const NEVER_SERVED = [
+    "accessToken",
+    "refreshToken",
+    "token",
+    "tokenEncrypted",
+    "externalAccountId",
+    "externalId",
+    "handle",
+    "username",
+    "displayName",
+    "url",
+    "profileUrl",
+    "audienceCountries",
+    "audienceAgeRanges",
+    "deduction",
+    "deductionPoints",
+    "penalty",
+  ];
+
+  it("SAI-T2 declares none of the names never served, at any depth of the four answers", () => {
+    const never = new Set(NEVER_SERVED.map((name) => name.toLowerCase()));
+    for (const [name, schema] of Object.entries(SOCIAL_SCHEMAS)) {
+      const found = declaredFields(schema).filter((field) =>
+        never.has(field.name.toLowerCase()),
+      );
+      expect({ name, found }).toEqual({ name, found: [] });
+    }
+  });
+
+  it("SAI-T2 serves the scores by the one schema of layer A, and refuses a key added to a snapshot, a signal or a connection", () => {
+    expect(accountSocialResponseSchema.shape.scores).toBe(layerAScoreSchema);
+    const record = {
+      accountId: "00000000-0000-4000-8000-000000000001",
+      asOf: "2026-12-31T10:00:00.000Z",
+      connections: [],
+      jobs: [],
+      snapshots: [],
+      scores: { networks: [], composite: null },
+      signals: [],
+    };
+    expect(accountSocialResponseSchema.safeParse(record).success).toBe(true);
+    expect(
+      accountSocialResponseSchema.safeParse({ ...record, handle: "@x" })
+        .success,
+    ).toBe(false);
+    const connection = {
+      connectionId: "00000000-0000-4000-8000-000000000002",
+      networkCode: "instagram",
+      status: "active",
+      accountType: null,
+      connectedAt: null,
+      lastVerifiedAt: null,
+      lastSyncedAt: null,
+      nextSyncAt: null,
+      disconnectedAt: null,
+      consecutiveFailures: 0,
+      lastErrorCode: null,
+    };
+    for (const extra of [
+      { externalAccountId: "17841400000000000" },
+      { accessTokenEncrypted: "xx" },
+      { profileUrl: "https://example.test/x" },
+    ]) {
+      expect(
+        accountSocialResponseSchema.safeParse({
+          ...record,
+          connections: [{ ...connection, ...extra }],
+        }).success,
+      ).toBe(false);
+    }
+  });
+
+  it("SAI-T2 refuses a non-official provenance in a snapshot and a deduction in a signal", () => {
+    const snapshot = {
+      connectionId: "00000000-0000-4000-8000-000000000002",
+      networkCode: "instagram",
+      provenance: "official_api_data",
+      collectedAt: "2026-12-31T10:00:00.000Z",
+      followersCount: 1200,
+      postsLast30Days: 9,
+      avgCommentsLast12: 14.5,
+    };
+    const signal = {
+      signalId: "12",
+      networkCode: "instagram",
+      signalCode: "ANOM_SUB_SPIKE",
+      windowStart: "2026-12-01",
+      windowEnd: "2026-12-30",
+      requiresReview: true,
+      status: "open",
+      detectedAt: "2026-12-31T10:00:00.000Z",
+      lastDetectedAt: "2026-12-31T10:00:00.000Z",
+      reviewedByAccountId: null,
+      reviewedAt: null,
+    };
+    const record = {
+      accountId: "00000000-0000-4000-8000-000000000001",
+      asOf: "2026-12-31T10:00:00.000Z",
+      connections: [],
+      jobs: [],
+      scores: { networks: [], composite: null },
+    };
+    const accepted = (snapshots: unknown[], signals: unknown[]) =>
+      accountSocialResponseSchema.safeParse({ ...record, snapshots, signals })
+        .success;
+    expect({
+      provenance: accepted([{ ...snapshot, provenance: "declared" }], []),
+      snapshotExtra: accepted([{ ...snapshot, handle: "@x" }], []),
+      deduction: accepted([], [{ ...signal, deduction: 8 }]),
+    }).toEqual({ provenance: false, snapshotExtra: false, deduction: false });
   });
 });

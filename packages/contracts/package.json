@@ -43,6 +43,7 @@
     "./backoffice-proposals": "./src/backoffice-proposals.ts",
     "./backoffice-conversations": "./src/backoffice-conversations.ts",
     "./backoffice-safety": "./src/backoffice-safety.ts",
+    "./backoffice-social": "./src/backoffice-social.ts",
     "./backoffice-documents": "./src/backoffice-documents.ts",
     "./creator-queues": "./src/creator-queues.ts",
     "./backoffice-ops": "./src/backoffice-ops.ts",

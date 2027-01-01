@@ -473,6 +473,13 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   },
   "GET /v1/bo/event-alerts": {},
   "POST /v1/bo/event-alerts/:id/close": { body: { reasonCode: "traitee" } },
+  // SAI 05: the social block of a record, the quotas of the connectors (admin), the resync and the classification (0466)
+  "GET /v1/bo/accounts/:id/social": {},
+  "GET /v1/bo/social/health": {},
+  "POST /v1/bo/social/connections/:id/sync": {},
+  "POST /v1/bo/social/anomalies/:id/review": {
+    body: { reasonCode: "traitee" },
+  },
 };
 
 let database: ApiDatabase;
@@ -585,6 +592,10 @@ function concrete(route: string, id: string): { method: Method; url: string } {
   // RUD-03: a visual of a creator record is read in a context named by a query
   // RUG fix-9: so is a photo of a campaign
   // L4I 04: the documents of a thread are read and deposited in a channel named by a query
+  // SAI 05: a signal is a bigint of the base, its address carries digits
+  if (path.endsWith("/anomalies/:id/review")) {
+    return { method: method as Method, url: path.replace(":id", "1") };
+  }
   const query = path.endsWith("/logo")
     ? `?logo=${NIL}`
     : path.endsWith("/:visualId")
@@ -1003,6 +1014,16 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     ],
     "POST /v1/bo/queues/identifier-changes/entries/:id/require-proof":
       async () => [{ who: agent, id: await ownIdentifierReview() }],
+    // SAI 05: an internal account and the caller's own answer like an unknown one (no creator, 0466). No foreign
+    // connection nor signal can be "the caller's": an internal account holds none, so the resync and the
+    // classification are tried in backoffice-social (unknown, another agent's creator: the same 404).
+    "GET /v1/bo/accounts/:id/social": async () => [
+      { who: agent, id: admin.accountId },
+      { who: agent, id: agent.accountId },
+      { who: admin, id: admin.accountId },
+    ],
+    "POST /v1/bo/social/connections/:id/sync": async () => [],
+    "POST /v1/bo/social/anomalies/:id/review": async () => [],
     // L2F 13: the badges and the withdrawal of an internal account, and of the caller's own, are the
     // answer of an unknown account; a badge that is not the account's answers like an unknown one.
     "GET /v1/bo/accounts/:id/badges": async () => [

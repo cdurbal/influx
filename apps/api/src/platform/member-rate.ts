@@ -125,6 +125,9 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   // SAD 05 (18 T15; 04 RG-CONF08): the demographic sharing consents of a creator's line, a switch a person
   // flips seldom; each change writes an event and refreshes the public projection
   "PATCH /v1/me/social/accounts/:socialAccountId/sharing-consents": 30,
+  // SAI 05 (sai/modele.md §5): the resync an agent asks for; one job a connection per 6 h is the base's, the
+  // bound per address is a minute's (a screen asks for it once per gesture)
+  "POST /v1/bo/social/connections/:id/sync": 10,
 } as const satisfies Readonly<Record<string, number>>;
 
 const RATE_OF: Readonly<Record<string, number | undefined>> =

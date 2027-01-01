@@ -157,6 +157,8 @@ export type RefusedActionCode =
   | "identity.change_member_role"
   | "identity.internal_invitation"
   | "ops.read_health"
+  // 0466 (SAI 05): the quotas and errors of the social connectors, an administrator's (sai/modele.md §3)
+  | "social.read_health"
   | "queue.force_release_claim"
   // 0229 (L2ES-3): the write of a registry source, an administrator's (06 RG101)
   | "verification.set_registry_source"

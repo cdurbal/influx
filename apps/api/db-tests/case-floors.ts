@@ -277,6 +277,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAG-04 (SAG-T3): 0461 layer A, the opened profile alone carries the scores, SAFS-2, CHECKs, I-4
   // SAG fix-1 (SAGS-1): +2, 0463 the cohorts exclude suspended accounts, storefronts and connections
   "db-tests/social-backoffice-doors.test.ts": 12, // SAI-03: new, SAI-T1 doors, SA1-JOURNAL, opener
+  "db-tests/backoffice-social.test.ts": 9, // SAI-05: new, SAI-T2 routes (health, record, resync, review, 401)
   "db-tests/social-scoring.test.ts": 36,
   // SAB-08 (SAB-T7): CA-SA01..CA-SA05, CSRF/replay/AL71/refresh/stale/purge, T14, C-1/C-2
   // SAD-05: +1, the sharing consent routes on the doors of 0456

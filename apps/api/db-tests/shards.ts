@@ -267,6 +267,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/social-schema.test.ts",
     // SAI-03: the social backoffice doors (about 10 s locally)
     "db-tests/social-backoffice-doors.test.ts",
+    // SAI-05: the routes over the doors (committed fixtures restored after the file, about 5 s locally)
+    "db-tests/backoffice-social.test.ts",
     "db-tests/verification-agent-opening.test.ts",
     "db-tests/verification-bands.test.ts",
     "db-tests/verification-core.test.ts",

@@ -71,6 +71,7 @@ export function registerEventAlertsRoutes(
             introductionReference: alert.introductionReference,
             messageChannel:
               alert.messageChannel as EventAlertRow["messageChannel"],
+            creatorAccountId: alert.creatorAccountId,
           })),
         };
       }),

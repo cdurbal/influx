@@ -95,7 +95,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   // SAB-05: +3 creator social connection list, disconnect & sync routes; L4B-03: +5 introduction routes
   // D129 (3): +1, POST /v1/open-campaigns/search; L4I-03: +3, the documents of a thread; SAG-08: +1,
   // GET /v1/me/social/scores
-  "tests/public-rate.test.ts": 331,
+  "tests/public-rate.test.ts": 348,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,
@@ -133,7 +133,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/t13-error-responses.test.ts": 17,
   "tests/t6-static.test.ts": 19, // SAG-03: +1, E-8 signed on the worker pool before its caller
   // SAH-03 (SAH-T2): +1, the preview's scores are layerAScoreSchema, strict
-  "tests/tm11-identifying-fields.test.ts": 28,
+  "tests/tm11-identifying-fields.test.ts": 31,
   "tests/technical-alert-email.test.ts": 31,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings
   "tests/team-selection-queue.test.ts": 12,

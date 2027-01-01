@@ -330,6 +330,11 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/documents/:documentId/claim",
   "POST /v1/bo/documents/:documentId/release",
   "POST /v1/bo/documents/:documentId/decision",
+  // SAI 05: the quotas of the connectors (admin), the social block of a record, the resync and the classification of a signal
+  "GET /v1/bo/social/health",
+  "GET /v1/bo/accounts/:id/social",
+  "POST /v1/bo/social/connections/:id/sync",
+  "POST /v1/bo/social/anomalies/:id/review",
   "GET /v1/bo/event-alerts",
   "POST /v1/bo/event-alerts/:id/close",
   // RUD-05: the active logo of a brand account, behind the backoffice session

@@ -29,6 +29,7 @@ import { registerDataExportRoutes } from "./domains/privacy/member/routes.ts";
 import { registerCreatorProfileRoutes } from "./domains/profiles/creator/routes.ts";
 import { registerVerificationRoutes } from "./domains/verification/routes.ts";
 import { registerBrandVerificationRoutes } from "./domains/verification/brand-routes.ts";
+import { registerBackofficeSocialRoutes } from "./domains/backoffice/social-routes.ts";
 import { registerVerificationBadgesRoutes } from "./domains/backoffice/verification-badges-routes.ts";
 import { registerVerificationOpeningRoutes } from "./domains/backoffice/verification-opening-routes.ts";
 import { registerAgentConversationRoutes } from "./domains/backoffice/conversations-routes.ts";
@@ -818,6 +819,9 @@ export function buildServer(
   // The badges of a member account and the request of their withdrawal, which opens a 2V an
   // administrator confirms (docs/mvp/08 RG73 to RG76; jalon L2F commit 13).
   registerVerificationBadgesRoutes(app, { database });
+  // The social block of a creator record, the quotas of the connectors, the resync an agent asks for and the
+  // classification of a signal of T6, each through a logged door of 0466 (jalon SAI, line 05).
+  registerBackofficeSocialRoutes(app, { database });
   registerVerificationOpeningRoutes(app, { database });
 
   // The agent's conversations: list, frame, activity, the logged read of one channel, sending (L4G 05).

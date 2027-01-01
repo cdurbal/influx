@@ -242,6 +242,9 @@ export const EVENT_ALERT_SUBJECT_TYPES = [
   "report",
   "party_block",
   "chain_check",
+  // AL66 to AL72 (0466): a social audit event, or an anomaly signal by its numeric id
+  "audit_event",
+  "anomaly_signal",
 ] as const;
 export const eventAlertSubjectTypeSchema = z.enum(EVENT_ALERT_SUBJECT_TYPES);
 
@@ -266,6 +269,8 @@ export const eventAlertRowSchema = z.strictObject({
   introductionReference: z.string().nullable(),
   /** The space of the message: AL9 its channel, AL75 `common`; null otherwise (AL11, AL36). */
   messageChannel: messageChannelSchema.nullable(),
+  /** AL66 to AL72: the creator account the social alert concerns (its record opens from it); null otherwise. */
+  creatorAccountId: z.uuid().nullable(),
 });
 export type EventAlertRow = z.infer<typeof eventAlertRowSchema>;
 
