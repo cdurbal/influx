@@ -44,7 +44,7 @@ const HELP_CLASSES = "text-xs text-text-secondary";
 const ITEM_CLASSES =
   "flex flex-col gap-2 border-t-(length:--border-width-thin) border-border-default py-3 first:border-t-0";
 
-function ReviewPanel({
+export function ReviewPanel({
   signal,
   onCancel,
   onDone,
@@ -54,6 +54,7 @@ function ReviewPanel({
   onDone: (reasonLabel: string) => void;
 }) {
   const titleId = useId();
+  const effectId = useId();
   const root = useRef<HTMLDivElement>(null);
   const action = useAction();
   const [picked, setPicked] = useState<string | null>(null);
@@ -115,15 +116,23 @@ function ReviewPanel({
               setFormError(null);
             }}
           />
-          {chosen === null ? null : (
-            <p className="text-sm text-text-primary" data-review-effect>
-              {chosen.effect}
-            </p>
-          )}
+          {/* always rendered, so the reader announces the effect when it appears (SAIU-2) */}
+          <div
+            role="status"
+            id={effectId}
+            className="text-sm text-text-primary"
+          >
+            {chosen === null ? null : <p data-review-effect>{chosen.effect}</p>}
+          </div>
           <p className={HELP_CLASSES}>{t.review.irreversible}</p>
           <ActionFeedback action={action} />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" busy={action.busy} busyLabel={t.review.busy}>
+            <Button
+              type="submit"
+              busy={action.busy}
+              busyLabel={t.review.busy}
+              aria-describedby={effectId}
+            >
               {t.review.confirm}
             </Button>
             <Button type="button" variant="text" onClick={onCancel}>

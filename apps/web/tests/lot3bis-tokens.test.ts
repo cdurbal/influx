@@ -357,6 +357,8 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
     "calc(var(--size-button-lg) + var(--spacing-3) + var(--spacing-bo-safe-bottom))",
   ],
   [THEME, "--size-bo-phone-field", "5lh"],
+  // SAI (SAIU-1): the anchor margin under the head band of 768 to 1023 px.
+  [THEME, "--size-bo-band-h", "calc(var(--spacing-bo-row-h) * 3)"],
   [ROOT, "--container-bo-form", "52rem"],
   [ROOT, "--container-bo-page", "60rem"],
   // The shell of RUC-04 (D88, D91): aliases of feedback roles (archives/jalons/ruc/modele-archi.md §7).

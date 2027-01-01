@@ -13,8 +13,9 @@ import { SCORE_EXPLANATION_CODES } from "@influx/contracts/scoring";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AccountSocialBlock } from "../src/components/AccountSocialBlock";
+import { ReviewPanel } from "../src/components/AccountSocialSignals";
 import {
   canResync,
   causeWords,
@@ -34,6 +35,10 @@ import {
 } from "../src/components/account-social-view";
 import { formatDate, formatDateTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: () => {}, push: () => {}, refresh: () => {} }),
+}));
 
 const t = messages.accountSocial;
 
@@ -480,5 +485,22 @@ describe("SAI-fix-1 the arrival from an alert link (SAIU-1)", () => {
       "utf8",
     );
     expect(tokens).toMatch(/--size-bo-band-h:/);
+  });
+  it("announces the effect of the chosen reason: a permanent empty status region, its id on the confirmation", () => {
+    const html = renderToStaticMarkup(
+      createElement(ReviewPanel, {
+        signal: { id: "sig-1", label: "Hausse d'abonnés inhabituelle" },
+        onCancel: () => undefined,
+        onDone: () => undefined,
+      } as never),
+    );
+    const region = html.match(/<div role="status" id="([^"]+)"[^>]*><\/div>/);
+    expect(region).not.toBeNull();
+    expect(html).not.toContain("data-review-effect");
+    const confirm = html
+      .match(/<button[^>]*>.*?<\/button>/g)
+      ?.find((button) => button.includes("Confirmer le classement"))
+      ?.match(/aria-describedby="([^"]+)"/);
+    expect(confirm?.[1]).toBe(region?.[1]);
   });
 });
