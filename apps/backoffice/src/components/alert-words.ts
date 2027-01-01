@@ -4,7 +4,10 @@
 import type { Alert } from "@influx/contracts/backoffice-actions";
 import { messages } from "@/messages/fr";
 import { accountHref } from "./campaign-record-view";
-import { SOCIAL_RECORD_ANCHOR } from "./contact-detections-view";
+import {
+  SOCIAL_RECORD_ANCHOR,
+  SOCIAL_SIGNALS_ANCHOR,
+} from "./contact-detections-view";
 import { INTRODUCTION_LIST } from "./introduction-queue-view";
 import { RANKING_VIEW, READING_LOG_HREF, VIEW_KEY } from "./reading-log-view";
 import { SEARCH_SETTINGS_HREF } from "./search-settings-view";
@@ -71,7 +74,11 @@ export function alertLink(
       return alert.accountId === undefined
         ? null
         : {
-            href: `${accountHref(alert.accountId)}${SOCIAL_RECORD_ANCHOR}`,
+            href: `${accountHref(alert.accountId)}${
+              alert.code === "AL69"
+                ? SOCIAL_SIGNALS_ANCHOR
+                : SOCIAL_RECORD_ANCHOR
+            }`,
             label:
               alert.code === "AL69"
                 ? messages.alert.openSignal

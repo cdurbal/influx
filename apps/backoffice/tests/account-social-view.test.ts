@@ -11,7 +11,10 @@ import {
 } from "@influx/contracts/backoffice-social";
 import { SCORE_EXPLANATION_CODES } from "@influx/contracts/scoring";
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AccountSocialBlock } from "../src/components/AccountSocialBlock";
 import {
   canResync,
   causeWords,
@@ -27,6 +30,7 @@ import {
   reviewRefusal,
   scoresOf,
   signalsOf,
+  socialArrivalOf,
 } from "../src/components/account-social-view";
 import { formatDate, formatDateTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
@@ -425,5 +429,56 @@ describe("SAI-T5 « Resynchroniser »", () => {
       "Resynchronisation indisponible : déjà demandée ou quota du réseau réservé.",
     );
     expect(resyncRefusal("forbidden", undefined)).toBeNull();
+  });
+});
+
+describe("SAI-fix-1 the arrival from an alert link (SAIU-1)", () => {
+  it("brings #social to the block and #social-signaux to the signals, or to the block when they are not drawn", () => {
+    expect(socialArrivalOf("#social", "ok", true)).toBe("block");
+    expect(socialArrivalOf("#social", "ok", false)).toBe("block");
+    expect(socialArrivalOf("#social", "error", false)).toBe("block");
+    expect(socialArrivalOf("#social-signaux", "ok", true)).toBe("signals");
+    expect(socialArrivalOf("#social-signaux", "ok", false)).toBe("block");
+    expect(socialArrivalOf("#social-signaux", "error", false)).toBe("block");
+  });
+
+  it("waits while the block is read, and ignores any other hash", () => {
+    expect(socialArrivalOf("#social", "loading", false)).toBeNull();
+    expect(socialArrivalOf("#social-signaux", "loading", false)).toBeNull();
+    expect(socialArrivalOf("", "ok", true)).toBeNull();
+    expect(socialArrivalOf("#networks", "ok", true)).toBeNull();
+    expect(socialArrivalOf("#social-autre", "ok", true)).toBeNull();
+  });
+
+  it("draws the anchor of the block, with the scroll margin of the head band, even while it is read", () => {
+    const html = renderToStaticMarkup(
+      createElement(AccountSocialBlock, {
+        social: { kind: "loading" },
+        declared: [],
+        holdsCreator: false,
+        readOnly: false,
+        onReload: () => undefined,
+      }),
+    );
+    expect(html).toMatch(/<section[^>]* id="social"/);
+    expect(html).toContain("max-lg:scroll-mt-(--size-bo-band-h)");
+    expect(html).toMatch(/<h2[^>]*tabindex="-1"/);
+  });
+
+  it("draws the anchor of the signals on their container, its heading focusable by script, under the same token", () => {
+    const source = readFileSync(
+      new URL("../src/components/AccountSocialSignals.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("id={SOCIAL_SIGNALS_ANCHOR.slice(1)}");
+    expect(source).toContain("ANCHOR_TARGET_CLASSES");
+    expect(source).toContain(
+      "tabIndex={headingRef === undefined ? undefined : -1}",
+    );
+    const tokens = readFileSync(
+      new URL("../src/styles/tokens-backoffice.css", import.meta.url),
+      "utf8",
+    );
+    expect(tokens).toMatch(/--size-bo-band-h:/);
   });
 });

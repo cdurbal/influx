@@ -191,9 +191,10 @@ describe("SAI-T6 AL66 to AL72 at the home and in the event alerts", () => {
       });
       expect(alertLink({ code }, "agent")).toBeNull();
     }
-    expect(
-      alertLink({ code: "AL69", accountId: ACCOUNT }, "agent")?.label,
-    ).toBe(messages.alert.openSignal);
+    expect(alertLink({ code: "AL69", accountId: ACCOUNT }, "agent")).toEqual({
+      href: `/inscrits/${ACCOUNT}#social-signaux`,
+      label: messages.alert.openSignal,
+    });
     expect(
       alertRecordLink({ alertCode: "AL68", creatorAccountId: ACCOUNT }),
     ).toEqual({
@@ -216,7 +217,7 @@ describe("SAI-T6 AL66 to AL72 at the home and in the event alerts", () => {
         creatorAccountId: ACCOUNT,
       }),
     ).toEqual({
-      href: `/inscrits/${ACCOUNT}#social`,
+      href: `/inscrits/${ACCOUNT}#social-signaux`,
       label: messages.alert.openSignal,
     });
     expect(

@@ -17,6 +17,10 @@ import {
   type SocialRecordSnapshot,
 } from "@influx/contracts/backoffice-social";
 import { messages } from "@/messages/fr";
+import {
+  SOCIAL_RECORD_ANCHOR,
+  SOCIAL_SIGNALS_ANCHOR,
+} from "./contact-detections-view";
 import { networkWords } from "./verification-queue-view";
 import { formatDateTime, formatDay, formatDate } from "./view-model";
 
@@ -446,4 +450,28 @@ export function resyncRefusal(
 /** The title of the block is said in one place. */
 export function networkName(connection: SocialRecordConnection): string {
   return networkWords(connection.networkCode);
+}
+
+// Arrival from an alert -----------------------------------------------------------------------------------------
+
+/** Where an arrival by an alert link puts the reader: the block (its `h2`) or the signals (their `h3`). */
+export type SocialArrival = "block" | "signals";
+
+/**
+ * The arrival of a link of an alert (SAIU-1): `#social` brings the reader to the block, `#social-signaux` to the
+ * signals, or to the block when they are not drawn (no signal, a block in error). Nothing while the block is read
+ * (the anchor does not exist yet), nor for another hash.
+ */
+export function socialArrivalOf(
+  hash: string,
+  state: "loading" | "ok" | "error",
+  signalsRendered: boolean,
+): SocialArrival | null {
+  if (state === "loading") {
+    return null;
+  }
+  if (hash === SOCIAL_SIGNALS_ANCHOR) {
+    return signalsRendered ? "signals" : "block";
+  }
+  return hash === SOCIAL_RECORD_ANCHOR ? "block" : null;
 }

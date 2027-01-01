@@ -27,12 +27,18 @@ import {
   resyncDoneWords,
   resyncRefusal,
   scoresOf,
+  socialArrivalOf,
   type FigureSideView,
   type ScoreView,
 } from "./account-social-view";
 import { SocialSignals } from "./AccountSocialSignals";
 import { requestSocialSync } from "./backoffice-api";
+import {
+  SOCIAL_RECORD_ANCHOR,
+  SOCIAL_SIGNALS_ANCHOR,
+} from "./contact-detections-view";
 import { ErrorNotice } from "./ErrorNotice";
+import { ANCHOR_TARGET_CLASSES } from "./shell-classes";
 import { Button } from "./ui/Button";
 import { DenseTable } from "./ui/DenseTable";
 import { Disclosure } from "./ui/Disclosure";
@@ -281,8 +287,41 @@ export function AccountSocialBlock({
   onReload: () => void;
 }) {
   const data = social.kind === "ok" ? social.data : null;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const signalsRef = useRef<HTMLHeadingElement>(null);
+  const arrived = useRef(false);
+  const signalsRendered =
+    data !== null && (data.connections.length > 0 || data.signals.length > 0);
+
+  // An alert link lands here (SAIU-1): once, when the block leaves `loading` (its anchors then exist).
+  useEffect(() => {
+    if (arrived.current) {
+      return;
+    }
+    const arrival = socialArrivalOf(
+      window.location.hash,
+      social.kind,
+      signalsRendered,
+    );
+    if (arrival === null) {
+      return;
+    }
+    arrived.current = true;
+    const target =
+      arrival === "signals"
+        ? document.getElementById(SOCIAL_SIGNALS_ANCHOR.slice(1))
+        : document.getElementById(SOCIAL_RECORD_ANCHOR.slice(1));
+    target?.scrollIntoView({ block: "start" });
+    (arrival === "signals" ? signalsRef : titleRef).current?.focus({
+      preventScroll: true,
+    });
+  }, [social.kind, signalsRendered]);
+
   return (
     <Section
+      id={SOCIAL_RECORD_ANCHOR.slice(1)}
+      titleRef={titleRef}
+      className={ANCHOR_TARGET_CLASSES}
       title={
         <>
           {t.title}
@@ -385,6 +424,7 @@ export function AccountSocialBlock({
               holdsCreator={holdsCreator}
               readOnly={readOnly}
               onReviewed={onReload}
+              headingRef={signalsRef}
             />
           )}
         </IdentifiedView>

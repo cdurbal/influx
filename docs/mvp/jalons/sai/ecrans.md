@@ -24,7 +24,7 @@ Quota « 812 sur 1 000 (81 %) » + « Normal » / « Attention : 80 % atteint »
 | AL67 | « Synchronisations <réseau> : n % en échec sur 60 min. » · « … interrompues après 5 échecs. » | santé |
 | AL72 | « Une connexion sociale n’a pas été synchronisée depuis plus de 25 jours. » | santé |
 | AL68 | « Écart entre chiffres déclarés et API officielle. » | fiche `#social` |
-| AL69 | « Signal statistique à examiner sur un compte. » | fiche, « Examiner le signal » |
+| AL69 | « Signal statistique à examiner sur un compte. » | fiche `#social-signaux`, « Examiner le signal » |
 | AL70 | « Compte indisponible chez le réseau : introuvable ou suspendu. » | fiche `#social` |
 | AL71 | « Compte de réseau déjà rattaché à un autre créateur : bloqué. » | fiche `#social` |
 

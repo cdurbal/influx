@@ -8,7 +8,14 @@
 // into the note; the three others retire nothing, and the words say it before the gesture. A signal is classified once:
 // a second attempt is refused in words. Words and rules: account-social-view.ts.
 import type { SocialRecordSignal } from "@influx/contracts/backoffice-social";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { messages } from "@/messages/fr";
 import { ActionFeedback } from "./ActionFeedback";
 import {
@@ -20,8 +27,11 @@ import {
   type SignalView,
 } from "./account-social-view";
 import { reviewSocialAnomaly } from "./backoffice-api";
+import { SOCIAL_SIGNALS_ANCHOR } from "./contact-detections-view";
+import { ANCHOR_TARGET_CLASSES } from "./shell-classes";
 import { useMe } from "./Shell";
 import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
 import { ChoiceGroup } from "./ui/ChoiceGroup";
 import { InnerPanel } from "./ui/InnerPanel";
 import { Notice } from "./ui/Notice";
@@ -131,6 +141,7 @@ export function SocialSignals({
   holdsCreator,
   readOnly,
   onReviewed,
+  headingRef,
 }: {
   signals: readonly SocialRecordSignal[];
   /** The caller is the commercial who holds the creator (the entries of the record). */
@@ -139,6 +150,8 @@ export function SocialSignals({
   readOnly: boolean;
   /** The classification was recorded: the record reads the block again (a list refreshed). */
   onReviewed: () => void;
+  /** The heading takes the focus of an arrival by `#social-signaux` (SAIU-1). */
+  headingRef?: RefObject<HTMLHeadingElement | null>;
 }) {
   const me = useMe();
   const views = signalsOf(signals);
@@ -162,8 +175,16 @@ export function SocialSignals({
   }
 
   return (
-    <div className="flex flex-col gap-2" data-social-signals="">
-      <h3 className="font-display text-xs font-bold uppercase tracking-overline text-text-tertiary">
+    <div
+      id={SOCIAL_SIGNALS_ANCHOR.slice(1)}
+      className={cn("flex flex-col gap-2", ANCHOR_TARGET_CLASSES)}
+      data-social-signals=""
+    >
+      <h3
+        ref={headingRef}
+        tabIndex={headingRef === undefined ? undefined : -1}
+        className="font-display text-xs font-bold uppercase tracking-overline text-text-tertiary"
+      >
         {t.signals.title}
       </h3>
       <p className={HELP_CLASSES}>{t.signals.lead}</p>

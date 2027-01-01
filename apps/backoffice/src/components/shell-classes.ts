@@ -293,3 +293,11 @@ export function mainClasses(workSurface: boolean): string {
 }
 
 export const MAIN_CLASSES = mainClasses(false);
+
+/**
+ * The target of an anchor of a record (`#social`, `#social-signaux`): below lg the band is sticky from md and covers the
+ * top of the window, so the target stops under it (SAIU-1); from lg the zone starts under the band, and in a window too
+ * small the band is static: no margin.
+ */
+export const ANCHOR_TARGET_CLASSES =
+  "max-lg:scroll-mt-(--size-bo-band-h) bo-small:scroll-mt-0";

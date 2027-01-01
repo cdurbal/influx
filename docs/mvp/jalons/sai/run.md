@@ -11,7 +11,7 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Scores exacts + provenance par résultat via read_accounts_scores journalisée; absence écrite; tri/facettes intacts; EC-SAE-5 soldé |
 | 09 | 09.md | commit | sonnet | high | testeur | fait | SAI-T4 19 cases: aal2/member 401, register per read/action, journal failure serves nothing, AL66-AL72 raised then ended/closed |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | UX: SAIU-1 et SAIU-2 validés par le fondateur, corrigés par fix |
-| F1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | SAIU-1 : id social et social-signaux ; arrivée par l'ancre une fois le bloc lu (défilement, focus du titre) ; AL69 vers #social-signaux |
+| F1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | id social/social-signaux, band scroll margin token, socialArrivalOf once on loading->ok, AL69 to #social-signaux |
 | F2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | SAIU-2 : effet du motif dans un role=status permanent, relié à « Confirmer le classement » par aria-describedby |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | I-4 : 03 au moins |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | 15 §F et 17b amendés ; suite SAJ |

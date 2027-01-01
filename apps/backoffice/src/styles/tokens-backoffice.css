@@ -27,6 +27,12 @@
    * that offset (U-J2).
    */
   --size-bo-zone-h: 100cqb;
+  /*
+   * The head band under lg, where it is sticky (md to lg) and covers the top of the window: the scroll margin of an anchor
+   * target (`#social`, `#social-signaux`). Its height varies (the environment bar wraps, banners come and go), so it is
+   * written at its maximum: the row of bar 1 and two rows of banners, derived from the row token.
+   */
+  --size-bo-band-h: calc(var(--spacing-bo-row-h) * 3);
   --spacing-bo-panel-top: var(--spacing-6);
   --size-bo-panel-max-h: calc(
     var(--size-bo-zone-h) - 2 * var(--spacing-bo-panel-top)

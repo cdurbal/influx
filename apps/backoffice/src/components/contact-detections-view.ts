@@ -299,6 +299,7 @@ export function alertDecisionLink(
       return socialRecordLink(
         row.creatorAccountId ?? null,
         messages.alert.openSignal,
+        SOCIAL_SIGNALS_ANCHOR,
       );
     default:
       return null;
@@ -308,13 +309,17 @@ export function alertDecisionLink(
 /** The social block of a creator's record (`#social`), the screen that answers AL68 to AL71 (SAI-07); null without its account. */
 export const SOCIAL_RECORD_ANCHOR = "#social";
 
+/** The signals of T6 in that block (`#social-signaux`), the screen that answers AL69 (SAIU-1). */
+export const SOCIAL_SIGNALS_ANCHOR = "#social-signaux";
+
 function socialRecordLink(
   accountId: string | null,
   label: string,
+  anchor: string = SOCIAL_RECORD_ANCHOR,
 ): { href: string; label: string } | null {
   return accountId === null
     ? null
-    : { href: `${accountHref(accountId)}${SOCIAL_RECORD_ANCHOR}`, label };
+    : { href: `${accountHref(accountId)}${anchor}`, label };
 }
 
 /** AL68 to AL71: where to look at the creator's connections, by the identifier of the account alone (RG70). */
