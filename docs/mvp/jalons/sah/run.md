@@ -12,10 +12,10 @@
 | 09 | 09.md | commit | sonnet | high | testeur | fait | runSocialScoreTurn + scoredChannelSeed; SAH-E1: Trust partial, Performance computed (Shorts nano), long insufficient (EC-SAH-09-1) |
 | 10 | 10.md | commit | sonnet | high | testeur | fait | Matrice d'etats des vues +6 (T4 a T7); SAH-E2 axe FR/EN, 2 cas, vraies routes, 10.1 s |
 | 11 | 11.md | commit | sonnet | high | testeur | fait | SAH-E3: 2 parcours synchro->calcul->lecture createur et marque, aucun chiffre brut/format/point/conseil cote marque, carte sans score |
-| U | ux.md | ux | sonnet | high | expert-ux | arrêt | UX: 4 constats jalon SAHU-1 à 4 (confiance/fiabilité, période visible, conseils, global doublé) à passer en fix |
-| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | à valider | SAHU-1 : confidence.* FR « Fiabilité élevée/moyenne/faible », EN « High/Medium/Low reliability » ; points.title « Détail du score de confiance » |
-| F2 | fix-2.md | fix | sonnet | high | dev-react-node | à valider | SAHU-2 : période en ligne permanente sous la note (scores.period, period texte ou null) ; tip = phrase de fiabilité seule ; +1 SAH-T4 |
-| F3 | fix-3.md | fix | sonnet | high | dev-react-node | à valider | SAHU-3 : conseils juste après Trust/Performance ; lien « Voir mes scores » vers #scores en tête de « Mes réseaux » si au moins un réseau |
-| F4 | fix-4.md | fix | sonnet | medium | dev-react-node | à valider | SAHU-4 : aucun libellé de ScoreGauge pour kind global, le h3 de la carte le nomme ; +1 SAH-T4 |
+| U | ux.md | ux | sonnet | high | expert-ux | fait | UX rendue, 4 constats jalon passés en fix F1-F4 |
+| F1 | fix-1.md | fix | sonnet | medium | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
+| F2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
+| F3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
+| F4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | Validé par le fondateur (réponse à la question d'arrêt UX) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
