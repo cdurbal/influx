@@ -6,7 +6,7 @@
 | 03 | 03.md | commit | opus | high | expert-database | fait | AL66-AL72 seeded; social backoffice reads only through journaled aal2 social_definer doors, SA1-JOURNAL; no BYPASSRLS, zero advertiser or creator right |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | AL66/67/72 pures, seuils en table, digest D108 ; AL68-71 ouvertes par le worker sans e-mail ; social off sain |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | 0466 doors only, journaled; health admin-only, agent refusal journaled; strict schemas, no token/id/handle/URL; one score mapping; closed 404/409/429 |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | Bloc social de la fiche, Resynchroniser et Classer l'anomalie (motifs fermés) |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Bloc social de la fiche : OAuth, synchros, chiffres datés/sourcés, score null jamais 0, resync et classement T6 (motifs fermés, une fois) |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | Panneau quotas /sante-technique admin seul ; libellés AL66-AL72 à l'accueil |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | Scores exacts et provenance en recherche identifiée ; tri intact (D11) ; solde EC-SAE-5 |
 | 09 | 09.md | commit | sonnet | high | testeur | à faire | backoffice-social.test.ts : aal2, journal, agent/admin, levée et clôture AL66-AL72 |

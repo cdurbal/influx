@@ -6,7 +6,8 @@
 // record is served, and only then, the reads without a journal line, in parallel: the open entries of the account,
 // its badges, the targets of « Lancer la vérification » (an account not deleted; RUK-02: the button of the head is
 // drawn when one is served) and, for a brand, its campaigns and its active logo. A refused record reads nothing else.
-// Each of these is read again after its own gesture only. No JSX here.
+// Each of these is read again after its own gesture only. A creator's social block (SAI-06) is the one of them with a
+// journal line of its own (`social.account_social_read`): once per opening, again after its own gestures. No JSX here.
 import type {
   AccountBrandLogoResponse,
   AccountCampaignsResponse,
@@ -14,6 +15,7 @@ import type {
   HistoryEvent,
 } from "@influx/contracts/backoffice-accounts";
 import type { AccountEntriesResponse } from "@influx/contracts/backoffice-queues";
+import type { AccountSocialResponse } from "@influx/contracts/backoffice-social";
 import type {
   AccountBadgesResponse,
   AccountOpeningsResponse,
@@ -28,6 +30,7 @@ import {
   readAccountBrandLogo,
   readAccountEntries,
   readAccountOpenings,
+  readAccountSocial,
   searchAccountCampaigns,
 } from "./backoffice-api";
 import { bytesOf } from "./use-review-logo";
@@ -59,6 +62,12 @@ export type AccountRecord = {
   /** The targets of a verification launched by an agent (06 RG51); null on a deleted account. */
   openings: Part<AccountOpeningsResponse> | null;
   reloadOpenings: () => void;
+  /**
+   * The social block of a creator (SAI-06): its read is a journal line of its own (`social.account_social_read`), so
+   * it is read once per opening and again after its own gestures only; null for a brand and for a deleted account.
+   */
+  social: Part<AccountSocialResponse> | null;
+  reloadSocial: () => void;
   /** The active logo of a brand, as a `blob:` address revoked when the record leaves; null without one. */
   logo: RecordLogo;
 };
@@ -107,6 +116,7 @@ export function useAccountRecord(id: string): AccountRecord {
   const [badgesRound, setBadgesRound] = useState(0);
   const [campaignsRound, setCampaignsRound] = useState(0);
   const [openingsRound, setOpeningsRound] = useState(0);
+  const [socialRound, setSocialRound] = useState(0);
   /** A deleted account offers no verification to launch: its targets are not read. */
   const [openable, setOpenable] = useState(false);
   /** The role of the record once served: the reads beside it start then, once per opening. */
@@ -167,6 +177,9 @@ export function useAccountRecord(id: string): AccountRecord {
     openingsRound,
     signOut,
   );
+  const readSocial = useCallback(() => readAccountSocial(id), [id]);
+  const socialOpen = opened === "creator" && openable;
+  const social = usePart(socialOpen ? readSocial : null, socialRound, signOut);
 
   useEffect(() => {
     if (!brand) {
@@ -233,6 +246,8 @@ export function useAccountRecord(id: string): AccountRecord {
       () => setOpeningsRound((count) => count + 1),
       [],
     ),
+    social: socialOpen ? social : null,
+    reloadSocial: useCallback(() => setSocialRound((count) => count + 1), []),
     logo,
   };
 }

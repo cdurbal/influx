@@ -50,6 +50,7 @@ import { anonymousProfileHref } from "./account-anonymous-view";
 import { AccountDirectExchange } from "./AccountDirectExchange";
 import { AccountRareGestures } from "./AccountRareGestures";
 import { AccountPropertiesGroup, AccountSyncGroup } from "./AccountSide";
+import { AccountSocialBlock } from "./AccountSocialBlock";
 import { AccountTodo } from "./AccountTodo";
 import Link from "next/link";
 import { ErrorNotice } from "./ErrorNotice";
@@ -381,6 +382,15 @@ export function AccountScreen({ id }: { id: string }) {
                       creator={detail.creator}
                       now={now}
                     />
+                    {read.social === null ? null : (
+                      <AccountSocialBlock
+                        social={read.social}
+                        declared={detail.creator.networks}
+                        holdsCreator={callerIsOwner}
+                        readOnly={readOnly}
+                        onReload={read.reloadSocial}
+                      />
+                    )}
                     <CreatorPortfolioSection
                       accountId={account.id}
                       creator={detail.creator}

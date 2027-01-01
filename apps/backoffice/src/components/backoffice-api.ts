@@ -367,6 +367,15 @@ import {
   type DocumentLabel,
 } from "@influx/contracts/message-document";
 import {
+  accountSocialResponseSchema,
+  reviewAnomalyResponseSchema,
+  socialSyncResponseSchema,
+  type AccountSocialResponse,
+  type AnomalyReviewReasonCode,
+  type ReviewAnomalyResponse,
+  type SocialSyncResponse,
+} from "@influx/contracts/backoffice-social";
+import {
   callRelay,
   uploadRelay,
   type RelayResult,
@@ -2537,5 +2546,45 @@ export function decideDocument(
     `${DOCUMENTS}/${idSegment(id)}/decision`,
     decideDocumentResponseSchema,
     body,
+  );
+}
+
+// --- Social block of a creator record (SAI-05, SAI-06; jalons/sai/modele.md §3 to §5) ----------------------------
+
+/** The connections, jobs, snapshots, scores and signals of a creator: one logged read per call (SA1-JOURNAL). */
+export function readAccountSocial(
+  accountId: string,
+): Promise<RelayResult<AccountSocialResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/accounts/${idSegment(accountId)}/social`,
+    accountSocialResponseSchema,
+  );
+}
+
+/** « Resynchroniser »: a job queued on the creator's own queue, never a call to the network (modele §4). */
+export function requestSocialSync(
+  connectionId: string,
+): Promise<RelayResult<SocialSyncResponse>> {
+  return callRelay(
+    "POST",
+    `/v1/bo/social/connections/${idSegment(connectionId)}/sync`,
+    socialSyncResponseSchema,
+  );
+}
+
+/** « Classer le signal » (T6): a closed reason, once; the id of a signal is digits (a bigint of the base). */
+export function reviewSocialAnomaly(
+  signalId: string,
+  reasonCode: AnomalyReviewReasonCode,
+): Promise<RelayResult<ReviewAnomalyResponse>> {
+  if (!/^[1-9][0-9]{0,17}$/.test(signalId)) {
+    throw new Error("signal identifier outside the bigint shape");
+  }
+  return callRelay(
+    "POST",
+    `/v1/bo/social/anomalies/${signalId}/review`,
+    reviewAnomalyResponseSchema,
+    { reasonCode },
   );
 }

@@ -1291,6 +1291,236 @@ export const messages = {
     visualApproved: "Validé",
   },
   /**
+   * SAI-06 (jalons/sai/ecrans.md §1): « Réseaux sociaux connectés » of the record of a creator, in the identified view.
+   * Exact figures with their date and their source, a score without a value written « Non vérifié » or « Pas encore
+   * calculable », never 0 (D120); « signal statistique », « repère » (D34): nothing here accuses. The labels of the
+   * codes of the scores are those of apps/web `creator-search.json` (`scores.code`), held equal by
+   * tests/account-social-view.test.ts. No amount, no rate (D48, D78).
+   */
+  accountSocial: {
+    title: "Réseaux sociaux connectés",
+    identifiedLabel: "Vue identifiée",
+    hat: "Vue identifiée · chiffres exacts, date et source",
+    note: "Chaque lecture de ce bloc est enregistrée à votre nom. Aucun écart n’est calculé : les deux chiffres sont côte à côte.",
+    tableLabel: "Connexions sociales du créateur",
+    loading: "Lecture des connexions sociales",
+    failed: "Ce bloc n’a pas pu être chargé.",
+    retry: "Réessayer",
+    none: "Aucune connexion.",
+    columns: {
+      network: "Réseau",
+      state: "État",
+      sync: "Dernière synchro",
+      figures: "Déclaré / API officielle",
+      trust: "Confiance",
+      performance: "Performance",
+    },
+    state: {
+      never: "Jamais connecté",
+      connected: "Connecté",
+      partial: "Droits partiels",
+      revoked: (date: string) => `Révoqué le ${date}`,
+      disconnected: (date: string) => `Déconnecté le ${date}`,
+      reauth: "Reconnexion attendue",
+      unavailable: "Compte indisponible chez le réseau",
+      suspended: "Suspendu par INFLUXX",
+      failing: (count: number, cause: string) =>
+        `Échec (${count} de suite) : ${cause}`,
+      running: "Synchro en cours",
+    },
+    sync: {
+      never: "jamais",
+      recent: (count: number) =>
+        count === 1
+          ? "Dernière synchronisation"
+          : `${count} dernières synchronisations`,
+      job: (kind: string, status: string, date: string) =>
+        `${kind} · ${status} · ${date}`,
+      jobCause: (cause: string) => `cause : ${cause}`,
+      jobKinds: {
+        initial_sync: "Première synchro",
+        periodic_sync: "Synchro périodique",
+        on_demand_sync: "Synchro demandée",
+        token_refresh: "Renouvellement de l’accès",
+        revocation_cleanup: "Nettoyage après révocation",
+      } as Readonly<Record<string, string>>,
+      jobStatuses: {
+        pending: "en attente",
+        processing: "en cours",
+        succeeded: "terminée",
+        partial: "partielle",
+        failed: "en échec",
+        cancelled: "annulée",
+      } as Readonly<Record<string, string>>,
+    },
+    /** The closed words of the codes a connector writes; another code is shown as it is, a word without a person. */
+    causes: {
+      token_expired: "accès expiré",
+      token_revoked: "accès retiré par le créateur",
+      token_decryption_failed: "accès illisible",
+      missing_refresh_token: "accès sans renouvellement possible",
+      refresh_unsupported: "renouvellement non pris en charge",
+      invalid_grant: "autorisation refusée par le réseau",
+      reauth_required: "reconnexion demandée par le réseau",
+      oauth_provider_error: "erreur du réseau à la connexion",
+      provider_unavailable: "réseau indisponible",
+      provider_error: "erreur du réseau",
+      provider_failed: "erreur du réseau",
+      provider_disabled: "réseau désactivé",
+      service_unavailable: "service du réseau indisponible",
+      upstream_unavailable: "service du réseau indisponible",
+      external_unavailable: "compte indisponible chez le réseau",
+      account_not_found: "compte introuvable chez le réseau",
+      account_suspended: "compte suspendu chez le réseau",
+      quota_exceeded: "quota du réseau atteint",
+      rate_limited: "limite de débit du réseau",
+      rate_limit_exceeded: "limite de débit du réseau",
+      unexpected_worker_error: "erreur technique interne",
+      connection_inactive: "connexion inactive",
+    } as Readonly<Record<string, string>>,
+    causeOther: (code: string) => `code « ${code} »`,
+    figures: {
+      declared: "Déclaré",
+      observed: "Constaté",
+      official: "API officielle",
+      officialAnalytics: "API officielle (statistiques)",
+      none: "non renseigné",
+      noSnapshot: "Aucun relevé officiel pour le moment.",
+      on: (source: string, date: string) => `${source} · ${date}`,
+      followers: (value: string) => `${value} abonnés`,
+      posts: (value: string) => `${value} publ. sur 30 j`,
+      comments: (value: string) => `${value} comm. moy.`,
+      gap: "Écart à vérifier",
+    },
+    scores: {
+      value: (value: number) => `${value} sur 100`,
+      confidence: {
+        high: "Fiabilité élevée",
+        medium: "Fiabilité moyenne",
+        low: "Fiabilité faible",
+      } as Readonly<Record<string, string>>,
+      status: {
+        unverified: "Non vérifié",
+        insufficient_data: "Pas encore calculable",
+        partial: "Partiel",
+        stale: "À actualiser",
+      } as Readonly<Record<string, string>>,
+      period: (start: string, end: string) => `du ${start} au ${end}`,
+      explain: "Ce qui explique cette note",
+      explainTrust: "Confiance",
+      explainPerformance: "Performance",
+      codes: {
+        "trust.ownership.official": "Propriété établie par l’API officielle",
+        "trust.ownership.reauth_pending":
+          "Reconnexion à l’API officielle attendue",
+        "trust.ownership.manual_badge":
+          "Propriété constatée sur pièce par INFLUXX",
+        "trust.ownership.interrupted":
+          "Connexion à l’API officielle interrompue",
+        "trust.ownership.not_verified": "Propriété non établie",
+        "trust.data.api_full": "API officielle : statistiques et audience",
+        "trust.data.api_partial": "API officielle : statistiques sans audience",
+        "trust.data.agent_observed": "Statistiques constatées sur pièce",
+        "trust.data.declared_only": "Statistiques uniquement déclarées",
+        "trust.freshness.current": "Données à jour",
+        "trust.freshness.to_refresh": "Données à actualiser",
+        "trust.freshness.outdated": "Données anciennes",
+        "trust.consistency.matches":
+          "Chiffres déclarés cohérents avec le compte",
+        "trust.consistency.gap": "Écart entre chiffres déclarés et compte",
+        "trust.history.stable": "Historique stable",
+        "trust.history.building": "Historique encore court",
+        "trust.integrity.steady": "Statistiques stables",
+        "trust.integrity.history_building":
+          "Historique en cours de constitution",
+        "trust.integrity.variation_under_review":
+          "Variation inhabituelle détectée, en cours de vérification",
+        "perf.visibility.strong_vs_peers": "Visibilité supérieure à ses pairs",
+        "perf.visibility.in_line_with_peers": "Visibilité proche de ses pairs",
+        "perf.visibility.below_peers": "Visibilité inférieure à ses pairs",
+        "perf.engagement.strong_vs_peers": "Engagement supérieur à ses pairs",
+        "perf.engagement.in_line_with_peers": "Engagement proche de ses pairs",
+        "perf.engagement.below_peers": "Engagement inférieur à ses pairs",
+        "perf.regularity.consistent": "Rythme de publication régulier",
+        "perf.regularity.variable": "Rythme de publication variable",
+        "perf.regularity.irregular": "Rythme de publication irrégulier",
+        "perf.progression.growing": "Progression en hausse",
+        "perf.progression.stable": "Progression stable",
+        "perf.progression.declining": "Progression en baisse",
+        "perf.progression.not_yet_available":
+          "Progression pas encore disponible",
+        "perf.reference.extended_period":
+          "Période de référence étendue (publications trop rares)",
+        "perf.data.insufficient_history": "Historique trop court pour comparer",
+        "perf.data.more_publications_needed":
+          "Plus de publications nécessaires pour comparer",
+        "perf.global.weighted": "Moyenne pondérée des scores par réseau",
+        "perf.global.contrasted":
+          "Performance contrastée selon les réseaux : consultez le détail par plateforme",
+        "perf.global.consistent": "Performance homogène d’un réseau à l’autre",
+      } as Readonly<Record<string, string>>,
+    },
+    signals: {
+      title: "Signaux à examiner",
+      lead: "Signaux statistiques : ils n’accusent personne et ne retirent rien tant qu’un commercial ne les a pas classés.",
+      none: "Aucun signal statistique.",
+      listLabel: "Signaux statistiques du créateur",
+      codes: {
+        ANOM_SUB_SPIKE: "Hausse d’abonnés inhabituelle",
+        ANOM_SUB_DROP: "Baisse inhabituelle",
+        ANOM_ENG_OUTLIER: "Engagement hors fourchette du groupe",
+        ANOM_IDENTITY_DRIFT: "Identifiant ou rattachement à confirmer",
+      } as Readonly<Record<string, string>>,
+      window: (network: string, start: string, end: string) =>
+        `${network} · du ${start} au ${end}`,
+      open: "À examiner",
+      actioned: (date: string) => `Traité · ${date}`,
+      benign: (date: string) => `Sans suite · ${date}`,
+      classify: "Classer le signal",
+      classifyName: (code: string) => `Classer le signal : ${code}`,
+      ownerOnly: "Réservé au commercial responsable",
+    },
+    review: {
+      title: (code: string) => `Classer le signal : ${code}`,
+      legend: "Motif du classement",
+      irreversible:
+        "Le classement est irréversible et n’a pas de commentaire : il est enregistré à votre nom, une seule fois.",
+      confirm: "Confirmer le classement",
+      busy: "Classement en cours",
+      cancel: "Annuler",
+      pick: "Choisissez un motif.",
+      reasons: {
+        traitee: "Traité",
+        faux_positif: "Faux positif",
+        sans_suite: "Sans suite",
+        doublon: "Doublon",
+      } as Readonly<Record<string, string>>,
+      effects: {
+        traitee: "Traité : les points de déduction entrent dans la note.",
+        faux_positif: "Faux positif : aucun point retiré.",
+        sans_suite: "Sans suite : aucun point retiré.",
+        doublon: "Doublon : aucun point retiré.",
+      } as Readonly<Record<string, string>>,
+      done: (reason: string) => `Signal classé : ${reason}.`,
+      alreadyReviewed: "Déjà classé : rechargez la fiche.",
+    },
+    resync: {
+      action: "Resynchroniser",
+      actionName: (network: string) => `Resynchroniser ${network}`,
+      confirm: (network: string) =>
+        `Demander une resynchronisation de ${network} ? Elle passe par la file de synchronisation, jamais en direct.`,
+      confirmYes: "Confirmer la resynchronisation",
+      busy: "Demande en cours",
+      cancel: "Annuler",
+      done: (date: string) =>
+        `Resynchronisation demandée, prochaine possible le ${date}.`,
+      wait: (seconds: number) => `Réessayez dans ${seconds} s.`,
+      waitUnknown: "Réessayez dans quelques instants.",
+      unavailable:
+        "Resynchronisation indisponible : déjà demandée ou quota du réseau réservé.",
+    },
+  },
+  /**
    * RUK-03b (E06-Q05, EC-RUK-03-1; jalons/ruk/modele-archi.md §3, modele-ux.md §2): the anonymous profile of a creator,
    * opened from its record in a tab of its own. The head of the page is the backoffice's; the words of the profile
    * are those a brand reads in apps/web (`creatorProfile` and `brandProfile`), held equal to them by
