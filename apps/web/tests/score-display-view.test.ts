@@ -215,11 +215,17 @@ describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
   });
 
   it("names the label of each kind", () => {
-    for (const kind of ["trust", "performance", "global", "format"] as const) {
+    for (const kind of ["trust", "performance", "format"] as const) {
       expect(
         scoreTextsOf(served("computed", 1), kind, translate, day).kind,
       ).toBe(`scores.kind.${kind}`);
     }
+  });
+
+  it("gives the overall score no label, its card title names it", () => {
+    expect(
+      scoreTextsOf(served("computed", 1), "global", translate, day).kind,
+    ).toBeNull();
   });
 });
 

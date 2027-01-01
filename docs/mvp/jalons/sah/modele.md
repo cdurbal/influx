@@ -2,7 +2,7 @@
 Sources : `05` §2.3, §3.5, RG-SC04/05 · `scoring.ts` · D34, D101, D117, D120, D122 · `sah/donnees.md` · `saf/modele.md` §6. Aucun calcul, seuil ni mot exclu (`saf/modele.md` §6, `D34`) côté front. Textes : `sah/textes.md`.
 
 ## 1. Composants (`components/member/ui/`, `ScoreGauge.tsx`, `ScoreExplanation.tsx`, `score-display-view.ts` pur)
-- **`ScoreGauge`** reçoit un score servi (`trust`, `performance`, `composite`, format) et un `kind` ; il n'en déduit rien. Trois lignes : libellé du `kind` ; note ; pastille de statut. Aucun tri, arrondi ni seuil.
+- **`ScoreGauge`** reçoit un score servi (`trust`, `performance`, `composite`, format) et un `kind` ; il n'en déduit rien. Trois lignes : libellé du `kind` (sauf `global`, nommé par le `h3` de sa carte) ; note ; pastille de statut. Aucun tri, arrondi ni seuil.
 - **Note** : `value` entier, `tabular-nums`, `text-text-primary`, « /100 » en `text-text-secondary` ; un lecteur d'écran lit `scores.value` (« 82 sur 100 »). `value === null` : ni nombre, ni jauge, ni 0 (D120).
 - **Jauge** : `svg` `aria-hidden`, piste `bg-surface-active` de 8 px (`h-2`, `rounded-pill`), bande `fill-data-2` (calculé, partiel) ou `fill-data-3` (à actualiser), même technique que `RangeBar` (attributs SVG, aucun `style`, CSP). Toute l'information est dans le texte.
 - **Pastille** : `StatusBadge variant="text"`, mot + icône (`icons.ts`) ; jamais le vert de marque ni une couleur seule (§2).

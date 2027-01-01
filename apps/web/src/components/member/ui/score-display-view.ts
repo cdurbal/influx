@@ -124,7 +124,8 @@ export type ScoreTranslate = (
 
 /** The words of a gauge, already translated: the component draws them and derives nothing. */
 export type ScoreGaugeTexts = {
-  kind: string;
+  /** The label of the kind; `null` for the overall score, named by the title of its card. */
+  kind: string | null;
   status: string;
   /** « 82 sur 100 », read by a screen reader in place of the drawn figure; `null` without a value. */
   value: string | null;
@@ -145,7 +146,7 @@ export function scoreTextsOf(
 ): ScoreGaugeTexts {
   const view = scoreDisplayViewOf(score);
   return {
-    kind: translate(`scores.kind.${kind}`),
+    kind: kind === "global" ? null : translate(`scores.kind.${kind}`),
     status: translate(`scores.status.${view.status}`),
     value:
       view.value === null

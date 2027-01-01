@@ -73,7 +73,9 @@ export function ScoreGauge({
       data-status={view.status}
       className={cn(SCORE_GAUGE_CLASSES, className)}
     >
-      <p className={SCORE_KIND_CLASSES}>{texts.kind}</p>
+      {texts.kind === null ? null : (
+        <p className={SCORE_KIND_CLASSES}>{texts.kind}</p>
+      )}
       {view.value === null ? null : (
         <>
           <p className={SCORE_NOTE_CLASSES}>

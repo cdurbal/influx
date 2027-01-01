@@ -78,7 +78,7 @@ test("E14.1-T01, E14.1-CA01, E14.1-CA02, E14.1-CA03, E14.1-CA05, E14.1-CA07, RUI
   await seedLines(accountId, true);
   await reload(page);
   await expect(main.getByText(copy.hub.lead)).toBeVisible();
-  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+  await expect(main.locator("h2:not(#scores)")).toHaveText([
     `${COPY.fr.brand.reference.network.instagram} camille_cuisine`,
     `${COPY.fr.brand.reference.network.tiktok} ${copy.hub.section.noHandle}`,
   ]);
