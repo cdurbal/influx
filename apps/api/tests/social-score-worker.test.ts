@@ -3,6 +3,7 @@
 // in-memory store; the documents have the shape `read_scoring_inputs` and `read_benchmarks` return
 // (Postgres instants with an offset and microseconds, bigint identifiers as numbers). The figures of
 // the account are profile P1 of the SAF corpus (05 §4): Trust 100, Performance 87 on 9 contents.
+import { SCORING_WEIGHTS } from "@influx/domain/scoring";
 import { describe, expect, it } from "vitest";
 import {
   cohortSamplesOf,
@@ -1008,5 +1009,117 @@ describe("SAG-T6: the weekly benchmark refresh (05 §3.3)", () => {
     expect(isoWeekOf(Date.parse("2027-01-04T00:00:00Z"))).toBe("2027-W01");
     expect(isoWeekOf(Date.parse("2027-01-10T23:59:59Z"))).toBe("2027-W01");
     expect(isoWeekOf(Date.parse("2027-01-11T00:00:00Z"))).toBe("2027-W02");
+  });
+});
+
+describe("SAG-T6: the AL69 request of the turn, a review and never a sanction (02 §4.5, D34)", () => {
+  const T6 = SCORING_WEIGHTS.trust.t6;
+  const DRIFT = SCORING_WEIGHTS.anomalies.identityDrift.deduction;
+  const DROP = SCORING_WEIGHTS.anomalies.subDrop.deduction;
+  // a fall of more than 30 % of the followers in the month: the signal of the lowest deduction
+  const fall = [
+    [-120, 11000],
+    [-90, 12200],
+    [-60, 14300],
+    [-30, 20000],
+    [-2, 13000],
+  ].map(([offset, followers]) => ({
+    collectedAt: pg(offset ?? 0),
+    provenance: "official_api_data",
+    followers,
+  }));
+
+  async function signalsOf(
+    document: Doc,
+    passes = 1,
+  ): Promise<ScorePayload["signals"][]> {
+    const { store, calls } = fakeStore({
+      turns: Array.from({ length: passes }, () => [job(LINE)]),
+      inputs: { [LINE]: document },
+      benchmarks: { youtube: benchmarksOf("youtube") },
+    });
+    const worker = workerWith(store);
+    for (let pass = 0; pass < passes; pass += 1) await worker.turn();
+    return calls.persisted.map((entry) => entry.payload.signals);
+  }
+
+  it("a deduction at the threshold of weights.ts asks for a review: the request rides on the signal, the threshold is read from the weights", async () => {
+    expect(DRIFT).toBeGreaterThanOrEqual(T6.reviewFlagMinPoints);
+    const [signals] = await signalsOf(
+      documentP1({
+        identityAlerts: [{ detectedAt: pg(-10), resolvedAt: null }],
+      }),
+    );
+    expect(signals).toHaveLength(1);
+    expect(signals?.[0]).toMatchObject({
+      code: "ANOM_IDENTITY_DRIFT",
+      deduction: DRIFT,
+      requiresReview: true,
+    });
+  });
+
+  it("a deduction under the threshold is recorded without a review request, so no AL69 follows", async () => {
+    expect(DROP).toBeLessThan(T6.reviewFlagMinPoints);
+    const [signals] = await signalsOf(documentP1({ snapshots: fall }));
+    expect(signals).toHaveLength(1);
+    expect(signals?.[0]).toMatchObject({
+      code: "ANOM_SUB_DROP",
+      deduction: DROP,
+      requiresReview: false,
+    });
+  });
+
+  it("a signal reviewed as benign asks for nothing, and none is sent when no signal stands", async () => {
+    const [benign] = await signalsOf(
+      documentP1({
+        identityAlerts: [{ detectedAt: pg(-10), resolvedAt: null }],
+        signals: { benignKeys: [DRIFT_KEY], actionedKeys: [] },
+      }),
+    );
+    expect(benign?.every((signal) => !signal.requiresReview)).toBe(true);
+    const [none] = await signalsOf(documentP1());
+    expect(none).toEqual([]);
+  });
+
+  it("a recomputation names the same signal under the same key, the base keeping one fact per key", async () => {
+    const [first, second] = await signalsOf(
+      documentP1({
+        identityAlerts: [{ detectedAt: pg(-10), resolvedAt: null }],
+      }),
+      2,
+    );
+    expect(second).toEqual(first);
+    expect(first?.map((signal) => signal.key)).toEqual([DRIFT_KEY]);
+  });
+
+  it("the request changes no status, no visibility and no search flag: the payload carries scores and signals only, the served Trust stays whole", async () => {
+    const { store, calls } = fakeStore({
+      turns: [[job(LINE)]],
+      inputs: {
+        [LINE]: documentP1({
+          identityAlerts: [{ detectedAt: pg(-10), resolvedAt: null }],
+        }),
+      },
+      benchmarks: { youtube: benchmarksOf("youtube") },
+    });
+    await workerWith(store).turn();
+    const payload = calls.persisted[0]?.payload;
+    expect(Object.keys(payload ?? {}).sort()).toEqual([
+      "composite",
+      "signals",
+      "snapshots",
+    ]);
+    expect(snapshotOf(payload as ScorePayload, "trust").value).toBe(100);
+    for (const signal of payload?.signals ?? []) {
+      expect(Object.keys(signal).sort()).toEqual([
+        "code",
+        "deduction",
+        "key",
+        "requiresReview",
+        "windowEnd",
+        "windowStart",
+      ]);
+    }
+    expect(calls.failed).toEqual([]);
   });
 });
