@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/sai-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -507,7 +504,7 @@
 | 1518 | 21 | Hors périmètre | RG10–RG100 |
 | 1539 | 29 | Questions ouvertes | RG19–RG111 |
 | 1568 | 162 | Additif du document 16 (2026-09-19) | RG9–RG131 |
-| 1730 | 48 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
+| 1730 | 55 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
 
 ## 16-backoffice-emails-brevo.md (~54k tokens)
 
@@ -599,27 +596,27 @@
 | 230 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
 | 274 | 116 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
 | 390 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 650 | 1394 | 3. Écrans clés en détail | RG2–RG165 |
+| 650 | 1398 | 3. Écrans clés en détail | RG2–RG165 |
 | 652 | 129 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
 | 781 | 140 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
 | 921 | 109 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
 | 1030 | 160 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG163 |
 | 1190 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1276 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1336 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1399 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1460 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1549 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1628 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1672 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1720 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1826 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 2000 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 2044 | 216 | 4. Composants transverses | RG4–RG129 |
-| 2260 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2306 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2418 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
-| 2500 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
+| 1276 | 62 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1338 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1401 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1462 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1551 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1630 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1674 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1722 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1828 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 2002 | 46 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 2048 | 216 | 4. Composants transverses | RG4–RG129 |
+| 2264 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2310 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2422 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG147 |
+| 2504 | 63 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~70k tokens)
 
@@ -690,7 +687,7 @@
 | 988 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1105 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
-## 21-plan-de-developpement.md (~38k tokens)
+## 21-plan-de-developpement.md (~39k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|

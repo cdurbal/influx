@@ -1024,6 +1024,7 @@ test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, E21.7-T01, E21.7-CA01, E21.7-CA0
       m.health.worker.title,
       m.health.errors.title,
       m.health.alerts.title,
+      m.health.social.title,
       m.health.traffic.title,
       m.health.processes.title,
     ]);

@@ -99,7 +99,10 @@ test("E06.2-T01 T02 T05 E06.2-CA01 E06.2-CA02 E06.2-CA03 E06.2-CA04 E06.2-CA05 E
   expect(await markOf(networksTitle)).toBe(await markOf(heading));
 
   // Block 2: exact figures (never a band), the date of the measure and the source, one row per line, in C62
-  const identified = page.getByRole("group", { name: C.identifiedLabel });
+  // SAI-06: the social block carries its own identified frame: the networks and audience one is the first
+  const identified = page
+    .getByRole("group", { name: C.identifiedLabel })
+    .first();
   await expect(identified).toContainText(C.networksHat);
   const table = identified.getByRole("region", {
     name: C.tableLabel,

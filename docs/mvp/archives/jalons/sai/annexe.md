@@ -16,14 +16,14 @@
 - **Base :** lignes 03 et 09 : **toute la suite base** (migration, `GRANT`) ; 04, 05, 08 : `test:db` du domaine ; nouveaux fichiers placés dans `apps/api/db-tests/shards.ts`, éclats ≤ 8 min (`L3E-DB`).
 
 ## Critère de fin
-- [ ] `sai/modele.md`, `sai/ecrans.md` commités (01, 02) ; sept commits aux titres exacts — preuve : SHA.
-- [ ] `pnpm check:fast` vert à chaque commit de code ; `test:db` selon l'annexe ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdicts `J run`.
-- [ ] `SAI-T1` à `SAI-T7` à leur plancher — preuve : noms de cas, `check-case-floors`.
-- [ ] Un agent classe une anomalie `T6` et déclenche une resynchro, toutes deux journalisées — preuve : `SAI-T1`, `SAI-T4`.
-- [ ] Un admin voit quotas et erreurs YouTube sur `/sante-technique`, un agent y est refusé — preuve : `SAI-T4`, `SAI-T6`.
-- [ ] `AL66`–`AL72` évaluées, levées et closes — preuve : `SAI-T2` à `SAI-T4`.
-- [ ] `SA1-JOURNAL` et `SAGS-5` soldés (ou dérogation écrite en `21` §8) ; `EC-SAE-5` (libellé `official_api` au backoffice) soldé — preuve : SHA, ligne `21` §8.
-- [ ] Revue soldée (0 bloquant, 0 jalon ouvert) ; `15` §F et `17b` §3.6, §3.15 amendés.
+- [x] `sai/modele.md`, `sai/ecrans.md` commités (01, 02) ; sept commits aux titres exacts — preuve : SHA. — preuve : `4b55ea7d` (01), `8bec2d3a` (02), `47e53782`, `2babc84a`, `593496bb`, `e5b3e41c`, `10395896`, `209a65e5`, `2913b24a` (03 à 09)
+- [x] `pnpm check:fast` vert à chaque commit de code ; `test:db` selon l'annexe ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdicts `J run`. — preuve : `check:fast` de chaque ligne, `test:db` complet après `47e53782` et `596b17f8`, `pnpm check` et `pnpm test:e2e` de clôture verts
+- [x] `SAI-T1` à `SAI-T7` à leur plancher — preuve : noms de cas, `check-case-floors`. — preuve : `SAI-T1` 13, `SAI-T2` +7 (tm3, plancher 44), `SAI-T3` `social-alerts.test.ts`, `SAI-T4` 21, `SAI-T5` 21 (`account-social-view`), `SAI-T6` 13, `SAI-T7` +4, `check-case-floors` vert
+- [x] Un agent classe une anomalie `T6` et déclenche une resynchro, toutes deux journalisées — preuve : `SAI-T1`, `SAI-T4`. — preuve : `SAI-T1` (classement unique, resynchro agent bornée, `596b17f8`), `SAI-T4.10` à `SAI-T4.20`
+- [x] Un admin voit quotas et erreurs YouTube sur `/sante-technique`, un agent y est refusé — preuve : `SAI-T4`, `SAI-T6`. — preuve : `SAI-T4` (santé `admin` seul, refus d'un agent journalisé), `SAI-T6` (13 cas)
+- [x] `AL66`–`AL72` évaluées, levées et closes — preuve : `SAI-T2` à `SAI-T4`. — preuve : `SAI-T2` (7 cas tm3), `SAI-T3`, `SAI-T4.15` à `SAI-T4.19`, `SAI-T4.21` (`b626b168`)
+- [x] `SA1-JOURNAL` et `SAGS-5` soldés (ou dérogation écrite en `21` §8) ; `EC-SAE-5` (libellé `official_api` au backoffice) soldé — preuve : SHA, ligne `21` §8. — preuve : `47e53782` (`0466`, portes journalisées), `209a65e5` (`official_api` au backoffice), retrait de `SA1-JOURNAL` et `SAGS-5` de `21` §8
+- [x] Revue soldée (0 bloquant, 0 jalon ouvert) ; `15` §F et `17b` §3.6, §3.15 amendés. — preuve : `eeec43fb` (0 bloquant), `fix-1` à `fix-4`, reliquat `SAI-AVANT-PROD` en `21` §8 ; `15` RG165 (`AL66`–`AL72`), `17b` §3.6 et §3.15 amendés
 
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAI-0`** : le plan prévoyait 6 commits sur `gemini-social-apis` (Option A). SAI suit SAH : `main`, base locale ; 9 lignes de commit (2 arbitrages ; `SAI-02` scindé en 04 worker et 05 routes, taille D77).

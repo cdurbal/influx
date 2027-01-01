@@ -1331,6 +1331,8 @@ Même gabarit, **contenu et vocabulaire propres** (`15` RG42). Les différences 
 « Voir le profil anonyme » ouvre un aperçu au backoffice. Retrait de badge et « Lancer la vérification » s'ouvrent en
 panneau sous le tableau des Badges. Le bloc « Demander le retrait » et ses règles restent.
 
+*Amendé par `SAI` (2027-01-01)* : bloc « Réseaux sociaux connectés » après « Réseaux et audience » : état OAuth, synchros, chiffres déclarés et API officielle datés, scores exacts (`null` jamais lu comme 0), signaux `T6` à classer (motif fermé, une fois) et « Resynchroniser », tout par des portes journalisées en `aal2` (`0466`).
+
 ---
 
 ### 3.7 Vérification d'un profil et attribution du badge
@@ -2013,6 +2015,8 @@ sensibles) ; leurs libellés sont fixés dès maintenant parce que le commit 10 
 détail, tâches, erreurs filtrées et détaillées, trafic, processus et base) ; quatre cibles de sonde, durée comprise.
 Chapeau : « Lecture seule, administrateurs seulement. Une erreur est nettoyée avant d'être enregistrée : ni adresse, ni
 code, ni jeton ; son détail peut porter l'identifiant d'un compte, jamais son nom. »
+
+*Amendé par `SAI` (2027-01-01)* : section « Connecteurs sociaux et quotas » (quota, synchros sur 60 min, dernier code d'erreur et connexions à rafraîchir par fournisseur), lecture propre, `admin` seul ; un `agent` est refusé et la tentative journalisée ; alertes `AL66` à `AL72` (`15` RG165).
 
 #### 3.14.e Alerte « nouveau navigateur » — remplace « pays ou opérateur inhabituel » (B-7, J8)
 

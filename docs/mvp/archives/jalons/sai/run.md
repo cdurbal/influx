@@ -16,4 +16,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 2 jalon |
 | F3 | fix-3.md | fix | opus | high | expert-database | fait | request_agent_sync: 10/min per calling agent from operational_settings, caller-and-code register read, rate_limited writes nothing; reads volatile |
 | F4 | fix-4.md | fix | sonnet | high | testeur | fait | SAI-T4.21: badges, score_snapshots, signal statuses identical under AL66-AL72 raised and two worker evaluations; floor 21 |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | 15 §F et 17b amendés ; suite SAJ |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | 0 bloquant ; 15 AL66-AL72, 17b amendes ; e2e 2 specs realignees sur le bloc social ; archive |
