@@ -75,7 +75,7 @@ const NO_SERVER = HEADINGS_FROM !== undefined || VISUAL === "mockup";
 
 // SAET-1: the files of the "social" project (below), and only them.
 const SOCIAL_JOURNEYS =
-  /(?:^|\/)social-(?:double|screens|consent-journey)\.spec\.ts$/;
+  /(?:^|\/)social-(?:double|screens|scores-screens|scores-journey|consent-journey)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "e2e",

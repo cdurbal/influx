@@ -328,15 +328,48 @@ export function scoredChannelSeed(channelId: string): SeedSocialChannelInput {
   };
 }
 
-/** The main YouTube line of a creator (a row of `profiles.creator_social_accounts`); resolves with its identifier. */
-export async function seedYoutubeLine(accountId: string): Promise<string> {
+/**
+ * A YouTube line of a creator (a row of `profiles.creator_social_accounts`), the main one unless `primary` is false
+ * (a creator who holds another main line already, SAH-10); `listed` lists it for the brands, as a published profile
+ * does (`creator_public_networks.listed_at`). Resolves with its identifier.
+ */
+export async function seedYoutubeLine(
+  accountId: string,
+  options: { primary?: boolean; listed?: boolean } = {},
+): Promise<string> {
   const sql = connectAsMigrationRole({ max: 1 });
   try {
     const rows = await sql<{ id: string }[]>`
       insert into profiles.creator_social_accounts (account_id, network_code, is_primary, handle)
-      values (${accountId}, 'youtube', true, 'e2e_channel')
+      values (${accountId}, 'youtube', ${options.primary ?? true}, 'e2e_channel')
       returning id::text as id`;
-    return rows[0]!.id;
+    const id = rows[0]!.id;
+    if (options.listed === true) {
+      await sql`
+        update profiles.creator_public_networks set listed_at = now()
+         where social_account_id = ${id} and account_id = ${accountId}`;
+    }
+    return id;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * Queues the score of a line again (`recompute`, the reason the weekly refresh uses), as the score worker finds it: a
+ * journey that changes what a score reads after a turn (the audience band) asks for the next turn to compute it anew.
+ */
+export async function requeueScoreJob(
+  accountId: string,
+  lineId: string,
+): Promise<void> {
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      insert into social.score_jobs (social_account_id, account_id, network_code, reasons)
+      values (${lineId}, ${accountId}, 'youtube', array['recompute'])
+      on conflict (social_account_id) do update
+         set reasons = array['recompute'], available_at = now(), updated_at = now()`;
   } finally {
     await sql.end({ timeout: 1 });
   }

@@ -1665,4 +1665,59 @@ describe("SAH-T6: « Scores INFLUXX » on the profile a brand opens (modele §4;
     expect(alone?.networks).toHaveLength(1);
     expect(alone?.composite).toBeNull();
   });
+
+  it("D120, D122: two networks in different states keep each status, a null stays null and the overall score still follows them", () => {
+    const view = profileScoresViewOf(
+      served(
+        [
+          {
+            network: "instagram",
+            trust: trust({ status: "partial", value: 48, confidence: "low" }),
+            performance: performance({ status: "stale", value: 52 }),
+          },
+          {
+            network: "youtube",
+            trust: trust({
+              status: "unverified",
+              value: null,
+              confidence: "none",
+              codes: [
+                "trust.ownership.not_verified",
+                "trust.data.declared_only",
+              ],
+            }),
+            performance: performance({
+              status: "insufficient_data",
+              value: null,
+              confidence: "none",
+              codes: [
+                "perf.data.insufficient_history",
+                "perf.data.more_publications_needed",
+              ],
+            }),
+          },
+        ],
+        composite(true),
+      ),
+      ["youtube", "instagram"],
+      name,
+    );
+    expect(
+      view?.networks.map((network) => [
+        network.network,
+        network.trust.score.status,
+        network.trust.score.value,
+        network.performance.score.status,
+        network.performance.score.value,
+      ]),
+    ).toEqual([
+      ["youtube", "unverified", null, "insufficient_data", null],
+      ["instagram", "partial", 48, "stale", 52],
+    ]);
+    // no format, point or advice in the brand's view, whatever the states (RG-SC04)
+    expect(JSON.stringify(view)).not.toMatch(/formats|trustPoints|advice/);
+    expect(view?.composite?.disparityKey).toBe(
+      "scores.code.perf.global.contrasted",
+    );
+  });
 });

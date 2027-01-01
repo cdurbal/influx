@@ -1294,6 +1294,45 @@ describe("SAH-T7: the scores in the preview, before and after (SAFS-2, D117)", (
     ).toBeNull();
   });
 
+  it("keeps the state of each served score in both tabs, a null never a zero, and the networks contrasted (D120, D122)", () => {
+    const mixed = layerAScoreSchema.parse({
+      networks: [
+        {
+          network: "instagram",
+          trust: { ...score("trust", 48), status: "partial" },
+          performance: { ...score("performance", 52), status: "stale" },
+        },
+        {
+          network: "tiktok",
+          trust: { ...score("trust", null), confidence: "none" },
+          performance: {
+            ...score("performance", null),
+            status: "insufficient_data",
+            confidence: "none",
+          },
+        },
+      ],
+      composite: null,
+    });
+    for (const tab of ["before", "after"] as const) {
+      const body = previewBodyOf(withScores(mixed), tab, EN_BODY);
+      expect(
+        body.scores?.networks.map((network) => [
+          network.network,
+          network.trust.score.status,
+          network.trust.score.value,
+          network.performance.score.status,
+          network.performance.score.value,
+        ]),
+      ).toEqual([
+        ["instagram", "partial", 48, "stale", 52],
+        ["tiktok", "unverified", null, "insufficient_data", null],
+      ]);
+      // one network left without a composite: the overall score is not invented (D122)
+      expect(body.scores?.composite).toBeNull();
+    }
+  });
+
   it("writes the same-scores sentence in both languages, without any word the juriste forbids (D34)", () => {
     for (const [labels, file] of [
       [FR_BODY, frCreatorProfile],

@@ -2,7 +2,7 @@
 // order, a format keeps neither a confidence nor a period, a dimension without a value stays `null` (« Non calculé »),
 // the points carry the contract's maximum, the advice is cut at three and holds no counter, and the overall score
 // comes after the networks and says its disparity by one notice. Pure module, no browser; nothing here is computed.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SCORE_ADVICE_CODES,
   TRUST_COMPONENT_MAXIMA,
@@ -10,6 +10,7 @@ import {
   type CreatorScoreView,
 } from "@influx/contracts/scoring";
 import { creatorScoresViewOf } from "@/components/social/creator-scores-view";
+import { readSocialScores } from "@/components/social/social-scores-api";
 
 const PERIOD = {
   periodStart: "2026-05-01",
@@ -243,5 +244,149 @@ describe("SAH-T5: the creator's scores as served", () => {
       served([network("youtube"), network("tiktok")]),
     );
     expect(view.composite).toBeNull();
+  });
+});
+
+describe("SAH-T5: networks with contrasted states, side by side", () => {
+  const DRY = { d1: null, d2: null, d3: null, d4: null };
+  it("keeps the status of each score and of each format of a network, a missing value never turned into a zero (D120)", () => {
+    const view = creatorScoresViewOf(
+      served(
+        [
+          network("youtube", {
+            trust: {
+              ...network("youtube").trust,
+              status: "partial",
+              value: 48,
+              confidence: "low",
+            },
+            performance: {
+              ...network("youtube").performance,
+              status: "stale",
+              value: 52,
+            },
+          }),
+          network("instagram", {
+            trust: {
+              ...network("instagram").trust,
+              status: "unverified",
+              value: null,
+              confidence: "none",
+              codes: [
+                "trust.ownership.not_verified",
+                "trust.data.declared_only",
+              ],
+            },
+            performance: {
+              ...network("instagram").performance,
+              status: "insufficient_data",
+              value: null,
+              confidence: "none",
+              codes: [
+                "perf.data.insufficient_history",
+                "perf.data.more_publications_needed",
+              ],
+            },
+            formats: [
+              {
+                format: "image",
+                status: "insufficient_data",
+                value: null,
+                dimensions: DRY,
+              },
+            ],
+          }),
+        ],
+        composite(true),
+      ),
+    );
+    expect(view.isEmpty).toBe(false);
+    const [first, second] = view.networks;
+    expect([first?.trust.score.status, first?.trust.score.value]).toEqual([
+      "partial",
+      48,
+    ]);
+    expect([
+      first?.performance.score.status,
+      first?.performance.score.value,
+    ]).toEqual(["stale", 52]);
+    expect([second?.trust.score.status, second?.trust.score.value]).toEqual([
+      "unverified",
+      null,
+    ]);
+    expect([
+      second?.performance.score.status,
+      second?.performance.score.value,
+    ]).toEqual(["insufficient_data", null]);
+    expect(second?.formats.map((row) => row.score.value)).toEqual([null]);
+    expect(second?.formats[0]?.dimensions.map((row) => row.value)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // the networks stay in the served order and the overall score comes after them (D122)
+    expect(view.networks.map((entry) => entry.network)).toEqual([
+      "youtube",
+      "instagram",
+    ]);
+    expect(view.composite?.disparityKey).not.toBeNull();
+  });
+});
+
+// The states the read of the page can end in, at the one place the hook reads them from: the call through the relay,
+// with a stubbed `fetch` and the real client. The hook maps `ok` to the scores, `unauthenticated` to the sign-out (the
+// member context, no message) and anything else to « Réessayer », keeping what was already shown; the unit
+// environment has no DOM (the browser cases are SAH-E2).
+describe("SAH-T5: the read of the scores, its error and its lost session", () => {
+  const stub = (status: number, payload: unknown): string[] => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        urls.push(url);
+        return Promise.resolve(
+          new Response(JSON.stringify(payload), {
+            status,
+            headers: { "content-type": "application/json" },
+          }),
+        );
+      }),
+    );
+    return urls;
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the scores served through the relay, with the schema of the contract, and nothing else", async () => {
+    const urls = stub(200, {
+      networks: [network("youtube")],
+      composite: null,
+    });
+    const result = await readSocialScores();
+    expect(urls).toEqual(["/api/v1/me/social/scores"]);
+    expect(result.kind).toBe("ok");
+    if (result.kind === "ok") {
+      expect(creatorScoresViewOf(result.data).networks).toHaveLength(1);
+    }
+  });
+
+  it("tells a server error, a network failure and an answer of another shape as a failure, and a lost session as its own", async () => {
+    stub(500, { error: { code: "internal_error" } });
+    expect(await readSocialScores()).toMatchObject({ kind: "failed" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    expect(await readSocialScores()).toEqual({ kind: "failed" });
+    // a network that holds a raw figure the contract does not know is refused, never drawn
+    stub(200, {
+      networks: [{ ...network("youtube"), followers: 12_400 }],
+      composite: null,
+    });
+    expect(await readSocialScores()).toEqual({ kind: "failed" });
+    stub(401, { error: { code: "unauthenticated" } });
+    expect(await readSocialScores()).toEqual({ kind: "unauthenticated" });
   });
 });

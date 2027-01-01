@@ -192,6 +192,64 @@ describe("SAH-T4: confidence and period are joined to the note (D117)", () => {
   });
 });
 
+describe("SAH-T4: the matrix of the five statuses and the four confidences", () => {
+  const CONFIDENCES = ["none", "low", "medium", "high"] as const;
+  const VALUELESS: readonly ScoreStatus[] = ["insufficient_data", "unverified"];
+
+  it("draws a number, a band and a tip only for a score with a value, and the tip only from a confidence that is not none", () => {
+    for (const status of SCORE_STATUSES) {
+      for (const confidence of CONFIDENCES) {
+        // the payload holds 0 for a score with no value: it is never drawn (D120)
+        const value = VALUELESS.includes(status) ? 0 : 55;
+        const view = scoreDisplayViewOf(served(status, value, confidence));
+        const texts = scoreTextsOf(
+          served(status, value, confidence),
+          "trust",
+          translate,
+          day,
+        );
+        const label = `${status}/${confidence}`;
+        if (VALUELESS.includes(status)) {
+          expect(view.value, label).toBeNull();
+          expect(view.band, label).toBeNull();
+          expect(texts.value, label).toBeNull();
+          expect(texts.confidence, label).toBeNull();
+          expect(texts.tip, label).toEqual([]);
+          expect(texts.statusNote, label).toBe(`scores.statusNote.${status}`);
+        } else {
+          expect(view.value, label).toBe(55);
+          expect(view.band, label).not.toBeNull();
+          expect(texts.statusNote, label).toBeNull();
+          expect(texts.tip, label).toHaveLength(confidence === "none" ? 0 : 2);
+        }
+      }
+    }
+  });
+
+  it("writes a word of its own for each status and a band of its own for a score to refresh, none shared with a calculated one", () => {
+    const words = SCORE_STATUSES.map(
+      (status) =>
+        scoreTextsOf(
+          served(status, VALUELESS.includes(status) ? null : 40),
+          "performance",
+          translate,
+          day,
+        ).status,
+    );
+    expect(new Set(words).size).toBe(SCORE_STATUSES.length);
+    expect(scoreDisplayViewOf(served("stale", 40)).band).toBe("to_refresh");
+    expect(scoreDisplayViewOf(served("partial", 40)).band).toBe("calculated");
+    expect(scoreDisplayViewOf(served("computed", 40)).band).toBe("calculated");
+    // two neutral statuses are told apart by their word and their sentence, not by the tone alone
+    const [hourglass, dashed] = VALUELESS.map((status) =>
+      scoreDisplayViewOf(served(status, null, "none")),
+    );
+    expect(hourglass?.tone).toBe(dashed?.tone);
+    expect(hourglass?.icon).not.toBe(dashed?.icon);
+    expect(hourglass?.statusNoteKey).not.toBe(dashed?.statusNoteKey);
+  });
+});
+
 describe("SAH-T4: the codes keep the order the API served", () => {
   it("keeps the served order, whatever it is", () => {
     const served = [
