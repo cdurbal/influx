@@ -1,7 +1,7 @@
 # Exécution du jalon SAI
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | arbitrage | opus | xhigh | architecte | à faire | Familles AL66-AL72 (RG64), portes journalisées (SA1-JOURNAL), motifs T6 sans amender SAFS-2 |
+| 01 | 01.md | arbitrage | opus | xhigh | architecte | fait | AL66/67/72 etat D60, AL68-71 evenement ; T6 traitee=actioned, benign sinon, other refuse ; SELECT directs social.* revoques, portes journalisees |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | à faire | ecrans.md : fiche, santé, accueil, recherche identifiée ; null jamais 0 (D120), vocabulaire D34 |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | 0466 I-4 : définitions AL66-AL72, portes aal2 journalisées, review_anomaly_signal ; toute la suite base |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | Seuils en table, cadence D108, aucune PII ni handle dans alerte, e-mail ou journal |
