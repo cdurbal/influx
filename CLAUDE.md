@@ -234,8 +234,8 @@ RK · 2 Profils et badge · 3 Campagnes et recherche anonymisée · 3bis Refonte
 Cloudflare R2 · 4 Mise en relation et messagerie (clos 2026-12-29 ; réserves : `21` §8).
 **Suivant : 5 Backoffice, pipeline, e-mails** · 6 Recette, audit,
 ouverture · 6bis rattrapage du mode normal.
-**En parallèle** : Lot 6.1 API sociales (code `SA`, `jalons/lot6.1-social-apis-plan.md`, D126) ; SAA à SAG clos,
-suite SAH.
+**En parallèle** : Lot 6.1 API sociales (code `SA`, `jalons/lot6.1-social-apis-plan.md`, D126) ; SAA à SAH clos,
+suite SAI.
 
 ## 11. Glossaire
 

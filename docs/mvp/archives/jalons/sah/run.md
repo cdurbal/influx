@@ -20,4 +20,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 2 jalon: F5 SAHT-1 (e2e echec/session/vide de Mes scores), F6 SAHS-1 (attestation de cloture); 7 avant production, 5 plus tard |
 | F5 | fix-5.md | fix | sonnet | high | testeur | fait | SAHT-1: 401/failed-retry-empty proven; floor 4; SAH-E2 cap 13 s (total 18.7 s) |
 | F6 | fix-6.md | fix | sonnet | low | testeur | fait | cloture.md: plain marker + covers line, check script before push |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | Gates green, e2e budget 16.7 s, review settled, SA-3 handover, SAH archived |

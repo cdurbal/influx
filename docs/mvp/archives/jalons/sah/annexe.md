@@ -19,13 +19,13 @@
 - **Base :** ligne 03 seulement : `test:db` du domaine (`profiles-creator-preview-route`, `social-scoring`) ; **toute la suite base** si elle pose une migration ou un `GRANT`.
 
 ## Critère de fin
-- [ ] `sah/donnees.md`, `sah/modele.md`, `sah/textes.md` commités (01, 02) ; neuf commits aux titres exacts — preuve : SHA.
-- [ ] `pnpm check:fast` vert à chaque commit de code ; spec de l'écran verte à chaque commit d'écran ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdicts `J run`.
-- [ ] `SAH-T1` à `SAH-T7`, `SAH-E1` à `SAH-E3` à leur plancher — preuve : noms de cas, `check-case-floors`.
-- [ ] Scores conformes `D34`, `D117`, `D122` ; `PhotoCard.tsx` et carte intactes (`git diff` vide) — preuve : `SAH-T6`, `SAH-E3`.
-- [ ] Budget e2e ≤ 20 s — preuve : `sum-e2e-durations.ts`, trois passes.
-- [ ] Nouveaux libellés listés pour le juriste (`sah/textes.md` § Porte juriste ; `SAF-D34` mis à jour en `21` §8).
-- [ ] Revue soldée (0 bloquant, 0 jalon ouvert) ; remise `SA-3` écrite (`docs/ai/livraison-sa-3.md`).
+- [x] `sah/donnees.md`, `sah/modele.md`, `sah/textes.md` commités (01, 02) ; neuf commits aux titres exacts — preuve : SHA. — SHA `ec86d63c`, `a8fd04b2` ; code `33e2e3be`, `94b1dbaa`, `962a337f`, `83a46b9f`, `48a83b54`, `71885bfd`, `b806df8e`, `30fb9e11`, `a2b31464`
+- [x] `pnpm check:fast` vert à chaque commit de code ; spec de l'écran verte à chaque commit d'écran ; `pnpm check` puis `pnpm test:e2e` en clôture — preuve : verdicts `J run`. — `pnpm check` 2027-01-01 : typecheck, build, artefacts, unitaires (web 2129, api 2666, domain 515, contracts 249, test-kit 331, backoffice 1012) et base 5218/5218 verts ; `format:check` et `lint` ne signalent que `CLAUDE.local.md` et `playwright.local.config.ts` (non versionnés) ; e2e locale (config locale) 428 cas, seul rouge réel corrigé par `cc8d706d` (h4 en Manrope, vidage de l'arriéré de scores)
+- [x] `SAH-T1` à `SAH-T7`, `SAH-E1` à `SAH-E3` à leur plancher — preuve : noms de cas, `check-case-floors`. — noms de cas `SAH-T*`, `SAH-E1` à `SAH-E3` (+ `SAHT-1`) ; `check-case-floors` web et e2e : planchers tenus
+- [x] Scores conformes `D34`, `D117`, `D122` ; `PhotoCard.tsx` et carte intactes (`git diff` vide) — preuve : `SAH-T6`, `SAH-E3`. — `SAH-T6`, `SAH-E3` verts ; `git diff 6877cd66^ HEAD -- apps/web/src/components/**/PhotoCard.tsx` vide
+- [x] Budget e2e ≤ 20 s — preuve : `sum-e2e-durations.ts`, trois passes. — `sum-e2e-durations.ts`, trois passes : `SAH-E1` 0,7 s + `SAH-E2` 11,1 s (4 cas) + `SAH-E3` 4,8 s = 16,7 s
+- [x] Nouveaux libellés listés pour le juriste (`sah/textes.md` § Porte juriste ; `SAF-D34` mis à jour en `21` §8). — `sah/textes.md` § Porte juriste ; `SAF-D34` et `SAH-AVANT-PROD` de `21` §8
+- [x] Revue soldée (0 bloquant, 0 jalon ouvert) ; remise `SA-3` écrite (`docs/ai/livraison-sa-3.md`). — `fix-1` à `fix-6` ; attestation du commit de clôture ; `docs/ai/livraison-sa-3.md`
 
 ## Écarts, décisions ouvertes, risques
 - **`EC-SAH-0`** : `main` et base locale, comme SAE à SAG (`CLAUDE.local.md`).
