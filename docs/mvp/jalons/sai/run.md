@@ -13,5 +13,7 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | UX: SAIU-1 et SAIU-2 validés par le fondateur, corrigés par fix |
 | F1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | id social/social-signaux, band scroll margin token, socialArrivalOf once on loading->ok, AL69 to #social-signaux |
 | F2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | role=status effect region permanent, id in aria-describedby of confirm; floor 21 |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | I-4 : 03 au moins |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant, 2 jalon |
+| F3 | fix-3.md | fix | opus | high | expert-database | à valider | SAIS-1 resync bounded per calling agent in 0466 (10/min, threshold in data), SAIS-2 volatile; 0466 amended, I-4 |
+| F4 | fix-4.md | fix | sonnet | high | testeur | à valider | SAIT-1 invariant 3, no automatic sanction: SAI-T4.21, floor 21; after F3 |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | 15 §F et 17b amendés ; suite SAJ |

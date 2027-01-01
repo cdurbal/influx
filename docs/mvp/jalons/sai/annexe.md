@@ -54,3 +54,23 @@ Constats `expert-ux` (ligne U, 2027-01-01, commits 06 à 08, `e5b3e41c..209a65e5
 | `SAIU-13` | plus tard | `ecrans.md` à amender (« Attention : seuil d'alerte atteint ») | — |
 | `SAIU-14` | plus tard | `AL71` : affichage sans ligne de connexion | À vérifier en `SAJ-05` |
 | `SAIU-15` | plus tard | Dates et nombres en `fr-FR` fixe | Suit `D36` (ouverte) |
+
+Constats `testeur` et `expert-cybersecurite` (ligne R, 2027-01-01, plage `979af219..8bde31d7`) : 0 bloquant, 2 jalon (`fix-3`, `fix-4`), 11 avant production ou plus tard.
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAIS-1` | jalon | Débit de la resynchro compté par adresse, pas par agent (invariant 5) : `member-rate.ts` l. 130 (10/min en mémoire, par adresse et instance) ; `social.request_agent_sync` (`0466` l. 584-693) ne borne que la connexion (6 h) et le quota ; `social-routes.ts` l. 12 et 118. Scénario : un agent `aal2` parcourt les connexions ; ses jobs priorité 20 passent devant les périodiques et consomment le quota jusqu'à la réserve de 80 %, cascade `AL66`/`AL72` | `fix-3` : borne par compte appelant dans la porte (`social.agent_sync_requested` par `actor_account_id` sur fenêtre glissante, `audit_events_actor_idx` de `0142`, seuil en table ; au-delà `rate_limited` et `retry_after_seconds`, 429 par la route) ; `0466` amendée (non poussée), I-4 ; cas `SAI-T1`, `SAI-T4` ; écart à `modele.md` §5 consigné |
+| `SAIS-2` | avant production | `read_account_social` (l. 476) et `read_accounts_scores` (l. 821) déclarées `stable` alors qu'elles écrivent au registre | `fix-3`, même amendement : `volatile` |
+| `SAIT-1` | jalon | Invariant 3 (aucune sanction automatique, `15` RG65, `D125`) sans cas nommé : ni `backoffice-social.test.ts` (`SAI-T4.15` à `SAI-T4.19`) ni `apps/api/tests/social-alerts.test.ts`. Scénario : une évaluation qui retire un badge ou change une note passerait la suite | `fix-4` (après `fix-3`) : cas `SAI-T4.21`, instantané des badges, `score_snapshots` et statuts des signaux, `AL66`–`AL72` levées (`AL69` ouvert compris), évaluation rejouée deux fois, instantané identique ; plancher 21 |
+| `SAIT-2` | avant production | `read_accounts_scores` sans cas « journal en échec = rien servi » | — |
+| `SAIT-3` | avant production | Provenance `official_api`/`declared` non prouvée de la base à la réponse (`creator-identified-search-route.test.ts` l. 592) | — |
+| `SAIT-4` | avant production | Débit par adresse (voir `SAIS-1`) | Soldé par `fix-3` |
+| `SAIT-5` | plus tard | Courses non testées (deux `review` simultanés, deux tours d'ouvreur) | — |
+| `SAIT-6` | plus tard | `scrollIntoView` et focus non prouvés en DOM | `SAJ-05` |
+| `SAIT-7` | plus tard | Fixtures committées de `backoffice-social.test.ts` : fuite possible selon l'ordre dans l'éclat | — |
+| `SAIT-8` | plus tard | Aucun test qui échoue si un seuil de la table change pour les textes | Suit `SAIU-4` |
+| `SAIS-3` | avant production | `AL72` envoie jusqu'à 200 identifiants de connexion par Brevo | Envoyer un nombre et un lien |
+| `SAIS-4` | avant production | `SOCIAL_RECIPIENT_ROLES` en dur (`technical-alerts.ts` l. 942) au lieu d'`alert_definitions.recipient_roles` | — |
+| `SAIS-5` | plus tard | Risque accepté : tout agent actif lit le bloc social de tout créateur (journalisé) | Alerte de volume par agent au Lot 6 |
+
+**Attestation (clôture, après `fix-3`)** — I-4 : `47e53782` (03) et le commit de `fix-3` (amende `0466`) ; code : `2babc84a` `593496bb` `e5b3e41c` `10395896` `209a65e5` `2913b24a` `fe383b3e` `8bde31d7` ; documentation seule, exclue : `931c4c51` `4b55ea7d` `8bec2d3a` `f96b5460`.
