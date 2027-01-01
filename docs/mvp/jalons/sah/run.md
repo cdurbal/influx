@@ -1,7 +1,7 @@
 # Exécution du jalon SAH
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| 01 | 01.md | arbitrage | opus | xhigh | architecte | à faire | Aperçu : scores de Couche A servis par le serveur, jamais la vue créateur (SAFS-2) ; migration et I-4 tranchés |
+| 01 | 01.md | arbitrage | opus | xhigh | architecte | fait | Apercu: creator_open_scores executee par influx_creator (0465, I-4), layerAScoresOf, cle scores a la racine; apres = Couche A seule |
 | 02 | 02.md | arbitrage | sonnet | high | expert-ux | à faire | modele.md et textes.md : jamais 0/100 (D120), global après les réseaux (D122), vocabulaire D34 |
 | 03 | 03.md | commit | opus | high | expert-database | à faire | Aperçu porte layerAScoreSchema de son seul compte, mapping unique de score-views.ts ; I-4 si un droit change |
 | 04 | 04.md | commit | sonnet | medium | dev-react-node | à faire | Clés de sah/textes.md FR/EN, une par code d'explication et de conseil, aucune clé gelée réécrite |
