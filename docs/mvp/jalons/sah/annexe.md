@@ -39,3 +39,20 @@
 - **`SAGS-2`** (composite mêlant une ligne non listée) : avant production, hors écran ; l'écran affiche le composite tel que servi.
 
 ## Revue
+Constats `expert-ux` (ligne U, 2027-01-01, commits 05 à 08, `962a337f..71885bfd`) : 0 bloquant, 4 jalon (`fix-1` à `fix-4`, validés par le fondateur le 2027-01-01), 6 avant production, 3 plus tard.
+
+| Id | Gravité | Constat | Sort |
+|---|---|---|---|
+| `SAHU-1` | jalon | « Confiance » a deux sens sur une même jauge : le score (`kind.trust`, « Score de confiance ») et le niveau de fiabilité des données (`creatorSearch.scores.confidence.{high,medium,low}`, « Confiance élevée » sous un Trust de 40, `fr/creator-search.json` l. 447-450) ; `creatorProfile.scores.points.title` dit « Trust Score » en FR (`fr/creator-profile.json` l. 828). Scénario : une marque lit « Score de confiance 40 · Confiance élevée » et n'y comprend rien en 10 s | `fix-1` : FR « Fiabilité élevée / moyenne / faible », EN « High / Medium / Low reliability » ; `points.title` FR « Détail du score de confiance » ; `sah/textes.md`, `modele.md`, `SAH-T3` (aucun libellé de fiabilité ne dit « confiance ») et `SAH-E3` à jour ; libellés à la porte juriste `D34` |
+| `SAHU-2` | jalon | La période n'est lisible qu'à l'ouverture de l'`InfoTip` (`score-display-view.ts` l. 156-165, `ScoreGauge.tsx` l. 106-110). Scénario : au doigt, la note se lit sans sa période, contre `D117` (note toujours datée) | `fix-2` : `scoreTextsOf` rend `period`, texte ou `null` (clé `scores.period`, FR/EN), une ligne `text-sm text-text-secondary` sous la note ; le tip ne garde que la phrase de fiabilité ; +1 cas `SAH-T4` |
+| `SAHU-3` | jalon | Dans `NetworkCard` (`CreatorScoresSection.tsx` l. 133-150), les conseils viennent après les formats et les six points ; « Mes scores » est en bas de « Mes réseaux » (`VerificationHubScreen.tsx` l. 318), sans accès depuis le haut. Scénario : sur 360 px, le créateur ne voit jamais quoi faire pour progresser | `fix-3` : conseils juste après la paire Trust/Performance ; lien « Voir mes scores » vers `#scores` en tête de « Mes réseaux » quand au moins un réseau est listé |
+| `SAHU-4` | jalon | Le score global porte deux fois son nom : le `h3` de sa carte (`CreatorScoresSection.tsx` l. 235-237, `ProfileBody.tsx` l. 648) puis le `<p>` du libellé de `ScoreGauge` (l. 75). Scénario : « Score global » lu deux fois de suite, au lecteur d'écran comme à l'œil | `fix-4` : aucun `<p>` de libellé pour `kind === "global"`, le `h3` nomme la carte ; décidé dans la vue pure, +1 cas `SAH-T4` |
+| `SAHU-5` | avant production | « Calculé » en sarcelle (ton `success`) même pour 12/100 : lu comme un bon score | Ton neutre pour `computed` (`score-display-view.ts` l. 60, `modele.md` §2) |
+| `SAHU-6` | avant production | « Non vérifié » partage l'icône de « Partiel » (`circle-dashed`) | Icône propre du catalogue (`icons.ts`) |
+| `SAHU-7` | avant production | Les `trustPoints` restent affichés sous un Trust `null` (« 0 sur X »), contre l'esprit de `D120` | Pas de détail des points sans note, ou phrase de statut |
+| `SAHU-8` | avant production | Formats et points dépliés sur mobile : la carte dépasse plusieurs écrans | `<details>` sous `md`, dépliés dès `md` |
+| `SAHU-9` | avant production | L'échec de chargement de « Mes scores » n'est pas annoncé (`Notice announce={false}`, l. 88) | `announce` vrai pour `failed` |
+| `SAHU-10` | avant production | `scores.note` ouvre sur un souci interne (« ne changent pas l'ordre de la recherche ») | Réécrire, porte juriste `D34` |
+| `SAHU-11` | plus tard | Deux `InfoTip` de même nom accessible (Trust et Performance, même mot de fiabilité) | Nom distinct, joint au `kind` |
+| `SAHU-12` | plus tard | `differs` affiché sans vérification en cours | Seulement si le serveur signale une vérification en cours |
+| `SAHU-13` | plus tard | EN `in_line_with_peers` non harmonisé (« Visibility in line with peers » / « Engagement in line with its peers ») | Une seule tournure |
