@@ -11219,6 +11219,14 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_social_definer|column|social.anomaly_signals.${column}|UPDATE`,
   ),
+  // SAI fix-3 (SAIS-1): the rate of an agent's resync, its two settings and the caller's own
+  // social.agent_sync_requested lines (three columns; the policies bind the keys, the caller and the code)
+  "influx_social_definer|column|backoffice.operational_settings.key|SELECT",
+  "influx_social_definer|column|backoffice.operational_settings.value|SELECT",
+  ...["actor_account_id", "event_type", "occurred_at"].map(
+    (column) =>
+      `influx_social_definer|column|audit.audit_events.${column}|SELECT`,
+  ),
   "influx_maintenance_definer|schema|social|USAGE",
   "influx_maintenance_definer|function|backoffice.open_social_event_alerts()|EXECUTE",
   "influx_maintenance_definer|column|backoffice.alert_instances.closed_at|SELECT",

@@ -71,7 +71,11 @@ Couche A et grants des définisseurs intacts.
 `on_demand_sync` priorité 20, même clé `on_demand:<id>` et même délai de 6 h que le créateur
 (`0415`) : une file partagée. Refus 55000 de `0415` et `social_quota_reserved` (pause ou
 réserve de 20 % de `record_quota_usage`) ; délai : `rate_limited`, `retry_after_seconds`. Registre
-si mis en file ; aucun appel fournisseur en HTTP.
+si mis en file ; aucun appel fournisseur en HTTP. Débit : 10/min par agent, en base (`SAIS-1`) :
+`social.agent_sync_requested` de l'appelant sur fenêtre glissante, seuil et fenêtre dans
+`backoffice.operational_settings` (`social_agent_sync_max_per_window`,
+`social_agent_sync_window_seconds`), vérifié après le délai de 6 h ; au seuil, `rate_limited` et
+`retry_after_seconds`, rien écrit.
 
 ## 5. Routes et contrats
 
@@ -81,7 +85,8 @@ si mis en file ; aucun appel fournisseur en HTTP.
 
 `packages/contracts/src/backoffice-social.ts` strict, scores par `score-views.ts`. Erreurs : 403,
 404, 409 `already_reviewed` ou `sync_unavailable`, 422 `reason_invalid`, 429 et `Retry-After`.
-`withBackofficeSession()`, réponse après `COMMIT`, `no-store`, resynchro 10/min (`member-rate.ts`).
+`withBackofficeSession()`, réponse après `COMMIT`, `no-store`, resynchro 10/min par agent, en base
+(`SAIS-1`), en plus des 10/min par adresse de `member-rate.ts`.
 
 ## 6. Recherche identifiée
 

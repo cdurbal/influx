@@ -440,6 +440,68 @@ describe("social.request_agent_sync (0466, sai/modele.md §4)", () => {
       expect(jobs?.count).toBe(0);
     });
   });
+
+  it("SAI-T1-13 (SAIS-1): bounds the resync per calling agent at the rate in base; the agent at the bound is refused with no job nor line, another agent is served", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      await liveConnectionA(tx);
+      const [rate] = await tx<{ max: number; window: number }[]>`
+        select (select value::int from backoffice.operational_settings
+                 where key = 'social_agent_sync_max_per_window') as max,
+               (select value::int from backoffice.operational_settings
+                 where key = 'social_agent_sync_window_seconds') as window`;
+      expect(rate).toEqual({ max: 10, window: 60 });
+      type Sync = {
+        enqueued: boolean;
+        job_id: string | null;
+        status: string;
+        retry_after_seconds: number;
+      };
+      const request = (side: "a" | "b") =>
+        actAsInternal(
+          tx,
+          "influx_agent",
+          internal("agent", side),
+          () =>
+            tx<
+              Sync[]
+            >`select * from social.request_agent_sync(${CONNECTION_A})`,
+        );
+      // agent B queues ten jobs within the minute; each one cancelled lifts the shared cool-down
+      for (let n = 0; n < 10; n += 1) {
+        const [queued] = await request("b");
+        expect(queued?.enqueued, `request ${n + 1}`).toBe(true);
+        await tx`update social.sync_jobs set status = 'cancelled', finished_at = now()
+                  where id = ${queued?.job_id ?? 0}`;
+      }
+      const before = await lastSeq(tx);
+      const [refused] = await request("b");
+      expect(refused?.enqueued).toBe(false);
+      expect(refused?.status).toBe("rate_limited");
+      expect(refused?.job_id).toBeNull();
+      expect(refused?.retry_after_seconds).toBeGreaterThanOrEqual(1);
+      expect(refused?.retry_after_seconds).toBeLessThanOrEqual(60);
+      expect(await eventsSince(tx, before)).toEqual([]);
+      const [pending] = await tx<{ count: number }[]>`
+        select count(*)::int as count from social.sync_jobs
+         where connection_id = ${CONNECTION_A} and job_kind = 'on_demand_sync'
+           and status <> 'cancelled'`;
+      expect(pending?.count).toBe(0);
+      // agent A, on the same connection, is served: the bound is the caller's, not the connection's
+      const [served] = await request("a");
+      expect(served?.enqueued).toBe(true);
+      const logged = await eventsSince(tx, before);
+      expect(
+        logged.map((e) => [e.event_type, e.subject_id, e.actor_type]),
+      ).toEqual([["social.agent_sync_requested", CONNECTION_A, "agent"]]);
+      // the definer reads the caller's own lines of this code alone, and never a payload
+      const [rights] = await tx<{ payload: boolean; actor: boolean }[]>`
+        select has_column_privilege('influx_social_definer', 'audit.audit_events', 'payload',
+                                    'SELECT') as payload,
+               has_column_privilege('influx_social_definer', 'audit.audit_events',
+                                    'actor_account_id', 'SELECT') as actor`;
+      expect(rights).toEqual({ payload: false, actor: true });
+    });
+  });
 });
 
 describe("social.review_anomaly_signal and AL69 (0466, sai/modele.md §1, §2)", () => {

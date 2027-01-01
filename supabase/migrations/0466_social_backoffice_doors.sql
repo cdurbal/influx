@@ -32,7 +32,7 @@
 -- Errors: 42501 forbidden (no internal session in aal2, the caller's own account, an agent on the
 -- health panel or on a signal of a creator he does not own); P0002 not_found; 22023 reason_invalid,
 -- invalid parameters; 55000 already_reviewed, social_provider_disabled, social_connection_inactive,
--- social_quota_reserved, alert_closed_by_decision.
+-- social_quota_reserved, social_agent_sync_settings (a setting of 1.5 missing), alert_closed_by_decision.
 --
 -- Micro-gaps:
 --   EC-SAI-03-1  the breaker sample of AL67 is the last breakerFailures jobs of the network that
@@ -64,13 +64,20 @@
 --                (alert_instances.creator_account_id, checked against the fact by the insert policy):
 --                influx_intro_owner, within reach of influx_advertiser, holds no social table (SAD-T3-05)
 --                and executes no door of influx_maintenance_definer, which holds the pieces (T9.6).
+--   EC-SAI-F3-1  (SAIS-1, amended before any push) the rate of request_agent_sync per calling account
+--                is checked after the shared cool-down and before the insert: a connection in its
+--                cool-down answers its own delay; the caller's lines are read under a transaction
+--                advisory lock per caller, so two requests of one agent never both pass the bound.
+--   EC-SAI-F3-2  (SAIS-2) read_account_social and read_accounts_scores are VOLATILE: they write the
+--                register.
 --
 -- ROLLBACK: drop the doors and helpers of 4 and 5; recreate event_alert_visible (0449),
 -- list_event_alerts (0443, dropped first) and close_event_alert (0439 §6.9) as influx_intro_owner,
 -- record_refused_action (0229) as influx_identity_definer; drop the policies and revoke the grants of
 -- 3; grant again SELECT and recreate the *_internal_select policies of 0413, 0414, 0456 and 0460;
 -- restore alert_instances_subject_type and alert_instances_subject_shape of 0439; delete the four
--- event types and AL66 to AL72 (no instance may remain).
+-- event types and AL66 to AL72 (no instance may remain); delete the two social_agent_sync_* settings,
+-- drop their CHECKs and restore operational_settings_key_closed of 0440.
 -- =============================================================================
 
 -- 1. The catalogue ------------------------------------------------------------------------------------
@@ -131,6 +138,53 @@ insert into audit.event_types (code, domain, subject_type, severity, export_clas
   ('social.scores_read', 'social', 'account', 'sensitive', 'exported')
 on conflict (code) do nothing;
 
+-- 1.5 SAIS-1: the rate of an agent's resync, in base (modele §4, §5): 10 requests a minute per
+--     calling account, read by request_agent_sync; the closed list of 0440 with its two keys
+set constraints backoffice.queues_sla_policy_fk immediate;
+alter table backoffice.operational_settings drop constraint operational_settings_key_closed;
+alter table backoffice.operational_settings
+  add constraint operational_settings_key_closed check (key in (
+    'claim_expiry_minutes',
+    'verification_code_validity_days', 'evidence_freshness_days', 'audience_badge_validity_days',
+    'badge_grace_days', 'brand_badge_validity_months', 'request_retry_hours',
+    'rejection_cap_count', 'rejection_cap_window_days', 'figures_gap_alert_percent',
+    'audience_drop_alert_percent', 'dispute_window_days', 'evidence_retention_days',
+    'findings_retention_days', 'evidence_max_files_per_request', 'evidence_max_upload_bytes',
+    'badge_reminder_days', 'dispute_reflection_hours', 'portfolio_retention_days',
+    'campaign_enhanced_review_minutes', 'campaign_live_cap', 'campaign_auto_close_days',
+    'campaign_feed_page_size', 'campaign_feed_max_pages', 'campaign_feed_closed_days',
+    'creator_campaign_reads_per_minute', 'creator_campaign_reads_per_day',
+    'application_max_active_per_creator', 'application_max_new_per_creator_24h',
+    'application_max_per_creator_campaign', 'application_max_active_per_campaign',
+    'proposal_max_creators_per_batch', 'proposal_max_per_agent_day',
+    'contact_request_max_active_per_advertiser', 'application_draft_retention_days',
+    'introduction_acceptance_days', 'introduction_reminder_days',
+    'message_max_per_minute', 'message_max_per_day',
+    'message_notification_delay_seconds', 'conversation_archive_after_days',
+    'report_max_active_per_account',
+    'social_agent_sync_max_per_window', 'social_agent_sync_window_seconds'));
+-- a whole JSON number in its range; CASE keeps the cast behind the type test (EC-L3C-02-4)
+alter table backoffice.operational_settings
+  drop constraint if exists operational_settings_social_agent_sync_max_per_window;
+alter table backoffice.operational_settings
+  add constraint operational_settings_social_agent_sync_max_per_window check (
+    key <> 'social_agent_sync_max_per_window'
+    or case when jsonb_typeof(value) = 'number'
+            then (value)::numeric = trunc((value)::numeric) and (value)::numeric between 1 and 1000
+            else false end);
+alter table backoffice.operational_settings
+  drop constraint if exists operational_settings_social_agent_sync_window_seconds;
+alter table backoffice.operational_settings
+  add constraint operational_settings_social_agent_sync_window_seconds check (
+    key <> 'social_agent_sync_window_seconds'
+    or case when jsonb_typeof(value) = 'number'
+            then (value)::numeric = trunc((value)::numeric) and (value)::numeric between 1 and 86400
+            else false end);
+insert into backoffice.operational_settings (key, value) values
+  ('social_agent_sync_max_per_window', '10'::jsonb),
+  ('social_agent_sync_window_seconds', '60'::jsonb)
+on conflict (key) do nothing;
+
 -- 2. SA1-JOURNAL: no direct read of an internal session -------------------------------------------
 
 do $$
@@ -188,6 +242,22 @@ create policy alert_instances_social_definer_review_update on backoffice.alert_i
 -- the review of a signal: its status and its author, once (the check of 0460 binds the two)
 grant update (status, reviewed_by_account_id, reviewed_at)
    on social.anomaly_signals to influx_social_definer;
+
+-- SAIS-1: the rate of an agent's resync, its two settings (1.5) and the register read by the
+-- narrowest path: the caller's own social.agent_sync_requested lines, three columns, never a payload
+grant select (key, value) on backoffice.operational_settings to influx_social_definer;
+drop policy if exists operational_settings_social_definer_sync_select
+  on backoffice.operational_settings;
+create policy operational_settings_social_definer_sync_select on backoffice.operational_settings
+  for select to influx_social_definer
+  using (key in ('social_agent_sync_max_per_window', 'social_agent_sync_window_seconds'));
+grant select (actor_account_id, event_type, occurred_at)
+   on audit.audit_events to influx_social_definer;
+drop policy if exists audit_events_social_definer_sync_select on audit.audit_events;
+create policy audit_events_social_definer_sync_select on audit.audit_events
+  for select to influx_social_definer
+  using (event_type = 'social.agent_sync_requested'
+         and actor_account_id = (select influx.current_account_id()));
 
 -- 3.2 influx_maintenance_definer: the connection and the signal of an event alert
 grant usage on schema social to influx_maintenance_definer;
@@ -473,7 +543,7 @@ returns table (
   signals      jsonb
 )
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $$
@@ -608,6 +678,9 @@ declare
   v_retry      integer;
   v_job_id     bigint;
   v_queued_at  timestamptz;
+  v_max        integer;
+  v_window     integer;
+  v_oldest     timestamptz;
 begin
   perform social.require_internal_caller();
   if p_connection_id is null then
@@ -668,6 +741,37 @@ begin
     end if;
   end if;
 
+  -- SAIS-1: the rate of the calling account, in base (modele §4, §5): at most
+  -- social_agent_sync_max_per_window requests journaled by the caller over the sliding window of
+  -- social_agent_sync_window_seconds; one request at a time per caller, nothing written above it
+  select (s.value)::integer into v_max
+    from backoffice.operational_settings s where s.key = 'social_agent_sync_max_per_window';
+  select (s.value)::integer into v_window
+    from backoffice.operational_settings s where s.key = 'social_agent_sync_window_seconds';
+  if v_max is null or v_window is null then
+    raise exception 'social_agent_sync_settings'
+      using errcode = 'object_not_in_prerequisite_state', detail = 'social_agent_sync_settings';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('social.request_agent_sync:' || v_caller::text, 0));
+  -- served by audit_events_actor_idx (0142); the policy of 3.1 shows the caller's own lines of
+  -- this code alone: the request that leaves the window last among the v_max newest
+  select e.occurred_at into v_oldest
+    from audit.audit_events e
+   where e.actor_account_id = v_caller
+     and e.event_type = 'social.agent_sync_requested'
+     and e.occurred_at > v_now - pg_catalog.make_interval(secs => v_window)
+   order by e.occurred_at desc
+  offset v_max - 1
+   limit 1;
+  if v_oldest is not null then
+    v_next := v_oldest + pg_catalog.make_interval(secs => v_window);
+    v_retry := greatest(1, pg_catalog.ceil(extract(epoch from (v_next - v_now)))::integer);
+    return query select false, null::bigint, 'on_demand_sync'::text, 'rate_limited'::text,
+                        null::timestamptz, v_next, v_retry;
+    return;
+  end if;
+
   insert into social.sync_jobs (
     connection_id, account_id, network_code, job_kind, priority, status, idempotency_key
   ) values (
@@ -696,7 +800,9 @@ comment on function social.request_agent_sync(uuid) is
   '0466 (sai/modele.md §4; EC-SAI-03-6): an on_demand_sync job (priority 20, key on_demand:<id>, '
   'the 6 h cool-down of the creator''s door of 0415: one queue) on a connection of another account; '
   '55000 social_provider_disabled, social_connection_inactive, social_quota_reserved (pause or the '
-  'reserve of 20 %); rate_limited with retry_after_seconds during the cool-down. Journaled '
+  'reserve of 20 %); rate_limited with retry_after_seconds during the cool-down and, per calling '
+  'account (SAIS-1), at social_agent_sync_max_per_window requests journaled over '
+  'social_agent_sync_window_seconds (operational_settings: 10 a minute), nothing written. Journaled '
   'social.agent_sync_requested when a job is queued; no provider call. SECURITY DEFINER owned by '
   'influx_social_definer; EXECUTE for influx_agent and influx_admin.';
 
@@ -818,7 +924,7 @@ returns table (
   disparity          boolean
 )
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $$
@@ -1499,6 +1605,40 @@ begin
                     and t.tgfoid = 'social.enqueue_scores_after_review()'::regprocedure
                     and t.tgenabled = 'O') then
     raise exception 'T16 0466: the recompute trigger of a review is gone';
+  end if;
+
+  -- SAIS-1: the register read for the rate of a resync, three columns, the caller and the code alone;
+  -- SAIS-2: the doors that write the register are volatile
+  if pg_catalog.has_table_privilege('influx_social_definer', 'audit.audit_events', 'SELECT')
+     or pg_catalog.has_column_privilege('influx_social_definer', 'audit.audit_events', 'payload',
+                                        'SELECT')
+     or pg_catalog.has_column_privilege('influx_social_definer', 'audit.audit_events', 'subject_id',
+                                        'SELECT')
+     or not pg_catalog.has_column_privilege('influx_social_definer', 'audit.audit_events',
+                                            'actor_account_id', 'SELECT')
+     or (select count(*) from pg_catalog.pg_policy p
+          where p.polrelid = 'audit.audit_events'::regclass
+            and p.polroles @> array['influx_social_definer'::regrole::oid]) <> 1
+     or not exists (select 1 from pg_catalog.pg_policy p
+                     where p.polrelid = 'audit.audit_events'::regclass
+                       and p.polname = 'audit_events_social_definer_sync_select'
+                       and p.polcmd = 'r'
+                       and pg_catalog.pg_get_expr(p.polqual, p.polrelid)
+                             ~ 'social\.agent_sync_requested'
+                       and pg_catalog.pg_get_expr(p.polqual, p.polrelid)
+                             ~ 'actor_account_id = \( SELECT influx\.current_account_id')
+     or pg_catalog.pg_get_functiondef('social.request_agent_sync(uuid)'::regprocedure)
+          !~ 'social_agent_sync_max_per_window'
+     or (select count(*) from backoffice.operational_settings s
+          where (s.key, s.value) in (('social_agent_sync_max_per_window', '10'::jsonb),
+                                     ('social_agent_sync_window_seconds', '60'::jsonb))) <> 2
+     or exists (select 1 from pg_catalog.pg_proc p
+                 where p.oid in ('social.read_account_social(uuid)'::regprocedure,
+                                 'social.read_accounts_scores(uuid[])'::regprocedure,
+                                 'social.request_agent_sync(uuid)'::regprocedure,
+                                 'social.review_anomaly_signal(bigint,text)'::regprocedure)
+                   and p.provolatile <> 'v') then
+    raise exception 'T16 0466: the rate of a resync or the volatility of a door is not that of SAIS-1, SAIS-2';
   end if;
 
   -- the catalogue: AL66 to AL72, the two subject types, the four event types

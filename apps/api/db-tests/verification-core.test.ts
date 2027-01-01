@@ -324,6 +324,9 @@ describe("queue 4 and the parameters of 08 RG100 (modele §4, D79)", () => {
         // 0440 (L4H line 03): the active reports of a party (12 RG85)
         report_max_active_per_account: 5,
         request_retry_hours: 24,
+        // 0466 (SAI fix-3, SAIS-1): the resync requests of one agent over a sliding minute
+        social_agent_sync_max_per_window: 10,
+        social_agent_sync_window_seconds: 60,
         verification_code_validity_days: 7,
       },
     );

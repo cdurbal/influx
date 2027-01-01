@@ -465,6 +465,54 @@ describe("SAI-T4 POST /v1/bo/social/connections/:id/sync: an on-demand resync qu
       await clearJobs();
     }
   });
+
+  it("SAI-T4.20 (SAIS-1) answers 429 with Retry-After to the agent at the rate in base, queues nothing, and serves another internal", async () => {
+    const agent = await newInternal("agent");
+    const admin = await newInternal("admin");
+    await makeLive(agent.accountId);
+    const url = `/v1/bo/social/connections/${CONNECTION_A}/sync`;
+    try {
+      // ten requests of the agent within the minute, on one instance (its bound per address is ten);
+      // each job removed lifts the shared cool-down of the connection
+      const first = app();
+      for (let n = 0; n < 10; n += 1) {
+        const queued = await call(first, "POST", url, agent.session);
+        expect(queued.statusCode, `request ${n + 1}: ${queued.body}`).toBe(202);
+        await clearJobs();
+      }
+      expect(
+        await registerCount("social.agent_sync_requested", {
+          actor: agent.accountId,
+        }),
+      ).toBe(10);
+      // a fresh instance: the bound per address is empty, the 429 is the base's
+      const second = app();
+      const refused = await call(second, "POST", url, agent.session);
+      expect(refused.statusCode, refused.body).toBe(429);
+      expect(refused.body).toContain("rate_limited");
+      const retryAfter = Number(refused.headers["retry-after"]);
+      expect(retryAfter).toBeGreaterThanOrEqual(1);
+      expect(retryAfter).toBeLessThanOrEqual(60);
+      const [jobs] = await sharedMigrationRole()<{ n: number }[]>`
+        select count(*)::int as n from social.sync_jobs
+         where connection_id = ${CONNECTION_A} and job_kind = 'on_demand_sync'`;
+      expect(jobs?.n).toBe(0);
+      expect(
+        await registerCount("social.agent_sync_requested", {
+          actor: agent.accountId,
+        }),
+      ).toBe(10);
+      const served = await call(second, "POST", url, admin.session);
+      expect(served.statusCode, served.body).toBe(202);
+      expect(
+        await registerCount("social.agent_sync_requested", {
+          actor: admin.accountId,
+        }),
+      ).toBe(1);
+    } finally {
+      await clearJobs();
+    }
+  });
 });
 
 describe("SAI-T4 POST /v1/bo/social/anomalies/:id/review: the classification of a signal, once (sai/modele.md §1, §5)", () => {
