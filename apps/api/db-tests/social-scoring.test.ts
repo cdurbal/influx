@@ -1,4 +1,4 @@
-// SAG — the scores of the social lines in the base (jalons/sag; sag/modele.md; 05 §5; D114, D117,
+// SAG — the scores of the social lines in the base (archives/jalons/sag; sag/modele.md; 05 §5; D114, D117,
 // D122, D101, D45; EC-SAG-1, RG-SC05). Created by line 04, enriched by line 10.
 //   SAG-T3  (line 04, 0461, modele §4) layer A: the opened profile carries the current Trust and
 //           Performance of each network (note, status, confidence, closed codes) and the composite,

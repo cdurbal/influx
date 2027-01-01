@@ -1706,6 +1706,8 @@ Ancien identifiant : `DG-3`, registre provisoire de la branche `gemini-social-ap
 
 Ancien identifiant : `DG-4`, registre provisoire de la branche `gemini-social-apis` (`docs/ai/decisions-gemini.md`, où se trouve l'argumentaire).
 
+**Amendement proposé (SAFS-2, fondateur, option A, 2026-12-31)** : un signal `ANOM_*` ouvert ne change ni la note ni les codes servis en Couches A et I ; la déduction `T6` n'y entre qu'après `reviewed_actioned` (porte `SAI`), `reviewed_benign` n'ôte rien ; créateur et backoffice voient la déduction provisoire. Avis `product-owner` et `expert-conformite-rgpd` attendus avant `production`.
+
 **Échéance** : bloque `SA-3` (`SAG-02`, `SAH`)
 
 ## D118 — Schéma `social`, opérations élevées E-7, E-8, E-9 et rôle `influx_social_definer`

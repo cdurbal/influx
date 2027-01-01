@@ -1,4 +1,4 @@
-// SAG-T6 — the E-8 `social.compute_scores` worker without a database (jalons/sag/modele.md §2-§4;
+// SAG-T6 — the E-8 `social.compute_scores` worker without a database (archives/jalons/sag/modele.md §2-§4;
 // RG-SC01, D119, D120, SAFT-3, SAFS-2 option A, SAFS-9, D60). The doors of 0460 are replaced by an
 // in-memory store; the documents have the shape `read_scoring_inputs` and `read_benchmarks` return
 // (Postgres instants with an offset and microseconds, bigint identifiers as numbers). The figures of

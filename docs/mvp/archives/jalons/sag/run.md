@@ -15,4 +15,4 @@
 | F1 | fix-1.md | fix | opus | high | expert-database | fait | 0463: cohorts count active accounts with a non-suspended storefront only; suspended_by_admin erases samples; no new right, threshold p_min_sample |
 | F2 | fix-2.md | fix | opus | high | expert-database | fait | 0464: persist_scores keeps an identical current row (12 columns IS NOT DISTINCT FROM); audit, signals, AL69, layer A, erasure unchanged |
 | F3 | fix-3.md | fix | sonnet | high | testeur | fait | EC-SAG ids in case titles; cases 07-1 (export scores key) and 08-1 (scores optional) written; floors 36 and 10 |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | pnpm check (hors fichiers locaux) et e2e verts; attestation I-4 posee; reliquat 21 §8; D117 amendement propose |
