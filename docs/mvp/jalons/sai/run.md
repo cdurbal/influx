@@ -9,7 +9,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | Bloc social de la fiche : OAuth, synchros, chiffres datés/sourcés, score null jamais 0, resync et classement T6 (motifs fermés, une fois) |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | Panneau santé sociale admin seul, lecture seule ; libellés et actions AL66-AL72 ; SAI-T6 13 cas |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | Scores exacts + provenance par résultat via read_accounts_scores journalisée; absence écrite; tri/facettes intacts; EC-SAE-5 soldé |
-| 09 | 09.md | commit | sonnet | high | testeur | à faire | backoffice-social.test.ts : aal2, journal, agent/admin, levée et clôture AL66-AL72 |
+| 09 | 09.md | commit | sonnet | high | testeur | fait | SAI-T4 19 cases: aal2/member 401, register per read/action, journal failure serves nothing, AL66-AL72 raised then ended/closed |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | Constats sur 06 à 08, sans commit |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | I-4 : 03 au moins |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | 15 §F et 17b amendés ; suite SAJ |
